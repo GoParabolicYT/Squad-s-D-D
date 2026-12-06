@@ -375,7 +375,7 @@ func _mouse_motion(mm: InputEventMouseMotion) -> void:
 		var over := TableInteriors.portal_at(view.state(), view.map_id, cell, view.link.is_dm and view.link.eyes().is_empty()) if hit.is_empty() and view.link != null else ""
 		view.portals.hover(over)
 		var door := WallsView.door_near(view.map(), cell, view.link.actor, view.link.is_dm) if hit.is_empty() and over.is_empty() and view.link != null else ""
-		view.walls.hover_door(door, view.map(), view.link != null and view.link.is_dm)
+		view.walls.hover_door(door, view.map(), view.link != null and view.link.is_dm, view.door_hint(door) if not door.is_empty() else "")
 	match tool:
 		SELECT:
 			if not _dragging_token.is_empty() and mm.position.distance_to(_press_pos) > 6.0:

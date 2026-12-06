@@ -21,4 +21,10 @@ static func engine_matches_pin() -> bool:
 
 
 static func summary() -> String:
-	return "Lantern %s (%s) on Godot %s" % [version(), PHASE, engine_version()]
+	var stamp := BuildInfo.label()
+	return "Lantern %s%s (%s) on Godot %s" % [version(), (" " + stamp) if not stamp.is_empty() else "", PHASE, engine_version()]
+
+
+## This copy's build stamp (res://build_info.json, written by the publish cycle), "" for a development copy.
+static func build() -> String:
+	return BuildInfo.build()

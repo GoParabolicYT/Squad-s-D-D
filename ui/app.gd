@@ -40,6 +40,8 @@ func _ready() -> void:
 	loading = LoadingScreen.new()
 	loading.name = "Loading"
 	add_child(loading)
+	# Help on every screen (ux): F1 help bar, F2 action tree, the coach's hints and the first-run tours.
+	add_child(HelpLayer.new())
 
 	_register_screens()
 	Bus.toast_requested.connect(_on_toast_requested)

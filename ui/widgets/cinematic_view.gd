@@ -13,6 +13,8 @@ extends Control
 ##   cine.viewport.add_child(my_3d_world)               # the SubViewport: set own_world_3d etc. as before
 ##   cine.container.gui_input.connect(_on_board_input)  # events arrive in the band's pixels, which are the
 ##                                                       # viewport's, so camera rays land on the right square
+## The viewport renders at the screen's real pixels whatever the interface scale (Settings ▸ Display): the
+## container is sized in pixels and drawn at 1 / scale, so its own size and its events are in pixels too.
 ## Cameras inside keep their horizontal framing: when a Camera3D joins, its keep_aspect becomes KEEP_WIDTH
 ## and its fov (or orthographic size) is converted once from the vertical framing it had at the full view's
 ## shape. The picture without bars is unchanged, and the bars crop the top and bottom instead of shrinking
@@ -217,9 +219,15 @@ func _layout() -> void:
 		bands_changed.emit(f)
 	# Render only the band once the bars are fully in; while they ease in, the full view draws under them.
 	var shown := Rect2(band) if _amount >= 1.0 else Rect2(Vector2.ZERO, size)
-	if container.position != shown.position or container.size != shown.size:
+	# Native means native: a stretched SubViewportContainer sizes its SubViewport in interface units, so at an
+	# interface scale of 150 % the 3D would render at 1/1.5 per axis and be stretched up. The container is
+	# laid out in real pixels and drawn at 1 / scale, which covers the same area at the screen's own pixels.
+	var px := get_tree().root.content_scale_factor if is_inside_tree() else 1.0
+	var want := shown.size * px
+	if container.position != shown.position or container.size != want or not container.scale.is_equal_approx(Vector2.ONE / px):
 		container.position = shown.position
-		container.size = shown.size
+		container.size = want
+		container.scale = Vector2.ONE / px
 	var gain := render_gain(view, Vector2i(shown.size))
 	if not is_equal_approx(float(viewport.get_meta(GraphicsService.RENDER_GAIN_META, 1.0)), gain):
 		viewport.set_meta(GraphicsService.RENDER_GAIN_META, gain)

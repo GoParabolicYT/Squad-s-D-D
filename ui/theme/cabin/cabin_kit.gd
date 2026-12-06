@@ -22,7 +22,10 @@ var _cache: Dictionary = {}   # key -> Material or Texture2D or PackedScene
 ## The file of one map of a Poly Haven texture set (map: "diff", "nor_gl", "arm", "disp"), or "" when absent.
 ## (Some sets name their colour map "albedo" or "diffuse": "diff" finds those too.)
 func texture_path(id: String, map: String) -> String:
-	var names: Array[String] = [map, "albedo", "diffuse"] if map == "diff" else [map]
+	var names: Array[String] = [map]
+	if map == "diff":
+		names.append("albedo")
+		names.append("diffuse")
 	for m: String in names:
 		for r: String in RES:
 			var p := "%s%s/%s_%s_%s.jpg" % [PH, id, id, m, r]
@@ -59,6 +62,13 @@ func library_paths(texture_ids: Array[String], model_ids: Array[String]) -> Pack
 func keep(path: String, res: Resource) -> void:
 	if res != null:
 		_cache[path] = res
+
+
+## A file whose threaded load had not finished when the cabin stopped waiting: tex() and model() leave it out (a
+## plain colour, or no model) rather than block the main thread on load() until that thread is done.
+func give_up(path: String) -> void:
+	if not _cache.has(path):
+		_cache[path] = null
 
 
 func tex(id: String, map: String) -> Texture2D:

@@ -418,7 +418,7 @@ static func _cover(areas: Array[Dictionary], layers: Array[String], maps: Dictio
 				continue
 			var poly: PackedVector2Array = a["poly"]
 			var bb := _bbox(poly)
-			var per := 7.5 if kind == "tall_grass" else 2.2
+			var per := 7.0 if kind == "tall_grass" else 2.2   # dense clumps, several deep: a gnome vanishes
 			var n := int(bb.size.x * bb.size.y * per * density)
 			for i in n:
 				var p := Vector2(rng.randf_range(bb.position.x, bb.end.x), rng.randf_range(bb.position.y, bb.end.y))
@@ -456,7 +456,7 @@ static func _cover(areas: Array[Dictionary], layers: Array[String], maps: Dictio
 				(sets["pebble"] as Array).append(at)
 			elif l == "mud" and rng.randf() < 0.12:
 				(sets["short"] as Array).append(at)
-	var plan := [["field_grass", "field", {"height_m": [0.95, 1.45], "aspect": 0.6, "chunk_m": 12.0}],
+	var plan := [["field_grass", "field", {"height_m": [0.95, 1.45], "aspect": 0.8, "chunk_m": 12.0}],
 		["undergrowth_plant", "under", {"chunk_m": 12.0}],
 		["sapling", "sapling", {"chunk_m": 16.0}],
 		["ground_grass", "short", {"chunk_m": 10.0}],

@@ -63,10 +63,17 @@ var chat_panel: ChatPanel
 var player_hud: PlayerHud
 var dm_tracker: DmTracker
 var game_log: GameLog
+## A player's Raise hand / Step away / X-card (left, over the turns and chat).
+var seat_tools: SeatTools
+## The DM's door and join code (top right, over the tracker), in its tray.
+var door: DoorPanel
+var door_tray: PanelContainer
 ## Slots for other streams (see the top).
 var combat_dock: Control
 var dice_tray_slot: Control
 var roll_cards_slot: VBoxContainer
+## The dice stream's live roll cards, in roll_cards_slot.
+var roll_cards: DiceRollCards
 var sheet_drawer: Control
 var combat_dock_node: CombatDock
 var dice_tray: Control
@@ -78,6 +85,10 @@ var actions_corner: VBoxContainer
 var letterbox := 0.0
 var break_label: Label
 var fight_running := false
+## "Your turn, <hero>!" on the table itself (ux audit P0 4), and what watches for it (players only). With the
+## battle docked, the battle's own banner and sound do it instead, so it's never twice.
+var turn_banner: YourTurnBanner
+var turn_watch: CombatPresenter
 
 var _leaving := false
 var _played := false  # the lobby has been past "lobby" while this table was open
@@ -88,6 +99,7 @@ var _glowing := false
 var _chat_open := false
 var _chat_seen := 0  # chat lines there were when the dock was last open
 var _docks_queued := false
+var _pending_turns := 0  # the DM's turn plans waiting (the Turns button's count)
 var _ai_path_shown := false  # the board shows the battle's AI preview (so only that path is cleared)
 
 
@@ -104,6 +116,7 @@ func _init() -> void:
 		letterbox = cine.fraction()
 	if frame != null:
 		turns_button = _quick("Turns", "Turn plans and roll requests: what everyone means to do next.", toggle_turns)
+		turns_button.name = "TurnsButton"  # "Turns" is the drawer (Help's tour points there): names stay unique
 		sheet_button = _quick("Sheet", "Your hero's character sheet.", open_my_sheet)
 		world_button = _quick("World", "The world map: where the party is and where it's going.", func() -> void: Bus.go(&"overland"))
 		break_label = label("", &"Caption")
@@ -123,11 +136,14 @@ func on_enter() -> void:
 		world_button.visible = online
 	if turns_button != null:
 		turns_button.visible = online
+	seat_tools.visible = online and not dm
+	door_tray.visible = online and dm
 	_build_turns()
 	set_turns_open(online and not dm)  # players plan in it; the DM opens it when they need it
 	_build_chat()
 	set_chat_open(online and not dm)  # the DM has the table tools on the left; the chat opens with a click
 	_attach_dice_tray()
+	_watch_turns(online and not dm)
 	_refresh_fight()
 	_queue_docks()
 	if online:
@@ -162,10 +178,19 @@ func _start_log() -> void:
 		st.events_applied.connect(game_log.add_events)
 
 
-## The seat's turn view changed: a player's reaction prompts go to the HUD.
+## The seat's turn view changed: a player's reaction prompts go to the HUD; the DM's Turns button counts
+## the plans waiting for them.
 func _on_turns(view: Dictionary) -> void:
 	if link != null and not link.is_dm:
 		player_hud.show_reactions(view)
+	elif link != null:
+		var waiting := 0
+		for d: Variant in view.get("declarations", []):
+			if d is Dictionary and String((d as Dictionary).get("status", "")) == "pending":
+				waiting += 1
+		if waiting != _pending_turns:
+			_pending_turns = waiting
+			_show_turns_title()
 	if game_log.visible:
 		game_log.add_rolls(view.get("rolls", []) as Array)
 
@@ -212,7 +237,19 @@ static func combat_link() -> CombatLink:
 	return CombatLink.new(seat.store, send, viewer, dice, func() -> Result: return Store.undo())
 
 
-## Opens (or shows and hides) the battle docked beside the live board.
+## Shows the battle docked beside the board, and never hides it: what a prompt's "Answer" calls, so a
+## second press (or a panel already open) leaves it open.
+func show_fight() -> void:
+	if fight_docked():
+		return
+	if combat_dock_node != null and is_instance_valid(combat_dock_node):
+		combat_dock_node.visible = true
+		_queue_docks()
+		return
+	open_fight()
+
+
+## The fight button: opens the battle docked beside the live board, or shows and hides it once docked.
 func open_fight() -> void:
 	if Store.seat == null or practice:
 		Bus.toast("Fights need a hosted table: host one from the main menu.", Bus.INFO)
@@ -254,6 +291,54 @@ func _show_ai_preview(pv: Dictionary) -> void:
 	var none: Array[Vector2] = []
 	view.overlay.show_path(cells, none, String(pv.get("label", "")), true, view.mpc)
 	_ai_path_shown = true
+
+
+## A roll card is shown: its outcome over the roller's token on the board, for everyone at the table (phase 12,
+## vfx's play_roll_outcome). Silent: the dice tray plays the stings. A roller with no token here shows nothing.
+func _on_roll_shown(entry: Dictionary, outcome: StringName, origin: String) -> void:
+	if view == null or view.vfx == null or not is_instance_valid(view.vfx):
+		return
+	view.vfx.play_roll_outcome(outcome, str(entry.get("roller_id", "")),
+		{"roll_type": origin, "label": str(entry.get("label", "")), "total": int(entry.get("total", 0))})
+
+
+## A player's turn starts while they're on the table: the banner across the top and the "turn.yours" sound,
+## as the battle shows them (ux audit P0 4). A CombatPresenter watches this seat's copy of the state; only
+## its turn cue is played here (the battle's own presenter plays the fight's other sounds and music).
+func _watch_turns(on: bool) -> void:
+	if not on or Store.seat == null:
+		if turn_watch != null:
+			turn_watch.queue_free()
+			turn_watch = null
+		return
+	if turn_banner == null:
+		turn_banner = YourTurnBanner.new()
+		turn_banner.name = "YourTurn"
+		hud.add_child(turn_banner)
+	if turn_watch == null:
+		turn_watch = CombatPresenter.new()
+		turn_watch.name = "TurnWatch"
+		turn_watch.play_cue = func(what: String) -> void:
+			if what == "turn.yours" and not fight_docked():
+				_play_cue(what)
+		add_child(turn_watch)
+		turn_watch.your_turn.connect(_on_your_turn)
+	turn_watch.bind(Store.seat.store, {"id": Store.seat.actor, "role": "player"})
+
+
+func _on_your_turn(combatant_id: String) -> void:
+	if fight_docked() or not is_visible_in_tree() or Store.seat == null:
+		return  # the docked battle shows its own banner; the battle screen, when open, does too
+	turn_banner.show_turn(CombatState.name_of(Store.seat.store.state, combatant_id))
+
+
+func _play_cue(what: String) -> void:
+	var audio := get_node_or_null("/root/Audio")
+	if audio == null or not audio.has_method("play") or not audio.has_method("resolve"):
+		return
+	var ids: Variant = audio.call("resolve", what)
+	if ids is PackedStringArray and not (ids as PackedStringArray).is_empty():
+		audio.call("play", what)
 
 
 ## The board's letterbox bars changed (switched, resized, easing in): the bottom docks follow.
@@ -329,15 +414,30 @@ func toggle_turns() -> void:
 func set_turns_open(open: bool) -> void:
 	_turns_open = open and online
 	turns_drawer.visible = _turns_open
-	if turns_button != null:
-		turns_button.text = "Hide turns" if _turns_open else "Turns"
+	_show_turns_title()
 	_refresh_dm_panel()
 
 
+## "Turns", "Turns (2)" while plans wait for the DM (ux audit P0 8), or "Hide turns" while it's open.
+func _show_turns_title() -> void:
+	if turns_button == null:
+		return
+	if _turns_open:
+		turns_button.text = "Hide turns"
+	else:
+		turns_button.text = ("Turns (%d)" % _pending_turns) if _pending_turns > 0 else "Turns"
+	turns_button.tooltip_text = ("%d turn plan(s) waiting for you. " % _pending_turns if _pending_turns > 0 else "") + "Turn plans and roll requests: what everyone means to do next."
+
+
+## The DM's Table panel stays while the turns are open (ux audit P0 8): the turns and chat column moves over
+## to sit beside it instead of hiding it.
 func _refresh_dm_panel() -> void:
 	super()
-	if _turns_open and dm_panel.visible:
-		dm_panel.visible = false
+	if left_column == null:
+		return  # TableScreen's _init asks before this screen has built its column
+	var beside := dm_panel.visible
+	var w := maxf(dm_panel.size.x, dm_panel.get_combined_minimum_size().x)
+	left_column.offset_left = (UiTokens.SPACE_4 + w + UiTokens.SPACE_2) if beside else float(UiTokens.SPACE_4)
 
 
 func _on_state_changed(path: String) -> void:
@@ -362,6 +462,13 @@ func _on_lobby(lobby_view: Dictionary) -> void:
 	if Net.seat != null and String(Net.seat.actor) != _built_turns_for:
 		_build_turns()
 	game_log.set_people(lobby_view.get("people", []) as Array)
+	seat_tools.show_you(lobby_view.get("you", {}) as Dictionary)
+	if door_tray.visible:
+		var before := door.waiting_names.duplicate()
+		door.show_view(lobby_view)
+		for who: String in door.waiting_names:
+			if not before.has(who) and frame != null:
+				frame.notify("%s is at the door: let them in from the top right." % who)
 	_queue_docks()
 	if phase != "lobby" and not phase.is_empty():
 		_played = true
@@ -432,6 +539,7 @@ func _build_actions() -> void:
 	hud.add_child(corner)
 	scene_button = button("Set the scene", &"", _toggle_scene)
 	scene_button.name = "SetScene"
+	scene_button.tooltip_text = "Hide the table from players while you build it; press again to reveal it."
 	scene_button.visible = false
 	corner.add_child(scene_button)
 	big_view_button = button("Battle screen", &"", open_battle_screen)
@@ -459,6 +567,11 @@ func _build_left_column() -> void:
 	left_column.add_theme_constant_override(&"separation", UiTokens.SPACE_2)
 	left_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(left_column)
+
+	# A player's Raise hand, Step away and X-card, as in the lobby (ux audit P0 9): over the turns and chat.
+	seat_tools = SeatTools.new()
+	seat_tools.visible = false
+	left_column.add_child(seat_tools)
 
 	turns_drawer = PanelContainer.new()
 	turns_drawer.name = "Turns"
@@ -515,9 +628,13 @@ func _build_docks() -> void:
 	roll_cards_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(roll_cards_slot)
 	hud.move_child(roll_cards_slot, 1)  # with the tray, under the table's panels
+	# Live roll cards for every seat (dice): only what this seat may see; they follow /root/Net and free with
+	# the slot.
+	roll_cards = DiceRollCards.attach(roll_cards_slot)
+	roll_cards.roll_shown.connect(_on_roll_shown)
 
 	player_hud = PlayerHud.new()
-	player_hud.answer_requested.connect(open_fight)
+	player_hud.answer_requested.connect(show_fight)  # "Answer" never closes the fight it means to show
 	player_hud.reaction_chosen.connect(_on_reaction_chosen)
 	player_hud.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	player_hud.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -531,7 +648,16 @@ func _build_docks() -> void:
 	dm_tracker.sheet_requested.connect(open_sheet)  # the DM opens any hero's sheet
 	game_log = GameLog.new()
 	game_log.visible = false
+	# The DM's door during play (ux audit P0 10): latecomers let in or turned away, the join code copied.
+	door_tray = PanelContainer.new()
+	door_tray.name = "DoorTray"
+	door_tray.theme_type_variation = &"HudTray"
+	door_tray.custom_minimum_size.x = 300
+	door_tray.visible = false
+	door = DoorPanel.new()
+	door_tray.add_child(door)
 	if frame != null:
+		frame.side_slot.add_child(door_tray)
 		frame.side_slot.add_child(dm_tracker)
 		frame.side_slot.add_child(game_log)
 	else:
@@ -542,6 +668,7 @@ func _build_docks() -> void:
 		corner.offset_right = -UiTokens.SPACE_4
 		corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud.add_child(corner)
+		corner.add_child(door_tray)
 		corner.add_child(dm_tracker)
 		corner.add_child(game_log)
 

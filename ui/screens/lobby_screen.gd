@@ -356,8 +356,11 @@ func _invite_card() -> VBoxContainer:
 	copy.name = "CopyCode"
 	copy.tooltip_text = "Copies just the join code. Friends paste it on Lantern's Join a game screen."
 	row.add_child(copy)
-	row.add_child(_tip(button("Copy invite", &"", copy_invite), "Copies a message ready to send: how to install Lantern, and the join code."))
+	var invite := _tip(button("Copy invite", &"", copy_invite), "Copies a message ready to send: how to install Lantern, and the join code.")
+	invite.name = "CopyInvite"  # unique names, so Help's "Show me" and tests find them (ux audit 27)
+	row.add_child(invite)
 	var fresh := button("New code", &"FlatButton", _new_code)
+	fresh.name = "NewCode"
 	fresh.tooltip_text = "Makes a new code. The old one stops working for newcomers; people already here stay."
 	row.add_child(fresh)
 	c.add_child(row)
@@ -370,6 +373,7 @@ func _invite_card() -> VBoxContainer:
 	var help_row := HBoxContainer.new()
 	help_row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	var help := button("Connection help", &"FlatButton", show_connection_help)
+	help.name = "ConnectionHelp"
 	help.tooltip_text = "What to do if friends can't reach this PC: Windows' network prompt, your router, and what to try next."
 	help_row.add_child(help)
 	fix_it = FixItMenu.new(&"lobby_dm")  # phase 14: Net's Fix-it doctor, checks and fixes in one click
@@ -516,10 +520,13 @@ func _you_card() -> VBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	hand_button = button("Raise hand", &"", func() -> void: _ask("hand", {"up": not bool(_you().get("hand", false))}))
+	hand_button.name = "RaiseHand"
 	hand_button.tooltip_text = "Gets the DM's attention without interrupting. Press it again to lower your hand."
 	row.add_child(hand_button)
-	row.add_child(_tip(button("Step away", &"FlatButton", func() -> void: _ask("step_away", {"away": String(_you().get("status", "here")) != "away"})),
-		"Marks you as away for a moment. Your seat and your hero stay yours. Press it again when you're back."))
+	var away := _tip(button("Step away", &"FlatButton", func() -> void: _ask("step_away", {"away": String(_you().get("status", "here")) != "away"})),
+		"Marks you as away for a moment. Your seat and your hero stay yours. Press it again when you're back.")
+	away.name = "StepAway"
+	row.add_child(away)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)

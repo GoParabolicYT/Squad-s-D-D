@@ -222,7 +222,7 @@
         "Healing brings you back. Only the DM can click the pips by hand to correct them."
       ],
       "where": "Table ▸ hero bar ▸ Answer, or Character sheet ▸ Hit dice & death saves",
-      "tip": "If the pips don't change after a roll from the sheet, tell the DM: they can set them on your sheet.",
+      "tip": "At a table your roll goes to the DM's PC first: the pips change a moment later, when it comes back.",
       "status": "ready",
       "see_also": [
         "heroes.player_hud",
@@ -1729,7 +1729,7 @@
         "Click \"Finish the rest\". Short-rest features and pact slots come back."
       ],
       "where": "Character sheet ▸ header ▸ Rest…",
-      "tip": "If no \"Rolled:\" line appears after a hit-die roll, ask the DM to rest your hero from their PC.",
+      "tip": "At a table each die shows \"Rolling on the DM's table…\" first; \"Finish the rest\" waits until every die is back.",
       "status": "ready",
       "see_also": [
         "heroes.long_rest",
@@ -1788,7 +1788,7 @@
         "A long rest gives back half your hit dice."
       ],
       "where": "Character sheet ▸ Overview ▸ Hit dice & death saves",
-      "tip": "If your HP doesn't go up after \"Spend\", tell the DM: they can heal you or spend it from their PC.",
+      "tip": "At a table the roll goes to the DM's PC first: your HP goes up as soon as it comes back.",
       "status": "ready",
       "see_also": [
         "heroes.short_rest"
@@ -1876,7 +1876,7 @@
         "Click \"Level up\" to keep it."
       ],
       "where": "Character sheet ▸ Level up ▸ Hit points",
-      "tip": "If your roll doesn't show up in the window, take the average or ask the DM to level you up from their PC.",
+      "tip": "At a table the roll shows \"Rolling on the DM's table…\" and \"Level up\" waits until it's back.",
       "status": "ready",
       "see_also": [
         "heroes.level_up",

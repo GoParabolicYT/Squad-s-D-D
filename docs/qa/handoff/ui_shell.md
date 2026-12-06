@@ -1,7 +1,7 @@
 # Handoff: stream ui_shell
 
 Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). State as of
-2026-12-06 06:35. Items 1-9 are this stream's own; the sessions it started today each have a section under
+2026-12-06 07:00. Items 1-9 are this stream's own; the sessions it started today each have a section under
 "Started sessions".
 
 ## Tools (run only in a mirror)
@@ -167,14 +167,104 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 
 - **State:** finished. Its work is items 1 and 5 above. It deleted its mirrors after the 05:20 disk alert.
 
-### Restyle Host and lobby, key binds, pause menu
+### Restyle Host and lobby, key binds, pause menu (stream ui_table)
 
-- **State:** still working at 06:10. Its section arrives by 07:40.
+It covers the game table, host setup, the lobby, Join, the pause menu and the Fix-it entry points.
+- **Handoff:** `docs/qa/handoff/ui_table.md` has the details. That's the stream's files, the gate command for its
+  private mirror `ui_table`, what landed today, each open item (what, where, done, next exact step, test, don't
+  break), and what must not break.
+- **Landed today, tests green:**
+  - D2-UI-01: host setup and the lobby fit 1280 x 720.
+  - The AI move preview path.
+  - The DM's fight dice go to `Net.note_combat_roll`.
+  - The docks follow the board's letterbox bands.
+  - Fix-it in the Join box, the lobby and the pause menu (item 9).
+  - UX audit P0 #3, #4, #8 (ui_table's part), #9 and #10; P1 #13, #19 (the HUD's movement left) and #27.
+  - ui_feedback's `closed` handler.
+  - Live roll cards, with the roll's outcome effect over the roller's token.
+  - The Game Log skips `net.root` (no more "The table caught up." spam).
+- **Top open item:** the AI preview's target ring. It needs a ring helper in the table stream's
+  `game/table/overlay_view.gd`.
+- **Waiting on others:**
+  - cabin: test_app_boot's 'loaded' double-connect.
+  - battle: fight sounds while the panel is closed.
+  - table: #8, the DM panel's scrolling and names instead of raw ids.
+  - phase1: setup_form's proper dropdown fix.
+- **QA UI tour** (1080p, 1440p and 4K, each at 100 % and 150 %): held twice. First, by a parse error in powers'
+  `world_fx_view.gd`, which phase1 fixed at 06:45. Then, by the 06:50 disk freeze: a run started at 06:51 was
+  stopped during its import of QA's copy. The orchestrator's partial lift (about 06:55) allows runs and unfinished
+  imports in existing copies, so the tour may run again in `%TEMP%\lantern_qa`. The counts go into ui_table.md.
 
 ### Graphics tab example pictures
 
-- **State:** waiting for the owner's answer, in that session, on whether it may open `campaign/`. Its section arrives
-  by 07:40.
+Full text: `docs/qa/handoff/graphics_tab.md`. State as of 07:00.
+- **Landed and verified** in a private copy (18 screenshot-harness checks at 1280 x 720, 1600 x 900 and
+  1920 x 1080, with the unit suites passing):
+  - `ui/screens/settings_graphics_tab.gd`: the "About this setting" card has its own column, so it stays in view at
+    720; the pictures are sized to fit; the Enlarge dialog is capped by height; the matching preset gets a gold
+    outline.
+  - `ui/theme/segmented_control.gd`: `set_value` releases the other buttons, and the kept choice stays readable
+    when the whole control is disabled.
+  - `ui/theme/graphics_examples/examples.json` and 16 .webp pictures.
+  - `core/settings/graphics_profile.gd`: Post Low keeps a thinner, coarser volumetric fog.
+  - `tools/ui/capture_graphics_examples.gd`: an `--only=` filter.
+  - `tests/unit/test_graphics_profile.gd`.
+- **Open 1, QA #4: Resolution never reached the table's 3D.** Fixed and landed; one windowed check left.
+  - `services/graphics_service.gd`'s new static `set_up_viewport` gives every viewport render scale = resolution
+    ratio x FSR, times CinematicView's render gain, capped at native. `tests/unit/test_graphics_service.gd` (3)
+    passes. Before, 1080p on a 4K monitor still drew the table at 4K. Now the SubViewport draws exactly the
+    "Draws the table at W x H" size the Graphics tab shows, for every Resolution and FSR pair. Since CinematicView's
+    native pixels (item 3, 06:29), that holds at any interface size too.
+  - Next step: look at the real table, windowed. The DM tour (Open 2) prints `UX RENDER` lines with each
+    SubViewport's 3D scale next to Graphics' render_scale.
+  - Test: `tools/dev/mirror_test.sh <mirror> --filter=test_graphics_service`.
+- **Open 2, QA's QO-UX: the DM + player first-time UX tour.** The harness is ready; it hasn't been run in a
+  window yet.
+  - It checks, as a first-time DM and a first-time player, at 1366 x 768 and 2560 x 1440:
+    - the main menu;
+    - the practice table with its tooltips, dice and pause menu;
+    - host setup's tabs and the host prompts;
+    - the lobby, and Join with a pasted invite, then Ready;
+    - the table while the DM sets the scene, and after the reveal;
+    - the DM's table: Start a fight, and pause;
+    - Settings > Graphics and Controls.
+    Each screen saves a screenshot and a list of every visible button. A script then counts unlabeled buttons,
+    disabled buttons with no reason, tiny text and cut-off labels.
+  - Where: shelved in `docs/qa/private/shelf/graphics_tab/ux_tour_kit/`. It's gitignored, and has a `.gdignore`.
+    Its README.md has the exact steps, and the scripts read LANTERN_GODOT, LANTERN_PROJECT and LANTERN_MIRRORS.
+    The mirror ux_tour was deleted at 06:51 for the disk freeze.
+  - Done: the harness is typed and compiles. The headless host path is verified: it hosts a One-shot table and
+    writes a real invite.
+  - Next exact step: once the orchestrator lifts the freeze and QA says the screen is free:
+    1. Build a private copy with assets, but without campaign/, assets/hq or anything *_8k*.
+    2. Import it through `tools/qa/godot_import.ps1`.
+    3. Follow steps 2-5 of the kit's README.
+    4. Write the findings in `docs/qa/private/ux_tour_<time>.md` and send its name to QA and the orchestrator.
+  - Test: each run prints a `UX SHOT` line per screen and `UX DONE` at the end; `ux_analyse.py` prints the counts.
+  - Must not break:
+    - no campaign/ in the copy;
+    - separate profiles: ux_dm, ux_player and ux_host;
+    - read `docs/qa/quiet_windows.json` first;
+    - write temp files outside the project.
+- **Open 3: the Graphics tab pictures at 75, 100 and 200 % interface size.** Not started. The kit's `_shots.gd`
+  needs only a code copy, no art. When windows are allowed:
+  1. Set display/ui_scale with ui_scale_auto off.
+  2. Shoot the Graphics tab at 1280 x 720 and 1920 x 1080 at each size.
+  3. Check that the picture box fits, the About card stays in view, Enlarge fits the window, and no segment label
+     is clipped.
+- **Open 4, QO-006: the Day 2 area walks.** Not started. The owner's answer on opening campaign/ is still pending
+  in that session's own chat. The orchestrator and QA relayed that the protection is lifted (a project.json rule),
+  but the session waits for the owner's own word. If yes:
+  - follow QO-006 in `docs/qa/orders.json`;
+  - write findings only in `docs/qa/private/area_walks_<area>.md`;
+  - it needs an art copy with campaign/, so it also waits for the freeze to lift.
+- **Must not break:**
+  - Post Low keeps volumetric fog: fog_scale 0.6, fog_detail 0.67, never below a 64 x 48 grid. The test asserts it.
+  - `SegmentedControl.set_value` uses the sibling release; `set_pressed_no_signal` alone leaves two buttons lit.
+  - No CPUParticles2D in the UI. It stops drawing once FSR/TAA is on, an engine bug in Godot 4.7.2, and QA's gate
+    checks for it.
+  - A texture-baking SubViewport opts out of `set_up_viewport` with meta `gfx_ignore` = true.
+    `game/dice/dice_face_sheet.gd:29` still needs it; QA routed that to the dice stream.
 
 ## Parked
 

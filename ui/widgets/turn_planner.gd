@@ -213,8 +213,7 @@ func _refresh_calls(calls: Array) -> void:
 		if res is Dictionary:
 			if String(call.get("status", "")) == "open":
 				var wait := "You rolled %d for %s. Waiting for the others…" % [int((res as Dictionary).get("total", 0)), call["label"]]
-				calls_box.add_child(Screen.label(wait + (("
-" + others) if not others.is_empty() else ""), &"Muted", true))
+				calls_box.add_child(Screen.label(wait + (("\n" + others) if not others.is_empty() else ""), &"Muted", true))
 			continue
 		if String(call.get("status", "")) != "open":
 			continue

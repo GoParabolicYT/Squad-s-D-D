@@ -152,6 +152,7 @@ static func initiative_bonus(state: Dictionary, spec: Dictionary) -> Dictionary:
 			var d := RulesAdapter.derive(rec.get("sheet", {}))
 			var b: Variant = d.get("initiative")
 			return {"bonus": (b as Breakdown).total() if b is Breakdown else 0, "dex": int(CharacterData.read(rec, "sheet/abilities/dex", 10)),
+				"mode": (d.get("rolls", {}) as Dictionary).get("initiative", {}) if d.get("rolls") is Dictionary else {},
 				"label": (b as Breakdown).explain() if b is Breakdown else "Initiative"}
 	var mid := String(spec.get("monster", ""))
 	if not mid.is_empty():
@@ -184,6 +185,7 @@ func roll_initiative(specs: Array) -> Result:
 		var info := initiative_bonus(state, spec)
 		var req := RollRequest.new(&"initiative", "Initiative: %s" % String(spec.get("name", "")), "1d20")
 		req.add_modifier("init", int(info["bonus"]), String(info["label"]))
+		RulesAdapter.apply_roll_mode(req, info.get("mode"))  # the sheet's advantage or disadvantage (exhaustion, items)
 		if bool(spec.get("surprised", false)) and not CombatModule.loses_first_turn():
 			req.add_disadvantage("Surprised")  # the 2024 rule
 		var monster := String(spec.get("character", "")).is_empty()
@@ -274,6 +276,14 @@ func plan_next_turn() -> Result:
 				if not (rolls["recharge"] as Dictionary).has(next_id):
 					(rolls["recharge"] as Dictionary)[next_id] = {}
 				((rolls["recharge"] as Dictionary)[next_id] as Dictionary)[k] = (r.value as RollResult).total
+	# Auras it starts its turn in (a troglodyte's Stench): its save, rolled now (D2-SYS-80).
+	if bool(CombatState.setting(state, "auto_traits")):
+		for aura: Dictionary in CombatFeatures.auras_on(state, nc):
+			var ar := _save_roll(state, nc, String(aura["ability"]), int(aura["dc"]), "Save against %s" % aura["name"])
+			if ar.ok:
+				if not rolls.has("aura"):
+					rolls["aura"] = {}
+				(rolls["aura"] as Dictionary)[String(aura["source"])] = (ar.value as RollResult).to_dict()
 	if CombatState.is_dying(state, nc):
 		var r := dice.roll(RollRequest.new(&"custom", "Death save: %s" % nc.get("name", ""), "1d20"), false)
 		if r.ok:
@@ -416,6 +426,11 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 		req.add_advantage(String(s))
 	for s: Variant in opts.get("disadvantage", []):
 		req.add_disadvantage(String(s))
+	# Pack Tactics on every turn, the DM's too (the AI says it in opts; the "auto_traits" switch turns this off).
+	if bool(CombatState.setting(state, "auto_traits")) and not JSON.stringify(opts.get("advantage", [])).contains("Pack Tactics"):
+		var pack := CombatFeatures.pack_ally(state, a, t)
+		if not pack.is_empty():
+			req.add_advantage("Pack Tactics (%s is next to the target)" % pack)
 	var theirs := Conditions.attacked(CombatState.effects(state, t, td), within)
 	for s: String in theirs["advantage"]:
 		req.add_advantage("%s target" % s)
@@ -706,6 +721,18 @@ func extras_after_hit(attacker_id: String, target_id: String, plan: Dictionary, 
 			seen[lvl] = true
 			out.append({"feature": "divine_smite", "level": lvl, "label": "Divine Smite (%s slot): %s radiant%s" % [CombatModule._ordinal(lvl), CombatFeatures.smite_formula(lvl, undead),
 				" (incl. +1d8 vs undead)" if undead else ""], "why": ""})
+	# A monster's Charge (a boar's tusk) or Pounce (a panther's claw): only after 20 feet straight at the target,
+	# which the DM judges, so it's offered, never applied by itself.
+	if CombatState.home(state, a) != CombatState.HOME_CHARACTER:
+		var ch := CombatFeatures.charge_for(a, String(action.get("name", "")))
+		if not ch.is_empty():
+			var bits: Array[String] = []
+			if not String(ch["damage"]).is_empty():
+				bits.append("+" + String(ch["damage"]))
+			if int(ch["dc"]) > 0:
+				bits.append("DC %d %s save or prone" % [int(ch["dc"]), String(ch["ability"]).capitalize()])
+			out.append({"feature": String(ch["kind"]), "attack": String(ch["attack"]), "label": "%s: %s" % [String(ch["kind"]).capitalize(), ", ".join(PackedStringArray(bits))],
+				"why": "Only if it moved at least 20 feet straight toward the target this turn."})
 	return out
 
 
@@ -757,6 +784,26 @@ func feature(kind: String, actor_id: String, target_id: String, opts: Dictionary
 			var dicts: Array = (dr.value as Dictionary)["dicts"]
 			payload["roll"] = dicts[0]
 			payload["type"] = dtype
+			return _send(CombatModule.FEATURE, payload)
+		"charge", "pounce":
+			# opts {"attack": the attack's name, "crit"}: the extra damage (Charge) and the target's save or prone.
+			var ch := CombatFeatures.charge_for(a, String(opts.get("attack", "")))
+			if ch.is_empty() or String(ch["kind"]) != kind:
+				return Result.fail(&"no_feature", "%s has no %s with that attack." % [a.get("name", ""), kind.capitalize()])
+			payload["attack"] = String(ch["attack"])
+			var hide := CombatState.home(state, a) != CombatState.HOME_CHARACTER and bool(CombatState.setting(state, "hide_monster_rolls"))
+			if not String(ch["damage"]).is_empty():
+				var dmg := String(ch["damage"])
+				var dr := _roll_damage([{"formula": dmg.get_slice(" ", 0), "type": dmg.get_slice(" ", 1)}], kind.capitalize(), bool(opts.get("crit", false)), hide)
+				if not dr.ok:
+					return dr
+				payload["roll"] = ((dr.value as Dictionary)["dicts"] as Array)[0]
+				payload["type"] = dmg.get_slice(" ", 1)
+			if int(ch["dc"]) > 0:
+				var sr := _save_roll(state, t, String(ch["ability"]), int(ch["dc"]), "Save against %s" % kind.capitalize())
+				if not sr.ok:
+					return sr
+				payload["save"] = (sr.value as RollResult).to_dict()
 			return _send(CombatModule.FEATURE, payload)
 	return Result.fail(&"unknown", "Lantern doesn't know that feature.")
 
@@ -822,7 +869,8 @@ func cast(caster_id: String, spell_id: String, level: int, targets: Array, opts:
 			for d: Dictionary in dmg:
 				parts.append({"formula": String(d["formula"]), "type": String(d["type"])})
 			var plan := plan_save(who, {"label": name, "ability": String(s.get("ability", "dex")), "dc": int(nums.get("dc", 10)),
-				"on_success": String(s.get("on_success", "half")), "damage": parts, "spell": spell_id, "source": caster_id, "spend": "", "action_id": spell_id})
+				"on_success": String(s.get("on_success", "half")), "damage": parts, "spell": spell_id, "source": caster_id, "spend": "", "action_id": spell_id,
+				"conditions": CombatSpells.conditions_for(e, int(nums.get("dc", 10)))})
 			if not plan.ok:
 				return plan
 			payload["save"] = (plan.value as Dictionary)["payload"]
@@ -889,7 +937,7 @@ func standard(combatant_id: String, action: String, opts: Dictionary = {}) -> Re
 	if opts.has("target"):
 		payload["target"] = String(opts["target"])
 	if action == "hide":
-		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % c.get("name", ""))
+		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % c.get("name", ""), "stealth")
 		if not r.ok:
 			return r
 		payload["roll"] = (r.value as RollResult).to_dict()
@@ -937,20 +985,33 @@ func contest(attacker_id: String, target_id: String, kind: String) -> Result:
 	var acr := CombatState.skill_bonus(state, t, "acrobatics")
 	var skill := "acrobatics" if acr.total() > ath.total() else "athletics"
 	var mine := CombatState.skill_bonus(state, a, "athletics")
-	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""))
+	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""), "athletics")
 	if not ra.ok:
 		return ra
-	var rd := _check_roll(state, t, acr if skill == "acrobatics" else ath, "%s: %s" % [t.get("name", ""), skill.capitalize()])
+	var rd := _check_roll(state, t, acr if skill == "acrobatics" else ath, "%s: %s" % [t.get("name", ""), skill.capitalize()], skill)
 	if not rd.ok:
 		return rd
 	return _send(CombatModule.CONTEST, {"attacker": attacker_id, "target": target_id, "kind": kind, "roll": (ra.value as RollResult).to_dict(),
 		"defend_roll": (rd.value as RollResult).to_dict(), "defend_skill": skill})
 
 
-func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String) -> Result:
+const SKILL_ABILITY := {"athletics": "str", "acrobatics": "dex", "stealth": "dex", "perception": "wis"}
+
+
+## A check through the dice host; a hero's sheet adds its advantage or disadvantage on that skill (Rage on
+## Athletics, exhaustion, armour on Stealth) from the derived rolls["skill.<id>"].
+func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String, skill: String = "") -> Result:
 	var req := RollRequest.new(&"check", label, "1d20")
 	for p: Dictionary in b.parts:
 		req.add_modifier(String(p["label"]), int(p["value"]))
+	if not skill.is_empty() and CombatState.home(state, c) == CombatState.HOME_CHARACTER:
+		var rolls: Variant = CombatState.derived(state, c).get("rolls")
+		if rolls is Dictionary:
+			RulesAdapter.apply_roll_mode(req, (rolls as Dictionary).get("skill." + skill))
+	elif SKILL_ABILITY.has(skill):
+		# A monster's conditions on its ability checks (poisoned, frightened: disadvantage; the sheet does this for heroes).
+		var mode := Conditions.roll(CombatState.effects(state, c), "check." + String(SKILL_ABILITY[skill]))
+		RulesAdapter.apply_roll_mode(req, mode)
 	var hidden := String(c.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
 	return dice.roll(req, hidden)
 

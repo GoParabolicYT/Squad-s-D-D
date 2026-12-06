@@ -43,6 +43,30 @@ static func pick_tool(t: StringName) -> Callable:
 	return func() -> void: Actions.use_tool(t)
 
 
+## Presses the button called `control_name` where it shows (the table or the lobby use the same names), else
+## opens the guide that says where it is.
+static func press_or_guide(control_name: String, topic: String) -> Callable:
+	return func() -> void: _press_or_guide(control_name, topic)
+
+
+static func _press_or_guide(control_name: String, topic: String) -> void:
+	if not Actions.press(control_name):
+		Actions.open_help(topic)
+
+
+## Rings the control called `control_name` in gold where it shows, else opens the guide.
+static func ring_or_guide(control_name: String, caption: String, topic: String) -> Callable:
+	return func() -> void: _ring_or_guide(control_name, caption, topic)
+
+
+static func _ring_or_guide(control_name: String, caption: String, topic: String) -> void:
+	var c := Actions.find_control(Actions.current_screen(), control_name)
+	if c != null and c.is_visible_in_tree():
+		HelpLayer.call_on_layer(&"ring", [control_name, caption])
+	else:
+		Actions.open_help(topic)
+
+
 ## Sends a keyboard shortcut's input action, so the action runs the same code as its key.
 static func key(action: StringName) -> Callable:
 	return func() -> void:
@@ -195,6 +219,9 @@ static func _party(c: ActionCatalog) -> void:
 		dm.merged({"keywords": ["rest", "short rest", "long rest", "sleep", "camp"], "help": "heroes.party_rest"}))
 	c.add("Party/Back to the lobby (everyone)", "The table's menu: everyone goes back to the lobby with you.", func() -> void: table_menu(),
 		dm.merged({"keywords": ["lobby", "regroup", "pause"], "help": "setup.back_to_lobby_end", "when": Actions.when_table()}))
+	c.add("Party/Let a latecomer in", "Someone who joins late waits at the door: press Let in next to their name. No need to go back to the lobby.",
+		ring_or_guide("Door", "Latecomers wait here: press Let in", "setup.lobby_let_in"),
+		dm.merged({"keywords": ["let in", "latecomer", "late", "waiting", "door", "join mid session", "admit"], "help": "setup.lobby_let_in", "when": Actions.when_online()}))
 
 
 static func _battle(c: ActionCatalog) -> void:
@@ -337,9 +364,11 @@ static func _talk(c: ActionCatalog) -> void:
 		{"keywords": ["whisper", "pm", "private", "secret message"], "help": "story.whisper"})
 	c.add("Talk/Whisper to the DM", "Type /w dm message in the chat.", guide("story.whisper_dm"),
 		{"roles": "player", "keywords": ["whisper dm", "tell dm", "private"], "help": "story.whisper_dm"})
-	c.add("Talk/Raise your hand", "Get the DM's attention without interrupting.", guide("setup.lobby_raise_hand"),
+	c.add("Talk/Raise your hand", "Get the DM's attention without interrupting. Press again to lower it.", press_or_guide("Hand", "setup.lobby_raise_hand"),
 		{"roles": "player", "keywords": ["raise hand", "attention", "question"], "help": "setup.lobby_raise_hand"})
-	c.add("Talk/The X-card", "Tap it whenever something isn't OK. The DM never learns who.", guide("story.x_card"),
+	c.add("Talk/Step away", "Mark yourself away for a moment; your seat and hero stay yours. Press again when you're back.", press_or_guide("Away", "setup.lobby_step_away"),
+		{"roles": "player", "keywords": ["away", "afk", "brb", "break", "step away"], "help": "setup.lobby_step_away"})
+	c.add("Talk/The X-card", "Tap it whenever something isn't OK. The DM never learns who.", press_or_guide("XCard", "story.x_card"),
 		{"roles": "player", "keywords": ["x card", "safety", "uncomfortable", "stop"], "help": "story.x_card"})
 
 
@@ -413,6 +442,9 @@ static func _connection(c: ActionCatalog) -> void:
 		var keys: Array = f[3]
 		c.add("Connection/" + String(f[1]), String(f[2]), func() -> void: doctor(fix),
 			{"roles": "dm" if fix == "cant_host" else "both", "keywords": keys, "help": "fixit." + fix})
+	c.add("Connection/Copy the join code", "Copies the table's join code for a friend; they paste it on Join a game.",
+		press_or_guide("CopyCode", "setup.share_code"),
+		{"roles": "dm", "keywords": ["join code", "invite", "code", "copy code", "share", "friend"], "help": "setup.share_code", "when": Actions.when_online()})
 
 
 static func doctor(fix: String) -> void:

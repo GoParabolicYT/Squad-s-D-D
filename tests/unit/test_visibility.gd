@@ -91,10 +91,10 @@ func test_hidden_events_keep_their_place_in_line() -> void:
 	var note := {"id": "ev1", "seq": 41, "type": String(NotesModule.CREATED), "actor": "dm", "role": "dm", "at_ms": 5, "tx": "t1",
 		"payload": {"note": {"id": "n1", "text": "SECRET_DC_17"}}}
 	var r := vis.project_event(note, PLAYER_V, state)
-	assert_eq(r["event"]["type"], String(ActionRegistry.HIDDEN_EVENT))
+	assert_eq(r["event"]["type"], String(Visibility.ROOT_EVENT), "a fresh copy of the notes as this player may see them")
 	assert_eq(r["event"]["seq"], 41, "same place in line")
 	assert_false(JSON.stringify(r["event"]).contains("SECRET"))
-	assert_true(r["resync"], "a projected module's change reaches players as a fresh view")
+	assert_false(r["resync"], "one module's change doesn't cost a whole snapshot")
 	assert_eq(vis.project_event(note, DM_V, state)["event"], note)
 	var line := {"id": "ev2", "seq": 42, "type": String(ChatModule.POSTED), "payload": {"message": {"id": "m1", "text": "psst"}, "vis": Vis.players(["p_b", "p_c"])}}
 	assert_eq(vis.project_event(line, PLAYER_V, state)["event"]["type"], String(ActionRegistry.HIDDEN_EVENT), "someone else's whisper")

@@ -208,15 +208,15 @@
       "bias": 1.0
      },
      "size_m": [
-      1.226,
-      0.652,
+      1.532,
+      1.522,
       0.988
      ],
      "tris": 32460,
      "sources": [
       "polyhaven/wine_barrel_01"
      ],
-     "fitted_scale": 0.749
+     "fitted_scale": 0.935
     }
    ],
    "yaw": "none"
@@ -1218,15 +1218,14 @@
       "bias": 1.0
      },
      "size_m": [
-      1.504,
-      0.371,
-      0.823
+      2.036,
+      0.489,
+      0.812
      ],
      "tris": 648,
      "sources": [
       "envprops/coffin_open"
-     ],
-     "fitted_scale": 0.725
+     ]
     }
    ],
    "yaw": "none"
@@ -2778,17 +2777,15 @@
       "bias": 1.0
      },
      "size_m": [
-      0.988,
-      0.686,
-      0.588
+      0.877,
+      0.955,
+      0.55
      ],
-     "tris": 8589,
+     "tris": 5993,
      "sources": [
       "envprops/anvil",
-      "polyhaven/sledgehammer_01",
       "polyhaven/wooden_hammer_01"
-     ],
-     "fitted_scale": 0.738
+     ]
     }
    ],
    "yaw": "none"
@@ -2841,18 +2838,18 @@
       "bias": 1.0
      },
      "size_m": [
-      0.658,
-      0.781,
-      0.367
+      1.08,
+      1.281,
+      0.601
      ],
      "tris": 1436,
      "sources": [
       "envprops/signal_horn"
-     ],
-     "fitted_scale": 0.61
+     ]
     }
    ],
-   "yaw": "none"
+   "yaw": "none",
+   "overhang": true
   },
   "statue": {
    "category": "town",
@@ -3044,8 +3041,8 @@
      ]
     },
     {
-     "id": "beside_whole",
-     "scene": "res://game/env/props/scenes/broken_crate/broken_crate_beside_whole.tscn",
+     "id": "spilled",
+     "scene": "res://game/env/props/scenes/broken_crate/broken_crate_spilled.tscn",
      "scale": 1.0,
      "footprint_m": [
       1.219,
@@ -3057,16 +3054,15 @@
       "bias": 1.0
      },
      "size_m": [
-      1.317,
-      0.334,
-      1.014
+      1.291,
+      0.36,
+      1.141
      ],
-     "tris": 6580,
+     "tris": 22440,
      "sources": [
       "envprops/broken_crate",
-      "polyhaven/wooden_crate_02"
-     ],
-     "fitted_scale": 0.721
+      "polyhaven/food_apple_01"
+     ]
     }
    ],
    "yaw": "random"
@@ -3365,16 +3361,648 @@
       "bias": 1.0
      },
      "size_m": [
-      1.418,
-      1.726,
-      0.823
+      1.7,
+      2.3,
+      0.6
      ],
      "tris": 30560,
      "sources": [
       "envprops/herb_rack",
       "polyhaven/wicker_basket_01"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "rug": {
+   "category": "furniture",
+   "label": "Rug",
+   "variants": [
+    {
+     "id": "woven",
+     "scene": "res://game/env/props/scenes/rug/rug_woven.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      2.134
      ],
-     "fitted_scale": 0.75
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      2.951,
+      0.031,
+      1.9
+     ],
+     "tris": 1704,
+     "sources": [
+      "envprops/rug_woven"
+     ]
+    },
+    {
+     "id": "runner",
+     "scene": "res://game/env/props/scenes/rug/rug_runner.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      2.134
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      3.051,
+      0.031,
+      1.0
+     ],
+     "tris": 1704,
+     "sources": [
+      "envprops/rug_runner"
+     ]
+    },
+    {
+     "id": "hide",
+     "scene": "res://game/env/props/scenes/rug/rug_hide.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      2.134
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      2.948,
+      0.026,
+      2.046
+     ],
+     "tris": 112,
+     "sources": [
+      "envprops/rug_hide"
+     ]
+    }
+   ],
+   "yaw": "flip",
+   "tint": [
+    "rug_cloth"
+   ]
+  },
+  "lectern": {
+   "category": "magical",
+   "label": "Lectern with a book",
+   "variants": [
+    {
+     "id": "oak",
+     "scene": "res://game/env/props/scenes/lectern/lectern_oak.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.762,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      0.62,
+      1.203,
+      0.5
+     ],
+     "tris": 1070,
+     "sources": [
+      "envprops/lectern"
+     ]
+    },
+    {
+     "id": "iron",
+     "scene": "res://game/env/props/scenes/lectern/lectern_iron.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.762,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      0.5,
+      1.167,
+      0.447
+     ],
+     "tris": 740,
+     "sources": [
+      "envprops/lectern_iron"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "service_counter": {
+   "category": "town",
+   "label": "Service counter",
+   "variants": [
+    {
+     "id": "plain",
+     "scene": "res://game/env/props/scenes/service_counter/service_counter_plain.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      2.78,
+      1.11,
+      0.7
+     ],
+     "tris": 2594,
+     "sources": [
+      "envprops/service_counter"
+     ]
+    },
+    {
+     "id": "stocked",
+     "scene": "res://game/env/props/scenes/service_counter/service_counter_stocked.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      2.78,
+      1.34,
+      0.7
+     ],
+     "tris": 32322,
+     "sources": [
+      "envprops/service_counter",
+      "polyhaven/brass_goblets",
+      "polyhaven/ceramic_vase_02",
+      "polyhaven/ceramic_vase_04"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "altar": {
+   "category": "magical",
+   "label": "Altar",
+   "variants": [
+    {
+     "id": "stone",
+     "scene": "res://game/env/props/scenes/altar/altar_stone.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.75,
+      1.27,
+      1.0
+     ],
+     "tris": 5068,
+     "sources": [
+      "envprops/altar_stone",
+      "polyhaven/brass_pot_02"
+     ],
+     "flames": [
+      [
+       -0.6,
+       1.282,
+       0.15
+      ],
+      [
+       -0.48,
+       1.212,
+       0.07
+      ],
+      [
+       0.6,
+       1.242,
+       0.15
+      ],
+      [
+       0.5,
+       1.182,
+       0.07
+      ]
+     ]
+    },
+    {
+     "id": "shrine",
+     "scene": "res://game/env/props/scenes/altar/altar_shrine.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.6,
+      1.25,
+      0.968
+     ],
+     "tris": 2384,
+     "sources": [
+      "envprops/altar_bone"
+     ],
+     "flames": [
+      [
+       -0.55,
+       1.262,
+       0.0612
+      ],
+      [
+       0.0,
+       1.162,
+       0.0612
+      ],
+      [
+       0.55,
+       1.222,
+       0.0612
+      ]
+     ]
+    }
+   ],
+   "yaw": "none",
+   "light": true
+  },
+  "runestone": {
+   "category": "magical",
+   "label": "Runestone",
+   "variants": [
+    {
+     "id": "carved",
+     "scene": "res://game/env/props/scenes/runestone/runestone_carved.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.067,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.1,
+      1.723,
+      0.77
+     ],
+     "tris": 786,
+     "sources": [
+      "envprops/runestone"
+     ]
+    }
+   ],
+   "yaw": "flip"
+  },
+  "orb_pedestal": {
+   "category": "magical",
+   "label": "Crystal orb",
+   "variants": [
+    {
+     "id": "column",
+     "scene": "res://game/env/props/scenes/orb_pedestal/orb_pedestal_column.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      0.78,
+      1.21,
+      0.78
+     ],
+     "tris": 1108,
+     "sources": [
+      "envprops/orb",
+      "envprops/plinth"
+     ]
+    },
+    {
+     "id": "low",
+     "scene": "res://game/env/props/scenes/orb_pedestal/orb_pedestal_low.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      0.9,
+      0.87,
+      0.9
+     ],
+     "tris": 1000,
+     "sources": [
+      "envprops/orb",
+      "envprops/plinth_low"
+     ]
+    }
+   ],
+   "yaw": "none",
+   "light": true
+  },
+  "warded_pedestal": {
+   "category": "magical",
+   "label": "Warded pedestal",
+   "variants": [
+    {
+     "id": "orb",
+     "scene": "res://game/env/props/scenes/warded_pedestal/warded_pedestal_orb.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.317,
+      1.138,
+      1.317
+     ],
+     "tris": 3412,
+     "sources": [
+      "envprops/orb",
+      "envprops/plinth",
+      "envprops/ward_ring"
+     ],
+     "fitted_scale": 0.941
+    },
+    {
+     "id": "bust",
+     "scene": "res://game/env/props/scenes/warded_pedestal/warded_pedestal_bust.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.317,
+      1.279,
+      1.317
+     ],
+     "tris": 20084,
+     "sources": [
+      "envprops/plinth",
+      "envprops/ward_ring",
+      "polyhaven/marble_bust_01"
+     ],
+     "fitted_scale": 0.941
+    }
+   ],
+   "yaw": "none",
+   "light": true
+  },
+  "spyglass_stand": {
+   "category": "town",
+   "label": "Spyglass on a tripod",
+   "variants": [
+    {
+     "id": "brass",
+     "scene": "res://game/env/props/scenes/spyglass_stand/spyglass_stand_brass.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.762,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      0.527,
+      1.355,
+      0.823
+     ],
+     "tris": 692,
+     "sources": [
+      "envprops/spyglass_stand"
+     ],
+     "fitted_scale": 0.974
+    }
+   ],
+   "yaw": "random"
+  },
+  "exam_table": {
+   "category": "furniture",
+   "label": "Examination table",
+   "variants": [
+    {
+     "id": "strapped",
+     "scene": "res://game/env/props/scenes/exam_table/exam_table_strapped.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.9,
+      1.02,
+      0.866
+     ],
+     "tris": 2760,
+     "sources": [
+      "envprops/exam_table"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "herb_table": {
+   "category": "furniture",
+   "label": "Herbalist's worktable",
+   "variants": [
+    {
+     "id": "mortar",
+     "scene": "res://game/env/props/scenes/herb_table/herb_table_mortar.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.6,
+      1.029,
+      0.85
+     ],
+     "tris": 1612,
+     "sources": [
+      "envprops/herb_table"
+     ]
+    },
+    {
+     "id": "basket",
+     "scene": "res://game/env/props/scenes/herb_table/herb_table_basket.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.6,
+      1.029,
+      0.941
+     ],
+     "tris": 19462,
+     "sources": [
+      "envprops/herb_table",
+      "polyhaven/wicker_basket_02"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "fish_rack": {
+   "category": "town",
+   "label": "Drying fish rack",
+   "variants": [
+    {
+     "id": "drying",
+     "scene": "res://game/env/props/scenes/fish_rack/fish_rack_drying.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.85,
+      1.572,
+      0.619
+     ],
+     "tris": 3224,
+     "sources": [
+      "envprops/fish_rack"
+     ]
+    }
+   ],
+   "yaw": "none"
+  },
+  "fishing_nets": {
+   "category": "town",
+   "label": "Fishing nets",
+   "variants": [
+    {
+     "id": "heap",
+     "scene": "res://game/env/props/scenes/fishing_nets/fishing_nets_heap.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.641,
+      0.372,
+      0.903
+     ],
+     "tris": 3556,
+     "sources": [
+      "envprops/fishing_nets"
+     ]
+    }
+   ],
+   "yaw": "random"
+  },
+  "wine_press": {
+   "category": "town",
+   "label": "Wine press",
+   "variants": [
+    {
+     "id": "screw",
+     "scene": "res://game/env/props/scenes/wine_press/wine_press_screw.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.829
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "bias": 1.0
+     },
+     "size_m": [
+      1.65,
+      1.85,
+      1.24
+     ],
+     "tris": 3262,
+     "sources": [
+      "envprops/wine_press"
+     ]
     }
    ],
    "yaw": "none"

@@ -232,8 +232,9 @@ func _on_receive(p: ENetPacketPeer) -> void:
 	var bytes := p.get_packet()
 	if not _ids.has(p):
 		return
-	if bytes.size() > Envelope.MAX_BYTES:
-		return  # nobody sends this much honestly; Envelope would refuse it anyway
+	# No size check here: a big join welcome must reach a player whole, and anything too big is refused by
+	# Envelope.decode with a reason someone sees (D2-SYS-74: a 1 MiB check here dropped big tables silently).
+	# ENet itself never reassembles more than 32 MiB.
 	messages_received += 1
 	bytes_received += bytes.size()
 	message_received.emit(_ids[p], bytes.get_string_from_utf8())

@@ -32,8 +32,9 @@ const FILTER_TIPS := {
 }
 const ICONS := {"rolls": "🎲", "combat": "⚔", "chat": "💬", "story": "📜", "party": "⚑"}
 const MAX_LINES := 400
-## Event types that are table chatter, not news: never logged.
-const SKIP_TYPES: Array[StringName] = [&"net.hidden", &"chat.reaction.toggled", &"chat.message.removed", &"combat.state.changed", &"combat.log.removed"]
+## Event types that are table chatter, not news: never logged. net.root carries a catch-up of the shared state
+## (camera, notes, calendar...): the change it brings is the news, not the catch-up itself.
+const SKIP_TYPES: Array[StringName] = [&"net.hidden", &"net.root", &"chat.log.trimmed", &"chat.reaction.toggled", &"chat.message.removed", &"combat.state.changed", &"combat.log.removed"]
 ## Event type prefixes for each category ("party" is everything else).
 const STORY_PREFIXES: Array[String] = ["story.", "quest", "journal", "handout", "calendar", "lore", "clock", "powers.", "overland.", "world.", "npc", "faction", "time.", "weather"]
 

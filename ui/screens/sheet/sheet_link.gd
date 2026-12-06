@@ -64,8 +64,11 @@ func use_table() -> void:
 		Net.sheet_rolled.connect(_on_table_rolled)
 
 
-## Rolls waiting for the DM's PC to answer (a player's own rolls).
-var _waiting := 0
+## Rolls waiting for the DM's PC to answer (a player's own rolls at a table), oldest first:
+## {"request": the request (the same Dictionary Net.sheet_rolled brings back), "done": Callable(result)}.
+var _waiting: Array[Dictionary] = []
+## A roll the table refused never comes back: past this many, the oldest waiting one is dropped.
+const MAX_WAITING := 16
 
 
 func _table_roll(request: Dictionary) -> Dictionary:
@@ -73,18 +76,35 @@ func _table_roll(request: Dictionary) -> Dictionary:
 	if r.is_empty():
 		return RollHook.provisional_roll(request)  # no table, or something the table's dice don't roll this way
 	if bool(r.get("pending", false)):
-		_waiting += 1
 		Bus.toast("Rolling %s on the DM's table…" % String(request.get("label", "")), Bus.INFO)
 	return r
 
 
 func _on_table_rolled(request: Dictionary, result: Dictionary) -> void:
-	if _waiting <= 0:
-		return  # the DM's own rolls come back at once from sheet_roll
-	_waiting -= 1
-	last_result = result
-	rolled.emit(request, result)
-	_announce(request, result)
+	answer(request, result)
+
+
+## The DM's PC rolled one of this link's waiting rolls (Net.sheet_rolled lands here): shows it and hands it
+## to whoever asked with roll_then. False when the request isn't one this link is waiting for (another
+## sheet's roll, or the DM's own, which came back at once).
+func answer(request: Dictionary, result: Dictionary) -> bool:
+	for i in range(_waiting.size()):
+		if not is_same(_waiting[i]["request"], request):
+			continue
+		var done: Callable = _waiting[i]["done"]
+		_waiting.remove_at(i)
+		last_result = result
+		rolled.emit(request, result)
+		_announce(request, result)
+		if done.is_valid() and result.has("total"):
+			done.call(result)
+		return true
+	return false
+
+
+## How many rolls are still waiting for the DM's PC.
+func waiting() -> int:
+	return _waiting.size()
 
 
 func _drop_store() -> void:
@@ -156,15 +176,29 @@ func act(request: Dictionary, intent: String = "") -> Dictionary:
 	return roll(request)
 
 
-## Rolls a request through the dice hook (or provisionally) and shows the result.
+## Rolls a request through the dice hook (or provisionally) and shows the result. At a table a player's
+## roll is answered later by the DM's PC: this returns {"pending": true, ...} then. When the result changes
+## the sheet, use roll_then.
 func roll(request: Dictionary, quiet: bool = false) -> Dictionary:
+	return roll_then(request, Callable(), quiet)
+
+
+## Rolls a request and calls `done(result)` once the result is known: at once for a local roll or the
+## DM's own, or when the DM's PC answers a player's roll. Death saves, hit dice and level-up hit points
+## record their roll this way, so a player's roll at a table is never lost. Returns what roll() returns.
+func roll_then(request: Dictionary, done: Callable, quiet: bool = false) -> Dictionary:
 	var result: Dictionary = roller.call(request) if roller.is_valid() else RollHook.provisional_roll(request)
 	last_result = result
 	if bool(result.get("pending", false)):
-		return result  # the DM's PC answers later (_on_table_rolled)
+		_waiting.append({"request": request, "done": done})
+		if _waiting.size() > MAX_WAITING:
+			_waiting.pop_front()
+		return result  # the DM's PC answers later (answer)
 	rolled.emit(request, result)
 	if not quiet:
 		_announce(request, result)
+	if done.is_valid() and result.has("total"):
+		done.call(result)
 	return result
 
 

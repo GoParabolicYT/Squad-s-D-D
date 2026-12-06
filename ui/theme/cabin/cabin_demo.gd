@@ -4,7 +4,8 @@ extends Node
 ## the table, and how long the cabin takes to appear (and the longest frame while it does).
 ##   godot --path <mirror> res://ui/theme/cabin/cabin_demo.tscn -- --shot <absolute folder>
 ##       every tier in --tiers (default high,low) at every size in --sizes (default 1366x768,2560x1440), then quits
-##   ... -- --perf [--shot <folder>]        frame times per tier at 1366x768 (written to the folder as JSON too)
+##   ... -- --perf [--shot <folder>] [--size 2560x1440] [--fsr]   frame times per tier (default 1366x768; --fsr
+##       renders through FSR 2.2 at Quality), written to the folder as JSON too
 ##   ... -- --menu --shot <folder> [--sizes ...] [--tiers ...]   the real main menu with the cabin behind it (as
 ##       main_menu.gd will have it: CabinBackdrop, cinematic bars and all), shot in the room and at the table
 ##   ... -- --listen <folder> [--seconds 60]   the cabin with its sounds and the menu music for a minute, logging
@@ -233,10 +234,15 @@ func _render_menu(args: PackedStringArray) -> void:
 func _perf(args: PackedStringArray) -> void:
 	var tiers := _arg(args, "--tiers", "high,low").split(",", false)
 	var at := _parse_size(_arg(args, "--size", "1366x768"))
+	# --fsr: FSR 2.2 at Quality (2/3 of the size in each direction), as the spec's 1440p budget is set.
+	var fsr := args.has("--fsr")
+	if fsr:
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		viewport.scaling_3d_scale = 1.0 / 1.5
 	var all: Array[Dictionary] = []
 	for t: String in tiers:
 		var info: Dictionary = await _show(t, at, false)
-		var row := {"tier": t, "size": "%dx%d" % [at.x, at.y], "adapter": RenderingServer.get_video_adapter_name()}
+		var row := {"tier": t, "size": "%dx%d" % [at.x, at.y], "fsr2_quality": fsr, "adapter": RenderingServer.get_video_adapter_name()}
 		row.merge(info)
 		for shot: String in ["room", "table"]:
 			_pose(shot)
@@ -249,7 +255,7 @@ func _perf(args: PackedStringArray) -> void:
 		all.append(row)
 	if not out_dir.is_empty():
 		DirAccess.make_dir_recursive_absolute(out_dir)
-		var f := FileAccess.open(out_dir.path_join("perf_%dx%d.json" % [at.x, at.y]), FileAccess.WRITE)
+		var f := FileAccess.open(out_dir.path_join("perf_%dx%d%s.json" % [at.x, at.y, "_fsr" if fsr else ""]), FileAccess.WRITE)
 		if f != null:
 			f.store_string(JSON.stringify(all, "  "))
 			f.close()

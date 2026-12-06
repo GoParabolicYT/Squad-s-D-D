@@ -40,8 +40,9 @@ static func hp_temp(record: Dictionary) -> int:
 
 
 ## Damage through temp HP, then immunity → resistance → vulnerability, death saves at 0 HP, massive damage,
-## and the concentration reminder.
-static func damage(record: Dictionary, derived: Dictionary, amount: int, damage_type: String = "", magical: bool = false, crit: bool = false) -> Result:
+## and the concentration reminder. `same_hit`: a later part of one hit (a sword's slashing, then its fire): at
+## 0 HP only the hit's first part costs death saves (SRD: one failure per hit, two on a critical hit).
+static func damage(record: Dictionary, derived: Dictionary, amount: int, damage_type: String = "", magical: bool = false, crit: bool = false, same_hit: bool = false) -> Result:
 	if amount <= 0:
 		return Result.fail(&"no_change", "Enter how much damage, like 7.")
 	var vulnerable: Array = Effects.values(derived.get("effects", []), "damage", "vulnerable", {})
@@ -68,17 +69,21 @@ static func damage(record: Dictionary, derived: Dictionary, amount: int, damage_
 	var dropped := false  # down to 0 HP (or dead): concentration simply ends, no save
 	if left > 0:
 		if cur <= 0:
-			# Already down: each hit is a failed death save (a critical hit, two).
+			# Already down: each hit is a failed death save (a critical hit, two), and any damage ends "stable".
+			if bool(CharacterData.read(record, "sheet/flags/stable", false)):
+				ops.append(CharacterData.set_op(record, "sheet/flags/stable", null))
+				what += ". No longer stable"
 			var fails := int(CharacterData.read(record, "sheet/death_saves/failures", 0))
-			var add := 2 if crit else 1
+			var add := 0 if same_hit else (2 if crit else 1)
 			if left >= mx:
 				add = 3
 				what += ". Massive damage: instant death"
-			ops.append(CharacterData.set_op(record, "sheet/death_saves/failures", mini(3, fails + add)))
-			if fails + add >= 3:
+			if add > 0:
+				ops.append(CharacterData.set_op(record, "sheet/death_saves/failures", mini(3, fails + add)))
+			if add > 0 and fails + add >= 3:
 				ops.append(CharacterData.set_op(record, "sheet/flags/dead", true))
 				what += ". Three failed death saves: dead"
-			else:
+			elif add > 0:
 				what += ". %d failed death save%s" % [add, "" if add == 1 else "s"]
 		else:
 			var after := cur - left

@@ -66,7 +66,8 @@ func test_fire_bolt_is_a_spell_attack_with_no_slot() -> void:
 	assert_eq(int((Kit.named(s, "Sample Wizard")["economy"] as Dictionary)["action"]), 0, "it takes the action")
 	var atk := Kit.log_of(s, "attack").back() as Dictionary
 	assert_has(String((atk["detail"] as Array)[0]), "1d20 (15)")
-	assert_has(String((atk["detail"] as Array)[0]), "= 20 vs AC 15: hit")
+	assert_has(String((atk["detail"] as Array)[0]), "= 20: hit", "the players: the goblin's AC stays hidden")
+	assert_has(String((atk["dm_detail"] as Array)[0]), "= 20 vs AC 15: hit", "the DM sees it")
 	assert_eq(String((Kit.log_of(s, "spell")[0] as Dictionary)["text"]), "Sample Wizard casts Fire Bolt on Goblin.")
 
 

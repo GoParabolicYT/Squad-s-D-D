@@ -208,6 +208,16 @@ func _one(job: Dictionary) -> void:
 		ap0.pause()
 		await get_tree().process_frame
 		rep["lowest_bone_idle_m"] = snappedf(_lowest_bone(probe), 0.001)
+		# How big the creature really stands (the skeleton's joints at the idle pose: the bounding box of the mesh is the bind pose and says little).
+		# Joints sit inside the body, so the height is a little under the visible height (feet joints above the sole, the head joint below the crown).
+		var ip: PackedVector3Array = _bone_positions(probe)
+		if ip.size() > 0:
+			var lo: Vector3 = ip[0]
+			var hi: Vector3 = ip[0]
+			for b3: Vector3 in ip:
+				lo = Vector3(minf(lo.x, b3.x), minf(lo.y, b3.y), minf(lo.z, b3.z))
+				hi = Vector3(maxf(hi.x, b3.x), maxf(hi.y, b3.y), maxf(hi.z, b3.z))
+			rep["idle_joint_extent_m"] = [snappedf(hi.x - lo.x, 0.01), snappedf(hi.y - lo.y, 0.01), snappedf(hi.z - lo.z, 0.01)]
 	if an.loop_mode != Animation.LOOP_NONE:
 		# Popping at the loop point: how far the farthest bone jumps between the first instant of the clip and its last one.
 		ap0.play(clip)

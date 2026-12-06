@@ -58,6 +58,7 @@
   "memory_growth_mb_max": 64,
   "late_join_ms_max": 15000,
   "reconnect_ms_max": 40000,
+  "stall_ms_max": 45000,
   "resume_ms_max": 60000
  },
  "hostile": {"flood": 1500, "oversized_kb": 1400, "deep_nesting": 20000}

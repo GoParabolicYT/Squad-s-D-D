@@ -19,6 +19,7 @@ var _sel_label: Label
 var _mode_pick: OptionButton
 var _mode_label: Label
 var _count: Label
+var _ready_label: Label
 var _scroll: ScrollContainer
 var _pending := false
 var _first := true
@@ -58,8 +59,29 @@ func on_enter() -> void:
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_child(_grid)
 	link.changed.connect(_on_changed)
-	resized.connect(_layout)
+	_scroll.resized.connect(_layout)
 	_fill()
+	if link.is_dm():
+		Actions.add("Party/Short rest (selected or everyone)", "A short rest for the heroes ticked on the party screen, or everyone.", act_short_rest,
+			{"roles": "dm", "keywords": ["short rest", "rest", "hit dice"]})
+		Actions.add("Party/Long rest (selected or everyone)", "A long rest for the heroes ticked on the party screen, or everyone.", act_long_rest,
+			{"roles": "dm", "keywords": ["long rest", "rest", "sleep"]})
+		Actions.add("Party/Grant a milestone level", "Milestone levelling: the ticked heroes (or everyone) may level up once.", act_grant_level,
+			{"roles": "dm", "keywords": ["milestone", "level", "level up"]})
+
+
+func act_short_rest() -> void:
+	_group_rest("short_rest")
+
+
+func act_long_rest() -> void:
+	_group_rest("long_rest")
+
+
+func act_grant_level() -> void:
+	var r := SheetCore.grant_level(link, _targets())
+	if r.ok:
+		Bus.toast("Granted a level: %s." % _names(_targets()), Bus.SUCCESS, "Undo", link.undo)
 
 
 func on_resume() -> void:
@@ -85,9 +107,10 @@ func _toolbar() -> Control:
 	bar.add_theme_constant_override("separation", UiTokens.SPACE_3)
 	var head := VBoxContainer.new()
 	head.add_theme_constant_override("separation", -2)
-	head.add_child(SheetStyle.banner("Heroes at the table" if Store.is_open() else ("Your heroes" if not link.is_dm() else "The party"), UiTokens.SIZE_SMALL))
-	_count = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.faint())
+	_count = SheetStyle.banner("", UiTokens.SIZE_SMALL)
 	head.add_child(_count)
+	_ready_label = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.gold_bright())
+	head.add_child(_ready_label)
 	bar.add_child(head)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -106,11 +129,13 @@ func _toolbar() -> Control:
 	bar.add_child(_sel_label)
 	var all := Button.new()
 	all.text = "Select all"
+	all.tooltip_text = "Tick every hero, for an award, a level or a rest."
 	SheetStyle.quiet_button(all)
 	all.pressed.connect(func() -> void: _select_all(true))
 	bar.add_child(all)
 	var none := Button.new()
 	none.text = "Clear"
+	none.tooltip_text = "Untick every hero (then actions apply to everyone)."
 	SheetStyle.quiet_button(none)
 	none.pressed.connect(func() -> void: _select_all(false))
 	bar.add_child(none)
@@ -127,10 +152,7 @@ func _toolbar() -> Control:
 	_grant.text = "Grant a level"
 	SheetStyle.quiet_button(_grant, UiTokens.GOLD)
 	_grant.tooltip_text = "Milestone levelling: the selected heroes (or everyone) may level up once."
-	_grant.pressed.connect(func() -> void:
-		var r := SheetCore.grant_level(link, _targets())
-		if r.ok:
-			Bus.toast("Granted a level: %s." % _names(_targets()), Bus.SUCCESS, "Undo", link.undo))
+	_grant.pressed.connect(act_grant_level)
 	bar.add_child(_grant)
 	_award = Button.new()
 	_award.text = "Award XP…"
@@ -239,7 +261,9 @@ func _fill() -> void:
 	for r: Dictionary in heroes:
 		if bool(SheetCore.progress(link, r)["ready"]):
 			ready += 1
-	_count.text = "%d hero%s%s" % [heroes.size(), "" if heroes.size() == 1 else "es", (" · %d ready to level up" % ready) if ready > 0 else ""]
+	_count.text = "%d hero%s%s" % [heroes.size(), "" if heroes.size() == 1 else "es", " at the table" if Store.is_open() else ""]
+	_ready_label.text = ("★ %d ready to level up" % ready) if ready > 0 else "Everyone's XP, HP and conditions, live."
+	_ready_label.add_theme_color_override("font_color", SheetStyle.gold_bright() if ready > 0 else SheetStyle.faint())
 	var mode := SheetCore.levelling(link)
 	if _mode_pick != null:
 		_mode_pick.select(1 if mode == "milestone" else 0)
@@ -272,8 +296,8 @@ func _update_toolbar() -> void:
 	_rest.text = "Rest (%d) ▾" % n if n > 0 else "Rest ▾"
 
 
-## Cards per row from the width: 390 px or more each, rows balanced (six heroes: 3 + 3, or one row of six
-## on a wide screen).
+## Cards per row from the width: 390 px or more each, at most three (six heroes: 3 + 3) unless the screen
+## is very wide, rows balanced.
 func _layout() -> void:
 	if _grid == null:
 		return
@@ -282,7 +306,8 @@ func _layout() -> void:
 		if (c as Control).visible:
 			n += 1
 	var w := maxf(_scroll.size.x if _scroll != null and _scroll.size.x > 0.0 else size.x - 48.0, 400.0)
-	var per := clampi(int(w / 390.0), 1, maxi(1, n))
+	var most := 3 if w < 2600.0 else 6
+	var per := clampi(int(w / 390.0), 1, mini(most, maxi(1, n)))
 	var rows := int(ceil(float(n) / per))
 	per = int(ceil(float(n) / maxi(1, rows)))
 	_grid.columns = maxi(1, per)
@@ -313,6 +338,7 @@ func _adder() -> Control:
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	var nb := Button.new()
 	nb.text = "New"
+	nb.tooltip_text = "Build a new hero, step by step."
 	SheetStyle.quiet_button(nb, UiTokens.GOLD)
 	nb.pressed.connect(func() -> void: Bus.go(&"builder", {"link": link}))
 	row.add_child(nb)
@@ -331,6 +357,7 @@ func _adder() -> Control:
 	row.add_child(st)
 	var ib := Button.new()
 	ib.text = "Import"
+	ib.tooltip_text = "Import a hero from a Lantern character file."
 	SheetStyle.quiet_button(ib)
 	ib.pressed.connect(_import)
 	row.add_child(ib)
@@ -358,6 +385,7 @@ func _import() -> void:
 	m.set_title("Import a character")
 	m.set_message("Paste the contents of a Lantern character file (.lantern.json), or a character sheet in Lantern's JSON.")
 	var te := TextEdit.new()
+	te.tooltip_text = "Paste the character file's text here."
 	te.custom_minimum_size = Vector2(440, 200)
 	te.placeholder_text = "{\"kind\": \"lantern.character.export\", ...}"
 	m.body.add_child(te)

@@ -119,3 +119,11 @@ func test_suggestions_fit_the_moment() -> void:
 	assert_true(dm.size() >= 4)
 	for t: Dictionary in _index.suggested({"role": "player", "screen": "table"}):
 		assert_true(String(t.get("roles", "both")) != "dm")
+
+
+## monster_ai's new states have guides: the AI waiting on a hero's Shield, and the lair it never plays.
+func test_the_enemy_ai_waiting_and_the_lair_have_guides() -> void:
+	assert_has(_top("ai waiting shield", "dm"), "combat.ai_shield_question")
+	assert_has(_top("waiting for the hero's answer", "dm"), "combat.ai_shield_question")
+	assert_has(_top("lair actions you play them", "dm"), "combat.ai_lair")
+	assert_false(_top("ai waiting shield", "player").has("combat.ai_shield_question"), "players never see DM guides")

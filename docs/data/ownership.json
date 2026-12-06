@@ -421,6 +421,21 @@
     "game/looks/looks_library.gd (_set_globals cache; dusk/night fog values)"
    ],
    "rule": "re-read each file right before every edit; small targeted edits; run test_release*, test_dm_pack*, test_vault_service and test_looks* in your own copy before landing; ui_shell's 03:58 undo claim ended 05:36"
+  },
+  {
+   "who": "net (orchestrator helper a813b066514877f3c)",
+   "from": "2026-12-06 08:00",
+   "until": "2026-12-06 09:45",
+   "why": "phase1 stops at 08:00; multiplayer fixes it has not landed move to net: T9 ROOT_EVENT registration, T10 host history trim, T11 asset throttle + channel 1, PEER_TIMEOUT 30 s, join secret kept across a DM restart, overland secrets on the host, client resume watchdog",
+   "files": [
+    "core/events/action_registry.gd (T9 only)",
+    "core/state/state_store.gd (T10 history trim only; UNDO_DEPTH stays 25)",
+    "core/net/assets/data/assets.json (T11)",
+    "core/net/enet_transport.gd (PEER_TIMEOUT_MAX_MS, asset channel)",
+    "services/net_service.gd (_secret_for persistence, _give_overland_reveals line)",
+    "core/net/client_session.gd and services/net*.gd (watchdog, if time)"
+   ],
+   "rule": "only what phase1 has not landed (read phase1.md first); re-read before every edit; dry-run then verified batches with test_online, test_lobby, test_session, test_snapshot, test_store, test_undo_depth, test_overland, test_app_boot"
   }
  ]
 }

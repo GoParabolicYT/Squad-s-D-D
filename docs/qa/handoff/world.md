@@ -66,16 +66,15 @@
   path and the fallback path, depending on `EnvLibrary.has`.
 - Docs in `world/PROP_KIT.md`.
 
-**Not yet seen on screen**
-- In the mirror, the HQ gltf files lost their `.import` sidecars when the disk filled. `has()` therefore
-  returned false, and the sites kept their stylised trees.
+**Seen on screen (DM-view shots at 06:42, after re-importing the HQ models in the mirror)**
+- The library trees stand on the ground at a meadow site and at a camp site, with the scatters around the camp.
+- If `has()` is false on a PC, the HQ gltf files have no `.import` sidecars (the disk filled at 05:20 and
+  05:27). Run `--import` once.
 
 **Next**
-1. On a PC with imported HQ models, open the overland as DM. Or run `tools/world/site_shots.tscn -- --shot <dir>`
-   with `--with=assets,world,campaign`.
-2. Check that the library trees stand on the ground.
-3. Zoom out past 400 m from the trees. Check that they swap to the stylised trees with no gap and no doubles.
-4. Check that the scatters stay inside their zones.
+1. Open the overland as DM, or run `tools/world/site_shots.tscn -- --shot <dir>` with
+   `--with=assets,world,campaign`. The tool now waits until the world has finished building before each shot.
+2. Zoom out past 400 m from the trees. Check that they swap to the stylised trees with no gap and no doubles.
 
 **Watch**
 - The island trees are heavy (one model file is 60 MB). Keep library trees to a handful per site.
@@ -83,9 +82,12 @@
 
 ### 2. Site look fixes still open
 
-- **Large rock outcrops on steep slopes sink into the hill.** They are placed at the lowest point under their
-  footprint. Next: split them into smaller props in the site file, or add a slope-following option to
-  `WorldCampKit._outcrop`.
+- **Large rock outcrops on steep slopes sank into the hill** (each is placed at the lowest point under its
+  footprint). The DM's site file now splits long outcrops into pieces of about 11 m; in the 06:42 shots they
+  show as a line of rocks along the slope. A slope-following option in `WorldCampKit._outcrop` would make
+  the split unnecessary.
+- **Meadow turf ended in a stepped square edge.** Fixed: the outer band's tiles shrink and turn
+  (`WorldSites._turf`). Tested in `test_a_tall_grass_meadow_grows_head_high_grass_on_the_ground`.
 - **Rivers at night read as a grey ribbon with light dashes.** env_nature's shared water shader will replace
   `world/shaders/river.gdshader` (ticket pending).
 

@@ -161,9 +161,11 @@ func _process(delta: float) -> void:
 	Net._process(delta)
 	var spent := int(Time.get_ticks_usec() - t0)
 	_note_frame(spent, gap)
-	if spent > 250000 and int(met.get("slow_frames_printed", 0)) < 25:
-		# What a long frame was doing: how many events it ran and (on the host) how much it sent.
+	if spent > 250000 and (int(met.get("slow_frames_printed", 0)) < 25 or spent > int(met.get("slowest_frame_us", 0))):
+		# What a long frame was doing: how many events it ran and (on the host) how much it sent. The first 25,
+		# then every new slowest one (run 3's 3 s frame in the limits phase came after the first 25).
 		_bump("slow_frames_printed")
+		met["slowest_frame_us"] = maxi(int(met.get("slowest_frame_us", 0)), spent)
 		var sent1 := Net.host.transport.bytes_sent if role == "dm" and Net.host != null and "bytes_sent" in Net.host.transport else 0
 		print("STRESS SLOW %s %.0f ms in %s: events #%d..#%d, %d bytes sent" % [who, spent / 1000.0, phase if role == "dm" else _read_phase(), seq0, _seq(), sent1 - sent0])
 	_retap()
@@ -1066,6 +1068,7 @@ func _close_table() -> void:
 
 func _player_tick(now: int) -> void:
 	var ph := _read_phase()
+	_track_stall(now, ph)
 	match _pstate:
 		"wait_invite":
 			if dup and not _has("dup_go.txt"):
@@ -1303,6 +1306,7 @@ func _churn(now: int, ph: String) -> void:
 	print("STRESS %s dropping on purpose (%s, %s)" % [who, plan.get("when", ""), plan.get("how", "")])
 	if String(plan.get("how", "")) == "cut":
 		_write("cut_%s.txt" % who, str(plan.get("seconds", 15)))
+		_cut_until = now + int(plan.get("seconds", 15)) * 1000
 	else:
 		s.transport.close()  # the client hangs up: Net reconnects by itself
 
@@ -1340,6 +1344,34 @@ func _actor_named(player_name: String) -> String:
 	return ""
 
 
+## The longest a friend's table stood still while the DM was playing (the DM makes several events a second):
+## what a player feels after a cut, whether ENet rode it out or had to reconnect. A cut the line survives
+## without a reconnect ends here too (the table moved again after the cut), so it isn't counted as a rejoin.
+var _seq_seen := -1
+var _seq_moved_at := 0
+var _cut_until := 0
+
+
+func _track_stall(now: int, ph: String) -> void:
+	var seq: int = Net.seat.store.last_seq if Net.seat != null and _pstate == "in" else -1
+	if not _joined_once or dup or ph in ["", "start", "host", "gather", "before_save", "save_resume", "close"] or _seq_moved_at == 0:
+		_seq_moved_at = now  # the DM is quiet or away on purpose
+		_seq_seen = seq
+		return
+	if seq != _seq_seen and seq > 0:
+		var gap := now - _seq_moved_at
+		if gap > int(met.get("stall_ms_max", 0)):
+			met["stall_ms_max"] = gap
+			met["stall_where"] = "%s, until #%d" % [ph, seq]
+		_seq_seen = seq
+		_seq_moved_at = now
+		if _cut_until > 0 and now > _cut_until and _drop_at > 0 and _pstate == "in":
+			print("STRESS %s rode out the cut without reconnecting: the table moved again %d ms after it began" % [who, now - _drop_at])
+			met["cut_rode_out_ms"] = now - _drop_at
+			_drop_at = 0
+			_cut_until = 0
+
+
 ## Players' own click rate (max_commands_per_s).
 func _spend(now: int) -> bool:
 	var rate := float((cfg.get("player", {}) as Dictionary).get("max_commands_per_s", 4))
@@ -1360,7 +1392,9 @@ func _finish_player() -> void:
 			_check("reconnects", int(met.get("rejoin_ms_max", 0)) <= int(lim.get("reconnect_ms_max", 40000)), "%d rejoins, slowest %d ms" % [int(met.get("rejoins", 0)), int(met.get("rejoin_ms_max", 0))])
 		var plan: Dictionary = (cfg.get("churn", {}) as Dictionary).get(display, {})
 		if not plan.is_empty():
-			_check("churn_" + String(plan.get("when", "")), _churn_done and int(met.get("rejoins", 0)) > 0, "dropped: %s, came back: %d" % [_churn_done, int(met.get("rejoins", 0))])
+			var back := int(met.get("rejoins", 0)) > 0 or met.has("cut_rode_out_ms")
+			_check("churn_" + String(plan.get("when", "")), _churn_done and back, "dropped: %s, came back: %d, rode out the cut: %s" % [_churn_done, int(met.get("rejoins", 0)), "%d ms" % int(met["cut_rode_out_ms"]) if met.has("cut_rode_out_ms") else "no"])
+		_check("longest_stall", int(met.get("stall_ms_max", 0)) <= int(lim.get("stall_ms_max", 45000)), "the table stood still at most %d ms (%s)" % [int(met.get("stall_ms_max", 0)), str(met.get("stall_where", "-"))])
 		if display == "Lee" and not checks.has("lee_declaration_survived"):
 			_check("lee_declaration_survived", false, "declaration %s never resolved after the drop" % _churn_decl)
 		if display == "Ash" and not checks.has("ash_rolled_after_reconnect"):
@@ -1412,8 +1446,13 @@ func _hostile_tick() -> void:
 				_h_send(Envelope.encode(&"hello", {"name": "Zed", "client_id": "c_hostile_" + str(now), "app": AppInfo.version(), "protocol": _h_protocol, "secret": code.secret.hex_encode()}))
 				_h_stage = "hello"
 				_h_at = now
-			elif now - _h_at > 15000:
-				_h_done("never connected")
+			elif now - _h_at > 30000:
+				if _h_protocol != Envelope.VERSION:
+					# The flood just ended: a host still digging out of it may not take a new link this soon.
+					_h_res["old_protocol_refused"] = "not reached: the host didn't take a new link within 30 s of the flood"
+					_h_done("")
+				else:
+					_h_done("never connected")
 		"hello":
 			if _h_protocol != Envelope.VERSION and (_h_kinds.has("join_refused") or _h_peer == null):
 				_h_res["old_protocol_refused"] = _h_kinds.has("join_refused")

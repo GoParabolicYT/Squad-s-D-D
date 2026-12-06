@@ -330,3 +330,37 @@ func test_the_chat_box_follows_new_lines_until_you_scroll_up() -> void:
 	assert_almost(bar.value, bar.max_value - bar.page, 2.0, "back at the newest line")
 	panel.queue_free()
 	await wait_frames(1)
+
+
+# ------------------------------------------------------------------------------------------------ over the wire
+
+## The stress campaign's chat desync: past the log limit, a player's PC (which never sees other people's
+## whispers) trimmed by its own count and kept older lines than the host's view of the chat for them.
+func test_a_players_chat_matches_the_hosts_view_past_the_log_limit() -> void:
+	var vis := Visibility.new(store.registry)
+	var viewer := {"id": "p_brisk", "actor": "p_brisk", "role": "player"}
+	var reg := ActionRegistry.new()
+	ChatModule.register(reg, fixed_roller)
+	var start := {"format": 1}
+	ChatModule.initial(start)
+	var replica := StateStore.new(reg, start)
+	store.events_applied.connect(func(applied: Array[GameEvent]) -> void:
+		var list: Array = []
+		for e in applied:
+			list.append(e.to_dict())
+		var shown: Variant = JSON.parse_string(JSON.stringify(vis.project_events(list, viewer, store.state)["events"]))
+		var incoming: Array[GameEvent] = []
+		for d: Variant in shown as Array:
+			incoming.append(GameEvent.from_dict(d as Dictionary).value)
+		assert_ok(replica.apply_events(incoming)))
+	var canon := func(v: Variant) -> String: return JSON.stringify(JSON.parse_string(JSON.stringify(v)), "", true)
+	var differed: Array[int] = []
+	for i in ChatModule.MAX_LOG + 60:
+		var ctx := CommandContext.new("p_avander" if i % 3 == 0 else "p_grey", CommandContext.PLAYER, 1000 + int(i / 4.0))  # some lines share a millisecond
+		var payload := {"kind": "whisper", "text": "w%d" % i, "to": ["p_grey"]} if i % 3 == 0 else {"kind": "say", "text": "s%d" % i}
+		assert_ok(store.dispatch(Command.create(ChatModule.POST, payload), ctx))
+		if i >= ChatModule.MAX_LOG - 5 and canon.call(ChatModule.log_of(replica.state)) != canon.call(ChatModule.project(store.state, viewer)["log"]):
+			differed.append(i)
+	assert_eq(differed, [] as Array[int], "after every post, even a whisper Brisk can't read that trimmed the log")
+	assert_eq(entries().size(), ChatModule.MAX_LOG, "the host keeps the last %d lines" % ChatModule.MAX_LOG)
+	assert_eq(canon.call(ChatModule.log_of(replica.state)), canon.call(ChatModule.project(store.state, viewer)["log"]), "Brisk's chat is exactly the host's view of it")

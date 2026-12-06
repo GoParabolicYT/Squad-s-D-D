@@ -96,3 +96,14 @@ func test_the_doctor_opens_on_the_cases_it_was_asked_for() -> void:
 	assert_false(screen.fix_box.visible, "no ask, no Fix it panel")
 	screen.queue_free()
 	await wait_frames(1)
+
+
+func test_the_asset_budget_follows_the_measured_upload() -> void:
+	var doc := NetDoctor.new()
+	var safe := doc.asset_budget(0.0, 6)
+	assert_eq(safe, {"chunk_bytes": 16384, "peer_bytes_per_s": 196608, "total_bytes_per_s": 393216, "burst_bytes": 65536}, "not measured: the safe defaults")
+	var home := doc.asset_budget(1_250_000.0, 6)  # a 10 Mbit/s upload
+	assert_eq(home["total_bytes_per_s"], 750000, "60 % of the upload")
+	assert_eq(home["peer_bytes_per_s"], 250000, "each friend at most twice their even share")
+	assert_eq(doc.asset_budget(1_250_000.0, 1)["peer_bytes_per_s"], 750000, "one friend: never above the total")
+	assert_eq(doc.asset_budget(10_000.0, 6)["total_bytes_per_s"], 65536, "a very slow line still gets the floor")

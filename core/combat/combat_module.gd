@@ -98,6 +98,9 @@ const STANDARD := &"combat.standard"
 ## {caster, spell, level (0: a cantrip), spend, targets, attacks?: [attack payloads], save?: save payload,
 ##  darts?: {id: [roll]}, heal?: {id: roll}, sleep?: roll}
 const CAST := &"combat.cast"
+## Standing up from prone (D2-SYS-81): {id, force?}: costs half its speed from what's left this turn; a player
+## without enough movement is refused, the DM can force it.
+const STAND := &"combat.stand_up"
 const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
@@ -110,7 +113,7 @@ const MAX_TARGETS := 40
 const MAX_NAME := 48
 const MAX_LOG := 2000
 const HP_VISIBILITY: Array[String] = ["dm", "owner", "party", "all"]
-const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check"]
+const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check", "auto_traits"]
 const ECONOMY_KEYS: Array[String] = ["action", "bonus_action", "reaction", "movement", "object_interaction", "attacks_left"]
 
 
@@ -123,6 +126,7 @@ static func register(reg: ActionRegistry) -> void:
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
 		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard, CAST: _h_cast,
+		STAND: _h_stand,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -220,9 +224,31 @@ static func _dm_or_owner(state: Dictionary, ctx: CommandContext, c: Dictionary) 
 		return Result.success()
 	if ctx.role == CommandContext.SPECTATOR:
 		return Result.fail(&"spectator", "Spectators watch the fight; they can't change it.")
+	# D2-SYS-79: whoever controls the hero right now (TableLobby.can_control through the host's hooks: its player
+	# while here, a stand-in the DM named, the DM). Without a lobby, the owner.
+	var says := _control(state, ctx.actor, c)
+	if says == CharacterModule.CONTROL_YES:
+		return Result.success()
+	if says == CharacterModule.CONTROL_NO:
+		return Result.fail(&"not_controlling", "You can't act for %s right now: the DM (or a stand-in the DM chose) is playing them." % String(c.get("name", "them")))
 	if not String(c.get("owner", "")).is_empty() and String(c.get("owner", "")) == ctx.actor:
 		return Result.success()
 	return Result.fail(&"not_yours", "That's %s's to change, or the DM's." % String(c.get("name", "someone else")))
+
+
+## The lobby's verdict on `actor` acting for combatant `c` (CharacterModule.CONTROL_*): a hero with a sheet asks
+## the character module's hook, a hero's token the table's; CONTROL_UNKNOWN when neither knows (no lobby).
+static func _control(state: Dictionary, actor: String, c: Dictionary) -> int:
+	if not String(c.get("character", "")).is_empty() and CharacterModule.control.is_valid():
+		var rec := CombatState.character_of(state, c)
+		if not rec.is_empty():
+			return int(CharacterModule.control.call(actor, rec))
+	var tok := CombatState.token_of(state, c)
+	if not tok.is_empty() and not TokenModule.hero_of(tok).is_empty() and TablePermissions.control.is_valid():
+		var v: Variant = TablePermissions.control.call(actor, TokenModule.hero_of(tok))
+		if v is bool:
+			return CharacterModule.CONTROL_YES if bool(v) else CharacterModule.CONTROL_NO
+	return CharacterModule.CONTROL_UNKNOWN
 
 
 static func _combatant_or_fail(state: Dictionary, id: Variant, role_word: String = "That combatant") -> Result:
@@ -638,6 +664,18 @@ static func _resort(tx: CombatTx, keep: String) -> void:
 		_put(tx, "turn", order.find(keep))
 
 
+## What deleting a token from the table sends (the DM's "Remove from the map" and the Delete key): during a
+## fight a monster's or NPC's token takes its combatant with it in one action, so one Undo brings both back
+## (combat.combatant.remove with remove_token). A hero's token, or any token outside a fight, is just deleted
+## (the hero stays in the fight). Value: {"type": StringName, "payload": Dictionary}.
+static func token_delete(state: Dictionary, map_id: String, token_id: String) -> Dictionary:
+	if CombatState.is_active(state):
+		var c := CombatState.by_token(state, map_id, token_id)
+		if not c.is_empty() and String(c.get("kind", "")) != "pc":
+			return {"type": REMOVE, "payload": {"id": String(c["id"]), "remove_token": true}}
+	return {"type": TokenModule.DELETE, "payload": {"map": map_id, "id": token_id}}
+
+
 static func _h_remove(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
 	var ok := _dm(ctx, "remove combatants")
 	if not ok.ok:
@@ -938,6 +976,7 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 	var ref := CombatState.token_ref(c)
 	if not ref.is_empty() and not CombatState.token_of(tx.sim, c).is_empty():
 		tx.sub(TokenModule.RESET_MOVES, {"map": ref["map"], "id": ref["id"]})  # "nobody has moved" is fine
+	_auras(tx, id, rolls)
 	if CombatState.is_dying(tx.sim, c):
 		var ds: Dictionary = rolls.get("death_save", {}) if rolls.get("death_save", {}) is Dictionary else {}
 		var r := _roll(ds.get(id))
@@ -945,6 +984,39 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 			_prompt(tx, "death_save", id, 10, "%s is dying: roll a death save." % c["name"])
 		else:
 			_death_save(tx, id, r)
+
+
+## Auras `id` starts its turn in (D2-SYS-80: a troglodyte's Stench): the saves the runner rolled; a failure
+## brings the condition until the start of its next turn, a success makes it immune to that creature's aura for
+## the fight. With no roll (the "auto_traits" switch is off) nothing happens: the DM runs it by hand.
+static func _auras(tx: CombatTx, id: String, rolls: Dictionary) -> void:
+	var got: Dictionary = rolls.get("aura", {}) if rolls.get("aura") is Dictionary else {}
+	if got.is_empty():
+		return
+	var c := _c(tx, id)
+	for aura: Dictionary in CombatFeatures.auras_on(tx.sim, c):
+		var src := String(aura["source"])
+		var r := _roll(got.get(src))
+		if r.is_empty():
+			continue
+		var o := _c(tx, src)
+		var dc := int(aura["dc"])
+		var ab3 := String(CombatRules.ABILITY_NAMES.get(String(aura["ability"]), "")).left(3)
+		var secret := bool(c.get("hidden", false)) or bool(o.get("hidden", false))
+		if int(r["total"]) >= dc:
+			var imm: Array = (_c(tx, id).get("aura_immune", []) as Array).duplicate() if _c(tx, id).get("aura_immune") is Array else []
+			imm.append(src)
+			_cput(tx, id, "aura_immune", imm)
+			_log(tx, "save", "%s resists %s's %s (DC %d %s save: %d)." % [c["name"], o["name"], aura["name"], dc, ab3, int(r["total"])], "", secret, {"target": id})
+			continue
+		var cond := String(aura["condition"])
+		var added := _add_condition(tx, id, cond, String(aura["name"]), 0)
+		if not added.ok:
+			continue
+		var tid := tx.new_id("tm_")
+		_put(tx, "timers/%s" % tid, {"id": tid, "target": id, "condition": cond, "source": String(aura["name"]), "kind": "start_of_turn", "who": id})
+		_log(tx, "condition", "%s starts its turn in %s's %s: DC %d %s save %d, %s until the start of its next turn." % [c["name"], o["name"], aura["name"], dc, ab3, int(r["total"]), cond],
+			"", secret, {"target": id, "fx": {"kind": "condition", "target": id, "condition": cond}})
 
 
 ## Ends a timed condition: removes the condition from its home (unless another timer still holds it).
@@ -1100,13 +1172,16 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		var ds_before := CombatState.death_saves(tx.sim, c)
 		var types: Array = parts.keys()
 		types.sort()
+		var conc_was := CombatState.concentration(tx.sim, c)
+		var sent := 0  # one hit, one death-save failure at 0 HP: later parts of the same hit say so
 		for t: Variant in types:
 			var raw := int(parts[t])
 			if raw <= 0:
 				continue
-			var r := tx.sub(CharacterModule.HP_DAMAGE, {"id": c["character"], "amount": raw, "type": str(t), "magical": magical, "crit": crit})
+			var r := tx.sub(CharacterModule.HP_DAMAGE, {"id": c["character"], "amount": raw, "type": str(t), "magical": magical, "crit": crit, "same_hit": sent > 0})
 			if not r.ok and r.code != &"no_change":
 				return r
+			sent += 1
 		var after := CombatState.hp(tx.sim, c, d)
 		var rec := CombatState.character_of(tx.sim, c)
 		if bool(CharacterData.read(rec, "sheet/flags/dead", false)):
@@ -1124,12 +1199,21 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		out["absorbed"] = maxi(0, int(before.get("temp", 0)) - int(after.get("temp", 0)))
 		if int(after["cur"]) <= 0:
 			_drop_prompts(tx, id, "concentration")
-			_break_concentration(tx, id, "0 hit points")  # unconscious: incapacitated, so concentration ends
+			_break_concentration(tx, id, "0 hit points", conc_was)  # unconscious: incapacitated, so concentration ends
 		if dealt > 0 and not CombatState.concentration(tx.sim, c).is_empty() and int(after["cur"]) > 0:
 			out["conc_dc"] = CombatRules.concentration_dc(dealt)
 	else:
 		var res := CombatRules.take_damage(before, dealt)
 		var hp_after: Dictionary = res["hp"]
+		# Relentless (a boar): a blow of up to N damage that would drop it leaves it at 1 HP instead, once (the
+		# trait recharges on a rest, after the fight). The DM's "auto_traits" switch turns this off.
+		var rel := CombatFeatures.relentless_max(c) if bool(res["dropped"]) else 0
+		if rel > 0 and dealt <= rel and not bool(c.get("relentless_used", false)) and bool(CombatState.setting(tx.sim, "auto_traits")):
+			hp_after = hp_after.duplicate()
+			hp_after["cur"] = 1
+			res["dropped"] = false
+			_cput(tx, id, "relentless_used", true)
+			out["status"] = "%s is Relentless: it stays up with 1 hit point." % c["name"]
 		if home == CombatState.HOME_TOKEN:
 			var ref := CombatState.token_ref(c)
 			tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": hp_after}))
@@ -1180,11 +1264,14 @@ const INCAPACITATING: Array[String] = ["incapacitated", "paralyzed", "petrified"
 
 
 ## Ends a creature's concentration for a reason that isn't a failed save (incapacitated, 0 HP), with a line.
-static func _break_concentration(tx: CombatTx, id: String, why: String) -> void:
+## `was`: the spell it concentrated on before this step (the character module may already have ended it).
+static func _break_concentration(tx: CombatTx, id: String, why: String, was: String = "") -> void:
 	var c := _c(tx, id)
 	if c.is_empty():
 		return
 	var spell := CombatState.concentration(tx.sim, c)
+	if spell.is_empty():
+		spell = was
 	if spell.is_empty():
 		return
 	_end_concentration(tx, c)
@@ -1458,6 +1545,13 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	if String(cover["level"]) == "total":
 		return Result.fail(&"total_cover", "%s has total cover from %s: a wall is in the way. Move, or pick another target." % [t["name"], a["name"]])
 	ac += int(cover["bonus"])
+	# Parry (D2-SYS-80): the DM had the target add its bonus against this melee attack, as its reaction.
+	var parried := 0
+	if _int(cmd.payload, "parry", 0) > 0 and String((cmd.payload.get("action", {}) as Dictionary).get("kind", "melee")).begins_with("melee"):
+		parried = CombatFeatures.parry_bonus(t)
+		if parried > 0:
+			ac += parried
+			_cput(tx, String(t["id"]), "economy/reaction", 0)
 	var against := Conditions.attacked(CombatState.effects(tx.sim, t, td), within)
 	var auto_crit := within and not (against.get("auto_crit", []) as Array).is_empty()
 	var crit_from := 20
@@ -1495,6 +1589,8 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	var verb := "lands a critical hit on" if crit else ("hits" if hit else "misses")
 	var head := "%s %s %s with %s" % [a["name"], verb, t["name"], weapon]
 	var cover_note := "" if String(cover["level"]) == "none" else " with %s" % CombatCover.LABELS[String(cover["level"])]
+	if parried > 0:
+		cover_note += " (Parry +%d)" % parried
 	var dm_roll := "%d vs AC %d%s" % [int(roll["total"]), ac, cover_note]
 	if int(roll["natural"]) == 20 or int(roll["natural"]) == 1:
 		dm_roll += " (natural %d)" % int(roll["natural"])
@@ -1582,6 +1678,7 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 static func _rider(tx: CombatTx, a: Dictionary, tid: String, key: String, raw_roll: Variant, dealt: int, secret: bool, how: String) -> void:
 	var rider := CombatRiders.for_attack(a, key)
 	if rider.is_empty():
+		_grab(tx, a, tid, key, secret, how)
 		return
 	var t := _c(tx, tid)
 	if t.is_empty() or (CombatState.home(tx.sim, t) != CombatState.HOME_CHARACTER and CombatState.is_defeated(tx.sim, t)):
@@ -1602,6 +1699,23 @@ static func _rider(tx: CombatTx, a: Dictionary, tid: String, key: String, raw_ro
 			{"attacker": String(a["id"]), "key": key, "amount": dealt})
 		return
 	_resolve_rider(tx, a, t, rider, r, dealt, secret)
+
+
+## A hit that grapples with no save (D2-SYS-80: a crocodile's bite): the target is grappled, escape DC n.
+static func _grab(tx: CombatTx, a: Dictionary, tid: String, key: String, secret: bool, how: String) -> void:
+	var st: Variant = a.get("stat")
+	if not (st is Dictionary) or key.is_empty() or how == "skip" or not bool(CombatState.setting(tx.sim, "auto_traits")):
+		return
+	var grab := CombatRiders.grab_of(MonsterStats.find_action(st as Dictionary, key))
+	var t := _c(tx, tid)
+	if grab.is_empty() or t.is_empty() or CombatState.is_defeated(tx.sim, t) or CombatState.has_condition(tx.sim, t, "grappled"):
+		return
+	var added := _add_condition(tx, tid, "grappled", String(grab["name"]), 0)
+	if not added.ok:
+		_log(tx, "rider", added.message, "", secret, {"target": tid})
+		return
+	_log(tx, "condition", "%s is grappled by %s's %s (escape DC %d)." % [t["name"], a["name"], grab["name"], int(grab["escape_dc"])], "", secret,
+		{"target": tid, "actor": String(a["id"]), "fx": {"kind": "condition", "target": tid, "condition": "grappled"}})
 
 
 static func _rider_words(rider: Dictionary) -> String:
@@ -1750,6 +1864,58 @@ static func _h_feature(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 			_log(tx, "feature", line, "%s's %s: %s (%s) to %s. %s %s" % [a["name"], label, o["explain"], r["text"], t["name"], o["status"], o["status_dm"]], secret,
 				{"actor": String(a["id"]), "target": String(t["id"]), "fx": fx, "detail": detail, "dm_detail": dm_detail})
 			return tx.done()
+		"charge", "pounce":
+			# A boar's Charge or a panther's Pounce after a hit (the DM judged the 20-foot run): the extra damage
+			# rolled by the runner, then the target's save against being knocked prone.
+			var ch := CombatFeatures.charge_for(a, _text(cmd.payload.get("attack"), 64))
+			if ch.is_empty() or String(ch["kind"]) != kind:
+				return Result.fail(&"no_feature", "%s has no %s with that attack." % [a["name"], kind.capitalize()])
+			var tx := _begin(state, cmd, ctx, w)
+			var label := kind.capitalize()
+			var bits: Array[String] = []
+			var detail: Array[String] = []
+			var dm_extra: Array[String] = []
+			var fx := {"kind": "hit", "target": String(t["id"]), "attacker": String(a["id"]), "action_id": kind}
+			var down := false
+			var r := _roll(cmd.payload.get("roll"))
+			if not r.is_empty():
+				var dtype := _text(cmd.payload.get("type"), 24, "slashing").to_lower()
+				var parts: Dictionary = r["damage"] if not (r["damage"] as Dictionary).is_empty() else {dtype: int(r["total"])}
+				var applied := _apply_damage(tx, String(t["id"]), parts, false, false)
+				if not applied.ok:
+					return applied
+				var o: Dictionary = applied.value
+				_credit(tx, String(a["id"]), int(o["dealt"]), false, bool(o["dropped"]))
+				down = bool(o["dropped"])
+				bits.append("%s to %s" % [o["public"], t["name"]])
+				if not String(o["status"]).is_empty():
+					bits.append(String(o["status"]).trim_suffix("."))
+				detail.append("%s: %s %s%s" % [label, r["text"], dtype, " (critical hit: dice doubled)" if bool(r["critical"]) else ""])
+				dm_extra.append(String(o["status_dm"]))
+				fx["amount"] = int(o["dealt"])
+				fx["damage_type"] = dtype
+				fx["crit"] = bool(r["critical"])
+				_fx_parts(fx, o)
+			var sv := _roll(cmd.payload.get("save"))
+			if int(ch["dc"]) > 0 and not sv.is_empty() and not down:
+				var dc := int(ch["dc"])
+				var saved := int(sv["total"]) >= dc
+				detail.append("%s save: %s vs DC %d: %s" % [String(ch["ability"]).capitalize(), sv["text"], dc, "success" if saved else "failure"])
+				if saved:
+					bits.append("%s keeps its footing" % t["name"])
+				else:
+					var pr := _add_condition(tx, String(t["id"]), "prone", label, 0)
+					bits.append(("%s is knocked prone" % t["name"]) if pr.ok else pr.message.trim_suffix("."))
+					if pr.ok and kind == "pounce":
+						bits.append("%s can bite it as a bonus action" % a["name"])
+			if bits.is_empty():
+				return Result.fail(&"no_roll", "The %s rolls are missing. Roll it again." % label)
+			var line := "%s's %s: %s." % [a["name"], label, "; ".join(PackedStringArray(bits))]
+			var dm_detail := detail.duplicate()
+			dm_detail.append_array(dm_extra)
+			_log(tx, "feature", line, "%s %s" % [line, " ".join(PackedStringArray(dm_extra))], secret,
+				{"actor": String(a["id"]), "target": String(t["id"]), "fx": fx, "detail": detail, "dm_detail": dm_detail})
+			return tx.done()
 		"lay_on_hands":
 			var pool := CombatFeatures.lay_on_hands(state, a)
 			if pool.is_empty():
@@ -1884,6 +2050,18 @@ static func _h_cast(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 		var r := tx.sub(SAVE, sp)
 		if not r.ok:
 			return r
+		# Hold Person's paralysis (and the like) lasts while the caster concentrates: remember who got what.
+		var conds: Array = sp.get("conditions", []) if sp.get("conditions") is Array else []
+		if bool(e.get("concentration", false)) and not conds.is_empty():
+			var rows: Array = []
+			for tid: Variant in sp.get("targets", targets):
+				var tc := _c(tx, String(tid))
+				for cv: Variant in conds:
+					var cond := String((cv as Dictionary).get("condition", "")) if cv is Dictionary else ""
+					if not tc.is_empty() and not cond.is_empty() and CombatState.has_condition(tx.sim, tc, cond):
+						rows.append([String(tid), cond])
+			if not rows.is_empty():
+				_cput(tx, cid, "conc_conditions", rows)
 	if cmd.payload.get("darts") is Dictionary:
 		var darts: Dictionary = cmd.payload["darts"]
 		for tid: Variant in darts:
@@ -1893,7 +2071,7 @@ static func _h_cast(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 				var dr := _roll(dv)
 				if not dr.is_empty():
 					total += int(dr["total"])
-					texts.append(String(dr["total"]))
+					texts.append(str(int(dr["total"])))
 			if total <= 0:
 				continue
 			var r := tx.sub(DAMAGE, {"targets": [String(tid)], "amount": total, "type": "force", "magical": true,
@@ -2058,6 +2236,39 @@ static func _h_standard(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 	if act == "hide" and cmd.payload.get("roll") == null:
 		_cput(tx, id, "states/hidden", {"by": id})
 	_log(tx, "state", line, (dm_line if not dm_line.is_empty() else line) + ((" " + note) if not note.is_empty() else ""), bool(c.get("hidden", false)), {"actor": id, "target": who})
+	return tx.done()
+
+
+static func _h_stand(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var found := _combatant_or_fail(state, cmd.payload.get("id"))
+	if not found.ok:
+		return found
+	var c: Dictionary = found.value
+	var ok := _dm_or_owner(state, ctx, c)
+	if not ok.ok:
+		return ok
+	if not CombatState.has_condition(state, c, "prone"):
+		return Result.fail(&"no_change", "%s isn't prone." % c["name"])
+	var speed := CombatState.speed(state, c)
+	var cost := floori(speed / 2.0)
+	var left := CombatState.movement_left(state, c)
+	var forced := ctx.is_dm() and bool(cmd.payload.get("force", false))
+	if speed <= 0 and not forced:
+		return Result.fail(&"no_speed", "%s has no speed to stand up with." % c["name"])
+	if left < cost and not forced:
+		return Result.fail(&"no_movement", "Standing up costs %d ft (half its speed), and %s has %d ft left this turn." % [cost, c["name"], left])
+	var id := String(c["id"])
+	var tx := _begin(state, cmd, ctx, w)
+	var removed := _remove_condition(tx, id, "prone")
+	if not removed.ok:
+		return removed
+	var eco: Dictionary = (_c(tx, id).get("economy", {}) as Dictionary)
+	_cput(tx, id, "economy/movement", maxi(0, int(eco.get("movement", 0)) - cost))
+	_log(tx, "condition", "%s stands up (%d ft of movement)." % [c["name"], cost], "", bool(c.get("hidden", false)),
+		{"target": id, "fx": {"kind": "condition", "condition": "prone", "target": id}})
 	return tx.done()
 
 
@@ -2304,6 +2515,26 @@ static func _end_concentration(tx: CombatTx, c: Dictionary) -> void:
 	else:
 		_cput(tx, String(c["id"]), "concentration", "")
 	_end_spell_effects(tx, String(c["id"]), "conc_effects")  # Bless ends with the caster's concentration
+	_end_spell_conditions(tx, String(c["id"]))  # and Hold Person's paralysis
+
+
+## Ends the conditions a caster's concentration spell put on creatures (rows [target id, condition]) and their timers.
+static func _end_spell_conditions(tx: CombatTx, caster_id: String) -> void:
+	var rows: Variant = _c(tx, caster_id).get("conc_conditions", [])
+	if not (rows is Array) or (rows as Array).is_empty():
+		return
+	for rv: Variant in rows:
+		var row: Array = rv
+		var tid := String(row[0])
+		var cond := String(row[1])
+		if _c(tx, tid).is_empty():
+			continue
+		for k: Variant in _timers(tx).keys():
+			var tm: Dictionary = _timers(tx)[k]
+			if String(tm.get("target", "")) == tid and String(tm.get("condition", "")) == cond:
+				_put(tx, "timers/%s" % k, null)
+		_remove_condition(tx, tid, cond)
+	_cput(tx, caster_id, "conc_conditions", [])
 
 
 ## Ends the effects a caster's spell put on creatures: `field` "conc_effects" (while it concentrates) or

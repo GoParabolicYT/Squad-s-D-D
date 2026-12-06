@@ -15,6 +15,8 @@ extends Node3D
 ##   set_door_open(id, 0..1)
 ## Params (EnvLibrary.build or env_build): footprint_m [w, d], doors [{side, at, w, h, open, id}],
 ## windows "auto" | "none" | [...], state intact|looted|burned|repair, roof, roof_mat, walls, floors,
+## lived_in (default: state intact or repair; false = abandoned: no smoke, set_lit stays dark),
+## smoke (chimney smoke on lived-in buildings unless false),
 ## interior "dark" | "none" (a walk-in on a table map: the table draws the inside, so no solid box and no
 ## occluder), walk_in, collision "box" | "none", lit, cut, door_open.
 
@@ -34,10 +36,12 @@ var _built := false
 var _instances: Array[GeometryInstance3D] = []
 var _doors: Dictionary = {}    # id -> Array of {"pivot": Node3D, "swing": float, "sign": float}
 var _occ: OccluderInstance3D
+var _lamps: Array[OmniLight3D] = []
 var _weather := 0.5
 var _char := 0.0
 var _cut := 0.0
 var _lit := 0.0
+var _lived := true   # lived-in: chimney smoke and lit windows (false for looted, burned or abandoned)
 
 
 ## Called by EnvLibrary before the node enters the tree.
@@ -75,6 +79,7 @@ func _rebuild() -> void:
 		remove_child(c)
 		c.queue_free()
 	_instances.clear()
+	_lamps.clear()
 	_doors.clear()
 	_built = true
 	var r := recipe()
@@ -140,11 +145,19 @@ func _rebuild() -> void:
 		mk.set_meta("width", a["width"])
 		add_child(mk)
 	var ei := 0
+	# Lived-in buildings smoke from their chimneys and light their windows; looted and burned ones don't, and
+	# params "lived_in": false marks an abandoned one ("smoke": false only stops the smoke).
+	_lived = bool(params.get("lived_in", r.get("lived_in", String(r.get("state", "intact")) in ["intact", "repair"])))
+	var smoky := _lived and bool(params.get("smoke", r.get("smoke", true)))
 	for e: Dictionary in built["extras"]:
 		var mk := Marker3D.new()
 		mk.name = "%s%d" % [String(e["kind"]).capitalize(), ei]
 		mk.position = e["at"]
 		add_child(mk)
+		if String(e["kind"]) == "lamp":
+			_lamps.append(_lamp(e["at"]))
+		if String(e["kind"]) == "smoke" and smoky:
+			add_child(BuildingSmoke.make(e["at"], seed_value * 31 + ei))
 		ei += 1
 	var solid: AABB = built["solid"]
 	# A walk-in shell (the table draws its inside) has neither a solid box nor an occluder: tokens stand in it.
@@ -171,7 +184,7 @@ func _rebuild() -> void:
 		_occ.position = occ_box.get_center()
 		add_child(_occ)
 	_cut = float(params.get("cut", 0.0))
-	_lit = float(params.get("lit", 0.0))
+	_lit = float(params.get("lit", 0.0)) if _lived else 0.0
 	if is_inside_tree():
 		_apply_uniforms()
 
@@ -263,6 +276,10 @@ func _apply_uniforms() -> void:
 		g.set_instance_shader_parameter("lit", _lit)
 	if _occ != null:
 		_occ.visible = _cut <= 0.001
+	for l: OmniLight3D in _lamps:
+		if is_instance_valid(l):
+			l.visible = _lit > 0.01
+			l.light_energy = 1.6 * _lit
 
 
 ## A143: 0 = whole building, 1 = cut at chest height so the inside shows.
@@ -272,7 +289,7 @@ func set_cutaway(amount: float) -> void:
 
 
 func set_lit(amount: float) -> void:
-	_lit = clampf(amount, 0.0, 1.0)
+	_lit = clampf(amount, 0.0, 1.0) if _lived else 0.0
 	_apply_uniforms()
 
 
@@ -296,6 +313,25 @@ func set_door_open(id: String, amount: float) -> void:
 func _set_leaf(pivot: Node3D, hinge: Transform3D, swing: float, sgn: float, amount: float) -> void:
 	var turn := Basis(Vector3.UP, deg_to_rad(swing) * sgn * clampf(amount, 0.0, 1.0))
 	pivot.transform = Transform3D(hinge.basis * turn, hinge.origin)
+
+
+## The warm light of a door lantern: on with set_lit, no shadows, faded out with distance.
+func _lamp(at: Vector3) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.name = "Lamp"
+	l.position = at
+	l.light_color = Color(1.0, 0.72, 0.42)
+	l.omni_range = 6.5
+	l.omni_attenuation = 1.4
+	l.shadow_enabled = false
+	l.light_energy = 0.0
+	l.visible = false
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 45.0
+	l.distance_fade_length = 15.0
+	l.set_meta(&"no_haze", true)
+	add_child(l)
+	return l
 
 
 ## Triangles drawn near the camera (body + detail + doors), for budgets and tests.

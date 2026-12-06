@@ -48,6 +48,10 @@ window/dpi/allow_hidpi=true
 
 import/blender/enabled=false
 
+[gui]
+
+timers/tooltip_delay_sec=0.3
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
@@ -68,6 +72,10 @@ lights_and_shadows/directional_shadow/size=8192
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=4
 textures/default_filters/anisotropic_filtering_level=4
+
+[threading]
+
+worker_pool/low_priority_thread_ratio=0.5
 
 [shader_globals]
 

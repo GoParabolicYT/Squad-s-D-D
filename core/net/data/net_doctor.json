@@ -2,6 +2,7 @@
  "about": "The Connection Doctor (core/net/net_doctor.gd, MASTER_PLAN 3.12): the checks, in order, for each side, and what to say for every outcome. A step's outcome picks one entry under 'outcomes': its status (pass / warn / fail / skip / unknown), what Lantern found, and how to fix it. Placeholders in {braces} are filled in by the code. All checks run on this PC; the only machines contacted are this PC's router and, on the player side, the DM's PC.",
  "schema": 1,
  "tunables": {
+  "asset_budget": {"about": "NetDoctor.asset_budget(): how fast the DM's PC may send models and maps, from the measured upload (phase 14). total = share x upload, each player at most peer_factor x total / players, never below the floor or above the safe defaults' ceiling.", "share": 0.6, "peer_factor": 2.0, "floor_total_bytes_per_s": 65536, "ceiling_total_bytes_per_s": 4194304, "safe": {"chunk_bytes": 16384, "peer_bytes_per_s": 196608, "total_bytes_per_s": 393216, "burst_bytes": 65536}},
   "reach_timeout_ms": 4000,
   "firewall_rule_name": "Lantern",
   "unknown_gateway": "address not reported"

@@ -147,3 +147,45 @@ func test_a_broken_library_is_reported() -> void:
 	assert_true(text.contains("counts must not drop"), text)
 	assert_true(text.contains("geometry 'blob'"), text)
 	assert_true(text.contains("13 5e damage types"), text)
+
+
+func test_ribbons_fill_a_mesh_in_one_surface() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var lines := VfxBolt.channel(rng, Vector3(-5, 1, 0), Vector3(5, 1, 0), 0.16, 2)
+	var segs := 0
+	for l: Dictionary in lines:
+		segs += (l["pts"] as PackedVector3Array).size() - 1
+	var am := ArrayMesh.new()
+	VfxBolt.ribbons(am, lines, Vector3(0, 10, 10), 0.2, 0.3)
+	assert_eq(am.get_surface_count(), 1)
+	assert_eq(am.surface_get_array_len(0), segs * 6, "two triangles per segment")
+	VfxBolt.ribbons(am, lines, Vector3(0, 10, 10), 0.2)
+	assert_eq(am.get_surface_count(), 1, "redrawn, not added to")
+	var im := ImmediateMesh.new()
+	VfxBolt.ribbons(im, lines, Vector3(0, 10, 10), 0.2)
+	assert_eq(im.get_surface_count(), 1, "an ImmediateMesh still works")
+	VfxBolt.ribbons(am, [], Vector3.ZERO, 0.2)
+	assert_eq(am.get_surface_count(), 0, "no lines: an empty mesh")
+
+
+func test_ribbons_cost() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var lines := VfxBolt.channel(rng, Vector3(-9, 1, 0), Vector3(9, 1, 0), 0.16, 2)
+	var best := {"array": 1 << 40, "immediate": 1 << 40, "channel": 1 << 40}
+	var am := ArrayMesh.new()
+	var im := ImmediateMesh.new()
+	for i in 20:
+		var t0 := Time.get_ticks_usec()
+		VfxBolt.ribbons(am, lines, Vector3(0, 10, 10), 0.2, 0.3)
+		var t1 := Time.get_ticks_usec()
+		VfxBolt.ribbons(im, lines, Vector3(0, 10, 10), 0.2, 0.3)
+		var t2 := Time.get_ticks_usec()
+		VfxBolt.channel(rng, Vector3(-9, 1, 0), Vector3(9, 1, 0), 0.16, 2)
+		var t3 := Time.get_ticks_usec()
+		best["array"] = mini(int(best["array"]), t1 - t0)
+		best["immediate"] = mini(int(best["immediate"]), t2 - t1)
+		best["channel"] = mini(int(best["channel"]), t3 - t2)
+	print("[vfx cost] one bolt (us, best of 20): ribbons into ArrayMesh %d, into ImmediateMesh %d, channel %d" % [best["array"], best["immediate"], best["channel"]])
+	assert_true(int(best["array"]) < 5000)

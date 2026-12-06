@@ -85,6 +85,7 @@ func test_the_setting_turns_the_bars_off_and_on_live() -> void:
 	var calm: Variant = Settings.get_value("access/reduce_motion")
 	Settings.set_value("access/reduce_motion", true)  # no easing: the bars arrive at once
 	Settings.set_value(CinematicView.SETTING, true)
+	_pin_ui_scale(1.0)  # interface units are pixels here (the runner's automatic size is about 0.75)
 	var cine := CinematicView.new()
 	tree.root.add_child(cine)
 	cine.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -100,6 +101,7 @@ func test_the_setting_turns_the_bars_off_and_on_live() -> void:
 	Settings.set_value(CinematicView.SETTING, true)
 	assert_eq(cine.container.position, Vector2(0, 60))
 	cine.queue_free()
+	_unpin_ui_scale()
 	Settings.set_value(CinematicView.SETTING, was)
 	Settings.set_value("access/reduce_motion", calm)
 
@@ -135,3 +137,54 @@ func test_the_hud_hears_the_live_bar_size() -> void:
 	cine.free()
 	Settings.set_value(CinematicView.SETTING, was)
 	Settings.set_value("access/reduce_motion", calm)
+
+
+func test_native_means_native_at_any_interface_scale() -> void:
+	# Measured on a 4K screen at 150 %: before, "native" rendered the band at 1/1.5 per axis and stretched it.
+	var was: Variant = Settings.get_value(CinematicView.SETTING)
+	var calm: Variant = Settings.get_value("access/reduce_motion")
+	Settings.set_value("access/reduce_motion", true)
+	Settings.set_value(CinematicView.SETTING, true)
+	_pin_ui_scale(1.5)
+	assert_almost(tree.root.content_scale_factor, 1.5, 1e-6, "Settings ▸ Display ▸ Interface size 150 %")
+	var cine := CinematicView.new()
+	tree.root.add_child(cine)
+	cine.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	cine.size = Vector2(1280, 720)  # 1920 x 1080 real pixels at 150 %
+	await tree.process_frame
+	assert_eq(cine.viewport.size, Vector2i(1920, 960), "the band renders at the screen's own pixels, not 1280 x 640 stretched")
+	assert_eq(cine.container.position, Vector2(0, 40), "the band still sits below a 40-unit bar")
+	var on_screen := cine.container.get_global_rect()
+	assert_true(on_screen.size.is_equal_approx(Vector2(1280, 640)), "and covers the same area on screen: %s" % on_screen)
+	var centre := cine.container.get_global_transform().affine_inverse() * Vector2(640, 360)
+	assert_true(centre.is_equal_approx(Vector2(960, 480)), "a click in the middle lands in the middle of the viewport: %s" % centre)
+	assert_almost(cine.fraction(), 40.0 / 720.0, 1e-4, "the bars' share doesn't change with the scale")
+	_pin_ui_scale(1.0)
+	cine.size = Vector2(1920, 1080)
+	await tree.process_frame
+	assert_eq(cine.viewport.size, Vector2i(1920, 960), "at 100 %: the same pixels")
+	assert_eq(cine.container.scale, Vector2.ONE)
+	cine.queue_free()
+	_unpin_ui_scale()
+	Settings.set_value(CinematicView.SETTING, was)
+	Settings.set_value("access/reduce_motion", calm)
+
+
+var _scale_was: Array = []  # [ui_scale_auto, ui_scale] before _pin_ui_scale
+
+
+## Sets the interface size the way a player does (automatic sizing off), so the window's own automatic size
+## can't put it back mid-test.
+func _pin_ui_scale(s: float) -> void:
+	if _scale_was.is_empty():
+		_scale_was = [Settings.get_value("display/ui_scale_auto"), Settings.get_value("display/ui_scale")]
+	Settings.set_value("display/ui_scale_auto", false)
+	Settings.set_value("display/ui_scale", s)
+
+
+func _unpin_ui_scale() -> void:
+	if _scale_was.is_empty():
+		return
+	Settings.set_value("display/ui_scale", _scale_was[1])
+	Settings.set_value("display/ui_scale_auto", _scale_was[0])
+	_scale_was = []

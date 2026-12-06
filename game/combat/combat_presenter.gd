@@ -203,6 +203,8 @@ func _start_music() -> void:
 	var audio := get_node_or_null("/root/Audio")
 	if audio == null or not audio.has_method("set_music"):
 		return
+	if audio.has_method("is_following") and bool(audio.call("is_following")):
+		return  # at a table the Audio director picks the fight's music itself (D2-SYS-72: one writer)
 	var now: Variant = audio.get("music_state")
 	if now is StringName and now != &"combat" and now != &"boss":
 		_music_before = now
@@ -216,5 +218,7 @@ func _end_music() -> void:
 	var audio := get_node_or_null("/root/Audio")
 	if audio == null or not audio.has_method("set_music"):
 		return
+	if audio.has_method("is_following") and bool(audio.call("is_following")):
+		return  # the Audio director gives the place its music back
 	audio.call("set_music", _music_before if _music_before != &"" else &"explore")
 	_music_before = &""

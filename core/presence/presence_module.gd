@@ -30,6 +30,9 @@ static func register(reg: ActionRegistry) -> void:
 	reg.event(CHANGED, _reduce, _invert, _describe)
 	reg.event(TYPED, _reduce, _invert, _describe)
 	reg.ambient(AMBIENT)
+	# The spoiler firewall's own events (net.root), known to every PC's registry. Presence is always
+	# registered, so it carries this line until ActionRegistry registers them itself (ticket to phase1).
+	Visibility.register(reg)
 
 
 static func initial(state: Dictionary) -> void:

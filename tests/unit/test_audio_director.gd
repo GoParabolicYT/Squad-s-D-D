@@ -57,6 +57,8 @@ func test_it_makes_the_buses_and_a_master_limiter() -> void:
 
 func test_one_shots_play_flat_or_in_3d_and_unknown_ids_are_refused() -> void:
 	assert_true(director.play_sfx("dice.roll"))
+	# Right after, before anything else loads: on a loaded machine the 3D play below can outlast the 30 ms gap.
+	assert_false(director.play_sfx("dice.roll"), "the same sound twice in one instant is skipped")
 	assert_true(director.last_path.begins_with("res://assets/audio/sfx/dice/dice_roll_"))
 	assert_true(director.play_ui("ui.click"))
 	assert_true(director.play(&"dice.land", Vector3(1, 0, 2)), "a moment name resolves to its sound")
@@ -64,7 +66,6 @@ func test_one_shots_play_flat_or_in_3d_and_unknown_ids_are_refused() -> void:
 	for c: Node in _children_named("sfx_dice_settle"):
 		placed = placed or c is AudioStreamPlayer3D
 	assert_true(placed, "a position makes a 3D player")
-	assert_false(director.play_sfx("dice.roll"), "the same sound twice in one instant is skipped")
 	assert_false(director.play("no.such.sound"), "unknown ids are refused (with a warning, not an error)")
 	assert_eq(director.resolve("damage.fire"), PackedStringArray(["magic.fire"]))
 

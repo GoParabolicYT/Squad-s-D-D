@@ -25,7 +25,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.2,
       "shadows": true
      },
      "weight": 1.2
@@ -45,7 +45,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.2,
       "shadows": true
      }
     },
@@ -64,7 +64,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.2,
       "shadows": true
      },
      "weight": 0.8
@@ -94,7 +94,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.3,
       "shadows": true
      }
     },
@@ -113,7 +113,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.3,
       "shadows": true
      }
     },
@@ -132,7 +132,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.3,
       "shadows": true
      }
     },
@@ -151,7 +151,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.45,
       "shadows": true
      },
      "weight": 0.35
@@ -171,7 +171,7 @@
      ],
      "lod": {
       "end": 420,
-      "bias": 0.75,
+      "bias": 0.45,
       "shadows": true
      },
      "weight": 0.35
@@ -187,35 +187,170 @@
    "tint_jitter": 0.08,
    "variants": [
     {
-     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
-     "node": "shrub_02_a",
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "rot": 0,
+       "scale": 3.0
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        0.45,
+        0,
+        0.3
+       ],
+       "rot": 120,
+       "scale": 2.6
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        -0.4,
+        0,
+        0.25
+       ],
+       "rot": 240,
+       "scale": 2.4
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_d",
+       "at": [
+        0.05,
+        0,
+        -0.3
+       ],
+       "rot": 60,
+       "scale": 0.7
+      }
+     ],
      "footprint_m": [
-      1.25,
-      1.05
+      1.9,
+      1.7
      ],
      "lod": {
       "end": 260,
-      "bias": 0.9
+      "bias": 0.7
      }
     },
     {
-     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
-     "node": "shrub_02_b",
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "rot": 30,
+       "scale": 3.2
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        -0.5,
+        0,
+        -0.2
+       ],
+       "rot": 170,
+       "scale": 2.7
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+       "node": "shrub_04",
+       "at": [
+        0.35,
+        0,
+        -0.4
+       ],
+       "rot": 290,
+       "scale": 2.5
+      }
+     ],
      "footprint_m": [
-      1.1,
+      1.9,
+      1.6
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.7
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_04/shrub_04_2k.gltf",
+     "node": "shrub_04",
+     "scale": 3.0,
+     "footprint_m": [
+      1.6,
       1.1
      ],
      "lod": {
       "end": 260,
-      "bias": 0.9
-     }
+      "bias": 0.7
+     },
+     "weight": 0.6
     },
     {
-     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
-     "node": "shrub_02_c",
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_a",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "rot": 0,
+       "scale": 1.0
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_d",
+       "at": [
+        0.38,
+        0,
+        0.22
+       ],
+       "rot": 130,
+       "scale": 0.9
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_b",
+       "at": [
+        -0.34,
+        0,
+        0.26
+       ],
+       "rot": 250,
+       "scale": 0.85
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+       "node": "fern_02_b",
+       "at": [
+        0.08,
+        0,
+        -0.4
+       ],
+       "rot": 40,
+       "scale": 1.1
+      }
+     ],
      "footprint_m": [
       1.7,
-      1.2
+      1.6
      ],
      "lod": {
       "end": 260,
@@ -223,11 +358,111 @@
      }
     },
     {
-     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
-     "node": "shrub_02_d",
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_c",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "rot": 0,
+       "scale": 1.0
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_b",
+       "at": [
+        0.32,
+        0,
+        -0.24
+       ],
+       "rot": 200,
+       "scale": 0.9
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_d",
+       "at": [
+        -0.4,
+        0,
+        0.12
+       ],
+       "rot": 90,
+       "scale": 0.85
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+       "node": "fern_02_c",
+       "at": [
+        0.05,
+        0,
+        0.42
+       ],
+       "rot": 160,
+       "scale": 1.1
+      }
+     ],
      "footprint_m": [
-      1.0,
-      0.8
+      1.7,
+      1.6
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     }
+    },
+    {
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_d",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "rot": 0,
+       "scale": 1.1
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_a",
+       "at": [
+        -0.3,
+        0,
+        -0.2
+       ],
+       "rot": 140,
+       "scale": 0.8
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+       "node": "shrub_02_b",
+       "at": [
+        0.36,
+        0,
+        0.1
+       ],
+       "rot": 300,
+       "scale": 0.9
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+       "node": "fern_02_b",
+       "at": [
+        -0.2,
+        0,
+        0.38
+       ],
+       "rot": 220,
+       "scale": 1.0
+      }
+     ],
+     "footprint_m": [
+      1.7,
+      1.6
      ],
      "lod": {
       "end": 260,
@@ -259,6 +494,32 @@
       "bias": 0.9
      },
      "weight": 0.35
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_a",
+     "footprint_m": [
+      1.25,
+      1.05
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     },
+     "weight": 0.4
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_c",
+     "footprint_m": [
+      1.7,
+      1.2
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     },
+     "weight": 0.4
     }
    ]
   },
@@ -276,7 +537,8 @@
      ],
      "collision": "box",
      "lod": {
-      "end": 300
+      "end": 300,
+      "bias": 0.6
      }
     },
     {
@@ -287,7 +549,8 @@
      ],
      "collision": "box",
      "lod": {
-      "end": 300
+      "end": 300,
+      "bias": 0.6
      }
     }
    ]
@@ -311,7 +574,8 @@
       0.7
      ],
      "lod": {
-      "end": 260
+      "end": 260,
+      "bias": 0.7
      }
     },
     {
@@ -327,7 +591,8 @@
       0.7
      ],
      "lod": {
-      "end": 260
+      "end": 260,
+      "bias": 0.7
      }
     }
    ]
@@ -342,7 +607,8 @@
      "scene": "res://assets/hq/polyhaven/boulder_01/boulder_01_4k.gltf",
      "collision": "box",
      "lod": {
-      "end": 320
+      "end": 320,
+      "bias": 0.7
      }
     },
     {
@@ -461,7 +727,8 @@
      ],
      "collision": "box",
      "lod": {
-      "end": 320
+      "end": 320,
+      "bias": 0.7
      }
     },
     {
@@ -522,7 +789,8 @@
      ],
      "collision": "box",
      "lod": {
-      "end": 320
+      "end": 320,
+      "bias": 0.7
      }
     },
     {
@@ -591,7 +859,7 @@
    "variants": [
     {
      "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
-     "node": "grass_medium_02_c",
+     "node": "grass_medium_02_e",
      "lod": {
       "end": 160
      }
@@ -604,39 +872,36 @@
      }
     },
     {
-     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
-     "node": "grass_medium_02_e",
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_mid_a_LOD0",
      "lod": {
       "end": 160
-     }
+     },
+     "weight": 0.8
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_c",
+     "lod": {
+      "end": 160
+     },
+     "weight": 0.6
     },
     {
      "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
      "node": "grass_medium_01_tall_a_LOD0",
      "lod": {
       "end": 160
-     }
+     },
+     "weight": 0.45
     },
     {
      "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
      "node": "grass_medium_01_tall_b_LOD0",
      "lod": {
       "end": 160
-     }
-    },
-    {
-     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
-     "node": "grass_medium_01_tall_c_LOD0",
-     "lod": {
-      "end": 160
-     }
-    },
-    {
-     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
-     "node": "grass_medium_01_mid_a_LOD0",
-     "lod": {
-      "end": 160
-     }
+     },
+     "weight": 0.45
     }
    ]
   },
@@ -648,12 +913,12 @@
     {
      "patch": {
       "kind": "grass_clump",
-      "per_m2": 15,
+      "per_m2": 8,
       "height_m": [
        0.95,
        1.45
       ],
-      "aspect": 0.6,
+      "aspect": 0.8,
       "margin": 0.02
      }
     }
@@ -1085,42 +1350,48 @@
      "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
      "node": "pine_sapling_small_a",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
      "node": "pine_sapling_small_b",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
      "node": "pine_sapling_small_c",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
      "node": "fir_sapling_a",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
      "node": "fir_sapling_b",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
      "node": "fir_sapling_c",
      "lod": {
-      "end": 220
+      "end": 220,
+      "bias": 0.45
      }
     }
    ]
@@ -1190,7 +1461,8 @@
     {
      "scene": "res://assets/hq/polyhaven/stone_01/stone_01_2k.gltf",
      "lod": {
-      "end": 70
+      "end": 70,
+      "bias": 0.7
      }
     },
     {
@@ -1256,14 +1528,16 @@
      "scene": "res://assets/hq/polyhaven/dead_tree_trunk_02/dead_tree_trunk_02_4k.gltf",
      "collision": "box",
      "lod": {
-      "end": 320
+      "end": 320,
+      "bias": 0.6
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/root_cluster_01/root_cluster_01_2k.gltf",
      "collision": "box",
      "lod": {
-      "end": 300
+      "end": 300,
+      "bias": 0.4
      },
      "weight": 0.5
     }
@@ -1280,7 +1554,7 @@
      "collision": "box",
      "lod": {
       "end": 320,
-      "bias": 0.7
+      "bias": 0.3
      }
     }
    ]
@@ -1316,25 +1590,26 @@
    },
    "variants": [
     {
-     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
-     "node": "grass_medium_01_tall_a_LOD0",
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_e",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_d",
      "lod": {
       "end": 150
      }
     },
     {
      "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
-     "node": "grass_medium_01_tall_b_LOD0",
+     "node": "grass_medium_01_mid_a_LOD0",
      "lod": {
       "end": 150
-     }
-    },
-    {
-     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
-     "node": "grass_medium_01_tall_c_LOD0",
-     "lod": {
-      "end": 150
-     }
+     },
+     "weight": 0.8
     },
     {
      "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
@@ -1342,7 +1617,23 @@
      "lod": {
       "end": 150
      },
-     "weight": 0.5
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_a_LOD0",
+     "lod": {
+      "end": 150
+     },
+     "weight": 0.45
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_b_LOD0",
+     "lod": {
+      "end": 150
+     },
+     "weight": 0.45
     }
    ]
   },

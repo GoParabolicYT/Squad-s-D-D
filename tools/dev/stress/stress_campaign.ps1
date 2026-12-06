@@ -177,7 +177,7 @@ foreach ($who in $friends) {
   $r = $results[$who]
   if ($null -eq $r) { continue }
   foreach ($prop in $r.checks.PSObject.Properties) {
-    if ($prop.Name -match "^churn_|_survived$|_after_reconnect$|^reconnects$") { Row "Churn" "$who $($prop.Name)" $prop.Value.ok $prop.Value.detail }
+    if ($prop.Name -match "^churn_|_survived$|_after_reconnect$|^reconnects$|^longest_stall$") { Row "Churn" "$who $($prop.Name)" $prop.Value.ok $prop.Value.detail }
   }
 }
 $late = $results[[string]$cfg.late_joiner]

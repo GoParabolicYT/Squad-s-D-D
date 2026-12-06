@@ -97,7 +97,7 @@ func mesh(family: String) -> MeshInstance3D:
 		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		m.set_meta("vfx_family", family)
 		if family.begins_with("ribbon"):
-			m.mesh = ImmediateMesh.new()
+			m.mesh = ArrayMesh.new()  # VfxBolt.ribbons fills it in one call
 		m.visible = false
 		root.add_child(m)
 		created += 1
@@ -111,9 +111,9 @@ func release_mesh(m: MeshInstance3D) -> void:
 	m.visible = false
 	var family := String(m.get_meta("vfx_family", "add"))
 	if family.begins_with("ribbon"):
-		var im := m.mesh as ImmediateMesh
-		if im != null:
-			im.clear_surfaces()
+		var am := m.mesh as ArrayMesh
+		if am != null:
+			am.clear_surfaces()
 	if not _meshes.has(family):
 		_meshes[family] = []
 	(_meshes[family] as Array).append(m)

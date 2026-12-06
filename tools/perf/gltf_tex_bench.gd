@@ -5,6 +5,7 @@ extends SceneTree
 ## loads. Headless, on a private copy:
 ##
 ##   Godot --headless --path <copy> --script res://tools/perf/gltf_tex_bench.gd -- [--models=5] [--first=1]
+##   ... -- --async [--models=5]   (run it WITHOUT --headless for real GPU uploads) sync vs worker reads
 ##
 ## Per model: the read time on the calling thread (append_from_buffer + generate_scene, textures embedded
 ## uncompressed as CampaignAssets does), the textures (size, format, mipmaps), the bytes they take on the GPU
@@ -23,6 +24,9 @@ func _initialize() -> void:
 			opts[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var want := int(opts.get("models", "5"))
 	var first := int(opts.get("first", "1"))
+	if opts.has("async"):
+		_async_compare.call_deferred(want, first)
+		return
 	var models: Array = []
 	var tot := {"read_ms": 0.0, "as_read_mb": 0.0, "with_mips_mb": 0.0, "compressed_mb": 0.0, "mipmap_ms": 0.0, "textures": 0}
 	for i in range(first, 40):
@@ -39,6 +43,42 @@ func _initialize() -> void:
 	for k: String in ["read_ms", "as_read_mb", "with_mips_mb", "compressed_mb", "mipmap_ms"]:
 		tot[k] = snappedf(float(tot[k]), 0.1)
 	print("GLTFTEX ", JSON.stringify({"models": models, "total": tot, "threads": OS.get_processor_count()}, "", false))
+	quit(0)
+
+
+## --async: CampaignAssets as the game uses it. Per model: the synchronous scene_from_glb() (one frozen frame),
+## then scene_from_glb_async() with frames running meanwhile (the longest frame while the worker decodes) and
+## scene_async_take() (packing, on the main thread). Prints GLTFASYNC {json}.
+func _async_compare(want: int, first: int) -> void:
+	var rows: Array = []
+	for i in range(first, 40):
+		if rows.size() >= want:
+			break
+		var path := "res://campaign/monsters/monster_%02d/monster_%02d.glb" % [i, i]
+		if not FileAccess.file_exists(path):
+			continue
+		var bytes := FileAccess.get_file_as_bytes(path)
+		var t0 := Time.get_ticks_usec()
+		var sync_scene := CampaignAssets.scene_from_glb(bytes)
+		var sync_ms := (Time.get_ticks_usec() - t0) / 1000.0
+		var t1 := Time.get_ticks_usec()
+		CampaignAssets.scene_from_glb_async("m%d" % i, bytes)
+		var worst := 0.0
+		var last := Time.get_ticks_usec()
+		var frames := 0
+		while not CampaignAssets.scene_async_ready("m%d" % i):
+			await process_frame
+			var now := Time.get_ticks_usec()
+			worst = maxf(worst, (now - last) / 1000.0)
+			last = now
+			frames += 1
+		var t2 := Time.get_ticks_usec()
+		var scene := CampaignAssets.scene_async_take("m%d" % i)
+		var take_ms := (Time.get_ticks_usec() - t2) / 1000.0
+		rows.append({"model": "monster_%02d" % i, "sync_ms": snappedf(sync_ms, 0.1), "async_total_ms": snappedf((Time.get_ticks_usec() - t1) / 1000.0, 0.1),
+			"async_worst_frame_ms": snappedf(worst, 0.1), "frames": frames, "take_pack_ms": snappedf(take_ms, 0.1),
+			"ok": sync_scene != null and scene != null})
+	print("GLTFASYNC ", JSON.stringify(rows, "", false))
 	quit(0)
 
 

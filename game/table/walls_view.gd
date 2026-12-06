@@ -62,10 +62,10 @@ func set_surface(wall_set: Dictionary) -> void:
 
 
 ## Lights up the door under the pointer and says what double-clicking does ("" = none hovered).
-func hover_door(id: String, map: Dictionary = {}, is_dm: bool = false) -> void:
+func hover_door(id: String, map: Dictionary = {}, is_dm: bool = false, hint: String = "") -> void:
 	var w := TableData.item(map, "walls", id) if not id.is_empty() else {}
 	var n: Node = null if w.is_empty() else get_node_or_null(NodePath(id))
-	var key := "" if n == null else "%s|%d|%s|%s" % [id, n.get_instance_id(), JsonUtil.stringify(w.get("door", {})), is_dm]
+	var key := "" if n == null else "%s|%d|%s|%s|%s" % [id, n.get_instance_id(), JsonUtil.stringify(w.get("door", {})), is_dm, hint]
 	if key == _hover_key:
 		return
 	_hover_key = key
@@ -93,6 +93,8 @@ func hover_door(id: String, map: Dictionary = {}, is_dm: bool = false) -> void:
 		_hover_meshes.append(mi)
 	var d: Dictionary = w.get("door", {}) if w.get("door") is Dictionary else {}
 	var text := "Secret door" if String(w.get("kind", "door")) == "secret" and is_dm else "Door"
+	if not hint.is_empty():
+		text = hint   # a door that leads somewhere else says where (InteriorModule.portal_hint)
 	text += (" · locked" if bool(d.get("locked", false)) else "") + (" · double-click to close" if bool(d.get("open", false)) else " · double-click to open")
 	_hover_label = OverlayView.label(text, Color(1.0, 0.92, 0.7), 26)
 	var e := _ends(w)

@@ -159,3 +159,25 @@ func test_read_paths() -> void:
 	assert_eq(StateStore.read(d, "a/x/c", -1), -1)
 	assert_eq(StateStore.read(d, "a/b/c/d", "none"), "none")
 
+
+
+func test_a_long_table_keeps_its_memory_bounded_and_undo_still_works() -> void:
+	store.strict = false  # thousands of commands: the deep-copy guard would only make this slow
+	for i in StateStore.TX_KEEP + 60:
+		assert_ok(run(CounterModule.ADD, {"amount": 1}))
+	assert_true(store.transactions().size() <= StateStore.TX_KEEP + 50, "old transactions are forgotten")
+	assert_ok(run(StateStore.UNDO, {}), "the newest is still undoable")
+	assert_eq(counter(), StateStore.TX_KEEP + 59)
+	for i in StateStore.HISTORY_KEEP:
+		run(CounterModule.ADD, {"amount": 1})
+	assert_true(store.history.size() <= StateStore.HISTORY_KEEP + 500, "the in-memory history has a bound (%d)" % store.history.size())
+
+
+func test_undo_reaches_the_newest_twenty_five_actions() -> void:
+	store.strict = false
+	for i in 30:
+		assert_ok(run(CounterModule.ADD, {"amount": 1}))
+	for i in StateStore.UNDO_DEPTH:
+		assert_ok(run(StateStore.UNDO, {}))
+	assert_eq(counter(), 5)
+	assert_err(run(StateStore.UNDO, {}), &"undo_limit")

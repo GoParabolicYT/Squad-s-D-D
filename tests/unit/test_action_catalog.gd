@@ -96,3 +96,20 @@ func test_context_works_without_a_table() -> void:
 	var ctx := Actions.context()
 	assert_true(ctx.has("role") and ctx.has("fight") and ctx.has("my_turn"))
 	assert_false(bool(ctx["fight"]))
+
+
+## ux audit P0 9-10: the table's Raise hand, Step away, X-card, Let in and Copy code are in the trees, and
+## with no such button showing they fall back to their guide instead of failing.
+func test_seat_and_door_actions_press_the_real_buttons_or_explain() -> void:
+	var c := Actions.catalog()
+	for path: String in ["Talk/Raise your hand", "Talk/Step away", "Talk/The X-card"]:
+		assert_eq(String(c.find(path).get("roles", "")), "player", path)
+	for path: String in ["Party/Let a latecomer in", "Connection/Copy the join code"]:
+		assert_eq(String(c.find(path).get("roles", "")), "dm", path)
+	var away := c.search("afk", "player").map(func(a: Dictionary) -> String: return String(a["path"]))
+	assert_true(away.has("Talk/Step away"), str(away))
+	var late := c.search("let someone in late", "dm").map(func(a: Dictionary) -> String: return String(a["path"]))
+	assert_true(late.has("Party/Let a latecomer in"), str(late))
+	assert_false(Actions.press("Hand"), "no Raise hand button showing here")
+	ActionSeed.press_or_guide("Hand", "setup.lobby_raise_hand").call()
+	ActionSeed.ring_or_guide("Door", "Latecomers wait here", "setup.lobby_let_in").call()

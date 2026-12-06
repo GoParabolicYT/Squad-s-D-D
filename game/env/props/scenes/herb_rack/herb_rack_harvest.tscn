@@ -6,7 +6,7 @@
 [node name="herb_rack_harvest" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(0.750286, 0, 0, 0, 0.750286, 0, 0, 0, 0.750286, -0.0711059, 0, -0.186394)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Part1" parent="." instance=ExtResource("2_m")]
-transform = Transform3D(1.91688, 0, 0, 0, 1.91688, 0, 0, 0, 1.91688, 0.342069, 0.00175712, 0.12956)
+transform = Transform3D(1.02195, 0, 0, 0, 1.02195, 0, 0, 0, 1.02195, 0.350276, 0.000936773, 0.120445)

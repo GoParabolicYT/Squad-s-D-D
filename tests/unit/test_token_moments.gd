@@ -55,7 +55,7 @@ func test_poses_fall_back_to_idle_and_sleep_lies_down() -> void:
 	assert_almost(sitter._lie_target, 0.0, 1e-6, "no sitting clip: stands in its idle")
 	sleeper.refresh({"id": "t1", "name": "Ghoul", "x": 2.5, "y": 2.5, "pose": ""}, "", true)
 	assert_almost(sleeper._lie_target, 0.0, 1e-6, "woken up")
-	assert_eq(String(TokenRig.POSE_FALLBACK["throne"]), "sit_idle", "a throne pose sits")
+	assert_eq(String(TokenRig.POSE_FALLBACK[String(TokenRig.POSE_FALLBACK["throne"])]), "sit_idle", "a throne pose sits (sit_throne, else sit_idle)")
 
 
 func test_the_token_record_keeps_pose_variant_and_spotted() -> void:

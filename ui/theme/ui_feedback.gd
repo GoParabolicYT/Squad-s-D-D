@@ -98,7 +98,9 @@ func _on_node_added(node: Node) -> void:
 		# A Modal, duck-typed: an autoload that names a project class (`is Modal`) drags the whole widget
 		# script graph into Godot 4.7.2's exit leak (docs/adr/0006). Engine classes are fine.
 		play(&"ui.open")
-		node.connect(&"closed", func(_accepted: bool) -> void: play(&"ui.close"))
+		# Modal's closed(accepted) has one argument; panels that also open and close (HelpBar, SheetPanel, the
+		# dice tray) emit closed() with none: the default takes either.
+		node.connect(&"closed", func(_accepted: Variant = null) -> void: play(&"ui.close"))
 	else:
 		return
 	node.set_meta(WIRED_META, true)

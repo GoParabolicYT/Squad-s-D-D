@@ -41,7 +41,8 @@
   "hq": {
     "folder": "assets/hq/",
     "manifest": "assets/hq/manifest.json",
-    "sources": ["polyhaven", "sketchfab", "polypizza", "meshy"],
+    "sources": ["polyhaven", "sketchfab", "polypizza", "meshy", "envprops"],
+    "sources_note": "envprops (added 2026-12-06 at the orchestrator's request, QA agreed): models the project built itself in Blender (game/env/props/tools/blender) from CC0 Poly Haven texture sets, so nothing is downloaded from another site and owner rule 9's 'nothing from other sites without the owner's say-so' is not touched. Its sidecars say licence CC0 plus a licence_note and built_with (only the ordinary licence rules are machine-checked). The owner confirms this reading in the morning report; remove the entry here if he disagrees.",
     "required_entry_fields": ["source", "id", "name", "licence", "resolution", "files", "sha256", "used_in"],
     "credits_file": "ui/theme/credits.json"
   },

@@ -34,6 +34,8 @@ const SOLID_SHADER := "res://game/env/nature/foliage_solid.gdshader"
 ## How far a model's lowest point is set into the ground (m): never floats, no seam (max sink is 0.05).
 const GROUND_SINK := 0.006
 const MAX_SINK := 0.045
+## Merged scatter meshes with at least this many triangles get generated LODs.
+const LOD_MIN_TRIS := 300
 ## Physics layer of "box" colliders (layer 5, "environment"), unless params say otherwise.
 const COLLISION_LAYER := 1 << 4
 const TIERS := {
@@ -169,8 +171,29 @@ static func _file_ok(path: String) -> bool:
 	if path.is_empty():
 		return false
 	if not _exists.has(path):
-		_exists[path] = ResourceLoader.exists(path)
+		_exists[path] = deps_ok(path)
 	return bool(_exists[path])
+
+
+## Whether a file and everything it loads are on this PC: a wrapper .tscn whose glTF is missing (a clean checkout
+## has no assets/hq) is not available, so it never loads empty. Uncached; has() caches the answer per path.
+static func deps_ok(path: String) -> bool:
+	if not ResourceLoader.exists(path):
+		return false
+	for d: String in ResourceLoader.get_dependencies(path):
+		# "uid://...::Type::res://path" (older form: just the path)
+		var parts := d.split("::")
+		var p := parts[parts.size() - 1]
+		if p.is_empty():
+			p = parts[0]
+		if p.begins_with("uid://"):
+			var id := ResourceUID.text_to_id(p)
+			if not ResourceUID.has_id(id):
+				return false
+			p = ResourceUID.get_id_path(id)
+		if not p.is_empty() and not ResourceLoader.exists(p):
+			return false
+	return true
 
 
 ## A shared prop-surface material (forwarded to env_props' EnvPropSurfaces); null when not on this PC.
@@ -711,11 +734,26 @@ static func _merged_mesh(v: Dictionary, windy: bool) -> Dictionary:
 		_merged[key] = {}
 		return {}
 	var base := _scale3(v.get("scale", 1.0))
-	var out := ArrayMesh.new()
+	# built as an ImporterMesh so the merged mesh gets LODs again (the imported LODs don't survive the merge):
+	# a scatter chunk seen from across the table draws a fraction of its triangles
+	var im := ImporterMesh.new()
+	var tris := 0
 	var low := INF
 	var high := -INF
+	# a model of a set file keeps its place in the set (grass_medium_01's clumps stand up to 2.4 m apart): the
+	# merged mesh is centred on its own footprint, so each instance grows where its point is
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
 	for mi: MeshInstance3D in _meshes(inst):
-		var xf := Transform3D(Basis.from_scale(base), Vector3.ZERO) * _rel(mi, inst)
+		var xf0 := Transform3D(Basis.from_scale(base), Vector3.ZERO) * _rel(mi, inst)
+		for si in mi.mesh.get_surface_count():
+			for p: Vector3 in (mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var w := xf0 * p
+				lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.z))
+				hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.z))
+	var mid := (lo + hi) * 0.5 if lo.x <= hi.x else Vector2.ZERO
+	for mi: MeshInstance3D in _meshes(inst):
+		var xf := Transform3D(Basis.IDENTITY, Vector3(-mid.x, 0.0, -mid.y)) * Transform3D(Basis.from_scale(base), Vector3.ZERO) * _rel(mi, inst)
 		var nb := xf.basis.inverse().transposed()
 		for si in mi.mesh.get_surface_count():
 			var arrays := mi.mesh.surface_get_arrays(si)
@@ -741,16 +779,20 @@ static func _merged_mesh(v: Dictionary, windy: bool) -> Dictionary:
 			var am := mi.mesh as ArrayMesh
 			var prim := am.surface_get_primitive_type(si) if am != null else Mesh.PRIMITIVE_TRIANGLES
 			arrays.resize(Mesh.ARRAY_MAX)
-			out.add_surface_from_arrays(prim, arrays)
 			var src: Material = mi.get_surface_override_material(si)
 			if src == null:
 				src = mi.mesh.surface_get_material(si)
 			var mat: Material = foliage_material(src, true) if windy else src
-			out.surface_set_material(out.get_surface_count() - 1, mat)
+			im.add_surface(prim, arrays, [], {}, mat)
+			var ix: Variant = arrays[Mesh.ARRAY_INDEX]
+			tris += int(((ix as PackedInt32Array).size() if ix is PackedInt32Array else verts.size()) / 3.0)
 	inst.free()
-	if out.get_surface_count() == 0:
+	if im.get_surface_count() == 0:
 		_merged[key] = {}
 		return {}
+	if tris >= LOD_MIN_TRIS:
+		im.generate_lods(25.0, 60.0, [])
+	var out := im.get_mesh()
 	var e := {"mesh": out, "low": low, "h": high - low, "v": v}
 	_merged[key] = e
 	return e

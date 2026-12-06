@@ -75,6 +75,9 @@ def main(argv):
         return 1
     mpath = os.path.join(root, rules["hq"]["manifest"])
     count = len(json.loads(text).get("assets", []))
+    if aq.MERGE_DROPPED:
+        print("dropped %d superseded entr%s (source not allowed, same id now has a sidecar under another source), e.g. %s/%s" % (
+            len(aq.MERGE_DROPPED), "y" if len(aq.MERGE_DROPPED) == 1 else "ies", aq.MERGE_DROPPED[0][0], aq.MERGE_DROPPED[0][1]))
     if not changed:
         print("manifest.json is up to date (%d asset%s)" % (count, "" if count == 1 else "s"))
     elif "--check" in flags:
@@ -82,8 +85,7 @@ def main(argv):
         return 1
     else:
         os.makedirs(os.path.dirname(aq.lp(mpath)), exist_ok=True)
-        with open(aq.lp(mpath), "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+        aq.write_atomic(aq.lp(mpath), text)
         print("manifest.json rebuilt from the sidecars (%d asset%s)" % (count, "" if count == 1 else "s"))
     return 1 if problems else 0
 

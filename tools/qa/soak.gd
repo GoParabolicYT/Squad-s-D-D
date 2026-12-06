@@ -304,7 +304,7 @@ func _measure(overlay: DiagnosticsOverlay) -> void:
 			_hitch_count_33 += 1
 		if ft > 50.0:
 			_hitch_count_50 += 1
-			if _hitches.size() < 24:
+			if _hitches.size() < 24 or (ft > 200.0 and _hitches.size() < 64):   # the first 24, and every hitch over 200 ms after them (06:42 run: the worst frame, 2101 ms, was never listed)
 				_hitches.append("SOAK_HITCH t=%.1fs frame_ms=%.1f script_ms=%.1f (before: %.1f) render_cpu_ms=%.1f (before: %.1f) gpu_ms=%.1f (before: %.1f) after=%s" % [
 					float(now - t0) / 1e6, ft, cur_proc, prev_proc, cur_cpu, prev_cpu, cur_gpu, prev_gpu,
 					_last_action if now - _last_action_us < 100000 else "nothing of ours"])

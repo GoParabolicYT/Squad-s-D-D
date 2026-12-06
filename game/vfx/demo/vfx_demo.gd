@@ -656,7 +656,15 @@ func _frames(seconds: float, play: bool) -> Dictionary:
 		total += x
 	return {"frames": n, "avg_ms": snappedf(total / float(maxi(n, 1)), 0.01), "p50_ms": snappedf(times[int(n * 0.5)], 0.01),
 		"p95_ms": snappedf(times[mini(int(n * 0.95), n - 1)], 0.01), "p99_ms": snappedf(times[mini(int(n * 0.99), n - 1)], 0.01),
-		"max_ms": snappedf(times[n - 1], 0.01), "spikes_over_10ms": spikes.slice(0, 8), "play_call_ms": plays_ms}
+		"max_ms": snappedf(times[n - 1], 0.01), "spikes_over_10ms": spikes.slice(0, 8), "play_call_ms": plays_ms,
+		"worst_spikes": _worst(spikes, 4), "spike_count": spikes.size()}
+
+
+## The `n` longest frames of a list of [ms, s since the last play, new nodes, frame].
+static func _worst(spikes: Array, n: int) -> Array:
+	var s := spikes.duplicate()
+	s.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	return s.slice(0, n)
 
 
 func _loop() -> void:

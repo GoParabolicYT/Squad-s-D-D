@@ -43,6 +43,7 @@
    {"label": "Automatic", "cue": "amb_auto"},
    {"label": "Night meadow", "cue": "amb_meadow_night"},
    {"label": "Hush", "cue": "amb_meadow_hush"},
+   {"label": "Stalked (hush + grass)", "cue": "amb_meadow_stalked"},
    {"label": "Meadow by day", "cue": "amb_meadow"},
    {"label": "Forest by day", "cue": "amb_forest_day"},
    {"label": "Forest at night", "cue": "amb_forest_night"},

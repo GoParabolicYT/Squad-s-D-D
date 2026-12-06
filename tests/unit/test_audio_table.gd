@@ -297,6 +297,86 @@ func test_reprises_of_the_main_theme_play_once_and_hand_back() -> void:
 	assert_false(director.in_reprise(), "it ends by itself")
 	assert_eq(director.music_state, &"explore")
 	assert_has(director.tracks_for(&"explore"), director.music_track(), "and the bed comes back")
+	# A long rest, as CharacterModule records it (character_ops.gd rest(): "<name> took a long rest").
+	var asked := _sheet_event("Asked the DM: Mira took a long rest (full HP).")
+	var undone := _sheet_event("Mira took a long rest (full HP).")
+	undone.undoes = "tx1"
+	director._on_store_events([asked, undone])
+	assert_false(director.in_reprise(), "not for a rest still waiting for the DM, nor for an undo")
+	director._on_store_events([_sheet_event("Mira took a long rest (full HP)."), _sheet_event("Bram took a long rest.")])
+	assert_true(director.in_reprise(), "a long rest brings the main theme back, once for the party")
+	director._on_store_events([_sheet_event("Mira took a short rest.")])
+	assert_true(director.in_reprise(), "and a short rest leaves it be")
+
+
+## D2-SYS-71: creatures cry out, fires roar and hiss, traps go off and the fight's end plays its sting, from the
+## table's own events, on every PC (no battle screen needed).
+func test_fights_fires_and_traps_make_their_sounds() -> void:
+	director.follow_store(dm_store)
+	director.played.connect(_on_played)
+	dm_store.state["combat"] = {"active": true, "round": 1, "turn": 0, "order": ["g1", "g2", "p"], "combatants": {
+		"g1": {"id": "g1", "kind": "monster", "monster": "ghoul", "name": "Ghoul", "hp": {"cur": 22, "max": 22}},
+		"g2": {"id": "g2", "kind": "monster", "monster": "ghoul", "name": "Ghoul 2", "hp": {"cur": 22, "max": 22}},
+		"p": {"id": "p", "kind": "pc", "name": "Hero", "hp": {"cur": 12, "max": 12}}}}
+	director._on_store_events([_line({"id": "log_1", "kind": "start", "text": "The fight begins."})])
+	assert_has(heard, "creature.ghoul_screech", "the ghouls screech as the fight opens")
+	director._last_voice_ms = -1000000   # the gap between two voices, and between two of the same sound
+	director._last_ms.clear()
+	heard.clear()
+	director._on_store_events([_line({"id": "log_1b", "kind": "reveal", "text": "Ghoul 2 joins the fight!",
+		"fx": {"kind": "reveal", "target": "g2"}})])
+	assert_has(heard, "creature.ghoul_screech", "and one breaking cover screeches too")
+	((dm_store.state["combat"] as Dictionary)["combatants"] as Dictionary)["g1"]["hp"] = {"cur": 0, "max": 22}
+	director._on_store_events([_line({"id": "log_2", "kind": "attack", "text": "Ghoul drops.",
+		"fx": {"kind": "hit", "target": "g1", "attacker": "p", "damage_type": "slashing", "amount": 9}})])
+	assert_has(heard, "creature.ghoul_death", "and one dies with a cry")
+	heard.clear()
+	director._on_store_events([_line({"id": "log_3", "kind": "attack", "text": "Hero hits.", "secret": true,
+		"fx": {"kind": "hit", "target": "g2", "attacker": "p"}})])
+	assert_eq(heard.size(), 0, "a secret line stays quiet")
+	((dm_store.state["combat"] as Dictionary)["combatants"] as Dictionary)["g2"]["hp"] = {"cur": 0, "max": 22}
+	director._on_store_events([_line({"id": "log_4", "kind": "end", "text": "The fight is over."})])
+	assert_has(heard, "sting.victory", "the party won: the victory sting, docked fight or not")
+	assert_false(director.play(&"encounter.victory"), "and the battle screen's own victory cue doesn't double it")
+	heard.clear()
+	var here := String(director.place.get("space", ""))
+	var lit := _item_event("added", {"map": here, "coll": "fires", "item": {"id": "fire_1"}})
+	var out := _item_event("removed", {"map": here, "coll": "fires", "item": {"id": "fire_1"}})
+	var sprung := _item_event("changed", {"map": here, "coll": "traps", "id": "t1", "before": {"sprung": false}, "after": {"sprung": true}})
+	var undone := _item_event("added", {"map": here, "coll": "fires", "item": {"id": "fire_2"}})
+	undone.undoes = "tx9"
+	director._on_store_events([undone])
+	assert_eq(heard.size(), 0, "an undo replays no flames")
+	director._on_store_events([lit, _item_event("added", {"map": here, "coll": "fires", "item": {"id": "fire_3"}})])
+	assert_eq(heard.count("foley.fire_ignite"), 1, "a fire catches, once however many cells it takes")
+	director._on_store_events([out, sprung])
+	assert_has(heard, "foley.fire_extinguish", "it hisses out")
+	assert_has(heard, "foley.snare_snap", "and a trap goes off")
+	var elsewhere := _item_event("added", {"map": "somewhere_else", "coll": "fires", "item": {"id": "fire_4"}})
+	heard.clear()
+	director._on_store_events([elsewhere])
+	assert_eq(heard.size(), 0, "a fire on a map nobody here looks at stays quiet")
+
+
+func _line(entry: Dictionary) -> GameEvent:
+	var e := GameEvent.new()
+	e.type = &"combat.log.added"
+	e.payload = {"entry": entry}
+	return e
+
+
+func _item_event(what: String, payload: Dictionary) -> GameEvent:
+	var e := GameEvent.new()
+	e.type = StringName("table.item." + what)
+	e.payload = payload
+	return e
+
+
+func _sheet_event(what: String) -> GameEvent:
+	var e := GameEvent.new()
+	e.type = &"character.sheet.changed"
+	e.payload = {"id": "h1", "ops": [], "what": what}
+	return e
 
 
 func test_a_hidden_creature_can_rustle_through_the_grass() -> void:

@@ -55,6 +55,7 @@
   "BuildingMesh": "game/env/buildings/building_mesh.gd",
   "BuildingNode": "game/env/buildings/building_node.gd",
   "BuildingParts": "game/env/buildings/building_parts.gd",
+  "BuildingSmoke": "game/env/buildings/building_smoke.gd",
   "Bundle": "core/save/bundle.gd",
   "CabinBackdrop": "ui/theme/cabin/cabin_backdrop.gd",
   "CabinDecor": "ui/theme/cabin/cabin_decor.gd",
@@ -184,6 +185,7 @@
   "DmUi": "ui/screens/dm/dm_ui.gd",
   "DockSplitter": "ui/screens/dm/dock_splitter.gd",
   "DoctorScreen": "ui/screens/doctor/doctor_screen.gd",
+  "DoorPanel": "ui/screens/game_table/door_panel.gd",
   "DungeonPainter": "game/table/dungeon_painter.gd",
   "Effects": "core/rules/effects.gd",
   "EncounterMath": "core/encounter/encounter_math.gd",
@@ -234,6 +236,8 @@
   "HelpText": "ui/help/help_text.gd",
   "HelpTour": "ui/help/help_tour.gd",
   "HeroCard": "ui/widgets/hero_card.gd",
+  "HeroCopy": "ui/screens/sheet/hero_copy.gd",
+  "HeroCopyKeeper": "ui/screens/sheet/hero_copy_keeper.gd",
   "HeroLinks": "ui/screens/sheet/hero_links.gd",
   "HeroSelect": "ui/widgets/hero_select.gd",
   "HeroStage": "ui/widgets/hero_stage.gd",
@@ -321,6 +325,7 @@
   "PortOpener": "core/net/port_opener.gd",
   "PortalsView": "game/table/portals_view.gd",
   "PowerCatalog": "core/powers/power_catalog.gd",
+  "PowersActions": "ui/screens/powers/powers_actions.gd",
   "PowersHooks": "ui/screens/powers/powers_hooks.gd",
   "PowersModule": "core/powers/powers_module.gd",
   "PowersPalette": "ui/screens/powers/powers_palette.gd",
@@ -353,6 +358,7 @@
   "SceneLoadingScreen": "ui/screens/loading/scene_loading_screen.gd",
   "Screen": "ui/screens/screen.gd",
   "ScriptedDiceSource": "core/dice/scripted_dice_source.gd",
+  "SeatTools": "ui/screens/game_table/seat_tools.gd",
   "SeatsEditor": "ui/widgets/seats_editor.gd",
   "SeededDiceSource": "core/dice/seeded_dice_source.gd",
   "SegmentedControl": "ui/theme/segmented_control.gd",
@@ -510,6 +516,10 @@
     },
     {
      "sig": "static summary() -> String"
+    },
+    {
+     "sig": "static build() -> String",
+     "doc": "This copy's build stamp (res://build_info.json, written by the publish cycle), \"\" for a development copy."
     }
    ],
    "class_name": "AppInfo",
@@ -1243,6 +1253,10 @@
      "doc": "The campaign's draft of a hero (campaign/characters/<id>.json), with \"source\": \"campaign:<id>\"; fails when"
     },
     {
+     "sig": "static should_refresh(rec: Dictionary, starter: Dictionary) -> bool",
+     "doc": "True when a seat's character at the table is still a bare starter (no ability scores: nobody filled it in)"
+    },
+    {
      "sig": "static load_public_starter(starter_id: String) -> Result",
      "doc": "The public starter only (content/characters/party), never the campaign's draft."
     },
@@ -1429,7 +1443,7 @@
      "sig": "static hp_temp(record: Dictionary) -> int"
     },
     {
-     "sig": "static damage(record: Dictionary, derived: Dictionary, amount: int, damage_type: String = \"\", magical: bool = false, crit: bool = false) -> Result",
+     "sig": "static damage(record: Dictionary, derived: Dictionary, amount: int, damage_type: String = \"\", magical: bool = false, crit: bool = false, same_hit: bool = false) -> Result",
      "doc": "Damage through temp HP, then immunity → resistance → vulnerability, death saves at 0 HP, massive damage,"
     },
     {
@@ -1709,6 +1723,7 @@
     "POSTED",
     "REMOVED",
     "REACTED",
+    "TRIMMED",
     "ROOT",
     "DATA_PATH",
     "KINDS",
@@ -1755,6 +1770,10 @@
      "doc": "A payload value as text: strings as they are, anything else a client might send (null, numbers, lists)"
     },
     {
+     "sig": "static hidden_event(e: Dictionary) -> Dictionary",
+     "doc": "What the spoiler firewall sends a player for a post they may not read (core/net/visibility.gd): no line,"
+    },
+    {
      "sig": "static default_roll(expr: String) -> Result",
      "doc": "Rolls \"1d20+5\", \"2d6+1d4-1\", \"d20\" with the operating system's cryptographic randomness."
     },
@@ -1793,7 +1812,8 @@
    "consts": [
     "AUTO",
     "SUGGEST",
-    "MANUAL"
+    "MANUAL",
+    "KEEP_FIGHTS"
    ],
    "vars": [
     "modes: Dictionary",
@@ -1860,6 +1880,14 @@
      "sig": "to_dict() -> Dictionary"
     },
     {
+     "sig": "store(path: String, fight_id: String) -> void",
+     "doc": "Keeps these settings for fight `fight_id` in the JSON file at `path` (the DM's PC: a restart mid-fight"
+    },
+    {
+     "sig": "restore(path: String, fight_id: String) -> bool",
+     "doc": "Loads what store() kept for fight `fight_id`. False (and nothing changes) when there's nothing for it."
+    },
+    {
      "sig": "load_dict(d: Dictionary) -> void"
     }
    ],
@@ -1874,7 +1902,8 @@
     "WAITING",
     "RUNNING",
     "HELD",
-    "DONE"
+    "DONE",
+    "ASKING"
    ],
    "vars": [
     "control: AiControl",
@@ -1888,6 +1917,7 @@
     "actor",
     "done_texts: Array[String]",
     "last_error",
+    "question: Dictionary",
     "nudge",
     "ignore: Array"
    ],
@@ -1943,6 +1973,10 @@
     {
      "sig": "tick() -> Result",
      "doc": "Plays one step when running. Value: {\"text\"} for a step, {\"idle\": true} when nothing happened."
+    },
+    {
+     "sig": "answer(yes: bool) -> Result",
+     "doc": "The answer to the question the turn waits on (a hero's Shield: true casts it, false takes the hit). The"
     },
     {
      "sig": "run_all() -> Result",
@@ -2120,6 +2154,7 @@
   "core/combat/ai/ai_turn_runner.gd": {
    "vars": [
     "rider_mode",
+    "ask_shield",
     "runner: CombatRunner",
     "read: Callable",
     "send: Callable"
@@ -2138,6 +2173,18 @@
     },
     {
      "sig": "static passive_perception(s: Dictionary, c: Dictionary) -> int"
+    },
+    {
+     "sig": "static shield_question(s: Dictionary, tid: String, pv: Dictionary) -> Dictionary",
+     "doc": "{\"kind\": \"shield\", \"target\", \"text\"} when a hero hit by this attack could turn it with Shield (+5 AC, their"
+    },
+    {
+     "sig": "answer(plan: Dictionary, q: Dictionary, cast: bool) -> Result",
+     "doc": "The answer to a Shield question (`q` from run_step's \"ask\"): `cast` spends the hero's reaction and lowest slot"
+    },
+    {
+     "sig": "finish_attack(plan: Dictionary, i: int, actor: String, tid: String, pv: Dictionary, before: int, prompts_before: Array) -> Result",
+     "doc": "Sends a planned attack and does what follows a hit (riders, Pounce, Charge). Combat judges the hit against"
     },
     {
      "sig": "retarget(s: Dictionary, actor: String, st: Dictionary) -> String",
@@ -2445,6 +2492,26 @@
     {
      "sig": "static charge_for(c: Dictionary, action_name: String) -> Dictionary",
      "doc": "Charge or Pounce after a hit with the named attack: {\"kind\": \"charge\" | \"pounce\", \"attack\", \"damage\""
+    },
+    {
+     "sig": "static pack_ally(state: Dictionary, a: Dictionary, t: Dictionary) -> String",
+     "doc": "Pack Tactics (wolves, kobolds): advantage on an attack when one of its allies, able to act, is within 5 feet"
+    },
+    {
+     "sig": "static aura_of(c: Dictionary) -> Dictionary",
+     "doc": "A Stench-like aura (a troglodyte's): {\"name\", \"ability\", \"dc\", \"condition\"} read from the trait, or {}."
+    },
+    {
+     "sig": "static auras_on(state: Dictionary, c: Dictionary) -> Array[Dictionary]",
+     "doc": "The auras `c` starts its turn in: [{\"source\": id, \"name\", \"ability\", \"dc\", \"condition\"}], from creatures with"
+    },
+    {
+     "sig": "static parry_bonus(c: Dictionary) -> int",
+     "doc": "Parry (a knight, a bandit captain, a gladiator): the AC it adds against one melee attack that would hit it,"
+    },
+    {
+     "sig": "static parry_turns(total: int, ac: int, bonus: int, crit: bool, melee: bool) -> bool",
+     "doc": "Whether Parry turns this hit into a miss: a melee hit, not a critical, that the bonus lifts the AC over."
     }
    ],
    "class_name": "CombatFeatures",
@@ -2485,6 +2552,7 @@
     "FEATURE",
     "STANDARD",
     "CAST",
+    "STAND",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -2527,6 +2595,10 @@
     {
      "sig": "static build(state: Dictionary, spec: Dictionary, id: String) -> Result",
      "doc": "A clean combatant from a spec (see the header). Value: {\"record\", \"specs\": extra event specs (token HP)}."
+    },
+    {
+     "sig": "static token_delete(state: Dictionary, map_id: String, token_id: String) -> Dictionary",
+     "doc": "What deleting a token from the table sends (the DM's \"Remove from the map\" and the Delete key): during a"
     },
     {
      "sig": "static loses_first_turn() -> bool",
@@ -2634,6 +2706,10 @@
      "doc": "The rider of an action ({} when a hit does nothing more). `action`: a stat block action."
     },
     {
+     "sig": "static grab_of(action: Dictionary) -> Dictionary",
+     "doc": "A hit that grapples with no save (a crocodile's bite, a giant crab's claw): {\"condition\": \"grappled\","
+    },
+    {
      "sig": "static for_attack(c: Dictionary, key: String) -> Dictionary",
      "doc": "The rider of a combatant's action by its key ({} for PCs, unknown keys and plain hits)."
     },
@@ -2730,6 +2806,9 @@
    "doc": "The battle's rules maths (Phase 8), as small pure functions the golden tests pin down: initiative order, whose turn is next, hit or miss, critical hits, damage through temporary HP and defences, saves for half, and condition durations."
   },
   "core/combat/combat_runner.gd": {
+   "consts": [
+    "SKILL_ABILITY"
+   ],
    "vars": [
     "dice: CombatDice",
     "read: Callable   # func() -> Dictionary: the full table state (the DM's copy)",
@@ -2871,7 +2950,8 @@
   },
   "core/combat/combat_spells.gd": {
    "consts": [
-    "PREPARES"
+    "PREPARES",
+    "SPELL_CONDITIONS"
    ],
    "funcs": [
     {
@@ -2915,7 +2995,11 @@
     },
     {
      "sig": "static max_targets(e: Dictionary, slot_level: int) -> int",
-     "doc": "How many creatures a buff can take: Bless 3, +1 per slot level above 1st; self-only spells 1."
+     "doc": "How many creatures a casting can take: Bless 3, +1 per slot level above 1st; self-only spells 1 (a cone or"
+    },
+    {
+     "sig": "static conditions_for(e: Dictionary, dc: int) -> Array",
+     "doc": "The conditions a failed save against spell `e` brings, in the save's shape: [{\"condition\", \"duration\"}]."
     },
     {
      "sig": "static shield_turns(total: int, ac: int, crit: bool) -> bool",
@@ -3076,8 +3160,15 @@
      "sig": "static speed(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int"
     },
     {
-     "sig": "static by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary",
+     "sig": "static movement_left(state: Dictionary, c: Dictionary) -> int",
      "doc": "The combatant with this token on this map ({} when none)."
+    },
+    {
+     "sig": "static token_movement_left(state: Dictionary, map_id: String, token_id: String) -> float",
+     "doc": "For the table's move check: the feet this token may still walk. In a fight, on its combatant's own turn, the"
+    },
+    {
+     "sig": "static by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary"
     },
     {
      "sig": "static by_character(state: Dictionary, character_id: String) -> Dictionary",
@@ -3106,7 +3197,9 @@
   },
   "core/combat/combat_tx.gd": {
    "consts": [
-    "SIM_ROOTS"
+    "SIM_ROOTS",
+    "TABLE",
+    "MAP_EVENTS"
    ],
    "vars": [
     "reg: ActionRegistry",
@@ -3117,6 +3210,14 @@
     "front_ok"
    ],
    "funcs": [
+    {
+     "sig": "own_map(map_id: String) -> void",
+     "doc": "Makes the map `map_id` in `sim` this transaction's own copy, so a reducer may change it in place."
+    },
+    {
+     "sig": "own_table() -> void",
+     "doc": "Makes the whole table root in `sim` this transaction's own copy, keeping the maps already changed. (Only map"
+    },
     {
      "sig": "new_id(prefix: String) -> String",
      "doc": "A fresh id for something this command creates, derived from the command id (no clock, no dice)."
@@ -4178,8 +4279,16 @@
      "doc": "What a player may receive (the spoiler firewall): hidden portals are left out, and heroes in a private"
     },
     {
+     "sig": "static project_event(e: Dictionary, viewer: Dictionary, state: Dictionary) -> Variant",
+     "doc": "The firewall's per-player copy of an interiors event (core/net/visibility.gd), by the same rules as"
+    },
+    {
      "sig": "static follow_specs(state: Dictionary, cam: Dictionary, moves: Dictionary) -> Array",
      "doc": "The table events that make every screen show what view_for says once a change lands, using the table's own"
+    },
+    {
+     "sig": "static hero_owner(state: Dictionary, hero: String, tok: Dictionary = {}) -> String",
+     "doc": "Who a hero's mini belongs to, so that player's fog sees through it: the mini's own owner, else the player"
     },
     {
      "sig": "static hero_sheet(state: Dictionary, hero: String) -> Dictionary",
@@ -4971,19 +5080,24 @@
   "core/net/envelope.gd": {
    "consts": [
     "VERSION",
-    "MAX_BYTES"
+    "MAX_BYTES",
+    "MAX_FROM_HOST"
    ],
    "funcs": [
     {
      "sig": "static encode(kind: StringName, body: Dictionary = {}) -> String"
     },
     {
-     "sig": "static peek(text: String) -> Dictionary",
+     "sig": "static peek(text: String, max_bytes: int = MAX_BYTES) -> Dictionary",
      "doc": "The raw message without the version check, for the few messages every version must understand"
     },
     {
-     "sig": "static decode(text: String) -> Result",
-     "doc": "Result.value = {\"kind\": StringName, \"body\": Dictionary}"
+     "sig": "static byte_size(text: String, limit: int) -> int",
+     "doc": "The size of `text` on the wire (UTF-8 bytes), worked out only when it could matter: a character is at"
+    },
+    {
+     "sig": "static decode(text: String, max_bytes: int = MAX_BYTES) -> Result",
+     "doc": "Result.value = {\"kind\": StringName, \"body\": Dictionary}. `max_bytes`: MAX_BYTES for what players send"
     }
    ],
    "class_name": "Envelope",
@@ -5024,6 +5138,8 @@
     "BUCKET_SIZE",
     "BUCKET_REFILL",
     "FLOOD_LIMIT",
+    "RESYNC_EVERY_MS",
+    "SUM_EVERY",
     "STALL_MS"
    ],
    "vars": [
@@ -5308,6 +5424,10 @@
      "sig": "static load_data() -> Dictionary"
     },
     {
+     "sig": "asset_budget(upload_bytes_per_s: float, players: int) -> Dictionary",
+     "doc": "How fast the DM's PC may stream models and maps to `players` friends, given its measured upload in bytes"
+    },
+    {
      "sig": "steps(side: StringName, facts: Dictionary = {}) -> Array[Dictionary]",
      "doc": "The steps for a side, in order: [{\"id\", \"n\", \"title\"}]. `facts` fills placeholders such as {port}."
     },
@@ -5585,6 +5705,7 @@
    "consts": [
     "DATA_PATH",
     "HIDDEN_EVENT",
+    "ROOT_EVENT",
     "DM",
     "PLAYER",
     "SPECTATOR",
@@ -5645,8 +5766,7 @@
      "doc": "One event for `v`: {\"event\": the event or a placeholder, \"resync\": bool}."
     },
     {
-     "sig": "static hidden_placeholder(e: Dictionary) -> Dictionary",
-     "doc": "Same sequence number and time; nothing else."
+     "sig": "static hidden_placeholder(e: Dictionary) -> Dictionary"
     },
     {
      "sig": "static project_table(state: Dictionary, v: Dictionary, settings: Dictionary = {}) -> Dictionary",
@@ -6425,12 +6545,40 @@
      "doc": "load_glb() with the two folders given (tests use temporary ones)."
     },
     {
+     "sig": "static request(rel: String) -> void",
+     "doc": "Starts reading the campaign model `rel` on a worker thread, so load_glb(rel) later returns at once. Does"
+    },
+    {
+     "sig": "static request_from(rel: String, user_folder: String, dev_folder: String) -> void",
+     "doc": "request() with the two folders given (tests use temporary ones)."
+    },
+    {
+     "sig": "static is_ready(rel: String) -> bool",
+     "doc": "Can load_glb(rel) answer without reading on this thread: read already, imported, missing, or a worker done?"
+    },
+    {
+     "sig": "static is_ready_from(rel: String, user_folder: String, dev_folder: String) -> bool",
+     "doc": "is_ready() with the two folders given (tests)."
+    },
+    {
+     "sig": "static scene_from_glb_async(id: String, bytes: PackedByteArray) -> void",
+     "doc": "Reads a binary glTF held in memory (scene_from_glb) on a worker thread; `id` names the job (e.g. the sealed"
+    },
+    {
+     "sig": "static scene_async_ready(id: String) -> bool",
+     "doc": "Is the read started with scene_from_glb_async(id) finished (true too when there is no such job)?"
+    },
+    {
+     "sig": "static scene_async_take(id: String) -> PackedScene",
+     "doc": "The PackedScene read by scene_from_glb_async(id) (waits if it is still running), or null when it failed or"
+    },
+    {
      "sig": "static cached() -> int",
      "doc": "How many models are kept read (for tests and diagnostics)."
     },
     {
      "sig": "static clear_cache() -> void",
-     "doc": "Forgets every model read so far (a new DM pack was loaded; tests)."
+     "doc": "Forgets every model read so far (a new DM pack was loaded; tests). Reads still running are waited for first."
     },
     {
      "sig": "static scene_from_glb(bytes: PackedByteArray) -> PackedScene",
@@ -7851,6 +7999,9 @@
    "consts": [
     "UNDO",
     "REDO",
+    "UNDO_DEPTH",
+    "HISTORY_KEEP",
+    "TX_KEEP",
     "MAX_EVENTS_PER_COMMAND"
    ],
    "vars": [
@@ -9806,6 +9957,8 @@
     "LAYER_SUFFIX",
     "WATCHED",
     "CUE_EVENT",
+    "COMBAT_LOGGED",
+    "TABLE_ITEM",
     "AUDIO_SET",
     "AUDIO_CUE",
     "PLACE_PATH",
@@ -9818,6 +9971,7 @@
     "combat_kind",
     "region",
     "place: Dictionary",
+    "shown_space",
     "spots_enabled"
    ],
    "funcs": [
@@ -9969,6 +10123,10 @@
      "sig": "is_following() -> bool"
     },
     {
+     "sig": "show_space(map_id: String) -> void",
+     "doc": "The map this PC's screen shows (\"\" = the table's place, InteriorModule.view_for). SpaceDirector calls this"
+    },
+    {
      "sig": "refresh_place() -> void",
      "doc": "Works out the place again and moves the music and ambience to it (with crossfades; nothing changes when"
     },
@@ -9991,11 +10149,28 @@
      "doc": "The place the table's sound follows: a map id, or \"overland\"."
     },
     {
-     "sig": "static resolve(state: Dictionary, mix: Dictionary) -> Dictionary"
+     "sig": "static resolve(state: Dictionary, mix: Dictionary, shown: String = \"\") -> Dictionary",
+     "doc": "`shown` is the map this PC's screen shows (SpaceDirector tells AudioDirector.show_space), when it knows: a"
     },
     {
      "sig": "static in_combat(state: Dictionary) -> bool",
      "doc": "Is a fight on? (for the soundboard: a music pick made during a fight is for fights there)"
+    },
+    {
+     "sig": "static voice_set(state: Dictionary, id: String, cfg: Dictionary) -> Dictionary",
+     "doc": "A combatant's voice set from audio_mix.json \"creature_voices\" ({match, start, attack, hurt, death}: lists"
+    },
+    {
+     "sig": "static main_voice_set(state: Dictionary, cfg: Dictionary) -> Dictionary",
+     "doc": "The voice set of the creatures most of the visible foes are (for the cry that opens a fight)."
+    },
+    {
+     "sig": "static fight_outcome(state: Dictionary) -> String",
+     "doc": "How a fight that just ended went for the party: \"won\" (every foe down), \"lost\" (every hero down), or \"\"."
+    },
+    {
+     "sig": "static trap_moment(state: Dictionary, map_id: String, trap_id: String) -> String",
+     "doc": "The moment a sprung trap plays: a pit (it drops someone: fall_ft, or \"pit\" in its name) or a snare."
     },
     {
      "sig": "static map_env(state: Dictionary, map_id: String, map: Dictionary, cfg: Dictionary) -> String",
@@ -10354,17 +10529,21 @@
     "feed",
     "lifetime",
     "comfort_overrides: Dictionary",
-    "column: VBoxContainer",
+    "column: BoxContainer",
     "more_label: Label"
    ],
    "funcs": [
     {
      "sig": "static attach(parent: Control, net: Node = null) -> DiceRollCards",
-     "doc": "Adds the cards over `parent` (full rect; only the cards take the mouse) and follows `net` (the Net"
+     "doc": "Adds the cards to `parent` and follows `net` (the Net autoload when null and there is one). A plain"
     },
     {
      "sig": "place(at: Corner, margin: Vector2 = Vector2(UiTokens.SPACE_4, UiTokens.SPACE_4)) -> void",
      "doc": "Where the column of cards sits: a corner and the gap from it (px). Default: top left, (452, 96), clear of"
+    },
+    {
+     "sig": "use_column(box: BoxContainer) -> void",
+     "doc": "Puts the cards in a column the screen made for them (newest first, each centred) instead of this"
     },
     {
      "sig": "bind_net(net: Node) -> void",
@@ -11991,6 +12170,23 @@
    "extends": "RefCounted",
    "doc": "What a generator makes for one building, before it becomes nodes: three levels of detail and the moving parts. BuildingNode turns this into MeshInstance3Ds with visibility ranges (Field Manual \"visibility ranges / HLOD\"), a collision box, an occluder and door anchors. Kept as plain data so the same "
   },
+  "game/env/buildings/building_smoke.gd": {
+   "consts": [
+    "SHADER",
+    "VISIBLE_M",
+    "AMOUNT",
+    "LIFETIME"
+   ],
+   "funcs": [
+    {
+     "sig": "static make(at: Vector3, seed_value: int) -> GPUParticles3D",
+     "doc": "A smoke emitter to add at a chimney top (local position `at`)."
+    }
+   ],
+   "class_name": "BuildingSmoke",
+   "extends": "RefCounted",
+   "doc": "Thin chimney smoke for lived-in buildings: one small GPUParticles3D per chimney pot (14 soft puffs rising and drifting downwind, fading out over 7 s). The process material, the puff mesh and its material are made once and shared by every chimney. Graphics scales the particle amount per tier (GPUPart"
+  },
   "game/env/buildings/demo/buildings_demo.gd": {
    "consts": [
     "MPC",
@@ -12092,6 +12288,7 @@
     "SOLID_SHADER",
     "GROUND_SINK",
     "MAX_SINK",
+    "LOD_MIN_TRIS",
     "COLLISION_LAYER",
     "TIERS"
    ],
@@ -12119,6 +12316,10 @@
     {
      "sig": "static available_variants(kind: String) -> Array[Dictionary]",
      "doc": "The kind's variants whose files are on this PC, each with \"index\" (its place in the catalog)."
+    },
+    {
+     "sig": "static deps_ok(path: String) -> bool",
+     "doc": "Whether a file and everything it loads are on this PC: a wrapper .tscn whose glTF is missing (a clean checkout"
     },
     {
      "sig": "static surface(name: String, color: Color) -> BaseMaterial3D",
@@ -12277,6 +12478,10 @@
     {
      "sig": "static flames(node: Node3D) -> Array[Vector3]",
      "doc": "Where a built prop's fires are (metres, in the given node's own frame): its Marker3D children with meta"
+    },
+    {
+     "sig": "static build_for_table(def_id: String, rec: Dictionary) -> Dictionary",
+     "doc": "The table's entry point (PropBuilder.build delegates here first): the kind as a real model, or {} when the"
     },
     {
      "sig": "static apply_tint(node: Node, kind_id: String, color_hex: String) -> void",
@@ -12632,6 +12837,10 @@
      "sig": "flash_alpha() -> float"
     },
     {
+     "sig": "static wind_for(w: Dictionary) -> Dictionary",
+     "doc": "The wind every tree, field of grass and stretch of water sways in (EnvLibrary): 0 calm, 1 a breeze, 3 a storm."
+    },
+    {
      "sig": "weather_emitters() -> int"
     },
     {
@@ -12903,11 +13112,20 @@
    "vars": [
     "mpc",
     "markers: Dictionary",
-    "hovered"
+    "hovered",
+    "near: Dictionary"
    ],
    "funcs": [
     {
      "sig": "sync(state: Dictionary, map_id: String, is_dm: bool, metres_per_cell: float) -> void"
+    },
+    {
+     "sig": "set_near(ids: Dictionary) -> void",
+     "doc": "The portals one of the viewer's heroes is close to (TableView works them out each sync): their signs"
+    },
+    {
+     "sig": "sign_shown(id: String) -> bool",
+     "doc": "Whether a sign is up: the DM always; players while hovered or near."
     },
     {
      "sig": "hover(id: String) -> void",
@@ -12916,7 +13134,7 @@
    ],
    "class_name": "PortalsView",
    "extends": "Node3D",
-   "doc": "The doors, stairs, ladders, trapdoors and cave mouths that lead to other places (InteriorModule portals) as markers on the board: a soft ring on the floor at the portal's end and a small sign saying where it goes. Locked ones are red; hidden ones (the DM only) are violet. They're drawn under the fog"
+   "doc": "The doors, stairs, ladders, trapdoors and cave mouths that lead to other places (InteriorModule portals) as markers on the board: a soft ring on the floor at the portal's end and a small sign saying where it goes (InteriorModule.portal_hint: \"Enter The Great Hall\", \"Up the ladder to ...\"). Locked on"
   },
   "game/table/props/prop_builder.gd": {
    "consts": [
@@ -13511,6 +13729,10 @@
      "doc": "Lets a freshly made image stand in for a path (the sample dungeon paints its own map)."
     },
     {
+     "sig": "door_hint(wall_id: String) -> String",
+     "doc": "Where a door wall leads when a portal to another place sits in it (\"Enter The Great Hall\"), else \"\"."
+    },
+    {
      "sig": "models_pending() -> int",
      "doc": "Tokens still standing in as pawns while their models load on background threads (TokenView.stream_model)."
     },
@@ -13735,6 +13957,10 @@
      "doc": "Still standing in as a pawn while the model loads?"
     },
     {
+     "sig": "shared_pending() -> bool",
+     "doc": "Waiting for a shared campaign model to arrive over the network (shimmering meanwhile)?"
+    },
+    {
      "sig": "clip_for(slot: String) -> StringName",
      "doc": "The animation that plays `slot` on this token (\"\" when none): the model's own clip, the library's,"
     },
@@ -13825,7 +14051,7 @@
      "doc": "An interior's wall material (InteriorSurfaces.set_info): stone and plaster walls use its 4K PBR set"
     },
     {
-     "sig": "hover_door(id: String, map: Dictionary = {}, is_dm: bool = false) -> void",
+     "sig": "hover_door(id: String, map: Dictionary = {}, is_dm: bool = false, hint: String = \"\") -> void",
      "doc": "Lights up the door under the pointer and says what double-clicking does (\"\" = none hovered)."
     },
     {
@@ -13987,8 +14213,8 @@
      "doc": "A jagged channel from a to b (midpoint displacement) plus forked branches. Returns an Array of"
     },
     {
-     "sig": "static ribbons(im: ImmediateMesh, lines: Array, cam: Vector3, width: float, taper: float = 0.0) -> void",
-     "doc": "Writes camera-facing strips for polylines into an ImmediateMesh: UV.x runs along each line (0 = first"
+     "sig": "static ribbons(mesh: Mesh, lines: Array, cam: Vector3, width: float, taper: float = 0.0) -> void",
+     "doc": "Writes camera-facing strips for polylines into a mesh (an ArrayMesh in one call; an ImmediateMesh vertex by"
     }
    ],
    "class_name": "VfxBolt",
@@ -14861,8 +15087,7 @@
      "doc": "Opens the DM's table to the network with `setup` (TableSetup values). Ok: the DM's seat."
     },
     {
-     "sig": "new_code() -> void",
-     "doc": "A new join code: the old one stops working for newcomers (people already in, and anyone reconnecting"
+     "sig": "new_code() -> void"
     },
     {
      "sig": "listen_port() -> int"
@@ -15496,6 +15721,19 @@
    "extends": "Node",
    "doc": "A bad line per friend, for the stress campaign (tools/dev/stress/stress_campaign.ps1): one UDP port per friend on this PC, forwarding to the DM's real port with that friend's round trip, jitter, loss and bandwidth cap (tools/dev/stress/data/stress.json \"network\"). It sits under ENet and DTLS, so the"
   },
+  "tools/interiors/interior_tour.gd": {
+   "consts": [
+    "EYES"
+   ],
+   "vars": [
+    "out",
+    "chapters",
+    "only: PackedStringArray",
+    "app: App"
+   ],
+   "extends": "Node",
+   "doc": "Screenshots of the DM's interiors pack on the real table, for QA's area walks (run windowed, in a private copy that has the campaign): bash tools/dev/mirror_test.sh <name> --with=campaign --scene=res://tools/interiors/interior_tour.tscn -- \\ --profile=tour-interiors --out=<folder> [--chapters=d2] [-"
+  },
   "tools/perf/cpu_bench.gd": {
    "consts": [
     "PLAYERS"
@@ -15592,7 +15830,8 @@
   },
   "tools/qa/ui_tour.gd": {
    "consts": [
-    "SCREENS"
+    "SCREENS",
+    "MORE_SCREENS"
    ],
    "vars": [
     "app: App"
@@ -15798,6 +16037,14 @@
     },
     {
      "sig": "static pick_tool(t: StringName) -> Callable"
+    },
+    {
+     "sig": "static press_or_guide(control_name: String, topic: String) -> Callable",
+     "doc": "Presses the button called `control_name` where it shows (the table or the lobby use the same names), else"
+    },
+    {
+     "sig": "static ring_or_guide(control_name: String, caption: String, topic: String) -> Callable",
+     "doc": "Rings the control called `control_name` in gold where it shows, else opens the guide."
     },
     {
      "sig": "static key(action: StringName) -> Callable",
@@ -16452,7 +16699,11 @@
    ],
    "consts": [
     "AI_PANEL",
-    "SETTING_LABELS"
+    "SETTING_LABELS",
+    "ROLL_MODES",
+    "ROLL_LABELS",
+    "COVER_MODES",
+    "COVER_LABELS"
    ],
    "vars": [
     "ai_panel: Control",
@@ -16475,7 +16726,11 @@
     "dock_tools: HFlowContainer",
     "tabs: TabContainer",
     "opportunities: Array[Dictionary]",
-    "after_hit: Dictionary"
+    "away_check: Callable",
+    "skip_away",
+    "after_hit: Dictionary",
+    "roll_mode",
+    "cover_mode"
    ],
    "funcs": [
     {
@@ -16483,6 +16738,13 @@
     },
     {
      "sig": "on_exit() -> void"
+    },
+    {
+     "sig": "player_away(state: Dictionary, combatant_id: String) -> bool"
+    },
+    {
+     "sig": "attack_opts() -> Dictionary",
+     "doc": "The next attack's options from the DM's picks: {\"advantage\"|\"disadvantage\": [\"DM's call\"], \"cover\"}."
     }
    ],
    "class_name": "CombatScreen",
@@ -17868,6 +18130,27 @@
    "extends": "PanelContainer",
    "doc": "The DM's quick panel on the live board (D2-UI-05), top right. During a fight: a mini initiative tracker (initiative, name, HP, conditions; the creature whose turn it is marked ▶, the defeated dimmed, the surprised marked in round 1). Otherwise: the party's vitals (each seated hero's HP and AC). Clic"
   },
+  "ui/screens/game_table/door_panel.gd": {
+   "vars": [
+    "request: Callable",
+    "follow_net",
+    "rows: VBoxContainer",
+    "copy_button: Button",
+    "waiting_names"
+   ],
+   "funcs": [
+    {
+     "sig": "show_view(v: Dictionary) -> void",
+     "doc": "Rebuilds from the DM's lobby view (\"code\", \"waiting\": [{actor, name}])."
+    },
+    {
+     "sig": "copy_code() -> void"
+    }
+   ],
+   "class_name": "DoorPanel",
+   "extends": "VBoxContainer",
+   "doc": "Who's at the door, and the join code, for the DM during play (ux audit P0 10): a latecomer is let in or turned away, and the code copied for them, without sending everyone back to the lobby. The same as the lobby's door card. The door itself is Net's: lobby requests \"let_in\" / \"turn_away\" {\"who\"}. O"
+  },
   "ui/screens/game_table/game_log.gd": {
    "signals": [
     "unread_changed(count: int)"
@@ -17975,9 +18258,13 @@
     "player_hud: PlayerHud",
     "dm_tracker: DmTracker",
     "game_log: GameLog",
+    "seat_tools: SeatTools",
+    "door: DoorPanel",
+    "door_tray: PanelContainer",
     "combat_dock: Control",
     "dice_tray_slot: Control",
     "roll_cards_slot: VBoxContainer",
+    "roll_cards: DiceRollCards",
     "sheet_drawer: Control",
     "combat_dock_node: CombatDock",
     "dice_tray: Control",
@@ -17986,7 +18273,9 @@
     "actions_corner: VBoxContainer",
     "letterbox",
     "break_label: Label",
-    "fight_running"
+    "fight_running",
+    "turn_banner: YourTurnBanner",
+    "turn_watch: CombatPresenter"
    ],
    "funcs": [
     {
@@ -18007,8 +18296,12 @@
      "doc": "The battle screen's link for this seat: the table's state (this seat's copy, as projected for it),"
     },
     {
+     "sig": "show_fight() -> void",
+     "doc": "Shows the battle docked beside the board, and never hides it: what a prompt's \"Answer\" calls, so a"
+    },
+    {
      "sig": "open_fight() -> void",
-     "doc": "Opens (or shows and hides) the battle docked beside the live board."
+     "doc": "The fight button: opens the battle docked beside the live board, or shows and hides it once docked."
     },
     {
      "sig": "open_battle_screen() -> void",
@@ -18089,6 +18382,27 @@
    "class_name": "PlayerHud",
    "extends": "PanelContainer",
    "doc": "A player's own hero at the live table (D2-UI-04), at the bottom of the board: name, hit points (a bar, temporary HP too), armour class and conditions. During a fight: whose turn it is (\"Your turn!\" glows on yours) and what's left of your turn (action, bonus action, reaction, movement).  A save the f"
+  },
+  "ui/screens/game_table/seat_tools.gd": {
+   "vars": [
+    "request: Callable",
+    "hand_button: Button",
+    "away_button: Button",
+    "x_card_button: Button"
+   ],
+   "funcs": [
+    {
+     "sig": "show_you(you: Dictionary) -> void",
+     "doc": "Shows this player's state from their lobby view's \"you\" (hand up, away)."
+    },
+    {
+     "sig": "tap_x_card() -> ConfirmDialog",
+     "doc": "Asks first (one more click, never a reason); returns the question (for tests)."
+    }
+   ],
+   "class_name": "SeatTools",
+   "extends": "HBoxContainer",
+   "doc": "A player's own tools at the table (ux audit P0 9), the same as on the lobby's You card, one click each: Raise hand (the DM sees it without being interrupted), Step away (your seat and hero stay yours) and the X-card (the DM is told someone tapped it, never who). They're lobby requests, so they work "
   },
   "ui/screens/handouts/handout_card.gd": {
    "consts": [
@@ -18938,6 +19252,38 @@
    "extends": "Button",
    "doc": "A button only the DM sees: it follows the table view's link (TableLink.is_dm), so it appears when the DM's table binds and hides for players. Hiding it also closes its drawer."
   },
+  "ui/screens/powers/powers_actions.gd": {
+   "funcs": [
+    {
+     "sig": "static register() -> void"
+    },
+    {
+     "sig": "static back_to_story() -> void"
+    },
+    {
+     "sig": "static send_party() -> void"
+    },
+    {
+     "sig": "static send_selected() -> void"
+    },
+    {
+     "sig": "static focus_here() -> void"
+    },
+    {
+     "sig": "static release_focus() -> void"
+    },
+    {
+     "sig": "static backup_now() -> void"
+    },
+    {
+     "sig": "static restore_backup() -> void",
+     "doc": "Two clicks: this list, then the backup. It comes back as a new campaign; nothing is overwritten."
+    }
+   ],
+   "class_name": "PowersActions",
+   "extends": "RefCounted",
+   "doc": "The DM's table powers in the action tree (ux's Actions), registered when a table opens (PowersHooks): the sky's cycles and \"Back to the story\", sending the party (or chosen heroes) somewhere and pointing every screen at one spot (D2-SYS-75, interiors' commands), and the campaign's backups (Phase 14)"
+  },
   "ui/screens/powers/powers_hooks.gd": {
    "consts": [
     "BUTTON",
@@ -19126,6 +19472,21 @@
      "sig": "on_enter() -> void"
     },
     {
+     "sig": "act_keep_copy() -> void"
+    },
+    {
+     "sig": "act_restore() -> void"
+    },
+    {
+     "sig": "act_show_xp() -> void"
+    },
+    {
+     "sig": "act_award() -> void"
+    },
+    {
+     "sig": "act_level_up() -> void"
+    },
+    {
      "sig": "handle_back() -> bool"
     }
    ],
@@ -19142,6 +19503,15 @@
      "sig": "on_enter() -> void"
     },
     {
+     "sig": "act_short_rest() -> void"
+    },
+    {
+     "sig": "act_long_rest() -> void"
+    },
+    {
+     "sig": "act_grant_level() -> void"
+    },
+    {
      "sig": "on_resume() -> void"
     },
     {
@@ -19155,6 +19525,74 @@
    "class_name": "CharactersScreen",
    "extends": "Screen",
    "doc": "Route \"characters\": the party screen. A card per hero (up to six at a table, every character of yours away from one) with portrait, name, class and level, HP, AC, passive Perception, conditions and exhaustion, and the XP bar, all live. The DM ticks heroes (or none, for everyone) to award XP with a r"
+  },
+  "ui/screens/sheet/hero_copy.gd": {
+   "consts": [
+    "RESTORE",
+    "DM_ONLY",
+    "META_KEPT"
+   ],
+   "funcs": [
+    {
+     "sig": "static library_id(id: String) -> String",
+     "doc": "The library id for a hero: its own when it's a chr_ id, else a stable one made from it."
+    },
+    {
+     "sig": "static record_of(rec: Dictionary) -> Dictionary",
+     "doc": "What a copy holds: {id, sheet, meta: {owner, notes, bio, appearance}}."
+    },
+    {
+     "sig": "static keep(rec: Dictionary, now_ms: int = -1) -> Result",
+     "doc": "Saves a copy of the hero as a new version. now_ms -1: the clock."
+    },
+    {
+     "sig": "static latest(id: String) -> Dictionary",
+     "doc": "The newest copy on this PC: {\"record\" (as record_of), \"version\", \"updated\"}, or {} when there is none."
+    },
+    {
+     "sig": "static differences(copy: Dictionary, host_rec: Dictionary) -> Array[Dictionary]",
+     "doc": "Every difference between a copy and the table's hero, value by value: [{\"path\", \"local\", \"host\"}]."
+    },
+    {
+     "sig": "static restore_changes(copy: Dictionary, host_rec: Dictionary, as_dm: bool) -> Dictionary",
+     "doc": "The changes that put the copy back, one per top-level part (\"sheet/inventory\", \"meta/notes\"...), so core"
+    },
+    {
+     "sig": "static restore(link: SheetLink, id: String) -> Result",
+     "doc": "Sends the newest copy back to the table. core's restore command when it exists; until then the DM's edit"
+    },
+    {
+     "sig": "static mine(state: Dictionary, actor: String) -> Array[String]",
+     "doc": "The heroes this actor owns at the table."
+    }
+   ],
+   "class_name": "HeroCopy",
+   "extends": "RefCounted",
+   "doc": "A player's own copy of their hero on their PC (Phase 14: saves are never lost). The hero's sheet and the player's notes (bio, private notes, appearance) go into user://characters/<id>/ through the Vault's CharacterLibrary, which keeps the 20 versions before it in history/. HeroCopyKeeper refreshes t"
+  },
+  "ui/screens/sheet/hero_copy_keeper.gd": {
+   "signals": [
+    "kept(character_id: String, version: int)",
+    "awarded(character_id: String, amount: int, reason: String)"
+   ],
+   "consts": [
+    "DELAY"
+   ],
+   "vars": [
+    "store: StateStore",
+    "actor",
+    "last_error",
+    "announce_awards"
+   ],
+   "funcs": [
+    {
+     "sig": "keep_now(character_id: String = \"\") -> Result",
+     "doc": "Saves a copy now: one hero, or every hero of this actor (\"\"). The last result."
+    }
+   ],
+   "class_name": "HeroCopyKeeper",
+   "extends": "Node",
+   "doc": "Keeps this PC's copy of the player's own heroes fresh while they sit at a table (Phase 14): 1.5 s after the last change to one of their heroes (sheet, notes, bio), and once more when the seat closes, the hero is saved through HeroCopy (user://characters/<id>/, 20 versions kept). The host's autosaves"
   },
   "ui/screens/sheet/hero_links.gd": {
    "funcs": [
@@ -19206,7 +19644,7 @@
    ],
    "class_name": "MyStatsPanel",
    "extends": "PanelContainer",
-   "doc": "\"My stats & inventory\" (Phase 5.2): a side panel a player can open any time, also while the DM is setting the scene, with the compact sheet (Main, Inventory, Spells). Anchor it to the right edge of the table view; Close (or Esc) hides it."
+   "doc": "\"My stats & inventory\" (Phase 5.2): a side panel a player can open any time, also while the DM is setting the scene, with the compact sheet (every tab). Anchor it to the right edge of the table view; Close (or Esc) hides it. The table's newer side panel is SheetPanel (ui/widgets/sheet_panel.gd)."
   },
   "ui/screens/sheet/preview/sheet_preview.gd": {
    "consts": [
@@ -19352,6 +19790,10 @@
      "doc": "\"2,350\": thousands with commas, as XP reads on a paper sheet."
     },
     {
+     "sig": "static award_line(award: Dictionary) -> String",
+     "doc": "The latest award as one line: \"+500 XP: Escorted the envoy home safely (21 Nov)\", or \"\"."
+    },
+    {
      "sig": "static actor_label(link: SheetLink, actor: String) -> String",
      "doc": "Who made a change, for the award and change histories: \"You\", \"DM\" or the actor id (core has no"
     },
@@ -19456,6 +19898,9 @@
     "rolled(request: Dictionary, result: Dictionary)",
     "declare_requested(seed: Dictionary)"
    ],
+   "consts": [
+    "MAX_WAITING"
+   ],
    "vars": [
     "store: StateStore",
     "actor",
@@ -19475,6 +19920,14 @@
     {
      "sig": "use_table() -> void",
      "doc": "The table's state through the Store autoload (the seat this PC has at the table). Rolls go to the"
+    },
+    {
+     "sig": "answer(request: Dictionary, result: Dictionary) -> bool",
+     "doc": "The DM's PC rolled one of this link's waiting rolls (Net.sheet_rolled lands here): shows it and hands it"
+    },
+    {
+     "sig": "waiting() -> int",
+     "doc": "How many rolls are still waiting for the DM's PC."
     },
     {
      "sig": "pilot_of(rec: Dictionary) -> String",
@@ -19502,7 +19955,11 @@
     },
     {
      "sig": "roll(request: Dictionary, quiet: bool = false) -> Dictionary",
-     "doc": "Rolls a request through the dice hook (or provisionally) and shows the result."
+     "doc": "Rolls a request through the dice hook (or provisionally) and shows the result. At a table a player's"
+    },
+    {
+     "sig": "roll_then(request: Dictionary, done: Callable, quiet: bool = false) -> Dictionary",
+     "doc": "Rolls a request and calls `done(result)` once the result is known: at once for a local roll or the"
     },
     {
      "sig": "edit(type: StringName, payload: Dictionary) -> Result",
@@ -19526,6 +19983,17 @@
     },
     {
      "sig": "static notes(v: SheetView) -> Array[Control]"
+    },
+    {
+     "sig": "static copy_card(v: SheetView) -> SheetCard",
+     "doc": "\"A copy on this PC\": when this hero was last kept here, Keep a copy now, Restore my hero (Phase 14)."
+    },
+    {
+     "sig": "static keep_copy(v: SheetView) -> void"
+    },
+    {
+     "sig": "static restore_dialog(v: SheetView) -> Modal",
+     "doc": "Shows what the copy would change, then restores it."
     },
     {
      "sig": "static xp(v: SheetView) -> Array[Control]"
@@ -19644,6 +20112,10 @@
     },
     {
      "sig": "condition_text(cid: String) -> String"
+    },
+    {
+     "sig": "static skill_name(sid: String) -> String",
+     "doc": "\"Sleight of Hand\", \"Animal Handling\": a skill's name from the rules data."
     }
    ],
    "class_name": "SheetView",
@@ -19827,6 +20299,22 @@
     {
      "sig": "load_scene(path: String) -> Result",
      "doc": "Builds the scene in a JSON file (any path) as a new map and shows it."
+    },
+    {
+     "sig": "open_send_heroes(preselect: Array = []) -> void",
+     "doc": "The DM's \"Send heroes\" picker: which heroes (or everyone), where (a map or the world map), and the spot"
+    },
+    {
+     "sig": "send_heroes(heroes: Variant, space: String, at: Array = [], portal: String = \"\") -> Result",
+     "doc": "Sends heroes (ids, or \"all\") to `space`, at a spot or by a door there (InteriorModule.teleport_command)."
+    },
+    {
+     "sig": "bring_everyone(portal_id: String) -> Result",
+     "doc": "Every hero in play comes through door `portal_id`, onto this map."
+    },
+    {
+     "sig": "static hero_name(st: Dictionary, hero: String) -> String",
+     "doc": "A hero's name for the DM's lists: their mini's name on any map, else the id."
     },
     {
      "sig": "set_pose(token_id: String, pose: String) -> Result",
@@ -20256,6 +20744,10 @@
      "doc": "Keeps a resource loaded ahead (on a thread) so tex() and model() find it."
     },
     {
+     "sig": "give_up(path: String) -> void",
+     "doc": "A file whose threaded load had not finished when the cabin stopped waiting: tex() and model() leave it out (a"
+    },
+    {
      "sig": "tex(id: String, map: String) -> Texture2D"
     },
     {
@@ -20515,7 +21007,7 @@
     },
     {
      "sig": "take_night() -> MenuScene3D",
-     "doc": "The night scene for the window: the one built on the worker thread when there is one, else built now."
+     "doc": "The night scene for the window, built now (on the main thread, in the outside's build step)."
     },
     {
      "sig": "static texture_ids() -> Array[String]",
@@ -21824,7 +22316,7 @@
     },
     {
      "sig": "static reveal(items: Array[Control], delay: float = 0.02, step: float = 0.05, seconds: float = 0.38) -> Tween",
-     "doc": "Cards fade in and rise a little, one after another (a tab opening). Positions are nudged after the"
+     "doc": "Cards fade in and rise a little, one after another (a tab opening). Each card starts moving only after"
     },
     {
      "sig": "static hover_card(card: Control, normal: StyleBox, hover: StyleBox) -> void",
@@ -22241,7 +22733,8 @@
     "compact",
     "show_text",
     "track: Dictionary",
-    "shown"
+    "shown",
+    "last_gain"
    ],
    "funcs": [
     {
@@ -23657,6 +24150,14 @@
    "root": "alarm_gong_gong (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/altar/altar_shrine.tscn": {
+   "root": "altar_shrine (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/altar/altar_stone.tscn": {
+   "root": "altar_stone (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/anvil/anvil_smithy.tscn": {
    "root": "anvil_smithy (Node3D)",
    "script": ""
@@ -23729,12 +24230,12 @@
    "root": "brazier_tripod (Node3D)",
    "script": ""
   },
-  "game/env/props/scenes/broken_crate/broken_crate_beside_whole.tscn": {
-   "root": "broken_crate_beside_whole (Node3D)",
-   "script": ""
-  },
   "game/env/props/scenes/broken_crate/broken_crate_smashed.tscn": {
    "root": "broken_crate_smashed (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/broken_crate/broken_crate_spilled.tscn": {
+   "root": "broken_crate_spilled (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/cage/cage_iron.tscn": {
@@ -23813,12 +24314,24 @@
    "root": "crate_stack_three (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/exam_table/exam_table_strapped.tscn": {
+   "root": "exam_table_strapped (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/firewood_pile/firewood_pile_heap.tscn": {
    "root": "firewood_pile_heap (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/firewood_pile/firewood_pile_stacked.tscn": {
    "root": "firewood_pile_stacked (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/fish_rack/fish_rack_drying.tscn": {
+   "root": "fish_rack_drying (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/fishing_nets/fishing_nets_heap.tscn": {
+   "root": "fishing_nets_heap (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/hanging_sign/hanging_sign_chains.tscn": {
@@ -23843,6 +24356,14 @@
   },
   "game/env/props/scenes/herb_rack/herb_rack_harvest.tscn": {
    "root": "herb_rack_harvest (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/herb_table/herb_table_basket.tscn": {
+   "root": "herb_table_basket (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/herb_table/herb_table_mortar.tscn": {
+   "root": "herb_table_mortar (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/hide_rack/hide_rack_frame.tscn": {
@@ -23883,6 +24404,14 @@
   },
   "game/env/props/scenes/lantern_post/lantern_post_timber.tscn": {
    "root": "lantern_post_timber (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lectern/lectern_iron.tscn": {
+   "root": "lectern_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lectern/lectern_oak.tscn": {
+   "root": "lectern_oak (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/ledger_desk/ledger_desk_clerk.tscn": {
@@ -23945,6 +24474,14 @@
    "root": "notice_board_slate (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/orb_pedestal/orb_pedestal_column.tscn": {
+   "root": "orb_pedestal_column (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/orb_pedestal/orb_pedestal_low.tscn": {
+   "root": "orb_pedestal_low (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/overturned_table/overturned_table_side.tscn": {
    "root": "overturned_table_side (Node3D)",
    "script": ""
@@ -23981,6 +24518,22 @@
    "root": "rubble_masonry (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/rug/rug_hide.tscn": {
+   "root": "rug_hide (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rug/rug_runner.tscn": {
+   "root": "rug_runner (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rug/rug_woven.tscn": {
+   "root": "rug_woven (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/runestone/runestone_carved.tscn": {
+   "root": "runestone_carved (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/sack/sack_heap.tscn": {
    "root": "sack_heap (Node3D)",
    "script": ""
@@ -24005,6 +24558,14 @@
    "root": "sawhorse_saw (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/service_counter/service_counter_plain.tscn": {
+   "root": "service_counter_plain (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/service_counter/service_counter_stocked.tscn": {
+   "root": "service_counter_stocked (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/signal_horn/signal_horn_tripod.tscn": {
    "root": "signal_horn_tripod (Node3D)",
    "script": ""
@@ -24019,6 +24580,10 @@
   },
   "game/env/props/scenes/spike_trap/spike_trap_pit.tscn": {
    "root": "spike_trap_pit (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/spyglass_stand/spyglass_stand_brass.tscn": {
+   "root": "spyglass_stand_brass (Node3D)",
    "script": ""
   },
   "game/env/props/scenes/statue/statue_bust.tscn": {
@@ -24117,6 +24682,14 @@
    "root": "wall_trophy_arms_shield (Node3D)",
    "script": ""
   },
+  "game/env/props/scenes/warded_pedestal/warded_pedestal_bust.tscn": {
+   "root": "warded_pedestal_bust (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/warded_pedestal/warded_pedestal_orb.tscn": {
+   "root": "warded_pedestal_orb (Node3D)",
+   "script": ""
+  },
   "game/env/props/scenes/weapon_rack/weapon_rack_armed.tscn": {
    "root": "weapon_rack_armed (Node3D)",
    "script": ""
@@ -24127,6 +24700,10 @@
   },
   "game/env/props/scenes/weapon_rack/weapon_rack_standing.tscn": {
    "root": "weapon_rack_standing (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/wine_press/wine_press_screw.tscn": {
+   "root": "wine_press_screw (Node3D)",
    "script": ""
   },
   "game/env/water/pool.tscn": {
@@ -24196,6 +24773,10 @@
   "tools/dev/stress/udp_proxy.tscn": {
    "root": "UdpProxy (Node)",
    "script": "res://tools/dev/stress/udp_proxy.gd"
+  },
+  "tools/interiors/interior_tour.tscn": {
+   "root": "InteriorTour (Node)",
+   "script": "res://tools/interiors/interior_tour.gd"
   },
   "tools/perf/cpu_bench.tscn": {
    "root": "CpuBench (Node)",
@@ -24308,7 +24889,7 @@
  },
  "tests": {
   "files": {
-   "tests/unit/test_action_catalog.gd": 8,
+   "tests/unit/test_action_catalog.gd": 9,
    "tests/unit/test_ambient_undo.gd": 3,
    "tests/unit/test_app_boot.gd": 5,
    "tests/unit/test_appearance.gd": 7,
@@ -24317,7 +24898,7 @@
    "tests/unit/test_audio_catalog.gd": 5,
    "tests/unit/test_audio_director.gd": 7,
    "tests/unit/test_audio_sound_test.gd": 1,
-   "tests/unit/test_audio_table.gd": 11,
+   "tests/unit/test_audio_table.gd": 12,
    "tests/unit/test_backup.gd": 5,
    "tests/unit/test_builder.gd": 8,
    "tests/unit/test_bundle.gd": 7,
@@ -24325,26 +24906,32 @@
    "tests/unit/test_cabin_grounding.gd": 1,
    "tests/unit/test_calendar.gd": 7,
    "tests/unit/test_character.gd": 32,
-   "tests/unit/test_character_drafts.gd": 6,
+   "tests/unit/test_character_drafts.gd": 8,
    "tests/unit/test_character_party.gd": 14,
-   "tests/unit/test_character_rules_gaps.gd": 3,
-   "tests/unit/test_chat.gd": 15,
-   "tests/unit/test_cinematic_view.gd": 9,
+   "tests/unit/test_character_rules_gaps.gd": 4,
+   "tests/unit/test_chat.gd": 16,
+   "tests/unit/test_cinematic_view.gd": 10,
    "tests/unit/test_clock.gd": 3,
    "tests/unit/test_coach.gd": 11,
    "tests/unit/test_codex.gd": 11,
    "tests/unit/test_codex_ui.gd": 4,
    "tests/unit/test_combat.gd": 13,
    "tests/unit/test_combat_actions.gd": 6,
+   "tests/unit/test_combat_auras.gd": 3,
+   "tests/unit/test_combat_away_turn.gd": 3,
    "tests/unit/test_combat_conditions.gd": 7,
    "tests/unit/test_combat_cover.gd": 5,
    "tests/unit/test_combat_features.gd": 4,
    "tests/unit/test_combat_kit.gd": 0,
    "tests/unit/test_combat_log_detail.gd": 7,
+   "tests/unit/test_combat_movement.gd": 3,
    "tests/unit/test_combat_net.gd": 2,
+   "tests/unit/test_combat_pack_tactics.gd": 4,
+   "tests/unit/test_combat_parry.gd": 2,
    "tests/unit/test_combat_reach.gd": 4,
    "tests/unit/test_combat_reactions.gd": 3,
    "tests/unit/test_combat_riders.gd": 9,
+   "tests/unit/test_combat_rules_edges.gd": 6,
    "tests/unit/test_combat_rules_matrix.gd": 12,
    "tests/unit/test_combat_rules_matrix_more.gd": 12,
    "tests/unit/test_combat_rules_matrix_sheet.gd": 3,
@@ -24352,8 +24939,12 @@
    "tests/unit/test_combat_screen.gd": 5,
    "tests/unit/test_combat_spell_screen.gd": 2,
    "tests/unit/test_combat_spells.gd": 9,
+   "tests/unit/test_combat_stand_in.gd": 3,
    "tests/unit/test_combat_surprise.gd": 3,
+   "tests/unit/test_combat_token_delete.gd": 4,
    "tests/unit/test_combat_tokens.gd": 7,
+   "tests/unit/test_combat_traits.gd": 6,
+   "tests/unit/test_combat_tx.gd": 4,
    "tests/unit/test_combat_view.gd": 8,
    "tests/unit/test_concentration.gd": 5,
    "tests/unit/test_content.gd": 10,
@@ -24365,7 +24956,7 @@
    "tests/unit/test_death.gd": 8,
    "tests/unit/test_declarations_table.gd": 1,
    "tests/unit/test_dice_board.gd": 12,
-   "tests/unit/test_dice_cards.gd": 15,
+   "tests/unit/test_dice_cards.gd": 16,
    "tests/unit/test_dice_fairness.gd": 10,
    "tests/unit/test_dice_feel.gd": 21,
    "tests/unit/test_dice_notation.gd": 13,
@@ -24376,30 +24967,32 @@
    "tests/unit/test_dice_workshop.gd": 9,
    "tests/unit/test_dm_pack.gd": 10,
    "tests/unit/test_doctor.gd": 26,
-   "tests/unit/test_doctor_fixit.gd": 7,
+   "tests/unit/test_doctor_fixit.gd": 8,
    "tests/unit/test_encounter.gd": 5,
    "tests/unit/test_encounter_ambush.gd": 1,
    "tests/unit/test_encounter_clearing.gd": 1,
+   "tests/unit/test_encounter_prefill.gd": 1,
    "tests/unit/test_env_buildings.gd": 13,
    "tests/unit/test_env_ground.gd": 6,
-   "tests/unit/test_env_library.gd": 9,
-   "tests/unit/test_env_props.gd": 6,
+   "tests/unit/test_env_library.gd": 11,
+   "tests/unit/test_env_props.gd": 7,
    "tests/unit/test_faction.gd": 3,
    "tests/unit/test_fog.gd": 8,
    "tests/unit/test_formula.gd": 8,
-   "tests/unit/test_game_table.gd": 18,
+   "tests/unit/test_game_table.gd": 22,
    "tests/unit/test_game_table_log.gd": 8,
    "tests/unit/test_golden.gd": 19,
    "tests/unit/test_graphics_profile.gd": 10,
    "tests/unit/test_graphics_service.gd": 3,
    "tests/unit/test_graphics_tiers.gd": 5,
    "tests/unit/test_handout.gd": 5,
-   "tests/unit/test_help.gd": 10,
+   "tests/unit/test_help.gd": 11,
    "tests/unit/test_hero_select.gd": 11,
    "tests/unit/test_heroes.gd": 10,
    "tests/unit/test_initiative.gd": 6,
    "tests/unit/test_interior_pack.gd": 6,
-   "tests/unit/test_interiors.gd": 13,
+   "tests/unit/test_interior_tour.gd": 1,
+   "tests/unit/test_interiors.gd": 15,
    "tests/unit/test_inventory.gd": 8,
    "tests/unit/test_invite_code.gd": 14,
    "tests/unit/test_journal.gd": 10,
@@ -24409,25 +25002,30 @@
    "tests/unit/test_lobby.gd": 22,
    "tests/unit/test_looks.gd": 16,
    "tests/unit/test_loopback.gd": 11,
+   "tests/unit/test_main_menu_build.gd": 2,
    "tests/unit/test_map.gd": 7,
    "tests/unit/test_map_assets.gd": 3,
    "tests/unit/test_migration.gd": 6,
    "tests/unit/test_monster_ai.gd": 10,
-   "tests/unit/test_monster_ai_modes.gd": 11,
-   "tests/unit/test_monster_ai_panel.gd": 3,
+   "tests/unit/test_monster_ai_days.gd": 1,
+   "tests/unit/test_monster_ai_modes.gd": 12,
+   "tests/unit/test_monster_ai_panel.gd": 7,
    "tests/unit/test_monster_ai_run.gd": 18,
+   "tests/unit/test_monster_ai_shield.gd": 5,
    "tests/unit/test_monster_panel.gd": 7,
    "tests/unit/test_movement.gd": 10,
    "tests/unit/test_navgrid.gd": 13,
    "tests/unit/test_net_stress.gd": 7,
+   "tests/unit/test_net_stress_big.gd": 5,
    "tests/unit/test_netbench.gd": 4,
    "tests/unit/test_npc.gd": 7,
    "tests/unit/test_online.gd": 16,
    "tests/unit/test_overland.gd": 14,
-   "tests/unit/test_overland_screen.gd": 4,
+   "tests/unit/test_overland_screen.gd": 5,
    "tests/unit/test_overland_travel.gd": 10,
+   "tests/unit/test_perf_campaign_assets.gd": 6,
    "tests/unit/test_powers.gd": 9,
-   "tests/unit/test_powers_sky.gd": 5,
+   "tests/unit/test_powers_sky.gd": 6,
    "tests/unit/test_presence.gd": 5,
    "tests/unit/test_primitives.gd": 14,
    "tests/unit/test_prop_handling.gd": 11,
@@ -24450,9 +25048,11 @@
    "tests/unit/test_settings_migration.gd": 5,
    "tests/unit/test_sheet.gd": 9,
    "tests/unit/test_sheet_ui.gd": 10,
+   "tests/unit/test_sheet_ui_copy.gd": 8,
+   "tests/unit/test_sheet_ui_rolls.gd": 5,
    "tests/unit/test_sheet_ui_xp.gd": 10,
    "tests/unit/test_snapshot.gd": 5,
-   "tests/unit/test_store.gd": 13,
+   "tests/unit/test_store.gd": 15,
    "tests/unit/test_table.gd": 15,
    "tests/unit/test_table_control.gd": 5,
    "tests/unit/test_table_delete_undo.gd": 7,
@@ -24461,6 +25061,7 @@
    "tests/unit/test_table_kit.gd": 0,
    "tests/unit/test_table_props.gd": 11,
    "tests/unit/test_table_setup.gd": 7,
+   "tests/unit/test_table_teleport.gd": 6,
    "tests/unit/test_table_traps.gd": 6,
    "tests/unit/test_table_view_sync.gd": 3,
    "tests/unit/test_template.gd": 6,
@@ -24469,11 +25070,13 @@
    "tests/unit/test_token_anim.gd": 4,
    "tests/unit/test_token_moments.gd": 8,
    "tests/unit/test_token_pose.gd": 6,
+   "tests/unit/test_token_shared_model.gd": 4,
    "tests/unit/test_token_stream.gd": 3,
    "tests/unit/test_tooltips.gd": 5,
    "tests/unit/test_track.gd": 8,
    "tests/unit/test_turns.gd": 26,
    "tests/unit/test_ui_chrome.gd": 19,
+   "tests/unit/test_undo_depth.gd": 8,
    "tests/unit/test_undo_redo.gd": 9,
    "tests/unit/test_vault_atomic.gd": 6,
    "tests/unit/test_vault_base.gd": 0,
@@ -24484,11 +25087,11 @@
    "tests/unit/test_vault_timemachine.gd": 5,
    "tests/unit/test_vfx_actions.gd": 14,
    "tests/unit/test_vfx_combat_text.gd": 13,
-   "tests/unit/test_vfx_cost.gd": 3,
+   "tests/unit/test_vfx_cost.gd": 4,
    "tests/unit/test_vfx_heat_shimmer.gd": 6,
-   "tests/unit/test_vfx_library.gd": 15,
+   "tests/unit/test_vfx_library.gd": 17,
    "tests/unit/test_vfx_player.gd": 18,
-   "tests/unit/test_vfx_weather.gd": 7,
+   "tests/unit/test_vfx_weather.gd": 8,
    "tests/unit/test_visibility.gd": 5,
    "tests/unit/test_vision.gd": 14,
    "tests/unit/test_vision_obscured.gd": 5,
@@ -24498,6 +25101,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1579
+  "total_test_functions": 1701
  }
 }

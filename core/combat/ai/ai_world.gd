@@ -117,6 +117,10 @@ func _unit(c: Dictionary) -> Dictionary:
 	var st := AiProfiles.stat_for(c) if not pc else {}
 	u["stat"] = st
 	u["speed"] = CombatState.speed(state, c, d) if pc else (int(c.get("speed", 0)) if int(c.get("speed", 0)) > 0 else MonsterStats.walk_speed(st))
+	if not pc:
+		# a flier (a specter walks 0 ft. and flies 50) moves by flight; its token still stands on the ground
+		var sp: Dictionary = st.get("speed", {}) if st.get("speed") is Dictionary else {}
+		u["speed"] = maxi(int(u["speed"]), int(sp.get("fly", 0)))
 	u["reach"] = _reach(c, d, st, pc)
 	u["ctype"] = String(st.get("creature_type", "humanoid" if pc else "")).to_lower()
 	u["subtype"] = String(st.get("subtype", "")).to_lower()

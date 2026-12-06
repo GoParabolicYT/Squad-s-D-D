@@ -82,6 +82,8 @@ var stream_model := false
 var _pending := ""              # the model path still loading ("" = none)
 var _pending_rig: TokenRig
 var _pending_files: PackedStringArray = []
+var _pending_sha := ""           # a shared campaign model (ModelShare) still on its way ("" = none)
+var _shared_arrived := false
 
 
 static func roster() -> Dictionary:
@@ -120,7 +122,16 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 		height_m = float(entry.get("suggested_height_m", height_m))
 	elif model.begins_with("res://"):
 		path = model
-	if not path.is_empty() and ResourceLoader.exists(path) and stream_model:
+	var shared: Node3D = ModelShare.instantiate(tok, _assets()) if ModelShare.is_shared(tok) else null
+	if shared != null:
+		# a campaign model the DM's PC sent sealed (ModelShare): every PC, the installed game too
+		_build_model_node(shared, "asset:" + AssetRef.hash_of(model), rig)
+	elif ModelShare.is_shared(tok):
+		# still on its way: a shimmering pawn until Net.assets says it arrived
+		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
+		if ModelShare.pending(tok, _assets()):
+			_wait_for_shared(rig)
+	elif not path.is_empty() and ResourceLoader.exists(path) and stream_model:
 		_pending = path
 		_pending_rig = rig
 		_pending_files = _files_for(path, rig)
@@ -129,6 +140,13 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 	elif not path.is_empty() and ResourceLoader.exists(path):
 		_build_model(path, rig)
+	elif not path.is_empty() and CampaignAssets.exists(path):
+		# the DM's campaign models in an exported build: read from the DM pack (CampaignAssets)
+		var inst := CampaignAssets.instantiate(path)
+		if inst != null:
+			_build_model_node(inst, path, rig)
+		else:
+			_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 	else:
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 	if model_root != null:
@@ -245,6 +263,46 @@ func model_pending() -> bool:
 	return not _pending.is_empty()
 
 
+## Waiting for a shared campaign model to arrive over the network (shimmering meanwhile)?
+func shared_pending() -> bool:
+	return not _pending_sha.is_empty()
+
+
+static func _assets() -> AssetClient:
+	return Net.assets if Net != null else null
+
+
+func _wait_for_shared(rig: TokenRig) -> void:
+	_pending_sha = AssetRef.hash_of(String(tok.get("model", "")))
+	_pending_rig = rig
+	var client := _assets()
+	if client != null and not client.ready.is_connected(_on_asset_ready):
+		client.ready.connect(_on_asset_ready)
+
+
+func _on_asset_ready(sha: String) -> void:
+	if sha == _pending_sha:
+		_shared_arrived = true
+
+
+## The shared model arrived: swap it in (one token per frame, like the streamed ones).
+func _try_swap_shared() -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _swap_frame:
+		return
+	_shared_arrived = false
+	var inst := ModelShare.instantiate(tok, _assets())
+	if inst == null:
+		if not ModelShare.pending(tok, _assets()):
+			_pending_sha = ""   # it can't be opened: the pawn stays, without the shimmer
+			_apply_overlays()
+		return
+	_swap_frame = frame
+	var key := "asset:" + _pending_sha
+	_pending_sha = ""
+	_replace_model(func() -> void: _build_model_node(inst, key, _pending_rig))
+
+
 ## Swaps the streamed model in once its files have loaded (at most one token per frame, so a full table
 ## arrives over a few frames instead of in one long freeze).
 func _try_swap() -> void:
@@ -258,6 +316,12 @@ func _try_swap() -> void:
 	var path := _pending
 	_pending = ""
 	_pending_files = []
+	_replace_model(func() -> void: _build_model(path, _pending_rig))
+
+
+## Takes the stand-in pawn away and builds the real model with `build`, then puts back what depends on
+## the model (variant, overlays, the carried flame, lying down).
+func _replace_model(build: Callable) -> void:
 	TokenVariant.clear(_variant_undo)
 	_variant_undo = {}
 	_variant_sig = ""
@@ -272,7 +336,7 @@ func _try_swap() -> void:
 	_clip_names.clear()
 	_lib = null
 	_lib_args = []
-	_build_model(path, _pending_rig)
+	build.call()
 	_pending_rig = null
 	if model_root != null:
 		_model_xf = model_root.transform
@@ -297,7 +361,13 @@ func _build_model(path: String, rig: TokenRig) -> void:
 	if ps == null:
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 		return
-	var inst: Node3D = ps.instantiate()
+	_build_model_node(ps.instantiate() as Node3D, path, rig)
+
+
+## Stands an instanced model on the base: scaled to the token's height, facing +Z, on its feet, with its
+## clips (its own, or the library's baked onto it). `path` keys the rig's library and finds a meta.json
+## beside the file ("asset:<sha>" for shared models, which have none).
+func _build_model_node(inst: Node3D, path: String, rig: TokenRig) -> void:
 	var holder := Node3D.new()
 	holder.name = "Model"
 	gait.add_child(holder)
@@ -373,7 +443,9 @@ func _use_own_clips(own: AnimationPlayer, path: String) -> bool:
 	var names: Dictionary = {}
 	for n: String in own.get_animation_list():
 		names[n.get_file().trim_suffix("_loop")] = StringName(n)
-	var meta := path.get_base_dir().path_join("meta.json")
+	var meta := "" if path.begins_with("asset:") else path.get_base_dir().path_join("meta.json")
+	if CampaignAssets.is_campaign(path) and not CampaignAssets.source_file(path).is_empty():
+		meta = CampaignAssets.source_file(path).get_base_dir().path_join("meta.json")   # the DM pack's copy
 	if FileAccess.file_exists(meta):
 		var r := JsonUtil.read_file(meta)
 		var cm: Variant = (r.value as Dictionary).get("clip_map", {}) if r.ok and r.value is Dictionary else {}
@@ -885,7 +957,7 @@ func _apply_overlays() -> void:
 	if selected and _outline != null:
 		_outline.next_pass = _xray
 		over = _outline
-	if not _pending.is_empty():
+	if not _pending.is_empty() or not _pending_sha.is_empty():
 		if _shimmer == null:
 			var sh := Shader.new()
 			sh.code = ModelShare.SHIMMER_SHADER
@@ -993,6 +1065,8 @@ func _process(delta: float) -> void:
 		return
 	if not _pending.is_empty():
 		_try_swap()
+	elif _shared_arrived:
+		_try_swap_shared()
 	_t += delta
 	if not _path.is_empty():
 		var target: Vector3 = _path[0]

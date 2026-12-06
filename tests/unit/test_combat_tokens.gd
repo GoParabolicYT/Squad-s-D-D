@@ -185,7 +185,7 @@ func test_the_dock_beside_the_board() -> void:
 	await wait_frames(3)
 	assert_not_null(dock.tracker, "the order")
 	assert_not_null(dock.tabs, "the tabs")
-	assert_eq(dock.tabs.get_tab_count(), 3, "turn, damage and effects, log")
+	assert_eq(dock.tabs.get_tab_count(), 4 if ResourceLoader.exists(CombatScreen.AI_PANEL) else 3, "turn, damage and effects, log (and Enemy AI when that module is in)")
 	# Hero 1 acts: selecting its own token targets nothing; selecting the ghoul's ticks it.
 	var cur := CombatState.current_id(s.state)
 	dock.on_board_selection(["pc1"])

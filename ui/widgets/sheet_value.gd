@@ -66,7 +66,10 @@ func set_editable(on: bool, why_not: String = "") -> void:
 	display.mouse_default_cursor_shape = Control.CURSOR_IBEAM if on else Control.CURSOR_ARROW
 	if not on:
 		display.focus_mode = Control.FOCUS_NONE
-		display.tooltip_text = why_not
+		if not why_not.is_empty():
+			display.tooltip_text = why_not
+		elif display.tooltip_text.is_empty() or display.tooltip_text == "Click to change.":
+			display.tooltip_text = "Only this hero's player or the DM can change this."
 	elif display.tooltip_text.is_empty():
 		display.tooltip_text = "Click to change."
 

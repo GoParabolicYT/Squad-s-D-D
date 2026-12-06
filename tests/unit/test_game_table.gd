@@ -114,13 +114,20 @@ func test_the_turns_drawer_takes_the_dm_panels_place() -> void:
 	assert_true(t.dm_panel.visible)
 	t.toggle_turns()
 	assert_true(t.turns_drawer.visible)
-	assert_false(t.dm_panel.visible, "both sit on the left: one at a time")
+	assert_true(t.dm_panel.visible, "the Table panel stays (ux audit P0 8)")
+	assert_true(t.left_column.offset_left >= t.dm_panel.get_combined_minimum_size().x, "the turns sit beside it, not over it")
 	assert_eq(t.turns_button.text, "Hide turns")
+	assert_eq(t.find_children("Turns", "", true, false).size(), 1, "one node called Turns (the drawer), so Help's Show me finds it")
+	assert_eq(t.turns_button.name, &"TurnsButton")
 	assert_eq(t.turns_box.get_child_count(), 3, "the DM's queue, a rule and a planner to play a hero")
 	assert_true(t.turns_box.get_child(0) is TurnQueue)
 	t.toggle_turns()
 	assert_false(t.turns_drawer.visible)
-	assert_true(t.dm_panel.visible, "the table tools come back")
+	assert_true(t.dm_panel.visible)
+	t._on_turns({"declarations": [{"id": "d1", "status": "pending"}, {"id": "d2", "status": "approved"}, {"id": "d3", "status": "pending"}]})
+	assert_eq(t.turns_button.text, "Turns (2)", "plans waiting for the DM are counted on the button")
+	t._on_turns({"declarations": []})
+	assert_eq(t.turns_button.text, "Turns")
 
 
 func test_a_player_sees_join_the_fight_only_while_one_runs() -> void:
@@ -233,6 +240,13 @@ func test_the_slots_for_the_battle_panel_the_dice_tray_and_the_sheet() -> void:
 	assert_eq(t.roll_cards_slot.offset_right - t.roll_cards_slot.offset_left, GameTableScreen.TRAY_SIZE.x, "as wide as it")
 	assert_eq(t.roll_cards_slot.alignment, BoxContainer.ALIGNMENT_END, "stacked up from the tray")
 	assert_true(t.roll_cards_slot.get_index() < t.player_hud.get_index(), "under the table's panels")
+	assert_not_null(t.roll_cards, "the dice stream's live roll cards are in it")
+	if t.roll_cards != null:
+		assert_eq(t.roll_cards.get_parent(), t.roll_cards_slot)
+		assert_true(t.roll_cards.roll_shown.is_connected(t._on_roll_shown), "a shown roll plays its outcome on the board")
+		# a roller with no token on this board shows nothing and breaks nothing
+		t.roll_cards.roll_shown.emit({"roller_id": "nobody_here", "label": "Perception", "total": 12}, &"success", "dm_asked")
+		assert_not_null(t.view.vfx, "the board's effects are still there")
 
 
 func test_the_bottom_docks_keep_clear_of_a_letterbox_band() -> void:
@@ -299,6 +313,96 @@ func test_the_dm_docks_the_fight_beside_the_board() -> void:
 	t.open_fight()
 	await wait_frames(2)
 	assert_false(t.fight_docked(), "the fight button hides it again; the fight goes on")
+	# A prompt's "Answer" only ever shows it (ux audit P0 3): pressed twice, the fight stays open.
+	t.player_hud.answer_requested.emit()
+	assert_true(t.fight_docked(), "Answer shows the fight")
+	t.player_hud.answer_requested.emit()
+	assert_true(t.fight_docked(), "and a second Answer doesn't close it")
+
+
+## ux audit P0 4: "Your turn!" (banner and sound) shows on the table for the player whose turn starts, not
+## only inside the battle panel.
+func test_a_players_turn_is_announced_on_the_table() -> void:
+	await host()
+	var p := await sit_as_player()
+	var t := enter()
+	# The battle's own CombatPresenter decides whose turn it is (test_combat_screen covers that); the table
+	# runs one for this seat and raises the banner when it says the turn is this player's.
+	assert_not_null(t.turn_watch, "a player's table watches for their turn")
+	if t.turn_watch == null:
+		return
+	assert_true(t.turn_watch.store == Store.seat.store, "on this seat's own copy of the state")
+	assert_eq(String(t.turn_watch.viewer.get("id", "")), p.actor, "for this player's own turns")
+	assert_eq(String(t.turn_watch.viewer.get("role", "")), "player")
+	t.turn_watch.your_turn.emit("cmb_x")
+	assert_true(t.turn_banner.visible, "the banner shows on the table")
+	assert_true(t.turn_banner.title.text.begins_with("Your turn"), t.turn_banner.title.text)
+	t.turn_banner.visible = false  # (dismiss() fades it out over a moment)
+	t.show_fight()
+	await wait_frames(2)
+	t.turn_watch.your_turn.emit("cmb_x")
+	assert_false(t.turn_banner.visible, "with the battle docked, its own banner does it: never twice")
+	var dm_table := GameTableScreen.new()
+	_made.append(dm_table)
+	assert_null(dm_table.turn_watch, "the DM's table doesn't announce turns")
+
+
+## ux audit P0 9: a player's Raise hand, Step away and X-card are at the table too, not only in the lobby.
+func test_a_player_has_the_hand_step_away_and_x_card_at_the_table() -> void:
+	await host()
+	await sit_as_player()
+	var t := enter()
+	assert_true(t.seat_tools.visible, "a player has them at the table")
+	assert_false(t.door_tray.visible, "the door is the DM's")
+	t.seat_tools.hand_button.pressed.emit()
+	await settle(8)
+	assert_eq(t.seat_tools.hand_button.text, "Lower hand", "the hand went up; the button says how to lower it")
+	t.seat_tools.away_button.pressed.emit()
+	await settle(8)
+	assert_eq(t.seat_tools.away_button.text, "I'm back")
+	var sent: Array[String] = []
+	t.seat_tools.request = func(op: String, _args: Dictionary) -> Result:
+		sent.append(op)
+		return Result.success()
+	var ask := t.seat_tools.tap_x_card()
+	assert_eq(sent.size(), 0, "it asks first")
+	ask.confirmed.emit()
+	assert_eq(sent, ["x_card"] as Array[String], "then tells the table")
+	ask.queue_free()
+
+
+## ux audit P0 10: a latecomer waits at the door and the DM lets them in from the table, with the join code
+## a click away there and in the DM's menu; nobody goes back to the lobby.
+func test_the_dm_lets_a_latecomer_in_from_the_table() -> void:
+	await host()
+	assert_ok(dm_seat.lobby_request("set_setup", {"key": "table/approve_joins", "value": true}))
+	await settle()
+	var t := enter()
+	assert_true(t.door_tray.visible, "the DM has the door at the table")
+	assert_false(t.seat_tools.visible)
+	var code := String(dm_seat.lobby.get("code", ""))  # a loopback table has none; a hosted one does
+	assert_eq(t.door.copy_button.disabled, code.is_empty(), "Copy join code follows the table's code")
+	var late := Net.add_test_player("Latecomer")
+	await settle(10)
+	assert_eq(t.door.waiting_names, PackedStringArray(["Latecomer"]), "they wait at the door, shown at the table")
+	var let_in := t.door.rows.find_child("LetIn", true, false) as Button
+	assert_not_null(let_in)
+	if let_in != null:
+		let_in.pressed.emit()
+		await settle(10)
+		assert_true(late.is_joined(), "let in mid-session")
+		assert_eq(t.door.waiting_names.size(), 0, "nobody at the door now")
+	var menu := PauseMenu.new(true, true)
+	menu.open(tree.root)
+	_made.append(menu)
+	assert_true(menu.entries.has(&"door"), "the DM's menu has the door and the code too")
+	var dlg := menu._show_door()
+	_made.append(dlg)
+	var in_dlg := dlg.find_child("Door", true, false) as DoorPanel
+	assert_not_null(in_dlg)
+	if in_dlg != null:
+		assert_eq(in_dlg.copy_button.disabled, code.is_empty(), "it follows the table's own view")
+		assert_eq(in_dlg.waiting_names.size(), 0, "nobody waiting now")
 
 
 ## D2-AI-01: while the battle dock previews a monster's move, the board draws that path; another map's
@@ -326,6 +430,22 @@ func test_the_ai_preview_is_drawn_on_the_board() -> void:
 	t.view.overlay.show_path(mine, none, "a move being dragged", true, t.view.mpc)
 	dock.ai_preview.emit({})
 	assert_not_null(t.view.overlay._path_node, "a path the AI didn't draw is left alone")
+
+
+func test_the_player_hud_counts_down_the_heros_movement() -> void:
+	var s := Kit.store()
+	var chr := Kit.pc(s, "Test Fighter", "p1")
+	Kit.map(s)
+	Kit.token(s, "fig", [2.5, 2.5], {"name": "Test Fighter", "owner": "p1"})
+	assert_ok(Kit.start(s, [{"character": chr, "token": {"map": "m", "id": "fig"}, "init": 20, "tiebreak": 3}, GOBLIN]))
+	var hud := PlayerHud.new()
+	tree.root.add_child(hud)
+	_made.append(hud)
+	hud.show_hero(s.state, chr)
+	assert_eq(hud.move_label.text, "30 ft", "the turn's whole budget")
+	assert_ok(Kit.run(s, TokenModule.MOVE, {"map": "m", "id": "fig", "path": [[5.5, 2.5]]}))
+	hud.show_hero(s.state, chr)
+	assert_eq(hud.move_label.text, "15 ft", "three squares walked: 15 feet left (ux audit P1 19)")
 
 
 func test_the_player_hud_shows_the_hero_and_their_turn() -> void:

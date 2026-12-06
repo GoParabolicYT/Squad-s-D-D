@@ -140,3 +140,58 @@ func test_fit_params_scenes_stay_exactly_as_built() -> void:
 	assert_almost(size.y, 4.0, 0.001)
 	assert_almost(_lowest(n), 0.25, 0.001, "not re-grounded: the scene placed itself")
 	n.free()
+
+
+## A variant counts only when its scene and everything that scene loads are on this PC: in a lean copy (no
+## assets/hq) a wrapper .tscn around a missing glTF must not count, so has() turns false instead of loading empty.
+func test_variants_with_missing_dependencies_are_not_available() -> void:
+	assert_true(EnvLibrary.deps_ok(SCENE), "the test scene and its script are here")
+	assert_false(EnvLibrary.deps_ok("res://nowhere/none.tscn"))
+	var lean := not DirAccess.dir_exists_absolute("res://assets/hq/polyhaven")
+	var checked := 0
+	for k: String in EnvLibrary.kinds():
+		var avail := EnvLibrary.available_variants(k)
+		var idx: Array[int] = []
+		for e: Dictionary in avail:
+			idx.append(int(e["index"]))
+		var vs: Array = EnvLibrary.def(k).get("variants", [])
+		for i in vs.size():
+			var v: Dictionary = vs[i]
+			if v.has("patch"):
+				continue
+			var paths := EnvLibrary._variant_paths(v)
+			var missing := false
+			for path: String in paths:
+				if not ResourceLoader.exists(path):
+					missing = true
+				else:
+					for dep: String in ResourceLoader.get_dependencies(path):
+						var p := dep.get_slice("::", dep.get_slice_count("::") - 1)
+						if p.begins_with("res://") and not ResourceLoader.exists(p):
+							missing = true
+			if missing:
+				checked += 1
+				assert_false(idx.has(i), "%s variant %d counts although a file it loads is missing" % [k, i])
+		if lean and String(EnvLibrary.def(k).get("category", "")) != "test":
+			var needs_assets := true
+			for v: Variant in vs:
+				if v is Dictionary and not (v as Dictionary).has("patch"):
+					for path: String in EnvLibrary._variant_paths(v as Dictionary):
+						if not path.begins_with("res://assets/"):
+							needs_assets = false
+			if needs_assets and not vs.is_empty() and not (vs[0] as Dictionary).has("patch"):
+				assert_false(EnvLibrary.has(k), "%s is available in a copy without assets/hq" % k)
+	if lean:
+		assert_true(checked > 0, "a lean copy should have kinds whose files are missing")
+
+
+## A scatter instance grows where its point is: the merged mesh is centred on its own footprint even when the
+## model sits off-centre in its file (test_block's box stands 0.5 m to the side).
+func test_scatter_meshes_are_centred_on_their_footprint() -> void:
+	var v: Dictionary = (EnvLibrary.def(KIND)["variants"] as Array)[0]
+	var m: Dictionary = EnvLibrary._merged_mesh(v, true)
+	assert_false(m.is_empty())
+	var box: AABB = (m["mesh"] as Mesh).get_aabb()
+	assert_almost(box.position.x + box.size.x * 0.5, 0.0, 0.001, "not centred in x")
+	assert_almost(box.position.z + box.size.z * 0.5, 0.0, 0.001, "not centred in z")
+	assert_almost(float(m["low"]), 0.3, 0.001, "height must stay as modelled (the plan grounds it)")

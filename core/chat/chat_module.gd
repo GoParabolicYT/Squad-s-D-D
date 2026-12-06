@@ -24,6 +24,8 @@ const REACT := &"chat.reaction.toggle"
 const POSTED := &"chat.message.posted"
 const REMOVED := &"chat.message.removed"
 const REACTED := &"chat.reaction.toggled"
+## Only on a player's PC: a post they may not read (a whisper to others) that trimmed the log (hidden_event).
+const TRIMMED := &"chat.log.trimmed"
 
 const ROOT := "chat"
 const DATA_PATH := "res://core/chat/data/chat.json"
@@ -36,7 +38,7 @@ const EVENTS_CARRY_VIS := true
 const MAX_LOG := 300
 ## Chat is table chatter: Undo and Redo step over it (ActionRegistry.ambient), so Ctrl+Z after "move a token,
 ## then say something" undoes the move and the chat line stays. Delete a line with REMOVE instead.
-const AMBIENT: Array[StringName] = [POSTED, REMOVED, REACTED]
+const AMBIENT: Array[StringName] = [POSTED, REMOVED, REACTED, TRIMMED]
 ## Commands the host should let through in any phase and, for "ooc", from spectators (see the report).
 const ALWAYS_ALLOWED: Array[StringName] = [POST, REMOVE, REACT]
 
@@ -47,6 +49,7 @@ static func register(reg: ActionRegistry, roller: Callable = Callable()) -> void
 	reg.event(POSTED, _reduce_posted, _invert_posted, _describe)
 	reg.event(REMOVED, _reduce_removed, _invert_removed, _describe)
 	reg.event(REACTED, _reduce_reacted, _invert_reacted, _describe)
+	reg.event(TRIMMED, _reduce_trimmed, Callable(), _describe)
 	reg.ambient(AMBIENT)
 
 
@@ -182,8 +185,21 @@ static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, r
 		if to.is_empty():
 			return Result.fail(&"no_one_to_whisper", say("no_one_to_whisper"))
 		message["to"] = to.slice(0, limit("max_whisper_targets"))
+	var entries := log_of(state)
+	# A running number per message, so every PC can trim the log at the same line (below).
+	var last: Variant = entries.back() if not entries.is_empty() else null
+	message["n"] = int((last as Dictionary).get("n", entries.size() - 1)) + 1 if last is Dictionary else 0
 	message["vis"] = rule_for(message)
-	return Result.success([{"type": POSTED, "payload": {"message": message, "vis": message["vis"]}}])
+	var payload := {"message": message, "vis": message["vis"]}
+	# Where the log starts after this post, worked out here with every message in view: a player's PC
+	# never sees the whispers it isn't in, so trimming by count there kept older lines than the DM's PC did
+	# (the stress campaign's chat desyncs). The reducer trims to this mark on every PC alike.
+	if entries.size() + 1 > MAX_LOG:
+		var first: Variant = entries[entries.size() + 1 - MAX_LOG]
+		if first is Dictionary:
+			var fd: Dictionary = first
+			payload["trim_to"] = {"n": int(fd["n"])} if fd.has("n") else {"id": String(fd.get("id", "")), "at_ms": int(fd.get("at_ms", 0))}
+	return Result.success([{"type": POSTED, "payload": payload}])
 
 
 static func _handle_remove(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
@@ -223,8 +239,51 @@ static func _reduce_posted(state: Dictionary, e: GameEvent) -> PackedStringArray
 		entries.insert(index, m)
 	else:
 		entries.append(m)
+	var trim: Variant = e.payload.get("trim_to")
+	if trim is Dictionary:
+		entries = _trimmed_to(entries, trim as Dictionary)
+		chat["log"] = entries
 	if entries.size() > MAX_LOG:
 		chat["log"] = entries.slice(entries.size() - MAX_LOG)
+	return PackedStringArray([ROOT])
+
+
+## The log from the mark on: from the marked message when this PC has it, else from the first line no older
+## than it (the mark may be a whisper this PC never saw).
+static func _trimmed_to(entries: Array, mark: Dictionary) -> Array:
+	if mark.has("n"):
+		var keep: Array = []
+		for m: Variant in entries:
+			if m is Dictionary and int((m as Dictionary).get("n", -1)) >= int(mark["n"]):
+				keep.append(m)
+		return keep
+	var id := String(mark.get("id", ""))
+	for i in entries.size():
+		if entries[i] is Dictionary and String((entries[i] as Dictionary).get("id", "")) == id:
+			return entries.slice(i)
+	var at := int(mark.get("at_ms", 0))
+	for i in entries.size():
+		if entries[i] is Dictionary and int((entries[i] as Dictionary).get("at_ms", 0)) >= at:
+			return entries.slice(i)
+	return []
+
+
+## What the spoiler firewall sends a player for a post they may not read (core/net/visibility.gd): no line,
+## only the trim that post made, else their log would keep a line the host's had already dropped (run 3's
+## desyncs). {} when the post trimmed nothing: a plain placeholder does.
+static func hidden_event(e: Dictionary) -> Dictionary:
+	var p: Variant = e.get("payload", {})
+	if not (p is Dictionary) or not ((p as Dictionary).get("trim_to") is Dictionary):
+		return {}
+	return {"type": String(TRIMMED), "payload": {"trim_to": ((p as Dictionary)["trim_to"] as Dictionary).duplicate()}}
+
+
+static func _reduce_trimmed(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	var trim: Variant = e.payload.get("trim_to")
+	if not (trim is Dictionary):
+		return PackedStringArray()
+	var chat: Dictionary = state.get_or_add("chat", {"log": []})
+	chat["log"] = _trimmed_to(chat.get_or_add("log", []) as Array, trim as Dictionary)
 	return PackedStringArray([ROOT])
 
 
@@ -276,6 +335,8 @@ static func _describe(e: GameEvent) -> String:
 			return "Rolled dice in chat" if kind == "roll" else ("Whispered" if kind == "whisper" else "Sent a chat message")
 		REMOVED:
 			return "Deleted a chat message"
+		TRIMMED:
+			return "Older chat lines scrolled away"
 	return "Reacted to a chat message" if bool(e.payload.get("on", true)) else "Took back a reaction"
 
 

@@ -35,12 +35,12 @@ func _init(character_id: String = "") -> void:
 	_ribbon_font = UiTokens.banner_font()
 	SheetFx.hover_card(self, SheetStyle.card(UiTokens.SPACE_4), SheetStyle.card_hover(UiTokens.SPACE_4))
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	col.add_theme_constant_override("separation", 6)
 	add_child(col)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", UiTokens.SPACE_3)
 	col.add_child(top)
-	_crest = SheetCrest.new(72)
+	_crest = SheetCrest.new(64)
 	top.add_child(_crest)
 	var who := VBoxContainer.new()
 	who.add_theme_constant_override("separation", 0)
@@ -75,37 +75,39 @@ func _init(character_id: String = "") -> void:
 	# stats
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", UiTokens.SPACE_1)
-	for spec: Array in [["ac", "AC", "shield"], ["passive", "Passive Perc.", "medallion"], ["speed", "Speed", "medallion"], ["initiative", "Init", "medallion"]]:
+	for spec: Array in [["ac", "AC", "shield"], ["passive", "Passive", "medallion"], ["speed", "Speed", "medallion"], ["initiative", "Init", "medallion"]]:
 		var sb := StatButton.new(Breakdown.new(""), {}, String(spec[1]), true, String(spec[0]) == "initiative")
 		sb.frame = String(spec[2])
-		sb.custom_minimum_size = Vector2(0, 56)
+		sb.custom_minimum_size = Vector2(0, 50)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.value_label().add_theme_font_size_override("font_size", 22)
 		sb.focus_mode = Control.FOCUS_NONE
 		stats.add_child(sb)
 		_stats[String(spec[0])] = sb
+	(_stats["passive"] as StatButton).tooltip_text = "Passive Perception"
 	col.add_child(stats)
+	_xp = XpBar.new(true)
+	_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_xp)
+	# conditions on the left, Select and Open sheet on the right
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	_chips = HFlowContainer.new()
 	_chips.add_theme_constant_override("h_separation", 4)
 	_chips.add_theme_constant_override("v_separation", 4)
 	_chips.custom_minimum_size.y = 22
-	col.add_child(_chips)
-	_xp = XpBar.new(true)
-	_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(_xp)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_chips)
 	select = CheckBox.new()
-	select.text = "Select"
+	select.text = ""
 	select.tooltip_text = "Select for an XP award, a milestone level or a rest"
 	select.visible = false
 	select.add_theme_font_size_override("font_size", UiTokens.SIZE_SMALL)
 	select.add_theme_color_override("font_color", SheetStyle.muted())
 	select.toggled.connect(func(on: bool) -> void: selected_changed.emit(id, on))
+	select.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot.add_child(select)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.add_child(gap)
 	claim_button = Button.new()
 	claim_button.text = "Play this character"
 	claim_button.theme_type_variation = &"PrimaryButton"
@@ -114,7 +116,8 @@ func _init(character_id: String = "") -> void:
 	foot.add_child(claim_button)
 	open_button = Button.new()
 	open_button.text = "Open sheet"
-	open_button.custom_minimum_size.y = 32
+	open_button.custom_minimum_size.y = 30
+	open_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	open_button.pressed.connect(func() -> void: open_requested.emit(id))
 	SheetStyle.quiet_button(open_button)
 	foot.add_child(open_button)
@@ -231,8 +234,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(0, 10), Vector2(3, size.y - 20)), Color(SheetStyle.p()["player"], 0.8))
 	if ready_to_level:
 		# A gold ribbon across the top-right corner: "LEVEL UP!"
-		var w := 132.0
-		var band := 22.0
+		var w := 100.0
+		var band := 19.0
 		var pts := PackedVector2Array([Vector2(size.x - w, 0), Vector2(size.x - w + band * 1.4, 0), Vector2(size.x, w - band * 1.4), Vector2(size.x, w)])
 		var shadow := pts.duplicate()
 		for i in range(shadow.size()):
@@ -243,7 +246,7 @@ func _draw() -> void:
 		var mid := (pts[0] + pts[1] + pts[2] + pts[3]) * 0.25
 		draw_set_transform(mid, PI / 4.0, Vector2.ONE)
 		var txt := "LEVEL UP!"
-		var fs := 12
+		var fs := 11
 		var tw := _ribbon_font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(_ribbon_font, Vector2(-tw * 0.5, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1d0c"))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

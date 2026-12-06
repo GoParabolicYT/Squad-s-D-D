@@ -46,6 +46,7 @@ INST = {
     "flute": (ins.flute, {"breath": 0.12}, dict(hp=180, lp=8000)),
     "alto": (ins.flute, {"breath": 0.16, "vib_depth": 10}, dict(hp=120, lp=5000)),
     "strings": (ins.strings, {"attack": 0.12, "release": 0.6, "voices": 4}, dict(hp=150, lp=6000)),
+    "strings_dark": (ins.strings, {"attack": 0.15, "release": 0.7, "voices": 4}, dict(hp=90, lp=3200)),  # low strings at night
     "celesta": (ins.bell_note, {"kind": "celesta", "decay": 1.8}, dict(hp=300, lp=8500)),
     "harp": (ins.harp, {}, dict(hp=80, lp=7000)),
     "fiddle": (m2.fiddle, {}, dict(hp=190, lp=9000, peaks=BODY)),

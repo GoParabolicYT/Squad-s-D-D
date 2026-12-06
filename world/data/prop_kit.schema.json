@@ -7,52 +7,264 @@
   "properties": {
     "sites": {
       "type": "array",
-      "items": {"$ref": "#/definitions/site"}
+      "items": {
+        "$ref": "#/definitions/site"
+      }
     }
   },
-  "required": ["sites"],
+  "required": [
+    "sites"
+  ],
   "definitions": {
-    "colour": {"type": "string", "pattern": "^#?[0-9a-fA-F]{6}$"},
+    "colour": {
+      "type": "string",
+      "pattern": "^#?[0-9a-fA-F]{6}$"
+    },
     "site": {
       "type": "object",
       "properties": {
-        "place_id": {"type": "string", "description": "anchor at a place of world/iknoxia.json or a site of world/data/sites.json"},
-        "pos": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "anchor in reference-map pixels"},
-        "radius_m": {"type": "number", "minimum": 1, "default": 120},
-        "props": {"type": "array", "items": {"$ref": "#/definitions/prop"}}
+        "place_id": {
+          "type": "string",
+          "description": "anchor at a place of world/iknoxia.json or a site of world/data/sites.json"
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "anchor in reference-map pixels"
+        },
+        "radius_m": {
+          "type": "number",
+          "minimum": 1,
+          "default": 120
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/prop"
+          }
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "props",
+            "meadow",
+            "river_village"
+          ],
+          "description": "campaign site layouts (world/PROP_KIT.md); public sites use more"
+        },
+        "clear_radius_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "ground kept free of the world's trees (default radius_m)"
+        },
+        "clear_offset_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "params": {
+          "type": "object",
+          "description": "layout parameters: tall_grass (zones, clear, paths, path_width, spacing, min_height, max_height, color, turf), river, river_width, roads, road_width, palisade, houses, houses_in, keep_clear, seed, and env: [{kind, zones, count, clear, height_m?, scale?}] (EnvLibrary scatters)"
+        },
+        "portals": {
+          "type": "array",
+          "description": "DM notes for the battle maps' entrances; not built",
+          "items": {
+            "type": "object",
+            "properties": {
+              "map": {
+                "type": "string"
+              },
+              "at": {
+                "type": "array"
+              },
+              "offset_m": {
+                "type": "array"
+              },
+              "x_m": {
+                "type": "number"
+              },
+              "z_m": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              },
+              "junction_px": {
+                "type": "array"
+              }
+            }
+          }
+        }
       },
-      "anyOf": [{"required": ["place_id"]}, {"required": ["pos"]}],
+      "anyOf": [
+        {
+          "required": [
+            "place_id"
+          ]
+        },
+        {
+          "required": [
+            "pos"
+          ]
+        }
+      ],
       "additionalProperties": false
     },
     "prop": {
       "type": "object",
       "properties": {
-        "kind": {"enum": ["tower", "keep", "house", "hall", "tavern", "wall_segment", "gate", "ruin_wall", "broken_column", "statue", "obelisk",
-          "shrine", "altar", "standing_stones", "monolith", "camp", "bonfire", "well", "cart", "dock", "ship", "ship_wreck", "cave_mouth",
-          "bridge", "crystal_cluster", "portal_ring", "great_tree", "banner_pole", "grave_field", "windmill", "lighthouse",
-          "bedroll", "pack", "sack", "stain", "flowers", "tree", "rowboat", "net_rack", "stall", "bunting", "hay_bale", "herb_garden",
-          "signpost", "notice_board", "lantern_post", "palisade", "watchtower", "crypt_door", "rock_outcrop", "firewood", "barrels"]},
-        "offset_m": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "default": [0, 0]},
-        "rot_deg": {"type": "number", "default": 0},
-        "scale": {"type": "number", "exclusiveMinimum": 0, "default": 1},
-        "seed": {"type": "integer"},
-        "color": {"$ref": "#/definitions/colour"},
-        "accent": {"$ref": "#/definitions/colour"},
-        "glow": {"$ref": "#/definitions/colour"},
-        "banner": {"$ref": "#/definitions/colour"},
-        "height": {"type": "number", "exclusiveMinimum": 0},
-        "width": {"type": "number", "exclusiveMinimum": 0},
-        "depth": {"type": "number", "exclusiveMinimum": 0},
-        "length": {"type": "number", "exclusiveMinimum": 0},
-        "radius": {"type": "number", "exclusiveMinimum": 0},
-        "thickness": {"type": "number", "exclusiveMinimum": 0},
-        "count": {"type": "number", "minimum": 1},
-        "stories": {"type": "number", "minimum": 1, "maximum": 3},
-        "roof": {"enum": ["gable", "cone", "spire", "flat"]},
-        "sign": {"type": "string", "maxLength": 40},
-        "burned": {"type": "boolean"}
+        "kind": {
+          "enum": [
+            "tower",
+            "keep",
+            "house",
+            "hall",
+            "tavern",
+            "wall_segment",
+            "gate",
+            "ruin_wall",
+            "broken_column",
+            "statue",
+            "obelisk",
+            "shrine",
+            "altar",
+            "standing_stones",
+            "monolith",
+            "camp",
+            "bonfire",
+            "well",
+            "cart",
+            "dock",
+            "ship",
+            "ship_wreck",
+            "cave_mouth",
+            "bridge",
+            "crystal_cluster",
+            "portal_ring",
+            "great_tree",
+            "banner_pole",
+            "grave_field",
+            "windmill",
+            "lighthouse",
+            "bedroll",
+            "pack",
+            "sack",
+            "stain",
+            "flowers",
+            "tree",
+            "rowboat",
+            "net_rack",
+            "stall",
+            "bunting",
+            "hay_bale",
+            "herb_garden",
+            "signpost",
+            "notice_board",
+            "lantern_post",
+            "palisade",
+            "watchtower",
+            "crypt_door",
+            "rock_outcrop",
+            "firewood",
+            "barrels"
+          ]
+        },
+        "offset_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "default": [
+            0,
+            0
+          ]
+        },
+        "rot_deg": {
+          "type": "number",
+          "default": 0
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "color": {
+          "$ref": "#/definitions/colour"
+        },
+        "accent": {
+          "$ref": "#/definitions/colour"
+        },
+        "glow": {
+          "$ref": "#/definitions/colour"
+        },
+        "banner": {
+          "$ref": "#/definitions/colour"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "count": {
+          "type": "number",
+          "minimum": 1
+        },
+        "stories": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "roof": {
+          "enum": [
+            "gable",
+            "cone",
+            "spire",
+            "flat"
+          ]
+        },
+        "sign": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "burned": {
+          "type": "boolean"
+        }
       },
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "additionalProperties": false
     }
   }

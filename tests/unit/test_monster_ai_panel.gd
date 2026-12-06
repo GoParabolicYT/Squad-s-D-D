@@ -8,8 +8,12 @@ var s: StateStore
 var panel: AiTurnPanel
 
 
+const MODES_FILE := "user://test_monster_ai_modes.json"
+
+
 func before_each() -> void:
 	AiProfiles.set_private({})
+	AiTurnPanel.modes_path = MODES_FILE
 	s = Kit.store()
 	Kit.pc(s, "Fighter", "p1")
 	Kit.map(s)
@@ -26,6 +30,9 @@ func after_each() -> void:
 	if panel != null and is_instance_valid(panel):
 		panel.queue_free()
 	panel = null
+	if FileAccess.file_exists(MODES_FILE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(MODES_FILE))
+	AiTurnPanel.modes_path = "user://ai_modes.json"
 
 
 func _link(who: Dictionary, faces: Array[int] = []) -> CombatLink:
@@ -42,6 +49,13 @@ static func _texts(root: Node) -> String:
 		elif n is Button:
 			out.append((n as Button).text)
 	return "\n".join(out)
+
+
+static func _button(root: Node, text: String) -> Button:
+	for n: Node in root.find_children("*", "Button", true, false):
+		if (n as Button).text == text:
+			return n as Button
+	return null
 
 
 func test_the_dm_sees_the_suggestion_and_can_run_it() -> void:
@@ -89,4 +103,79 @@ func test_players_never_see_the_ai() -> void:
 	await wait_frames(2)
 	assert_false(panel.visible, "hidden from players")
 	assert_eq(_texts(panel), "", "and nothing built for them")
+	assert_eq(Kit.log_of(s, "attack").size(), 0)
+
+
+func test_the_action_tree_switches_modes() -> void:
+	panel = AiTurnPanel.new(_link({"id": "dm", "role": "dm"}))
+	tree.root.add_child(panel)
+	await wait_frames(2)
+	var cat := Actions.catalog()
+	var ctx := {"role": "dm", "fight": true}
+	for path: String in ["Battle/Enemy AI: Auto, Suggest or Manual", "Battle/Enemy AI: every enemy on Auto", "Battle/Enemy AI: every enemy on Suggest",
+			"Battle/Enemy AI: every enemy by hand (Manual)", "Battle/Enemy AI: take this enemy by hand", "Battle/Enemy AI: let the AI play this enemy",
+			"Battle/Enemy AI: hold this turn", "Battle/Enemy AI: pause or resume"]:
+		assert_true(cat.has(path), "%s is in the action tree" % path)
+		var a := cat.find(path)
+		assert_ne(String(a.get("tooltip", "")), "", "%s has a tooltip" % path)
+		assert_eq(String(a.get("status", "")), "ready")
+		assert_eq(String(a.get("roles", "")), "dm", "DM only")
+	panel.control.step_delay_ms = 100000  # no timer step during the test
+	var ghoul := Kit.named(s, "Ghoul")
+	assert_ok(cat.run("Battle/Enemy AI: take this enemy by hand", ctx))
+	assert_eq(panel.control.mode_for(ghoul), AiControl.MANUAL, "the enemy whose turn it is goes Manual")
+	assert_ok(cat.run("Battle/Enemy AI: every enemy by hand (Manual)", ctx))
+	assert_eq(panel.control.battle_mode(), AiControl.MANUAL)
+	assert_ok(cat.run("Battle/Enemy AI: let the AI play this enemy", ctx))
+	assert_eq(panel.control.mode_for(ghoul), AiControl.AUTO)
+	assert_false(cat.run("Battle/Enemy AI: every enemy on Auto", {"role": "player", "fight": true}).ok, "players can't")
+	assert_eq(Kit.log_of(s, "attack").size(), 0)
+
+
+func test_follow_battle_really_follows_the_battle() -> void:
+	panel = AiTurnPanel.new(_link({"id": "dm", "role": "dm"}))
+	tree.root.add_child(panel)
+	await wait_frames(2)
+	panel.control.step_delay_ms = 100000
+	var ghoul := Kit.named(s, "Ghoul")
+	assert_ok(panel.control.set_mode("m:ghoul", AiControl.MANUAL))
+	panel.director.mode_changed()
+	panel.on_turn_started()
+	await wait_frames(2)
+	assert_eq(panel.control.mode_source(ghoul), "kind", "every ghoul set to Manual")
+	var follow := _button(panel, "Follow battle")
+	assert_not_null(follow)
+	follow.pressed.emit()
+	await wait_frames(2)
+	assert_eq(panel.control.mode_source(ghoul), "battle", "Follow battle drops the setting the mode came from")
+	assert_eq(panel.control.mode_for(ghoul), AiControl.SUGGEST)
+	assert_null(_button(panel, "Follow battle"), "and the button goes")
+
+
+func test_the_lair_row_has_no_mode_buttons() -> void:
+	panel = AiTurnPanel.new(_link({"id": "dm", "role": "dm"}))
+	tree.root.add_child(panel)
+	await wait_frames(2)
+	var row := panel._mode_row({"id": "lair", "name": "Lair", "lair": true}, false)
+	assert_eq(row.find_children("*", "Button", true, false).size(), 0, "the lair is always the DM's: nothing to switch")
+	assert_true(_texts(row).contains("lair actions"))
+	row.free()
+
+
+func test_the_modes_survive_a_restart() -> void:
+	var l := _link({"id": "dm", "role": "dm"})
+	panel = AiTurnPanel.new(l)
+	tree.root.add_child(panel)
+	await wait_frames(2)
+	panel.control.step_delay_ms = 100000
+	(panel.find_child("Mode_manual_now", true, false) as Button).pressed.emit()
+	await wait_frames(2)
+	assert_true(FileAccess.file_exists(MODES_FILE), "kept on the DM's PC")
+	panel.queue_free()
+	panel = null
+	AiTurnPanel._shared.erase(s.get_instance_id())  # a restart: nothing in memory any more
+	panel = AiTurnPanel.new(l)
+	tree.root.add_child(panel)
+	await wait_frames(2)
+	assert_eq(panel.control.mode_for(Kit.named(s, "Ghoul")), AiControl.MANUAL, "this fight's modes come back")
 	assert_eq(Kit.log_of(s, "attack").size(), 0)

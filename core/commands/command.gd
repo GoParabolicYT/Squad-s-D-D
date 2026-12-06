@@ -30,8 +30,8 @@ func to_dict() -> Dictionary:
 
 ## Rebuilds a command from network data, refusing anything malformed with a plain-English reason.
 static func from_dict(d: Dictionary) -> Result:
-	var cid := String(d.get("id", ""))
-	var ctype := String(d.get("type", ""))
+	var cid := str(d.get("id", ""))
+	var ctype := str(d.get("type", ""))
 	var data: Variant = d.get("payload", {})
 	if not Ids.is_valid(cid, "cmd_"):
 		return Result.fail(&"bad_command", "A request arrived without a valid id, so it was ignored.")
@@ -42,7 +42,8 @@ static func from_dict(d: Dictionary) -> Result:
 	var c := Command.new()
 	c.id = cid
 	c.type = StringName(ctype)
-	c.actor = String(d.get("actor", ""))
-	c.at_ms = int(d.get("at_ms", 0))
+	c.actor = str(d.get("actor", ""))
+	var at: Variant = d.get("at_ms", 0)
+	c.at_ms = int(at) if at is int or at is float else 0  # whatever a client sends, never a script error
 	c.payload = data
 	return Result.success(c)

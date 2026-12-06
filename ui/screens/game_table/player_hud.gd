@@ -189,7 +189,7 @@ func show_hero(state: Dictionary, chr: String) -> void:
 				words = String(p[1])
 		pip_labels[key].text = ("● " if left > 0 else "○ ") + words
 		pip_labels[key].modulate.a = 1.0 if left > 0 else 0.45
-	move_label.text = "%d ft" % int(economy.get("movement", 0))
+	move_label.text = "%d ft" % CombatState.movement_left(state, c)  # left this turn (5e): the budget less what the token walked
 	_set_turn(mine)
 
 

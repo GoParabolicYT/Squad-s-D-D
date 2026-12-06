@@ -372,6 +372,8 @@ func _refresh_fight(state: Dictionary) -> void:
 		_last_current = cur
 		if ai_panel != null:
 			ai_panel.call(&"on_turn_started", cur)
+		if link.is_dm() and not cur.is_empty() and player_away(state, cur):
+			_away_turn.call_deferred(cur)
 		var mine := _mine(state)
 		selected_id = cur if link.is_dm() or mine.is_empty() else mine
 	if CombatState.combatant(state, selected_id).is_empty():
@@ -387,6 +389,58 @@ func _refresh_fight(state: Dictionary) -> void:
 		log_view.refresh()
 
 
+## D2-SYS-79: is the hero whose turn it is without anyone at the table to play it (its player dropped and no
+## stand-in)? From the host's lobby; false offline. `away_check` (tests) answers instead: Callable(c) -> bool.
+var away_check: Callable = Callable()
+## "Skip their turns while they're away", the DM's answer to the prompt for this fight.
+var skip_away := false
+
+
+func player_away(state: Dictionary, combatant_id: String) -> bool:
+	var c := CombatState.combatant(state, combatant_id)
+	if String(c.get("kind", "")) != "pc":
+		return false
+	if away_check.is_valid():
+		return bool(away_check.call(c))
+	var net := get_node_or_null(^"/root/Net")
+	var lobby: Variant = net.get("lobby") if net != null else null
+	if not (lobby is TableLobby):
+		return false
+	var rec := CombatState.character_of(state, c)
+	var seat := CharacterModule.hero_seat(rec) if not rec.is_empty() else ""
+	if seat.is_empty():
+		return false
+	var dms := {}
+	for p: Dictionary in (lobby as TableLobby).people():
+		if TableLobby.is_dm_role(p.get("role", "")):
+			dms[String(p.get("actor", ""))] = true
+	for actor: String in (lobby as TableLobby).controllers_of(seat):
+		if not dms.has(actor) and actor != HostSession.DM_ACTOR:
+			return false
+	return true
+
+
+## A hero's turn came up and nobody is there to play it: skip it (now, or every time while they're away), or
+## the DM plays it ("piloted by the DM").
+func _away_turn(combatant_id: String) -> void:
+	if not is_inside_tree() or CombatState.current_id(link.state()) != combatant_id:
+		return
+	if skip_away:
+		link.check(link.request(CombatModule.NEXT, {}))
+		return
+	var who := CombatState.name_of(link.state(), combatant_id)
+	var d := Confirm.ask("%s's player is away" % who, "It's %s's turn, and their player isn't at the table (no stand-in either). Skip the turn, or play it for them?" % who,
+		"Skip their turn", false, "I'll play it")
+	d.confirmed.connect(func() -> void:
+		link.check(link.request(CombatModule.NEXT, {})))
+	if d.confirm_button != null and d.confirm_button.get_parent() != null:
+		var always := CombatUi.button("Skip while they're away", &"FlatButton", func() -> void:
+			skip_away = true
+			d.close(true), "Skips their turns this fight while nobody plays them (you can still act for them).")
+		always.name = "SkipAway"
+		d.confirm_button.get_parent().add_child(always)
+
+
 ## The first combatant this player plays, or "".
 func _mine(state: Dictionary) -> String:
 	var me := String(link.viewer.get("id", ""))
@@ -397,7 +451,7 @@ func _mine(state: Dictionary) -> String:
 
 
 const SETTING_LABELS := {"hide_monster_ac": "Hide monsters' AC", "hide_monster_rolls": "Hide monsters' rolls", "hide_monster_hp": "Hide monsters' HP",
-	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)"}
+	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)", "auto_traits": "Apply monster traits by themselves (Relentless)"}
 
 
 func _fill_settings(state: Dictionary) -> void:
@@ -410,12 +464,21 @@ func _fill_settings(state: Dictionary) -> void:
 	menu.custom_minimum_size.y = UiTokens.TARGET_MIN
 	menu.tooltip_text = "What players don't see (monsters' AC, HP and rolls: each can be shown in its panel), and whether on-hit saves roll with the attack or wait for you."
 	var pop := menu.get_popup()
-	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders"]
+	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "auto_traits"]
 	for i in keys.size():
 		pop.add_check_item(String(SETTING_LABELS[keys[i]]), i)
 		pop.set_item_checked(i, bool(CombatState.setting(state, keys[i])))
 	pop.id_pressed.connect(func(i: int) -> void: link.request(CombatModule.SETTINGS, {"key": keys[i], "value": not bool(CombatState.setting(link.state(), keys[i]))}))
 	settings_row.add_child(menu)
+	# The next attack: advantage or disadvantage and cover by the DM's call (then back to normal).
+	var rp := _picker(ROLL_MODES, ROLL_LABELS, roll_mode, "The next attack rolls with advantage or disadvantage by your call (on top of what the rules give). Back to normal after it.",
+		func(m: String) -> void: roll_mode = m)
+	rp.name = "RollPick"
+	settings_row.add_child(rp)
+	var cp := _picker(COVER_MODES, COVER_LABELS, cover_mode, "The target's cover for the next attack: from the walls on the map, or your call (a creature, furniture, a low wall). Back to the map's after it.",
+		func(m: String) -> void: cover_mode = m)
+	cp.name = "CoverPick"
+	settings_row.add_child(cp)
 
 
 func _summary() -> Control:
@@ -455,6 +518,37 @@ func _summary() -> Control:
 
 ## The hit a hero may still add to ({actor, target, crit, type, extras, turn}); {} when none.
 var after_hit: Dictionary = {}
+## The DM's call for the next attack (D2-SYS-81): "normal", "advantage" or "disadvantage", and the cover
+## ("auto": from the walls on the map, or "none", "half", "three_quarters", "total"). Back to normal after it.
+var roll_mode := "normal"
+var cover_mode := "auto"
+const ROLL_MODES := ["normal", "advantage", "disadvantage"]
+const ROLL_LABELS := {"normal": "Roll: normal", "advantage": "Roll: advantage", "disadvantage": "Roll: disadvantage"}
+const COVER_MODES := ["auto", "none", "half", "three_quarters", "total"]
+const COVER_LABELS := {"auto": "Cover: from the map", "none": "Cover: none", "half": "Cover: half (+2)", "three_quarters": "Cover: three-quarters (+5)",
+	"total": "Cover: total (can't be targeted)"}
+
+
+## The next attack's options from the DM's picks: {"advantage"|"disadvantage": ["DM's call"], "cover"}.
+func attack_opts() -> Dictionary:
+	var opts := {}
+	if roll_mode != "normal":
+		opts[roll_mode] = ["the DM's call"]
+	if cover_mode != "auto":
+		opts["cover"] = cover_mode
+	return opts
+
+
+func _picker(options: Array, labels: Dictionary, current: String, tip: String, on_pick: Callable) -> OptionButton:
+	var ob := OptionButton.new()
+	ob.custom_minimum_size.y = UiTokens.TARGET_MIN
+	ob.tooltip_text = tip
+	for i in options.size():
+		ob.add_item(String(labels[options[i]]), i)
+		if String(options[i]) == current:
+			ob.select(i)
+	ob.item_selected.connect(func(i: int) -> void: on_pick.call(String(options[i])))
+	return ob
 
 
 func _use_feature(actor_id: String, action: Dictionary) -> void:
@@ -471,7 +565,8 @@ func _use_feature(actor_id: String, action: Dictionary) -> void:
 			if not link.check(link.runner.feature(kind, actor_id, String(t))).ok:
 				return
 		return
-	var opts := {"crit": bool(after_hit.get("crit", false)), "type": String(after_hit.get("type", "piercing")), "level": int(action.get("level", 1))}
+	var opts := {"crit": bool(after_hit.get("crit", false)), "type": String(after_hit.get("type", "piercing")), "level": int(action.get("level", 1)),
+		"attack": String(after_hit.get("attack", ""))}
 	var r := link.check(link.runner.feature(kind, actor_id, String(action.get("target", after_hit.get("target", ""))), opts))
 	if r.ok:
 		var left: Array = []
@@ -514,6 +609,32 @@ func _offer_shield(target_id: String, plan: Dictionary) -> bool:
 	d.confirmed.connect(func() -> void:
 		if link.check(link.runner.cast(target_id, "shield", CombatSpells.shield_slot(link.state(), t), [target_id])).ok:
 			link.check(link.runner.send_plan(plan))
+		_queue_refresh())
+	d.cancelled.connect(func() -> void:
+		link.check(link.runner.send_plan(plan))
+		_queue_refresh())
+	return true
+
+
+## A melee hit on a monster that can Parry (+2 or +3 AC, its reaction) and that the bonus would turn: ask the DM.
+func _offer_parry(target_id: String, plan: Dictionary) -> bool:
+	var state := link.state()
+	var t := CombatState.combatant(state, target_id)
+	var payload: Dictionary = plan.get("payload", {})
+	var melee := String((payload.get("action", {}) as Dictionary).get("kind", "")).begins_with("melee")
+	if not link.is_dm() or not bool(plan.get("hit", false)) or t.is_empty() or String(t.get("kind", "")) == "pc":
+		return false
+	var bonus := CombatFeatures.parry_bonus(t)
+	var roll: Dictionary = payload.get("roll", {})
+	var ac := CombatState.ac(state, t)
+	if not CombatFeatures.parry_turns(int(roll.get("total", 0)), ac, bonus, bool(plan.get("crit", false)), melee):
+		return false
+	var d := Confirm.ask("Parry?", "%s is hit: %d against AC %d. Parrying (its reaction) adds %d, so this attack misses." % [
+		t.get("name", ""), int(roll.get("total", 0)), ac, bonus], "Parry", false, "Take the hit")
+	d.confirmed.connect(func() -> void:
+		var parried := plan.duplicate(true)
+		(parried["payload"] as Dictionary)["parry"] = bonus
+		link.check(link.runner.send_plan(parried))
 		_queue_refresh())
 	d.cancelled.connect(func() -> void:
 		link.check(link.runner.send_plan(plan))
@@ -604,10 +725,10 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 		after_hit = {}
 		for t: Variant in targets:
 			# A hit a hero could turn with Shield (+5 AC, a reaction): ask before it lands.
-			var planned := link.check(link.runner.plan_attack(actor_id, String(t), action))
+			var planned := link.check(link.runner.plan_attack(actor_id, String(t), action, attack_opts()))
 			if not planned.ok:
 				return
-			if _offer_shield(String(t), planned.value):
+			if _offer_shield(String(t), planned.value) or _offer_parry(String(t), planned.value):
 				continue
 			if not link.check(link.runner.send_plan(planned.value)).ok:
 				return
@@ -618,9 +739,11 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 				var extras := link.runner.extras_after_hit(actor_id, String(t), plan, action)
 				if not extras.is_empty():
 					var dmg: Array = action.get("damage", [])
-					after_hit = {"actor": actor_id, "target": String(t), "crit": bool(plan.get("crit", false)), "extras": extras,
+					after_hit = {"actor": actor_id, "target": String(t), "crit": bool(plan.get("crit", false)), "extras": extras, "attack": String(action.get("name", "")),
 						"type": String((dmg[0] as Dictionary).get("type", "piercing")) if not dmg.is_empty() else "piercing",
 						"turn": CombatFeatures.turn_key(link.store.state)}
+		roll_mode = "normal"  # the DM's call was for this attack
+		cover_mode = "auto"
 		if panel != null:
 			panel.after_hit = after_hit
 			_queue_refresh()

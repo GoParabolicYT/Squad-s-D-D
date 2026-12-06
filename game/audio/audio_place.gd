@@ -26,9 +26,11 @@ static func space(state: Dictionary) -> String:
 	return s if not s.is_empty() else OVERLAND
 
 
-static func resolve(state: Dictionary, mix: Dictionary) -> Dictionary:
+## `shown` is the map this PC's screen shows (SpaceDirector tells AudioDirector.show_space), when it knows: a
+## player whose hero stands somewhere else than the table's place hears their own place.
+static func resolve(state: Dictionary, mix: Dictionary, shown: String = "") -> Dictionary:
 	var cfg: Dictionary = mix.get("places", {})
-	var sp := space(state)
+	var sp := shown if not shown.is_empty() else space(state)
 	var out := {"space": sp, "env": "", "time": "day", "outdoor": true, "region": party_region(state),
 		"weather": "", "weather_intensity": 0.0, "ambience": "", "music": "", "combat": false, "combat_kind": "", "intense": false}
 	var map: Dictionary = {}
@@ -43,6 +45,12 @@ static func resolve(state: Dictionary, mix: Dictionary) -> Dictionary:
 	out["outdoor"] = bool(env.get("outdoor", true)) and not SkyMath.indoors(String(PowersModule.sky_entry(state, sp).get("region", "")))
 	out["ambience"] = _by_time(env.get("ambience", ""), String(out["time"]), sp)
 	out["music"] = _by_time(env.get("music", ""), String(out["time"]), sp)
+	# A place's own sound, as its interior pack wrote it (InteriorModule space "ambience" / "music"), comes first.
+	var own: Dictionary = InteriorModule.spaces(state).get(sp, {}) if sp != OVERLAND else {}
+	if (mix.get("ambience_scenes", {}) as Dictionary).has(String(own.get("ambience", ""))):
+		out["ambience"] = String(own["ambience"])
+	if (mix.get("music_states", {}) as Dictionary).has(String(own.get("music", ""))):
+		out["music"] = String(own["music"])
 	if sp != OVERLAND:
 		var w := PowersModule.weather(state, sp)
 		out["weather"] = String(w.get("kind", ""))
@@ -57,6 +65,70 @@ static func resolve(state: Dictionary, mix: Dictionary) -> Dictionary:
 ## Is a fight on? (for the soundboard: a music pick made during a fight is for fights there)
 static func in_combat(state: Dictionary) -> bool:
 	return CombatState.is_active(state)
+
+
+# ------------------------------------------------------------------------------------------ what happens (SYS-71)
+
+## A combatant's voice set from audio_mix.json "creature_voices" ({match, start, attack, hurt, death}: lists
+## of sound ids or moments), by its monster id, name, group and stat block: {} for heroes, allies, hidden
+## creatures and creatures with no voice set.
+static func voice_set(state: Dictionary, id: String, cfg: Dictionary) -> Dictionary:
+	var c := CombatState.combatant(state, id)
+	if c.is_empty() or String(c.get("kind", "")) == "pc" or bool(c.get("ally", false)) or bool(c.get("hidden", false)):
+		return {}
+	var text := _foe_text(c)
+	for s: Variant in cfg.get("sets", []):
+		if not (s is Dictionary):
+			continue
+		for word: Variant in (s as Dictionary).get("match", []):
+			if String(word) in text:
+				return s as Dictionary
+	return {}
+
+
+## The voice set of the creatures most of the visible foes are (for the cry that opens a fight).
+static func main_voice_set(state: Dictionary, cfg: Dictionary) -> Dictionary:
+	var count: Dictionary[String, int] = {}
+	var sets: Dictionary[String, Dictionary] = {}
+	var best := ""
+	for c: Dictionary in CombatState.in_order(state):
+		var s := voice_set(state, String(c.get("id", "")), cfg)
+		if s.is_empty():
+			continue
+		var key := JSON.stringify(s.get("match", []))
+		sets[key] = s
+		count[key] = count.get(key, 0) + 1
+		if best.is_empty() or count[key] > count[best]:
+			best = key
+	return sets[best] if sets.has(best) else {}
+
+
+## How a fight that just ended went for the party: "won" (every foe down), "lost" (every hero down), or "".
+static func fight_outcome(state: Dictionary) -> String:
+	var foes_up := 0
+	var heroes := 0
+	var heroes_up := 0
+	for c: Dictionary in CombatState.in_order(state):
+		var down := CombatState.is_defeated(state, c)
+		if String(c.get("kind", "")) == "pc":
+			heroes += 1
+			if not down and int(CombatState.hp(state, c).get("cur", 0)) > 0:
+				heroes_up += 1
+		elif not bool(c.get("ally", false)) and not down:
+			foes_up += 1
+	if heroes > 0 and heroes_up == 0 and foes_up > 0:
+		return "lost"
+	if foes_up == 0 and heroes_up > 0:
+		return "won"
+	return ""
+
+
+## The moment a sprung trap plays: a pit (it drops someone: fall_ft, or "pit" in its name) or a snare.
+static func trap_moment(state: Dictionary, map_id: String, trap_id: String) -> String:
+	var t := TableData.item(TableData.map_of(state, map_id), "traps", trap_id)
+	if float(t.get("fall_ft", 0.0)) > 0.0 or String(t.get("label", "")).to_lower().contains("pit"):
+		return "trap.pit"
+	return "trap.snare"
 
 
 ## The kind of place a map is ("tavern", "cellar", "field"...), from audio_mix.json "places".

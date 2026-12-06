@@ -6,7 +6,7 @@ extends Node3D
 ## then the quality tier (TableQuality). Presentation only: nothing here changes the game.
 
 const PRESETS := "res://game/table/data/environment_presets.json"
-const ART := "res://docs/data/art_direction.json"
+const ART := "res://game/table/data/art_direction.json"   # a copy of docs/data/ (docs/ isn't exported)
 
 var env: Environment
 var world_env: WorldEnvironment

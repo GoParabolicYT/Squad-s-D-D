@@ -47,6 +47,11 @@ func _init(combat_link: CombatLink, is_adding: bool = false, one_column: bool = 
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_catalog = MonsterStats.catalog()
 	_build()
+	if EncounterPrefill.has_waiting():  # story: "Set up this fight" from the run sheet or a random table
+		if name_field != null:
+			name_field.text = EncounterPrefill.waiting_name()
+		pending.append_array(EncounterPrefill.take())
+		_refresh_pending()
 
 
 func _build() -> void:

@@ -43,6 +43,7 @@ var _rng := RandomNumberGenerator.new()
 var _made_buses: Array[StringName] = []
 var _catalog: Dictionary = {}
 var _owl_task := -1
+var _takes := Takes.new()   # filled by the worker; read here only once its task is done
 var _owl_made: AudioStreamWAV
 var _owls: Array[AudioStreamWAV] = []
 var _synth: Dictionary = {}   # "creak.cabin" / "creak.chair" / "log.shift" -> Array of takes
@@ -82,7 +83,9 @@ func build(scene: CabinScene) -> void:
 	accent_outside = _player("AccentOutside", Vector3(18.0, 6.0, -60.0) * u, &"Ambience", 12.0, -27.0)
 	_muffle(accent_outside, 1500.0)
 	_accent_wait = _rng.randf_range(5.0, 10.0)
-	_owl_task = WorkerThreadPool.add_task(_make_owl, false, "Cabin owl and accents")   # made off the main thread: no hitch
+	# Made off the main thread (no hitch): pure sample math into a box of its own that the task keeps alive, so
+	# nothing here ever waits on it (polled, and left to finish alone if the cabin goes first).
+	_owl_task = WorkerThreadPool.add_task(CabinSound._make_takes.bind(_takes), false, "Cabin owl and accents")
 
 
 func _player(node_name: String, at: Vector3, bus: StringName, unit_m: float, db: float) -> AudioStreamPlayer3D:
@@ -127,8 +130,11 @@ func _process(delta: float) -> void:
 	if not follows_director:
 		_mirror_music()
 	if _owl_task >= 0 and WorkerThreadPool.is_task_completed(_owl_task):
-		WorkerThreadPool.wait_for_task_completion(_owl_task)
+		WorkerThreadPool.wait_for_task_completion(_owl_task)   # done already: this only releases the task
 		_owl_task = -1
+		_owls = _takes.owls
+		_owl_made = _owls[0] if not _owls.is_empty() else null
+		_synth = _takes.synth
 	_owl_wait -= delta
 	if _owl_wait <= 0.0:
 		_owl_wait = _rng.randf_range(OWL_WAIT.x, OWL_WAIT.y)
@@ -200,9 +206,9 @@ func play_accent(id: String) -> bool:
 
 func _exit_tree() -> void:
 	set_active(false)
-	if _owl_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_owl_task)
-		_owl_task = -1
+	if _owl_task >= 0 and WorkerThreadPool.is_task_completed(_owl_task):
+		WorkerThreadPool.wait_for_task_completion(_owl_task)   # done already: this only releases the task
+	_owl_task = -1   # (a task still running finishes into its own box)
 	for b: StringName in _made_buses:
 		var i := AudioServer.get_bus_index(b)
 		if i >= 0:
@@ -345,17 +351,22 @@ static func _read_catalog() -> Dictionary:
 	return out
 
 
-func _make_owl() -> void:
+## The takes the worker makes: the owl's calls and the synthesized accents.
+class Takes extends RefCounted:
+	var owls: Array[AudioStreamWAV] = []
+	var synth: Dictionary = {}   # "creak.cabin" / "creak.chair" / "log.shift" -> Array of takes
+
+
+static func _make_takes(box: Takes) -> void:
 	var owls: Array[AudioStreamWAV] = []
 	for k in range(3):
 		owls.append(CabinSound.owl_call(911 + k * 37))
-	_owls = owls
-	_owl_made = owls[0]
-	_synth = {
+	box.synth = {
 		"creak.cabin": [CabinSound.creak(5, 0.9, 210.0), CabinSound.creak(17, 1.2, 170.0), CabinSound.creak(29, 0.7, 260.0)],
 		"creak.chair": [CabinSound.creak(41, 0.45, 420.0), CabinSound.creak(53, 0.6, 360.0)],
 		"log.shift": [CabinSound.log_shift(61), CabinSound.log_shift(73), CabinSound.log_shift(89)],
 	}
+	box.owls = owls
 
 
 ## A tawny owl's call: a hoot, a pause, then a short "hu" and a long wavering "hoooo". Each seed is its own take

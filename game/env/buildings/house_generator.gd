@@ -48,6 +48,11 @@ static func build(recipe: Dictionary, seed_value: int) -> BuildingParts:
 	var h := H.new()
 	h.p = BuildingParts.new(seed_value)
 	h.r = r
+	# Seeded choices: any of these given as a list picks one per seed (the pitch varies too, in _roof),
+	# so a row of cottages from one recipe still differs house to house.
+	for key: String in ["roof", "walls", "wall_mat", "timber_mat", "upper_mat", "porch", "shutters"]:
+		if r.get(key) is Array and not (r[key] as Array).is_empty():
+			r[key] = h.p.pick(r[key] as Array)
 	var fp: Array = r["footprint_m"]
 	h.W = float(fp[0])
 	h.D = float(fp[1])
@@ -881,10 +886,16 @@ static func _doors_and_windows(h: H) -> void:
 				var hinge_s := s0 + 0.1 if left else s1 - 0.1
 				var hinge := Transform3D(sf.basis, sf * Vector3(hinge_s, 0.06, t * 0.5 - 0.14))
 				var leaf := _door_leaf(h, lw, y1 - 0.16, broken and li == 0, not left)
-				h.p.doors.append({"mesh": leaf, "hinge": hinge, "open": open, "swing": 82.0 if not broken else 104.0, "sign": 1.0 if left else -1.0,
+				h.p.doors.append({"mesh": leaf, "hinge": hinge, "open": open, "swing": 82.0 if not broken else 104.0, "sign": (1.0 if left else -1.0) * (-1.0 if bool(h.r.get("doors_out", false)) else 1.0),
 					"id": String(o["id"]), "side": side, "center": sf * Vector3(float(o["s"]), 0.0, t * 0.5), "width": float(o["w"])})
 			h.p.anchors.append({"id": String(o["id"]), "side": side, "at": sf * Vector3(float(o["s"]), 0.0, t * 0.5 + 0.6), "width": float(o["w"]),
 				"facing": sf.basis.z})
+			if bool(h.r.get("door_lantern", false)) and fl <= 0 and not looted:
+				var ls := s1 + 0.32
+				if ls > _side_len(h, side, 0) * 0.5 - 0.3:
+					ls = s0 - 0.32
+				_door_lantern(h, sf, ls, minf(y1 + 0.15, h.ft[0] - 0.25), t)
+				h.r["door_lantern"] = false   # one lantern, by the first door
 			continue
 		if o["kind"] == "loft":
 			continue
@@ -923,6 +934,23 @@ static func _doors_and_windows(h: H) -> void:
 			for sy: float in [y0 + 0.15, y1 - 0.15]:
 				_sbox(h.p.detail, "iron", sf, s0 - hw * 0.8, s0 - 0.02, sy - 0.02, sy + 0.02, sd1, sd1 + 0.01)
 				_sbox(h.p.detail, "iron", sf, s1 + 0.02, s1 + hw * 0.8, sy - 0.02, sy + 0.02, sd1, sd1 + 0.01)
+
+
+## A wall lantern on an iron bracket beside a door (taverns, halls): its glass glows with set_lit, and the
+## "lamp" extra is where BuildingNode puts the warm light that comes on with it.
+static func _door_lantern(h: H, sf: Transform3D, s: float, y: float, t: float) -> void:
+	var out := t * 0.5
+	var d := h.p.detail
+	d.box("iron", Transform3D(sf.basis, sf * Vector3(s, y + 0.1, out + 0.02)), Vector3(0.1, 0.22, 0.04))
+	d.box("iron", Transform3D(sf.basis, sf * Vector3(s, y + 0.18, out + 0.2)), Vector3(0.03, 0.03, 0.36))
+	var c := sf * Vector3(s, y - 0.06, out + 0.36)
+	h.p.body.box("glass", Transform3D(sf.basis, c), Vector3(0.15, 0.22, 0.15))
+	d.box("iron", Transform3D(sf.basis, c + Vector3(0, 0.14, 0)), Vector3(0.2, 0.05, 0.2))
+	d.box("iron", Transform3D(sf.basis, c - Vector3(0, 0.13, 0)), Vector3(0.18, 0.04, 0.18))
+	for cx: float in [-0.075, 0.075]:
+		for cz: float in [-0.075, 0.075]:
+			d.box("iron", Transform3D(sf.basis, c + sf.basis * Vector3(cx, 0, cz)), Vector3(0.02, 0.24, 0.02))
+	h.p.extras.append({"kind": "lamp", "at": c})
 
 
 ## Looting (day-one villages): doors torn off and dropped in the yard, boards and shutters scattered under

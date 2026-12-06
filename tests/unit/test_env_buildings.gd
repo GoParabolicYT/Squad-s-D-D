@@ -114,7 +114,18 @@ func test_levels_of_detail_collision_and_occluder() -> void:
 	assert_eq(det.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	assert_true(n.get_node_or_null("Collision") != null)
 	assert_true(n.get_node_or_null("Occluder") != null)
+	assert_true(n.find_children("*", "GPUParticles3D", true, false).size() >= 1, "a lived-in cottage smokes")
 	n.free()
+	var looted := _node("cottage_looted", {}, 5)
+	assert_eq(looted.find_children("*", "GPUParticles3D", true, false).size(), 0, "an abandoned cottage doesn't smoke")
+	tree.root.add_child(looted)
+	looted.set_lit(1.0)
+	assert_almost(float((looted.get_node("Lods/Body") as MeshInstance3D).get_instance_shader_parameter("lit")), 0.0, 0.001,
+		"a looted cottage's windows stay dark")
+	looted.free()
+	var empty := _node("cottage_timber_thatch", {"lived_in": false}, 5)
+	assert_eq(empty.find_children("*", "GPUParticles3D", true, false).size(), 0, "lived_in false: no smoke")
+	empty.free()
 	var none := _node("cottage_plaster_slate", {"collision": "none"}, 5)
 	assert_true(none.get_node_or_null("Collision") == null)
 	none.free()
@@ -146,6 +157,17 @@ func test_cutaway_and_lit_windows_use_instance_uniforms() -> void:
 	assert_almost(float(body.get_instance_shader_parameter("lit")), 1.0, 0.001)
 	assert_false((n.get_node("Occluder") as OccluderInstance3D).visible)
 	n.queue_free()
+	# A tavern's door lantern lights up with set_lit and is dark by day.
+	var tav := _node("tavern_large", {}, 2)
+	tree.root.add_child(tav)
+	var lamps := tav.find_children("*", "OmniLight3D", true, false)
+	assert_eq(lamps.size(), 1, "the tavern should have one door lantern")
+	if lamps.size() == 1:
+		var lamp := lamps[0] as OmniLight3D
+		assert_false(lamp.visible)
+		tav.set_lit(1.0)
+		assert_true(lamp.visible and lamp.light_energy > 1.0)
+	tav.queue_free()
 	await tree.process_frame
 
 

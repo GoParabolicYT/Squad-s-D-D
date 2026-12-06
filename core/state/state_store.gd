@@ -17,6 +17,14 @@ signal history_changed
 
 const UNDO := &"core.undo"
 const REDO := &"core.redo"
+## How far Undo reaches: the newest 25 actions at the table, and Redo brings back at most 25 (the owner's
+## rule, 2026-12-06). Older actions stay in the history and the journal; the time machine goes back further.
+const UNDO_DEPTH := 25
+## The newest events kept in memory (the journal on disk keeps every one): enough for a whole session's recap,
+## and a bound, so a long table (or a soak with bots) doesn't grow without end.
+const HISTORY_KEEP := 5000
+## "Do" transactions kept for Undo and Redo (they reach UNDO_DEPTH); older ones are forgotten here.
+const TX_KEEP := 200
 const MAX_EVENTS_PER_COMMAND := 256
 
 var state: Dictionary = {}
@@ -202,6 +210,10 @@ func _apply_all(evts: Array[GameEvent]) -> void:
 		last_seq = e.seq
 		history.append(e)
 		_index(e)
+	if history.size() > HISTORY_KEEP + 500:  # trimmed in chunks: one slice per 500 events, not per event
+		var kept: Array[GameEvent] = []
+		kept.assign(history.slice(history.size() - HISTORY_KEEP))
+		history = kept
 	events_applied.emit(evts)
 	for p: String in touched:
 		changed.emit(p)
@@ -217,6 +229,8 @@ func _index(e: GameEvent) -> void:
 			t["undone"] = true
 			var stack: Array = _redo.get_or_add(e.actor, [])
 			stack.append(e.undoes)
+			if stack.size() > UNDO_DEPTH:  # Redo reaches 25 steps forward, as Undo reaches 25 back
+				stack.pop_front()
 	elif e.is_redo():
 		var t: Dictionary = _txs.get(e.redoes, {})
 		if not t.is_empty() and bool(t["undone"]):
@@ -230,12 +244,33 @@ func _index(e: GameEvent) -> void:
 			_txs[e.tx] = {"tx": e.tx, "actor": e.actor, "role": e.role, "events": [], "undone": false, "seq": e.seq}
 			_tx_order.append(e.tx)
 			_redo[e.actor] = []  # a new action by this person clears what they could redo
+			if _tx_order.size() > TX_KEEP + 50:
+				_forget_old_txs()
 		(_txs[e.tx]["events"] as Array).append(e)
 
 
+## Drops the oldest transactions beyond TX_KEEP (far out of Undo's reach) and any Redo entries pointing at them.
+func _forget_old_txs() -> void:
+	var drop := _tx_order.size() - TX_KEEP
+	for i in drop:
+		_txs.erase(_tx_order[i])
+	var kept: Array[String] = []
+	kept.assign(_tx_order.slice(drop))
+	_tx_order = kept
+	for actor: Variant in _redo.keys():
+		var stack: Array = _redo[actor]
+		var live: Array = []
+		for id: Variant in stack:
+			if _txs.has(String(id)):
+				live.append(id)
+		_redo[actor] = live
+
+
 ## The transaction `actor` would undo next, or why they can't. Clients use it to label the Undo button.
+## Only the newest UNDO_DEPTH actions at the table are in reach.
 func undo_target(actor: String, role: StringName) -> Result:
-	for i in range(_tx_order.size() - 1, -1, -1):
+	var oldest := maxi(_tx_order.size() - UNDO_DEPTH, 0)
+	for i in range(_tx_order.size() - 1, oldest - 1, -1):
 		var t: Dictionary = _txs[_tx_order[i]]
 		if bool(t["undone"]):
 			continue
@@ -245,6 +280,8 @@ func undo_target(actor: String, role: StringName) -> Result:
 			return Result.success(t)
 		if StringName(t["role"]) == CommandContext.DM:
 			return Result.fail(&"dm_acted", "The DM has acted since then, so only the DM can undo that now.")
+	if oldest > 0:
+		return Result.fail(&"undo_limit", "Undo goes back %d actions, and that's as far as it goes. (Older ones are still in the campaign's history: the time machine can go back further.)" % UNDO_DEPTH)
 	return Result.fail(&"nothing_to_undo", "There's nothing to undo.")
 
 

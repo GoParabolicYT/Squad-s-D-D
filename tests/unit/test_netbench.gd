@@ -75,6 +75,10 @@ func step(ms: int) -> void:
 	now += ms
 	for t in _polled:
 		t.poll()
+	if host != null:
+		host.tick()  # fresh snapshots go out from tick(), at most one per player per HostSession.RESYNC_EVERY_MS (real time)
+		if not host._resync_due.is_empty():
+			OS.delay_msec(5)
 
 
 func run_until(done: Callable, max_ms: int, step_ms: int = 20) -> bool:

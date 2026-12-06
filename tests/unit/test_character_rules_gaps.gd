@@ -90,3 +90,30 @@ func test_concentration_ends_at_zero_hp_and_when_incapacitated() -> void:
 	assert_ok(s.undo())
 	assert_eq(String(CharacterData.read(s.record(id), "sheet/spellcasting/concentrating_on", "")), "bless", "undo brings it back")
 	assert_false((CharacterData.read(s.record(id), "sheet/effects", []) as Array).is_empty(), "with its effects")
+
+
+func test_damage_at_zero_hp_ends_stable_and_costs_one_failure_per_hit() -> void:
+	var s := CharacterSession.new("dm", CommandContext.DM)
+	var id := Ids.make("chr_")
+	assert_ok(s.send(CharacterModule.CREATE, {"new_id": id, "owner": "p1", "record": {"sheet": _sheet("fighter", _abil(14, 12), []), "meta": {"status": "approved"}}}))
+	var fails := func() -> int: return int(CharacterData.read(s.record(id), "sheet/death_saves/failures", 0))
+	var hp := int(CharacterData.read(s.record(id), "sheet/hp/current", 0))
+	assert_ok(s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": hp}))
+	assert_ok(s.send(CharacterModule.DM_EDIT, {"id": id, "changes": {"sheet/flags/stable": true}, "reason": "stabilized"}))
+	assert_ok(s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 1}))
+	assert_false(bool(CharacterData.read(s.record(id), "sheet/flags/stable", false)), "any damage ends stable")
+	assert_eq(fails.call(), 1, "and costs a death save")
+	var zero := {"sheet/death_saves": {"successes": 0, "failures": 0}}
+	assert_ok(s.send(CharacterModule.DM_EDIT, {"id": id, "changes": zero, "reason": "test"}))
+	# A ranged hit with two damage types: one failure.
+	assert_ok(s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 2, "type": "piercing"}))
+	var part2 := s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 1, "type": "fire", "same_hit": true})
+	assert_true(part2.ok or part2.code == &"no_change", "the second part is accepted")
+	assert_eq(fails.call(), 1, "one hit, one failure")
+	assert_ok(s.send(CharacterModule.DM_EDIT, {"id": id, "changes": zero, "reason": "test"}))
+	# A melee critical hit (within 5 feet of an unconscious target) with two damage types: two failures.
+	assert_ok(s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 4, "type": "slashing", "crit": true}))
+	var crit2 := s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 3, "type": "fire", "crit": true, "same_hit": true})
+	assert_true(crit2.ok or crit2.code == &"no_change", "the second part is accepted")
+	assert_eq(fails.call(), 2, "a critical hit is two failures, not four")
+	assert_false(bool(CharacterData.read(s.record(id), "sheet/flags/dead", false)), "still alive")

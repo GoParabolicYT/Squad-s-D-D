@@ -69,10 +69,19 @@ func test_models_on_this_pc_build_grounded_and_inside_their_footprint() -> void:
 		print("  (no env_props models on this PC: assets/hq/ is not in git; grounding not checked)")
 
 
+## Kinds whose table shapes burn (a "flame" part): their models must carry the fire too. Glowing kinds without
+## a flame (an orb, a ward) light the map from the prop itself and need no marker.
+func _burns(k: String) -> bool:
+	for p: Variant in PropBuilder.def(k).get("parts", []):
+		if p is Dictionary and String((p as Dictionary).get("shape", "")) == "flame":
+			return true
+	return false
+
+
 func test_light_sources_keep_their_fire() -> void:
 	var kinds := EnvProps.kinds()
 	for k: String in kinds:
-		if PropBuilder.def(k).get("light", {}) is Dictionary and not (PropBuilder.def(k).get("light", {}) as Dictionary).is_empty():
+		if _burns(k):
 			var vs: Array = (kinds[k] as Dictionary).get("variants", [])
 			for i in vs.size():
 				var v: Dictionary = vs[i]
@@ -90,6 +99,26 @@ func test_light_sources_keep_their_fire() -> void:
 				for f: Vector3 in fl:
 					assert_true(f.y > 0.0 and f.y <= es.y + 0.3, "%s/%s: flame at %.2f m inside its %.2f m height" % [k, v.get("id", i), f.y, es.y])
 				n.free()
+
+
+func test_build_for_table_gives_a_model_or_nothing() -> void:
+	assert_true(EnvProps.build_for_table("no_such_kind", {}).is_empty(), "an unknown kind leaves the table's shapes")
+	var built := 0
+	for k: String in EnvProps.kinds():
+		var r := EnvProps.build_for_table(k, {"id": "p1", "seed": 5, "color": "3355aa"})
+		if r.is_empty():
+			continue
+		built += 1
+		var n: Node3D = r["node"]
+		assert_not_null(n, "%s: a node" % k)
+		assert_true(r["flames"] is Array, "%s: its flames" % k)
+		var again := EnvProps.build_for_table(k, {"id": "p1", "seed": 5})
+		assert_eq(str(n.get_meta(&"env_variant", "")), str((again["node"] as Node3D).get_meta(&"env_variant", "")),
+			"%s: the same record builds the same variant" % k)
+		(again["node"] as Node3D).free()
+		n.free()
+		if built >= 6:
+			break
 
 
 func test_flames_follow_the_model_through_turns_and_scale() -> void:

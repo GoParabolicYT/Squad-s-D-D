@@ -14,6 +14,38 @@ func test_every_hero_loads_from_its_starter() -> void:
 	assert_err(CharacterIO.load_campaign_draft("../x"), &"bad_id")
 
 
+func test_public_starters_are_playable_without_the_campaign() -> void:
+	# The players' installs (and a DM PC without its campaign pack) use these: AC and attacks must be real.
+	var want := {"brisky": 13, "greythorn": 19, "itachi": 12, "vax": 18, "avander": 17}
+	for hero: String in want:
+		var r := CharacterIO.load_public_starter(hero)
+		assert_ok(r, hero)
+		if not r.ok:
+			continue
+		var rec: Dictionary = r.value
+		var sheet: Dictionary = rec["sheet"]
+		var d := RulesAdapter.derive(sheet)
+		assert_true((d["warnings"] as PackedStringArray).is_empty(), "%s: %s" % [hero, " ".join(d["warnings"] as PackedStringArray)])
+		assert_eq((d["ac"] as Breakdown).total(), int(want[hero]), hero + " AC")
+		assert_false((d["attacks"] as Array).is_empty(), hero + " has an attack")
+		assert_eq(CharacterData.total_level(sheet), 3, hero + " is a level-3 draft")
+		assert_false((CharacterData.read(rec, "meta/unconfirmed", {}) as Dictionary).is_empty(), hero + " flags its guesses")
+		var notes: Variant = CharacterData.read(rec, "meta/dm_notes")
+		assert_true(notes == null or String(notes).is_empty(), hero + ": no DM notes in a public file")
+		for iv: Variant in sheet.get("inventory", []):
+			var it: Dictionary = iv
+			assert_false(it.has("note"), "%s: no item notes in a public file" % hero)
+			assert_true(not it.has("name") or String(it["item"]) == "avian_talons", "%s: plain items only (%s)" % [hero, it.get("name", "")])
+
+
+func test_a_bare_starter_at_the_table_is_refreshed_with_the_full_one() -> void:
+	var full: Dictionary = CharacterIO.load_starter("vax").value
+	assert_true(CharacterIO.should_refresh({"sheet": {"name": "Vax"}, "meta": {"source": "starter:vax"}}, full), "bare starter: refresh")
+	assert_false(CharacterIO.should_refresh({"sheet": {"name": "Vax", "abilities": {"str": 15}}, "meta": {"source": "starter:vax"}}, full), "filled in: keep")
+	assert_false(CharacterIO.should_refresh({"sheet": {"name": "Vax"}, "meta": {"source": "import"}}, full), "not a starter: keep")
+	assert_false(CharacterIO.should_refresh({"sheet": {"name": "Vax"}, "meta": {"source": "starter:vax"}}, {"sheet": {"name": "Vax"}}), "nothing better: keep")
+
+
 func test_campaign_drafts_build_cleanly_at_level_three() -> void:
 	if not CampaignFiles.exists("characters/brisky.json"):
 		return  # the public repo and the players' installs have no campaign drafts

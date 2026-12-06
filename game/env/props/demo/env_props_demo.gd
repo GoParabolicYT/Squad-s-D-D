@@ -3,10 +3,11 @@ extends Node3D
 ## version first, then each model variant built through EnvLibrary exactly as the table will build it.
 ##
 ##   Godot --path <copy> res://game/env/props/demo/env_props_demo.tscn -- --render=<dir> [--kinds=a,b] [--rows=4]
-##       saves <dir>/props_<page>_front.png (three-quarter view) and props_<page>_side.png (table height, for
+##       saves <dir>/props_<page>_front.jpg (three-quarter view) and props_<page>_side_<kind>.jpg (table height, for
 ##       daylight under anything floating), then quits
-##   ... -- --perf=high|low --render=<dir>
-##       everything at once from a tabletop camera; prints and saves frame time, draw calls, primitives and memory
+##   ... -- --perf=high|low --render=<dir> [--shapes=1]
+##       every model variant at once from a tabletop camera (the shape-built versions too with --shapes=1);
+##       prints and saves frame time, draw calls, primitives and memory
 ## Without arguments it just shows the grid (free camera: none; it is a viewer for screenshots).
 
 const GAP := 0.9
@@ -16,6 +17,7 @@ var _rows: Array[Dictionary] = []   # {"kind", "z", "width", "height"}
 var _out_dir := ""
 var _rows_per_page := 4
 var _perf := ""
+var _shapes_in_perf := false
 var _cam: Camera3D
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -26,6 +28,7 @@ func _ready() -> void:
 	_out_dir = String(args.get("render", ""))
 	_rows_per_page = int(args.get("rows", "4"))
 	_perf = String(args.get("perf", ""))
+	_shapes_in_perf = String(args.get("shapes", "0")) == "1"
 	if _perf == "low":
 		EnvLibrary.set_tier("low")
 	var only: PackedStringArray = String(args.get("kinds", "")).split(",", false)
@@ -109,29 +112,47 @@ func _build(only: PackedStringArray) -> void:
 		var row_d := fp.y
 		var x := 0.0
 		var height := 0.5
-		var shapes: Node3D = PropBuilder.build(k, {"seed": 1})["node"]
-		shapes.position = Vector3(x + fp.x * 0.5, 0, z)
-		add_child(shapes)
-		_label("%s\n(shapes)" % k, Vector3(x + fp.x * 0.5, 0, z), shapes)
-		x += maxf(fp.x, 1.0) + GAP
+		var nodes: Array[Node3D] = []
+		if _perf.is_empty() or _shapes_in_perf:
+			# the table's shape-built version first, for comparison (a cost run measures the models alone
+			# unless --shapes=1)
+			var shapes: Node3D = PropBuilder.build(k, {"seed": 1})["node"]
+			shapes.position = Vector3(x + fp.x * 0.5, 0, z)
+			add_child(shapes)
+			nodes.append(shapes)
+			nodes.append(_label("%s\n(shapes)" % k, Vector3(x + fp.x * 0.5, 0, z), shapes))
+			x += maxf(fp.x, 1.0) + GAP
 		for i in vs.size():
 			var v: Dictionary = vs[i]
-			var n := EnvLibrary.build(k, {"footprint_m": fp, "variant": i}, 3) if EnvProps.deps_ok(String(v.get("scene", ""))) else null
+			var n: Node3D = null
+			if EnvProps.deps_ok(String(v.get("scene", ""))):
+				n = EnvLibrary.build(k, {"footprint_m": fp, "variant": i}, 3)
 			if n == null:
 				continue
 			var es: Vector3 = n.get_meta(&"env_size", Vector3.ONE)
 			n.position = Vector3(x + maxf(es.x, fp.x) * 0.5, 0, z)
 			add_child(n)
 			_lights(n)
-			_label("%s/%s" % [k, String(v.get("id", i))], n.position, n)
+			nodes.append(n)
+			nodes.append(_label("%s/%s" % [k, String(v.get("id", i))], n.position, n))
 			height = maxf(height, es.y)
 			row_d = maxf(row_d, es.z)
 			x += maxf(maxf(es.x, fp.x), 1.0) + GAP
-		_rows.append({"kind": k, "z": z, "width": x, "height": height})
+		for n: Node3D in nodes:   # each row centred on x = 0, so one camera frames every row of a page
+			n.position.x -= x * 0.5
+		_rows.append({"kind": k, "z": z, "width": x, "height": height, "nodes": nodes})
 		z += row_d + GAP * 2.0
 
 
-func _label(text: String, at: Vector3, n: Node3D) -> void:
+## Shows only the given rows (the others would stand in front of the camera).
+func _only(rows: Array) -> void:
+	for r: Dictionary in _rows:
+		var on := rows.has(r)
+		for n: Variant in (r["nodes"] as Array):
+			(n as Node3D).visible = on
+
+
+func _label(text: String, at: Vector3, n: Node3D) -> Label3D:
 	var top := 0.0
 	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
 		var gi := c as GeometryInstance3D
@@ -145,6 +166,7 @@ func _label(text: String, at: Vector3, n: Node3D) -> void:
 	l.outline_size = 12
 	l.position = Vector3(at.x, top + 0.35, at.z)
 	add_child(l)
+	return l
 
 
 ## A warm light and a small glowing bead at every flame, so the fire anchors can be checked by eye.
@@ -186,18 +208,25 @@ func _shoot() -> void:
 		for r: Dictionary in chunk:
 			w = maxf(w, float(r["width"]))
 			h = maxf(h, float(r["height"]))
-		var centre := Vector3(w * 0.5, h * 0.35, (z0 + z1) * 0.5)
-		var span := maxf(w, (z1 - z0) * 1.6) + 2.0
-		_cam.position = centre + Vector3(-span * 0.08, span * 0.42, span * 0.78)
+		var centre := Vector3(0.0, h * 0.25, (z0 + z1) * 0.5)
+		# the horizontal field of view at 16:9 and fov 45 is about 73 degrees: distance ~0.68 x the width,
+		# measured to the nearest row
+		var dist := maxf(w * 0.5 + (z1 - z0) * 0.5, (z1 - z0 + 2.0) * 1.1) + 1.0
+		_only(chunk)
+		_cam.position = centre + Vector3(0.0, dist * 0.5, dist * 0.87)
 		_cam.look_at(centre)
 		await _save("%s/props_%02d_front.png" % [_out_dir, page])
-		# side views at table height, one per row: daylight under a prop is a grounding bug
+		# side views at table height, one row alone: daylight under a prop is a grounding bug
 		for r: Dictionary in chunk:
+			_only([r])
 			var rz := float(r["z"])
 			var rw := float(r["width"])
-			_cam.position = Vector3(rw * 0.5, 0.32, rz + rw * 0.62 + 2.0)
-			_cam.look_at(Vector3(rw * 0.5, 0.32 + float(r["height"]) * 0.18, rz))
+			var rh := float(r["height"])
+			var d := maxf(rw * 0.7, rh * 1.4) + 0.8
+			_cam.position = Vector3(0.0, 0.3 + rh * 0.12, rz + d)
+			_cam.look_at(Vector3(0.0, rh * 0.32, rz))
 			await _save("%s/props_%02d_side_%s.png" % [_out_dir, page, String(r["kind"])])
+		_only(_rows)
 		page += 1
 		i += _rows_per_page
 	print("RENDERED %d page(s) of %d kinds into %s" % [page, _rows.size(), _out_dir])
@@ -207,7 +236,11 @@ func _save(path: String) -> void:
 	for _f in 8:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(path)
+	# contact sheets are 1080p JPG (disk rule 2026-12-06): a 4K PNG page is 5-10 MB
+	var img := get_viewport().get_texture().get_image()
+	if img.get_width() > 1920:
+		img.resize(1920, int(1920.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+	img.save_jpg(path.get_basename() + ".jpg", 0.85)
 
 
 func _measure() -> void:
@@ -228,7 +261,7 @@ func _measure() -> void:
 	for r: Dictionary in _rows:
 		w = maxf(w, float(r["width"]))
 		zmax = maxf(zmax, float(r["z"]))
-	var centre := Vector3(w * 0.5, 0.0, zmax * 0.5)
+	var centre := Vector3(0.0, 0.0, zmax * 0.5)
 	# a tabletop camera over the whole set: high and oblique, as the DM sees a busy map
 	_cam.position = centre + Vector3(0, maxf(w, zmax) * 0.55, maxf(w, zmax) * 0.45)
 	_cam.look_at(centre)

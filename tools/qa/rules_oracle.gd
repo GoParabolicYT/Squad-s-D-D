@@ -796,11 +796,27 @@ func _day_of(mid: String) -> String:
 	return ""
 
 
+## The damage the hit of an attack deals, from a stat block text: after "Hit:", to the end of that sentence, cut before a variant clause.
+func _hit_text(text: String) -> String:
+	var at := text.find("Hit:")
+	if at < 0:
+		return text
+	var rest := text.substr(at + 4)
+	var sentence_end := RegEx.create_from_string("\\.(?=\\s+[A-Z])").search(rest)
+	if sentence_end != null:
+		rest = rest.substr(0, sentence_end.get_start())
+	var variant := RegEx.create_from_string(",? or \\d+ \\(").search(rest)
+	if variant != null:
+		rest = rest.substr(0, variant.get_start())
+	return rest
+
+
 func _section_monsters() -> void:
 	_begin("monster stat blocks and attacks (content against engine)")
 	var per_day := {}
 	var attack_runs := 0
-	var hit_re := RegEx.create_from_string("(\\d+) \\(([^)]*)\\) (\\w+) damage")
+	# One damage part in the stat block text: "9 (2d6 + 2) piercing damage", or a flat "1 piercing damage" (no dice).
+	var hit_re := RegEx.create_from_string("(\\d+)(?: \\(([^)]*)\\))? (\\w+) damage")
 	var bonus_re := RegEx.create_from_string("([+-]\\d+) to hit")
 	for row: Dictionary in MonsterStats.catalog():
 		var mid := String(row["id"])
@@ -855,16 +871,16 @@ func _section_monsters() -> void:
 			if not matches:
 				_note("%s: attack bonus %+d is not proficiency %d + any ability modifier (best melee %+d, best spell %+d): an SRD oddity or a typo" % [aid, b, pb, spent, caster_best])
 			# The damage text ("9 (2d6 + 2) piercing damage") against the data's formulas, and the average against the formula.
-			var texts: Array = hit_re.search_all(text)
+			var texts: Array = hit_re.search_all(_hit_text(text))   # only the damage of the hit itself (not later riders, not "or ..." variants)
 			var dmg: Array = ad.get("damage", [])
 			if not dmg.is_empty() and not texts.is_empty():
 				_eq("content", aid + " damage parts in text against data", texts.size(), dmg.size())
 				for i in mini(texts.size(), dmg.size()):
 					var tm: RegExMatch = texts[i]
 					var dd: Dictionary = dmg[i]
-					_eq("content", aid + " damage formula %d" % i, tm.get_string(2).replace(" ", ""), String(dd.get("formula", "")).replace(" ", ""))
+					_eq("content", aid + " damage formula %d" % i, (tm.get_string(2) if not tm.get_string(2).is_empty() else tm.get_string(1)).replace(" ", ""), String(dd.get("formula", "")).replace(" ", ""))
 					_eq("content", aid + " damage type %d" % i, tm.get_string(3), String(dd.get("type", "")))
-					_eq("content", aid + " damage average %d against SRD arithmetic" % i, int(tm.get_string(1)), _average(tm.get_string(2)))
+					_eq("content", aid + " damage average %d against SRD arithmetic" % i, int(tm.get_string(1)), _average(tm.get_string(2)) if not tm.get_string(2).is_empty() else int(tm.get_string(1)))
 			# Through the real command: d20 of 15, every damage die showing 2, an AC 5 dummy.
 			if dmg.is_empty():
 				continue
@@ -950,7 +966,7 @@ func _final_abilities(sheet: Dictionary) -> Dictionary:
 	return out
 
 
-func _hero_expected(classes: Array, abilities: Dictionary, items: Array) -> Dictionary:
+func _hero_expected(classes: Array, abilities: Dictionary, items: Array, defense: bool = false) -> Dictionary:
 	var level := 0
 	for c: Variant in classes:
 		level += int((c as Dictionary).get("level", 1))
@@ -980,6 +996,8 @@ func _hero_expected(classes: Array, abilities: Dictionary, items: Array) -> Dict
 			ac = 10 + dex + _mod(int(abilities.get("wis", 10)))
 	if shield:
 		ac += 2
+	if defense and not armour.is_empty():
+		ac += 1   # SRD fighting style "Defense": +1 armour class while wearing armour
 	var attacks := {}
 	var first_class := String((classes[0] as Dictionary).get("id", ""))
 	var profs: Array = CLASS_WEAPONS.get(first_class, [])
@@ -1092,7 +1110,7 @@ func _check_starter(path: String) -> void:
 		missing.append("weapon")
 	if missing.is_empty():
 		var d := RulesAdapter.derive(sheet)
-		var want := _hero_expected(sheet["classes"], _final_abilities(sheet), sheet.get("inventory", []))
+		var want := _hero_expected(sheet["classes"], _final_abilities(sheet), sheet.get("inventory", []), "defense" in ((sheet.get("choices", {}) as Dictionary).get("fighting_style", []) as Array))
 		var ac_b: Variant = d.get("ac")
 		_eq("character", "%s (on disk): armour class" % who, (ac_b as Breakdown).total() if ac_b is Breakdown else -1, want["ac"], "SRD armour table")
 		var got_attacks := {}

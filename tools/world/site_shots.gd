@@ -59,6 +59,13 @@ func _shoot() -> void:
 			cam.set("want_pitch", float(view[2]))
 			cam.set("want_yaw", float(view[3]))
 			await get_tree().create_timer(9.0 if v == 1 else 3.0).timeout
+			# a busy PC can still be building the site: wait for the world's content to settle (at most 90 s)
+			var content: Node = streamer.get("content")
+			var waited := 0.0
+			while not bool(content.call("is_idle")) and waited < 90.0:
+				await get_tree().create_timer(0.5).timeout
+				waited += 0.5
+			await get_tree().create_timer(1.0).timeout
 			await RenderingServer.frame_post_draw
 			var img := get_viewport().get_texture().get_image()
 			DirAccess.make_dir_recursive_absolute(_dir)

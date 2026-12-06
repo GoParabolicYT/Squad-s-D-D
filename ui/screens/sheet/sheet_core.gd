@@ -106,6 +106,8 @@ static func progress(link: SheetLink, rec: Dictionary) -> Dictionary:
 	var grants := int(CharacterData.read(rec, "meta/level_grants", 0))
 	t["levelling"] = mode
 	t["grants"] = grants
+	var log := xp_log(rec)
+	t["last_award"] = log[0] if not log.is_empty() else {}
 	if mode == "milestone":
 		t["ready"] = grants > 0 and lvl < MAX_LEVEL
 	return t
@@ -313,6 +315,16 @@ static func grouped(n: int) -> String:
 		out = "," + s.right(3) + out
 		s = s.left(s.length() - 3)
 	return ("-" if n < 0 else "") + s + out
+
+
+## The latest award as one line: "+500 XP: Escorted the envoy home safely (21 Nov)", or "".
+static func award_line(award: Dictionary) -> String:
+	if award.is_empty():
+		return ""
+	var amt := int(award.get("amount", 0))
+	var why := String(award.get("reason", "")).strip_edges()
+	var when := when_text(int(award.get("at", 0)))
+	return "%s%s XP%s%s" % ["+" if amt >= 0 else "", grouped(amt), (": " + why) if not why.is_empty() else "", (" (%s)" % when) if not when.is_empty() else ""]
 
 
 ## Who made a change, for the award and change histories: "You", "DM" or the actor id (core has no

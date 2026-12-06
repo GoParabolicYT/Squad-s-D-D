@@ -60,6 +60,9 @@ func _ready() -> void:
 	var batches := 0
 	var desyncs := 0
 	var desync_roots: Dictionary[String, int] = {}
+	# What each event type costs on the wire once projected (all players): "type as shown type" -> chars.
+	var wire_chars: Dictionary[String, int] = {}
+	var wire_count: Dictionary[String, int] = {}
 	# If HostSession sent at most one snapshot per player per coalesce_ms (the events in between ride in it).
 	var coalesced := 0
 	var next_ok: Dictionary[String, int] = {}
@@ -110,6 +113,12 @@ func _ready() -> void:
 						per_type[t] = per_type.get(t, 0) + 1
 				replica.load_snapshot(_wire(vis.snapshot_for(store, v)) as Dictionary)
 				continue
+			var shown_list: Array = shown["events"]
+			for k in mini(shown_list.size(), dicts.size()):
+				var as_type := str((shown_list[k] as Dictionary).get("type", ""))
+				var key := str((dicts[k] as Dictionary)["type"]) + ("" if as_type == str((dicts[k] as Dictionary)["type"]) else " as " + as_type)
+				wire_chars[key] = wire_chars.get(key, 0) + JSON.stringify(shown_list[k]).length()
+				wire_count[key] = wire_count.get(key, 0) + 1
 			var incoming: Array[GameEvent] = []
 			for d: Variant in _wire(shown["events"]) as Array:
 				incoming.append(GameEvent.from_dict(d as Dictionary).value)
@@ -133,6 +142,10 @@ func _ready() -> void:
 	for t: String in types:
 		print("CENSUS RESYNC %d of %d (x%d players) %s" % [per_type[t], totals[t], actors.size(), t])
 	print("CENSUS DESYNC ROOTS %s" % JSON.stringify(desync_roots))
+	var heavy := wire_chars.keys()
+	heavy.sort_custom(func(a: String, b: String) -> bool: return wire_chars[a] > wire_chars[b])
+	for key: String in heavy.slice(0, 15):
+		print("CENSUS WIRE %d KB to all players, %d events, %d chars each: %s" % [wire_chars[key] / 1024, wire_count[key], wire_chars[key] / maxi(1, wire_count[key]), key])
 	# What one player snapshot costs, piece by piece.
 	var cost: Dictionary[String, float] = {}
 	var chars := 0

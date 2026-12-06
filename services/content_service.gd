@@ -30,7 +30,7 @@ func _ready() -> void:
 func reload() -> void:
 	var started := Time.get_ticks_msec()
 	library = ContentLibrary.new()
-	var dirs := PackedStringArray([ContentLibrary.SRD_DIR])
+	var dirs := ContentLibrary.builtin_dirs()
 	dirs.append_array(HomebrewPack.pack_dirs())
 	library.load_dirs(dirs)
 	load_ms = Time.get_ticks_msec() - started
@@ -76,7 +76,7 @@ static func library_for(from: Node) -> ContentLibrary:
 			return lib
 	if _fallback == null:
 		_fallback = ContentLibrary.new()
-		var dirs := PackedStringArray([ContentLibrary.SRD_DIR])
+		var dirs := ContentLibrary.builtin_dirs()
 		dirs.append_array(HomebrewPack.pack_dirs())
 		_fallback.load_dirs(dirs)
 	return _fallback

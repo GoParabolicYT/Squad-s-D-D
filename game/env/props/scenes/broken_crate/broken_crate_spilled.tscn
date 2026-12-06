@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/broken_crate/broken_crate.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/food_apple_01/food_apple_01_2k.gltf" id="2_m"]
+
+[node name="broken_crate_spilled" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.936878, 0, 0, 0, 0.936878, 0, 0, 0, 0.936878, 0.119626, 2.11941e-05, 0.218001)
+
+[node name="Part2" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.320431, 0, 0.880378, 0, 0.936878, 0, -0.880378, 0, 0.320431, 0.297993, 2.11941e-05, 0.359668)
+
+[node name="Part3" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(-0.811361, 0, 0.468439, 0, 0.936878, 0, -0.468439, 0, -0.811361, -0.200676, 2.11941e-05, 0.401918)

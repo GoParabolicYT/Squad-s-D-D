@@ -16,7 +16,7 @@ sys.path.insert(0, HERE)
 
 import kit  # noqa: E402
 
-MODULES = ["models", "models_camp", "models_dungeon", "models_town"]
+MODULES = ["models", "models_camp", "models_dungeon", "models_town", "models_magic"]
 
 
 def find(name):

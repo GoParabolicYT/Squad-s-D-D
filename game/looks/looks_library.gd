@@ -34,6 +34,8 @@ const CACHE_MAX := 512
 
 static var _data: Dictionary = {}
 static var _cache: Dictionary = {}
+static var _globals_read := false
+static var _globals_declared: Array[StringName] = []
 
 
 ## The parsed looks.json (read once per run).
@@ -505,9 +507,16 @@ static func _grade(env: Environment, p: Dictionary) -> GradientTexture1D:
 
 
 static func _set_globals(p: Dictionary, extras: bool) -> void:
-	var have := RenderingServer.global_shader_parameter_get_list()
+	# Which of GLOBALS the project declares ([shader_globals] in project.godot), read once per run. The engine's
+	# global_shader_parameter_get_list() is editor-only and slow (an exported game gets an error and an empty
+	# list), so it was failing on every apply() (perf, 2026-12-06).
+	if not _globals_read:
+		_globals_read = true
+		for g: String in GLOBALS:
+			if ProjectSettings.has_setting("shader_globals/" + g):
+				_globals_declared.append(StringName(g))
 	for g: String in GLOBALS:
-		if have.has(StringName(g)):
+		if _globals_declared.has(StringName(g)):
 			var value := _f(p, GLOBALS[g])
 			if g == "looks_cloud_shadows" and not extras:
 				value = 0.0

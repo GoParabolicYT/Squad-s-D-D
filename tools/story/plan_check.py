@@ -1,6 +1,7 @@
 """Re-scan the repo against the private production plan and print counts.
 
-Reads campaign/plan/days_1_3.json (git-ignored, DM-only). For every item with an "auto" block it checks files,
+Reads campaign/plan/days_1_3.json and, when present, campaign/plan/days_4_plus.json (both git-ignored, DM-only;
+the second holds day 4, 5, 6 and "day 7" = the rest of the story and game). For every item with an "auto" block it checks files,
 class names and code patterns, and raises the item's "exists" status when the checks show more is built
 (never lowers it below the audited "exists_manual" floor). Then it prints counts.
 
@@ -11,11 +12,12 @@ Usage (stdlib only; run with python -I):
   python -I tools/story/plan_check.py                      re-scan, update the plan file, print the summary
   python -I tools/story/plan_check.py --no-write           re-scan and print, do not touch the plan file
   python -I tools/story/plan_check.py --counts             stdout: ONE JSON object of integers only,
-                                                           {"P0": {"done": n, "partial": n, "none": n}, "P1": {...}, "P2": {...}}
-  python -I tools/story/plan_check.py --counts --by-stream stdout: {"<stream>": {"P0": {...}, "P1": {...}, "P2": {...}}, ...}
+                                                           {"P0": {"done": n, "partial": n, "none": n}, "P1": {...}, "P2": {...}, "P3": {...}}
+  python -I tools/story/plan_check.py --counts --by-stream stdout: {"<stream>": {"P0": {...}, "P1": {...}, "P2": {...}, "P3": {...}}, ...}
   python -I tools/story/plan_check.py --counts --by-stream --by-day   {"<stream>": {"d2": {"P0": {...}, ...}, ...}, ...}
   python -I tools/story/plan_check.py --gaps P0            ids of open items at that priority, with stream and status
   python -I tools/story/plan_check.py --counts --update    counts, and also write the refreshed statuses
+  --plan first|later|all  (default all): days 1-3 only, days 4+ only, or both files together
 --counts modes are read-only unless --update, print nothing but the JSON on stdout and send log lines to stderr
 (the QA gate contract). Exit codes: 0 ok, 2 plan file missing or unreadable.
 """
@@ -28,9 +30,10 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 PLAN_FILE = os.path.join(ROOT, "campaign", "plan", "days_1_3.json")
+LATER_FILE = os.path.join(ROOT, "campaign", "plan", "days_4_plus.json")
 RANK = {"none": 0, "partial": 1, "done": 2}
 STATUSES = ("none", "partial", "done")
-PRIORITIES = ("P0", "P1", "P2")
+PRIORITIES = ("P0", "P1", "P2", "P3")
 SCAN_EXT = (".gd", ".json", ".tscn", ".cfg", ".py", ".md")
 SKIP_DIRS = {".godot", "__pycache__", ".git", "glbenv", ".venv"}
 CLASS_DIRS = ("core", "game", "ui", "services", "world")
@@ -165,11 +168,11 @@ def refresh(doc):
     return stats
 
 
-def save(doc):
-    tmp = PLAN_FILE + ".tmp"
+def save(doc, path=PLAN_FILE):
+    tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-    os.replace(tmp, PLAN_FILE)
+    os.replace(tmp, path)
 
 
 def count(items, keyfn):
@@ -214,7 +217,7 @@ def print_summary(doc, stats):
 
 
 def pri_status(items):
-    # {"P0": {"done": n, "partial": n, "none": n}, "P1": {...}, "P2": {...}}: integers only, every key present
+    # {"P0": {"done": n, "partial": n, "none": n}, "P1": {...}, "P2": {...}, "P3": {...}}: integers only, every key present
     out = {}
     for p in PRIORITIES:
         sel = [i for i in items if i.get("priority") == p]
@@ -252,20 +255,31 @@ def main(argv):
     ap.add_argument("--update", action="store_true", help="with --counts or --gaps: also write refreshed statuses")
     ap.add_argument("--no-write", action="store_true", help="default mode without writing the plan file")
     ap.add_argument("--gaps", choices=PRIORITIES, help="list ids of open items at this priority")
+    ap.add_argument("--plan", choices=("first", "later", "all"), default="all", help="days 1-3, days 4+, or both (default)")
     a = ap.parse_args(argv)
-    try:
-        with open(PLAN_FILE, "r", encoding="utf-8") as f:
-            doc = json.load(f)
-    except (OSError, ValueError):
-        sys.stderr.write("plan_check: plan file not found or unreadable (campaign/plan/days_1_3.json)\n")
-        return 2
-    stats = refresh(doc)
-    write = (not a.no_write) if not (a.counts or a.gaps) else a.update
-    if write:
+    paths = {"first": [PLAN_FILE], "later": [LATER_FILE], "all": [PLAN_FILE, LATER_FILE]}[a.plan]
+    docs = []
+    for path in paths:
         try:
-            save(doc)
-        except OSError as e:
-            sys.stderr.write("plan_check: could not write the plan file: %s\n" % e.__class__.__name__)
+            with open(path, "r", encoding="utf-8") as f:
+                docs.append((path, json.load(f)))
+        except (OSError, ValueError):
+            if path == PLAN_FILE or a.plan == "later":
+                sys.stderr.write("plan_check: plan file not found or unreadable (campaign/plan/%s)\n" % os.path.basename(path))
+                return 2
+            sys.stderr.write("plan_check: %s not found; counting days 1-3 only\n" % os.path.basename(path))
+    write = (not a.no_write) if not (a.counts or a.gaps) else a.update
+    stats = {"auto_items": 0, "upgraded": 0, "evidence_missing": 0, "evidence_changed": 0}
+    for path, d in docs:
+        st = refresh(d)
+        for k in stats:
+            stats[k] += st[k]
+        if write:
+            try:
+                save(d, path)
+            except OSError as e:
+                sys.stderr.write("plan_check: could not write %s: %s\n" % (os.path.basename(path), e.__class__.__name__))
+    doc = {"items": [i for _, d in docs for i in d.get("items", [])], "checked_at": docs[0][1].get("checked_at", "?")}
     if a.counts:
         sys.stderr.write("plan_check: %d items; auto-checked %d; upgraded %d; checked %s\n" % (
             len(doc.get("items", [])), stats["auto_items"], stats["upgraded"], doc.get("checked_at", "?")))

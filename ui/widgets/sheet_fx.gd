@@ -26,8 +26,9 @@ static func pulse(c: CanvasItem, strength: float = 0.55) -> Tween:
 	return tw
 
 
-## Cards fade in and rise a little, one after another (a tab opening). Positions are nudged after the
-## container has laid them out; a later re-layout simply puts them in place.
+## Cards fade in and rise a little, one after another (a tab opening). Each card starts moving only after
+## its container has laid it out (the delay is at least a frame), and the container sorts again at the end,
+## so a card never stays where a stale layout put it.
 static func reveal(items: Array[Control], delay: float = 0.02, step: float = 0.05, seconds: float = 0.38) -> Tween:
 	if reduced() or items.is_empty():
 		for c: Control in items:
@@ -35,20 +36,32 @@ static func reveal(items: Array[Control], delay: float = 0.02, step: float = 0.0
 				c.modulate.a = 1.0
 		return null
 	var first: Tween = null
-	var at := delay
+	var at := maxf(delay, 0.02)
 	for c: Control in items:
 		if not is_instance_valid(c) or not c.is_inside_tree() or not c.visible:
 			continue
 		c.modulate.a = 0.0
-		var home := c.position
-		c.position = home + Vector2(0, RISE)
-		var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(c, "modulate:a", 1.0, seconds).set_delay(at)
-		tw.tween_property(c, "position", home, seconds).set_delay(at)
+		var tw := c.create_tween()
+		tw.tween_interval(at)
+		tw.tween_callback(_rise.bind(c, seconds))
 		if first == null:
 			first = tw
 		at += step
 	return first
+
+
+static func _rise(c: Control, seconds: float) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	var home := c.position
+	c.position = home + Vector2(0, RISE)
+	var tw := c.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "modulate:a", 1.0, seconds)
+	tw.tween_property(c, "position", home, seconds)
+	tw.chain().tween_callback(func() -> void:
+		var box := c.get_parent() as Container
+		if box != null:
+			box.queue_sort())
 
 
 ## A card answers the mouse: it lifts a hair and its edge catches the light (`hover` and `normal` are

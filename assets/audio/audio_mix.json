@@ -87,13 +87,13 @@
       "music.tavern"
     ],
     "house": [
-      "music.explore_1"
+      "music.house_quiet"
     ],
     "dungeon": [
       "music.dungeon"
     ],
     "cave": [
-      "music.dungeon"
+      "music.cave"
     ],
     "tension": [
       "music.tension"
@@ -140,11 +140,19 @@
       "explore_day": [
         "music.frosthaven_day",
         "music.explore_1"
+      ],
+      "explore_night": [
+        "music.frosthaven_night",
+        "music.explore_1"
       ]
     },
     "zephyrcliff": {
       "explore_day": [
         "music.zephyrcliff_day",
+        "music.explore_1"
+      ],
+      "explore_night": [
+        "music.zephyrcliff_night",
         "music.explore_1"
       ]
     },
@@ -152,23 +160,39 @@
       "explore_day": [
         "music.drakonia_day",
         "music.explore_1"
+      ],
+      "explore_night": [
+        "music.drakonia_night",
+        "music.explore_1"
       ]
     },
     "xanthe": {
       "explore_day": [
         "music.xanthe_day",
         "music.explore_2"
+      ],
+      "explore_night": [
+        "music.xanthe_night",
+        "music.explore_1"
       ]
     },
     "emberwood": {
       "explore_day": [
         "music.emberwood_day",
         "music.explore_2"
+      ],
+      "explore_night": [
+        "music.emberwood_night",
+        "music.explore_1"
       ]
     },
     "mirefen": {
       "explore_day": [
         "music.mirefen_day",
+        "music.explore_1"
+      ],
+      "explore_night": [
+        "music.mirefen_night",
         "music.explore_1"
       ]
     },
@@ -176,6 +200,10 @@
       "explore_day": [
         "music.sunreach_day",
         "music.explore_2"
+      ],
+      "explore_night": [
+        "music.sunreach_night",
+        "music.explore_1"
       ]
     }
   },
@@ -223,9 +251,49 @@
           "hyena",
           "jackal",
           "snake",
-          "crocodile"
+          "crocodile",
+          "giant rat",
+          "rat swarm",
+          "swarm of",
+          "giant bat",
+          "giant toad",
+          "giant frog",
+          "giant lizard",
+          "giant centipede",
+          "giant scorpion",
+          "giant eagle",
+          "giant badger",
+          "giant crab",
+          "giant goat",
+          "giant elk",
+          "dire "
         ],
         "kind": "beasts"
+      },
+      {
+        "match": [
+          "ogre",
+          "troll",
+          "giant",
+          "ettin",
+          "owlbear",
+          "minotaur",
+          "manticore",
+          "hydra",
+          "wyvern",
+          "dragon",
+          "drake",
+          "monstrosity",
+          "golem",
+          "elemental",
+          "fiend",
+          "demon",
+          "devil",
+          "aberration",
+          "construct",
+          "horror"
+        ],
+        "kind": "monsters"
       },
       {
         "match": [
@@ -279,11 +347,237 @@
       "any": [
         "music.combat",
         "music.combat_bandits",
-        "music.combat_beasts"
+        "music.combat_beasts",
+        "music.combat_monsters"
+      ],
+      "monsters": [
+        "music.combat_monsters"
       ]
     },
     "low_hp": 0.25,
     "boss_cr": 5
+  },
+  "creature_voices": {
+    "about": "Creature voices in a fight (D2-SYS-71), played by AudioDirector from the table's combat log on every PC: 'start' when the fight opens (the set most foes share), 'attack' when one attacks, 'hurt' when one is hit, 'death' when it drops. The first set whose 'match' word is in a foe's monster id, name, group, stat block name or type wins. 'chance' per role (the same on every PC: it comes from the log line's id); 'gap_s' between two voices (deaths always speak).",
+    "chance": {
+      "start": 1.0,
+      "attack": 0.55,
+      "hurt": 0.45,
+      "death": 1.0
+    },
+    "gap_s": 1.2,
+    "volume_db": -3.0,
+    "sets": [
+      {
+        "match": [
+          "ghoul",
+          "ghast",
+          "zombie"
+        ],
+        "start": [
+          "creature.ghoul_screech"
+        ],
+        "attack": [
+          "creature.ghoul_hiss",
+          "creature.ghoul_screech"
+        ],
+        "hurt": [
+          "creature.ghoul_hurt"
+        ],
+        "death": [
+          "creature.ghoul_death"
+        ]
+      },
+      {
+        "match": [
+          "specter",
+          "spectre",
+          "ghost",
+          "wraith",
+          "banshee",
+          "poltergeist",
+          "will-o"
+        ],
+        "start": [
+          "creature.specter_shriek"
+        ],
+        "attack": [
+          "creature.specter_shriek"
+        ],
+        "hurt": [
+          "creature.specter_moan"
+        ],
+        "death": [
+          "creature.specter_moan"
+        ]
+      },
+      {
+        "match": [
+          "goblin",
+          "hobgoblin",
+          "bugbear",
+          "kobold"
+        ],
+        "start": [
+          "creature.goblin_warcry",
+          "creature.goblin_cackle"
+        ],
+        "attack": [
+          "creature.goblin_cackle",
+          "creature.goblin_warcry",
+          "creature.goblin_chatter"
+        ],
+        "hurt": [
+          "creature.goblin_hurt"
+        ],
+        "death": [
+          "creature.goblin_death"
+        ]
+      },
+      {
+        "match": [
+          "wolf",
+          "worg",
+          "jackal",
+          "hyena",
+          "mastiff",
+          "dog",
+          "coyote"
+        ],
+        "start": [
+          "creature.wolf_howl"
+        ],
+        "attack": [
+          "creature.wolf_snarl"
+        ],
+        "hurt": [
+          "creature.wolf_yelp"
+        ],
+        "death": [
+          "creature.wolf_yelp"
+        ]
+      },
+      {
+        "match": [
+          "boar",
+          "hog"
+        ],
+        "start": [
+          "creature.boar_squeal"
+        ],
+        "attack": [
+          "creature.boar_charge"
+        ],
+        "hurt": [
+          "creature.boar_squeal"
+        ],
+        "death": [
+          "creature.boar_squeal"
+        ]
+      },
+      {
+        "match": [
+          "panther",
+          "lion",
+          "tiger",
+          "leopard",
+          "lynx",
+          "cougar",
+          "displacer",
+          "wildcat",
+          "sabre",
+          "saber"
+        ],
+        "start": [
+          "creature.cat_snarl"
+        ],
+        "attack": [
+          "creature.cat_snarl"
+        ],
+        "hurt": [
+          "creature.growl_small"
+        ],
+        "death": [
+          "creature.growl_small"
+        ]
+      },
+      {
+        "match": [
+          "spider",
+          "centipede",
+          "scorpion",
+          "insect",
+          "snake",
+          "serpent",
+          "crab",
+          "frog",
+          "toad",
+          "giant rat",
+          "lizard",
+          "ooze",
+          "jelly",
+          "skeleton",
+          "golem",
+          "construct"
+        ],
+        "about": "no voice of their own: weapons and bodies only"
+      },
+      {
+        "match": [
+          "bear",
+          "ogre",
+          "troll",
+          "giant",
+          "ettin",
+          "minotaur",
+          "gorilla",
+          "giant ape",
+          "gorilla"
+        ],
+        "start": [
+          "creature.growl_huge"
+        ],
+        "attack": [
+          "creature.growl_huge",
+          "creature.growl_medium"
+        ],
+        "hurt": [
+          "creature.growl_medium"
+        ],
+        "death": [
+          "creature.growl_huge"
+        ]
+      },
+      {
+        "match": [
+          "dragon",
+          "drake",
+          "wyvern",
+          "griffon",
+          "gryphon",
+          "hippogriff",
+          "manticore",
+          "harpy",
+          "eagle",
+          "hawk",
+          "vulture",
+          "giant bat",
+          "swarm of bats"
+        ],
+        "start": [
+          "creature.wings"
+        ],
+        "attack": [
+          "creature.growl_medium"
+        ],
+        "hurt": [
+          "creature.growl_small"
+        ],
+        "death": [
+          "creature.growl_medium"
+        ]
+      }
+    ]
   },
   "reprise": {
     "about": "The main theme in game: one pass of a reprise arrangement, then back to the state's music. Every 20-40 minutes of exploration (every_s), on arrival in a new realm, at dawn and after a long rest; never in a fight.",
@@ -385,7 +679,7 @@
       "amb.cottage"
     ],
     "cellar": [
-      "amb.cave_drips"
+      "amb.cellar"
     ],
     "cave": [
       "amb.cave_drips"
@@ -469,6 +763,25 @@
     ],
     "wind_storm": [
       "amb.wind_storm"
+    ],
+    "swamp_night": [
+      "amb.swamp_night"
+    ],
+    "coast_night": [
+      "amb.coast_night"
+    ],
+    "mountains_night": [
+      "amb.mountains_night"
+    ],
+    "town_night": [
+      "amb.town_night"
+    ],
+    "meadow_stalked": [
+      "amb.meadow_hush",
+      "amb.grass_rustle"
+    ],
+    "mountains_day": [
+      "amb.mountains_day"
     ],
     "silence": []
   },
@@ -899,6 +1212,118 @@
         10,
         30
       ]
+    },
+    "amb.swamp": {
+      "spots": [
+        "spot.frog",
+        "spot.crow"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.swamp_night": {
+      "spots": [
+        "spot.frog",
+        "spot.owl"
+      ],
+      "every_s": [
+        16,
+        45
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.coast_night": {
+      "spots": [
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        40,
+        100
+      ],
+      "distance_m": [
+        20,
+        60
+      ]
+    },
+    "amb.mountains_night": {
+      "spots": [
+        "spot.wolf_far",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        25,
+        70
+      ],
+      "distance_m": [
+        30,
+        79
+      ]
+    },
+    "amb.mountain_wind": {
+      "spots": [
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        30,
+        80
+      ],
+      "distance_m": [
+        20,
+        60
+      ]
+    },
+    "amb.town_night": {
+      "spots": [
+        "spot.dog_bark_far",
+        "spot.gate_creak",
+        "spot.cart_pass"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        15,
+        60
+      ]
+    },
+    "amb.cellar": {
+      "spots": [
+        "spot.rat_squeak",
+        "spot.drip_echo",
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        15,
+        45
+      ],
+      "distance_m": [
+        3,
+        12
+      ]
+    },
+    "amb.mountains_day": {
+      "spots": [
+        "spot.stone_settle",
+        "spot.bird_call"
+      ],
+      "every_s": [
+        25,
+        70
+      ],
+      "distance_m": [
+        20,
+        70
+      ]
     }
   },
   "weather": {
@@ -1271,7 +1696,7 @@
       "town": {
         "ambience": {
           "day": "town",
-          "night": "village_night"
+          "night": "town_night"
         },
         "music": {
           "day": "town",
@@ -1316,7 +1741,10 @@
         "outdoor": true
       },
       "swamp": {
-        "ambience": "swamp",
+        "ambience": {
+          "day": "swamp",
+          "night": "swamp_night"
+        },
         "music": {
           "day": "explore_day",
           "night": "explore_night"
@@ -1324,7 +1752,10 @@
         "outdoor": true
       },
       "coast": {
-        "ambience": "coast",
+        "ambience": {
+          "day": "coast",
+          "night": "coast_night"
+        },
         "music": {
           "day": "explore_day",
           "night": "explore_night"
@@ -1332,7 +1763,13 @@
         "outdoor": true
       },
       "mountains": {
-        "ambience": "mountains",
+        "ambience": {
+          "day": [
+            "mountains",
+            "mountains_day"
+          ],
+          "night": "mountains_night"
+        },
         "music": {
           "day": "explore_day",
           "night": "explore_night"

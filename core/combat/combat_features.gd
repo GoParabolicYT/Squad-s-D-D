@@ -215,3 +215,89 @@ static func charge_for(c: Dictionary, action_name: String) -> Dictionary:
 static func _traits(c: Dictionary) -> Array:
 	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
 	return st.get("traits", []) if st.get("traits") is Array else []
+
+
+## Pack Tactics (wolves, kobolds): advantage on an attack when one of its allies, able to act, is within 5 feet
+## of the target. The ally's name, or "" (no trait, no tokens to judge by, nobody close). Allies: its own side
+## (monsters and NPCs together, or the heroes).
+static func pack_ally(state: Dictionary, a: Dictionary, t: Dictionary) -> String:
+	if not has_trait(a, "Pack Tactics") or CombatState.token_of(state, t).is_empty():
+		return ""
+	var heroes := String(a.get("kind", "")) == "pc"
+	for v: Variant in CombatState.combatants(state).values():
+		var o: Dictionary = v
+		if String(o.get("id", "")) == String(a.get("id", "")) or String(o.get("id", "")) == String(t.get("id", "")):
+			continue
+		if (String(o.get("kind", "")) == "pc") != heroes or CombatState.is_defeated(state, o):
+			continue
+		if Conditions.incapacitated(CombatState.effects(state, o)) or CombatState.token_of(state, o).is_empty():
+			continue
+		if CombatRunner._within_5ft(state, o, t, false):
+			return String(o.get("name", "an ally"))
+	return ""
+
+
+## A Stench-like aura (a troglodyte's): {"name", "ability", "dc", "condition"} read from the trait, or {}.
+## "starts its turn within 5 feet ... DC n Constitution saving throw or be poisoned until the start of ... next turn".
+static func aura_of(c: Dictionary) -> Dictionary:
+	for tv: Variant in _traits(c):
+		var td: Dictionary = tv
+		var text := String(td.get("text", "")).to_lower()
+		if not text.contains("starts its turn within 5 feet") or not text.contains("saving throw"):
+			continue
+		var sv := RegEx.create_from_string("dc (\\d+) (\\w+) saving throw").search(text)
+		var cond := ""
+		for w: String in ["poisoned", "frightened", "stunned", "paralyzed", "blinded", "charmed"]:
+			if text.contains("or be " + w):
+				cond = w
+		if sv == null or cond.is_empty():
+			continue
+		return {"name": String(td.get("name", "Aura")), "dc": int(sv.get_string(1)),
+			"ability": String({"strength": "str", "dexterity": "dex", "constitution": "con", "intelligence": "int", "wisdom": "wis", "charisma": "cha"}.get(sv.get_string(2), "con")),
+			"condition": cond, "others_only": text.contains("other than")}
+	return {}
+
+
+## The auras `c` starts its turn in: [{"source": id, "name", "ability", "dc", "condition"}], from creatures with
+## one within 5 feet of it (by their tokens), leaving out its own kind ("other than a troglodyte"), creatures that
+## can't act, and auras it already shrugged off this fight.
+static func auras_on(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if CombatState.token_of(state, c).is_empty():
+		return out
+	var immune: Array = c.get("aura_immune", []) if c.get("aura_immune") is Array else []
+	for v: Variant in CombatState.combatants(state).values():
+		var o: Dictionary = v
+		var oid := String(o.get("id", ""))
+		if oid == String(c.get("id", "")) or immune.has(oid) or CombatState.is_defeated(state, o):
+			continue
+		var aura := aura_of(o)
+		if bool(aura.get("others_only", false)) and String(o.get("monster", "")) == String(c.get("monster", "")):
+			continue
+		if aura.is_empty() or CombatState.token_of(state, o).is_empty() or not CombatRunner._within_5ft(state, o, c, false):
+			continue
+		aura["source"] = oid
+		out.append(aura)
+	return out
+
+
+## Parry (a knight, a bandit captain, a gladiator): the AC it adds against one melee attack that would hit it,
+## as its reaction. 0 when it has no Parry, or its reaction is spent.
+static func parry_bonus(c: Dictionary) -> int:
+	var eco: Variant = c.get("economy")
+	if not (eco is Dictionary) or int((eco as Dictionary).get("reaction", 0)) <= 0 or bool(c.get("surprised", false)):
+		return 0
+	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
+	var rs: Variant = st.get("reactions", [])
+	if not (rs is Array):
+		return 0
+	for rv: Variant in rs:
+		if rv is Dictionary and String((rv as Dictionary).get("name", "")).to_lower() == "parry":
+			var m := RegEx.create_from_string("adds (\\d+) to its ac").search(String((rv as Dictionary).get("text", "")).to_lower())
+			return int(m.get_string(1)) if m != null else 0
+	return 0
+
+
+## Whether Parry turns this hit into a miss: a melee hit, not a critical, that the bonus lifts the AC over.
+static func parry_turns(total: int, ac: int, bonus: int, crit: bool, melee: bool) -> bool:
+	return bonus > 0 and melee and not crit and total >= ac and total < ac + bonus

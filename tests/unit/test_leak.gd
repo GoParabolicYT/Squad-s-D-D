@@ -75,6 +75,15 @@ func pump(rounds: int = 8) -> void:
 	for i in rounds:
 		for end in _ends:
 			end.poll()
+		host.tick()  # a player's fresh snapshot goes out from tick() (at most one per HostSession.RESYNC_EVERY_MS)
+	var until := Time.get_ticks_msec() + HostSession.RESYNC_EVERY_MS * 4
+	while not host._resync_due.is_empty() and Time.get_ticks_msec() < until:
+		OS.delay_msec(10)
+		host.tick()
+		for end in _ends:
+			end.poll()
+	for end in _ends:
+		end.poll()
 
 
 func all_heard(display_name: String) -> String:

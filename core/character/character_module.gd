@@ -38,7 +38,9 @@ extends RefCounted
 ##   character.submit        {id}                                        the player is done building
 ##   character.review        {id, approve: bool, note?}                  DM approves or sends back
 ##   character.ability.set   {id, ability, score}
-##   character.hp.damage     {id, amount, type?, magical?, crit?}        resistances, temp HP, death saves
+##   character.hp.damage     {id, amount, type?, magical?, crit?, same_hit?}  resistances, temp HP, death saves
+##                                                                       (same_hit: a later part of one hit, so
+##                                                                       at 0 HP it costs no more death saves)
 ##   character.hp.heal       {id, amount}
 ##   character.hp.temp       {id, amount}                                the higher amount wins
 ##   character.hp.set        {id, current}
@@ -904,7 +906,7 @@ static func _h_damage(state: Dictionary, cmd: Command, ctx: CommandContext) -> R
 	var dtype := String(cmd.payload.get("type", ""))
 	if not dtype.is_empty() and RulesAdapter.entry("damage_type", dtype).is_empty():
 		return Result.fail(&"bad_type", "'%s' isn't a damage type." % dtype)
-	return _commit(state, cmd, ctx, rec, CharacterOps.damage(rec, _derive(rec), _int(cmd.payload, "amount"), dtype, bool(cmd.payload.get("magical", false)), bool(cmd.payload.get("crit", false))))
+	return _commit(state, cmd, ctx, rec, CharacterOps.damage(rec, _derive(rec), _int(cmd.payload, "amount"), dtype, bool(cmd.payload.get("magical", false)), bool(cmd.payload.get("crit", false)), bool(cmd.payload.get("same_hit", false))))
 
 
 static func _h_heal(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:

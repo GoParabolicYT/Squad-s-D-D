@@ -30,6 +30,10 @@ static func registry() -> ActionRegistry:
 	# DM powers: live world effects (synced casts), weather, time of day and the sky cycles, hazard zones, the enemy
 	# spawner. It acts on maps, tokens and combatants, so it registers last.
 	PowersModule.register(reg)
+	# The table's sound for everyone (the DM's soundboard picks and one-shot cues; game/audio).
+	AudioTableModule.register(reg)
+	# The sealed campaign models every player's PC fetches in the background (core/release, ModelShare).
+	ModelPrefetchModule.register(reg)
 	return reg
 
 
@@ -45,4 +49,6 @@ static func initial_state() -> Dictionary:
 	CombatModule.initial(state)
 	OverlandModule.initial(state)
 	PowersModule.initial(state)
+	AudioTableModule.initial(state)
+	ModelPrefetchModule.initial(state)
 	return state

@@ -18,7 +18,7 @@ signal chosen(entry: StringName)
 var is_dm := false
 var online := false
 ## Entry id -> its button (&"resume", &"dm", &"journal", &"handouts", &"content", &"settings",
-## &"graphics", &"fixit", &"lobby", &"end", &"leave", &"quit"), for screens and tests.
+## &"graphics", &"fixit", &"door", &"lobby", &"end", &"leave", &"quit"), for screens and tests.
 var entries: Dictionary[StringName, MenuItemButton] = {}
 ## "Connection trouble…"'s list (online only): the problems, in FixItMenu's words.
 var fix_menu: PopupMenu
@@ -42,6 +42,10 @@ func _init(dm: bool = false, at_table_online: bool = false) -> void:
 	_rule()
 	if dm:
 		_entry(&"dm", "Command Center", "Every DM tool in panels you can arrange, save as layouts and pop out onto a second screen.", _go.bind(&"dm"))
+		if online:
+			var waiting := (Net.seat.lobby.get("waiting", []) as Array).size() if Net.seat != null else 0
+			_entry(&"door", ("At the door (%d waiting)" % waiting) if waiting > 0 else "Join code and the door",
+				"Let a latecomer in (or turn them away) and copy the join code, without sending everyone back to the lobby.", _show_door)
 	else:
 		_entry(&"journal", "Journal", "What your hero has learned: lore, quests, handouts, the world as you know it and the session recaps.", _go.bind(&"journal"))
 		_entry(&"handouts", "Handouts", "Every handout the DM has given you: letters, maps and pictures.", _go.bind(&"handouts"))
@@ -80,6 +84,23 @@ func _rule() -> void:
 	var r := OrnateDivider.new(false, UiTokens.GOLD_DEEP)
 	r.custom_minimum_size.y = UiTokens.SPACE_3
 	_list.add_child(r)
+
+
+## The DM's door during play: who's waiting (Let in / Turn away) and the join code, in a dialog that
+## stays current while it's open. Returns the dialog (for tests).
+func _show_door() -> Modal:
+	close(true)
+	var m := Modal.new()
+	m.name = "DoorDialog"
+	m.set_title("Who's at the door")
+	m.set_message("Latecomers wait here until you let them in. Copy the join code for anyone who still needs it.")
+	var d := DoorPanel.new()
+	d.follow_net = true
+	d.custom_minimum_size.x = 420
+	m.body.add_child(d)
+	m.add_button("Done", true, &"PrimaryButton", true)
+	m.open()
+	return m
 
 
 ## "Connection trouble…": the problems, under the entry.

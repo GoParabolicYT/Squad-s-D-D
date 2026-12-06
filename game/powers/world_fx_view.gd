@@ -350,7 +350,24 @@ func _area() -> Rect2:
 	return r if r is Rect2 else Rect2(0, 0, 40, 26)
 
 
+## The wind every tree, field of grass and stretch of water sways in (EnvLibrary): 0 calm, 1 a breeze, 3 a storm.
+static func wind_for(w: Dictionary) -> Dictionary:
+	var kind := String(w.get("kind", ""))
+	var gusts := clampf(float(w.get("wind", 0.25)), 0.0, 1.0)
+	var base := 0.3
+	match kind:
+		"storm", "blizzard":
+			base = 2.0
+		"rain", "snow", "blood_rain", "ash", "leaves":
+			base = 0.7
+		"fog", "fireflies", "spores":
+			base = 0.15
+	return {"strength": clampf(base + gusts * (1.0 + float(w.get("intensity", 0.5))), 0.0, 3.0), "gust": 0.3 + gusts * 0.7}
+
+
 func _set_weather(w: Dictionary) -> void:
+	var air := wind_for(w)
+	EnvLibrary.set_wind(Vector2(0.8, 0.6), float(air["strength"]), float(air["gust"]))
 	if JsonUtil.round_trip(w) == JsonUtil.round_trip(_weather) and (w.is_empty() == _weather_nodes.is_empty()):
 		return  # the same weather: keep the particles falling
 	_weather = w.duplicate(true)

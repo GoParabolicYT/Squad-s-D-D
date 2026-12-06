@@ -14,10 +14,15 @@ extends RefCounted
 ## saves" rule is on; the runner never rolls those, it only reports combat's rider line or prompt. Only a
 ## rider combat doesn't know (the data's: a mimic's glue) is applied here. Pounce and Charge get their
 ## Strength save, and a prone pounce victim draws the bonus bite. A target that dropped mid-multiattack is
-## swapped for another one in reach, or the swing is skipped.
+## swapped for another one in reach, or the swing is skipped. A hit a hero could turn with Shield waits for
+## the DM's answer (run_step's "ask", then answer()), the same question the DM's own attacks ask.
 
 ## "auto": roll a rider only when combat didn't already; "always"; "never" (the DM does it).
 var rider_mode := "auto"
+## Before a hit a hero could turn with Shield lands, run_step stops with {"ask": {...}} so the DM can ask the
+## player (AiDirector waits for answer()). Off by default (the hit lands, as for any caller that can't ask);
+## the DM's AI panel turns it on.
+var ask_shield := false
 var runner: CombatRunner
 var read: Callable
 var send: Callable
@@ -47,6 +52,11 @@ func run(plan: Dictionary, from: int = 0) -> Result:
 		var r := run_step(plan, i)
 		if not r.ok:
 			return r
+		if (r.value as Dictionary).has("ask"):
+			# nobody to ask here: the hit lands
+			r = answer(plan, (r.value as Dictionary)["ask"], false)
+			if not r.ok:
+				return r
 		texts.append(String((r.value as Dictionary).get("text", "")))
 		i += 1
 	return Result.success(texts)
@@ -191,12 +201,65 @@ func _attack(plan: Dictionary, i: int, actor: String) -> Result:
 	var r := runner.plan_attack(actor, tid, st.get("action", {}), st.get("opts", {}))
 	if not r.ok:
 		return r
-	var sent := runner.send_plan(r.value)
+	var pv: Dictionary = r.value
+	var q := shield_question(state(), tid, pv) if ask_shield else {}
+	if not q.is_empty():
+		# the hero may Shield first, as on the DM's own attacks: the turn waits for the answer (answer())
+		q.merge({"plan": pv, "step": i, "before": before, "prompts_before": prompts_before}, true)
+		return Result.success({"text": String(q["text"]), "ask": q})
+	return finish_attack(plan, i, actor, tid, pv, before, prompts_before)
+
+
+## {"kind": "shield", "target", "text"} when a hero hit by this attack could turn it with Shield (+5 AC, their
+## reaction and a slot) and has it ready; {} otherwise (no hit, a critical hit, or Shield wouldn't be enough).
+static func shield_question(s: Dictionary, tid: String, pv: Dictionary) -> Dictionary:
+	var t := CombatState.combatant(s, tid)
+	if t.is_empty() or not bool(pv.get("hit", false)) or not CombatSpells.can_shield(s, t):
+		return {}
+	var roll: Dictionary = (pv.get("payload", {}) as Dictionary).get("roll", {})
+	var ac := CombatState.ac(s, t)
+	if not CombatSpells.shield_turns(int(roll.get("total", 0)), ac, bool(pv.get("crit", false))):
+		return {}
+	return {"kind": "shield", "target": tid, "text": "%s is hit: %d against AC %d. With Shield (a reaction and a 1st-level slot) the AC is %d until the start of their next turn, and this attack misses." % [
+		t.get("name", ""), int(roll.get("total", 0)), ac, ac + 5]}
+
+
+## The answer to a Shield question (`q` from run_step's "ask"): `cast` spends the hero's reaction and lowest slot
+## on Shield first, then the attack lands against the AC as it is now. Value: like run_step's.
+func answer(plan: Dictionary, q: Dictionary, cast: bool) -> Result:
+	var actor := String(plan.get("actor", ""))
+	var tid := String(q.get("target", ""))
+	var lead := ""
+	if cast:
+		var s := state()
+		var t := CombatState.combatant(s, tid)
+		var slot := CombatSpells.shield_slot(s, t)
+		if slot > 0:
+			var c := runner.cast(tid, "shield", slot, [tid])
+			if not c.ok:
+				return c
+			lead = "%s casts Shield (AC %d). " % [t.get("name", ""), CombatState.ac(state(), CombatState.combatant(state(), tid))]
+	var r := finish_attack(plan, int(q.get("step", 0)), actor, tid, q.get("plan", {}), int(q.get("before", 0)), q.get("prompts_before", []))
+	if r.ok and not lead.is_empty():
+		var v: Dictionary = r.value
+		v["text"] = lead + String(v.get("text", ""))
+	return r
+
+
+## Sends a planned attack and does what follows a hit (riders, Pounce, Charge). Combat judges the hit against
+## the AC when it lands, so a hero's Shield in between turns it into a miss: its log line says how it went.
+func finish_attack(plan: Dictionary, i: int, actor: String, tid: String, pv: Dictionary, before: int, prompts_before: Array) -> Result:
+	var st: Dictionary = (plan["steps"] as Array)[i]
+	var sent := runner.send_plan(pv)
 	if not sent.ok:
 		return sent
-	var pv: Dictionary = r.value
 	var hit := bool(pv.get("hit", false))
 	var text := String(pv.get("preview", ""))
+	var landed := _attack_line(state(), actor, tid)
+	var kind := String((landed.get("fx", {}) as Dictionary).get("kind", "")) if landed.get("fx") is Dictionary else ""
+	if kind in ["hit", "crit", "miss"] and (kind != "miss") != hit:
+		hit = kind != "miss"
+		text = String(landed.get("dm", landed.get("text", text)))
 	if hit:
 		var rider: Dictionary = st.get("rider", {})
 		var akey := String((st.get("action", {}) as Dictionary).get("key", ""))
@@ -219,6 +282,17 @@ func _attack(plan: Dictionary, i: int, actor: String) -> Result:
 			if st.has("pounce"):
 				_queue_pounce_bite(plan, i, actor, tid, special)
 	return Result.success({"text": text, "hit": hit})
+
+
+## The newest attack line of `actor` at `tid` among the last few log lines ({} when none).
+static func _attack_line(s: Dictionary, actor: String, tid: String) -> Dictionary:
+	var lines := CombatState.log_entries(s)
+	for k in range(lines.size() - 1, maxi(-1, lines.size() - 13), -1):
+		var e: Variant = lines[k]
+		if e is Dictionary and String((e as Dictionary).get("kind", "")) == "attack" and String((e as Dictionary).get("actor", "")) == actor \
+				and String((e as Dictionary).get("target", "")) == tid:
+			return e as Dictionary
+	return {}
 
 
 ## Another enemy this attack can reach from where the attacker stands, or "".

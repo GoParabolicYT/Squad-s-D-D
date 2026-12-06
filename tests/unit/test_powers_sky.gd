@@ -140,3 +140,10 @@ func test_the_world_effects_follow_the_sky() -> void:
 	assert_eq(fx.sky_preset(), "night_moon")
 	(v.get("link") as TableLink).detach()
 	v.queue_free()
+
+
+func test_the_weather_sets_the_wind_in_the_trees_and_water() -> void:
+	assert_true(float(WorldFxView.wind_for({})["strength"]) < 1.0, "a clear night is nearly still")
+	assert_true(float(WorldFxView.wind_for({"kind": "rain", "intensity": 0.5, "wind": 0.3})["strength"]) >= 0.7, "rain brings a breeze")
+	assert_true(float(WorldFxView.wind_for({"kind": "storm", "intensity": 1.0, "wind": 1.0})["strength"]) >= 2.5, "a storm bends the trees")
+	assert_true(float(WorldFxView.wind_for({"kind": "storm", "intensity": 1.0, "wind": 1.0})["strength"]) <= 3.0)

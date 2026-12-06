@@ -5,6 +5,10 @@ extends Node
 ## 150 %; the glitch sweep of phase 12). Run via tools/qa/run_qa.ps1 (-Sizes, -UiScales).
 
 const SCREENS: Array[StringName] = [&"menu", &"table", &"join", &"settings", &"characters", &"content"]
+## Screens reached another way (_visit): Host setup; Settings at its Controls tab (the key binds); then, on a
+## table hosted on this PC over loopback (Net.host_local, nothing leaves the PC), the DM's lobby, the DM's
+## live table, and the table's menu (PauseMenu) over it. The table is closed again after each pass.
+const MORE_SCREENS: Array[StringName] = [&"host", &"keybinds", &"lobby", &"table_dm", &"pause_dm"]
 var app: App
 
 
@@ -42,7 +46,43 @@ func _ready() -> void:
 				await _frames(40)
 				_audit("%s@%s%s" % [s, sz, tag_scale])
 				get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, sz, s, file_scale])
+			for s: StringName in MORE_SCREENS:
+				_visit(s)
+				await _frames(40)
+				_audit("%s@%s%s" % [s, sz, tag_scale])
+				get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, sz, s, file_scale])
+			await _close_table()
 	get_tree().quit(0)
+
+
+## Opens one of MORE_SCREENS.
+func _visit(s: StringName) -> void:
+	match s:
+		&"keybinds":
+			Bus.go(&"settings", {"tab": "Controls"})
+		&"lobby":
+			if Net.seat == null:
+				Net.host_local("QA DM")
+			Bus.go(&"lobby")
+		&"table_dm":
+			Bus.go(&"table")
+		&"pause_dm":
+			var screen := app.router.current()
+			var frame: Variant = screen.get("frame") if screen != null else null
+			if frame is TableFrame:
+				(frame as TableFrame).open_menu()
+		_:
+			Bus.go(s)
+
+
+## Closes any dialog and the loopback table, and goes back to the menu, ready for the next size.
+func _close_table() -> void:
+	for m: Node in get_tree().get_nodes_in_group(Modal.OPEN_GROUP):
+		(m as Modal).close(false)
+	await _frames(10)
+	Net.stop()
+	Bus.home()
+	await _frames(20)
 
 
 func _frames(n: int) -> void:

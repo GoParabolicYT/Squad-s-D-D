@@ -70,7 +70,8 @@ const SKY_TICK_S := 10.0
 var _sky_check: PackedStringArray = []  # maps that may need the story's sky
 var _sky_shift_min := 0.0  # calendar minutes to pass on to every map's clock
 var _sky_acc := 0.0
-var _sheet_waiting: Array[Dictionary] = []  # sheet rolls this player asked for, oldest first
+var _sheet_waiting: Array[Dictionary] = []
+var _secrets: Dictionary[String, PackedByteArray] = {}  # table -> its join secret, kept across restarts in this run  # sheet rolls this player asked for, oldest first
 var _seen_rolls: Dictionary = {}  # free-roll ids already heard in the turn view
 var _rolls_primed := false
 
@@ -87,9 +88,10 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_graveyard.clear()
+	if host != null:
+		host.tick()  # Net T1: due resyncs go out before this frame's messages are read
 	poll()
 	if host != null:
-		host.tick()
 		tick_sky(delta)
 	_poll_assets()  # Phase 3 asset transfer
 	if _opener != null and _opener.is_done():
@@ -184,7 +186,7 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 			Vault.attach(host_store)
 	lobby = TableLobby.new()
 	lobby.setup = cleaned
-	lobby.secret = InviteCode.new_secret()
+	lobby.secret = _secret_for(profile_id)  # Net T4: the same secret after a restart, so friends reconnect by themselves
 	_mux = MuxTransport.new()
 	_host_end = LoopbackTransport.new()
 	_mux.add(_host_end)
@@ -215,6 +217,8 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 	var saved := TableProfiles.save(cleaned, profile_id)
 	host.link_heroes(String(cleaned["story/start"]) == "fresh")  # every seat gets its character (core/character)
 	table_id = String(saved.value) if saved.ok else ""
+	if not table_id.is_empty():
+		_secrets[table_id] = lobby.secret  # a restart of this table (by its id) keeps the friends' invite working
 	_saved_setup_hash = JSON.stringify(cleaned).hash()
 	lobby.changed.connect(_on_lobby_changed)  # from here on, setup edits in the lobby are saved
 	hosting_started.emit()
@@ -223,10 +227,17 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 
 ## A new join code: the old one stops working for newcomers (people already in, and anyone reconnecting
 ## with their resume token, are unaffected).
+func _secret_for(table: String) -> PackedByteArray:
+	if not _secrets.has(table):
+		_secrets[table] = InviteCode.new_secret()
+	return _secrets[table]
+
+
 func new_code() -> void:
 	if mode != Mode.HOSTING:
 		return
 	lobby.secret = InviteCode.new_secret()
+	_secrets[table_id] = lobby.secret
 	_make_code()
 
 
@@ -472,6 +483,7 @@ func stop() -> void:
 	_retire(_combat_reactions)
 	_combat_reactions = null
 	TableDice.clear()  # the table closed: chat and random tables fall back to their own dice
+	_drop_hero_keeper()
 	_sheet_waiting.clear()
 	_sky_check.clear()
 	_sky_shift_min = 0.0
@@ -596,6 +608,9 @@ func _on_host_player_joined(actor: String, display_name: String, _role: StringNa
 
 
 func _wire_seat(s: ClientSession) -> void:
+	if s == null or s.has_meta(&"net_wired"):
+		return  # once per seat (tests and screens may wire a seat that hosting already wired)
+	s.set_meta(&"net_wired", true)
 	s.lobby_changed.connect(_on_seat_lobby)
 	s.notice.connect(_on_notice)
 	s.turns_changed.connect(_on_seat_turns)
@@ -782,7 +797,30 @@ func _on_seat_refused(command_type: StringName, _code: StringName, _message: Str
 func _on_seat_lobby(view: Dictionary) -> void:
 	if mode == Mode.JOINED:
 		_keep_my_hero(view)
+		_ensure_hero_keeper()
 	lobby_changed.emit(view)
+
+
+## Phase 14 (sheet_ui's HeroCopy): a player's PC keeps versioned copies of their own heroes while seated
+## (HeroCopyKeeper, 1.5 s after each change and when the seat closes). The DM's PC has the host's saves.
+var _hero_keeper: Node = null
+
+
+func _ensure_hero_keeper() -> void:
+	if seat == null or seat.actor.is_empty():
+		return
+	if _hero_keeper != null and is_instance_valid(_hero_keeper):
+		if _hero_keeper.get("store") == seat.store:
+			return
+		_drop_hero_keeper()  # a reconnect made a new seat: keep copies from its store
+	_hero_keeper = HeroCopyKeeper.new(seat.store, seat.actor)
+	add_child(_hero_keeper)
+
+
+func _drop_hero_keeper() -> void:
+	if _hero_keeper != null and is_instance_valid(_hero_keeper):
+		_hero_keeper.queue_free()  # it keeps one last copy as it leaves
+	_hero_keeper = null
 
 
 ## A player keeps a copy of their character's save file on their own PC (MASTER_PLAN 4.4), in the

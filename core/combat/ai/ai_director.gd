@@ -10,6 +10,8 @@ extends RefCounted
 ##              another idea), or skip() (the DM plays it by hand).
 ##   auto    -> plans and plays it one step per tick(); hold() stops before the next step and hands the turn
 ##              to the DM.
+## A hit a hero could turn with Shield stops the turn (status "asking", `question`) until answer(): the same
+## question the DM's own attacks ask; the attack then lands against the AC as it is and the turn carries on.
 ## Switching a creature's mode at any moment (mid-round, mid-turn) calls mode_changed(): the rest of the turn
 ## is planned again from the state as it is now, so what was already done (movement used, the action spent)
 ## is never done twice, and the turn is ended at most once, and only if it is still this creature's turn
@@ -22,6 +24,7 @@ const WAITING := "waiting"    # a suggestion is on screen
 const RUNNING := "running"    # playing steps (auto, or the DM pressed Run)
 const HELD := "held"          # the DM took over this turn
 const DONE := "done"          # the plan is played; the turn is the DM's to end (or already ended)
+const ASKING := "asking"      # a hero may answer first (Shield): the turn waits for answer()
 
 var control: AiControl
 var turns: AiTurnRunner
@@ -37,6 +40,8 @@ var actor := ""
 ## What was done this turn, oldest first.
 var done_texts: Array[String] = []
 var last_error := ""
+## What the turn waits on while ASKING: {"kind": "shield", "target", "text", ...} ({} otherwise).
+var question: Dictionary = {}
 var nudge := 0
 var ignore: Array = []
 var _replans := 0
@@ -85,6 +90,7 @@ func _reset(to: String) -> void:
 	nudge = 0
 	ignore = []
 	_replans = 0
+	question = {}
 
 
 func _start(s: Dictionary, key: String) -> void:
@@ -128,7 +134,7 @@ func mode_changed() -> String:
 	if key_of(s) != turn_key:
 		return sync()
 	var cur := CombatState.current(s)
-	if cur.is_empty():
+	if cur.is_empty() or status == ASKING:
 		return status
 	var mode := control.mode_for(cur)
 	match mode:
@@ -173,6 +179,7 @@ func hold() -> void:
 func skip() -> void:
 	if status != DONE:
 		status = MANUAL
+		question = {}
 
 
 ## "Other target": plan again without the current target.
@@ -237,17 +244,52 @@ func tick() -> Result:
 		return _finish()
 	var r := turns.run_step(plan, step)
 	step += 1
+	if r.ok and (r.value as Dictionary).has("ask"):
+		question = (r.value as Dictionary)["ask"]
+		status = ASKING
+		return Result.success({"text": String(question.get("text", "")), "ask": question})
 	if not r.ok:
 		last_error = r.message
 		_replans += 1
 		if _replans <= 2:
 			_replan(state())
 			return Result.success({"text": "Plan changed: %s" % r.message})
+		if control.mode_for(CombatState.current(state())) == AiControl.AUTO:
+			# Auto never stalls a turn: a step that keeps failing is left out, the rest is played, the turn ends
+			var skipped := "Skipped a step (%s)." % r.message
+			done_texts.append(skipped)
+			return Result.success({"text": skipped, "skipped": true})
 		status = HELD
 		return r
 	var text := String((r.value as Dictionary).get("text", ""))
 	if not text.is_empty():
 		done_texts.append(text)
+	return r
+
+
+## The answer to the question the turn waits on (a hero's Shield: true casts it, false takes the hit). The
+## attack lands against the AC as it is then, and the turn carries on (Auto and Run keep playing).
+func answer(yes: bool) -> Result:
+	if status != ASKING or question.is_empty():
+		return Result.fail(&"no_question", "Nothing is waiting for an answer.")
+	var q := question
+	question = {}
+	status = RUNNING
+	if not is_my_turn():
+		sync()
+		return Result.success({"idle": true})
+	var r := turns.answer(plan, q, yes)
+	if not r.ok:
+		last_error = r.message
+		status = HELD
+		return r
+	var text := String((r.value as Dictionary).get("text", ""))
+	if not text.is_empty():
+		done_texts.append(text)
+	# switched while it asked: Manual hands the rest to the DM, Suggest shows what is left
+	var mode := control.mode_for(CombatState.current(state()))
+	if mode == AiControl.MANUAL:
+		status = MANUAL
 	return r
 
 

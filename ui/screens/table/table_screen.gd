@@ -103,6 +103,7 @@ func on_enter() -> void:
 		_on_lobby(Net.seat.lobby)
 	_refresh_dm_panel()
 	_on_selection([] as Array[String])
+	_register_actions()
 	if view.stream_models and is_inside_tree() and not view.map_id.is_empty():
 		_entry_screen = SceneLoadingScreen.new()
 		_entry_screen.open_in(get_tree())
@@ -387,6 +388,9 @@ func _refresh_dm_panel() -> void:
 		folder.tooltip_text = "Choose the folder of the interiors pack (the DM's pack of buildings and floors)."
 		int_row.add_child(folder)
 		dm_box.add_child(int_row)
+		var send := button("Send heroes…", &"FlatButton", func() -> void: open_send_heroes())
+		send.tooltip_text = "Put heroes (or everyone) somewhere else at once: another map, a door or stair there, or the world map."
+		dm_box.add_child(send)
 	_add_lighting(dm_box)
 	_add_terrain(dm_box)
 	_add_fire(dm_box)
@@ -953,10 +957,14 @@ func _add_interior_actions(id: String, tok: Dictionary) -> void:
 	if not st.has(InteriorModule.ROOT):
 		return
 	var hero := TokenModule.hero_of(tok)
+	if not hero.is_empty() and link.is_dm:
+		var send := button("Send %s to…" % String(tok.get("name", hero)), &"FlatButton", func() -> void: open_send_heroes([hero]))
+		send.tooltip_text = "Put %s on another map, by a door there, or on the world map." % String(tok.get("name", hero))
+		context_box.add_child(send)
 	if not hero.is_empty():
 		for p in TableInteriors.portals_near(st, view.map_id, tok, link.is_dm and link.eyes().is_empty()):
 			var pid := String(p.get("id", ""))
-			context_box.add_child(button("Go through %s (to %s)" % [TableInteriors.portal_label(p), TableInteriors.portal_destination(st, p)],
+			context_box.add_child(button(InteriorModule.portal_hint(st, p),
 				&"PrimaryButton", func() -> void: _go_through(pid, [hero])))
 	var h := TableInteriors.handling(st, view.map(), tok)
 	var held: Dictionary = h["held"]
@@ -995,6 +1003,179 @@ func _add_interior_actions(id: String, tok: Dictionary) -> void:
 	context_box.add_child(row)
 
 
+## The table's DM tools in the shared action tree (ui/help: the DM's tree, the Help bar's "Do it" and the
+## coach), bound to this screen. Same paths as the seeded guides, so these replace them while it's open.
+func _register_actions() -> void:
+	var dm := {"roles": "dm"}
+	var on_map := func(_ctx: Dictionary) -> bool: return is_inside_tree() and not view.map_id.is_empty()
+	var at_door := func(_ctx: Dictionary) -> bool: return not _portal.is_empty()
+	Actions.add("Places and doors/Send heroes…", "Put heroes (or everyone) somewhere else at once: another map, a door or stair there, or the world map.",
+		open_send_heroes.bind([]), dm.merged({"keywords": ["teleport", "move", "party", "map", "send"], "help": "world.teleport_party"}))
+	Actions.add("Places and doors/Teleport the party", "Everyone at once to another map, a door there, or the world map.",
+		open_send_heroes.bind([]), dm.merged({"keywords": ["teleport", "party", "everyone"], "help": "world.teleport_party"}))
+	Actions.add("Places and doors/Put one hero on another map", "Pick the hero and where: the party can split across maps.",
+		_act_send_selected, dm.merged({"keywords": ["split", "teleport", "hero"], "help": "world.teleport_party"}))
+	Actions.add("Places and doors/Bring everyone through this door", "With a door or stair picked on the board: every hero in play arrives through it.",
+		_act_bring, dm.merged({"keywords": ["teleport", "door", "gather"], "when": at_door}))
+	Actions.add("Scene and maps/Place a light…", "A standing torch where you click (the Table panel has campfires, lanterns, candles and braziers).",
+		_act_light, dm.merged({"keywords": ["light", "torch", "lamp"], "when": on_map}))
+	Actions.add("Scene and maps/Set something on fire", "Click a prop or a square: it burns, spreads each round you press Spread, and hurts what's in it.",
+		_act_fire, dm.merged({"keywords": ["fire", "burn", "flames"], "when": on_map}))
+	Actions.add("Scene and maps/Traps", "Click the square: a hidden pit trap. The Table panel has snares, darts and spiked pits.",
+		_act_trap, dm.merged({"keywords": ["trap", "pit", "hidden"], "when": on_map}))
+	Actions.add("Scene and maps/Difficult terrain and tall grass", "Click two corners: tall grass (light cover, small creatures hide in it).",
+		_act_grass, dm.merged({"keywords": ["terrain", "grass", "difficult", "cover"], "when": on_map}))
+
+
+func _act_send_selected() -> void:
+	open_send_heroes(_selected_heroes())
+
+
+func _act_bring() -> void:
+	if _portal.is_empty():
+		_on_message("Click a door or stair on the board first.", &"info")
+	else:
+		bring_everyone(_portal)
+
+
+func _act_light() -> void:
+	view.controller.ask_point("Click where the torch goes", func(cell: Vector2) -> void: place_light("torch", cell))
+
+
+func _act_fire() -> void:
+	view.controller.ask_point("Click what catches fire (a prop, or a bare square)", func(cell: Vector2) -> void: ignite_at(cell))
+
+
+func _act_trap() -> void:
+	view.controller.ask_point("Click the square the trap is on", _set_trap_at.bind("pit"))
+
+
+func _set_trap_at(cell: Vector2, kind: String) -> void:
+	view.request(TrapModule.SET, {"map": view.map_id, "trap": {"kind": kind, "at": [cell.x, cell.y]}})
+
+
+func _act_grass() -> void:
+	view.controller.ask_point("Click one corner of the grass", _grass_corner)
+
+
+func _grass_corner(a: Vector2) -> void:
+	view.controller.ask_point("Click the opposite corner", func(b: Vector2) -> void: add_terrain_rect("tall_grass", a, b))
+
+
+## The heroes of the selected minis (for "Put one hero on another map").
+func _selected_heroes() -> Array:
+	var out: Array = []
+	for id: String in view.selected:
+		var hero := TokenModule.hero_of(TableData.item(view.map(), "tokens", id))
+		if not hero.is_empty():
+			out.append(hero)
+	return out
+
+
+## The DM's "Send heroes" picker: which heroes (or everyone), where (a map or the world map), and the spot
+## there ("Any door in" it, or one of its doors and stairs). Sends InteriorModule.TELEPORT.
+func open_send_heroes(preselect: Array = []) -> void:
+	if link == null or not link.is_dm:
+		return
+	var st := view.state()
+	var dlg := AcceptDialog.new()
+	dlg.name = "SendHeroes"
+	dlg.title = "Send heroes"
+	dlg.ok_button_text = "Send"
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(420, 0)
+	dlg.add_child(box)
+	box.add_child(label("Who", &"H3"))
+	var everyone := CheckBox.new()
+	everyone.text = "Everyone"
+	everyone.tooltip_text = "Every hero in play, wherever they are now."
+	everyone.button_pressed = preselect.is_empty()
+	box.add_child(everyone)
+	var picks: Dictionary = {}   # hero id -> CheckBox
+	for hero in InteriorModule.heroes_in_play(st):
+		var cb := CheckBox.new()
+		cb.text = hero_name(st, hero)
+		cb.button_pressed = preselect.has(hero)
+		cb.disabled = everyone.button_pressed
+		picks[hero] = cb
+		box.add_child(cb)
+	everyone.toggled.connect(func(on: bool) -> void:
+		for cb: Variant in picks.values():
+			(cb as CheckBox).disabled = on)
+	box.add_child(label("Where", &"H3"))
+	var dests := InteriorModule.destinations(st)
+	var where := OptionButton.new()
+	where.tooltip_text = "The map (or the world map) they go to."
+	for d in dests:
+		where.add_item(String(d.get("name", d.get("space", ""))))
+	box.add_child(where)
+	var spot := OptionButton.new()
+	spot.tooltip_text = "Where on that map: any door into it, or a particular door or stair."
+	box.add_child(spot)
+	var fill_spots := func(i: int) -> void:
+		spot.clear()
+		if i < 0 or i >= dests.size():
+			return
+		var d: Dictionary = dests[i]
+		spot.add_item("Any door in %s" % String(d.get("name", "")) if String(d.get("space", "")) != InteriorModule.OVERLAND else "Where the party is on the world map")
+		for sp: Variant in d.get("spots", []):
+			spot.add_item(String((sp as Dictionary).get("label", "")))
+	where.item_selected.connect(fill_spots)
+	var here := 0
+	for i in dests.size():
+		if String(dests[i].get("space", "")) == view.map_id:
+			here = i
+	where.select(here)
+	fill_spots.call(here)
+	dlg.confirmed.connect(func() -> void:
+		var who: Variant = "all"
+		if not everyone.button_pressed:
+			var list: Array = []
+			for h: Variant in picks:
+				if (picks[h] as CheckBox).button_pressed:
+					list.append(String(h))
+			if list.is_empty():
+				_on_message("Tick who to send.", &"info")
+				return
+			who = list
+		var d: Dictionary = dests[maxi(where.selected, 0)]
+		var at: Array = []
+		var portal := ""
+		var k := spot.selected - 1
+		var spots: Array = d.get("spots", [])
+		if k >= 0 and k < spots.size():
+			at = (spots[k] as Dictionary).get("at", [])
+			portal = String((spots[k] as Dictionary).get("portal", ""))
+		send_heroes(who, String(d.get("space", "")), at, portal))
+	dlg.visibility_changed.connect(func() -> void:
+		if not dlg.visible:
+			dlg.queue_free())
+	add_child(dlg)
+	dlg.popup_centered()
+
+
+## Sends heroes (ids, or "all") to `space`, at a spot or by a door there (InteriorModule.teleport_command).
+func send_heroes(heroes: Variant, space: String, at: Array = [], portal: String = "") -> Result:
+	var c := InteriorModule.teleport_command(heroes, space, at, portal)
+	return view.request(StringName(c["type"]), c["payload"] as Dictionary)  # (a refusal shows as a message)
+
+
+## Every hero in play comes through door `portal_id`, onto this map.
+func bring_everyone(portal_id: String) -> Result:
+	return send_heroes("all", view.map_id, [], portal_id)
+
+
+## A hero's name for the DM's lists: their mini's name on any map, else the id.
+static func hero_name(st: Dictionary, hero: String) -> String:
+	for mid: Variant in TableData.maps(st):
+		var m := TableData.map_of(st, String(mid))
+		for tid: Variant in TableData.items(m, "tokens"):
+			var t := TableData.item(m, "tokens", String(tid))
+			if TokenModule.hero_of(t) == hero:
+				return String(t.get("name", hero))
+	return hero.capitalize()
+
+
 func _go_through(portal_id: String, heroes: Array) -> void:
 	var r := TableInteriors.go_through(view.request, portal_id, heroes)
 	if not r.ok and r.code == &"no_heroes":
@@ -1027,7 +1208,7 @@ func _show_portal(id: String) -> void:
 		_portal = ""
 		return
 	context_box.add_child(label(TableInteriors.portal_label(portal).capitalize(), &"H3"))
-	context_box.add_child(label("Leads to %s%s" % [TableInteriors.portal_destination(st, portal), " · locked" if bool(portal.get("locked", false)) else ""], &"Caption"))
+	context_box.add_child(label(InteriorModule.portal_hint(st, portal), &"Caption"))
 	var heroes: Array[String] = []
 	var names: Array[String] = []
 	var m := view.map()
@@ -1053,6 +1234,9 @@ func _show_portal(id: String) -> void:
 		row.add_child(button("Reveal" if hidden else "Hide", &"FlatButton", func() -> void:
 			view.request(InteriorModule.PORTAL_REVEAL, {"id": id, "hidden": not hidden})))
 		context_box.add_child(row)
+		var bring := button("Bring everyone here", &"FlatButton", func() -> void: bring_everyone(id))
+		bring.tooltip_text = "Every hero in play arrives through this door, on this map."
+		context_box.add_child(bring)
 
 
 func _on_swap(_map_id: String) -> void:

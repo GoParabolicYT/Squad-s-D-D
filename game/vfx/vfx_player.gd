@@ -640,13 +640,13 @@ func warm_up() -> void:
 		p.emitting = true
 		i += 1
 	var rib := MeshInstance3D.new()
-	var im := ImmediateMesh.new()
+	var im := ArrayMesh.new()
 	rib.mesh = im
 	rib.material_override = assets.mesh_add(VfxAssets.MODE_BOLT)
 	VfxBolt.ribbons(im, [{"pts": PackedVector3Array([Vector3(-1, 0, 0), Vector3(1, 0.2, 0)]), "w": 1.0}], cam.position, 0.2)
 	vp.add_child(rib)
 	var rib2 := MeshInstance3D.new()
-	var im2 := ImmediateMesh.new()
+	var im2 := ArrayMesh.new()
 	rib2.mesh = im2
 	rib2.material_override = assets.mesh_mix(VfxAssets.MIX_TENDRIL)
 	VfxBolt.ribbons(im2, [{"pts": PackedVector3Array([Vector3(-1, -0.5, 0), Vector3(1, -0.3, 0)]), "w": 1.0}], cam.position, 0.2)
@@ -2086,7 +2086,7 @@ func _update_mesh(tr: VfxTrack, x: float) -> void:
 
 func _update_ribbon(tr: VfxTrack, x: float) -> void:
 	var m := tr.node as MeshInstance3D
-	var im := m.mesh as ImmediateMesh
+	var im := m.mesh
 	if im == null:
 		return
 	var d := tr.data

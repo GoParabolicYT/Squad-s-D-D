@@ -5,4 +5,4 @@
 [node name="coffin_open" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(4.43961e-17, 0, 0.725043, 0, 0.725043, 0, -0.725043, 0, 4.43961e-17, 0, 0, 0)
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 0, 0, 0)

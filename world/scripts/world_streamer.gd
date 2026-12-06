@@ -179,7 +179,9 @@ func _process(delta: float) -> void:
 	var ground := data.base_at(cw[0], cw[2]) * data.height_scale
 	_wind_t += delta
 	RenderingServer.global_shader_parameter_set(&"world_view", Vector4(cp.x, cp.y, cp.z, cw[1] - ground))
-	RenderingServer.global_shader_parameter_set(&"world_wind", Vector4(0.8, 0.6, 1.0 + 0.35 * sin(_wind_t * 0.23), _wind_t))
+	var gust := 1.0 + 0.35 * sin(_wind_t * 0.23)
+	RenderingServer.global_shader_parameter_set(&"world_wind", Vector4(0.8, 0.6, gust, _wind_t))
+	EnvLibrary.set_wind(Vector2(0.8, 0.6), gust)  # the library's trees and plants on the sites sway in step
 	terrain.update_view(cw[0], cw[1], cw[2])
 	_follow_ocean(cp, maxf(cw[1] - ground, cw[1]))
 	content.update_content(delta)

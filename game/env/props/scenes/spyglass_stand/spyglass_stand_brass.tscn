@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/spyglass_stand/spyglass_stand.gltf" id="1_m"]
+
+[node name="spyglass_stand_brass" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.973515, 0, 0, 0, 0.973515, 0, 0, 0, 0.973515, 0, 0, 0)

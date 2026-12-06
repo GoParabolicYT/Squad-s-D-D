@@ -23,7 +23,7 @@ const RESET_MOVES := &"table.token.reset_moves"
 const MOVED := &"table.token.moved"
 
 const DM_FIELDS := ["name", "owner", "hero", "model", "anim_set", "size", "elevation", "facing", "conditions", "hp", "hp_visible",
-	"light", "vision", "speed", "moved_ft", "hidden", "color", "flying", "pose", "variant", "spotted"]
+	"light", "vision", "speed", "moved_ft", "hidden", "color", "flying", "pose", "variant", "spotted", "model_key"]
 const OWNER_FIELDS := ["facing", "elevation", "light", "flying"]
 const HP_VISIBILITY := ["dm", "owner", "party", "all"]
 
@@ -62,6 +62,7 @@ static func sanitize(raw: Dictionary, id: String, map: Dictionary) -> Dictionary
 	return {"id": id, "name": TableModule.text(raw.get("name"), TableData.limit("name", 64), "Token"),
 		"owner": TableModule.text(raw.get("owner"), 64), "hero": TableModule.text(raw.get("hero"), 64),
 		"model": TableModule.text(raw.get("model"), 256),
+		"model_key": TableModule.text(raw.get("model_key"), 64),
 		"anim_set": TableModule.text(raw.get("anim_set"), 32, "base_m"), "size": size, "x": p.x, "y": p.y,
 		"elevation": TableModule.number(raw.get("elevation"), 0.0, -1000.0, 10000.0),
 		"facing": TableModule.number(raw.get("facing"), 90.0, -360.0, 360.0), "conditions": conditions, "hp": hp,

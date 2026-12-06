@@ -43,6 +43,10 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
 - Dice stream's live roll cards attached in `roll_cards_slot` (`DiceRollCards.attach`).
 - Roll outcomes on the board (phase 12): each shown roll card plays vfx's `play_roll_outcome` over the roller's
   token (`_on_roll_shown`; silent, the tray plays the stings; a roller with no token here shows nothing).
+- UX audit P1 #19 (ui_table's half): the player HUD's "<n> ft" is the movement left this turn
+  (`CombatState.movement_left`, battle's: the budget less what the token walked).
+- Game Log: `net.root` (a catch-up of the shared state) and `chat.log.trimmed` are in `GameLog.SKIP_TYPES`, so
+  players no longer see "The table caught up." after every camera move or note.
 
 ## 1. The AI preview's target ring (rest of D2-AI-01)
 
@@ -58,25 +62,9 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
 - **Test:** in mirror `ui_table`, `--filter=test_the_ai_preview_is_drawn_on_the_board`.
 - **Do not break:** `_ai_path_shown`: the table clears only a path it drew, so a move the DM is dragging stays.
 
-## 2. Movement left on the player's HUD (UX audit P1 #19, ui_table's half)
+## 2. Waiting on other streams (found while testing ui_table)
 
-- **What:** the HUD's "<n> ft" shows the movement left this turn (5e), not the turn's full allowance.
-- **Where:** `ui/screens/game_table/player_hud.gd`, the `move_label.text` line after the action pips (about line 192).
-- **Done:** nothing on the HUD yet; battle is adding `CombatState.movement_left(state, c)` (economy.movement minus
-  the token's moved_ft this turn; it works on a player's projected state).
-- **Next exact step:** once `static func movement_left` is in `core/combat/combat_state.gd` in the live folder,
-  replace the line with `move_label.text = "%d ft" % CombatState.movement_left(state, c)`. Not before: a call to a
-  missing static function is a parse error that stops the whole project compiling.
-- **Test:** in mirror `ui_table`, `--filter=test_game_table|test_combat_net`.
-- **Do not break:** the HUD reads only `CombatState` helpers, never the battle module.
-
-## 3. Waiting on other streams (found while testing ui_table)
-
-- **net:** the "net.root" event has no sentence, so `test_game_table_log.gd ::
-  test_every_event_type_the_table_knows_has_a_sentence` is red. The describers are net's.
 - **cabin:** `test_app_boot` is red: CabinScene connects its `loaded` signal twice.
-- **battle:** UX audit P1 #19. Nothing subtracts `economy.movement` when a token moves (only Dash adds, near
-  `combat_module.gd:2041`); `CombatState.movement_left` is battle's (see item 2 for the HUD side).
 - **battle:** with the battle panel closed, the table plays only "turn.yours". The fight's other sounds and its
   music come from the battle's own presenter.
 - **table:** UX audit P0 #8 (table's part). `table_screen.gd`'s DM panel needs a scroll at 720 px tall and actor

@@ -31,7 +31,9 @@ const HOME_SELF := "self"
 const KINDS: Array[String] = ["pc", "monster", "npc"]
 ## prompt_riders: an on-hit rider's save (a ghoul's paralysis) waits for the DM's "Roll" (or a result by hand)
 ## instead of rolling with the attack.
-const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false}
+## auto_traits: monster traits that change the numbers apply by themselves (a boar's Relentless keeps it at 1 HP);
+## off, the DM applies them by hand.
+const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false, "auto_traits": true}
 
 
 static func blank() -> Dictionary:
@@ -364,6 +366,29 @@ static func speed(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
 
 
 ## The combatant with this token on this map ({} when none).
+## Movement left this turn, in feet: the turn's budget (economy "movement": speed, plus Dash) less what its token
+## has walked since the turn began (the table counts that on the token as "moved_ft", and each turn start resets
+## it). Works on a player's projected state too: their own economy and the token they see.
+static func movement_left(state: Dictionary, c: Dictionary) -> int:
+	var eco: Variant = c.get("economy", {})
+	var budget := int((eco as Dictionary).get("movement", 0)) if eco is Dictionary else 0
+	var tok := token_of(state, c)
+	if tok.is_empty():
+		return maxi(0, budget)
+	return maxi(0, budget - roundi(float(tok.get("moved_ft", 0.0))))
+
+
+## For the table's move check: the feet this token may still walk. In a fight, on its combatant's own turn, the
+## battle's budget (movement_left, Dash included); -1.0 otherwise (the table's own rule applies).
+static func token_movement_left(state: Dictionary, map_id: String, token_id: String) -> float:
+	if not is_active(state):
+		return -1.0
+	var c := by_token(state, map_id, token_id)
+	if c.is_empty() or current_id(state) != String(c.get("id", "")):
+		return -1.0
+	return float(movement_left(state, c))
+
+
 static func by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary:
 	for v: Variant in combatants(state).values():
 		var ref := token_ref(v as Dictionary)

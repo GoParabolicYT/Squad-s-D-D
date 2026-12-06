@@ -240,6 +240,7 @@ func test_the_cabin_uses_capped_library_files() -> void:
 
 
 ## Every node under `node` (SubViewports left out) whose name starts with `prefix`.
+## (Repeated parts are added with readable names, Herbs, Herbs2..., so a prefix finds them all.)
 func _named(node: Node, prefix: String, out: Array[Node]) -> void:
 	if String(node.name).begins_with(prefix):
 		out.append(node)

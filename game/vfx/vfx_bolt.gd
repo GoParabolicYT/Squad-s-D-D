@@ -49,18 +49,32 @@ static func _perp(rng: RandomNumberGenerator, dir: Vector3) -> Vector3:
 	return p.normalized() if p.length() > 0.0001 else Vector3.UP.cross(dir).normalized()
 
 
-## Writes camera-facing strips for polylines into an ImmediateMesh: UV.x runs along each line (0 = first
-## point), UV.y across it (0..1). `widths` gives a width per line (metres); `taper` narrows the far end.
-static func ribbons(im: ImmediateMesh, lines: Array, cam: Vector3, width: float, taper: float = 0.0) -> void:
-	im.clear_surfaces()
-	var any := false
-	for l: Variant in lines:
-		if ((l as Dictionary)["pts"] as PackedVector3Array).size() >= 2:
-			any = true
-			break
-	if not any:
+## Writes camera-facing strips for polylines into a mesh (an ArrayMesh in one call; an ImmediateMesh vertex by
+## vertex): UV.x runs along each line (0 = first point), UV.y across it (0..1). Each line's "w" scales `width`
+## (metres); `taper` narrows the far end. The normal of every vertex points at the camera.
+static func ribbons(mesh: Mesh, lines: Array, cam: Vector3, width: float, taper: float = 0.0) -> void:
+	var am := mesh as ArrayMesh
+	var im := mesh as ImmediateMesh
+	if am != null:
+		am.clear_surfaces()
+	elif im != null:
+		im.clear_surfaces()
+	else:
 		return
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 0
+	for l: Variant in lines:
+		var c := ((l as Dictionary)["pts"] as PackedVector3Array).size()
+		if c >= 2:
+			segs += c - 1
+	if segs == 0:
+		return
+	var verts := PackedVector3Array()
+	verts.resize(segs * 6)
+	var norms := PackedVector3Array()
+	norms.resize(segs * 6)
+	var uvs := PackedVector2Array()
+	uvs.resize(segs * 6)
+	var k := 0
 	for l: Variant in lines:
 		var ld: Dictionary = l
 		var pts: PackedVector3Array = ld["pts"]
@@ -70,31 +84,47 @@ static func ribbons(im: ImmediateMesh, lines: Array, cam: Vector3, width: float,
 			continue
 		var prev_l := Vector3.ZERO
 		var prev_r := Vector3.ZERO
+		var inv := 1.0 / float(n - 1)
 		for i in n:
 			var p := pts[i]
 			var d := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]).normalized()
 			var to_cam := (cam - p).normalized()
 			var side := d.cross(to_cam)
 			side = side.normalized() if side.length() > 0.0001 else Vector3.RIGHT
-			var u := float(i) / float(n - 1)
+			var u := float(i) * inv
 			var hw := w * 0.5 * (1.0 - taper * u)
 			var pl := p - side * hw
 			var pr := p + side * hw
 			if i > 0:
-				im.surface_set_normal(to_cam)
-				var u0 := float(i - 1) / float(n - 1)
-				im.surface_set_uv(Vector2(u0, 0.0))
-				im.surface_add_vertex(prev_l)
-				im.surface_set_uv(Vector2(u0, 1.0))
-				im.surface_add_vertex(prev_r)
-				im.surface_set_uv(Vector2(u, 1.0))
-				im.surface_add_vertex(pr)
-				im.surface_set_uv(Vector2(u0, 0.0))
-				im.surface_add_vertex(prev_l)
-				im.surface_set_uv(Vector2(u, 1.0))
-				im.surface_add_vertex(pr)
-				im.surface_set_uv(Vector2(u, 0.0))
-				im.surface_add_vertex(pl)
+				var u0 := float(i - 1) * inv
+				verts[k] = prev_l
+				uvs[k] = Vector2(u0, 0.0)
+				verts[k + 1] = prev_r
+				uvs[k + 1] = Vector2(u0, 1.0)
+				verts[k + 2] = pr
+				uvs[k + 2] = Vector2(u, 1.0)
+				verts[k + 3] = prev_l
+				uvs[k + 3] = Vector2(u0, 0.0)
+				verts[k + 4] = pr
+				uvs[k + 4] = Vector2(u, 1.0)
+				verts[k + 5] = pl
+				uvs[k + 5] = Vector2(u, 0.0)
+				for j in 6:
+					norms[k + j] = to_cam
+				k += 6
 			prev_l = pl
 			prev_r = pr
+	if am != null:
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = norms
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in k:
+		im.surface_set_normal(norms[j])
+		im.surface_set_uv(uvs[j])
+		im.surface_add_vertex(verts[j])
 	im.surface_end()

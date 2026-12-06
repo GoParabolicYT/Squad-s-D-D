@@ -874,13 +874,13 @@ static func _tall_grass(o: WorldPropKit.Out, g: Dictionary, rng: RandomNumberGen
 
 
 ## Meadow ground under tall grass ("turf": a colour): thatch-textured tiles that follow the ground, every 3 m
-## over the zones, so bare rock on a hillside reads as matted grass between the clumps. Never on the trodden
-## paths, whose own tiles lie there.
+## over the inner part of the zones (where the clumps stand thick), so bare rock on a hillside reads as matted
+## grass between the clumps. Never on the trodden paths, whose own tiles lie there.
 static func _turf(o: WorldPropKit.Out, zones: Array, paths: Array, pw: float, c: Color, rng: RandomNumberGenerator) -> void:
 	const STEP := 3.0
 	for zone: Variant in zones:
 		var zc := Vector2(float((zone as Array)[0]), float((zone as Array)[1]))
-		var r := float((zone as Array)[2]) * 0.92
+		var r := float((zone as Array)[2]) * 0.7  # inside the thick of the grass: the thinning edge shows the ground
 		var x := -r
 		while x <= r:
 			var z := -r
@@ -906,8 +906,14 @@ static func _turf(o: WorldPropKit.Out, zones: Array, paths: Array, pw: float, c:
 				var up := Vector3(o.ground(q.x - 1.0, q.y) - o.ground(q.x + 1.0, q.y), 2.0, o.ground(q.x, q.y - 1.0) - o.ground(q.x, q.y + 1.0)).normalized()
 				var fwd := (Vector3.FORWARD - up * Vector3.FORWARD.dot(up)).normalized()
 				var right := up.cross(fwd).normalized()
+				# the outer band's tiles shrink and turn, so the turf ends in loose patches, not a stepped square edge
+				var k := clampf((r - q.distance_to(zc)) / (r * 0.35), 0.35, 1.0)
+				if k < 1.0:
+					var yaw := rng.randf() * TAU
+					fwd = fwd.rotated(up, yaw)
+					right = right.rotated(up, yaw)
 				var tint := c * rng.randf_range(0.85, 1.12)
-				WorldCellBuilder.push(o.batches, "path_tile", Basis(right * 3.4, up * 0.3, fwd * 3.4), Vector3(q.x, h, q.y) - up * (0.3 - 0.015), Color(tint.r, tint.g, tint.b, 0.701))
+				WorldCellBuilder.push(o.batches, "path_tile", Basis(right * 3.4 * k, up * 0.3, fwd * 3.4 * k), Vector3(q.x, h, q.y) - up * (0.3 - 0.015), Color(tint.r, tint.g, tint.b, 0.701))
 			x += STEP
 
 

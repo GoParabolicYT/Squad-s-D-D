@@ -5,7 +5,15 @@ assets/audio) has its own handoff: docs/qa/handoff/audio_synth.md.
 
 How to test:
 - `bash tools/dev/mirror_test.sh <name> --with=assets --filter=test_audio` runs test_audio_catalog, test_audio_director,
-  test_audio_sound_test and test_audio_table. All 4 files are green with the files as landed: 24 tests.
+  test_audio_sound_test and test_audio_table: 25 tests.
+  - At 06:43 all 4 files were green with the files as landed.
+  - So were the suites that touch the files edited outside game/audio: test_combat_screen, test_combat_spell_screen,
+    test_combat_tokens, test_encounter_ambush, test_interior*, test_game_table, test_codex_ui and test_session_ui.
+    That run had 105 passed.
+  - The only failures in it were load errors in the powers stream's WorldFxView (test_powers, test_powers_sky,
+    test_app_boot).
+  - Godot segfaults on exit after the summary in runs that include the combat and table suites. Other streams' runs
+    show it too, so it isn't from audio.
 - The Sound Test scene (game/audio/sound_test.tscn) plays every sound, music state and ambience scene, plus the main-theme
   reprise and the intensity layer.
 

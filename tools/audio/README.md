@@ -102,7 +102,10 @@ tools/audio/
   lantern_music4.py       reprises of the menu theme (one-shot), Greenhaven day / night / town
   lantern_music5.py       a small arranger (`place`) and the themes for places: Aranthor day / night / town, a quiet
                           house, a cave, and a day theme for each other kingdom
-  lantern_ambience3.py    more beds (day and night per environment, rain, storm, snow, deep places) and the spots
+  lantern_music6.py       combat for the big monsters (ogres, trolls, giants) + its _hi layer and intro sting
+  lantern_music7.py       the realms by night: each realm's day tune set for the dark (uses lantern_music5.place)
+  lantern_ambience3.py    more beds (day and night per environment, rain, storm, snow, deep places, a cellar) and
+                          the spots
 assets/audio/
   audio_catalog.json      generated: id, category, files, volume_db, pitch_variation, loop, bus, tags, seconds,
                           source (the function and seed that render it) and licence
@@ -140,7 +143,7 @@ fixes them), and the director also sets `loop` on the stream when it loads it.
 | Stings | same as SFX | -15 |
 | Music, batch 2 | as music | combat variety -20, the `_hi` layers -22 (boss_hi -21: they sit on top of a full track), place day / night themes -24, towns -21, cave -23 |
 | Reprises | as music (category `reprise`, one-shot) | -22 (night -23, fiddle -21) |
-| Ambience, batch 2 | as ambience | -26 (rain_heavy, wind_storm, tavern_bard -24, rain_roof -25, snow_hush -29) |
+| Ambience, batch 2 | as ambience | -26 (rain_heavy, wind_storm, tavern_bard -24, rain_roof -25, cellar -27, snow_hush -29) |
 | Spots | as SFX (category `spot`, mono, Ambience bus) | -26: they are sprinkled over a bed, never in front of it |
 | Dice result stings | as SFX | -24 (`dice.roll_success`, `roll_fail`, `roll_nat20`, `roll_nat1`, all under 1.5 s) |
 
@@ -187,7 +190,8 @@ at the peak ceiling a few dB under their target: they still read as loud because
   quavering hoot); the burning building has a gusting roar, timbers splitting and groaning and the odd
   collapse; the goblin camp is chatter muffled by a tunnel, a cook fire and hens.
 - **Ambience, batch 2** (lantern_ambience3.py): day and night beds per environment (fields, forests, villages,
-  houses, rivers, a graveyard, ruins, a cave, a deep dungeon), heavy rain, rain on a roof, a dry gale and a
+  houses, rivers, a graveyard, ruins, a cave, a deep dungeon, the mountains; nights for the swamp, the coast and
+  the town; a cellar under a lived-in house), heavy rain, rain on a roof, a dry gale and a
   snowy hush, 70-92 s long and mostly not 64 s, so stacked beds drift against each other. New critters:
   katydids, toad trills, bullfrogs, the tawny owl's sharp "ke-wick", an eagle owl's deep hoot, sparrows, blackbirds, a cuckoo,
   larks, chaffinches, crows, rats; plus a smithy, carts, doors, gates and settling timbers. Peaks are softened
@@ -228,12 +232,14 @@ back down and climbs again), answered by **C - A . G F | E . D D**.
 | Combat: brawl (1:48) | 52 bars of 8/8 at 116 | a D Dorian reel built on the motif: fiddle, cittern, bodhran, chopping bass; `_hi` adds stamping, claps, bones and a second fiddle |
 | Combat: goblins (1:41) | 64 bars at 152 | the motif skittering on a xylophone, sneaky pizzicato, a reedy bassoon, piccolo jeers |
 | Combat: bandits (1:52) | 56 bars at 120 | a field-drum march with the motif as the march tune in the brass |
-| Combat intro stings | 2-4 s | one per combat flavour, each a fragment of its track (screech, horn call, xylophone run, snare roll, fiddle run) |
+| Combat: monsters (1:47) | 48 bars at 108 | ogres, trolls, giants: a half-time stomp, the motif augmented in the low brass over a 3+3+2 string crunch, choir roars, a high string lament in the middle |
+| Combat intro stings | 2-4 s | one per combat flavour, each a fragment of its track (screech, horn call, xylophone run, snare roll, fiddle run, two stomps and a roar) |
 | Reprises (one-shot, 65-90 s) | the menu theme's tune and chords | solo harp; slow flute at night; on the road (walking pizzicato); the tavern fiddler |
 | Greenhaven day / night / town | 6/8, 3/4, 3/4 (village dance) | the motif in compound time on a recorder / a celesta music box / the dance tune |
 | Aranthor day / night / town | 4/4 at 80, 6/8 barcarolle, hornpipe | a stately horn tune; harp rocking like the swell with a far horn; fiddle and whistle in D Mixolydian |
 | House, cave | 3/4 at 63; 4/4 at 56 | a lute and a soft recorder; celesta drops echoing over a drone |
 | Kingdom day themes | 100-128 s each | Frosthaven: high strings and celesta in 3/4. Zephyrcliff: a flute lament in D Phrygian. Drakonia: low brass, anvils, big drums. Xanthe: D Lydian harp and celesta. Emberwood: 6/8 whistle. Mirefen: bassoon over a drone. Sunreach: bright strumming and tambourine |
+| Kingdom night themes | 100-112 s each | the same realm's day tune, slower and softer: celesta, alto flute and low strings over a choir or warm pad, bells, no drums (Drakonia keeps a smouldering string pulse and a heartbeat) |
 | Dice result stings | 0.96-1.46 s | success: a chime rising a fifth (the motif's first step); nat 20: the motif's head as a tiny fanfare; fail and nat 1: a soft thud, a muted brass slide down a fifth ("unlucky, not unkind") |
 
 ## Audit
@@ -251,36 +257,99 @@ the seam by design while the waveform itself is continuous.
 | ambience/amb_arcane_hum.ogg | 64.0 s | yes | -26.9 | -22.6 | -13.5 | 0 | 0.32x, +0.2 dB |
 | ambience/amb_blizzard.ogg | 72.0 s | yes | -21.1 | -16.5 | -6.7 | 0 | 0.18x, +2.4 dB |
 | ambience/amb_campfire.ogg | 64.0 s | yes | -28.3 | -23.9 | -1.0 | 0 | 0.13x, -1.8 dB |
+| ambience/amb_cave_deep.ogg | 86.0 s | yes | -26.1 | -19.0 | -9.4 | 0 | 0.10x, +1.0 dB |
 | ambience/amb_cave_drips.ogg | 64.0 s | yes | -26.2 | -19.8 | -6.0 | 0 | 0.52x, -3.8 dB |
+| ambience/amb_cellar.ogg | 68.0 s | yes | -27.1 | -16.2 | -10.3 | 0 | 0.10x, +0.7 dB |
+| ambience/amb_coast_night.ogg | 86.0 s | yes | -26.1 | -17.3 | -9.8 | 0 | 0.08x, -1.6 dB |
 | ambience/amb_cottage.ogg | 64.0 s | yes | -27.2 | -20.3 | -8.5 | 0 | 0.01x, +3.5 dB |
 | ambience/amb_dungeon.ogg | 72.0 s | yes | -26.0 | -15.7 | -4.9 | 0 | 0.07x, +0.7 dB |
+| ambience/amb_dungeon_deep.ogg | 92.0 s | yes | -26.1 | -17.1 | -7.3 | 0 | 0.58x, -0.0 dB |
+| ambience/amb_field_day.ogg | 78.0 s | yes | -26.1 | -18.5 | -7.9 | 0 | 0.19x, -0.3 dB |
+| ambience/amb_field_night.ogg | 76.0 s | yes | -26.1 | -21.6 | -4.2 | 0 | 0.14x, -2.4 dB |
 | ambience/amb_fire_large.ogg | 64.0 s | yes | -24.3 | -18.4 | -5.7 | 0 | 0.18x, +1.3 dB |
 | ambience/amb_forest_day.ogg | 64.0 s | yes | -26.1 | -16.3 | -8.8 | 0 | 0.11x, -0.3 dB |
+| ambience/amb_forest_day_2.ogg | 82.0 s | yes | -26.0 | -17.1 | -9.1 | 0 | 0.08x, +0.3 dB |
 | ambience/amb_forest_night.ogg | 64.0 s | yes | -26.0 | -19.5 | -5.1 | 0 | 0.05x, +1.3 dB |
+| ambience/amb_forest_night_2.ogg | 88.0 s | yes | -26.0 | -20.3 | -2.1 | 0 | 0.11x, -0.7 dB |
 | ambience/amb_goblin_camp.ogg | 64.0 s | yes | -27.2 | -18.7 | -7.8 | 0 | 0.23x, -1.6 dB |
 | ambience/amb_grass_rustle.ogg | 64.0 s | yes | -22.6 | -15.3 | -1.9 | 0 | 0.03x, +0.6 dB |
+| ambience/amb_graveyard_night.ogg | 80.0 s | yes | -26.0 | -16.1 | -8.3 | 0 | 0.10x, -2.0 dB |
+| ambience/amb_house_night.ogg | 74.0 s | yes | -26.0 | -20.2 | -10.7 | 0 | 0.43x, -0.8 dB |
 | ambience/amb_lava.ogg | 64.0 s | yes | -25.0 | -19.0 | -7.8 | 0 | 0.04x, -3.8 dB |
 | ambience/amb_meadow_day.ogg | 64.0 s | yes | -26.0 | -17.8 | -9.0 | 0 | 0.06x, -0.4 dB |
 | ambience/amb_meadow_hush.ogg | 64.0 s | yes | -29.2 | -25.8 | -15.1 | 0 | 0.66x, +0.2 dB |
 | ambience/amb_meadow_night.ogg | 64.0 s | yes | -26.1 | -18.3 | -8.2 | 0 | 0.25x, -1.9 dB |
 | ambience/amb_mountain_wind.ogg | 72.0 s | yes | -25.1 | -19.5 | -9.5 | 0 | 0.24x, +1.0 dB |
+| ambience/amb_mountains_day.ogg | 84.0 s | yes | -26.1 | -19.3 | -10.2 | 0 | 0.63x, +0.0 dB |
+| ambience/amb_mountains_night.ogg | 90.0 s | yes | -26.0 | -19.9 | -8.9 | 0 | 0.18x, -1.4 dB |
+| ambience/amb_rain_heavy.ogg | 84.0 s | yes | -24.0 | -23.3 | -13.8 | 0 | 0.41x, +0.7 dB |
 | ambience/amb_rain_light.ogg | 64.0 s | yes | -26.1 | -23.9 | -14.4 | 0 | 0.35x, -1.5 dB |
+| ambience/amb_rain_roof.ogg | 78.0 s | yes | -25.2 | -23.0 | -12.2 | 0 | 0.49x, -0.3 dB |
 | ambience/amb_river.ogg | 64.0 s | yes | -26.1 | -24.8 | -13.6 | 0 | 0.25x, -0.9 dB |
+| ambience/amb_river_night.ogg | 84.0 s | yes | -26.2 | -19.5 | -11.7 | 0 | 0.51x, -0.6 dB |
+| ambience/amb_ruins_day.ogg | 74.0 s | yes | -26.9 | -19.6 | -2.1 | 0 | 0.47x, +0.2 dB |
 | ambience/amb_ruins_wind.ogg | 72.0 s | yes | -26.1 | -18.2 | -2.3 | 0 | 0.29x, -0.1 dB |
 | ambience/amb_sea_shore.ogg | 72.0 s | yes | -24.9 | -16.4 | -6.8 | 0 | 0.02x, -0.4 dB |
+| ambience/amb_snow_hush.ogg | 70.0 s | yes | -29.5 | -20.8 | -1.8 | 0 | 0.34x, +0.8 dB |
 | ambience/amb_storm.ogg | 72.0 s | yes | -20.0 | -17.4 | -4.4 | 0 | 0.23x, -0.2 dB |
 | ambience/amb_swamp.ogg | 64.0 s | yes | -26.3 | -16.0 | -7.1 | 0 | 0.14x, -1.2 dB |
+| ambience/amb_swamp_night.ogg | 82.0 s | yes | -26.1 | -19.0 | -11.6 | 0 | 0.39x, -3.4 dB |
 | ambience/amb_tavern.ogg | 64.0 s | yes | -24.8 | -18.4 | -3.1 | 0 | 0.77x, -0.7 dB |
+| ambience/amb_tavern_bard.ogg | 90.0 s | yes | -24.0 | -18.6 | -8.8 | 0 | 0.20x, +5.9 dB |
 | ambience/amb_town_crowd.ogg | 64.0 s | yes | -26.0 | -19.9 | -8.2 | 0 | 0.59x, -4.6 dB |
+| ambience/amb_town_night.ogg | 76.0 s | yes | -26.2 | -18.9 | -9.8 | 0 | 0.80x, +1.0 dB |
+| ambience/amb_village_day.ogg | 80.0 s | yes | -26.3 | -18.9 | -8.7 | 0 | 0.18x, +1.0 dB |
+| ambience/amb_village_night.ogg | 70.0 s | yes | -26.0 | -19.2 | -6.6 | 0 | 0.11x, +0.8 dB |
+| ambience/amb_wind_storm.ogg | 88.0 s | yes | -24.1 | -16.6 | -8.1 | 0 | 0.16x, -1.4 dB |
+| music/music_aranthor_day.ogg | 102.0 s | yes | -23.9 | -18.8 | -11.8 | 0 | 0.29x, -0.3 dB |
+| music/music_aranthor_night.ogg | 103.6 s | yes | -23.9 | -20.0 | -11.5 | 0 | 0.25x, -0.1 dB |
+| music/music_aranthor_town.ogg | 101.5 s | yes | -20.9 | -15.7 | -6.2 | 0 | 0.12x, +9.7 dB |
 | music/music_boss.ogg | 121.9 s | yes | -19.0 | -14.9 | -4.7 | 0 | 0.22x, +0.8 dB |
+| music/music_boss_hi.ogg | 121.9 s | yes | -21.0 | -16.9 | -6.7 | 0 | 0.18x, +2.6 dB |
+| music/music_cave.ogg | 111.4 s | yes | -22.9 | -15.5 | -7.3 | 0 | 0.08x, +1.0 dB |
 | music/music_combat.ogg | 118.3 s | yes | -20.0 | -15.5 | -3.5 | 0 | 0.06x, +4.3 dB |
+| music/music_combat_bandits.ogg | 112.0 s | yes | -20.0 | -16.0 | -5.4 | 0 | 0.34x, -1.5 dB |
+| music/music_combat_bandits_hi.ogg | 112.0 s | yes | -22.0 | -18.0 | -6.7 | 0 | 0.15x, -1.6 dB |
+| music/music_combat_beasts.ogg | 106.7 s | yes | -20.0 | -15.9 | -6.2 | 0 | 0.07x, -0.7 dB |
+| music/music_combat_beasts_hi.ogg | 106.7 s | yes | -22.0 | -17.1 | -6.4 | 0 | 0.17x, +2.0 dB |
+| music/music_combat_brawl.ogg | 107.6 s | yes | -20.0 | -16.1 | -7.0 | 0 | 0.13x, +4.4 dB |
+| music/music_combat_brawl_hi.ogg | 107.6 s | yes | -22.0 | -19.3 | -4.5 | 0 | 0.10x, +10.6 dB |
+| music/music_combat_goblins.ogg | 101.1 s | yes | -19.9 | -16.0 | -4.5 | 0 | 0.12x, -0.5 dB |
+| music/music_combat_goblins_hi.ogg | 101.1 s | yes | -22.0 | -19.1 | -8.8 | 0 | 0.19x, +0.3 dB |
+| music/music_combat_hi.ogg | 118.3 s | yes | -22.0 | -17.3 | -7.1 | 0 | 0.28x, -4.2 dB |
+| music/music_combat_monsters.ogg | 106.7 s | yes | -20.0 | -15.8 | -4.3 | 0 | 0.26x, +0.4 dB |
+| music/music_combat_monsters_hi.ogg | 106.7 s | yes | -22.0 | -18.0 | -7.0 | 0 | 0.13x, +4.4 dB |
+| music/music_combat_undead.ogg | 109.1 s | yes | -20.0 | -15.4 | -5.1 | 0 | 0.59x, -0.3 dB |
+| music/music_combat_undead_hi.ogg | 109.1 s | yes | -22.1 | -18.7 | -8.1 | 0 | 0.24x, +3.3 dB |
+| music/music_drakonia_day.ogg | 104.3 s | yes | -23.9 | -19.2 | -9.0 | 0 | 0.07x, +10.5 dB |
+| music/music_drakonia_night.ogg | 106.7 s | yes | -23.9 | -19.4 | -10.5 | 0 | 0.17x, +6.3 dB |
 | music/music_dungeon.ogg | 152.0 s | yes | -22.9 | -16.4 | -6.2 | 0 | 0.05x, +8.1 dB |
+| music/music_emberwood_day.ogg | 102.0 s | yes | -23.9 | -19.6 | -10.9 | 0 | 0.05x, +1.2 dB |
+| music/music_emberwood_night.ogg | 110.8 s | yes | -23.9 | -19.4 | -11.9 | 0 | 0.11x, +0.9 dB |
 | music/music_explore_1.ogg | 160.0 s | yes | -23.9 | -20.0 | -11.5 | 0 | 0.25x, +0.1 dB |
 | music/music_explore_2.ogg | 160.0 s | yes | -24.0 | -20.1 | -10.2 | 0 | 0.39x, +3.5 dB |
+| music/music_frosthaven_day.ogg | 105.0 s | yes | -23.9 | -19.2 | -11.7 | 0 | 0.13x, +0.0 dB |
+| music/music_frosthaven_night.ogg | 102.0 s | yes | -23.9 | -18.0 | -10.2 | 0 | 0.15x, +1.2 dB |
+| music/music_greenhaven_day.ogg | 102.9 s | yes | -23.9 | -19.7 | -11.6 | 0 | 0.05x, +5.5 dB |
+| music/music_greenhaven_night.ogg | 108.0 s | yes | -23.9 | -18.0 | -11.0 | 0 | 0.05x, +2.0 dB |
+| music/music_greenhaven_town.ogg | 103.6 s | yes | -20.9 | -16.2 | -9.4 | 0 | 0.07x, +12.6 dB |
+| music/music_house_quiet.ogg | 102.9 s | yes | -23.9 | -20.0 | -11.5 | 0 | 0.08x, +7.8 dB |
 | music/music_menu.ogg | 176.8 s | yes | -19.9 | -15.6 | -4.9 | 0 | 0.18x, +1.6 dB |
+| music/music_mirefen_day.ogg | 116.4 s | yes | -23.9 | -20.1 | -11.3 | 0 | 0.27x, +5.9 dB |
+| music/music_mirefen_night.ogg | 112.0 s | yes | -24.0 | -19.5 | -11.1 | 0 | 0.37x, +3.2 dB |
+| music/music_reprise_fiddle.ogg | 65.2 s |  | -21.0 | -17.7 | -7.8 | 0 |  |
+| music/music_reprise_night.ogg | 90.0 s |  | -22.9 | -20.0 | -12.0 | 0 |  |
+| music/music_reprise_solo.ogg | 85.5 s |  | -22.0 | -17.8 | -9.7 | 0 |  |
+| music/music_reprise_travel.ogg | 71.2 s |  | -21.9 | -19.5 | -11.1 | 0 |  |
+| music/music_sunreach_day.ogg | 104.3 s | yes | -23.9 | -18.8 | -9.8 | 0 | 0.09x, +0.2 dB |
+| music/music_sunreach_night.ogg | 106.7 s | yes | -23.9 | -19.0 | -11.4 | 0 | 0.09x, -0.4 dB |
 | music/music_tavern.ogg | 139.6 s | yes | -21.0 | -17.4 | -7.2 | 0 | 0.04x, +4.2 dB |
 | music/music_tension.ogg | 120.0 s | yes | -23.0 | -18.4 | -10.1 | 0 | 0.17x, -1.6 dB |
 | music/music_town.ogg | 120.0 s | yes | -20.9 | -17.9 | -6.7 | 0 | 0.02x, +6.9 dB |
+| music/music_xanthe_day.ogg | 108.0 s | yes | -23.9 | -19.5 | -11.9 | 0 | 0.05x, +3.5 dB |
+| music/music_xanthe_night.ogg | 109.1 s | yes | -23.9 | -19.6 | -11.1 | 0 | 0.05x, +2.5 dB |
+| music/music_zephyrcliff_day.ogg | 128.0 s | yes | -23.9 | -19.9 | -12.4 | 0 | 0.10x, +0.6 dB |
+| music/music_zephyrcliff_night.ogg | 102.9 s | yes | -23.9 | -19.0 | -10.5 | 0 | 0.24x, -0.3 dB |
 | sfx/combat/combat_arrow_hit_01.ogg | 0.5 s |  | -21.3 | -21.3 | -3.7 | 0 |  |
 | sfx/combat/combat_arrow_hit_02.ogg | 0.5 s |  | -20.8 | -20.8 | -3.4 | 0 |  |
 | sfx/combat/combat_arrow_hit_03.ogg | 0.5 s |  | -20.8 | -20.8 | -3.5 | 0 |  |
@@ -392,9 +461,19 @@ the seam by design while the waveform itself is continuous.
 | sfx/dice/dice_roll_03.ogg | 1.0 s |  | -22.2 | -19.4 | -3.3 | 0 |  |
 | sfx/dice/dice_roll_04.ogg | 0.9 s |  | -23.6 | -20.8 | -3.3 | 0 |  |
 | sfx/dice/dice_roll_05.ogg | 1.0 s |  | -22.1 | -19.6 | -3.7 | 0 |  |
+| sfx/dice/dice_roll_fail_01.ogg | 1.0 s |  | -28.2 | -24.0 | -12.1 | 0 |  |
+| sfx/dice/dice_roll_fail_02.ogg | 1.0 s |  | -28.7 | -24.0 | -11.8 | 0 |  |
+| sfx/dice/dice_roll_fail_03.ogg | 1.0 s |  | -28.5 | -24.0 | -12.5 | 0 |  |
 | sfx/dice/dice_roll_many_01.ogg | 1.9 s |  | -22.6 | -18.5 | -3.3 | 0 |  |
 | sfx/dice/dice_roll_many_02.ogg | 1.9 s |  | -23.0 | -18.8 | -3.4 | 0 |  |
 | sfx/dice/dice_roll_many_03.ogg | 2.0 s |  | -24.5 | -18.8 | -3.1 | 0 |  |
+| sfx/dice/dice_roll_nat1_01.ogg | 1.5 s |  | -25.3 | -24.0 | -15.2 | 0 |  |
+| sfx/dice/dice_roll_nat1_02.ogg | 1.5 s |  | -25.5 | -24.0 | -14.2 | 0 |  |
+| sfx/dice/dice_roll_nat20_01.ogg | 1.5 s |  | -26.7 | -24.0 | -11.1 | 0 |  |
+| sfx/dice/dice_roll_nat20_02.ogg | 1.5 s |  | -26.5 | -24.0 | -13.0 | 0 |  |
+| sfx/dice/dice_roll_success_01.ogg | 1.4 s |  | -26.9 | -24.0 | -14.5 | 0 |  |
+| sfx/dice/dice_roll_success_02.ogg | 1.4 s |  | -26.3 | -24.0 | -14.4 | 0 |  |
+| sfx/dice/dice_roll_success_03.ogg | 1.4 s |  | -27.2 | -24.0 | -14.2 | 0 |  |
 | sfx/dice/dice_settle_01.ogg | 0.5 s |  | -24.9 | -22.8 | -3.6 | 0 |  |
 | sfx/dice/dice_settle_02.ogg | 0.5 s |  | -25.3 | -22.9 | -3.4 | 0 |  |
 | sfx/dice/dice_settle_03.ogg | 0.5 s |  | -26.1 | -24.2 | -2.9 | 0 |  |
@@ -481,6 +560,69 @@ the seam by design while the waveform itself is continuous.
 | sfx/moments/moment_round_start_02.ogg | 2.6 s |  | -22.8 | -18.0 | -6.0 | 0 |  |
 | sfx/moments/moment_your_turn_01.ogg | 2.4 s |  | -22.2 | -19.0 | -8.2 | 0 |  |
 | sfx/moments/moment_your_turn_02.ogg | 2.4 s |  | -23.9 | -18.9 | -10.1 | 0 |  |
+| sfx/spot/spot_bird_call_01.ogg | 1.6 s |  | -28.8 | -26.1 | -20.2 | 0 |  |
+| sfx/spot/spot_bird_call_02.ogg | 3.0 s |  | -28.4 | -25.9 | -18.4 | 0 |  |
+| sfx/spot/spot_bird_call_03.ogg | 2.7 s |  | -28.4 | -25.9 | -17.6 | 0 |  |
+| sfx/spot/spot_bird_call_04.ogg | 2.7 s |  | -28.6 | -26.2 | -18.9 | 0 |  |
+| sfx/spot/spot_cart_pass_01.ogg | 4.9 s |  | -29.1 | -26.0 | -13.0 | 0 |  |
+| sfx/spot/spot_cart_pass_02.ogg | 4.3 s |  | -28.9 | -26.0 | -13.2 | 0 |  |
+| sfx/spot/spot_cart_pass_03.ogg | 5.2 s |  | -28.7 | -26.1 | -14.0 | 0 |  |
+| sfx/spot/spot_chain_rattle_01.ogg | 2.6 s |  | -29.7 | -26.1 | -16.1 | 0 |  |
+| sfx/spot/spot_chain_rattle_02.ogg | 2.4 s |  | -29.2 | -26.0 | -12.7 | 0 |  |
+| sfx/spot/spot_chain_rattle_03.ogg | 2.3 s |  | -30.4 | -26.1 | -15.3 | 0 |  |
+| sfx/spot/spot_chair_creak_01.ogg | 0.6 s |  | -26.9 | -26.1 | -4.4 | 0 |  |
+| sfx/spot/spot_chair_creak_02.ogg | 1.6 s |  | -29.4 | -26.1 | -5.1 | 0 |  |
+| sfx/spot/spot_chair_creak_03.ogg | 1.3 s |  | -30.8 | -26.1 | -7.4 | 0 |  |
+| sfx/spot/spot_crow_01.ogg | 3.5 s |  | -28.6 | -26.1 | -16.6 | 0 |  |
+| sfx/spot/spot_crow_02.ogg | 3.0 s |  | -28.7 | -26.0 | -15.5 | 0 |  |
+| sfx/spot/spot_crow_03.ogg | 2.5 s |  | -29.0 | -26.1 | -17.2 | 0 |  |
+| sfx/spot/spot_dog_bark_far_01.ogg | 3.7 s |  | -27.7 | -26.0 | -12.1 | 0 |  |
+| sfx/spot/spot_dog_bark_far_02.ogg | 3.8 s |  | -28.6 | -26.1 | -12.4 | 0 |  |
+| sfx/spot/spot_dog_bark_far_03.ogg | 3.9 s |  | -28.9 | -26.0 | -13.6 | 0 |  |
+| sfx/spot/spot_drip_echo_01.ogg | 3.5 s |  | -33.1 | -26.5 | -14.1 | 0 |  |
+| sfx/spot/spot_drip_echo_02.ogg | 4.9 s |  | -33.5 | -26.4 | -14.0 | 0 |  |
+| sfx/spot/spot_drip_echo_03.ogg | 5.0 s |  | -30.0 | -26.2 | -13.1 | 0 |  |
+| sfx/spot/spot_frog_01.ogg | 2.5 s |  | -31.4 | -26.0 | -17.2 | 0 |  |
+| sfx/spot/spot_frog_02.ogg | 2.8 s |  | -28.9 | -26.2 | -5.8 | 0 |  |
+| sfx/spot/spot_frog_03.ogg | 2.7 s |  | -30.0 | -26.0 | -16.9 | 0 |  |
+| sfx/spot/spot_frog_04.ogg | 3.9 s |  | -26.8 | -26.0 | -18.3 | 0 |  |
+| sfx/spot/spot_gate_creak_01.ogg | 2.3 s |  | -30.9 | -26.0 | -11.6 | 0 |  |
+| sfx/spot/spot_gate_creak_02.ogg | 2.4 s |  | -31.3 | -25.9 | -11.1 | 0 |  |
+| sfx/spot/spot_gate_creak_03.ogg | 2.7 s |  | -30.9 | -26.0 | -10.0 | 0 |  |
+| sfx/spot/spot_lark_01.ogg | 4.5 s |  | -28.1 | -26.2 | -18.5 | 0 |  |
+| sfx/spot/spot_lark_02.ogg | 5.1 s |  | -28.2 | -26.0 | -18.0 | 0 |  |
+| sfx/spot/spot_lark_03.ogg | 5.7 s |  | -27.6 | -26.3 | -17.7 | 0 |  |
+| sfx/spot/spot_log_shift_01.ogg | 1.9 s |  | -33.0 | -26.0 | -8.3 | 0 |  |
+| sfx/spot/spot_log_shift_02.ogg | 2.7 s |  | -32.4 | -26.0 | -10.5 | 0 |  |
+| sfx/spot/spot_log_shift_03.ogg | 1.8 s |  | -31.5 | -26.0 | -8.5 | 0 |  |
+| sfx/spot/spot_mug_set_01.ogg | 0.9 s |  | -26.0 | -26.0 | -5.6 | 0 |  |
+| sfx/spot/spot_mug_set_02.ogg | 1.2 s |  | -30.0 | -26.0 | -8.5 | 0 |  |
+| sfx/spot/spot_mug_set_03.ogg | 0.7 s |  | -25.9 | -25.9 | -6.6 | 0 |  |
+| sfx/spot/spot_owl_01.ogg | 7.7 s |  | -31.7 | -25.9 | -16.3 | 0 |  |
+| sfx/spot/spot_owl_02.ogg | 4.0 s |  | -29.5 | -26.3 | -16.6 | 0 |  |
+| sfx/spot/spot_owl_03.ogg | 5.9 s |  | -30.2 | -25.9 | -18.2 | 0 |  |
+| sfx/spot/spot_owl_04.ogg | 3.8 s |  | -29.2 | -25.9 | -17.7 | 0 |  |
+| sfx/spot/spot_rat_squeak_01.ogg | 0.6 s |  | -26.4 | -26.4 | -13.8 | 0 |  |
+| sfx/spot/spot_rat_squeak_02.ogg | 1.0 s |  | -27.9 | -26.2 | -19.5 | 0 |  |
+| sfx/spot/spot_rat_squeak_03.ogg | 1.3 s |  | -29.0 | -26.2 | -20.3 | 0 |  |
+| sfx/spot/spot_rat_squeak_04.ogg | 0.8 s |  | -26.5 | -26.5 | -13.6 | 0 |  |
+| sfx/spot/spot_smith_hammer_01.ogg | 4.4 s |  | -29.5 | -26.0 | -18.1 | 0 |  |
+| sfx/spot/spot_smith_hammer_02.ogg | 3.0 s |  | -28.4 | -26.0 | -17.4 | 0 |  |
+| sfx/spot/spot_smith_hammer_03.ogg | 3.8 s |  | -29.1 | -26.0 | -16.9 | 0 |  |
+| sfx/spot/spot_stone_settle_01.ogg | 2.0 s |  | -28.5 | -26.1 | -8.2 | 0 |  |
+| sfx/spot/spot_stone_settle_02.ogg | 1.7 s |  | -28.9 | -26.1 | -5.1 | 0 |  |
+| sfx/spot/spot_stone_settle_03.ogg | 2.1 s |  | -32.0 | -25.9 | -7.7 | 0 |  |
+| sfx/spot/spot_thunder_far_01.ogg | 8.9 s |  | -28.9 | -26.0 | -13.2 | 0 |  |
+| sfx/spot/spot_thunder_far_02.ogg | 9.1 s |  | -29.7 | -26.0 | -13.2 | 0 |  |
+| sfx/spot/spot_thunder_far_03.ogg | 8.6 s |  | -28.7 | -26.1 | -10.8 | 0 |  |
+| sfx/spot/spot_wolf_far_01.ogg | 6.9 s |  | -29.0 | -26.0 | -15.8 | 0 |  |
+| sfx/spot/spot_wolf_far_02.ogg | 7.9 s |  | -29.3 | -25.9 | -16.7 | 0 |  |
+| sfx/spot/spot_wolf_far_03.ogg | 8.1 s |  | -28.6 | -26.0 | -15.7 | 0 |  |
+| sfx/spot/spot_wolf_far_04.ogg | 6.9 s |  | -29.0 | -26.0 | -14.6 | 0 |  |
+| sfx/spot/spot_wood_creak_01.ogg | 1.9 s |  | -29.0 | -26.1 | -5.9 | 0 |  |
+| sfx/spot/spot_wood_creak_02.ogg | 1.1 s |  | -28.4 | -26.1 | -6.4 | 0 |  |
+| sfx/spot/spot_wood_creak_03.ogg | 2.2 s |  | -28.6 | -26.0 | -3.8 | 0 |  |
+| sfx/spot/spot_wood_creak_04.ogg | 1.8 s |  | -28.5 | -26.0 | -4.4 | 0 |  |
 | sfx/table/table_chest_open_01.ogg | 2.6 s |  | -24.9 | -20.0 | -6.9 | 0 |  |
 | sfx/table/table_chest_open_02.ogg | 2.6 s |  | -24.9 | -20.0 | -6.5 | 0 |  |
 | sfx/table/table_coins_01.ogg | 1.6 s |  | -23.4 | -20.1 | -9.1 | 0 |  |
@@ -538,9 +680,16 @@ the seam by design while the waveform itself is continuous.
 | sfx/ui/ui_type_02.ogg | 0.0 s |  | -32.2 | -32.2 | -5.3 | 0 |  |
 | sfx/ui/ui_type_03.ogg | 0.0 s |  | -32.2 | -32.2 | -6.6 | 0 |  |
 | sfx/ui/ui_type_04.ogg | 0.0 s |  | -32.6 | -32.6 | -5.5 | 0 |  |
+| stings/sting_combat_bandits.ogg | 3.4 s |  | -18.8 | -15.1 | -4.1 | 0 |  |
+| stings/sting_combat_beasts.ogg | 3.4 s |  | -17.8 | -15.0 | -5.1 | 0 |  |
+| stings/sting_combat_brawl.ogg | 3.0 s |  | -17.8 | -15.0 | -5.4 | 0 |  |
+| stings/sting_combat_goblins.ogg | 2.8 s |  | -18.9 | -15.0 | -4.2 | 0 |  |
+| stings/sting_combat_monsters.ogg | 3.6 s |  | -17.4 | -15.0 | -3.9 | 0 |  |
+| stings/sting_combat_undead.ogg | 3.6 s |  | -17.1 | -15.1 | -3.3 | 0 |  |
 | stings/sting_defeat.ogg | 11.0 s |  | -20.1 | -17.0 | -8.7 | 0 |  |
 | stings/sting_dramatic.ogg | 6.5 s |  | -18.9 | -15.1 | -4.5 | 0 |  |
 | stings/sting_horror.ogg | 5.5 s |  | -17.4 | -15.2 | -4.5 | 0 |  |
 | stings/sting_level_up.ogg | 6.5 s |  | -18.2 | -15.0 | -6.4 | 0 |  |
 | stings/sting_victory.ogg | 8.0 s |  | -18.7 | -15.0 | -5.5 | 0 |  |
+| stings/sting_victory_small.ogg | 4.2 s |  | -17.9 | -15.0 | -6.5 | 0 |  |
 <!-- AUDIT:END -->

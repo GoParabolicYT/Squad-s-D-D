@@ -125,6 +125,22 @@ static func load_campaign_draft(hero_id: String) -> Result:
 	return rec
 
 
+## True when a seat's character at the table is still a bare starter (no ability scores: nobody filled it in)
+## while the starter it would get now has them (the DM's campaign draft, or the filled-in public starter).
+## Hosting can then give the seat the new starter with character.reset: the bare one goes to the archive.
+static func should_refresh(rec: Dictionary, starter: Dictionary) -> bool:
+	var sheet: Dictionary = rec.get("sheet", {}) if rec.get("sheet") is Dictionary else {}
+	var have: Variant = sheet.get("abilities")
+	if have is Dictionary and not (have as Dictionary).is_empty():
+		return false
+	var meta: Dictionary = rec.get("meta", {}) if rec.get("meta") is Dictionary else {}
+	if not String(meta.get("source", "")).begins_with("starter:"):
+		return false
+	var fresh: Dictionary = starter.get("sheet", {}) if starter.get("sheet") is Dictionary else {}
+	var want: Variant = fresh.get("abilities")
+	return want is Dictionary and not (want as Dictionary).is_empty()
+
+
 ## The public starter only (content/characters/party), never the campaign's draft.
 static func load_public_starter(starter_id: String) -> Result:
 	return _load(STARTER_DIR, starter_id, "starter")

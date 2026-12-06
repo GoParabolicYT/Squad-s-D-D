@@ -17,6 +17,7 @@ static func attach(screen: Control) -> void:
 	var view: Node3D = v
 	_practice_ready(view)
 	WorldFxView.attach(view)
+	PowersActions.register()  # the sky's cycles, the party's places and the backups go live in the action tree
 	var h: Variant = screen.get("hud")
 	if not h is Control:
 		return

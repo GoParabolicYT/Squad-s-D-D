@@ -7,7 +7,8 @@ extends RefCounted
 ## Heroes are never played by the AI.
 ##
 ## DM-only and local (the DM's screen keeps it): it changes nothing in the shared state, so nothing about the
-## AI ever reaches a player. to_dict() / load_dict() let a campaign save keep it.
+## AI ever reaches a player. to_dict() / load_dict() let a campaign save keep it; store() / restore() keep it
+## per fight on the DM's PC (the AI panel does, so a restart mid-fight keeps the modes).
 
 const AUTO := "auto"
 const SUGGEST := "suggest"
@@ -144,6 +145,47 @@ static func seed_for(state: Dictionary, id: String, nudge: int = 0) -> int:
 
 func to_dict() -> Dictionary:
 	return {"modes": modes.duplicate(), "profiles": profiles.duplicate(), "auto_end_turn": auto_end_turn, "step_delay_ms": step_delay_ms}
+
+
+## How many fights the DM's PC remembers the AI settings of (newest kept).
+const KEEP_FIGHTS := 8
+
+
+## Keeps these settings for fight `fight_id` in the JSON file at `path` (the DM's PC: a restart mid-fight
+## brings them back with restore()). Players never get the file.
+func store(path: String, fight_id: String) -> void:
+	if path.is_empty() or fight_id.is_empty():
+		return
+	var doc := _read_json(path)
+	var fights: Dictionary = doc.get("fights", {}) if doc.get("fights") is Dictionary else {}
+	var order: Array = doc.get("order", []) if doc.get("order") is Array else []
+	fights[fight_id] = to_dict()
+	order.erase(fight_id)
+	order.append(fight_id)
+	while order.size() > KEEP_FIGHTS:
+		fights.erase(order.pop_front())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"fights": fights, "order": order}, "\t"))
+		f.close()
+
+
+## Loads what store() kept for fight `fight_id`. False (and nothing changes) when there's nothing for it.
+func restore(path: String, fight_id: String) -> bool:
+	if path.is_empty() or fight_id.is_empty():
+		return false
+	var fights: Variant = _read_json(path).get("fights", {})
+	if not (fights is Dictionary) or not ((fights as Dictionary).get(fight_id) is Dictionary):
+		return false
+	load_dict((fights as Dictionary)[fight_id])
+	return true
+
+
+static func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return v if v is Dictionary else {}
 
 
 func load_dict(d: Dictionary) -> void:

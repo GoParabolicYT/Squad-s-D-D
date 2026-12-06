@@ -28,7 +28,7 @@ static func spells(v: SheetView) -> Array[Control]:
 		var how := "prepares spells" if String(scd.get("preparation", "")) == "prepared" else "knows spells"
 		info.add_child(SheetStyle.label("%s · %s%s" % [CharacterData.ABILITY_LABELS.get(String(c["ability"]), c["ability"]), how, " · rituals" if bool(scd.get("ritual_casting", false)) else ""], UiTokens.SIZE_CAPTION, SheetStyle.faint()))
 		r.add_child(info)
-		var dc := v.stat(SheetKit.breakdown_of(c.get("dc")), "", "spell.dc", "Save DC", true, "normal", "spell.dc")
+		var dc := v.stat(SheetKit.breakdown_of(c.get("dc")), "", "spell.dc", "DC", true, "normal", "spell.dc")
 		dc.signed = false
 		dc.set_breakdown(SheetKit.breakdown_of(c.get("dc")))
 		dc.frame = "medallion"
@@ -74,7 +74,7 @@ static func _spell_list(v: SheetView, sc: Dictionary) -> SheetCard:
 	levels.sort()
 	var prepared: Array = sc.get("prepared", [])
 	var known: Array = sc.get("known", [])
-	var hint := "%d prepared · %d known" % [prepared.size(), known.size()]
+	var hint := ("%d prepared · %d known" % [prepared.size(), known.size()]) if _prepares(v) else "%d known" % ids.size()
 	var c := v.card("Spells", hint, "spells", "sheet/spellcasting")
 	if levels.is_empty():
 		c.body.add_child(SheetStyle.label("No spells yet: add them below.", UiTokens.SIZE_CAPTION, SheetStyle.faint()))
@@ -95,6 +95,17 @@ static func _spell_list(v: SheetView, sc: Dictionary) -> SheetCard:
 	return c
 
 
+## Does any of this hero's casting classes prepare spells (Cleric, Druid, Paladin, Wizard)? Bards, sorcerers,
+## warlocks and rangers know theirs: no "prepared" boxes for them.
+static func _prepares(v: SheetView) -> bool:
+	for cv: Variant in v.d.get("spellcasting", []):
+		var def := RulesAdapter.entry("class", String((cv as Dictionary).get("class", "")))
+		var scd: Dictionary = def.get("spellcasting", {}) if def.get("spellcasting") is Dictionary else {}
+		if String(scd.get("preparation", "")) == "prepared":
+			return true
+	return false
+
+
 static func _spell_row(v: SheetView, e: Dictionary, sc: Dictionary) -> Control:
 	var sid := String(e.get("id", ""))
 	var lvl := int(e.get("level", 0))
@@ -103,7 +114,7 @@ static func _spell_row(v: SheetView, e: Dictionary, sc: Dictionary) -> Control:
 	var r := v.row(UiTokens.SPACE_2)
 	box.add_child(r)
 	var prepared := (sc.get("prepared", []) as Array).has(sid)
-	if lvl > 0:
+	if lvl > 0 and _prepares(v):
 		var chk := CheckBox.new()
 		chk.button_pressed = prepared
 		chk.tooltip_text = "Prepared: ready to cast today." if prepared else "Not prepared. Tick to prepare it."
@@ -224,6 +235,7 @@ static func _spell_adder(v: SheetView, col: Control, sc: Dictionary) -> void:
 	max_level = maxi(max_level, int((v.d.get("pact_slots", {}) as Dictionary).get("slot_level", 0)))
 	var pick := OptionButton.new()
 	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pick.tooltip_text = "Spells of your class you can add, by level."
 	pick.fit_to_longest_item = false
 	pick.add_item("Add a spell from your class list…")
 	var have: Array = (sc.get("prepared", []) as Array) + (sc.get("known", []) as Array)
@@ -304,19 +316,21 @@ static func _coins(v: SheetView) -> SheetCard:
 	if v.can("currency"):
 		var ctrl := v.row(UiTokens.SPACE_1)
 		var amt := LineEdit.new()
+		amt.tooltip_text = "How many coins: a number, or a sum like =12+5."
 		amt.text = "1"
 		amt.custom_minimum_size = Vector2(56, 28)
 		amt.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		amt.select_all_on_focus = true
 		ctrl.add_child(amt)
 		var den := OptionButton.new()
+		den.tooltip_text = "Which coin: gp, sp, cp, pp or ep."
 		for dn: String in ["gp", "sp", "cp", "pp", "ep"]:
 			den.add_item(dn)
 		ctrl.add_child(den)
 		var n_of := func() -> int:
 			var p: Variant = SheetValue._parse(amt.text)
 			return int(p) if p != null else 0
-		ctrl.add_child(v.small("Add", func() -> void: v.cmd(CharacterModule.COINS, {"delta": {den.get_item_text(den.selected): int(n_of.call())}})))
+		ctrl.add_child(v.small("Add", func() -> void: v.cmd(CharacterModule.COINS, {"delta": {den.get_item_text(den.selected): int(n_of.call())}}), "Add these coins to the purse (Spend takes them away)."))
 		ctrl.add_child(v.small("Spend", func() -> void: v.cmd(CharacterModule.COINS, {"delta": {den.get_item_text(den.selected): -int(n_of.call())}}), "Pays with change: a gold piece breaks into silver when needed."))
 		ctrl.add_child(v.small("To stash", func() -> void: v.cmd(CharacterModule.STASH_PUT, {"coins": {den.get_item_text(den.selected): int(n_of.call())}}), "Put these coins in the party stash"))
 		c.body.add_child(ctrl)
@@ -344,7 +358,7 @@ static func _carrying(v: SheetView) -> SheetCard:
 	var max_att := int(CharacterModule.policy(v.link.state()).get("max_attuned", 3))
 	var ar := v.row(UiTokens.SPACE_2)
 	ar.add_child(v.caption("Attunement"))
-	ar.add_child(v.pips(max_att, max_att - attuned.size(), SheetStyle.p()["player"], Callable(), "%d of %d attunement slots free." % [max_att - attuned.size(), max_att]))
+	ar.add_child(v.pips(max_att, attuned.size(), SheetStyle.p()["player"], Callable(), "%d of %d attunement slots in use." % [attuned.size(), max_att]))
 	c.body.add_child(ar)
 	for i in range(max_att):
 		var l := SheetStyle.label(("◆ " + attuned[i]) if i < attuned.size() else "◇ empty slot", UiTokens.SIZE_SMALL, SheetStyle.p()["player"] if i < attuned.size() else SheetStyle.faint())
@@ -441,13 +455,17 @@ static func _item_row(v: SheetView, inst: Dictionary, containers: Array[Dictiona
 		var slot := Control.new()
 		slot.custom_minimum_size.x = 78
 		r.add_child(slot)
-	if bool(e.get("attunement", false)) or bool(inst.get("attuned", false)) or (v.link.is_dm() and v.dm_mode):
+	if bool(e.get("attunement", false)) or bool(inst.get("attuned", false)) or inst.has("effects"):
 		var att_on := bool(inst.get("attuned", false))
 		var att := v.small("Attuned" if att_on else "Attune", func() -> void: _item_flag(v, uid, "attuned", not att_on), "Attunement: three items at most.", SheetStyle.p()["player"] if att_on else Color.TRANSPARENT)
 		att.custom_minimum_size.x = 68
 		att.disabled = not may
 		att.add_theme_font_size_override("font_size", UiTokens.SIZE_CAPTION)
 		r.add_child(att)
+	else:
+		var slot2 := Control.new()
+		slot2.custom_minimum_size.x = 68
+		r.add_child(slot2)
 	if not may:
 		return r
 	var menu := MenuButton.new()
@@ -495,15 +513,18 @@ static func _item_flag(v: SheetView, uid: String, flag: String, on: bool) -> voi
 static func _item_adder(v: SheetView, col: Control) -> void:
 	var add := v.row(UiTokens.SPACE_1)
 	var search := LineEdit.new()
+	search.tooltip_text = "Type part of an item's name to find it in the rules."
 	search.placeholder_text = "Find an item (rope, potion, longsword…)"
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add.add_child(search)
 	var pick := OptionButton.new()
 	pick.custom_minimum_size.x = 170
+	pick.tooltip_text = "The items that match what you typed."
 	pick.fit_to_longest_item = false
 	pick.clip_text = true
 	add.add_child(pick)
 	var qty := LineEdit.new()
+	qty.tooltip_text = "How many to add."
 	qty.text = "1"
 	qty.custom_minimum_size.x = 44
 	qty.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -535,7 +556,7 @@ static func _item_adder(v: SheetView, col: Control) -> void:
 			var cost: Dictionary = RulesAdapter.entry("item", item_id).get("cost", {})
 			if not cost.is_empty():
 				payload["price"] = {String(cost.get("unit", "gp")): int(cost.get("amount", 0)) * n}
-		v.cmd(CharacterModule.ITEM_ADD, payload)))
+		v.cmd(CharacterModule.ITEM_ADD, payload), "Add the chosen item to the pack (tick Buy to pay for it from the purse)."))
 	col.add_child(add)
 
 
@@ -681,6 +702,7 @@ static func _proficiencies(v: SheetView, race: Dictionary) -> SheetCard:
 			flow.add_child(SheetStyle.label("—", UiTokens.SIZE_CAPTION, SheetStyle.faint()))
 		if may:
 			var add := LineEdit.new()
+			add.tooltip_text = "Type a proficiency or language, then Enter."
 			add.placeholder_text = "+ add"
 			add.custom_minimum_size = Vector2(70, 22)
 			add.add_theme_font_size_override("font_size", UiTokens.SIZE_CAPTION)
@@ -730,6 +752,7 @@ static func notes(v: SheetView) -> Array[Control]:
 		privc = v.card("Private notes", "only you" + (" and the DM" if share else ""), "notes")
 		privc.body.add_child(_text_editor(v, "meta/notes/private", 6))
 		var sh := CheckBox.new()
+		sh.tooltip_text = "On: the DM can read your private notes. Off: only you can."
 		sh.text = "Let the DM read these"
 		sh.button_pressed = share
 		sh.toggled.connect(func(on: bool) -> void: v.edit({"meta/notes/share_with_dm": on}, "note sharing"))
@@ -744,10 +767,11 @@ static func notes(v: SheetView) -> Array[Control]:
 	var party := v.card("Party notes", "the whole table reads and edits these")
 	party.body.add_child(_text_editor(v, "heroes/party_notes", 6, func(t: String) -> void: v.link.edit(CharacterModule.PARTY_NOTES, {"text": t})))
 	var hist := _history(v)
+	var copy: SheetCard = copy_card(v) if v.editable else null
 	var left: Array = [details]
 	left.append_array(bio)
 	var right: Array = []
-	for x: Variant in [privc, dmc, party, hist]:
+	for x: Variant in [copy, privc, dmc, party, hist]:
 		if x != null:
 			right.append(x)
 	var all: Array[Control] = []
@@ -766,8 +790,83 @@ static func notes(v: SheetView) -> Array[Control]:
 	return all
 
 
+## "A copy on this PC": when this hero was last kept here, Keep a copy now, Restore my hero (Phase 14).
+static func copy_card(v: SheetView) -> SheetCard:
+	var c := v.card("A copy on this PC", "saves are never lost")
+	var latest := HeroCopy.latest(v.id)
+	var line := "No copy on this PC yet. At a table it's kept after every change."
+	if not latest.is_empty():
+		line = "Copy %d kept %s. A new one is kept after every change at the table, and 20 older ones stay." % [int(latest["version"]), SheetCore.when_text(int(latest["updated"]))]
+	var l := SheetStyle.label(line, UiTokens.SIZE_CAPTION, SheetStyle.muted(), true)
+	c.body.add_child(l)
+	var r := v.row(UiTokens.SPACE_2)
+	r.add_child(v.small("Keep a copy", func() -> void: keep_copy(v), "Save %s's sheet and your notes on this PC now." % v.hero_name(), UiTokens.GOLD))
+	var rb := v.small("Restore my hero…", func() -> void: restore_dialog(v), "Put this PC's copy back at the table: you see every difference first.")
+	rb.disabled = latest.is_empty()
+	r.add_child(rb)
+	c.body.add_child(r)
+	return c
+
+
+static func keep_copy(v: SheetView) -> void:
+	var r := HeroCopy.keep(v.link.record(v.id))
+	if r.ok:
+		Bus.toast("Kept a copy of %s on this PC (copy %d)." % [v.hero_name(), int((r.value as Dictionary).get("version", 0))], Bus.SUCCESS)
+		v.refresh()
+	else:
+		Bus.toast(r.message, Bus.WARNING)
+
+
+## Shows what the copy would change, then restores it.
+static func restore_dialog(v: SheetView) -> Modal:
+	var latest := HeroCopy.latest(v.id)
+	var m := Modal.new()
+	m.set_title("Restore %s?" % v.hero_name())
+	if latest.is_empty():
+		m.set_message("There's no copy of this hero on this PC yet.")
+		m.add_button("Close", false)
+		m.open()
+		return m
+	var diffs := HeroCopy.differences(latest["record"] as Dictionary, v.link.record(v.id))
+	m.set_message(("Copy %d, kept %s. " % [int(latest["version"]), SheetCore.when_text(int(latest["updated"]))]) +
+		("It matches the table." if diffs.is_empty() else "%d difference%s (the copy's value → the table's now):" % [diffs.size(), "" if diffs.size() == 1 else "s"]))
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 2)
+	for i in range(mini(diffs.size(), 12)):
+		var dd: Dictionary = diffs[i]
+		var txt := "%s: %s → %s" % [String(dd["path"]).replace("/", " › "), _short(dd["local"]), _short(dd["host"])]
+		list.add_child(SheetStyle.label(txt, UiTokens.SIZE_CAPTION, SheetStyle.muted(), true))
+	if diffs.size() > 12:
+		list.add_child(SheetStyle.label("…and %d more." % (diffs.size() - 12), UiTokens.SIZE_CAPTION, SheetStyle.faint()))
+	if not v.link.is_dm():
+		list.add_child(SheetStyle.label("XP, level grants and the DM's overrides stay as the DM set them.", UiTokens.SIZE_CAPTION, SheetStyle.faint(), true))
+	m.body.add_child(list)
+	m.add_button("Cancel", false)
+	var go := m.add_button("Restore", true, &"PrimaryButton")
+	go.disabled = diffs.is_empty()
+	m.closed.connect(func(ok: bool) -> void:
+		if not ok:
+			return
+		var r := HeroCopy.restore(v.link, v.id)
+		if not r.ok:
+			Bus.toast(r.message, Bus.WARNING)
+			return
+		var refused: Array = (r.value as Dictionary).get("refused", [])
+		Bus.toast("Restored %s from this PC's copy.%s" % [v.hero_name(), (" The DM must restore: %s." % ", ".join(PackedStringArray(refused))) if not refused.is_empty() else ""], Bus.SUCCESS, "Undo", v.link.undo))
+	m.open()
+	return m
+
+
+static func _short(x: Variant) -> String:
+	if x == null:
+		return "—"
+	var s := JSON.stringify(x) if (x is Dictionary or x is Array) else str(x)
+	return s if s.length() <= 40 else s.left(38) + "…"
+
+
 static func _text_editor(v: SheetView, path: String, lines: int, on_save: Callable = Callable()) -> TextEdit:
 	var te := TextEdit.new()
+	te.tooltip_text = "Click to write. It saves when you click away, and Undo takes it back."
 	var party := path.begins_with("heroes/")
 	te.text = String(CharacterData.read(v.link.state(), path, "") if party else CharacterData.read(v.rec, path, ""))
 	te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
@@ -795,7 +894,7 @@ static func _history(v: SheetView) -> SheetCard:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(v.small("Undo last", v.link.undo))
+	head.add_child(v.small("Undo last", v.link.undo, "Take back the last change made on this sheet."))
 	c.body.add_child(head)
 	var audit: Array = CharacterData.read(v.rec, "meta/audit", [])
 	var shown := 0
@@ -883,6 +982,8 @@ static func xp(v: SheetView) -> Array[Control]:
 			acts.add_child(set_xp)
 	if acts.get_child_count() > 0:
 		main.body.add_child(acts)
+	else:
+		acts.free()  # nothing to show (a player not yet ready): never added, so free it here
 	var log := _award_log(v)
 	var table := _xp_table(v, prog)
 	var rules := _level_rules(v)
@@ -945,7 +1046,7 @@ static func _award_log(v: SheetView) -> SheetCard:
 
 ## The 2014 XP table, with this hero's place on it.
 static func _xp_table(v: SheetView, prog: Dictionary) -> SheetCard:
-	var c := v.card("XP table (2014)", "level · XP · proficiency")
+	var c := v.card("XP table", "2014 · prof. bonus")
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_3)
@@ -972,6 +1073,7 @@ static func _level_rules(v: SheetView) -> SheetCard:
 	r1.add_child(SheetStyle.label("Levels by", UiTokens.SIZE_SMALL, SheetStyle.muted()))
 	if dm:
 		var seg := OptionButton.new()
+		seg.tooltip_text = "How heroes level at this table: by the XP you award (2014 table) or when you grant a milestone."
 		seg.add_item("Experience points")
 		seg.add_item("Milestones (the DM says when)")
 		seg.select(1 if mode == "milestone" else 0)
@@ -985,15 +1087,18 @@ static func _level_rules(v: SheetView) -> SheetCard:
 	var names := {"average": "the average", "roll": "a roll of the hit die", "player_choice": "the player's choice"}
 	if dm:
 		var hp_pick := OptionButton.new()
+		hp_pick.tooltip_text = "Hit points on level up: the player chooses, always the average, or always a roll."
 		for k: String in ["player_choice", "average", "roll"]:
-			hp_pick.add_item(String(names[k]).capitalize())
+			var nm := String(names[k])
+			hp_pick.add_item(nm.left(1).to_upper() + nm.substr(1))
 			hp_pick.set_item_metadata(hp_pick.item_count - 1, k)
 			if k == hp:
 				hp_pick.select(hp_pick.item_count - 1)
 		hp_pick.item_selected.connect(func(i: int) -> void: SheetCore.set_level_up_hp(v.link, String(hp_pick.get_item_metadata(i))))
 		r2.add_child(hp_pick)
 	else:
-		r2.add_child(SheetStyle.label(String(names.get(hp, hp)), UiTokens.SIZE_SMALL, SheetStyle.text()))
+		var shown := String(names.get(hp, hp))
+		r2.add_child(SheetStyle.label(shown.left(1).to_upper() + shown.substr(1), UiTokens.SIZE_SMALL, SheetStyle.text()))
 	c.body.add_child(r2)
 	return c
 

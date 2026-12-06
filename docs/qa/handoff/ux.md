@@ -60,7 +60,26 @@ Adding the same path again replaces it. Top-level DM categories: Scene and maps,
 Battle, Story, Sky, Sound, Dice, Time machine, Connection, Settings, Help. Players: My hero, My turn, Talk,
 Dice, Look around, Connection, Settings, Help.
 
-## 1. Mount the layer (done)
+## 1. Screenshot tour (first thing after the pause; never run yet)
+
+- What: 18 shots of the places people get lost (menu, help for joining, host, lobby, DM table, action tree,
+  Help "teleport players" and "undo", Show me, DM tour, fight setup, the player's table, help "whisper",
+  player tree, coach "your turn", player tour), for the audit.
+- Where: `ui/help/preview/ux_tour.gd` / `.tscn`. A 300 s watchdog inside quits if a step hangs.
+- Why it hasn't run: it needs `--with=assets,showcase`, and a fresh mirror then imports all of assets (about
+  10 GB on disk, more than 15 minutes). Run 6 timed out in that import. Run 7 was cancelled at 06:50 by the
+  orchestrator's disk alert (C: was down to 25 GB), and the ux mirror was deleted (10.1 GB freed).
+- Next step: check free space first (`df -BG /c`, ask the orchestrator if under ~40 GB), then
+  `timeout -k 30 2400 bash tools/dev/mirror_test.sh ux --with=assets,showcase --scene=res://ui/help/preview/ux_tour.tscn -- --out=<abs path>/docs/qa/private/ux_tour`
+  (windowed; not 04:00-04:40). Shots go to `docs/qa/private/` only (gitignored): the tour hosts the campaign
+  preset, so they can show story content. Look at every shot: the ring on the right control, nothing clipped
+  at 1080p, the tree's greyed rows readable. Add findings to `docs/qa/ux/audit.md`. Then delete the ux mirror
+  (`rm -rf /tmp/lantern_mirrors/ux`), and if the run was killed, free its slot under
+  `%TEMP%/lantern_test_slots` (the folder whose file reads "ux pid …").
+- Watch out: it hosts on port 24996 with test players Sam and Kim and claims seats "avander" and "brisky";
+  if the preset's seat ids change, update those two lines.
+
+## 2. Mount the layer (done)
 
 - Done: the orchestrator mounted it at 06:10 (`ui/app.gd`, right after `add_child(loading)`) and set
   `[gui] timers/tooltip_delay_sec=0.3` in project.godot.
@@ -80,19 +99,6 @@ Dice, Look around, Connection, Settings, Help.
   (`test_game_table_log.gd:81`).
 - Next step: none, unless a stream adds a control without a tooltip (the test names it).
 - Test: the same command.
-
-## 3. Screenshot tour (not run)
-
-- What: 18 shots of the places people get lost (menu, help for joining, host, lobby, DM table, action tree,
-  Help "teleport players" and "undo", Show me, DM tour, fight setup, the player's table, help "whisper",
-  player tree, coach "your turn", player tour).
-- Where: `ui/help/preview/ux_tour.gd`.
-- Run: `bash tools/dev/mirror_test.sh ux --with=assets,showcase --scene=res://ui/help/preview/ux_tour.tscn -- --out=<abs path>/docs/qa/private/ux_tour`
-  (windowed; not 04:00-04:40). Shots go to `docs/qa/private/` (gitignored): the tour hosts the campaign preset,
-  so they can show story content. Look at every shot: ring on the right control, nothing clipped at 1080p, the
-  tree's greyed rows readable. Add findings to `docs/qa/ux/audit.md`.
-- Watch out: it hosts on port 24996 with test players Sam and Kim and claims seats "avander" and "brisky";
-  if the preset's seat ids change, update those two lines.
 
 ## 4. Tooltip ceilings
 

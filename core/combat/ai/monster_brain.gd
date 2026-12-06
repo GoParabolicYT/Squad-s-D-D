@@ -1361,6 +1361,8 @@ static func _attack_steps(ctx: Dictionary, o: Dictionary, t: Dictionary, pick: D
 			var spec := {"source": me["id"], "label": "%s's %s" % [me["name"], a.get("name", "")], "ability": String(s.get("ability", "dex")), "dc": int(s.get("dc", 10)),
 				"on_success": String(s.get("on_success", "half")), "damage": a.get("damage", []), "conditions": a.get("conditions", []),
 				"key": String(a.get("key", "")), "list": String(a.get("list", "actions")), "spend": "action" if String(a.get("list", "actions")) == "actions" else "bonus_action"}
+			if bool(a.get("spell", false)):
+				spec["magical"] = true  # Magic Resistance and the like count against a spell's save
 			_add(out, {"kind": "save", "type": CombatModule.SAVE, "rolled": true, "targets": [t["id"]], "spec": spec, "action": a,
 				"payload": {"source": me["id"], "label": spec["label"], "ability": spec["ability"], "dc": spec["dc"], "targets": [t["id"]], "conditions": spec["conditions"]},
 				"text": "%s on %s (DC %d %s save)." % [a.get("name", ""), t["name"], int(s.get("dc", 10)), String(s.get("ability", "")).capitalize()]})

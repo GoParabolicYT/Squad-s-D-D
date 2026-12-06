@@ -1649,14 +1649,27 @@
     7.6
    ],
    "walls": "timber_frame",
-   "roof": "gable",
+   "roof": [
+    "gable",
+    "gable",
+    "hip"
+   ],
    "roof_mat": [
     "thatch",
     "thatch"
    ],
    "pitch": 52.0,
    "chimney": "gable",
-   "porch": false
+   "porch": [
+    false,
+    false,
+    true
+   ],
+   "wall_mat": [
+    "plaster",
+    "plaster",
+    "daub"
+   ]
   },
   "cottage_stone_thatch": {
    "type": "house",
@@ -1665,7 +1678,15 @@
     7.0
    ],
    "walls": "stone",
-   "roof": "gable",
+   "roof": [
+    "gable",
+    "gable",
+    "hip"
+   ],
+   "porch": [
+    false,
+    true
+   ],
    "roof_mat": [
     "thatch_old",
     "thatch"
@@ -1715,7 +1736,10 @@
    ],
    "pitch": 40.0,
    "chimney": "gable",
-   "porch": true,
+   "porch": [
+    true,
+    false
+   ],
    "plinth_h": 0.3
   },
   "cottage_stone_tile": {
@@ -1756,7 +1780,15 @@
     10.7
    ],
    "walls": "timber_frame",
-   "roof": "gable",
+   "roof": [
+    "gable",
+    "gable",
+    "hip"
+   ],
+   "wall_mat": [
+    "plaster",
+    "daub"
+   ],
    "roof_mat": [
     "thatch",
     "thatch_old"
@@ -1772,7 +1804,10 @@
     10.7
    ],
    "walls": "stone",
-   "roof": "gable",
+   "roof": [
+    "gable",
+    "hip"
+   ],
    "roof_mat": [
     "thatch_old",
     "shingle"
@@ -1861,7 +1896,8 @@
    "porch_depth": 2.0,
    "door_w": 1.6,
    "wall_mat": "stone_warm",
-   "win_spacing": 2.6
+   "win_spacing": 2.6,
+   "door_lantern": true
   },
   "inn_timber": {
    "type": "house",
@@ -1878,7 +1914,8 @@
    "porch": true,
    "porch_wide": 1.4,
    "door_w": 1.5,
-   "close_studding": true
+   "close_studding": true,
+   "door_lantern": true
   },
   "barn_planks": {
    "type": "house",
@@ -1913,7 +1950,8 @@
     "w": 1.5
    },
    "interior": "dark",
-   "wall_mat": "clapboard"
+   "wall_mat": "clapboard",
+   "doors_out": true
   },
   "barn_boards": {
    "type": "house",
@@ -1944,7 +1982,8 @@
     "at": 0.0,
     "w": 1.5
    },
-   "wall_mat": "planks"
+   "wall_mat": "planks",
+   "doors_out": true
   },
   "barn_looted": {
    "type": "house",
@@ -1976,7 +2015,8 @@
     "w": 1.5
    },
    "state": "looted",
-   "wall_mat": "clapboard"
+   "wall_mat": "clapboard",
+   "doors_out": true
   },
   "shed_lean": {
    "type": "house",
@@ -2002,10 +2042,10 @@
     15.2
    ],
    "walls": "hall",
-   "ground_h": 3.0,
+   "ground_h": 3.8,
    "plinth_h": 0.6,
    "roof": "gable",
-   "roof_mat": "shingle",
+   "roof_mat": "shingle#0",
    "pitch": 48.0,
    "overhang": 0.8,
    "chimney": "none",
@@ -2031,7 +2071,8 @@
    "win_h": 0.9,
    "win_spacing": 3.2,
    "shutters": "open",
-   "weather": 0.55
+   "weather": 0.55,
+   "door_lantern": true
   },
   "great_hall_repair": {
    "type": "house",
@@ -2040,10 +2081,10 @@
     15.2
    ],
    "walls": "hall",
-   "ground_h": 3.0,
+   "ground_h": 3.8,
    "plinth_h": 0.6,
    "roof": "gable",
-   "roof_mat": "shingle",
+   "roof_mat": "shingle#0",
    "pitch": 48.0,
    "overhang": 0.8,
    "chimney": "none",

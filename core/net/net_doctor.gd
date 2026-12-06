@@ -49,6 +49,27 @@ static func load_data() -> Dictionary:
 	return r.value
 
 
+# ------------------------------------------------------------------------------------------------ asset budget
+
+## How fast the DM's PC may stream models and maps to `players` friends, given its measured upload in bytes
+## per second (0 or less: not measured, so the safe defaults). Table messages must never wait behind a model:
+## the total stays at a share of the upload, each friend at most twice their even share of it.
+## {"chunk_bytes", "peer_bytes_per_s", "total_bytes_per_s", "burst_bytes"}, as core/net/assets/data/assets.json.
+func asset_budget(upload_bytes_per_s: float, players: int) -> Dictionary:
+	var cfg: Dictionary = (data.get("tunables", {}) as Dictionary).get("asset_budget", {})
+	var safe := {}
+	var raw: Dictionary = cfg.get("safe", {})
+	for k: Variant in raw:
+		safe[str(k)] = int(raw[k])  # JSON numbers arrive as floats: byte counts are whole
+	if upload_bytes_per_s <= 0.0:
+		return safe
+	var total := clampf(upload_bytes_per_s * float(cfg.get("share", 0.6)), float(cfg.get("floor_total_bytes_per_s", 65536)), float(cfg.get("ceiling_total_bytes_per_s", 4194304)))
+	var peer := total * float(cfg.get("peer_factor", 2.0)) / float(maxi(1, players))
+	safe["total_bytes_per_s"] = int(total)
+	safe["peer_bytes_per_s"] = int(minf(peer, total))
+	return safe
+
+
 # ------------------------------------------------------------------------------------------------ running
 
 ## The steps for a side, in order: [{"id", "n", "title"}]. `facts` fills placeholders such as {port}.

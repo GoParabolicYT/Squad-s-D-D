@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/service_counter/service_counter.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_goblets/brass_goblets_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ceramic_vase_04/ceramic_vase_04_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ceramic_vase_02/ceramic_vase_02_2k.gltf" id="4_m"]
+
+[node name="service_counter_stocked" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.658429, 0, 0, 0, 0.658429, 0, 0, 0, 0.658429, 0.245656, 1.03676, 0.0195254)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.877336, 0, 0, 0, 0.877336, 0, 0, 0, 0.877336, -1.05, 1.03954, 0.08)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(0.711549, 0, 0, 0, 0.711549, 0, 0, 0, 0.711549, -0.85, 1.03919, 0.12)

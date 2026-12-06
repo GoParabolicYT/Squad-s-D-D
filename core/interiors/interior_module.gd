@@ -61,7 +61,7 @@ const MODE_FOCUS := "focus"
 const SPACE_KINDS: Array[String] = ["interior", "tavern", "inn", "hall", "house", "cottage", "shop", "temple", "tower",
 	"keep", "vault", "cellar", "cave", "lair", "dungeon", "sewer", "ship", "village", "outdoors", "other"]
 const PORTAL_KINDS: Array[String] = ["door", "stairs", "ladder", "trapdoor", "cave_mouth", "gate", "secret", "path", "portal"]
-## Places that count as "outside" for a door's wording ("Out to Silverstream" rather than "Enter").
+## Places that count as "outside" for a door's wording ("Out to Millford" rather than "Enter").
 const OUTSIDE_KINDS: Array[String] = ["village", "outdoors"]
 const ALL := "all"
 const MAX_ID := 64
@@ -229,19 +229,30 @@ static func leads_to(portal: Dictionary) -> Dictionary:
 
 
 ## The name of where a portal end is, for players: an interior's player-safe name, else the world map's name
-## for the place ("Silverstream"), else "the open road".
+## for the place ("Millford"), else the name of the outdoor map that stands for that place (its street, for a
+## place the world map doesn't name), else "the open road".
 static func end_name(state: Dictionary, end: Dictionary) -> String:
 	var space := String(end.get("space", OVERLAND))
 	if space != OVERLAND and not space.is_empty():
 		return space_name(state, space)
 	var place := String(end.get("place", ""))
-	var named := String(OverlandPlaces.place(place).get("name", "")) if not place.is_empty() else ""
+	if place.is_empty():
+		return space_name(state, OVERLAND)
+	var named := String(OverlandPlaces.place(place).get("name", ""))
+	if named.is_empty():
+		var all := spaces(state)
+		for id: String in all:
+			var sp: Dictionary = all[id]
+			if String(sp.get("place", "")) == place and String(sp.get("kind", "")) in OUTSIDE_KINDS:
+				named = String(sp.get("name", ""))
+				if not named.is_empty():
+					break
 	return named if not named.is_empty() else space_name(state, OVERLAND)
 
 
 ## What a door, stair or path says on hover and on its button, for a portals_in() entry on `here` (the map it's
-## drawn on): "Enter The Great Hall", "Out to Silverstream", "Up the ladder to The Western Watchtower: Upper",
-## "On to The Road to Silverstream", plus " (locked)". Player-safe: it only uses names players may see.
+## drawn on): "Enter The Great Hall", "Out to Millford", "Up the ladder to The Old Tower: Upper",
+## "On to The Mill Road", plus " (locked)". Player-safe: it only uses names players may see.
 static func portal_hint(state: Dictionary, portal: Dictionary) -> String:
 	var here := String((portal.get(String(portal.get("side", "a")), {}) as Dictionary).get("space", ""))
 	var dest := leads_to(portal)
@@ -255,7 +266,7 @@ static func portal_hint(state: Dictionary, portal: Dictionary) -> String:
 		return String(what.get(String(portal.get("kind", "door")), "Through the door")) + locked
 	var to_name := end_name(state, dest)
 	# out on a village's own street, its road out to the world map at that same place leads away: it's the open
-	# road, not "Meadowbrook" (a building's door onto its town still names the town)
+	# road, not "Millford" (a building's door onto its town still names the town)
 	var here_place := String((spaces(state).get(here, {}) as Dictionary).get("place", ""))
 	if dest_space == OVERLAND and is_outside(state, here) and not here_place.is_empty() and String(dest.get("place", "")) == here_place:
 		to_name = space_name(state, OVERLAND)
@@ -425,6 +436,46 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 	if String(cam.get("mode", "")) != MODE_FOCUS:
 		cam["focus"] = {}
 	return r
+
+
+## The firewall's per-player copy of an interiors event (core/net/visibility.gd), by the same rules as
+## project(); null = send that player a fresh snapshot instead. Spaces, held props and helpers go as they
+## are (project() sends those parts whole). A door that is hidden before or after never goes out; a hero
+## moving into or out of a private place, seen by someone who doesn't play them, means a fresh snapshot; a
+## hidden door is never named; the DM's focus point only travels while the cameras are focused.
+static func project_event(e: Dictionary, viewer: Dictionary, state: Dictionary) -> Variant:
+	if String(viewer.get("role", "")) == "dm":
+		return e
+	var p: Dictionary = (e.get("payload", {}) as Dictionary).duplicate(true) if e.get("payload") is Dictionary else {}
+	match StringName(str(e.get("type", ""))):
+		SPACE_CHANGED, HELD_CHANGED, HELPING_CHANGED:
+			pass
+		PORTAL_CHANGED:
+			for side: String in ["before", "after"]:
+				var d: Variant = p.get(side, {})
+				if d is Dictionary and bool((d as Dictionary).get("hidden", false)):
+					return null  # a hidden door, or one just hidden or revealed: the snapshot gets it right
+		WHERE_CHANGED:
+			if not _plays(state, String(viewer.get("id", "")), String(p.get("hero", ""))):
+				for side: String in ["before", "after"]:
+					var d: Variant = p.get(side, {})
+					if d is Dictionary and is_private(state, String((d as Dictionary).get("space", ""))):
+						return null  # a hero alone somewhere private: the snapshot hides it, as project() does
+			var ps := portals(state)
+			for id: Variant in ps:
+				var portal: Dictionary = ps[id]
+				if bool(portal.get("hidden", false)) and String(portal.get("name", "the door")) == String(p.get("via", "")):
+					p.erase("via")  # never name a hidden door
+		CAMERA_CHANGED:
+			for side: String in ["before", "after"]:
+				var cam: Variant = p.get(side, {})
+				if cam is Dictionary and not (cam as Dictionary).is_empty() and String((cam as Dictionary).get("mode", "")) != MODE_FOCUS:
+					(cam as Dictionary)["focus"] = {}
+		_:
+			return null
+	var out := e.duplicate()
+	out["payload"] = p
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ commands
@@ -787,10 +838,14 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 				continue
 			var spot0 := NavGrid.free_spot(copy, here, TableModule.point(dest.get("at")), taken)
 			taken.append(spot0)
-			var moved := TableModule.changed(dest_space, "tokens", here, {"x": spot0.x, "y": spot0.y})
+			var patch := {"x": spot0.x, "y": spot0.y}
+			var who0 := hero_owner(state, hero, here)
+			if String(here.get("owner", "")).is_empty() and not who0.is_empty():
+				patch["owner"] = who0  # an ownerless mini would leave its player's fog black
+			var moved := TableModule.changed(dest_space, "tokens", here, patch)
 			if moved.is_empty():
 				continue
-			((copy["tokens"] as Dictionary)[String(here["id"])] as Dictionary).merge({"x": spot0.x, "y": spot0.y}, true)
+			((copy["tokens"] as Dictionary)[String(here["id"])] as Dictionary).merge(patch, true)
 			specs.append(moved)
 			specs.append({"type": WHERE_CHANGED, "payload": {"hero": hero, "name": hero_name(state, hero), "before": stored.get(hero, {}),
 				"after": {"space": dest_space, "at": TableData.arr(spot0)}, "via": label, "how": how, "to_name": space_name(state, dest_space)}})
@@ -802,6 +857,12 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 				specs.append(TableModule.removed(src_space, "tokens", tok))
 		elif loc.get("token") is Dictionary:
 			tok = (loc["token"] as Dictionary).duplicate(true)
+		# the mini goes on belonging to the hero's player (a fresh one, or one the DM laid down without an
+		# owner, gets them), so their fog sees through it on the other side
+		var who := hero_owner(state, hero, tok)
+		if not tok.is_empty() and String(tok.get("owner", "")).is_empty() and not who.is_empty():
+			tok = tok.duplicate(true)
+			tok["owner"] = who
 		var after := {"space": dest_space, "at": dest.get("at", [])}
 		if dest_space == OVERLAND:
 			if not tok.is_empty():
@@ -812,6 +873,8 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 				arrive = TableGrid.bounds(copy).get_center()
 			var toks: Dictionary = copy.get_or_add("tokens", {})
 			var newtok: Dictionary = tok.duplicate(true) if not tok.is_empty() else _fresh_token(state, hero, copy, arrive)
+			if String(newtok.get("owner", "")).is_empty() and not who.is_empty():
+				newtok["owner"] = who
 			if toks.has(String(newtok.get("id", ""))):
 				newtok["id"] = TableModule.new_id("tokens", cmd, i + 1, null, toks)
 			var spot := NavGrid.free_spot(copy, newtok, arrive, taken)
@@ -837,6 +900,28 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 static func _fresh_token(state: Dictionary, hero: String, map: Dictionary, at: Vector2) -> Dictionary:
 	var id := "hero_" + hero.to_lower().replace(" ", "_")
 	return TokenModule.sanitize({"name": hero_name(state, hero), "hero": hero, "model": hero, "at": [at.x, at.y]}, id, map)
+
+
+## Who a hero's mini belongs to, so that player's fog sees through it: the mini's own owner, else the player
+## who claimed the hero's character (its meta.owner, the character on that seat or with the hero's id), else
+## the owner of another mini of that hero; "" (the DM's) while nobody has claimed the hero.
+static func hero_owner(state: Dictionary, hero: String, tok: Dictionary = {}) -> String:
+	var own := String(tok.get("owner", ""))
+	if not own.is_empty() or hero.is_empty():
+		return own
+	var chars: Dictionary = (state.get("heroes", {}) as Dictionary).get("characters", {}) if state.get("heroes") is Dictionary else {}
+	var ids := chars.keys()
+	ids.sort()
+	for id: Variant in ids:
+		var c: Dictionary = chars[id] if chars[id] is Dictionary else {}
+		var meta: Dictionary = c.get("meta", {}) if c.get("meta") is Dictionary else {}
+		if (String(id) == hero or String(meta.get("seat", "")) == hero) and not String(meta.get("owner", "")).is_empty():
+			return String(meta["owner"])
+	var players := _players(state)
+	for actor: Variant in players:
+		if String(players[actor]) == hero:
+			return String(actor)
+	return ""
 
 
 ## The character sheet linked to a hero seat (its meta.seat, or a character whose id is the hero id); {}

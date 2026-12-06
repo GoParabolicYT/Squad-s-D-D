@@ -153,7 +153,7 @@ func _rock() -> Material:
 		m.ao_enabled = true
 		m.ao_texture = arm
 		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	m.albedo_color = Color(0.62, 0.58, 0.54)
+	m.albedo_color = Color(0.86, 0.82, 0.76)   # rock_ground is a dark set; limestone spikes read paler
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = false
 	m.uv1_scale = Vector3.ONE * 0.9

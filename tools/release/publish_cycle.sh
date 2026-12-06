@@ -72,7 +72,15 @@ fi
 log "1/6 ship gate in $MIRROR"
 GATE_OUT="$REL/logs/gate_$STAMP.txt"
 # One slot above everyone else's limit: the publish cycle never queues behind the helpers' test runs.
-LANTERN_TEST_SLOTS=$(( ${LANTERN_TEST_SLOTS:-8} + 1 )) LANTERN_MIRRORS="$MIRRORS" bash "$LIVE/tools/dev/mirror_test.sh" publish --with=assets,world,showcase "--filter=$GATE" > "$GATE_OUT" 2>&1
+# Capped at 45 minutes (06:40: cycle 2 hung in test_app_boot for 37 min with no output). On a timeout the
+# publish mirror's Godot processes are stopped too: killing bash alone leaves them running on Windows.
+GATE_LIMIT_S="${LANTERN_GATE_LIMIT_S:-2700}"
+timeout "$GATE_LIMIT_S" env LANTERN_TEST_SLOTS=$(( ${LANTERN_TEST_SLOTS:-8} + 1 )) LANTERN_MIRRORS="$MIRRORS" bash "$LIVE/tools/dev/mirror_test.sh" publish --with=assets,world,showcase "--filter=$GATE" > "$GATE_OUT" 2>&1
+GATE_RC=$?
+if [ "$GATE_RC" = 124 ]; then
+  echo "GATE TIMEOUT: no summary after ${GATE_LIMIT_S} s; the last test above hung" >> "$GATE_OUT"
+  powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | Where-Object { \$_.CommandLine -like '*lantern_mirrors*publish*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }" >/dev/null 2>&1
+fi
 FINAL="$(grep -E '^(PASSED|FAILED)  [0-9]+ passed' "$GATE_OUT" | tail -1)"
 BLOCKING=""; OTHERS=""
 while IFS= read -r line; do
@@ -82,7 +90,15 @@ done < <(grep -E '^FAIL  ' "$GATE_OUT" | sort -u)
 BLOCKING="$(echo $BLOCKING | tr ' ' '\n' | sort -u | tr '\n' ' ')"
 OTHERS="$(echo $OTHERS | tr ' ' '\n' | sort -u | tr '\n' ' ')"
 GATE_OK=1
-[ -z "$FINAL" ] && { GATE_OK=0; BLOCKING="$BLOCKING (the test run crashed before its summary)"; }
+if [ -z "$FINAL" ]; then
+  GATE_OK=0
+  if [ "${GATE_RC:-0}" = 124 ]; then
+    HUNG="$(grep -oE 'res://tests/unit/test_[a-z0-9_]+\.gd' "$GATE_OUT" | tail -1)"
+    BLOCKING="$BLOCKING (the test run hung for ${GATE_LIMIT_S} s${HUNG:+, last seen $HUNG})"
+  else
+    BLOCKING="$BLOCKING (the test run crashed before its summary)"
+  fi
+fi
 [ -n "${BLOCKING// /}" ] && GATE_OK=0
 log "gate: ${FINAL:-no summary}; blocking:${BLOCKING:- none}; other broken files:${OTHERS:- none}"
 

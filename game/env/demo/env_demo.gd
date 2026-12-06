@@ -4,7 +4,7 @@ extends Node3D
 ##   bash tools/dev/mirror_test.sh envnature --with=assets,campaign --scene=res://game/env/demo/env_demo.tscn -- \
 ##       --mode=kinds|map|water --map=res://campaign/interiors/<file>.scene.json --tier=high|low \
 ##       --light=day|night|golden --shot=<folder> --perf
-## Writes PNGs to --shot (default user://env_shots) and a perf line ("ENV_PERF ...") to the log, then quits.
+## Writes JPGs (1920x1080 window, vsync off; --res=WxH) to --shot (default user://env_shots) and a perf line ("ENV_PERF ...") to the log, then quits.
 
 const KINDS := ["tree_oak", "tree_pine", "bush", "log", "stump", "boulder", "rock_pile", "tall_grass", "flowers",
 	"fern", "sapling", "mossy_rock", "fallen_tree", "undergrowth", "pool", "coast_rocks", "stalagmite", "crystal_cluster", "glow_mushrooms"]
@@ -24,6 +24,13 @@ func _ready() -> void:
 		if a.begins_with("--"):
 			var kv := a.substr(2).split("=", true, 1)
 			args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	# a fixed 1920x1080 window with vsync off, so frame times are the real cost (not the monitor's refresh)
+	var res := String(args.get("res", "1920x1080")).split("x")
+	if res.size() == 2 and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(Vector2i(int(res[0]), int(res[1])))
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
 	var tier := String(args.get("tier", "high"))
 	EnvLibrary.set_tier(tier)
 	EnvGround.set_tier(tier)
@@ -165,13 +172,14 @@ func _map(path: String) -> void:
 	print("ENV_PROPS env=%d primitive=%d built in %.0f ms" % [env_n, prim_n, (Time.get_ticks_usec() - t0) / 1000.0])
 	var c := rect.get_center()
 	var span := maxf(rect.size.x, rect.size.y)
-	shots.append({"name": "map_overview", "pos": Vector3(c.x, span * 0.85, c.y + span * 0.55), "look": Vector3(c.x, 0.0, c.y)})
-	shots.append({"name": "map_close", "pos": Vector3(c.x - 6.0, 9.0, c.y + 14.0), "look": Vector3(c.x, 0.0, c.y)})
+	var tag := path.get_file().get_basename().get_basename()   # "<map>.scene.json" -> "<map>"
+	shots.append({"name": tag + "_overview", "pos": Vector3(c.x, span * 0.85, c.y + span * 0.55), "look": Vector3(c.x, 0.0, c.y)})
+	shots.append({"name": tag + "_close", "pos": Vector3(c.x - 6.0, 9.0, c.y + 14.0), "look": Vector3(c.x, 0.0, c.y)})
 	var at: Variant = args.get("at", "")
 	if String(at) != "":
 		var xy := String(at).split(",")
 		var p := Vector2(float(xy[0]), float(xy[1])) * mpc
-		shots.append({"name": "map_at", "pos": Vector3(p.x - 4.0, 8.0, p.y + 11.0), "look": Vector3(p.x, 0.0, p.y)})
+		shots.append({"name": tag + "_at", "pos": Vector3(p.x - 4.0, 8.0, p.y + 11.0), "look": Vector3(p.x, 0.0, p.y)})
 
 
 ## A river crossing a bank, a pond and a pool prop, for the water look.
@@ -205,7 +213,7 @@ func _water_demo() -> void:
 
 func _process(delta: float) -> void:
 	frame += 1
-	if frame > 30 and Time.get_ticks_msec() - _t0 > 1500:
+	if frame > 30:
 		perf_frames.append(delta * 1000.0)
 	if shots.is_empty():
 		if frame > 5:
@@ -215,12 +223,13 @@ func _process(delta: float) -> void:
 	cam.position = s["pos"]
 	cam.look_at(s["look"], Vector3.UP)
 	# let the textures stream in and the frame settle, then take the shot
-	if frame >= int(args.get("settle", "90")):
+	if frame >= int(args.get("settle", "150")):
 		var img := get_viewport().get_texture().get_image()
 		var dir := String(args.get("shot", "user://env_shots"))
 		DirAccess.make_dir_recursive_absolute(dir)
-		var path := dir.path_join("%s_%s_%s.png" % [String(args.get("mode", "kinds")), s["name"], String(args.get("tier", "high"))])
-		img.save_png(path)
+		var path := dir.path_join("%s_%s_%s_%s.jpg" % [String(args.get("mode", "kinds")), s["name"],
+			String(args.get("light", "day")), String(args.get("tier", "high"))])
+		img.save_jpg(path, 0.88)
 		print("ENV_SHOT ", ProjectSettings.globalize_path(path))
 		_perf(String(s["name"]))
 		shots.pop_front()

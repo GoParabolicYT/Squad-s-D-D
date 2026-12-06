@@ -77,7 +77,10 @@ if ($Scene) {
   }
   $sceneArg = ($destScene -replace '\\', '/') + "/scene.json"
 }
-& $GodotConsole --headless --path $Mirror --import 2>&1 | Out-Null
+# The import goes through the machine-wide limiter (tools/qa/godot_import.ps1: two at a time), so a soak never adds to an import storm.
+$limiter = Join-Path $PSScriptRoot "godot_import.ps1"
+if (Test-Path $limiter) { & $limiter -Project $Mirror -Godot $GodotConsole 2>&1 | Out-Null }
+else { & $GodotConsole --headless --path $Mirror --import 2>&1 | Out-Null }
 
 function Get-OtherGodot {
   @(Get-CimInstance Win32_Process -Filter "Name like 'Godot%'" -ErrorAction SilentlyContinue | Where-Object { $_.ProcessId -ne $PID }).Count
@@ -207,7 +210,14 @@ if (-not $NoReport) {
   [void]$sb.AppendLine("")
   [void]$sb.AppendLine("Machine: $gpu; $cpu; $ram GB RAM. $mapText Seed fixed, so runs do the same work.")
   [void]$sb.AppendLine("")
-  [void]$sb.AppendLine("Binary: the Godot console build (a debug run). Its numbers INCLUDE ``StateStore.strict``, which deep-copies and compares the whole table state on every command (about 90 to 100 ms per command with the interiors pack); a release export does not pay that, so treat command-time hitches here as an upper bound until the strict check is opt-in.")
+  # What the copy's StateStore does decides what the report may say: opt-in strict (--strict-store) means no deep copy per command.
+  $storeFile = Join-Path $Mirror "core\state\state_store.gd"
+  $strictOptIn = (Test-Path $storeFile) -and ((Get-Content $storeFile -Raw) -match 'strict_default\s*:=\s*"--strict-store"')
+  if ($strictOptIn) {
+    [void]$sb.AppendLine("Binary: the Godot console build (a debug run). ``StateStore.strict`` is OFF in this run (the private copy's store has it opt-in, ``--strict-store``), so command costs are the table's own; a debug build is still slower than a release export.")
+  } else {
+    [void]$sb.AppendLine("Binary: the Godot console build (a debug run). Its numbers INCLUDE ``StateStore.strict``, which deep-copies and compares the whole table state on every command (about 90 to 100 ms per command with the interiors pack); a release export does not pay that, so treat command-time hitches here as an upper bound until the strict check is opt-in.")
+  }
   [void]$sb.AppendLine("")
   [void]$sb.AppendLine("| Tier | Window | Seconds | fps | p50 ms | p95 ms | p99 ms | max ms | >33 ms | >50 ms | VRAM MB | Errors | Other Godot procs | Verdict |")
   [void]$sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")

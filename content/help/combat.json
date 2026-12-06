@@ -1028,7 +1028,7 @@
         "\"Reaction settings…\" already lists these kinds, ready for when their prompts arrive."
       ],
       "where": "Table ▸ battle panel (DM's screen)",
-      "tip": "The Shield question only comes when the DM presses the attack; turns the enemy AI plays don't ask yet.",
+      "tip": "Turns the enemy AI plays ask too: its tab reads \"Waiting for the hero's answer: Shield?\" until the DM answers.",
       "status": "ready",
       "see_also": ["combat.oa_hero", "combat.whats_left"]
     },
@@ -1062,6 +1062,7 @@
         "\"Suggestion ready: Run it, change it, or Skip.\": press \"Run\", or set \"Battle:\" to \"Auto\".",
         "\"Paused.\": press \"Resume AI\". \"Manual: you play this turn.\": play it yourself, or press \"Auto\".",
         "\"Held: this turn is yours to play.\" with a \"Note:\": its plan didn't work; play it or press \"Another idea\".",
+        "\"Waiting for the hero's answer: Shield?\": press \"Cast Shield\" or \"Take the hit\" (ask the hero's player).",
         "Heroes and lair actions are never played by the AI: someone has to play them."
       ],
       "where": "Table ▸ battle panel ▸ Enemy AI tab",
@@ -1618,6 +1619,41 @@
       "keys": "3",
       "status": "ready",
       "see_also": ["combat.whats_left", "combat.oa_rules"]
+    },
+    {
+      "id": "combat.ai_shield_question",
+      "title": "The enemy AI is waiting: \"Shield?\"",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["waiting for the hero's answer", "shield?", "ai waiting", "ai stuck", "ai paused", "cast shield", "take the hit", "hero's answer", "reaction"],
+      "summary": "An enemy the AI plays hit a hero who could cast Shield: the AI stops and asks. Press \"Cast Shield\" or \"Take the hit\".",
+      "steps": [
+        "The \"Enemy AI\" tab reads \"Waiting for the hero's answer: Shield?\" and a \"Shield?\" box opens.",
+        "Ask the hero's player if they cast Shield (their reaction and a 1st-level slot).",
+        "Press \"Cast Shield\": AC +5 against this attack, and it misses. Or press \"Take the hit\".",
+        "The AI carries on with the rest of the turn by itself."
+      ],
+      "where": "Table ▸ battle panel ▸ Enemy AI tab (DM's screen)",
+      "show_me": {"screen": "table", "control": "AiCastShield"},
+      "tip": "Closed the box by mistake? The same two buttons wait under the question in the \"Enemy AI\" tab.",
+      "status": "ready",
+      "see_also": ["combat.other_reactions", "combat.ai_plan", "combat.enemy_not_moving"]
+    },
+    {
+      "id": "combat.ai_lair",
+      "title": "\"Lair actions: you play them\"",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["lair actions: you play them", "lair ai", "ai lair", "lair turn", "lair not moving", "initiative 20"],
+      "summary": "The enemy AI never plays a lair: on the lair's row (initiative 20) you pick its lair action yourself.",
+      "steps": [
+        "In the \"Enemy AI\" tab the lair's row reads \"<name> · lair actions: you play them\"; it has no Auto, Suggest or Manual.",
+        "On the lair's turn, pick one of its lair actions (not the same one two rounds running) and apply it.",
+        "Press \"Next turn  ▶\". The AI picks up again with the next enemy it plays."
+      ],
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "status": "ready",
+      "see_also": ["combat.lair_actions", "combat.legendary", "combat.ai_modes"]
     }
   ]
 }

@@ -217,7 +217,58 @@ func test_every_door_says_where_it_leads_and_every_place_has_a_way_out() -> void
 	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "back", "kind": "door",
 		"a": {"space": "inn", "at": [7.5, 4.5]}, "b": {"space": InteriorModule.OVERLAND, "place": "millford"}}}))
 	assert_eq(InteriorModule.portal_hint(s.state, _entry("m", "road")), "On to the open road")
-	assert_false(InteriorModule.portal_hint(s.state, _entry("inn", "back")).contains("open road"), "a building's door names its town")
+	assert_eq(InteriorModule.portal_hint(s.state, _entry("inn", "back")), "Out to Millford", "a building's door names its town (here from the town's own street map, as the world map has no Millford)")
+
+
+func test_a_hero_mini_always_belongs_to_its_player_so_their_fog_sees_through_it() -> void:
+	# Bren has no mini yet: the one the DM's PLACE makes is her player's, so p2's fog opens around it
+	assert_ok(Kit.run(s, InteriorModule.PLACE, {"heroes": ["bren"], "space": "inn", "at": [3.5, 3.5]}))
+	var b := _hero_tok("inn", "bren")
+	assert_eq(String(b.get("owner", "")), "p2", "a fresh mini belongs to the player who claimed the hero")
+	assert_has(VisionQuery.visible_ids(s.state, "inn", "p2")["tokens"], String(b["id"]), "and that player sees it")
+	assert_ok(Kit.run(s, StateStore.UNDO, {}))
+	# a mini the DM laid down without an owner gets one when it goes through a door, and keeps it coming back
+	assert_ok(Kit.token(s, "kel_t", [5.5, 4.5], {"hero": "bren"}))
+	assert_ok(Kit.run(s, InteriorModule.USE, {"portal": "front", "heroes": ["bren"]}))
+	var inside := _hero_tok("inn", "bren")
+	assert_eq(String(inside.get("owner", "")), "p2", "through the door, it's her player's")
+	assert_has(VisionQuery.visible_ids(s.state, "inn", "p2")["tokens"], String(inside["id"]))
+	assert_ok(_use("bren", "p2"), "so her player can walk her back out")
+	assert_has(VisionQuery.visible_ids(s.state, "m", "p2")["tokens"], String(_hero_tok("m", "bren")["id"]), "and still sees her")
+	assert_ok(_use("ayla", "p1"))
+	assert_eq(String(_hero_tok("inn", "ayla").get("owner", "")), "p1", "an owned mini keeps its owner")
+
+
+func test_players_get_each_move_without_hidden_doors_or_private_rooms() -> void:
+	var p1 := {"id": "p1", "role": "player"}
+	var p2 := {"id": "p2", "role": "player"}
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "cellar", "name": "the cellar hatch", "kind": "trapdoor", "hidden": true,
+		"a": {"space": "m", "at": [4.5, 5]}, "b": {"space": "inn", "at": [1.5, 1.5]}}}))
+	assert_null(InteriorModule.project_event(_last(InteriorModule.PORTAL_CHANGED), p1, s.state), "a hidden door never goes out")
+	assert_ok(Kit.run(s, InteriorModule.USE, {"portal": "cellar", "heroes": ["ayla"]}))
+	var moved := _last(InteriorModule.WHERE_CHANGED)
+	assert_eq(String((moved["payload"] as Dictionary)["via"]), "the cellar hatch", "the DM's history names it")
+	var seen: Variant = InteriorModule.project_event(moved, p2, s.state)
+	assert_true(seen is Dictionary, "a move in a public place is sent as an event, not a snapshot")
+	assert_false(JsonUtil.stringify(seen).contains("cellar hatch"), "but never names the hidden door")
+	assert_eq(String((((seen as Dictionary)["payload"] as Dictionary)["after"] as Dictionary)["space"]), "inn")
+	assert_eq(InteriorModule.project_event(moved, {"id": "dm", "role": "dm"}, s.state), moved, "the DM gets it as it is")
+	assert_ok(Kit.run(s, InteriorModule.SPACE_SET, {"map": "inn", "private": true}))
+	assert_not_null(InteriorModule.project_event(_last(InteriorModule.SPACE_CHANGED), p2, s.state), "a place's own settings go as they are")
+	assert_ok(Kit.run(s, InteriorModule.PLACE, {"heroes": ["ayla"], "space": "m", "at": [2.5, 2.5]}))
+	var out := _last(InteriorModule.WHERE_CHANGED)
+	assert_null(InteriorModule.project_event(out, p2, s.state), "leaving a private room: someone else's player gets a fresh snapshot")
+	assert_not_null(InteriorModule.project_event(out, p1, s.state), "Ayla's own player gets the event")
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_REVEAL, {"id": "cellar"}))
+	assert_null(InteriorModule.project_event(_last(InteriorModule.PORTAL_CHANGED), p1, s.state), "a reveal comes by snapshot")
+
+
+func _last(type: StringName) -> Dictionary:
+	for i in range(s.history.size() - 1, -1, -1):
+		var e: Dictionary = s.history[i].to_dict()
+		if StringName(str(e.get("type", ""))) == type:
+			return e
+	return {}
 
 
 func _entry(space: String, id: String) -> Dictionary:

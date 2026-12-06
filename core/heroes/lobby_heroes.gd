@@ -39,7 +39,7 @@ static func setup_commands(state: Dictionary, seat_ids: PackedStringArray, fresh
 		var record: Dictionary = starter.value if starter.ok else {"sheet": {"name": _seat_name(hero, seat_names), "species": "human"}}
 		record = at_level(record, starting_level)  # only used below for new or started-over heroes
 		if have.has(hero):
-			if fresh:
+			if fresh or CharacterIO.should_refresh(CharacterModule.record(state, String(have[hero])), record):
 				out.append(Command.create(RESET, {"id": have[hero], "record": record}))
 			continue
 		var id := Ids.make("chr_")

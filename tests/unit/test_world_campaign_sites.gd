@@ -81,6 +81,8 @@ func test_a_tall_grass_meadow_grows_head_high_grass_on_the_ground() -> void:
 	assert_true(instances(r, "box").size() > 0, "the camp's things are built")
 	# the turf under the grass: tiles whose top face lies just on the ground, none on the trodden path
 	var tiles := 0
+	var edge_small := 0
+	var inner_full := 0
 	var batches: Dictionary = r["batches"]
 	var offsets: Dictionary = r.get("offsets", {})
 	for key: String in batches:
@@ -94,7 +96,17 @@ func test_a_tall_grass_meadow_grows_head_high_grass_on_the_ground() -> void:
 			assert_true(above > -0.05 and above < 0.08, "a turf tile lies on the ground (%.3f)" % above)
 			assert_false(absf(top.x - at.x) < 0.8 and top.z < at.y - 2.0 and top.z > at.y - 38.0, "no turf on the path")
 			tiles += 1
-	assert_true(tiles > 300, "turf under the meadow (%d tiles)" % tiles)
+			var side := Vector3(buf[i], buf[i + 4], buf[i + 8]).length()
+			var from_middle := Vector2(top.x - at.x, top.z - at.y).length()
+			if absf(buf[i + 15] - 0.701) > 0.002:  # the trodden path's own tiles
+				continue
+			if from_middle > 26.0:
+				edge_small += int(side < 3.0)
+			elif from_middle < 15.0:
+				inner_full += int(side > 3.3)
+	assert_true(tiles > 150, "turf under the meadow (%d tiles)" % tiles)
+	assert_true(edge_small > 5, "the turf's edge thins out in smaller patches (%d)" % edge_small)
+	assert_true(inner_full > 20, "full tiles in the thick of the grass (%d)" % inner_full)
 
 
 func test_a_river_village_has_water_walls_and_houses_on_the_ground() -> void:

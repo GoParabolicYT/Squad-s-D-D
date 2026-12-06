@@ -245,14 +245,14 @@ func _build_drips(st: Dictionary, spec: Dictionary) -> void:
 		var gy := player.ground_at(at)
 		var period := _rng.randf_range(1.4, 3.2)
 		var fall_t := sqrt(2.0 * ceiling / 9.8)
-		var drop := _drip_emitter(layers[0] as Dictionary, Vector3(at.x, gy + ceiling, at.z), gy, period)
-		var ripple := _drip_emitter(layers[1] as Dictionary, Vector3(at.x, gy + 0.012, at.z), gy, period)
+		var drop := _drip_emitter(st, layers[0] as Dictionary, Vector3(at.x, gy + ceiling, at.z), gy, period)
+		var ripple := _drip_emitter(st, layers[1] as Dictionary, Vector3(at.x, gy + 0.012, at.z), gy, period)
 		ripple.emitting = false
 		(st["drips"] as Array).append({"drop": drop, "ripple": ripple, "at": at})
 		(st["pending"] as Array).append({"t": player._time + fall_t * 0.97, "node": ripple})
 
 
-func _drip_emitter(layer: Dictionary, pos: Vector3, ground: float, period: float) -> GPUParticles3D:
+func _drip_emitter(st: Dictionary, layer: Dictionary, pos: Vector3, ground: float, period: float) -> GPUParticles3D:
 	var mat := String(layer.get("mat", "add.glow.cam"))
 	var p := player.pool.particles(1, mat)
 	var info := VfxLibrary.parse_mat(mat)
@@ -263,7 +263,7 @@ func _drip_emitter(layer: Dictionary, pos: Vector3, ground: float, period: float
 		&"shape_length": 1.0, &"cone_tan": 0.5, &"line_width": 0.5, &"emit_y": 0.0, &"box": Vector3.ONE, &"vel_mode": 0,
 		&"direction": Vector3.DOWN, &"spread": 0.0, &"speed": _vec2(layer, "fall", Vector2(0.0, 0.0)), &"speed_scale": 1.0, &"up_bias": 0.0,
 		&"gravity": float(layer.get("grav", 0.0)), &"drag": 0.0, &"turbulence": 0.0, &"turb_scale": 1.0, &"swirl": 0.0, &"attract": 0.0,
-		&"size": _vec2(layer, "sz", Vector2(0.01, 0.01)), &"size_in": float(layer.get("grow", 0.02)), &"size_end": float(layer.get("end", 1.0)),
+		&"size": _size(st, layer, Vector2(0.01, 0.01)), &"size_in": float(layer.get("grow", 0.02)), &"size_end": float(layer.get("end", 1.0)),
 		&"stretch": float(layer.get("stretch", 0.0)), &"spin": 0.0, &"align": int(info.get("billboard", 0)),
 		&"color_a": _colour(cols, 0), &"color_b": _colour(cols, 1), &"color_c": _colour(cols, 2), &"color_mid": 0.5,
 		&"emission": float(layer.get("glow", 1.0)) if String(info.get("blend", "add")) == "add" else 1.0,

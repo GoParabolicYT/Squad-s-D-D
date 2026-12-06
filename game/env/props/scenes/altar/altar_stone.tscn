@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/altar_stone/altar_stone.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_pot_02/brass_pot_02_2k.gltf" id="2_m"]
+
+[node name="altar_stone" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.829139, 0, 0, 0, 0.829139, 0, 0, 0, 0.829139, 0, 1.03015, 0.0499598)
+
+[node name="Flame0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6000, 1.2820, 0.1500)
+metadata/flame = true
+
+[node name="Flame1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4800, 1.2120, 0.0700)
+metadata/flame = true
+
+[node name="Flame2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6000, 1.2420, 0.1500)
+metadata/flame = true
+
+[node name="Flame3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5000, 1.1820, 0.0700)
+metadata/flame = true

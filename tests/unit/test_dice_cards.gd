@@ -185,6 +185,24 @@ func test_at_most_six_cards_newest_on_top_with_more_line() -> void:
 	assert_eq(c.visible_count(), DiceRollCards.MAX_VISIBLE, "the same roll never shows twice")
 
 
+func test_cards_go_straight_into_a_slot_the_screen_made() -> void:
+	var slot := VBoxContainer.new()  # like GameTableScreen.roll_cards_slot
+	slot.custom_minimum_size.x = 560
+	_root.add_child(slot)
+	var c := DiceRollCards.attach(slot, _no_net)
+	c.comfort_overrides = {"reduce_motion": true}
+	c.show_entry(_e("Aria", "p2", "Stealth", "skill", 21, 18, "success"))
+	c.show_entry(_e("Bram", "p3", "Perception", "skill", 14, 11, ""))
+	assert_true(c.column == slot, "the cards use the screen's column")
+	assert_false(c.visible, "the helper itself takes no room")
+	assert_eq(slot.get_child_count(), 4, "the hidden helper, two cards and the +N line")
+	assert_eq((slot.get_child(0) as Control).size_flags_horizontal, Control.SIZE_SHRINK_CENTER, "cards are centred")
+	assert_eq(c.texts()[0], "Bram · Perception · 14")
+	c.free()
+	await wait_frames(1)
+	assert_eq(slot.get_child_count(), 0, "the cards go with it")
+
+
 func test_cards_fade_after_their_time() -> void:
 	var c := _cards()
 	c.lifetime = 0.05

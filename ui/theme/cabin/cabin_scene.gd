@@ -104,9 +104,7 @@ var _rng := RandomNumberGenerator.new()
 var _active := true
 var stage_ms: Array[float] = []   # how long each build step took (the demo reports it)
 var _hold_pose := false   # pose_glide: the camera stays where it was put
-var _night_task := -1   # the window's night scene, built on a worker thread while the files load
-var _night_made: MenuScene3D
-var _dice_task := -1   # the dice's meshes and collision hulls, made once (cached by DieVisual) on a worker
+var _pending_go := 0   # a glide asked for before the cabin was built (+1 to the table, -1 back), else 0
 var _stage := -1   # the build, one part a frame (no long stall while the menu is up)
 const STAGES := 7
 
@@ -130,10 +128,9 @@ func _ready() -> void:
 		if ResourceLoader.exists(CabinTable.MAP_PATH):
 			_loading.append(CabinTable.MAP_PATH)   # the board game's print: big, so off the main thread too
 		_loading.append_array(CabinScene.library_files(board_config))   # the dice board's scanned wood and models
-		# The night scene outside is built in code (about a second of work): on a worker thread, off the screen.
-		_night_task = WorkerThreadPool.add_task(_make_night, false, "Cabin night view")
-		# The first dice of a kind cost seconds (the pack's model, its collision hull): made on a worker too.
-		_dice_task = WorkerThreadPool.add_task(CabinScene._warm_dice, false, "Cabin dice")
+		# Only files load off the main thread (the engine's threaded loader, polled, never waited on): every node,
+		# the night view's and the dice's too, is made here on the main thread, one build step a frame. (A dice
+		# warm-up on a worker thread once hung the boot with the full assets: the main thread waited on it.)
 		for p: String in _loading:
 			ResourceLoader.load_threaded_request(p, "", true)
 		set_process(true)
@@ -156,29 +153,9 @@ static func library_files(config: Variant) -> PackedStringArray:
 	return out
 
 
-func _make_night() -> void:
-	_night_made = MenuScene3D.new()
-
-
-## Makes (and drops) one die of every kind and set the table shows, so DieVisual's caches hold their meshes.
-static func _warm_dice() -> void:
-	var sets: Array[Dictionary] = [DiceSet.player_default(0), DiceSet.player_default(1), DiceSet.player_default(2),
-		DiceSet.player_default(3), DiceSet.dm_default()]
-	for s: Dictionary in sets:
-		for kind: String in ["d20", "d12", "d10", "d8", "d6"]:
-			var v := DieVisual.new()
-			v.setup(kind, s, 0.024)
-			v.free()
-
-
-## The night scene for the window: the one built on the worker thread when there is one, else built now.
+## The night scene for the window, built now (on the main thread, in the outside's build step).
 func take_night() -> MenuScene3D:
-	if _night_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_night_task)
-		_night_task = -1
-	var n := _night_made
-	_night_made = null
-	return n if n != null else MenuScene3D.new()
+	return MenuScene3D.new()
 
 
 ## Every Poly Haven texture set the cabin uses.
@@ -375,30 +352,9 @@ func particle_scale() -> float:
 
 # ------------------------------------------------------------------------------------------------ loading and building
 
-func _exit_tree() -> void:
-	# A worker still building the night scene must finish before this node goes (it writes to it).
-	if _night_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_night_task)
-		_night_task = -1
-	if _dice_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_dice_task)
-		_dice_task = -1
-	if _night_made != null:
-		_night_made.free()
-		_night_made = null
-
-
 func _poll_loading(delta: float) -> void:
 	_load_wait += delta
 	var waiting := 0
-	if _night_task >= 0 and not WorkerThreadPool.is_task_completed(_night_task):
-		waiting += 1
-	if _dice_task >= 0:
-		if WorkerThreadPool.is_task_completed(_dice_task):
-			WorkerThreadPool.wait_for_task_completion(_dice_task)
-			_dice_task = -1
-		else:
-			waiting += 1
 	for p: String in _loading:
 		var status := ResourceLoader.load_threaded_get_status(p)
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -406,8 +362,11 @@ func _poll_loading(delta: float) -> void:
 	if waiting > 0 and _load_wait < LOAD_TIMEOUT:
 		return
 	for p: String in _loading:
-		if ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_LOADED:
+		var status := ResourceLoader.load_threaded_get_status(p)
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
 			kit.keep(p, ResourceLoader.load_threaded_get(p))
+		elif status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			kit.give_up(p)   # past LOAD_TIMEOUT: built without it, never waited for
 	_loading.clear()
 	_stage = 0
 
@@ -435,9 +394,6 @@ func _build_stage(i: int) -> void:
 			hearth = CabinHearth.new(self)
 			hearth.build()
 		2:
-			if _dice_task >= 0:   # never two threads in the dice caches at once
-				WorkerThreadPool.wait_for_task_completion(_dice_task)
-				_dice_task = -1
 			table = CabinTable.new(self)
 			table.build()
 		3:
@@ -683,11 +639,22 @@ func _go(direction: int) -> void:
 	_glide_to = _table_pose if direction > 0 else _room_pose
 
 
+## A glide asked for before the cabin is built waits for `loaded`; asked again meanwhile (to the table, then back
+## with Esc), the latest wish replaces the earlier one and `loaded` stays connected once.
 func _go_when_built(direction: int) -> void:
 	if built:
 		_go(direction)
-	else:
-		loaded.connect(_go.bind(direction), CONNECT_ONE_SHOT)
+		return
+	_pending_go = direction
+	if not loaded.is_connected(_go_pending):
+		loaded.connect(_go_pending, CONNECT_ONE_SHOT)
+
+
+func _go_pending() -> void:
+	var d := _pending_go
+	_pending_go = 0
+	if d != 0:
+		_go(d)
 
 
 func _step_glide(delta: float) -> void:

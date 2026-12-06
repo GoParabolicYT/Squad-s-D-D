@@ -2,11 +2,14 @@
  "about": "One entry per library asset in assets/hq/ (rules: docs/data/asset_quality.json). Fields: source, id, name, licence, author, resolution, files, sha256, used_in.",
  "assets": [
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "alarm_bell",
+   "name": "Alarm bell (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py alarm_bell",
    "texture_sets": [
     "polyhaven"
@@ -28,11 +31,72 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "anvil",
+   "source": "envprops",
+   "id": "altar_bone",
+   "name": "Altar bone (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py altar_bone",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/altar_bone/altar_bone.bin",
+    "assets/hq/envprops/altar_bone/altar_bone.gltf",
+    "assets/hq/envprops/altar_bone/build.json"
+   ],
+   "sha256": {
+    "altar_bone.bin": "3c4abdf8e0ae567694fe541e1ad9f751b2d3c88e6575de97e6bc2becdba3978d",
+    "altar_bone.gltf": "ff4a45063f1abdca139b4c9b9eb4a19a6ada3cdd71de19c00e255d70a58bf742",
+    "build.json": "2006a2fbc1378332b4b4faa37edc1172ff7f32afdd6dacdb0837d3b3147224ef"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:21",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "altar_stone",
+   "name": "Altar stone (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py altar_stone",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/altar_stone/altar_stone.bin",
+    "assets/hq/envprops/altar_stone/altar_stone.gltf",
+    "assets/hq/envprops/altar_stone/build.json"
+   ],
+   "sha256": {
+    "altar_stone.bin": "938005a9a983868ab93cde79ac4730996c75142479f49ff7a0dc1e304db1f004",
+    "altar_stone.gltf": "a2a4e52e433617ebb9828dbb526a8cef20f7330b94a884479bed772483a5aa99",
+    "build.json": "4ab3fa6898ec0f3f009f083fc43ba2697fa9230d5b861e5b670aeccb0f6da2c6"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:21",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "anvil",
+   "name": "Anvil (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py anvil",
    "texture_sets": [
     "polyhaven"
@@ -54,11 +118,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "armor_stand_leather",
+   "name": "Armor stand leather (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py armor_stand_leather",
    "texture_sets": [
     "polyhaven"
@@ -80,11 +147,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "armor_stand_plate",
+   "name": "Armor stand plate (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py armor_stand_plate",
    "texture_sets": [
     "polyhaven"
@@ -106,11 +176,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "arrow_barrel",
+   "name": "Arrow barrel (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py arrow_barrel",
    "texture_sets": [
     "polyhaven"
@@ -126,17 +199,20 @@
     "build.json": "f75f8ede1d6bb3462ab25deb36c33e3fba79808c949b95fbb6a791aa89f4b4e8"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 04:49",
+   "built_at": "2026-12-06 05:35",
    "used_in": [
     "game/env/props"
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "arrow_bundle",
+   "name": "Arrow bundle (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py arrow_bundle",
    "texture_sets": [
     "polyhaven"
@@ -158,11 +234,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "banner_hanging",
+   "name": "Banner hanging (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py banner_hanging",
    "texture_sets": [
     "polyhaven"
@@ -184,11 +263,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "banner_standard",
+   "name": "Banner standard (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py banner_standard",
    "texture_sets": [
     "polyhaven"
@@ -210,11 +292,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "bedding_furs",
+   "name": "Bedding furs (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py bedding_furs",
    "texture_sets": [
     "polyhaven"
@@ -236,11 +321,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "bedroll_laid",
+   "name": "Bedroll laid (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py bedroll_laid",
    "texture_sets": [
     "polyhaven"
@@ -262,11 +350,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "bedroll_rolled",
+   "name": "Bedroll rolled (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py bedroll_rolled",
    "texture_sets": [
     "polyhaven"
@@ -288,11 +379,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "bones_scatter",
+   "name": "Bones scatter (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py bones_scatter",
    "texture_sets": [
     "polyhaven"
@@ -314,11 +408,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "brazier_stone",
+   "name": "Brazier stone (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py brazier_stone",
    "texture_sets": [
     "polyhaven"
@@ -340,11 +437,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "brazier_tripod",
+   "name": "Brazier tripod (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py brazier_tripod",
    "texture_sets": [
     "polyhaven"
@@ -366,11 +466,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "broken_crate",
+   "name": "Broken crate (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py broken_crate",
    "texture_sets": [
     "polyhaven"
@@ -392,11 +495,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cage_iron",
+   "name": "Cage iron (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cage_iron",
    "texture_sets": [
     "polyhaven"
@@ -418,11 +524,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cage_round",
+   "name": "Cage round (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cage_round",
    "texture_sets": [
     "polyhaven"
@@ -444,11 +553,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cage_timber",
+   "name": "Cage timber (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cage_timber",
    "texture_sets": [
     "polyhaven"
@@ -470,11 +582,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "campfire_logs",
+   "name": "Campfire logs (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py campfire_logs",
    "texture_sets": [
     "polyhaven"
@@ -496,11 +611,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "campfire_ring",
+   "name": "Campfire ring (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py campfire_ring",
    "texture_sets": [
     "polyhaven"
@@ -522,11 +640,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cart_empty",
+   "name": "Cart empty (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cart_empty",
    "texture_sets": [
     "polyhaven"
@@ -548,11 +669,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cart_hay",
+   "name": "Cart hay (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cart_hay",
    "texture_sets": [
     "polyhaven"
@@ -574,11 +698,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cart_sacks",
+   "name": "Cart sacks (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cart_sacks",
    "texture_sets": [
     "polyhaven"
@@ -600,11 +727,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "cell_bars",
+   "name": "Cell bars (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py cell_bars",
    "texture_sets": [
     "polyhaven"
@@ -626,11 +756,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "charred_beam",
+   "name": "Charred beam (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py charred_beam",
    "texture_sets": [
     "polyhaven"
@@ -652,11 +785,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "coffin_open",
+   "name": "Coffin open (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py coffin_open",
    "texture_sets": [
     "polyhaven"
@@ -667,22 +803,25 @@
     "assets/hq/envprops/coffin_open/coffin_open.gltf"
    ],
    "sha256": {
-    "build.json": "8e6b5558a6cb84d9e9449702f0392a4e45c54eeb1579c388d013a09a6cf86435",
-    "coffin_open.bin": "2280cf00e120dd2afaf0c7079ce98f656ae3823e6cc6a2a37fef40afe57310b6",
-    "coffin_open.gltf": "f5b9bbd975568f5df985e0515c2a722aac093898b300105cc3db21f4275b1df6"
+    "build.json": "5e687075e53bf552bc96661e5ac632bb3d39c4b0e6162abf901e04e358611a97",
+    "coffin_open.bin": "48fac36068e54b25f3e158362f8c258b74b7df89ccd31059f31d10d28b3e1780",
+    "coffin_open.gltf": "3e402924d92f222ec2a709257ed7832e31c96d4ef75e500d1a5f4d71ecfa2b21"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 04:53",
+   "built_at": "2026-12-06 05:55",
    "used_in": [
     "game/env/props"
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "coffin_wood",
+   "name": "Coffin wood (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py coffin_wood",
    "texture_sets": [
     "polyhaven"
@@ -704,11 +843,43 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "firewood_heap",
+   "source": "envprops",
+   "id": "exam_table",
+   "name": "Exam table (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py exam_table",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/exam_table/build.json",
+    "assets/hq/envprops/exam_table/exam_table.bin",
+    "assets/hq/envprops/exam_table/exam_table.gltf"
+   ],
+   "sha256": {
+    "build.json": "5aeff132896fdaa1ca8498b29bf9a321e9e0eb859596571a8a0b4735981d8ba3",
+    "exam_table.bin": "5d970db1005df5914f4878a4f7b29e92f5fa04dea5c1d24f40cba388ebe85714",
+    "exam_table.gltf": "e12b3e0cbe0ba146be29d9fff730c47a2aaa6123d139005aaf382854bd5cdcd8"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:13",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "firewood_heap",
+   "name": "Firewood heap (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py firewood_heap",
    "texture_sets": [
     "polyhaven"
@@ -730,11 +901,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "firewood_stack",
+   "name": "Firewood stack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py firewood_stack",
    "texture_sets": [
     "polyhaven"
@@ -756,11 +930,72 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "gong",
+   "source": "envprops",
+   "id": "fish_rack",
+   "name": "Fish rack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py fish_rack",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/fish_rack/build.json",
+    "assets/hq/envprops/fish_rack/fish_rack.bin",
+    "assets/hq/envprops/fish_rack/fish_rack.gltf"
+   ],
+   "sha256": {
+    "build.json": "4abb20221152030920abcd461756ba660aeba9a0ce9339413413a0609e03fe32",
+    "fish_rack.bin": "4e8c002f29d308f83a85b6da5b2cf3eb15fc61a9e0a4f3e8594121fa3c671ed1",
+    "fish_rack.gltf": "25d209ba81bd9188cc886df94d8cfd33d948c95cada5516b7ade980cea0331e3"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "fishing_nets",
+   "name": "Fishing nets (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py fishing_nets",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/fishing_nets/build.json",
+    "assets/hq/envprops/fishing_nets/fishing_nets.bin",
+    "assets/hq/envprops/fishing_nets/fishing_nets.gltf"
+   ],
+   "sha256": {
+    "build.json": "890fa85a90f7a425bcccfb120f236e0f8d0c5e650d49f0d865e07291d0c396e9",
+    "fishing_nets.bin": "edc6dc0a1d3bd33cd83eeac54bc6b7c5c81120d3e74f52745fe7c9fee6049fc3",
+    "fishing_nets.gltf": "5fccf83fb486716ce91f2ef7e8a27155385fd125c9557b5ee3c3241c0385fa64"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "gong",
+   "name": "Gong (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py gong",
    "texture_sets": [
     "polyhaven"
@@ -782,11 +1017,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "hanging_sign",
+   "name": "Hanging sign (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hanging_sign",
    "texture_sets": [
     "polyhaven"
@@ -808,11 +1046,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "hay_bale",
+   "name": "Hay bale (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hay_bale",
    "texture_sets": [
     "polyhaven"
@@ -834,11 +1075,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "hay_bales_stacked",
+   "name": "Hay bales stacked (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hay_bales_stacked",
    "texture_sets": [
     "polyhaven"
@@ -860,11 +1104,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "hay_loose",
+   "name": "Hay loose (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hay_loose",
    "texture_sets": [
     "polyhaven"
@@ -886,11 +1133,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "herb_rack",
+   "name": "Herb rack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py herb_rack",
    "texture_sets": [
     "polyhaven"
@@ -903,20 +1153,52 @@
    "sha256": {
     "build.json": "f2897b13a55307c60dc10ab3c17b5db34ea90f1052b54c01c04271ed69067cff",
     "herb_rack.bin": "d04ed3b7f878fe444b4ebd54cca4063ddc8d05b59ffe6d875f777b901a28cac1",
-    "herb_rack.gltf": "074f2b350526ffd35d8419fcb133659268d09d9f4e9fe6c8e8ca0f13dd99dd52"
+    "herb_rack.gltf": "ec4b2ff8af1654223d6068758421385c801417bb3dc0c8e3f26323d935aeeaf4"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 05:03",
+   "built_at": "2026-12-06 05:41",
    "used_in": [
     "game/env/props"
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "hide_rack",
+   "source": "envprops",
+   "id": "herb_table",
+   "name": "Herb table (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py herb_table",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/herb_table/build.json",
+    "assets/hq/envprops/herb_table/herb_table.bin",
+    "assets/hq/envprops/herb_table/herb_table.gltf"
+   ],
+   "sha256": {
+    "build.json": "85071ba687e14820d1eb28377c9fc71c212a43bd8602129be26daaecd2258627",
+    "herb_table.bin": "161ea23bcf36393fb079b3ec10c69ded646802cae74f81d7282ae3053d3d8e0a",
+    "herb_table.gltf": "ea99b1aec22690d1ca73a156bbd1eff1d39416d682b6fdd8c1f92c0c0efeb4d2"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "hide_rack",
+   "name": "Hide rack (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hide_rack",
    "texture_sets": [
     "polyhaven"
@@ -938,11 +1220,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "hunting_trophy",
+   "name": "Hunting trophy (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py hunting_trophy",
    "texture_sets": [
     "polyhaven"
@@ -964,11 +1249,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "junk_throne",
+   "name": "Junk throne (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py junk_throne",
    "texture_sets": [
     "polyhaven"
@@ -979,22 +1267,25 @@
     "assets/hq/envprops/junk_throne/junk_throne.gltf"
    ],
    "sha256": {
-    "build.json": "d946882e37330b3062360ebf39a891a0af88e754e12bede8748cb513b85a4a3b",
-    "junk_throne.bin": "8df41bdc256b1d855cf72eb515e54d11c050a5101b897dac5a474153a24caa84",
-    "junk_throne.gltf": "74fad4791409c3c7f6ab375246e2603607ba57c641394492dd5e47f8bd9c8b02"
+    "build.json": "6e954e54bd4ab63ebfdb8eff8bebe3846f68a2a348ac71066e39241f49e3bb04",
+    "junk_throne.bin": "0c464c7d248da45557a7ed86cd6e99a88e7186d938f1193d00405245efe15935",
+    "junk_throne.gltf": "4d8bcd857c0907cb8777e725a486b3a250890a91fe6d2ed9b4ad65c7ea4c0872"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 05:09",
+   "built_at": "2026-12-06 05:36",
    "used_in": [
     "game/env/props"
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "ladder",
+   "name": "Ladder (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py ladder",
    "texture_sets": [
     "polyhaven"
@@ -1016,11 +1307,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "ladder_rope",
+   "name": "Ladder rope (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py ladder_rope",
    "texture_sets": [
     "polyhaven"
@@ -1042,11 +1336,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lamp_post_iron",
+   "name": "Lamp post iron (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lamp_post_iron",
    "texture_sets": [
     "polyhaven"
@@ -1068,11 +1365,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lamp_post_timber",
+   "name": "Lamp post timber (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lamp_post_timber",
    "texture_sets": [
     "polyhaven"
@@ -1094,11 +1394,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lantern_post_iron",
+   "name": "Lantern post iron (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lantern_post_iron",
    "texture_sets": [
     "polyhaven"
@@ -1120,11 +1423,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lantern_post_timber",
+   "name": "Lantern post timber (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lantern_post_timber",
    "texture_sets": [
     "polyhaven"
@@ -1146,11 +1452,72 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "ledger_desk",
+   "source": "envprops",
+   "id": "lectern",
+   "name": "Lectern (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lectern",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/lectern/build.json",
+    "assets/hq/envprops/lectern/lectern.bin",
+    "assets/hq/envprops/lectern/lectern.gltf"
+   ],
+   "sha256": {
+    "build.json": "185379bde8aac3d2d175f3f0c4e9f6e454dc3b04ec6bfc0b4380869a0185b125",
+    "lectern.bin": "9598cbface8717d6374745598b4bf1943ac4b4c68a25760ab1f2e34ff9c63c29",
+    "lectern.gltf": "e47cd63f3183505310ef5011d486fce0357ee425215594e1a586fdf837ab7682"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "lectern_iron",
+   "name": "Lectern iron (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lectern_iron",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/lectern_iron/build.json",
+    "assets/hq/envprops/lectern_iron/lectern_iron.bin",
+    "assets/hq/envprops/lectern_iron/lectern_iron.gltf"
+   ],
+   "sha256": {
+    "build.json": "7da706a53018eda1abce2d7fa52b102db82f07e0b622449ad62bde914cff92af",
+    "lectern_iron.bin": "6eeeef3362e4c404af4c53e120aa8f5f824d5d687e818803934f6b66babf8b95",
+    "lectern_iron.gltf": "5e3fa4e149ee8c9f66991376338f01555495928c3c94fbe270469fb46f773155"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "ledger_desk",
+   "name": "Ledger desk (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py ledger_desk",
    "texture_sets": [
     "polyhaven"
@@ -1172,11 +1539,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lever",
+   "name": "Lever (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lever",
    "texture_sets": [
     "polyhaven"
@@ -1198,11 +1568,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "log_bench",
+   "name": "Log bench (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py log_bench",
    "texture_sets": [
     "polyhaven"
@@ -1224,11 +1597,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "log_seat",
+   "name": "Log seat (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py log_seat",
    "texture_sets": [
     "polyhaven"
@@ -1250,11 +1626,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "loot_coins",
+   "name": "Loot coins (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py loot_coins",
    "texture_sets": [
     "polyhaven"
@@ -1265,22 +1644,25 @@
     "assets/hq/envprops/loot_coins/loot_coins.gltf"
    ],
    "sha256": {
-    "build.json": "da4183223ffa8278279139385fcbcd9ed18a4fb6a830e5a81daae98aba192500",
-    "loot_coins.bin": "8b5569eff39c5d91afe3a1009315d7138ca7d1d7f8cfa2813e495594312cceb9",
-    "loot_coins.gltf": "7a4ae8c093c04f87cb72c9ebddbd995486ac8dc0c081356400b5b5a4db8194a5"
+    "build.json": "19fe34a865196904298ddad0f6f28db2f54b82a56b0d4f19a6ee0c0ed1546dfc",
+    "loot_coins.bin": "f2eb82fb92aaa339d8d6b198692dfe9dd428ddcf21a41af89c5110323a134d38",
+    "loot_coins.gltf": "b12d671409e8acf4de6d220a946f245bf0da84f58cab1be1f4d702fb109618ba"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 05:13",
+   "built_at": "2026-12-06 05:35",
    "used_in": [
     "game/env/props"
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "lumber_stack",
+   "name": "Lumber stack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py lumber_stack",
    "texture_sets": [
     "polyhaven"
@@ -1302,11 +1684,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "map_table",
+   "name": "Map table (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py map_table",
    "texture_sets": [
     "polyhaven"
@@ -1328,11 +1713,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "market_stall",
+   "name": "Market stall (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py market_stall",
    "texture_sets": [
     "polyhaven"
@@ -1354,11 +1742,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "notice_board",
+   "name": "Notice board (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py notice_board",
    "texture_sets": [
     "polyhaven"
@@ -1380,11 +1771,43 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "overturned_table",
+   "source": "envprops",
+   "id": "orb",
+   "name": "Orb (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py orb",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/orb/build.json",
+    "assets/hq/envprops/orb/orb.bin",
+    "assets/hq/envprops/orb/orb.gltf"
+   ],
+   "sha256": {
+    "build.json": "de3f57dbd2c4e025f960ce48b395ae026c170d9880e1c7bce146a6790acabb5b",
+    "orb.bin": "d3a696bfa41a80ee8afc87f8e8f56f20400d5f88924ee50dcfd3581003df923c",
+    "orb.gltf": "222d0fc7583b31bf578559b2697850b75d6ed4a39898cc1cca91538af3e99f43"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "overturned_table",
+   "name": "Overturned table (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py overturned_table",
    "texture_sets": [
     "polyhaven"
@@ -1406,11 +1829,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "overturned_table_b",
+   "name": "Overturned table b (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py overturned_table_b",
    "texture_sets": [
     "polyhaven"
@@ -1432,11 +1858,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "pack",
+   "name": "Pack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py pack",
    "texture_sets": [
     "polyhaven"
@@ -1458,11 +1887,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "pit_trap",
+   "name": "Pit trap (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py pit_trap",
    "texture_sets": [
     "polyhaven"
@@ -1484,11 +1916,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "plinth",
+   "name": "Plinth (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py plinth",
    "texture_sets": [
     "polyhaven"
@@ -1510,11 +1945,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "plinth_low",
+   "name": "Plinth low (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py plinth_low",
    "texture_sets": [
     "polyhaven"
@@ -1536,11 +1974,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "potion_shelf",
+   "name": "Potion shelf (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py potion_shelf",
    "texture_sets": [
     "polyhaven"
@@ -1562,11 +2003,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "rope_coil",
+   "name": "Rope coil (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rope_coil",
    "texture_sets": [
     "polyhaven"
@@ -1588,11 +2032,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "rope_coil_hank",
+   "name": "Rope coil hank (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rope_coil_hank",
    "texture_sets": [
     "polyhaven"
@@ -1614,11 +2061,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "rowboat",
+   "name": "Rowboat (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rowboat",
    "texture_sets": [
     "polyhaven"
@@ -1640,11 +2090,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "rubble_stone",
+   "name": "Rubble stone (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rubble_stone",
    "texture_sets": [
     "polyhaven"
@@ -1666,11 +2119,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "rubble_timber",
+   "name": "Rubble timber (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rubble_timber",
    "texture_sets": [
     "polyhaven"
@@ -1692,11 +2148,130 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "sack_heap",
+   "source": "envprops",
+   "id": "rug_hide",
+   "name": "Rug hide (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rug_hide",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/rug_hide/build.json",
+    "assets/hq/envprops/rug_hide/rug_hide.bin",
+    "assets/hq/envprops/rug_hide/rug_hide.gltf"
+   ],
+   "sha256": {
+    "build.json": "4c615d1a24b8f27967f0ecc8677ac695a1045eaae2db1313ffbd1b3332c5045d",
+    "rug_hide.bin": "50225b6917874727b6be71177b115875c106612589c9a5ed3c31c18693fc28f9",
+    "rug_hide.gltf": "42cad927a14a1dadc55309d18ab34a78ebec930feec5d30d81905d9a5fc8418b"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "rug_runner",
+   "name": "Rug runner (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rug_runner",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/rug_runner/build.json",
+    "assets/hq/envprops/rug_runner/rug_runner.bin",
+    "assets/hq/envprops/rug_runner/rug_runner.gltf"
+   ],
+   "sha256": {
+    "build.json": "4c93210fe46701f103e8600bba6520c790fda0faf74bafdb19b065c8f4f57390",
+    "rug_runner.bin": "c92ec95eec94a50877a2fa807f9ea9096bf86676a9fcaf22b65ae9a215dec6ce",
+    "rug_runner.gltf": "8127dbca8539eb4fa9e2777ec87c1115797e9595091737713dac773e3ad673a2"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "rug_woven",
+   "name": "Rug woven (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py rug_woven",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/rug_woven/build.json",
+    "assets/hq/envprops/rug_woven/rug_woven.bin",
+    "assets/hq/envprops/rug_woven/rug_woven.gltf"
+   ],
+   "sha256": {
+    "build.json": "6a3ec4c2a03570d3e4d95bea815f540da26f462a3708ca2b44f301aa72718bed",
+    "rug_woven.bin": "727e3488bef9ad30ac3c4e6218e6d4ea12d934947804ee827f7bf2c408db8ca0",
+    "rug_woven.gltf": "3ff5e0743c244a3823fb91441764b22a07a205154d1338658497272d2a83e07c"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "runestone",
+   "name": "Runestone (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py runestone",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/runestone/build.json",
+    "assets/hq/envprops/runestone/runestone.bin",
+    "assets/hq/envprops/runestone/runestone.gltf"
+   ],
+   "sha256": {
+    "build.json": "96bb6b70779b71bd1916d8476a5bf9378273ca48ae5be38696d95958c3b2e1f5",
+    "runestone.bin": "8407582717dfcc37eb703af07d338dd5a0c69c6a8916f57a2eb4eacf0635f6d4",
+    "runestone.gltf": "c8b045d11952386bc123e46135c1ae06de4c92e62fc94f3c5b2603b4a6e75ec7"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:14",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "sack_heap",
+   "name": "Sack heap (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py sack_heap",
    "texture_sets": [
     "polyhaven"
@@ -1718,11 +2293,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "sack_open",
+   "name": "Sack open (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py sack_open",
    "texture_sets": [
     "polyhaven"
@@ -1744,11 +2322,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "sack_tied",
+   "name": "Sack tied (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py sack_tied",
    "texture_sets": [
     "polyhaven"
@@ -1770,11 +2351,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "sarcophagus",
+   "name": "Sarcophagus (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py sarcophagus",
    "texture_sets": [
     "polyhaven"
@@ -1796,11 +2380,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "sawhorse",
+   "name": "Sawhorse (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py sawhorse",
    "texture_sets": [
     "polyhaven"
@@ -1822,11 +2409,43 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "signal_horn",
+   "source": "envprops",
+   "id": "service_counter",
+   "name": "Service counter (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py service_counter",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/service_counter/build.json",
+    "assets/hq/envprops/service_counter/service_counter.bin",
+    "assets/hq/envprops/service_counter/service_counter.gltf"
+   ],
+   "sha256": {
+    "build.json": "00699b0d973c1321101d4f031b481aef4f028b196aca158d0eedbb3203788c66",
+    "service_counter.bin": "e296a73ffb274f6816bb671cca51e38aae7f3e931a08e5ab6d94d6e712560d57",
+    "service_counter.gltf": "825e7aabfbd1291e3e212b2617ec2474ebcf0f458842a2970458b860d38bff02"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:10",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "signal_horn",
+   "name": "Signal horn (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py signal_horn",
    "texture_sets": [
     "polyhaven"
@@ -1848,11 +2467,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "signpost",
+   "name": "Signpost (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py signpost",
    "texture_sets": [
     "polyhaven"
@@ -1874,11 +2496,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "skull_trophy",
+   "name": "Skull trophy (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py skull_trophy",
    "texture_sets": [
     "polyhaven"
@@ -1900,11 +2525,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "spike_trap",
+   "name": "Spike trap (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py spike_trap",
    "texture_sets": [
     "polyhaven"
@@ -1926,11 +2554,43 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "straw_bedding",
+   "source": "envprops",
+   "id": "spyglass_stand",
+   "name": "Spyglass stand (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py spyglass_stand",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/spyglass_stand/build.json",
+    "assets/hq/envprops/spyglass_stand/spyglass_stand.bin",
+    "assets/hq/envprops/spyglass_stand/spyglass_stand.gltf"
+   ],
+   "sha256": {
+    "build.json": "abe054b92fbb46ded18d9d7df90c80aef4457cd395f91da6a530a4ca61f1f62a",
+    "spyglass_stand.bin": "1ed8901a3d5973e45c332246d13a73a10cd343b31b225167bec0915dc51bdd19",
+    "spyglass_stand.gltf": "123906b4a9f7216ecd20e944c635556bafcf62cc1ffa5c312688023845d16881"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "straw_bedding",
+   "name": "Straw bedding (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py straw_bedding",
    "texture_sets": [
     "polyhaven"
@@ -1952,11 +2612,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "straw_pile",
+   "name": "Straw pile (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py straw_pile",
    "texture_sets": [
     "polyhaven"
@@ -1978,11 +2641,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "strongbox_iron",
+   "name": "Strongbox iron (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py strongbox_iron",
    "texture_sets": [
     "polyhaven"
@@ -2004,11 +2670,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "strongbox_oak",
+   "name": "Strongbox oak (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py strongbox_oak",
    "texture_sets": [
     "polyhaven"
@@ -2030,11 +2699,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "supplies_pack",
+   "name": "Supplies pack (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py supplies_pack",
    "texture_sets": [
     "polyhaven"
@@ -2056,11 +2728,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "tent_aframe",
+   "name": "Tent aframe (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py tent_aframe",
    "texture_sets": [
     "polyhaven"
@@ -2082,11 +2757,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "tent_leanto",
+   "name": "Tent leanto (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py tent_leanto",
    "texture_sets": [
     "polyhaven"
@@ -2108,11 +2786,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "throne",
+   "name": "Throne (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py throne",
    "texture_sets": [
     "polyhaven"
@@ -2134,11 +2815,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "toppled_stool",
+   "name": "Toppled stool (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py toppled_stool",
    "texture_sets": [
     "polyhaven"
@@ -2160,11 +2844,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "toppled_stool_b",
+   "name": "Toppled stool b (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py toppled_stool_b",
    "texture_sets": [
     "polyhaven"
@@ -2186,11 +2873,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "torch_stand_iron",
+   "name": "Torch stand iron (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py torch_stand_iron",
    "texture_sets": [
     "polyhaven"
@@ -2212,11 +2902,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "torch_stand_post",
+   "name": "Torch stand post (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py torch_stand_post",
    "texture_sets": [
     "polyhaven"
@@ -2238,11 +2931,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "trapdoor",
+   "name": "Trapdoor (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py trapdoor",
    "texture_sets": [
     "polyhaven"
@@ -2264,11 +2960,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "trophy_plaque",
+   "name": "Trophy plaque (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py trophy_plaque",
    "texture_sets": [
     "polyhaven"
@@ -2290,11 +2989,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "trophy_totem",
+   "name": "Trophy totem (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py trophy_totem",
    "texture_sets": [
     "polyhaven"
@@ -2316,11 +3018,43 @@
    ]
   },
   {
-   "source": "env_props Blender build",
-   "id": "weapon_rack_frame",
+   "source": "envprops",
+   "id": "ward_ring",
+   "name": "Ward ring (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py ward_ring",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/ward_ring/build.json",
+    "assets/hq/envprops/ward_ring/ward_ring.bin",
+    "assets/hq/envprops/ward_ring/ward_ring.gltf"
+   ],
+   "sha256": {
+    "build.json": "6e7979d835d52bdbfc44f153b9ab431aab9cecfd40f951d4ce4d44c96be0a246",
+    "ward_ring.bin": "65e374c5d9da6e4dc335a4613aa8e72ee64e1cbff0acbbd34e5da0dd4feba38e",
+    "ward_ring.gltf": "8afaf139ac51f99edde488e6c1fc359e5dc64fe0c772a3e52f6ed7b67842c132"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:11",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "weapon_rack_frame",
+   "name": "Weapon rack frame (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py weapon_rack_frame",
    "texture_sets": [
     "polyhaven"
@@ -2342,11 +3076,14 @@
    ]
   },
   {
-   "source": "env_props Blender build",
+   "source": "envprops",
    "id": "weapon_rack_wall",
+   "name": "Weapon rack wall (env_props Blender build)",
    "type": "model",
-   "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
    "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
    "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py weapon_rack_wall",
    "texture_sets": [
     "polyhaven"
@@ -2365,6 +3102,116 @@
    "built_at": "2026-12-06 04:46",
    "used_in": [
     "game/env/props"
+   ]
+  },
+  {
+   "source": "envprops",
+   "id": "wine_press",
+   "name": "Wine press (env_props Blender build)",
+   "type": "model",
+   "licence": "CC0",
+   "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
+   "author": "LANTERN env_props (game/env/props/tools/blender)",
+   "resolution": "2k",
+   "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py wine_press",
+   "texture_sets": [
+    "polyhaven"
+   ],
+   "files": [
+    "assets/hq/envprops/wine_press/build.json",
+    "assets/hq/envprops/wine_press/wine_press.bin",
+    "assets/hq/envprops/wine_press/wine_press.gltf"
+   ],
+   "sha256": {
+    "build.json": "a2e59f9ae1de8b50dc4da22bb5749231fcf4e82b6d045f09f690bc2d38e33a79",
+    "wine_press.bin": "d3b223ff9fd9ae4c3a3d579034cd666a8872b9a7c374694aba02c935873ee9d0",
+    "wine_press.gltf": "ed033af002351cb30ca504d622144580f9360c0aeedb7694f9bccf8c1e6ee892"
+   },
+   "built_by": "env_props",
+   "built_at": "2026-12-06 06:12",
+   "used_in": [
+    "game/env/props"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "CheeseBox_01",
+   "name": "CheeseBox_01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Gabriel Radić",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/CheeseBox_01",
+   "files": [
+    "assets/hq/polyhaven/CheeseBox_01/CheeseBox_01.bin",
+    "assets/hq/polyhaven/CheeseBox_01/CheeseBox_01_2k.gltf",
+    "assets/hq/polyhaven/CheeseBox_01/textures/CheeseBox_01_arm_2k.jpg",
+    "assets/hq/polyhaven/CheeseBox_01/textures/CheeseBox_01_diff_2k.jpg",
+    "assets/hq/polyhaven/CheeseBox_01/textures/CheeseBox_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "CheeseBox_01.bin": "a5bc913c3aee6f922a59723596994e4a69fe44be756d7198513cae797eaa9a7e",
+    "CheeseBox_01_2k.gltf": "1786f099d8350346aa3b1445da30e3ba1af28abcb43d2d68e39a2f353cf5c471",
+    "textures/CheeseBox_01_arm_2k.jpg": "38ee05232bfd8203434e9a3e5b5cc064b7e627a64a78a79b7773cfc9d0d9f464",
+    "textures/CheeseBox_01_diff_2k.jpg": "cd88110b393b1544d4f97ca3dba4bebd35ca32d67f80dbd742173bdb0ee1108c",
+    "textures/CheeseBox_01_nor_gl_2k.jpg": "e29d9978cfc2f93d796952c25908bf0a476c0b4f5dc3c1e3c30d2013fac005ed"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "GothicBed_01",
+   "name": "Gothic Bed 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/GothicBed_01",
+   "files": [
+    "assets/hq/polyhaven/GothicBed_01/GothicBed_01.bin",
+    "assets/hq/polyhaven/GothicBed_01/GothicBed_01_2k.gltf",
+    "assets/hq/polyhaven/GothicBed_01/textures/GothicBed_01_arm_2k.jpg",
+    "assets/hq/polyhaven/GothicBed_01/textures/GothicBed_01_diff_2k.jpg",
+    "assets/hq/polyhaven/GothicBed_01/textures/GothicBed_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "GothicBed_01.bin": "2276e86480c49dfb63a4671a9637621f88727708cf83342156c157a1d89f747b",
+    "GothicBed_01_2k.gltf": "035406a8a44c6b8eb0f2ff0a0d828ffaff09885e2e520908e7be37c05999077f",
+    "textures/GothicBed_01_arm_2k.jpg": "fc4bbdba4e14fd30d519c45bf942a4c7ab8446476a642bfe3bbc3f770cd35458",
+    "textures/GothicBed_01_diff_2k.jpg": "3a5c824295c49c9a7e8404781e12f0e3a969bd0dad245211e099c113ac006716",
+    "textures/GothicBed_01_nor_gl_2k.jpg": "48c73272b35683c5eed9c50cebce96a21cdcae4c895fa8053d1e0460f5ca3f31"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "GothicCabinet_01",
+   "name": "Gothic Cabinet 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/GothicCabinet_01",
+   "files": [
+    "assets/hq/polyhaven/GothicCabinet_01/GothicCabinet_01.bin",
+    "assets/hq/polyhaven/GothicCabinet_01/GothicCabinet_01_2k.gltf",
+    "assets/hq/polyhaven/GothicCabinet_01/textures/GothicCabinet_01_arm_2k.jpg",
+    "assets/hq/polyhaven/GothicCabinet_01/textures/GothicCabinet_01_diff_2k.jpg",
+    "assets/hq/polyhaven/GothicCabinet_01/textures/GothicCabinet_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "GothicCabinet_01.bin": "f1019b130872cad82d5bf5e27528a980fabbd69a9128340e5eb7530ea2d7c17b",
+    "GothicCabinet_01_2k.gltf": "45810bf4d58c029820cfd5ed93d292c0df1b1e74f7da81fcaef7a5cc9cc61eba",
+    "textures/GothicCabinet_01_arm_2k.jpg": "8c85c2c923567015312009fd54f0f713cc3077fd2c1fd260073c35ec25bf3068",
+    "textures/GothicCabinet_01_diff_2k.jpg": "6ebf60314f64294de357e1a50f33c57612c9ab6cf994b405cf9d40eb97d5152d",
+    "textures/GothicCabinet_01_nor_gl_2k.jpg": "0606f08f28cae007dbe71572bd321ab3431a83c3a0dd9fb215ed4372227e14c4"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -2391,7 +3238,8 @@
     "textures/Lantern_01_brass_nor_gl_4k.jpg": "a35b0e0ae7def4d51f176fa55398841d583fb266ee206b658c7c0ede3659c498"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "game/env/props"
    ]
   },
   {
@@ -2419,6 +3267,85 @@
    },
    "used_in": [
     "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "Shelf_01",
+   "name": "Shelf 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Gabriel Radić",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/Shelf_01",
+   "files": [
+    "assets/hq/polyhaven/Shelf_01/Shelf_01.bin",
+    "assets/hq/polyhaven/Shelf_01/Shelf_01_2k.gltf",
+    "assets/hq/polyhaven/Shelf_01/textures/Shelf_01_arm_2k.jpg",
+    "assets/hq/polyhaven/Shelf_01/textures/Shelf_01_diff_2k.jpg",
+    "assets/hq/polyhaven/Shelf_01/textures/Shelf_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "Shelf_01.bin": "21ee76dda6320ba423e76d192cfd38885e334ae394c03978d092f96b508f175b",
+    "Shelf_01_2k.gltf": "3a47b370bcd0291a27218a5b554de70ff0e1928d67d804576349dc2de17204e1",
+    "textures/Shelf_01_arm_2k.jpg": "ccedd6c6eabfcaf71167135aaaa33b54066d95653cce525d5d9e515d16222916",
+    "textures/Shelf_01_diff_2k.jpg": "0378d3294f1bee70a63ddee2a732987ae7845af27936dec012610e22d983fd0a",
+    "textures/Shelf_01_nor_gl_2k.jpg": "bc20c8f4fefc52aabe368dc91c383e4e3bac7152e0100174add475b31bf2677a"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "WoodenChair_01",
+   "name": "Wooden Chair 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Jake Mobley",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/WoodenChair_01",
+   "files": [
+    "assets/hq/polyhaven/WoodenChair_01/WoodenChair_01.bin",
+    "assets/hq/polyhaven/WoodenChair_01/WoodenChair_01_2k.gltf",
+    "assets/hq/polyhaven/WoodenChair_01/textures/WoodenChair_01_arm_2k.jpg",
+    "assets/hq/polyhaven/WoodenChair_01/textures/WoodenChair_01_diff_2k.jpg",
+    "assets/hq/polyhaven/WoodenChair_01/textures/WoodenChair_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "WoodenChair_01.bin": "d36a4fb77139769e17301904dd9fe45a19e29f01273e587bf4e7478d687a016e",
+    "WoodenChair_01_2k.gltf": "636e78bedb0d7ff7dbcf2174c1dcda2e312b9c18d1a525b2911dcf9ca26203b7",
+    "textures/WoodenChair_01_arm_2k.jpg": "82cc24a3859aedb7e898aa935c9e106994af94302f2182d04e0c37534687e572",
+    "textures/WoodenChair_01_diff_2k.jpg": "0a542d26b33bc66bb25c5c03d358aef102a7c59daf1d66b87b326706575f0b77",
+    "textures/WoodenChair_01_nor_gl_2k.jpg": "6485d80a91e96ce4ac402469e97a5093c8494f4c482538562dc5f395947b3ebf"
+   },
+   "used_in": []
+  },
+  {
+   "source": "polyhaven",
+   "id": "WoodenTable_01",
+   "name": "Wooden Table 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ethan Place",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/WoodenTable_01",
+   "files": [
+    "assets/hq/polyhaven/WoodenTable_01/WoodenTable_01.bin",
+    "assets/hq/polyhaven/WoodenTable_01/WoodenTable_01_2k.gltf",
+    "assets/hq/polyhaven/WoodenTable_01/textures/WoodenTable_01_arm_2k.jpg",
+    "assets/hq/polyhaven/WoodenTable_01/textures/WoodenTable_01_diff_2k.jpg",
+    "assets/hq/polyhaven/WoodenTable_01/textures/WoodenTable_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "WoodenTable_01.bin": "1083a3442969d27e18e6a7a454bc164407439e3908bf8f17f5fb24d58cd0172e",
+    "WoodenTable_01_2k.gltf": "f8355be5c1c4fe002b5298154ad535ac6a437e2ae0ddb8c984ac6400a2c28289",
+    "textures/WoodenTable_01_arm_2k.jpg": "7551f1c235f39577e18ba5d7af2c70eb5a7252e4e506794f9e8166e80525188a",
+    "textures/WoodenTable_01_diff_2k.jpg": "3bde4f1a9af22eea8a00a6137dd6054839146a6fb1efea98bdd3a81f2c829946",
+    "textures/WoodenTable_01_nor_gl_2k.jpg": "b82b89d11ccdea7c53f99f89b4cb1414d5a8b39701f38e11b890790ece069048"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -2452,6 +3379,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "bar_chair_round_01",
+   "name": "Bar Chair Round 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Dairon Sanchez",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/bar_chair_round_01",
+   "files": [
+    "assets/hq/polyhaven/bar_chair_round_01/bar_chair_round_01.bin",
+    "assets/hq/polyhaven/bar_chair_round_01/bar_chair_round_01_2k.gltf",
+    "assets/hq/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_arm_2k.jpg",
+    "assets/hq/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_diff_2k.jpg",
+    "assets/hq/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "bar_chair_round_01.bin": "2bda85d89beb91097998b25293f10e72686b972aecffd2c14d1b5412cc1da276",
+    "bar_chair_round_01_2k.gltf": "0c7d5dbea18d83a766b4b5ae1ccd303898e117af1f829282bc6aad37b8be55cc",
+    "textures/bar_chair_round_01_arm_2k.jpg": "115e39a21a98d7c07a334b3df65539f763795d6dbba9c70d1506c965de50d1fd",
+    "textures/bar_chair_round_01_diff_2k.jpg": "76eb3521bd8d07ee35711bc3acba9590af400a6d9e4088f6d965ba9417c6b8ad",
+    "textures/bar_chair_round_01_nor_gl_2k.jpg": "e75ca5d2b6561f475e313b40656c9f9274a139c82a1cac2c2b47b774c590fbe2"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "bark_brown_02",
    "name": "Bark Brown 02",
    "type": "texture",
@@ -2472,7 +3426,9 @@
     "bark_brown_02_nor_gl_4k.jpg": "f42d78f47337c438645cb69231e8bed28966c8fae24777a47ff8d4da1de5b652"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern",
+    "game/env/props"
    ]
   },
   {
@@ -2713,6 +3669,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "brass_pot_01",
+   "name": "Brass Pot 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Rico Cilliers",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/brass_pot_01",
+   "files": [
+    "assets/hq/polyhaven/brass_pot_01/brass_pot_01.bin",
+    "assets/hq/polyhaven/brass_pot_01/brass_pot_01_2k.gltf",
+    "assets/hq/polyhaven/brass_pot_01/textures/brass_pot_01_arm_2k.jpg",
+    "assets/hq/polyhaven/brass_pot_01/textures/brass_pot_01_diff_2k.jpg",
+    "assets/hq/polyhaven/brass_pot_01/textures/brass_pot_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "brass_pot_01.bin": "ffa78e52e5138d37b3184ceb5b2f95459f7a7a251bb645b12f935715fa58c654",
+    "brass_pot_01_2k.gltf": "59e288cb190d672e7d6915754c425fcc3f332a21681b3b9c925103f78ca7de20",
+    "textures/brass_pot_01_arm_2k.jpg": "4458d2dd4ea49b016f2b415765c1888b17483d67321d2b393889bec3872a588a",
+    "textures/brass_pot_01_diff_2k.jpg": "44ea3f700e4f37613f3e7b1fdce99a8922b7ebbcff8a67a0b5575d60610fbb87",
+    "textures/brass_pot_01_nor_gl_2k.jpg": "c58d38b0db367479b3ab2e81023f83970fa5b07f4a6734d3bfc518ce54cddbe5"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "brass_pot_02",
    "name": "Brass Pot 02",
    "type": "model",
@@ -2885,6 +3868,42 @@
   },
   {
    "source": "polyhaven",
+   "id": "carved_wooden_plate",
+   "name": "Carved Wooden Plate",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Jan Martens",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/carved_wooden_plate",
+   "files": [
+    "assets/hq/polyhaven/carved_wooden_plate/carved_wooden_plate.bin",
+    "assets/hq/polyhaven/carved_wooden_plate/carved_wooden_plate_2k.gltf",
+    "assets/hq/polyhaven/carved_wooden_plate/carved_wooden_plate_4k.gltf",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_arm_2k.jpg",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_arm_4k.jpg",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_diff_2k.jpg",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_diff_4k.jpg",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "carved_wooden_plate.bin": "4a605b576b1e79968f668c8624733e2e0fff073ae9fc1107b55ad4d976b99787",
+    "carved_wooden_plate_2k.gltf": "f456a068bef31ee6510b5ee3077a5380d34c04a8fcc1f9f3f2776f4f64400206",
+    "carved_wooden_plate_4k.gltf": "206de5fc034c592ab707bf90f6e1955d5f4329d66eec7382be478bed14291a06",
+    "textures/carved_wooden_plate_arm_2k.jpg": "55f0b5d77b7dadd137bb5a2b33b0add07f030c55acc81ed15a742c176640603f",
+    "textures/carved_wooden_plate_arm_4k.jpg": "01bced251cab7694e47c32a257ab91ecc0cfb0d725c2d64b13a7f041b00067a0",
+    "textures/carved_wooden_plate_diff_2k.jpg": "83c8f8f3372adaf00692f6a1e88567bf69d74d44f94d81362513e7467bdc247a",
+    "textures/carved_wooden_plate_diff_4k.jpg": "c16c966b741259faba7caadcf3242efa0ca8bf9c80e19594832bb6fe07b48045",
+    "textures/carved_wooden_plate_nor_gl_2k.jpg": "527718d0aac0353e916a45e3a4b02aedb6423035de4a6a9a36efbb619f15e431",
+    "textures/carved_wooden_plate_nor_gl_4k.jpg": "88940ddc4edcf24870a9c9ea6bf69928e8eba2829e64f0be255c9917739d6135"
+   },
+   "used_in": [
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "castle_wall_slates",
    "name": "Castle Wall Slates",
    "licence": "CC0",
@@ -2911,7 +3930,8 @@
    "url": "https://polyhaven.com/a/castle_wall_slates",
    "used_in": [
     "game/env/buildings/building_materials.gd",
-    "game/env/data/buildings.json"
+    "game/env/data/buildings.json",
+    "game/env/props"
    ],
    "added_by": "env_buildings stream",
    "added": "2026-12-06"
@@ -2944,6 +3964,33 @@
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "ceramic_pot",
+   "name": "Ceramic Pot",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Aron Łyczek",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/ceramic_pot",
+   "files": [
+    "assets/hq/polyhaven/ceramic_pot/ceramic_pot.bin",
+    "assets/hq/polyhaven/ceramic_pot/ceramic_pot_2k.gltf",
+    "assets/hq/polyhaven/ceramic_pot/textures/ceramic_pot_arm_2k.jpg",
+    "assets/hq/polyhaven/ceramic_pot/textures/ceramic_pot_diff_2k.jpg",
+    "assets/hq/polyhaven/ceramic_pot/textures/ceramic_pot_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "ceramic_pot.bin": "f47636aa57f9a258c0ae6874763b9fe5dc87943ea932367e9d5526cdf914ff04",
+    "ceramic_pot_2k.gltf": "356cf9f56d688682c2d26f4884a6d68981191346675ff09da143636f958809f7",
+    "textures/ceramic_pot_arm_2k.jpg": "c693e203ad5474d58a098227422bd63a7822d071eae2cc5e2015eefa1d4c2562",
+    "textures/ceramic_pot_diff_2k.jpg": "2b1cd6e6b9dd5b7b1c3f0afaabcb89d7098b760530d24cf4632848dd06ce1188",
+    "textures/ceramic_pot_nor_gl_2k.jpg": "178a5e54ecfa50a68bc9d4bf7480fc75ae8f7642fbe17ce808364de6a5e1062f"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -3104,6 +4151,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "croissant",
+   "name": "Croissant",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Greg Zaal, Dario Barresi",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/croissant",
+   "files": [
+    "assets/hq/polyhaven/croissant/croissant.bin",
+    "assets/hq/polyhaven/croissant/croissant_4k.gltf",
+    "assets/hq/polyhaven/croissant/textures/croissant_arm_4k.jpg",
+    "assets/hq/polyhaven/croissant/textures/croissant_diff_4k.jpg",
+    "assets/hq/polyhaven/croissant/textures/croissant_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "croissant.bin": "d770a5ab7e3bcf3572343d74c7941e87eda87349fe414dd4ab206fa5e1e1524a",
+    "croissant_4k.gltf": "6f104dfba30077ef338693f906ad381c4467d7987fef09f0552a233c15463055",
+    "textures/croissant_arm_4k.jpg": "ec3ec6698200f8b940d189a4b34ed925714f2702a3adbcf041c63cda76b60f99",
+    "textures/croissant_diff_4k.jpg": "f70d05e6b1566474911e11efcf9247b2ce2f900c61117df2664a5fb67bc2fff8",
+    "textures/croissant_nor_gl_4k.jpg": "845f36e0f8eb5d38411b143f7ec65b0def2b1003da902679541738964ef49eea"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "curly_teddy_natural",
    "name": "Curly Teddy Natural",
    "type": "texture",
@@ -3230,7 +4304,8 @@
     "dark_wooden_planks_nor_gl_4k.jpg": "f406821b159608e04e0cfe933a909a1f7e9713e6eb0106c0c7cb6bb1666134fa"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -3291,6 +4366,33 @@
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "dining_table",
+   "name": "Dining Table",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Aron Łyczek",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/dining_table",
+   "files": [
+    "assets/hq/polyhaven/dining_table/dining_table.bin",
+    "assets/hq/polyhaven/dining_table/dining_table_2k.gltf",
+    "assets/hq/polyhaven/dining_table/textures/dining_table_arm_2k.jpg",
+    "assets/hq/polyhaven/dining_table/textures/dining_table_diff_2k.jpg",
+    "assets/hq/polyhaven/dining_table/textures/dining_table_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "dining_table.bin": "63a493a0bf2eeea4ecc94e5e4cb90c7780fd6cb79e82feed1d3db89ed2b63305",
+    "dining_table_2k.gltf": "694264f7637b0bb68e1f54483a43d95d1ac41c26993b5b8f63ed8a5fc4e9e366",
+    "textures/dining_table_arm_2k.jpg": "68e05c23755446328d9cb85d017ce55626ad847ec989908dedb4002f74b4404f",
+    "textures/dining_table_diff_2k.jpg": "47dc7c58b5c37193195cbf91068134562bc6becbd0a2ab5da44bed858b841110",
+    "textures/dining_table_nor_gl_2k.jpg": "1c3a85fce0878216bd28e33afaf8305d674489486c0a78396ce0bd3d45c3c74f"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -3424,21 +4526,21 @@
     "assets/hq/polyhaven/fir_sapling/t/branches_diff.jpg",
     "assets/hq/polyhaven/fir_sapling/t/branches_nor_gl.jpg",
     "assets/hq/polyhaven/fir_sapling/t/twigs_arm.jpg",
-    "assets/hq/polyhaven/fir_sapling/t/twigs_diff.jpg",
+    "assets/hq/polyhaven/fir_sapling/t/twigs_diff.png",
     "assets/hq/polyhaven/fir_sapling/t/twigs_nor_gl.jpg"
    ],
    "sha256": {
     "fir_sapling.bin": "efdebfae6ee4b3ea20c7a85eb9f798ff4953259a3616bcff0b7e580b00f34f40",
-    "fir_sapling_2k.gltf": "2f172656a8884bdd770f4f8212ee4d1edd37a7e4d4bdfb0913382fd86607bd56",
+    "fir_sapling_2k.gltf": "2ecc5c5713620b1313a4294592f50bdfd57e5e9f911ccd084ae19982bb41bd04",
     "t/branches_arm.jpg": "2d6fc027508952d703cb9b59dd7b9e2727841bac0199a1bb0ad2d9efc09ff74d",
     "t/branches_diff.jpg": "e2cbeab3fae3b3c059b084e28773ce16da99994de019db7b1f6738a50bd77a75",
     "t/branches_nor_gl.jpg": "9fcb580665cff5c06ea77056f29b4b74fd54b046dd1371eda71814dbbc501aef",
     "t/twigs_arm.jpg": "3b3bfbc5f5b19834afb9c3dda9edd5c3fcf7b3f36c2f4da2bee7368b011b1986",
-    "t/twigs_diff.jpg": "cf1e9852128dc6a6825fd4e40025dfa53b01c9ed049ae3431dbfe7420fde9547",
+    "t/twigs_diff.png": "8651943de22b8fff29b923ee9246c3fcc99981e65e4d4b8906ee62eaa0efd38b",
     "t/twigs_nor_gl.jpg": "bbeffa70891cc0a4ec8571f443cbb915b0d4d4d5ac079cea0d21a22183ded825"
    },
-   "bytes": 34559399,
-   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match",
+   "bytes": 35414587,
+   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK)",
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
@@ -3511,6 +4613,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "food_pears_asian_01",
+   "name": "Pears Asian 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Amal Kumar",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/food_pears_asian_01",
+   "files": [
+    "assets/hq/polyhaven/food_pears_asian_01/food_pears_asian_01.bin",
+    "assets/hq/polyhaven/food_pears_asian_01/food_pears_asian_01_4k.gltf",
+    "assets/hq/polyhaven/food_pears_asian_01/textures/food_pears_asian_01_arm_4k.jpg",
+    "assets/hq/polyhaven/food_pears_asian_01/textures/food_pears_asian_01_diff_4k.jpg",
+    "assets/hq/polyhaven/food_pears_asian_01/textures/food_pears_asian_01_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "food_pears_asian_01.bin": "a647edc202dbdeec6e4eb3c4d721f0acb91ddf5a82f26a3a751ec709cebdd77e",
+    "food_pears_asian_01_4k.gltf": "f738b87436915442b8f55f38ada52677475735df127cf2a3d0e614d850c0b600",
+    "textures/food_pears_asian_01_arm_4k.jpg": "dc8e0aebc5c03c184096ee401b3e1ecafea99a235c495bb4525d3fb35c135e9b",
+    "textures/food_pears_asian_01_diff_4k.jpg": "5441dc92865999daf9559cb5962907c567ba4c7528c3ad0bac89c49dd628afb8",
+    "textures/food_pears_asian_01_nor_gl_4k.jpg": "207644f518393e01ed4a173f70d1cdc6e7cd1b4effbbcc4d5e1aaaed788bd885"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "forest_ground_04",
    "name": "Forest Ground 04",
    "licence": "CC0",
@@ -3566,7 +4695,8 @@
     "forest_leaves_02_nor_gl_4k.jpg": "0666140761d688ae6b246103676ee0d131588ee29326edec4803c50c61fa9d9b"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "game/env/props"
    ]
   },
   {
@@ -3595,6 +4725,33 @@
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "gallinera_chair",
+   "name": "Gallinera Chair",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ulan Cabanilla",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/gallinera_chair",
+   "files": [
+    "assets/hq/polyhaven/gallinera_chair/gallinera_chair.bin",
+    "assets/hq/polyhaven/gallinera_chair/gallinera_chair_2k.gltf",
+    "assets/hq/polyhaven/gallinera_chair/textures/gallinera_chair_arm_2k.jpg",
+    "assets/hq/polyhaven/gallinera_chair/textures/gallinera_chair_diff_2k.jpg",
+    "assets/hq/polyhaven/gallinera_chair/textures/gallinera_chair_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "gallinera_chair.bin": "9e1b03d6aa8207f042e5ea47fc24ac6bb3c9d43df5bbe205731d9ea176040742",
+    "gallinera_chair_2k.gltf": "e7fc11f27cd295ec7561c322b8d5fe966c3374558ab95fed903e22e82bfeea35",
+    "textures/gallinera_chair_arm_2k.jpg": "9f349cb541956760bb09dd77cd4159e1dc5dfcd0e137d39899fdc5ef3c4b5f49",
+    "textures/gallinera_chair_diff_2k.jpg": "e1c3dedb5c4704f6ba9077aea3a90790d777e2f326de6bce41f23cd9ac876d69",
+    "textures/gallinera_chair_nor_gl_2k.jpg": "2429b5b25695366b64f94501b3220692f3587938aad4863cf2439a106c2c7411"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -3667,18 +4824,18 @@
     "assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01.bin",
     "assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
     "assets/hq/polyhaven/grass_bermuda_01/t/arm.jpg",
-    "assets/hq/polyhaven/grass_bermuda_01/t/diff.jpg",
+    "assets/hq/polyhaven/grass_bermuda_01/t/diff.png",
     "assets/hq/polyhaven/grass_bermuda_01/t/nor_gl.jpg"
    ],
    "sha256": {
     "grass_bermuda_01.bin": "b98be48b43afb9d57f6c722d918a49996635064b829b16dc14ef4a48c0f04dae",
-    "grass_bermuda_01_2k.gltf": "e4aac6cf6a35c60bbc6d1cb6ce6530173772d55f6b3d96a9cec71e8e930ffded",
+    "grass_bermuda_01_2k.gltf": "78b211369fae03a853c0ae00e178e47be7ff38f9aecb137b11c2be46e80631c2",
     "t/arm.jpg": "ab8f1a577b768906222f52c7e51855408c795e497344b15e337bf87ec0aabd1f",
-    "t/diff.jpg": "30183c203739dee9812b70f21916fcdcd88719dcfe4fa3270d8ce208369ec933",
+    "t/diff.png": "9b33f3cfe4a1fd88bcca350a24104ec2cfc9dd31870d23c0f24f462b32926ea5",
     "t/nor_gl.jpg": "d8a16471065a1206e455d0c4128694b56d265d7cb9908718fc83c581fddb1dc8"
    },
-   "bytes": 4767490,
-   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match",
+   "bytes": 5221756,
+   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK)",
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
@@ -3832,6 +4989,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "hamburger_buns",
+   "name": "Hamburger Buns",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Alexander Shulha",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/hamburger_buns",
+   "files": [
+    "assets/hq/polyhaven/hamburger_buns/hamburger_buns.bin",
+    "assets/hq/polyhaven/hamburger_buns/hamburger_buns_4k.gltf",
+    "assets/hq/polyhaven/hamburger_buns/textures/hamburger_buns_arm_4k.jpg",
+    "assets/hq/polyhaven/hamburger_buns/textures/hamburger_buns_diff_4k.jpg",
+    "assets/hq/polyhaven/hamburger_buns/textures/hamburger_buns_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "hamburger_buns.bin": "68b7bf0aad373d4a8588120919bbc3d0e20391f330513b884a4df4298cc044db",
+    "hamburger_buns_4k.gltf": "7a1bfccbbddb03e86f1bc064fca0bd4d2675c89e893f57b5b0522e6af06eebb4",
+    "textures/hamburger_buns_arm_4k.jpg": "9925bec5fa14dd377cc6f62188df2df9e814d184dd36a88c6adbc89fb55a3ce0",
+    "textures/hamburger_buns_diff_4k.jpg": "c6068ecac065e36bc491a1a76efa9d098162a6e099ff25b502d811714ba3bcd3",
+    "textures/hamburger_buns_nor_gl_4k.jpg": "b3127a1fe31af0d1766ce25075997dff6e36c37fbb262176212cb0b1ce5c4049"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "handsaw_wood",
    "name": "Handsaw Wood",
    "type": "model",
@@ -3963,8 +5147,8 @@
     "assets/hq/polyhaven/island_tree_01/t/nor_gl.jpg"
    ],
    "sha256": {
-    "island_tree_01.bin": "1faa817b46e24ed6fc90d3ec72188a0dc5ac75e82c89b3dd3c5fdaecf7cc005c",
-    "island_tree_01_2k.gltf": "ba9113b779420f23b7362444b2454726f2197daa9542dc22d03ac8d8c81f638f",
+    "island_tree_01.bin": "c7d586fe065127b05d8fc0e8da68c416526eb0cf06a17515df90e71e76aa473c",
+    "island_tree_01_2k.gltf": "3c95d1848ada11358b39a38315594dafbe08a158af89b0c52daafc04e4068876",
     "t/arm.jpg": "c9754d0a62cb6d97eb9bf0f82effbdd81cfba613ba451a27054438e2eba8188f",
     "t/branches_arm.jpg": "a39d8291ba54adf1ca42f15abe2f622d0ac59fb13c87087a0fabc755b91dfee8",
     "t/branches_diff.jpg": "52cb2c660983836249e3f31ad286ca1bab8033e93070569b23e1867e3ae70b4d",
@@ -3975,8 +5159,8 @@
     "t/leaves_nor_gl.jpg": "efa74b8b59a7466a295bf210505560002990183817b6c33663f3ec0dd438dd73",
     "t/nor_gl.jpg": "d93014f038fc2dfab942ec89cfc1679345bad2a279a0be63fbe58ef0817900b5"
    },
-   "bytes": 80823475,
-   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK)",
+   "bytes": 81226160,
+   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK); the ground disc under the trunk removed (up-facing triangles below 0.06 m)",
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
@@ -4005,8 +5189,8 @@
     "assets/hq/polyhaven/island_tree_02/t/nor_gl.jpg"
    ],
    "sha256": {
-    "island_tree_02.bin": "427d69ccc1ea12d1fb9c6af89691563b4a097f39a6f34c15be6e45ef5e5fd4ce",
-    "island_tree_02_2k.gltf": "a6445ad084203c43080a6b051ba8e54e5c493e7d582a1cfae84908283ed33664",
+    "island_tree_02.bin": "5167a670f4f83a3330917dbe0261b6e1d39b5b10fcec3838f7650a464a8ea723",
+    "island_tree_02_2k.gltf": "bf1061024d45f1fafc48fab60048a38745e542f90dda045877f2fda1350de9bd",
     "t/arm.jpg": "89e20810f614231578314846acff92821249f4124f4aa6e2f630df45d7acb6b2",
     "t/branches_arm.jpg": "a39d8291ba54adf1ca42f15abe2f622d0ac59fb13c87087a0fabc755b91dfee8",
     "t/branches_diff.jpg": "52cb2c660983836249e3f31ad286ca1bab8033e93070569b23e1867e3ae70b4d",
@@ -4017,8 +5201,8 @@
     "t/leaves_nor_gl.jpg": "efa74b8b59a7466a295bf210505560002990183817b6c33663f3ec0dd438dd73",
     "t/nor_gl.jpg": "3b088058cd9c8759f1ee223fad90f860257f574ae2ba7401cd4982c687b853cf"
    },
-   "bytes": 60228387,
-   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK)",
+   "bytes": 60544767,
+   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK); the ground disc under the trunk removed (up-facing triangles below 0.06 m)",
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
@@ -4047,8 +5231,8 @@
     "assets/hq/polyhaven/island_tree_03/t/nor_gl.jpg"
    ],
    "sha256": {
-    "island_tree_03.bin": "ac0631f236502155307ac0320b53201a0d3bab6348699ad9edd3172322aaf08b",
-    "island_tree_03_2k.gltf": "a6e1cc7769d615238bda81759b9fdedc32114a1876048da834db2246b8698320",
+    "island_tree_03.bin": "37ec39786477edabba28e9689303c0a3d578d21074320f85c85639805dfdfe0b",
+    "island_tree_03_2k.gltf": "3c25ab35177e6f7ef2bf70283f28af53567d82bb5a7abbfca84af703acfa3928",
     "t/arm.jpg": "42e37475c83dc7dc8edd5e5ee2f9439dc3ad20407069da873456fc5e02f46d95",
     "t/branches_arm.jpg": "a39d8291ba54adf1ca42f15abe2f622d0ac59fb13c87087a0fabc755b91dfee8",
     "t/branches_diff.jpg": "52cb2c660983836249e3f31ad286ca1bab8033e93070569b23e1867e3ae70b4d",
@@ -4059,11 +5243,38 @@
     "t/leaves_nor_gl.jpg": "efa74b8b59a7466a295bf210505560002990183817b6c33663f3ec0dd438dd73",
     "t/nor_gl.jpg": "03336e479c80e51d06ecf8e17cc976f457d21eef66608968b690977ad8e56f5d"
    },
-   "bytes": 98637763,
-   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK)",
+   "bytes": 98843047,
+   "note": "file names shortened (Windows path limit in the shared project folder); glTF image and buffer URIs rewritten to match; leaf alpha merged from Poly Haven's alpha maps into PNG base colour (alphaMode MASK); the ground disc under the trunk removed (up-facing triangles below 0.06 m)",
    "downloaded_by": "env_nature",
    "used_in": [
     "game/env/data/nature.json"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "jug_01",
+   "name": "Jug 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kuutti Siitonen",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/jug_01",
+   "files": [
+    "assets/hq/polyhaven/jug_01/jug_01.bin",
+    "assets/hq/polyhaven/jug_01/jug_01_2k.gltf",
+    "assets/hq/polyhaven/jug_01/textures/jug_01_arm_2k.jpg",
+    "assets/hq/polyhaven/jug_01/textures/jug_01_diff_2k.jpg",
+    "assets/hq/polyhaven/jug_01/textures/jug_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "jug_01.bin": "2dd3772547ae41cc7beeaa5f002e741cfe2c014ed4717731c5076810154bedb9",
+    "jug_01_2k.gltf": "4ac09cde8eae1f4f338430833f62eba5619b74eb8f9d0c72a292247fcdd9fc63",
+    "textures/jug_01_arm_2k.jpg": "d6e7bbe6c0bb3c1fa2ba7d13d587bded40ef76275d19ad2c7b59076e271ba7d6",
+    "textures/jug_01_diff_2k.jpg": "23582ddf55627f7920ce32edc14f465f67aa938d3fde0247f4564278c00211b1",
+    "textures/jug_01_nor_gl_2k.jpg": "25cf8bcc5100126741496b42104eac50369016692892403826f8c9c804df6254"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -4251,7 +5462,8 @@
    "url": "https://polyhaven.com/a/medieval_blocks_02",
    "used_in": [
     "game/env/buildings/building_materials.gd",
-    "game/env/data/buildings.json"
+    "game/env/data/buildings.json",
+    "game/env/props"
    ],
    "added_by": "env_buildings stream",
    "added": "2026-12-06"
@@ -4317,10 +5529,38 @@
    "url": "https://polyhaven.com/a/medieval_wood",
    "used_in": [
     "game/env/buildings/building_materials.gd",
-    "game/env/data/buildings.json"
+    "game/env/data/buildings.json",
+    "game/env/props"
    ],
    "added_by": "env_buildings stream",
    "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_jug",
+   "name": "Metal Jug",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Anzor Lezhava",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/metal_jug",
+   "files": [
+    "assets/hq/polyhaven/metal_jug/metal_jug.bin",
+    "assets/hq/polyhaven/metal_jug/metal_jug_2k.gltf",
+    "assets/hq/polyhaven/metal_jug/textures/metal_jug_arm_2k.jpg",
+    "assets/hq/polyhaven/metal_jug/textures/metal_jug_diff_2k.jpg",
+    "assets/hq/polyhaven/metal_jug/textures/metal_jug_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "metal_jug.bin": "ebc6f19187f81cacfd6546cf486474e49bf60548a72bb96cef039545f9016db9",
+    "metal_jug_2k.gltf": "7e9787da2b0bf4441a13ce72018105db20dc5619a3abda310ce4f29bac422d74",
+    "textures/metal_jug_arm_2k.jpg": "1468d0d99c06d1442f11445d7e28fcd6acdf7845553d742c4d2fb0299636a456",
+    "textures/metal_jug_diff_2k.jpg": "dcceffd932cd3bb721cb88913c33704f1c67ae461e8f02f98b3ef72f019ee48e",
+    "textures/metal_jug_nor_gl_2k.jpg": "ba7e4878006618e8d07b8c7af04ed4e4f1db29217fd5006f41f221c7513d4821"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
   },
   {
    "source": "polyhaven",
@@ -4702,6 +5942,60 @@
   },
   {
    "source": "polyhaven",
+   "id": "painted_wooden_bench",
+   "name": "Painted Wooden Bench",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/painted_wooden_bench",
+   "files": [
+    "assets/hq/polyhaven/painted_wooden_bench/painted_wooden_bench.bin",
+    "assets/hq/polyhaven/painted_wooden_bench/painted_wooden_bench_2k.gltf",
+    "assets/hq/polyhaven/painted_wooden_bench/textures/painted_wooden_bench_arm_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_bench/textures/painted_wooden_bench_diff_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_bench/textures/painted_wooden_bench_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "painted_wooden_bench.bin": "5799bcb20924105cccd6424de8cdb8e67eb57fddc19c395befeac634a7b2e013",
+    "painted_wooden_bench_2k.gltf": "0321bf315d23f82d925353728632e32dad4d7fee8b75f58c3cc3a249635e96a3",
+    "textures/painted_wooden_bench_arm_2k.jpg": "fb51834034b251cba6b37387ca962fbf4181a0d63a5c747a3aa7460903582ed8",
+    "textures/painted_wooden_bench_diff_2k.jpg": "1a0d4439212e01daad3437511defd9551db16f4d076129a73d5d6b2028b9cc57",
+    "textures/painted_wooden_bench_nor_gl_2k.jpg": "bb1992b136c436feb585fca9731d9e8f26e7397ed45a7e93efd1e5f6f68e3d36"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "painted_wooden_cabinet_02",
+   "name": "Painted Wooden Cabinet 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+   "files": [
+    "assets/hq/polyhaven/painted_wooden_cabinet_02/painted_wooden_cabinet_02.bin",
+    "assets/hq/polyhaven/painted_wooden_cabinet_02/painted_wooden_cabinet_02_2k.gltf",
+    "assets/hq/polyhaven/painted_wooden_cabinet_02/textures/painted_wooden_cabinet_02_arm_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_cabinet_02/textures/painted_wooden_cabinet_02_diff_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_cabinet_02/textures/painted_wooden_cabinet_02_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "painted_wooden_cabinet_02.bin": "7acab853993b90cafc9c7550a7035397dfeb4bbda7f0dba8759d40a971c755ca",
+    "painted_wooden_cabinet_02_2k.gltf": "85dcb90361d7fee4dfc279c91015fffd6f8a0ed607737cb8cd0eab1f3b05bae9",
+    "textures/painted_wooden_cabinet_02_arm_2k.jpg": "5aee389d79167887af3063c64419b9ad5903d2b08c5fa9cbe7190d193cbbc338",
+    "textures/painted_wooden_cabinet_02_diff_2k.jpg": "78f80c86ace88c2ef810dd3f1665f3c009d7af09dda7e25ec6a2e673e80e4011",
+    "textures/painted_wooden_cabinet_02_nor_gl_2k.jpg": "90b057654befa0bc580f0ed60313d10820c2a794d8b7672dd2324bef4f89702f"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "painted_wooden_chair_02",
    "name": "Painted Wooden Chair 02",
    "type": "model",
@@ -4724,7 +6018,60 @@
     "textures/painted_wooden_chair_02_nor_gl_4k.jpg": "da0aaa40dc600139ee50e93bd16e5d512cb0094059f0fd455f2d4ba66cbe6c58"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "painted_wooden_shelves",
+   "name": "Painted Wooden Shelves",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/painted_wooden_shelves",
+   "files": [
+    "assets/hq/polyhaven/painted_wooden_shelves/painted_wooden_shelves.bin",
+    "assets/hq/polyhaven/painted_wooden_shelves/painted_wooden_shelves_2k.gltf",
+    "assets/hq/polyhaven/painted_wooden_shelves/textures/painted_wooden_shelves_arm_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_shelves/textures/painted_wooden_shelves_diff_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_shelves/textures/painted_wooden_shelves_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "painted_wooden_shelves.bin": "894c032cda1c5668014c87b15ddcc42bccaede15e369e59f628d5219d38edf5f",
+    "painted_wooden_shelves_2k.gltf": "340b722222e0074df89c504d5dc4a49f2978a165051c40514e925d732f2658ef",
+    "textures/painted_wooden_shelves_arm_2k.jpg": "221c8fb3db7fb9c1fce42a2a91dd82dc44058263d62e874ea88a80e39916e014",
+    "textures/painted_wooden_shelves_diff_2k.jpg": "eb6ce67975168d1f850c991747108d6444aab2680dd6d7e15d69512da4d6c197",
+    "textures/painted_wooden_shelves_nor_gl_2k.jpg": "141683fbda8e3995e52e71ced621565b29dfb629890fec63d313dd38f45e2602"
+   },
+   "used_in": []
+  },
+  {
+   "source": "polyhaven",
+   "id": "painted_wooden_table",
+   "name": "Painted Wooden Table",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/painted_wooden_table",
+   "files": [
+    "assets/hq/polyhaven/painted_wooden_table/painted_wooden_table.bin",
+    "assets/hq/polyhaven/painted_wooden_table/painted_wooden_table_2k.gltf",
+    "assets/hq/polyhaven/painted_wooden_table/textures/painted_wooden_table_arm_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_table/textures/painted_wooden_table_diff_2k.jpg",
+    "assets/hq/polyhaven/painted_wooden_table/textures/painted_wooden_table_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "painted_wooden_table.bin": "aac5e2e7411a319b8fdf6915cdb452a3b490179c354c75785a22f560e8413059",
+    "painted_wooden_table_2k.gltf": "19d81c85b3c76c59861ace12f95f55a5d279f2c28667fe12b9b0b09f48c72837",
+    "textures/painted_wooden_table_arm_2k.jpg": "aaeaace97d661baf07a74da93174386d4edf8d666141cf76a307b2472901e719",
+    "textures/painted_wooden_table_diff_2k.jpg": "c6490ada176b095fe3290d7c1c6d6d2708b192e64366f9701a010b67cbb16062",
+    "textures/painted_wooden_table_nor_gl_2k.jpg": "76f0a61d399fe7e475621ab47af67b0a38c57448feec7a31659049d8fc768436"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -4785,7 +6132,8 @@
    "url": "https://polyhaven.com/a/pine_bark",
    "used_in": [
     "game/env/buildings/building_materials.gd",
-    "game/env/data/buildings.json"
+    "game/env/data/buildings.json",
+    "game/env/props"
    ],
    "added_by": "env_buildings stream",
    "added": "2026-12-06"
@@ -4968,7 +6316,8 @@
     "textures/pot_enamel_01_nor_gl_4k.jpg": "e10987ce33c53f874a8e1b93d5fc009b00487f7d3209e2c0145ab0687a87a892"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -5065,7 +6414,8 @@
    "url": "https://polyhaven.com/a/reed_roof_04",
    "used_in": [
     "game/env/buildings/building_materials.gd",
-    "game/env/data/buildings.json"
+    "game/env/data/buildings.json",
+    "game/env/props"
    ],
    "added_by": "env_buildings stream",
    "added": "2026-12-06"
@@ -5463,7 +6813,9 @@
     "rough_wood_nor_gl_4k.jpg": "6d01bfa129d42d90a6b58bdc1dcf358a37bbbeca9422ac6e974ed2457ff01c05"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern",
+    "game/env/props"
    ]
   },
   {
@@ -5491,6 +6843,60 @@
    },
    "used_in": [
     "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "round_wooden_table_01",
+   "name": "Round Wooden Table 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ulan Cabanilla",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/round_wooden_table_01",
+   "files": [
+    "assets/hq/polyhaven/round_wooden_table_01/round_wooden_table_01.bin",
+    "assets/hq/polyhaven/round_wooden_table_01/round_wooden_table_01_2k.gltf",
+    "assets/hq/polyhaven/round_wooden_table_01/textures/round_wooden_table_01_arm_2k.jpg",
+    "assets/hq/polyhaven/round_wooden_table_01/textures/round_wooden_table_01_diff_2k.jpg",
+    "assets/hq/polyhaven/round_wooden_table_01/textures/round_wooden_table_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "round_wooden_table_01.bin": "c2635368bc86239a73fafdd8bce20b4261155ce7241e95e809a753ed4693f157",
+    "round_wooden_table_01_2k.gltf": "94960f2003dc9a971b8c8301fba5f44889d8c50e3a6139854f1db67997936555",
+    "textures/round_wooden_table_01_arm_2k.jpg": "4c51574c5e46efbd4edd892017665bfec7df0856d791cc938f3cd610f3847b7f",
+    "textures/round_wooden_table_01_diff_2k.jpg": "8420633c215c8ef36adb6db2e9a394b085ccab2b513b247257d0aae02a730624",
+    "textures/round_wooden_table_01_nor_gl_2k.jpg": "3ab7c0a7bfbccdec9c838abc534e951ccaca7ae0cf2d22ac3d04bff9cc8494cc"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "round_wooden_table_02",
+   "name": "Round Wooden Table 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ulan Cabanilla",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/round_wooden_table_02",
+   "files": [
+    "assets/hq/polyhaven/round_wooden_table_02/round_wooden_table_02.bin",
+    "assets/hq/polyhaven/round_wooden_table_02/round_wooden_table_02_2k.gltf",
+    "assets/hq/polyhaven/round_wooden_table_02/textures/round_wooden_table_02_arm_2k.jpg",
+    "assets/hq/polyhaven/round_wooden_table_02/textures/round_wooden_table_02_diff_2k.jpg",
+    "assets/hq/polyhaven/round_wooden_table_02/textures/round_wooden_table_02_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "round_wooden_table_02.bin": "fa9a0ed80be31d9160207913762cedc5de21d1cb37b01a5ae6caa23ce7a741b6",
+    "round_wooden_table_02_2k.gltf": "0f26625f9ab72d644184ad6cbb7c87d352cb0779e8bbc2f6ffa92f2154c8b66e",
+    "textures/round_wooden_table_02_arm_2k.jpg": "d8dccc1b9dc545b20d5c352f359b36bed141cb7e17264ba43ac23e58568a990a",
+    "textures/round_wooden_table_02_diff_2k.jpg": "053270afa6cc2a5f65e830a7e1dcebe62a26361f62e721c9b7049f7ee38e42c6",
+    "textures/round_wooden_table_02_nor_gl_2k.jpg": "7fb48411daff5aab14b4ca1db579fdf806d30fd6bc20c897ba38eb6676e60a40"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -5879,6 +7285,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "small_wooden_table_01",
+   "name": "Small Wooden Table 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ulan Cabanilla",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/small_wooden_table_01",
+   "files": [
+    "assets/hq/polyhaven/small_wooden_table_01/small_wooden_table_01.bin",
+    "assets/hq/polyhaven/small_wooden_table_01/small_wooden_table_01_2k.gltf",
+    "assets/hq/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_arm_2k.jpg",
+    "assets/hq/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_diff_2k.jpg",
+    "assets/hq/polyhaven/small_wooden_table_01/textures/small_wooden_table_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "small_wooden_table_01.bin": "f0ca88dac6cf094e1ba260ee1bc21756a84a27b5456bcf45bda2227819458d84",
+    "small_wooden_table_01_2k.gltf": "0428be43dc295de29aab0a552fdb5dda1ee49641db6c227f0fb6500bf933751f",
+    "textures/small_wooden_table_01_arm_2k.jpg": "1c7709c844ab8c1530e0d08459f59758d71bf46ed309e88f9f5e80a43392faf5",
+    "textures/small_wooden_table_01_diff_2k.jpg": "90cc53a6e15d0043c358d3a6295a479852ab12856feca7a1c5d8016eddfe50b7",
+    "textures/small_wooden_table_01_nor_gl_2k.jpg": "a35ea1017c6c12566b60effca01ba1ee7dc0abed8c13c5ed59c9994f782f1295"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "snow_02",
    "name": "Snow 02",
    "type": "texture",
@@ -5907,6 +7340,33 @@
   },
   {
    "source": "polyhaven",
+   "id": "spinning_wheel_01",
+   "name": "Spinning Wheel 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Sofia Pahaoja",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/spinning_wheel_01",
+   "files": [
+    "assets/hq/polyhaven/spinning_wheel_01/spinning_wheel_01.bin",
+    "assets/hq/polyhaven/spinning_wheel_01/spinning_wheel_01_2k.gltf",
+    "assets/hq/polyhaven/spinning_wheel_01/textures/spinning_wheel_01_arm_2k.jpg",
+    "assets/hq/polyhaven/spinning_wheel_01/textures/spinning_wheel_01_diff_2k.jpg",
+    "assets/hq/polyhaven/spinning_wheel_01/textures/spinning_wheel_01_nor_gl_2k.jpg"
+   ],
+   "sha256": {
+    "spinning_wheel_01.bin": "2764af36cbfcf6ba26e5175f63ba9aa72347bb52a7b7f06ad26895d89b14f099",
+    "spinning_wheel_01_2k.gltf": "d0bb55a7c9385c233af155e282fefb68f0b78352214bbb5e9f52f5dfe351b181",
+    "textures/spinning_wheel_01_arm_2k.jpg": "5c0360d5be1fdf12d6de02b378a56f817ca00bd308bf535ba298f562ee0cd4be",
+    "textures/spinning_wheel_01_diff_2k.jpg": "d6b8f567811723e09193d468568f4c272823a69ceb993a5790d3d8cf153b29bc",
+    "textures/spinning_wheel_01_nor_gl_2k.jpg": "686f854f559a6d99ba3a654bd1996308f7e024e05981bac4c21ff13ba566e3e8"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "stacked_stone_wall",
    "name": "Stacked Stone Wall",
    "type": "texture",
@@ -5927,7 +7387,9 @@
     "stacked_stone_wall_nor_gl_4k.jpg": "da5a85c30f14d65380778e5d3f604202253de7a533708de3218638dbb08b7a37"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern",
+    "game/env/props"
    ]
   },
   {
@@ -6110,7 +7572,8 @@
     "treasure_chest_4k.gltf": "4af6c193b99fcb4a2c5c6c1c3aa191631764ef1a6551782a5ad980073c2a66cc"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "game/env/props"
    ]
   },
   {
@@ -6198,6 +7661,41 @@
    },
    "used_in": [
     "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "vintage_cabinet_01",
+   "name": "Vintage Cabinet 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Rico Cilliers",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/vintage_cabinet_01",
+   "files": [
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_a_arm_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_a_diff_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_a_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_a_rough_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_b_diff_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_b_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/textures/vintage_cabinet_01_b_rough_2k.jpg",
+    "assets/hq/polyhaven/vintage_cabinet_01/vintage_cabinet_01.bin",
+    "assets/hq/polyhaven/vintage_cabinet_01/vintage_cabinet_01_2k.gltf"
+   ],
+   "sha256": {
+    "textures/vintage_cabinet_01_a_arm_2k.jpg": "1bfa2b3f063732bea88acf7e4b2847b5623ad6723a0081df7f997fe5ad4d1aa2",
+    "textures/vintage_cabinet_01_a_diff_2k.jpg": "cc63b2b028220078f6d0c6a5d4f84ae1f0fbbe0ee624c4200d219eced7de90e4",
+    "textures/vintage_cabinet_01_a_nor_gl_2k.jpg": "29a724f63d6e086af353c79bbccee26ffca60e27c867997d9c4de866dd97661f",
+    "textures/vintage_cabinet_01_a_rough_2k.jpg": "9f5f5ef24954530f8f8463b960496ef2aa58f6a6de659da3c413314527457acc",
+    "textures/vintage_cabinet_01_b_diff_2k.jpg": "e7ae2408e697a8edbd21a8f012b72c21e32a4a58e1f8422556a138bb970475e8",
+    "textures/vintage_cabinet_01_b_nor_gl_2k.jpg": "c3a0e0c3e7d6746f2cdfa074a9e4eea0a9ba98458325dcf834fa3b8610cb61ec",
+    "textures/vintage_cabinet_01_b_rough_2k.jpg": "a7ed80c995d6cfb1bfa1867c0ce43c613e571041e1e0debae732ed44fb53b8de",
+    "vintage_cabinet_01.bin": "407c58be2c5efb1d41d549fcff6a57d18d025033803dcb241e57349dd65bcf60",
+    "vintage_cabinet_01_2k.gltf": "b2c9d4a7c976c8225d2ed7a1c08787c2daaf01ea0e02547b928cb2ac8e05173b"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -6374,7 +7872,8 @@
     "wood_table_worn_nor_gl_4k.jpg": "8cec3d34bbea6de2699796826b6632a6962e24f17a6456734d570e0e51325ba9"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
    ]
   },
   {
@@ -6478,6 +7977,69 @@
   },
   {
    "source": "polyhaven",
+   "id": "wooden_bookshelf_worn",
+   "name": "Wooden Bookshelf Worn",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Ulan Cabanilla",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_bookshelf_worn",
+   "files": [
+    "assets/hq/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+    "assets/hq/polyhaven/wooden_bookshelf_worn/wooden_bookshelf_worn_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_bookshelf_worn_arm_2k.jpg": "e61cb355df38ab67feaf9df9e898703cb99d93e33b86028c87d0947f2b7664c0",
+    "textures/wooden_bookshelf_worn_diff_2k.jpg": "2a6b9d7bff3a02aaa07cb9de30f57673bdc4b8c43ed50c95f4bb7eeaed3a5468",
+    "textures/wooden_bookshelf_worn_nor_gl_2k.jpg": "90f575dc0623901240c54a1b617833584f1f18e56b6f1ddd11a6a04e84c62b07",
+    "wooden_bookshelf_worn.bin": "170758113b50132380ab46943f6eab18f2714460dead065aae37241a94abf0f9",
+    "wooden_bookshelf_worn_2k.gltf": "32a03942722d9e9d754e15e4239a81bf34e04170891a2ed871c4eb09cd02c658"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_bowl_01",
+   "name": "Wooden Bowl 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Oliver Harries",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/wooden_bowl_01",
+   "files": [
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_arm_4k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_diff_4k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/wooden_bowl_01/wooden_bowl_01.bin",
+    "assets/hq/polyhaven/wooden_bowl_01/wooden_bowl_01_2k.gltf",
+    "assets/hq/polyhaven/wooden_bowl_01/wooden_bowl_01_4k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_bowl_01_arm_2k.jpg": "6527473aa358b5f8c73cae1a8e5d66b764c9971b3dc7ca569951a084ae2008d0",
+    "textures/wooden_bowl_01_arm_4k.jpg": "f8fe97572146022727e72bdf81ddf360973723d75681a7579ea0d13a6f5c57e5",
+    "textures/wooden_bowl_01_diff_2k.jpg": "2c9405291f6e23e5e376d2ceed2051f63f3a6e0c731de5add5ca6c6ec2a7dc7d",
+    "textures/wooden_bowl_01_diff_4k.jpg": "118d429177d1804835904cc8821c5d7e1b73b8284272c4198f1752d2c785f56d",
+    "textures/wooden_bowl_01_nor_gl_2k.jpg": "6e464e49ab13675ef7eab45ad0b32fddf9a3425bf0df58f3a2156bf70be1d938",
+    "textures/wooden_bowl_01_nor_gl_4k.jpg": "580bc64ecd3a3688f6dade4f67bd87e71b006dfcfd499d99b9ad958c8b1a7474",
+    "wooden_bowl_01.bin": "2659e19ea140aed29edca6761b6ee117e0a488ac14cd32c30fd0f1116f645761",
+    "wooden_bowl_01_2k.gltf": "9b2aadbd2aed3144cdbc30834052a8dd3536b3756a554cce99e9702c8adeb440",
+    "wooden_bowl_01_4k.gltf": "4abfd5a75085d5b2f8d70eea04b2495059346004a35e96f8a8f299bdc3c684aa"
+   },
+   "used_in": [
+    "ui/theme/cabin",
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "wooden_broom",
    "name": "Wooden Broom",
    "type": "model",
@@ -6509,6 +8071,87 @@
   },
   {
    "source": "polyhaven",
+   "id": "wooden_bucket_01",
+   "name": "Wooden Bucket 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "James Ray Cock",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_bucket_01",
+   "files": [
+    "assets/hq/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_01/wooden_bucket_01.bin",
+    "assets/hq/polyhaven/wooden_bucket_01/wooden_bucket_01_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_bucket_01_arm_2k.jpg": "7db02f629d749be87377661df227d4872472c566dec0592ca7e447a95f7305d3",
+    "textures/wooden_bucket_01_diff_2k.jpg": "81c56fadd487ed6ee106f2c02fda074851df3935a3780862e7237f2832475179",
+    "textures/wooden_bucket_01_nor_gl_2k.jpg": "842de72ec1638dc1cca8656dccef0bf4aa7455d08acb49da297fee2e0247599f",
+    "wooden_bucket_01.bin": "7dbce867270cbb1efe7b0970ebeb9b0d40dd53bcb62f57bfa541c04726ed4b7e",
+    "wooden_bucket_01_2k.gltf": "00fbe1118716d6dff68b08b88a2b630b458e0fae219fc4c183aecc0612367538"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_bucket_02",
+   "name": "Wooden Bucket 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "James Ray Cock",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_bucket_02",
+   "files": [
+    "assets/hq/polyhaven/wooden_bucket_02/textures/wooden_bucket_02_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_02/textures/wooden_bucket_02_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_02/textures/wooden_bucket_02_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_bucket_02/wooden_bucket_02.bin",
+    "assets/hq/polyhaven/wooden_bucket_02/wooden_bucket_02_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_bucket_02_arm_2k.jpg": "a8daccc76fcaa844f674c5c34a732bae0cb117218201bdd1a56d0a69b51127d8",
+    "textures/wooden_bucket_02_diff_2k.jpg": "e7a30581f76571ee0db6c8a9af0a2445915f7e2328d2006545201063af909649",
+    "textures/wooden_bucket_02_nor_gl_2k.jpg": "25f19114f050b6ead19725de0346877a50d38afaf76bcaa369287812bf2fab75",
+    "wooden_bucket_02.bin": "d733864312ab54d3d7908b930e858acde4eabe332ea742e0d1d15097c09aab93",
+    "wooden_bucket_02_2k.gltf": "2cd60c2ae8a2af103121780a119cc2eee3b02a5206c13a28035c1eafbbf2761e"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_candlestick",
+   "name": "Wooden Candlestick",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Josh Dean",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_candlestick",
+   "files": [
+    "assets/hq/polyhaven/wooden_candlestick/textures/wooden_candlestick_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_candlestick/textures/wooden_candlestick_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_candlestick/textures/wooden_candlestick_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_candlestick/wooden_candlestick.bin",
+    "assets/hq/polyhaven/wooden_candlestick/wooden_candlestick_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_candlestick_arm_2k.jpg": "72419cd63f64baba8d4446614c6e6142b46ad5ca6dee6504c7cfa32d60e633f8",
+    "textures/wooden_candlestick_diff_2k.jpg": "2fd32b41e2271e0426460c955cce1a6d448f3d20d70236c1cef8e64b4b457b87",
+    "textures/wooden_candlestick_nor_gl_2k.jpg": "3c791890b1a616465dbbc16281cf26a68a23067373a94c71089dbfd4e86e138a",
+    "wooden_candlestick.bin": "2b772374c98f7f812b8cdf8852017410ca4c3cbb6567f29893516f32e2897894",
+    "wooden_candlestick_2k.gltf": "388cb73176d78543eeeaf17020d3a954171133687b75dda9ab3f7ad96b0c26f9"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "wooden_crate_01",
    "name": "Wooden Crate 01",
    "type": "model",
@@ -6531,7 +8174,8 @@
     "wooden_crate_01_4k.gltf": "a8de14190171613e9b17f78b5593bb9b47b9a8b3efb392247f920c1f4e6ae42d"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "game/env/props"
    ]
   },
   {
@@ -6658,6 +8302,87 @@
   },
   {
    "source": "polyhaven",
+   "id": "wooden_stool_01",
+   "name": "Wooden Stool 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kuutti Siitonen",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_stool_01",
+   "files": [
+    "assets/hq/polyhaven/wooden_stool_01/textures/wooden_stool_01_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_01/textures/wooden_stool_01_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_01/textures/wooden_stool_01_rough_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_01/wooden_stool_01.bin",
+    "assets/hq/polyhaven/wooden_stool_01/wooden_stool_01_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_stool_01_diff_2k.jpg": "42eb354a7693df6e363d84de9c17adc579a8479ec6c5c258f37ecf738059cefa",
+    "textures/wooden_stool_01_nor_gl_2k.jpg": "42fe0492e7d4bafd9977949144560dfd97eae177636d1804d30c3389ff52a1d7",
+    "textures/wooden_stool_01_rough_2k.jpg": "5d0515bb149aedd20195a5751d2e6640911f7edd3f67b9d023a14c580ddafec6",
+    "wooden_stool_01.bin": "a9b21b8c75719057db549dfee5b8c1cc76edc2727367790fb9fc49963e34ae7a",
+    "wooden_stool_01_2k.gltf": "c422f2acd7a8635996651f1efdc795b3711b5245633b4fae7687d96e94155cbb"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_stool_02",
+   "name": "Wooden Stool 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kuutti Siitonen",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_stool_02",
+   "files": [
+    "assets/hq/polyhaven/wooden_stool_02/textures/wooden_stool_02_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_02/textures/wooden_stool_02_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_02/textures/wooden_stool_02_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_stool_02/wooden_stool_02.bin",
+    "assets/hq/polyhaven/wooden_stool_02/wooden_stool_02_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_stool_02_arm_2k.jpg": "2024362415b94d0852c2f3f0e5caf47cd4288f8e94fd6424281120ed0806da14",
+    "textures/wooden_stool_02_diff_2k.jpg": "a37bbab39ba005618e0a56dab4b5d69a4acd79a8ce42ecb35ff2564903b23404",
+    "textures/wooden_stool_02_nor_gl_2k.jpg": "3c8612f0306572792036f3654b202432cc1ded9ddbcfbbbc26dbf83541c80327",
+    "wooden_stool_02.bin": "6b277259e77b8359fa6bd97a2b09d2b59ec615dd78f301f9ef63d25013d257b8",
+    "wooden_stool_02_2k.gltf": "df1b76aefaa6752738aed8fcdc871dbbfddb0cdd0725b013ed46a34b8ab5c2f8"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_table_02",
+   "name": "Wooden Table 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Serhii Khromov",
+   "resolution": "2k",
+   "url": "https://polyhaven.com/a/wooden_table_02",
+   "files": [
+    "assets/hq/polyhaven/wooden_table_02/textures/wooden_table_02_arm_2k.jpg",
+    "assets/hq/polyhaven/wooden_table_02/textures/wooden_table_02_diff_2k.jpg",
+    "assets/hq/polyhaven/wooden_table_02/textures/wooden_table_02_nor_gl_2k.jpg",
+    "assets/hq/polyhaven/wooden_table_02/wooden_table_02.bin",
+    "assets/hq/polyhaven/wooden_table_02/wooden_table_02_2k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_table_02_arm_2k.jpg": "39f046a0f452a92f9a0640a2c0436d26e93e77736670e05123a7744782fa68a6",
+    "textures/wooden_table_02_diff_2k.jpg": "cb0a767c4671866a3ae6b85d0d163f814bf95398137e3c4a9d9af5b8e011f191",
+    "textures/wooden_table_02_nor_gl_2k.jpg": "be892284bce8dca4e9a1135e59e801d0db446efdf4fb9ec8db2b63a4b64dbb91",
+    "wooden_table_02.bin": "52ed7cc67b3aa403375cf9bd18050e8cc21bcced6532a0183c1a733f0965df6d",
+    "wooden_table_02_2k.gltf": "5c7551f78030d5c78a525ebd488e1c1db249a4f627591add1f741aa0c43742ac"
+   },
+   "used_in": [
+    "assets/cabin/tavern"
+   ]
+  },
+  {
+   "source": "polyhaven",
    "id": "wool_boucle",
    "name": "Wool Boucle",
    "type": "texture",
@@ -6678,7 +8403,9 @@
     "wool_boucle_nor_gl_4k.jpg": "2679a6618c55f0d14fe7098695da4733ab28b02c49929a1d1f8a0fa2ad3b41b8"
    },
    "used_in": [
-    "ui/theme/cabin"
+    "ui/theme/cabin",
+    "assets/cabin/tavern",
+    "game/env/props"
    ]
   }
  ]

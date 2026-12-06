@@ -85,6 +85,12 @@ func _link_from_table() -> StoryLink:
 		return null
 	var who := {"id": seat.actor, "role": "dm"} if seat.is_dm() else StoryModules.viewer_for(seat.store.state, seat.actor)
 	var l := StoryLink.new(seat.store, Store.request, who)
+	# D2-SYS-40: the soundboard plays for every PC. Audio.soundboard sends a sound as AudioTableModule's
+	# "audio.cue" and an ambience or music button as "audio.set" for the place (so the pick sticks there).
+	var main_tree := Engine.get_main_loop() as SceneTree
+	var audio: Node = main_tree.root.get_node_or_null(^"Audio") if main_tree != null else null
+	if audio != null and audio.has_method(&"soundboard"):
+		l.play_cue = Callable(audio, &"soundboard")
 	l.lobby_send = seat.lobby_request
 	l.set_lobby(seat.lobby)
 	seat.lobby_changed.connect(l.set_lobby)

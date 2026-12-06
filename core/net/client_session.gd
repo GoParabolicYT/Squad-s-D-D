@@ -132,7 +132,7 @@ func leave() -> void:
 
 func _on_connected(peer: int) -> void:
 	host_peer = peer
-	var hello := {"name": display_name, "client_id": client_id, "app": app_version, "protocol": Envelope.VERSION}
+	var hello := {"name": display_name, "client_id": client_id, "app": app_version, "protocol": Envelope.VERSION, "build": AppInfo.build()}
 	if not secret_hex.is_empty():
 		hello["secret"] = secret_hex
 	if not resume.is_empty():
@@ -151,13 +151,16 @@ func _on_disconnected(peer: int) -> void:
 
 
 func _on_message(_peer: int, text: String) -> void:
-	var decoded := Envelope.decode(text)
+	var decoded := Envelope.decode(text, Envelope.MAX_FROM_HOST)  # the DM's PC sends the whole table
 	if not decoded.ok:
 		var raw := Envelope.peek(text)
 		if str(raw.get("kind", "")) == "join_refused" and raw.get("body") is Dictionary:
 			var b := raw["body"] as Dictionary
 			sent_away = true
 			join_refused.emit(StringName(str(b.get("code", "version"))), str(b.get("message", decoded.message)))
+		elif decoded.code == &"too_big" and not is_joined():
+			sent_away = true  # trying again would only fetch the same table: say why instead of waiting forever
+			join_refused.emit(&"too_big", "The DM's table didn't fit in one message (%s) Ask the DM to send you the latest Lantern." % decoded.message)
 		else:
 			problem.emit(decoded.message)
 		return
@@ -193,9 +196,14 @@ func _on_message(_peer: int, text: String) -> void:
 		&"notice":
 			notice.emit(str(body.get("text", "")), StringName(str(body.get("kind", "info"))))
 		&"snapshot":
-			_load(body.get("snapshot", {}))
+			if _load(body.get("snapshot", {})):
+				for e in store.history:
+					_waiting.erase(e.tx)  # commands whose events came inside the snapshot
 		&"events":
 			_on_events(body.get("events", []))
+			_check_sum(body)
+		&"done":
+			_waiting.erase(str(body.get("id", "")))  # it worked, with nothing to show
 		&"asset":
 			asset_message.emit(body)  # Phase 3 asset transfer
 		&"rejected":
@@ -226,6 +234,16 @@ func _load(snapshot: Variant) -> bool:
 	if not r.ok:
 		problem.emit(r.message)
 	return r.ok
+
+
+## Net T8: now and then the host sends a checksum of what this player should have. A mismatch means the
+## copy drifted: say so in the log and ask for the whole picture again (silent for the player).
+func _check_sum(body: Dictionary) -> void:
+	if not body.has("sum") or store.last_seq != int(body.get("at", -1)):
+		return
+	if Visibility.replica_checksum(store.state) != int(body["sum"]):
+		problem.emit("out of sync at #%d" % store.last_seq)
+		transport.send(host_peer, Envelope.encode(&"sync"))
 
 
 func _on_events(raw: Variant) -> void:

@@ -284,7 +284,10 @@ func test_a_sheet_roll_is_rolled_on_the_host_and_shared() -> void:
 	assert_false(((r.value as Dictionary)["receipt"] as Dictionary).is_empty(), "with a receipt")
 	assert_eq((desk.view_for("p_kim", false)["rolls"] as Array).size(), 1, "the table sees it")
 	desk.free_roll("p_sam", "Sam", RollRequest.new(&"check", "Insight", "1d20").to_dict(), "", true)
-	assert_eq((desk.view_for("p_kim", false)["rolls"] as Array).size(), 1, "a hidden one only the roller and the DM see")
+	var kims: Array = desk.view_for("p_kim", false)["rolls"]
+	assert_eq(kims.size(), 2, "the table hears a hidden roll rattle")
+	assert_false((kims[1] as Dictionary).has("result"), "but only the roller and the DM see it")
+	assert_true(((desk.view_for("p_sam", false)["rolls"] as Array)[1] as Dictionary).has("result"), "Sam sees his own")
 	assert_eq((desk.view_for("dm", true)["rolls"] as Array).size(), 2)
 
 

@@ -1019,3 +1019,43 @@ AMBIENCES.update({
     "swamp_night": swamp_night, "coast_night": coast_night, "mountains_night": mountains_night, "town_night": town_night,
     "cellar": cellar,
 })
+
+
+def mountains_day(rng, seconds=84.0):
+    """High ground by day: a clean wind over the ridges, an eagle's thin scream far up, goat bells clanking on a slope
+    below, scree trickling."""
+    L = n_of(seconds)
+    g = amb.gusts(L, rng, 0.05, 0.25, 1.6)
+    w = amb.wind(L, rng, 70, 1300, (420, 1000), 10.0, 0.4, 0.06)
+    rumble = bed(L, rng, 25, 140, -6, 0.04, 0.5)
+    grass = bed(L, rng, 2200, 7500, -2, 0, 0) * (g ** 1.6)[:, None]
+
+    def eagle(r):  # a thin falling scream, two or three times
+        parts = []
+        t0 = 0.0
+        for k in range(int(r.integers(2, 4))):
+            dur = r.uniform(0.5, 0.8)
+            f = r.uniform(2200, 2600)
+            n = n_of(dur)
+            x = d.chirp(dur, f, f * 0.7) * np.sin(np.linspace(0, np.pi, n)) ** 1.5
+            x = x + 0.3 * d.chirp(dur, 2 * f, 1.4 * f) * np.sin(np.linspace(0, np.pi, n)) ** 2
+            parts.append((d.band(x, 1200, 7000), 1.0, t0))
+            t0 += dur + r.uniform(0.3, 0.6)
+        return far(mix(*parts), 5000, 0.7)
+
+    def goat(r):  # a goat bell: a dull clank, a few times as the animal moves
+        f = r.uniform(700, 1100)
+        parts = []
+        t0 = 0.0
+        for k in range(int(r.integers(2, 6))):
+            parts.append((fx.impact(r, 0.5, [f, f * 2.3, f * 3.7], [1, 0.45, 0.25], [0.18, 0.1, 0.06], click=0.15), r.uniform(0.4, 1.0), t0))
+            t0 += r.uniform(0.2, 0.6)
+        return far(mix(*parts), 3500, 0.6)
+    eagles = scatter(L, rng, 1 / 30.0, eagle, 0.8)
+    goats = scatter(L, rng, 1 / 12.0, goat, 0.8)
+    scree = scatter(L, rng, 1 / 20.0, lambda r: distance(pebbles(r), r.uniform(0.4, 0.8)), 0.8)
+    return settle(lvl(w, -28) + lvl(rumble, -34) + lvl(grass, -41) + lvl(verb(eagles, rng, 2.0, 0.45, L), -39)
+                  + lvl(verb(goats, rng, 1.2, 0.35, L), -40) + lvl(verb(scree, rng, 1.6, 0.4, L), -42), 17.0)
+
+
+AMBIENCES["mountains_day"] = mountains_day

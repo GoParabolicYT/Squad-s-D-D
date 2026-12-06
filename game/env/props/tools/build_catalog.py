@@ -337,11 +337,15 @@ def cmd_sidecars():
         sets = sorted(set(im["uri"].split("/")[2] for im in g.get("images", []) if im.get("uri", "").startswith("../../polyhaven/")))
         files = sorted(f for f in os.listdir(folder) if f != "asset.json")
         side = {
-            "source": "env_props Blender build",
+            # the QA merge (tools/qa/hq_manifest_merge.py) needs source and id to match the folder envprops/<name>
+            "source": "envprops",
             "id": name,
+            "name": name.replace("_", " ").capitalize() + " (env_props Blender build)",
             "type": "model",
-            "licence": "CC0 (own work; textures are CC0 Poly Haven sets shared from assets/hq/polyhaven)",
+            "licence": "CC0",
+            "licence_note": "own work; its textures are the CC0 Poly Haven sets in assets/hq/polyhaven, shared, not copied",
             "author": "LANTERN env_props (game/env/props/tools/blender)",
+            "resolution": "2k",
             "built_with": "Blender 4.5 headless: game/env/props/tools/blender/build.py %s" % name,
             "texture_sets": sets,
             "files": ["assets/hq/envprops/%s/%s" % (name, f) for f in files],

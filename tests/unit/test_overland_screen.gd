@@ -115,6 +115,21 @@ func test_the_camera_stays_out_of_the_ground_and_the_props() -> void:
 	await close(s)
 
 
+func test_the_library_plants_sway_with_the_overlands_wind() -> void:
+	if not has_world():
+		return
+	EnvLibrary.set_wind(Vector2(0.0, 1.0), 0.0)  # still air from the north, so the screen's wind shows
+	var s := make("player")
+	await wait_frames(3)
+	var w := EnvLibrary.wind
+	assert_true(absf(w.x - 0.8) < 0.01 and absf(w.y - 0.6) < 0.01, "the overland's wind direction (%s)" % w)
+	var t: float = (s.get("streamer") as Node3D).get("_wind_t")
+	var gust := 1.0 + 0.35 * sin(t * 0.23)
+	assert_true(t > 0.0 and absf(w.z - gust) < 0.01, "the overland's gust (%.3f vs %.3f)" % [w.z, gust])
+	await close(s)
+	EnvLibrary.set_wind(Vector2(0.8, 0.6), 1.0)
+
+
 func test_the_dm_moves_the_party_and_lets_players_travel() -> void:
 	if not has_world():
 		return

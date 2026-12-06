@@ -138,3 +138,18 @@ func test_dust_fills_sunbeams_and_drips_ripple_where_they_fall() -> void:
 	assert_false(ripple.emitting, "the ripple waits for the first drop to land")
 	_run(1.2)
 	assert_true(ripple.emitting)
+
+
+func test_specks_grow_with_distance_so_they_stay_visible() -> void:
+	var h := vfx.start_weather(area, {"kind": "snow", "intensity": 0.6})
+	var st := vfx.weather.state_of(h)
+	var flakes: GPUParticles3D = ((st["emitters"] as Array)[0] as Dictionary)["node"]
+	var far_k := float(st["view_k"])
+	var far_size: Vector2 = (flakes.process_material as ShaderMaterial).get_shader_parameter(&"size")
+	assert_true(far_k > 2.0, "18 m away: drawn bigger (%.2f)" % far_k)
+	cam.position = Vector3(0, 3, 3)
+	cam.look_at(Vector3.ZERO)
+	_run(0.2)
+	var near_size: Vector2 = (flakes.process_material as ShaderMaterial).get_shader_parameter(&"size")
+	assert_eq(float(st["view_k"]), 1.0, "up close: true size")
+	assert_true(far_size.y > near_size.y * 2.0, "flakes %.3f m far vs %.3f m near" % [far_size.y, near_size.y])

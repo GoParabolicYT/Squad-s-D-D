@@ -365,6 +365,79 @@ KINDS = {
             {"model": "polyhaven/wicker_basket_01", "at": [0.35, 0.12], "height": 0.12},
         ]},
     ]},
+    # ------------------------------------------------------------------------------- wave 5 (models_magic.py)
+    "rug": {"yaw": "flip", "tint": ["rug_cloth"], "variants": [
+        {"id": "woven", "parts": [{"model": "envprops/rug_woven", "yaw": 90}]},
+        {"id": "runner", "parts": [{"model": "envprops/rug_runner", "yaw": 90}]},
+        {"id": "hide", "parts": [{"model": "envprops/rug_hide", "yaw": 90}]},
+    ]},
+    "lectern": {"variants": [
+        {"id": "oak", "parts": [{"model": "envprops/lectern"}]},
+        {"id": "iron", "parts": [{"model": "envprops/lectern_iron"}]},
+    ]},
+    "service_counter": {"variants": [
+        {"id": "plain", "parts": [{"model": "envprops/service_counter"}]},
+        {"id": "stocked", "parts": [
+            {"model": "envprops/service_counter"},
+            {"model": "polyhaven/brass_goblets", "y": 1.04, "at": [0.25, 0.05], "height": 0.18},
+            {"model": "polyhaven/ceramic_vase_04", "y": 1.04, "at": [-1.05, 0.08], "height": 0.3},
+            {"model": "polyhaven/ceramic_vase_02", "y": 1.04, "at": [-0.85, 0.12], "height": 0.22},
+        ]},
+    ]},
+    "altar": {"variants": [
+        {"id": "stone", "parts": [
+            {"model": "envprops/altar_stone"},
+            {"model": "polyhaven/brass_pot_02", "y": 1.03, "at": [0.0, 0.05], "height": 0.09},
+        ]},
+        {"id": "shrine", "parts": [{"model": "envprops/altar_bone"}]},
+    ]},
+    "runestone": {"yaw": "flip", "variants": [
+        {"id": "carved", "parts": [{"model": "envprops/runestone"}]},
+    ]},
+    "orb_pedestal": {"variants": [
+        {"id": "column", "parts": [
+            {"model": "envprops/plinth"},
+            {"model": "envprops/orb", "sit": ["top", 0]},
+        ]},
+        {"id": "low", "parts": [
+            {"model": "envprops/plinth_low"},
+            {"model": "envprops/orb", "sit": ["top", 0], "height": 0.45},
+        ]},
+    ]},
+    "warded_pedestal": {"variants": [
+        {"id": "orb", "parts": [
+            {"model": "envprops/ward_ring"},
+            {"model": "envprops/plinth"},
+            {"model": "envprops/orb", "sit": ["top", 1]},
+        ]},
+        {"id": "bust", "parts": [
+            {"model": "envprops/ward_ring"},
+            {"model": "envprops/plinth"},
+            {"model": "polyhaven/marble_bust_01", "sit": ["top", 1], "height": 0.5},
+        ]},
+    ]},
+    "spyglass_stand": {"yaw": "random", "variants": [
+        {"id": "brass", "parts": [{"model": "envprops/spyglass_stand"}]},
+    ]},
+    "exam_table": {"variants": [
+        {"id": "strapped", "parts": [{"model": "envprops/exam_table"}]},
+    ]},
+    "herb_table": {"variants": [
+        {"id": "mortar", "parts": [{"model": "envprops/herb_table"}]},
+        {"id": "basket", "parts": [
+            {"model": "envprops/herb_table"},
+            {"model": "polyhaven/wicker_basket_02", "at": [0.55, 0.38], "height": 0.22},
+        ]},
+    ]},
+    "fish_rack": {"variants": [
+        {"id": "drying", "parts": [{"model": "envprops/fish_rack"}]},
+    ]},
+    "fishing_nets": {"yaw": "random", "variants": [
+        {"id": "heap", "parts": [{"model": "envprops/fishing_nets"}]},
+    ]},
+    "wine_press": {"variants": [
+        {"id": "screw", "parts": [{"model": "envprops/wine_press"}]},
+    ]},
 }
 
 # Kinds that stay built from shapes (with the PBR surface sets), and why.

@@ -51,6 +51,14 @@ var _flood: Dictionary[int, int] = {}
 var _said_bye: Dictionary[int, bool] = {}
 var _last_ping := 0
 var _last_tick := 0
+## Net T1: a player whose view needs a fresh snapshot gets at most one per RESYNC_EVERY_MS; events that come
+## in between ride in it (a resync storm cost the DM's PC a third of its CPU).
+const RESYNC_EVERY_MS := 250
+var _resync_due: Dictionary[int, bool] = {}
+var _resync_sent: Dictionary[int, int] = {}
+## Net T8: every SUM_EVERY batches a player is sent a checksum of what they should have, to catch drift.
+const SUM_EVERY := 50
+var _sum_count: Dictionary[int, int] = {}
 ## A gap between ticks longer than this is a stalled main thread (a table loading), not people being slow.
 const STALL_MS := 1500
 var _syncing := false
@@ -118,6 +126,13 @@ func tick() -> void:
 		for peer in _client_of:
 			pings[_client_of[peer]] = maxi(transport.ping(peer), 0)
 		lobby.update_pings(pings)
+	for peer: int in _resync_due.keys():
+		if not _client_of.has(peer):
+			_resync_due.erase(peer)
+		elif now - int(_resync_sent.get(peer, 0)) >= RESYNC_EVERY_MS:
+			_resync_due.erase(peer)
+			_resync_sent[peer] = now
+			transport.send(peer, Envelope.encode(&"snapshot", {"snapshot": _snapshot_for(_client_of[peer])}))
 	if assets != null:
 		assets.tick()  # Phase 3 asset transfer
 
@@ -141,12 +156,16 @@ func close_table(message: String = "The DM closed the table. Thanks for playing!
 # ------------------------------------------------------------------------------------------------ messages
 
 func _on_message(peer: int, text: String) -> void:
-	if not _take_token(peer):
-		return
+	if _client_of.get(peer, "") != TableLobby.DM_CLIENT and not _take_token(peer):
+		return  # the DM's own seat is never throttled (a burst of DM commands was being dropped)
 	var decoded := Envelope.decode(text)
 	if not decoded.ok:
 		if decoded.code == &"wrong_version" and str(Envelope.peek(text).get("kind", "")) == "hello":
 			_refuse_other_version(peer, text)
+		elif decoded.code == &"too_big" and _client_of.has(peer):
+			var who_sent := str(lobby.person(_client_of[peer]).get("name", "A player"))
+			problem.emit("%s sent something too big to take: %s" % [who_sent, decoded.message])
+			transport.send(peer, Envelope.encode(&"notice", {"text": "What you just sent was too big for the DM's PC to take, so it didn't arrive. %s" % decoded.message, "kind": "warning"}))
 		else:
 			problem.emit(decoded.message)
 		return
@@ -212,6 +231,12 @@ func _on_hello(peer: int, body: Dictionary) -> void:
 		transport.disconnect_peer(old)
 	_client_of[peer] = client_id
 	_peer_of[client_id] = peer
+	# Builds come every 30 minutes and Envelope.VERSION already guards the wire format, so a different build is
+	# never refused: the player is told where to get the DM's.
+	var their_build := str(body.get("build", ""))
+	var my_build := AppInfo.build()
+	if not their_build.is_empty() and not my_build.is_empty() and their_build != my_build:
+		transport.send(peer, Envelope.encode(&"notice", {"text": "The DM is on build %s and you're on build %s: download the latest from the group's link." % [my_build, their_build], "kind": "warning"}))
 	if lobby.person(client_id)["status"] == TableLobby.WAITING:
 		transport.send(peer, Envelope.encode(&"waiting", {"message": "You're at the door. The DM will let you in shortly.", "table": str(lobby.setup.get("table/campaign_name", ""))}))
 	else:
@@ -221,10 +246,19 @@ func _on_hello(peer: int, body: Dictionary) -> void:
 func _welcome(peer: int, client_id: String) -> void:
 	var p := lobby.person(client_id)
 	var role := TableLobby.command_role(p["role"])
-	transport.send(peer, Envelope.encode(&"welcome", {
+	var text := Envelope.encode(&"welcome", {
 		"actor": p["actor"], "role": String(role), "lobby_role": String(p["role"]), "name": p["name"],
 		"resume": p["resume"], "host_app": app_version, "snapshot": _snapshot_for(client_id), "lobby": lobby.view_for(client_id),
-		"turns": turns.view_for(String(p["actor"]), TableLobby.is_dm_role(p["role"]))}))
+		"turns": turns.view_for(String(p["actor"]), TableLobby.is_dm_role(p["role"]))})
+	# Never a silent no-show (D2-SYS-74): a table too big to send, or a send that fails, is said to both sides.
+	var size := Envelope.byte_size(text, Envelope.MAX_FROM_HOST)
+	if size > Envelope.MAX_FROM_HOST:
+		var why := "The table is too big to send in one go (%d MB; the limit is %d MB)." % [size >> 20, Envelope.MAX_FROM_HOST >> 20]
+		problem.emit("%s couldn't join: %s" % [p["name"], why])
+		transport.send(peer, Envelope.encode(&"join_refused", {"code": "too_big", "message": why + " Ask the DM to check the campaign's size."}))
+		return
+	if not transport.send(peer, text):
+		problem.emit("Couldn't send the table to %s (%d KB): they'll get it when they reconnect." % [p["name"], size >> 10])
 	player_joined.emit(String(p["actor"]), String(p["name"]), role)
 	_broadcast_lobby()
 
@@ -249,6 +283,8 @@ func _on_command(peer: int, who: Dictionary, body: Dictionary) -> void:
 	var done := store.dispatch(cmd, ctx)
 	if done.ok:
 		commands_run += 1
+		if done.value is Array and (done.value as Array).is_empty():
+			transport.send(peer, Envelope.encode(&"done", {"id": cmd.id}))  # nothing to broadcast: say so
 	else:
 		_refuse(peer, cmd.id, cmd.type, done)
 
@@ -554,6 +590,9 @@ func _on_peer_connected(peer: int) -> void:
 
 func _on_peer_disconnected(peer: int) -> void:
 	_pending.erase(peer)
+	_resync_due.erase(peer)
+	_resync_sent.erase(peer)
+	_sum_count.erase(peer)
 	_bucket.erase(peer)
 	_flood.erase(peer)
 	var bye: bool = _said_bye.get(peer, false)
@@ -601,10 +640,15 @@ func _on_events_applied(applied: Array[GameEvent]) -> void:
 			# projected snapshot when what they may see changed.
 			var v := _viewer_of(_client_of[peer])
 			var shown := visibility.project_events(list, v, store.state)
-			if bool(shown["resync"]):
-				transport.send(peer, Envelope.encode(&"snapshot", {"snapshot": visibility.snapshot_for(store, v)}))
+			if bool(shown["resync"]) or _resync_due.has(peer):
+				_resync_due[peer] = true  # sent from tick(), at most one per RESYNC_EVERY_MS; later events ride in it
 			else:
-				transport.send(peer, Envelope.encode(&"events", {"events": shown["events"]}))
+				var body := {"events": shown["events"]}
+				_sum_count[peer] = int(_sum_count.get(peer, 0)) + 1
+				if _sum_count[peer] % SUM_EVERY == 0:
+					body["sum"] = visibility.checksum(store.state, v)
+					body["at"] = store.last_seq
+				transport.send(peer, Envelope.encode(&"events", body))
 
 
 # ------------------------------------------------------------------------------------------------ Phase 3 spoiler firewall

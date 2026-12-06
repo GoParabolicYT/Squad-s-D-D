@@ -19,13 +19,17 @@ const MODE_TIPS := {"auto": "The AI plays this enemy's turns; Hold stops it and 
 	"suggest": "The AI proposes the turn; you Run it, change it, or Skip and play it yourself.",
 	"manual": "No AI: you move, attack and roll everything yourself."}
 const STATUS_WORDS := {"idle": "", "manual": "Manual: you play this turn.", "waiting": "Suggestion ready: Run it, change it, or Skip.",
-	"running": "The AI is playing this turn…", "held": "Held: this turn is yours to play.", "done": "The AI has played this turn."}
+	"running": "The AI is playing this turn…", "held": "Held: this turn is yours to play.", "done": "The AI has played this turn.",
+	"asking": "Waiting for the hero's answer: Shield?"}
 
 ## The DM's AI per table (store instance id -> {"control", "turns", "director", "driver"}): the battle screen
 ## rebuilds its panels often, and the docked battle and the full battle screen each make their own link to
 ## the same table, so every DM panel shares one AI: the modes the DM picked survive, one step counter, one
 ## Hold, the turn ended once. Only one panel (the "driver", the last one shown) plays the steps on its timer.
 static var _shared: Dictionary = {}
+## Where the DM's PC keeps the AI modes per fight (AiControl.store), so a restart mid-fight keeps them; "" turns
+## it off (tests).
+static var modes_path := "user://ai_modes.json"
 
 var link: CombatLink
 var control: AiControl
@@ -36,6 +40,7 @@ var timer: Timer
 var _dirty := false
 var _last_preview := {}
 var _key := 0
+var _ask_dialog: ConfirmDialog = null
 
 
 func _init(combat_link: CombatLink, ai_control: AiControl = null) -> void:
@@ -53,6 +58,7 @@ func _init(combat_link: CombatLink, ai_control: AiControl = null) -> void:
 		var read := func() -> Dictionary: return combat_link.store.state
 		var ender := func() -> Result: return combat_link.check(combat_link.runner.next_turn())
 		turns = AiTurnRunner.new(combat_link.runner, read, combat_link.request)
+		turns.ask_shield = true  # the DM's screen asks the hero, as on the DM's own attacks
 		director = AiDirector.new(control, turns, read, ender)
 		if shared:
 			_shared[_key] = {"control": control, "turns": turns, "director": director, "driver": 0}
@@ -70,7 +76,55 @@ func _init(combat_link: CombatLink, ai_control: AiControl = null) -> void:
 func _ready() -> void:
 	if _shared.has(_key) and link.is_dm():
 		(_shared[_key] as Dictionary)["driver"] = get_instance_id()
+	if link.is_dm():
+		_register_actions()
 	_refresh()
+
+
+## The AI's controls in the DM's action tree (Battle ▸ Enemy AI ...), bound to this panel: the whole battle
+## or the enemy whose turn it is, Auto / Suggest / Manual, pause, hold. They replace the "coming" entry.
+func _register_actions() -> void:
+	# the DM only (the catalog checks "when", not the role), and only during a fight
+	var dm_fight := func(c: Dictionary) -> bool: return String(c.get("role", "")) == "dm" and bool(c.get("fight", false))
+	var dm := {"roles": "dm", "help": "combat.ai_modes", "when": dm_fight}
+	Actions.add("Battle/Enemy AI: Auto, Suggest or Manual", "Shows the Enemy AI panel: the battle's mode, the enemy whose turn it is, its plan and why.",
+		_show_me, dm.merged({"keywords": ["ai", "auto", "manual", "suggest", "control monster", "enemy ai"]}))
+	Actions.add("Battle/Enemy AI: every enemy on Auto", String(MODE_TIPS["auto"]), _set_mode.bind("all", AiControl.AUTO),
+		dm.merged({"keywords": ["ai", "auto", "automatic", "monsters act alone"]}))
+	Actions.add("Battle/Enemy AI: every enemy on Suggest", String(MODE_TIPS["suggest"]), _set_mode.bind("all", AiControl.SUGGEST),
+		dm.merged({"keywords": ["ai", "suggest", "approve", "assist"]}))
+	Actions.add("Battle/Enemy AI: every enemy by hand (Manual)", String(MODE_TIPS["manual"]), _set_mode.bind("all", AiControl.MANUAL),
+		dm.merged({"keywords": ["ai", "manual", "off", "by hand", "control monster"]}))
+	Actions.add("Battle/Enemy AI: take this enemy by hand", "The enemy whose turn it is goes Manual: you play it until you give it back.",
+		_current_to.bind(AiControl.MANUAL), dm.merged({"keywords": ["take over", "manual", "control monster", "this monster"]}))
+	Actions.add("Battle/Enemy AI: let the AI play this enemy", "The enemy whose turn it is goes Auto: the AI plays it now and on its next turns.",
+		_current_to.bind(AiControl.AUTO), dm.merged({"keywords": ["auto", "ai", "this monster"]}))
+	Actions.add("Battle/Enemy AI: hold this turn", "Stops the AI before its next step: the rest of this turn is yours.", _hold,
+		dm.merged({"keywords": ["hold", "stop", "take over", "pause"]}))
+	Actions.add("Battle/Enemy AI: pause or resume", "Pauses every AI turn where it is, or lets it carry on.", _toggle_pause,
+		dm.merged({"keywords": ["pause", "resume", "stop ai"]}))
+
+
+## "Show me": bring this panel into view (its tab, when docked).
+func _show_me() -> void:
+	var p: Node = get_parent()
+	while p != null:
+		if p is TabContainer:
+			var tabs := p as TabContainer
+			for i in tabs.get_tab_count():
+				if tabs.get_tab_control(i).is_ancestor_of(self):
+					tabs.current_tab = i
+			break
+		p = p.get_parent()
+	_queue_refresh()
+
+
+## Sets the mode of the enemy whose turn it is (heroes stay with their players).
+func _current_to(mode: String) -> void:
+	var cur := CombatState.current(link.store.state)
+	if cur.is_empty() or String(cur.get("kind", "")) == "pc":
+		return
+	_set_mode("c:" + String(cur.get("id", "")), mode)
 
 
 func _exit_tree() -> void:
@@ -121,9 +175,15 @@ func _refresh() -> void:
 	_dirty = false
 	if link == null or not link.is_dm() or not is_inside_tree():
 		return
+	# a click in progress keeps its button: rebuild once the mouse is let go
+	if is_visible_in_tree() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and get_global_rect().has_point(get_global_mouse_position()):
+		get_tree().create_timer(0.12).timeout.connect(_queue_refresh)
+		return
+	_restore_modes()
 	var status := director.sync()
 	_build(status)
 	_schedule()
+	_maybe_ask()
 	var pv := director.preview()
 	if pv != _last_preview:
 		_last_preview = pv
@@ -207,6 +267,11 @@ func _mode_row(c: Dictionary, current: bool) -> Control:
 		title = "%s%s · played by its player" % ["Now: " if current else "Picked: ", c.get("name", "")]
 		col.add_child(CombatUi.label(title, &"", true))
 		return col
+	if bool(c.get("lair", false)):
+		# the lair is never the AI's (AiControl.mode_for): no mode buttons that would do nothing
+		title = "%s%s · lair actions: you play them" % ["Now: " if current else "Picked: ", c.get("name", "")]
+		col.add_child(CombatUi.label(title, &"", true))
+		return col
 	col.add_child(CombatUi.label(title, &"", true))
 	var row := CombatUi.row(UiTokens.SPACE_1)
 	col.add_child(row)
@@ -216,7 +281,9 @@ func _mode_row(c: Dictionary, current: bool) -> Control:
 		b.name = "Mode_%s_%s" % [m, "now" if current else "picked"]
 		row.add_child(b)
 	if src != "battle":
-		row.add_child(CombatUi.button("Follow battle", &"FlatButton", _clear_mode.bind(c), "Drop this creature's own mode."))
+		var tips := {"creature": "Drop this creature's own mode.", "group": "Drop its group's mode: the whole group follows the battle.",
+			"kind": "Drop the mode set for every creature of its kind: they follow the battle."}
+		row.add_child(CombatUi.button("Follow battle", &"FlatButton", _clear_mode.bind(c), String(tips.get(src, ""))))
 	var g := String(c.get("group", ""))
 	if not g.is_empty():
 		row.add_child(CombatUi.button("Whole group: %s" % MODE_LABELS.get(mode, mode), &"FlatButton", _set_mode.bind("g:" + g, mode), "Give every creature of its group this mode."))
@@ -248,6 +315,18 @@ func _plan_view(cur: Dictionary) -> void:
 	buttons.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
 	add_child(buttons)
 	var status := director.status
+	if status == AiDirector.ASKING:
+		var asked := CombatUi.label(String(director.question.get("text", "")), &"", true)
+		asked.name = "AiQuestion"
+		add_child(asked)
+		move_child(asked, buttons.get_index())
+		var yes := CombatUi.button("Cast Shield", &"PrimaryButton", _answer.bind(true), "The hero casts Shield (their reaction and a slot): AC +5, and this attack misses.")
+		yes.name = "AiCastShield"
+		buttons.add_child(yes)
+		var no := CombatUi.button("Take the hit", &"FlatButton", _answer.bind(false), "The hit lands; the hero keeps their reaction and slot.")
+		no.name = "AiTakeHit"
+		buttons.add_child(no)
+		return
 	if String(mo.get("state", "")) == "check":
 		buttons.add_child(CombatUi.button("Roll morale (DC %d Wis)" % int((mo.get("save", {}) as Dictionary).get("dc", 10)), &"FlatButton", _morale, String(mo.get("why", ""))))
 	if status in [AiDirector.WAITING, AiDirector.HELD]:
@@ -281,12 +360,21 @@ func _plan_view(cur: Dictionary) -> void:
 
 func _set_mode(scope: String, mode: String) -> void:
 	control.set_mode(scope, mode)
+	_remember()
 	director.mode_changed()
 	_queue_refresh()
 
 
+## "Follow battle": drops the setting the mode comes from (the creature's own, its group's or its kind's), so
+## the creature really follows the battle afterwards.
 func _clear_mode(c: Dictionary) -> void:
 	control.clear_mode("c:" + String(c.get("id", "")))
+	if not String(c.get("group", "")).is_empty():
+		control.clear_mode("g:" + String(c.get("group", "")))
+	var mid := AiProfiles.monster_id_of(c)
+	if not mid.is_empty():
+		control.clear_mode("m:" + mid)
+	_remember()
 	director.mode_changed()
 	_queue_refresh()
 
@@ -334,9 +422,53 @@ func _set_profile(pid: String) -> void:
 	if pid.is_empty():
 		return
 	director.set_profile(pid)
+	_remember()
 	_queue_refresh()
 
 
 func _morale() -> void:
 	link.check(director.roll_morale())
 	_queue_refresh()
+
+
+## A hero could Shield the hit the AI just rolled: the panel that plays the steps asks, like the DM's own attacks.
+func _maybe_ask() -> void:
+	if director.status != AiDirector.ASKING or not _driving() or not is_visible_in_tree():
+		return
+	if _ask_dialog != null and is_instance_valid(_ask_dialog):
+		return
+	_ask_dialog = Confirm.ask("Shield?", String(director.question.get("text", "")), "Cast Shield", false, "Take the hit")
+	_ask_dialog.confirmed.connect(_answer.bind(true))
+	_ask_dialog.cancelled.connect(_answer.bind(false))
+
+
+func _answer(yes: bool) -> void:
+	var d := _ask_dialog
+	_ask_dialog = null
+	if director.status == AiDirector.ASKING:
+		link.check(director.answer(yes))
+	if d != null and is_instance_valid(d) and d.is_inside_tree():
+		d.close(yes)
+	_queue_refresh()
+
+
+## Keeps the modes for this fight on the DM's PC.
+func _remember() -> void:
+	var s := link.store.state
+	if _owns_shared() and CombatState.is_active(s):
+		control.store(modes_path, String(CombatState.root(s).get("id", "")))
+
+
+## A fight the DM's PC kept modes for (a restart mid-fight) gets them back, once per fight.
+func _restore_modes() -> void:
+	var s := link.store.state
+	var fid := String(CombatState.root(s).get("id", "")) if CombatState.is_active(s) else ""
+	if fid.is_empty() or not _owns_shared() or String((_shared[_key] as Dictionary).get("fight", "")) == fid:
+		return
+	(_shared[_key] as Dictionary)["fight"] = fid
+	control.restore(modes_path, fid)
+
+
+## The table's shared AI (the DM's real panels) is what's kept on the PC; a panel given its own control isn't.
+func _owns_shared() -> bool:
+	return _shared.has(_key) and ((_shared[_key] as Dictionary)["control"] as Object) == control

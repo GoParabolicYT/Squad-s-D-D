@@ -483,6 +483,7 @@ func _sync() -> void:
 	props.sync(m, quality)
 	props.visible = not shroud
 	portals.sync(state(), map_id, dm_view and link.is_dm, mpc)
+	portals.set_near(_portals_near(m, dm_view))
 	portals.visible = not shroud
 	traps.sync(m, eyes if not dm_view else link.actor, dm_view and link.is_dm, mpc)
 	traps.visible = not shroud
@@ -524,6 +525,39 @@ func _vision_sig(m: Dictionary, eyes: String, shroud: bool) -> String:
 		var t: Dictionary = toks.get(vid, {})
 		viewers.append([vid, t.get("x"), t.get("y"), t.get("vision"), t.get("size"), t.get("elevation")])
 	return "%s|%s|%s|%d|%s" % [map_id, eyes, shroud, hash(viewers), VisionQuery.env_key(m, VisionQuery.light_sources(m), ExploredMemory.spc())]
+
+
+## Where a door wall leads when a portal to another place sits in it ("Enter The Great Hall"), else "".
+func door_hint(wall_id: String) -> String:
+	var st := state()
+	if wall_id.is_empty() or not st.has(InteriorModule.ROOT):
+		return ""
+	var w := TableData.item(map(), "walls", wall_id)
+	if w.is_empty():
+		return ""
+	var mid := (TableData.vec(w.get("a")) + TableData.vec(w.get("b"))) * 0.5
+	var best := ""
+	var best_d := 1.2   # cells
+	for p in InteriorModule.portals_in(st, map_id, link != null and link.is_dm and link.eyes().is_empty()):
+		var d := TableInteriors.end_at(p).distance_to(mid)
+		if d < best_d:
+			best_d = d
+			best = InteriorModule.portal_hint(st, p)
+	return best
+
+
+## The portals one of the viewer's own heroes stands near: their signs show and their rings glow.
+func _portals_near(m: Dictionary, dm_view: bool) -> Dictionary:
+	var out: Dictionary = {}
+	if link == null or not state().has(InteriorModule.ROOT):
+		return out
+	for tid: String in TableData.items(m, "tokens"):
+		var t := TableData.item(m, "tokens", tid)
+		if TokenModule.hero_of(t).is_empty() or not can_control(tid):
+			continue
+		for p in TableInteriors.portals_near(state(), map_id, t, dm_view):
+			out[String(p.get("id", ""))] = true
+	return out
 
 
 ## A prop thrown or flung on this map flies along its arc from where it left to where it landed (the

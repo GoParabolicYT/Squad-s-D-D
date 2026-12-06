@@ -48,6 +48,7 @@ var _sub: Label
 var _chips: HFlowContainer
 var _xp: XpBar
 var _ribbon: Button
+var _award_line: Label
 var _hp_cur: Label
 var _hp_max: Label
 var _hp_temp: Label
@@ -152,7 +153,7 @@ func _build() -> void:
 	for tv: Variant in SheetKit.layout().get("tabs", []):
 		var t: Dictionary = tv
 		_tab_ids.append(String(t["id"]))
-		_tabbar.add_tab(String(t["title"]))
+		_tabbar.add_tab(String(t.get("short", t["title"])) if _width_class == 0 else String(t["title"]))
 		_tabbar.set_tab_tooltip(_tabbar.tab_count - 1, String(t.get("hint", "")))
 	if _tab_ids.is_empty():
 		_tab_ids.append("overview")
@@ -246,12 +247,11 @@ func show_tab(tab_id: String) -> void:
 	if not _tab_ids.has(t):
 		t = _tab_ids[0]
 	current_tab = t
-	_vals.clear()
 	_reveal = true
 	if _tabbar != null and _tabbar.current_tab != _tab_ids.find(t):
 		_tabbar.set_current_tab(_tab_ids.find(t))
 	if _content != null and not rec.is_empty():
-		_new_vals = {}
+		_new_vals = _vals.duplicate()  # the header's values stay known, so their next change still pulses
 		_marks = {}
 		_build_tab()
 		_vals = _new_vals
@@ -448,6 +448,7 @@ func override_dialog(stat_id: String, label: String, now: int) -> void:
 	var f := NumberField.new(now, -99, 999)
 	m.body.add_child(f)
 	var why := LineEdit.new()
+	why.tooltip_text = "Why the number differs from the rules: shown in its breakdown and the change history."
 	why.placeholder_text = "Why (e.g. cursed armour, a blessing, a house rule)"
 	m.body.add_child(why)
 	m.add_button("Cancel", false)
@@ -489,7 +490,7 @@ func _edit(changes: Dictionary, reason: String = "edited on the sheet") -> void:
 func small(text_value: String, on_press: Callable, tip: String = "", tint: Color = Color.TRANSPARENT) -> Button:
 	var b := Button.new()
 	b.text = text_value
-	b.tooltip_text = tip
+	b.tooltip_text = tip if not tip.is_empty() else text_value
 	b.custom_minimum_size.y = 28
 	SheetStyle.quiet_button(b, tint)
 	if on_press.is_valid():
@@ -557,8 +558,14 @@ func _fill_header() -> void:
 	var prog := SheetCore.progress(link, rec)
 	_xp.set_track(prog)
 	track("xp", str(int(prog["xp"])), _xp)
+	var award: Dictionary = prog.get("last_award", {})
+	_award_line.visible = not award.is_empty()
+	_award_line.text = "★ Latest award  " + SheetCore.award_line(award)
+	_award_line.tooltip_text = "The DM's latest XP award%s. Click for every award (XP & Level)." % ((" (from %s)" % SheetCore.actor_label(link, String(award.get("by", "")))) if not award.is_empty() else "")
+	track("award", _award_line.text, _award_line)
 	var ready := bool(prog["ready"])
 	_ribbon.visible = ready
+	_ribbon.disabled = not editable  # someone else's hero: it says so, but only its player or the DM levels it
 	_ribbon.text = "Level up!" if String(prog["levelling"]) != "milestone" else "Level granted!"
 	_ribbon.tooltip_text = ("Enough XP for level %d. Open the level-up to choose hit points and new features." % (int(prog["level"]) + 1)) if String(prog["levelling"]) != "milestone" else "The DM granted a milestone level."
 	if ready and (_breathing == null or not _breathing.is_valid()):
@@ -630,9 +637,9 @@ func _build_header(wc: int) -> void:
 	_name.committed.connect(func(v: Variant) -> void:
 		if not String(v).strip_edges().is_empty():
 			edit({"sheet/name": String(v).strip_edges()}, "rename"))
-	_sub = SheetStyle.label("", UiTokens.SIZE_SMALL, SheetStyle.muted())
+	_sub = SheetStyle.label("", UiTokens.SIZE_SMALL, SheetStyle.muted(), true)
+	_sub.max_lines_visible = 2
 	_sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_sub.clip_text = true
 	_sub.mouse_filter = Control.MOUSE_FILTER_STOP
 	_chips = HFlowContainer.new()
 	_chips.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
@@ -651,6 +658,15 @@ func _build_header(wc: int) -> void:
 	_ribbon.add_theme_font_size_override("font_size", UiTokens.SIZE_SMALL)
 	_ribbon.pressed.connect(func() -> void: level_up_requested.emit(id))
 	_ribbon.visible = false
+	_award_line = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.gold_bright())
+	_award_line.clip_text = true
+	_award_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_award_line.mouse_filter = Control.MOUSE_FILTER_STOP
+	_award_line.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_award_line.gui_input.connect(func(e: InputEvent) -> void:
+		var mb := e as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			show_tab("xp"))
 	# HP block
 	var hp := VBoxContainer.new()
 	hp.add_theme_constant_override("separation", 2)
@@ -704,9 +720,12 @@ func _build_header(wc: int) -> void:
 		sb.frame = String(spec[2])
 		sb.roll_requested.connect(_roll)
 		sb.menu_requested.connect(_stat_menu)
+		sb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if narrow:
 			sb.custom_minimum_size = Vector2(56, 56)
 			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		else:
+			sb.custom_minimum_size = Vector2(58, 70) if String(spec[0]) == "ac" else Vector2(70 if String(spec[0]) == "passive" else 60, 66)
 		_tiles[String(spec[0])] = sb
 		if String(spec[0]) == "ac":
 			sb.pressed.connect(func() -> void:
@@ -744,6 +763,7 @@ func _build_header(wc: int) -> void:
 		xr.add_child(_xp)
 		xr.add_child(_ribbon)
 		col.add_child(xr)
+		col.add_child(_award_line)
 		hp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(hp)
 		col.add_child(tiles)
@@ -753,16 +773,18 @@ func _build_header(wc: int) -> void:
 			acts.add_child(b)
 		col.add_child(acts)
 		return
-	var main := row(UiTokens.SPACE_4)
+	var main := row(UiTokens.SPACE_3)
 	_header.add_child(main)
 	main.add_child(_crest)
 	var xr2 := row(UiTokens.SPACE_2)
 	xr2.add_child(_xp)
 	xr2.add_child(_ribbon)
 	who.add_child(xr2)
-	who.custom_minimum_size.x = 300
+	who.add_child(_award_line)
+	who.custom_minimum_size.x = 280
 	main.add_child(who)
-	hp.custom_minimum_size.x = 240
+	hp.custom_minimum_size.x = 230
+	hp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	main.add_child(_divider())
 	main.add_child(hp)
 	main.add_child(_divider())
@@ -770,7 +792,8 @@ func _build_header(wc: int) -> void:
 	var acts2 := VBoxContainer.new()
 	acts2.add_theme_constant_override("separation", UiTokens.SPACE_1)
 	acts2.alignment = BoxContainer.ALIGNMENT_CENTER
-	acts2.custom_minimum_size.x = 112
+	acts2.custom_minimum_size.x = 108
+	acts2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for b: Button in [_rest_btn, _level_btn, _insp_btn]:
 		acts2.add_child(b)
 	main.add_child(acts2)
@@ -865,6 +888,8 @@ func _fill_chips() -> void:
 		_chips.add_child(_chip("Player: %s" % owner, SheetStyle.p()["player"]))
 	elif not link.is_dm() and owner != link.actor:
 		_chips.add_child(_chip("Read only", SheetStyle.muted(), "This is another player's hero: you can look, and roll nothing."))
+	if editable and (not link.is_dm() or dm_mode):
+		_chips.add_child(_chip("✎ Editable", SheetStyle.gold(), "Values with a frame (name, scores, HP, coins, quantities, notes) change when you click them: type, then Enter. Esc cancels. Every change shows a toast with Undo.%s" % (" As the DM you can also right-click a number to override it." if link.is_dm() else "")))
 	var marks := SheetCore.unconfirmed(rec)
 	if not marks.is_empty():
 		var names: Array[String] = []
@@ -902,7 +927,7 @@ func _fill_banner() -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
 		r.add_child(l)
-		r.add_child(small("Finish in the builder", func() -> void: builder_requested.emit(id)))
+		r.add_child(small("Finish in the builder", func() -> void: builder_requested.emit(id), "Open this hero in the builder to finish the steps it still needs."))
 		_banner.add_child(p)
 	if not pending.is_empty() and (link.is_dm() or editable):
 		var c := card("Waiting for the DM", "%d request%s" % [pending.size(), "" if pending.size() == 1 else "s"])
@@ -937,7 +962,7 @@ func _tab_overview() -> Array[Control]:
 		2:
 			place([], [[ab, vit, senses, atk], [sk, cond, res]])
 		3:
-			place([], [[ab, senses], [sk, atk], [cond, vit, res]])
+			place([], [[ab, senses], [sk, atk, {"ratio": 1.12}], [cond, vit, res]])
 		_:
 			place([], [[ab, senses], [sk], [cond, vit], [atk, res]])
 	return [ab, sk, senses, cond, vit, res, atk]
@@ -1044,21 +1069,26 @@ func _skills_card() -> SheetCard:
 		dot.add_theme_font_size_override("font_size", 12)
 		dot.custom_minimum_size = Vector2(20, 22)
 		var what: String = {"expertise": "expertise (proficiency ×2)", "proficient": "proficient", "half": "half proficiency (Jack of All Trades)"}.get(lvl, "not proficient")
-		dot.tooltip_text = "%s: %s.%s" % [sid.capitalize(), what, ("\nClick: " + _next_prof_text(lvl)) if can_prof else ""]
+		dot.tooltip_text = "%s: %s.%s" % [skill_name(sid), what, ("\nClick: " + _next_prof_text(lvl)) if can_prof else ""]
 		dot.disabled = not can_prof
 		dot.pressed.connect(func() -> void: _cycle_proficiency(sid, lvl))
 		grid.add_child(dot)
 		var ab := String(CharacterRules.SKILL_ABILITY.get(sid, ""))
-		var nm := SheetStyle.label(sid.capitalize(), UiTokens.SIZE_SMALL, SheetStyle.text() if lvl in ["proficient", "expertise"] else SheetStyle.muted())
+		var nm := SheetStyle.label(skill_name(sid), UiTokens.SIZE_SMALL, SheetStyle.text() if lvl in ["proficient", "expertise"] else SheetStyle.muted())
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nm.clip_text = true
 		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		grid.add_child(nm)
 		grid.add_child(SheetStyle.label(String(CharacterData.ABILITY_SHORT.get(ab, "")).to_lower(), 11, SheetStyle.faint()))
 		var b := stat(SheetKit.breakdown_of(skills[sk]), "check", "skill.%s" % sid, "", false, mode_of("check.%s" % ab), "skill.%s" % sid)
-		b.custom_minimum_size = Vector2(40, 22)
+		b.custom_minimum_size = Vector2(34, 22)
 		grid.add_child(b)
 	return c
+
+
+## "Sleight of Hand", "Animal Handling": a skill's name from the rules data.
+static func skill_name(sid: String) -> String:
+	return RulesAdapter.name_of("skill", sid).replace(" Of ", " of ")
 
 
 func _next_prof_text(lvl: String) -> String:
@@ -1079,14 +1109,14 @@ func _cycle_proficiency(skill: String, lvl: String) -> void:
 			if not skills.has(skill):
 				skills.append(skill)  # proficient from a background or race: make it explicit so expertise counts
 			expert.append(skill)
-			edit({"sheet/proficiencies/skills": skills, "sheet/proficiencies/expertise": expert}, "%s expertise" % skill.capitalize())
+			edit({"sheet/proficiencies/skills": skills, "sheet/proficiencies/expertise": expert}, "%s expertise" % skill_name(skill))
 		"expertise":
 			expert.erase(skill)
 			skills.erase(skill)
-			edit({"sheet/proficiencies/skills": skills, "sheet/proficiencies/expertise": expert}, "%s proficiency removed" % skill.capitalize())
+			edit({"sheet/proficiencies/skills": skills, "sheet/proficiencies/expertise": expert}, "%s proficiency removed" % skill_name(skill))
 		_:
 			skills.append(skill)
-			edit({"sheet/proficiencies/skills": skills}, "%s proficiency" % skill.capitalize())
+			edit({"sheet/proficiencies/skills": skills}, "%s proficiency" % skill_name(skill))
 
 
 func _senses_card() -> SheetCard:
@@ -1157,10 +1187,15 @@ func _conditions_card() -> SheetCard:
 			(func() -> void: cmd(CharacterModule.CONDITION_REMOVE, {"condition": cid})) if may else Callable()))
 	if shown == 0:
 		flow.add_child(SheetStyle.label("No conditions.", UiTokens.SIZE_SMALL, SheetStyle.faint()))
-	c.body.add_child(flow)
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var cr := row(UiTokens.SPACE_2)
+	cr.add_child(flow)
+	c.body.add_child(cr)
 	if may:
 		var add := OptionButton.new()
-		add.add_item("Add a condition…")
+		add.add_item("+ Add…")
+		add.tooltip_text = "Add a condition"
+		add.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		for cid: String in RulesAdapter.condition_ids():
 			if cid == "exhaustion":
 				continue
@@ -1171,7 +1206,7 @@ func _conditions_card() -> SheetCard:
 		add.item_selected.connect(func(i: int) -> void:
 			if i > 0:
 				cmd(CharacterModule.CONDITION_ADD, {"condition": String(add.get_item_metadata(i))}))
-		c.body.add_child(add)
+		cr.add_child(add)
 	# exhaustion: six steps; click one to set it (click the current one to lower it)
 	var exh := SheetCore.exhaustion(rec)
 	var levels := SheetCore.exhaustion_levels()
@@ -1200,15 +1235,13 @@ func _conditions_card() -> SheetCard:
 		b.pressed.connect(func() -> void: _set_exhaustion(n - 1 if n == exh else n))
 		er.add_child(b)
 	c.body.add_child(er)
-	var now := "None. A long rest with food and drink removes one level." if exh == 0 else ""
+	er.tooltip_text = "Exhaustion: a long rest with food and drink removes one level."
 	if exh > 0:
 		var effects: Array[String] = []
 		for e: Dictionary in levels:
 			if int(e["level"]) <= exh:
 				effects.append(String(e["text"]))
-		now = "; ".join(effects) + "."
-	var nl := SheetStyle.label(now, UiTokens.SIZE_CAPTION, SheetStyle.p()["warning"] if exh > 0 else SheetStyle.faint(), true)
-	c.body.add_child(nl)
+		c.body.add_child(SheetStyle.label("; ".join(effects) + ".", UiTokens.SIZE_CAPTION, SheetStyle.p()["warning"], true))
 	track("exhaustion", str(exh), er)
 	for rem: String in d.get("conditions", PackedStringArray()):
 		if rem.begins_with("Exhaustion"):
@@ -1270,12 +1303,12 @@ func _vitals_card() -> SheetCard:
 	if cur <= 0 and CharacterData.total_level(sheet()) > 0:
 		var roll := Button.new()
 		roll.text = "Roll a death save"
+		roll.tooltip_text = "Roll a d20: 10 or more is a success, 1 counts twice, 20 brings you back with 1 HP."
 		roll.theme_type_variation = &"PrimaryButton"
 		roll.disabled = not may
 		roll.pressed.connect(_roll_death_save)
 		c.body.add_child(roll)
-	else:
-		c.body.add_child(SheetStyle.label("At 0 hit points, roll a d20 each turn: 10 or more succeeds.", UiTokens.SIZE_CAPTION, SheetStyle.faint(), true))
+	dr.tooltip_text = "At 0 hit points, roll a d20 each turn: 10 or more succeeds; a 20 brings you back with 1 HP."
 	return c
 
 
@@ -1453,7 +1486,7 @@ func _attacks_card(brief: bool) -> SheetCard:
 		if not brief and not String(a.get("versatile", "")).is_empty():
 			c.body.add_child(SheetStyle.label("Two-handed: %s" % a["versatile"], UiTokens.SIZE_CAPTION, SheetStyle.faint()))
 	if brief and attacks.size() > shown:
-		c.body.add_child(small("All %d attacks…" % attacks.size(), func() -> void: show_tab("combat")))
+		c.body.add_child(small("All %d attacks…" % attacks.size(), func() -> void: show_tab("combat"), "Open the Combat tab with every attack and its breakdown."))
 	# spell attack, if any, as a line under the weapons
 	var casting: Array = d.get("spellcasting", [])
 	if not casting.is_empty():
@@ -1483,6 +1516,7 @@ func _hp_card() -> SheetCard:
 	_amount.custom_minimum_size = Vector2(56, 30)
 	_amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_amount.select_all_on_focus = true
+	_amount.tooltip_text = "How much: type a number (or a sum like 7+4), then Damage, Heal or Temp HP."
 	_amount.editable = may
 	r.add_child(_amount)
 	_dtype = OptionButton.new()
@@ -1631,13 +1665,13 @@ func _first_die(r: Dictionary) -> int:
 	return int(kept[0]) if not kept.is_empty() else int(r.get("total", 0))
 
 
+## Both rolls are recorded when the result is known: at once here, or when the DM's PC answers a player's
+## roll at a table (SheetLink.roll_then).
 func _roll_death_save() -> void:
-	var r := link.roll({"kind": "death_save", "label": "%s: death save" % hero_name(), "formula": "1d20", "mode": "normal", "character": id, "stat": "death_save"}, true)
-	if r.has("total"):
-		cmd(CharacterModule.DEATH_SAVE, {"roll": _first_die(r)})
+	link.roll_then({"kind": "death_save", "label": "%s: death save" % hero_name(), "formula": "1d20", "mode": "normal", "character": id, "stat": "death_save"},
+		func(r: Dictionary) -> void: cmd(CharacterModule.DEATH_SAVE, {"roll": _first_die(r)}), true)
 
 
 func _spend_hit_die(die: int, con: int) -> void:
-	var r := link.roll({"kind": "hit_die", "label": "Hit die (d%d %+d Con)" % [die, con], "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "hit_die"}, true)
-	if r.has("total"):
-		cmd(CharacterModule.HIT_DIE, {"die": die, "roll": _first_die(r)})
+	link.roll_then({"kind": "hit_die", "label": "Hit die (d%d %+d Con)" % [die, con], "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "hit_die"},
+		func(r: Dictionary) -> void: cmd(CharacterModule.HIT_DIE, {"die": die, "roll": _first_die(r)}), true)

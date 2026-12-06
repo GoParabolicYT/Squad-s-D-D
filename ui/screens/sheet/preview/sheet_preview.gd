@@ -3,7 +3,7 @@ extends Node
 ## sample heroes (ui/screens/sheet/data/samples, not real PCs) and saves a PNG of the party screen, every tab
 ## of a full sheet, the XP award dialog, the level-up state and dialog, the side panel, and (with --legacy)
 ## the builder steps, the HUD and the rest dialog.
-##   tools/dev/mirror_test.sh <name> --scene=res://ui/screens/sheet/preview/sheet_preview.tscn -- --shot=<absolute dir> [--size=2560x1440] [--only=<prefix>] [--legacy]
+##   tools/dev/mirror_test.sh <name> --scene=res://ui/screens/sheet/preview/sheet_preview.tscn -- --shot=<absolute dir> [--size=2560x1440] [--only=<prefix>] [--legacy] [--cards]
 ## Shots go in <dir>/<width>x<height>/.
 
 const SAMPLES := "res://ui/screens/sheet/data/samples/"
@@ -116,8 +116,12 @@ func _shot(name: String, route: StringName, params: Dictionary) -> void:
 	if not _wanted(name):
 		return
 	Bus.replace(route, params)
-	await _frames(50)
+	await _settle()
 	_save(name)
+	if OS.get_cmdline_user_args().has("--cards"):  # layout debugging: where every card ended up
+		for n: Node in get_tree().root.find_children("*", "SheetCard", true, false):
+			var c := n as Control
+			print("  card %s visible=%s alpha=%.2f at=%s size=%s" % [str(c.get("title")), c.is_visible_in_tree(), c.modulate.a, c.global_position, c.size])
 
 
 func _save(name: String) -> void:
@@ -137,7 +141,7 @@ func _award_shot(pre: Array[String]) -> void:
 	dlg.amount.text = "450"
 	dlg.reason.text = "Cleared the flooded crypt"
 	dlg.amount.text_changed.emit("450")
-	await _frames(30)
+	await _settle(0.8)
 	_save("dialog_award_xp")
 	dlg.close()
 	await _frames(10)
@@ -151,7 +155,7 @@ func _level_up_shot(id: String) -> void:
 	var lv := LevelUpDialog.new()
 	lv.setup(link, id)
 	lv.open()
-	await _frames(30)
+	await _settle(0.8)
 	_save("dialog_level_up")
 	lv.close()
 	await _frames(10)
@@ -182,10 +186,10 @@ func _panel_shot(l: SheetLink, id: String) -> void:
 	panel.offset_right = -12
 	panel.offset_bottom = -12
 	layer.add_child(panel)
-	await _frames(40)
+	await _settle()
 	_save("panel_overview")
 	panel.show_tab("combat")
-	await _frames(40)
+	await _settle()
 	_save("panel_combat")
 	layer.queue_free()
 	await _frames(2)
@@ -234,6 +238,13 @@ func _hide_toasts() -> void:
 		var sc: Script = n.get_script() as Script
 		if sc != null and sc.get_global_name() == &"ToastLayer":
 			(n as CanvasItem).visible = false
+
+
+## Lets the reveal and the bars finish (by the clock: frame rates differ between screens).
+func _settle(seconds: float = 1.6) -> void:
+	await _frames(2)
+	await get_tree().create_timer(seconds).timeout
+	await _frames(2)
 
 
 func _frames(n: int) -> void:

@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import struct
 import sys
 import tempfile
@@ -33,6 +34,33 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".exr", ".hdr"}
 SKIP_DIRS = {".godot", ".git", "campaign", "node_modules", "__pycache__"}
 CAP = 25
 SIDECAR = "asset.json"   # assets/hq/<source>/<id>/asset.json, written by the stream that downloaded the folder
+def write_atomic(path, text):
+    """Project rule 13: shared files are written atomically. The text goes to a file in the system temp folder (outside the tree, so a
+    half-written file never shows up for a reader or for `git add -A`) and is then renamed over the target in one step; retries a few
+    times when a reader holds the target open (Windows)."""
+    fd, tmp = tempfile.mkstemp(prefix="lantern_qa_", suffix=".part", dir=tempfile.gettempdir())
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                tmp = ""
+                return
+            except PermissionError:
+                time.sleep(0.25 * (attempt + 1))
+            except OSError:   # another drive: copy next to the target under a temporary name, then rename (rare)
+                side = path + ".part"
+                shutil.copyfile(tmp, side)
+                os.replace(side, path)
+                return
+        raise PermissionError("could not replace " + path)
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+
+
+MERGE_DROPPED = []       # (source, id) pairs the last merge_manifest() dropped as superseded; hq_manifest_merge.py prints them
 
 
 def lp(path):
@@ -486,6 +514,16 @@ def merge_manifest(root, rules):
     entries = {(a.get("source"), a.get("id")): a for a in data.get("assets", []) if isinstance(a, dict)}
     sidecars, problems = read_sidecars(root, rules)
     entries.update(sidecars)
+    # Superseded: a kept entry whose source is not an allowed source, while a sidecar now claims the same id under another
+    # source (the asset moved folders or its source was renamed, e.g. "env_props Blender build" -> "envprops", 2026-12-06).
+    # Narrow on purpose: a clean checkout has no sidecars, so nothing is dropped there; entries of an allowed source and
+    # entries nobody has re-claimed are never touched.
+    claimed = {}
+    for (s, i) in sidecars:
+        claimed.setdefault(i, set()).add(s)
+    MERGE_DROPPED[:] = [k for k in entries if k not in sidecars and k[0] not in hq["sources"] and k[1] in claimed and k[0] not in claimed[k[1]]]
+    for k in MERGE_DROPPED:
+        del entries[k]
     data["assets"] = [entries[k] for k in sorted(entries, key=lambda k: (str(k[0]), str(k[1])))]
     text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
     return text, old is None or json.loads(text) != old, problems
@@ -815,8 +853,7 @@ def main(argv):
         if r["more"]:
             print("    ...and %d more" % r["more"])
     if out:
-        with open(out, "w", encoding="utf-8") as f:
-            json.dump({"results": results}, f, indent=1)
+        write_atomic(out, json.dumps({"results": results}, indent=1))
     return 1 if any(r["status"] == "FAIL" for r in results) else 0
 
 

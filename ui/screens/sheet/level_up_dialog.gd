@@ -10,6 +10,12 @@ var _class_pick: OptionButton
 var _plan_box: VBoxContainer
 var _choices: Dictionary = {}
 var _plan: Dictionary = {}
+var _ok: Button
+var _avg_b: Button
+var _roll_b: Button
+var _hp_note: Label
+## True while the hit-point roll is on the DM's table (a player's roll): "Level up" waits for it.
+var _hp_rolling := false
 
 
 func setup(l: SheetLink, character_id: String) -> void:
@@ -48,6 +54,7 @@ func setup(l: SheetLink, character_id: String) -> void:
 	ok.custom_minimum_size = Vector2(140, UiTokens.TARGET_MIN)
 	ok.pressed.connect(_confirm)
 	buttons.add_child(ok)
+	_ok = ok
 	_show_plan()
 
 
@@ -64,6 +71,9 @@ func _show_plan() -> void:
 	var cid := String(_class_pick.get_item_metadata(_class_pick.selected)) if _class_pick.item_count > 0 else ""
 	_plan = LevelUp.plan(link.record(id), cid)
 	_choices = {"class": cid, "hp_mode": "average", "asi": {}, "options": {}}
+	_hp_rolling = false
+	_hp_note = null
+	_set_ok(true, "")
 	if not bool(_plan.get("allowed", false)):
 		_plan_box.add_child(SheetKit.label(String(_plan.get("why", "")), &"Muted", true))
 		return
@@ -89,19 +99,33 @@ func _show_plan() -> void:
 	# hit points
 	var hp: Dictionary = _plan["hp"]
 	_plan_box.add_child(SheetKit.caption("Hit points"))
-	var rule := String(_plan.get("hp_rule", "player_choice"))
+	# The table's rule (the DM's character policy, which character.level_up checks); the rulebook's only
+	# when the table leaves it to the player.
+	var rule := SheetCore.level_up_hp(link)
+	if rule == "player_choice":
+		rule = String(_plan.get("hp_rule", "player_choice"))
 	var hrow := SheetKit.hbox()
 	var avg := int(hp["average"]) + int(hp["con"])
-	var avg_b := SheetKit.button("Take the average: +%d" % maxi(1, avg), func() -> void: _set_hp("average", 0))
+	var avg_b := SheetKit.button("Take the average: +%d" % maxi(1, avg), func() -> void: _take_average())
 	avg_b.toggle_mode = true
-	avg_b.button_pressed = true
+	avg_b.button_pressed = rule != "roll"
 	avg_b.disabled = rule == "roll"
+	avg_b.tooltip_text = "The DM has hit points rolled at this table." if rule == "roll" else "Gain the class's average hit points plus your Constitution modifier."
 	hrow.add_child(avg_b)
-	var roll_b := SheetKit.button("Roll a d%d %+d" % [int(hp["die"]), int(hp["con"])], func() -> void: _roll_hp(int(hp["die"])))
+	_avg_b = avg_b
+	var roll_b := SheetKit.button("Roll a d%d %+d" % [int(hp["die"]), int(hp["con"])], func() -> void: _roll_hp(int(hp["die"]), int(hp["con"])))
 	roll_b.disabled = rule == "average"
+	roll_b.tooltip_text = "The DM uses fixed hit points at this table." if rule == "average" else "Roll your hit die once: you gain the roll plus your Constitution modifier (at least 1)."
 	hrow.add_child(roll_b)
+	_roll_b = roll_b
 	_plan_box.add_child(hrow)
 	_plan_box.add_child(SheetKit.label({"average": "The DM uses fixed hit points.", "roll": "The DM has hit points rolled.", "player_choice": "Your choice: the average or a roll."}.get(rule, ""), &"Caption"))
+	_hp_note = SheetKit.label("", &"Muted")
+	_hp_note.visible = false
+	_plan_box.add_child(_hp_note)
+	if rule == "roll":
+		_choices["hp_mode"] = "roll"
+		_set_ok(false, "Roll your hit points first.")
 	# subclass
 	var sub: Dictionary = _plan.get("subclass", {})
 	if not sub.is_empty():
@@ -171,14 +195,61 @@ func _set_hp(mode: String, roll: int) -> void:
 	_choices["hp_roll"] = roll
 
 
-func _roll_hp(die: int) -> void:
-	var r := link.roll({"kind": "hit_die", "label": "Level-up hit points (d%d)" % die, "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "level_up_hp"})
-	var kept: Array = r.get("kept", [])
-	if not kept.is_empty():
-		_set_hp("roll", int(kept[0]))
+func _take_average() -> void:
+	if _hp_rolling:
+		return
+	_set_hp("average", 0)
+	if _avg_b != null:
+		_avg_b.button_pressed = true
+	if _hp_note != null:
+		_hp_note.visible = false
+
+
+## One roll, recorded when the result is known: at once, or when the DM's PC answers a player's roll.
+## "Level up" waits for it.
+func _roll_hp(die: int, con: int = 0) -> void:
+	if _hp_rolling:
+		return
+	_hp_rolling = true
+	if _roll_b != null:
+		_roll_b.disabled = true
+	var plan_at := _plan
+	var r := link.roll_then({"kind": "hit_die", "label": "Level-up hit points (d%d)" % die, "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "level_up_hp"},
+		func(res: Dictionary) -> void: _hp_rolled(plan_at, die, con, res))
+	if bool(r.get("pending", false)):
+		_set_ok(false, "Wait for the dice on the DM's table.")
+		if _hp_note != null:
+			_hp_note.text = "Rolling on the DM's table…"
+			_hp_note.visible = true
+
+
+func _hp_rolled(plan_at: Dictionary, die: int, con: int, res: Dictionary) -> void:
+	if not is_same(plan_at, _plan):
+		return  # the plan changed (another class picked) while the dice rolled
+	_hp_rolling = false
+	var kept: Array = res.get("kept", [])
+	var n := int(kept[0]) if not kept.is_empty() else int(res.get("total", 0))
+	n = clampi(n, 1, die)
+	_set_hp("roll", n)
+	if _avg_b != null:
+		_avg_b.button_pressed = false
+		_avg_b.disabled = true
+	if _hp_note != null:
+		_hp_note.text = "Rolled %d on the d%d: +%d hit points." % [n, die, maxi(1, n + con)]
+		_hp_note.visible = true
+	_set_ok(true, "")
+
+
+func _set_ok(on: bool, why_not: String) -> void:
+	if _ok == null:
+		return
+	_ok.disabled = not on
+	_ok.tooltip_text = why_not if not on else "Take the level: one step, and the DM can undo it."
 
 
 func _confirm() -> void:
+	if _hp_rolling:
+		return  # the hit-point roll is still on the DM's table
 	if not bool(_plan.get("allowed", false)):
 		close(false)
 		return

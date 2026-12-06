@@ -272,3 +272,17 @@ func test_pause_stops_auto_before_it_acts() -> void:
 	assert_ok(director.run_all())
 	assert_eq(_attacks(), 1)
 	assert_eq(ended, 1)
+
+
+func test_auto_never_stalls_on_a_step_that_keeps_failing() -> void:
+	_ghoul_and_fighter()
+	assert_ok(control.set_mode("all", AiControl.AUTO))
+	director.sync()
+	# a step combat will always refuse (an economy change for nobody), ahead of the real plan
+	var bad := {"kind": "custom", "type": CombatModule.ECONOMY, "payload": {"id": "nobody", "what": "action", "value": 0}, "text": "Does the impossible."}
+	(director.plan["steps"] as Array).insert(0, bad)
+	director._replans = 2  # the plan was already changed twice this turn
+	assert_ok(director.run_all())
+	assert_eq(ended, 1, "the turn still ends")
+	assert_true(" ".join(PackedStringArray(director.done_texts)).contains("Skipped") or Kit.current_name(s) == "Fighter")
+	assert_eq(Kit.current_name(s), "Fighter")

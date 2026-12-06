@@ -1,8 +1,8 @@
 class_name MyStatsPanel
 extends PanelContainer
 ## "My stats & inventory" (Phase 5.2): a side panel a player can open any time, also while the DM is
-## setting the scene, with the compact sheet (Main, Inventory, Spells). Anchor it to the right edge of the
-## table view; Close (or Esc) hides it.
+## setting the scene, with the compact sheet (every tab). Anchor it to the right edge of the table view;
+## Close (or Esc) hides it. The table's newer side panel is SheetPanel (ui/widgets/sheet_panel.gd).
 
 signal closed
 
@@ -17,15 +17,29 @@ func setup(l: SheetLink, character_id: String) -> void:
 
 
 func _ready() -> void:
-	theme_type_variation = &"HudTray"
-	add_theme_stylebox_override("panel", ThemeFactory.box(Color(UiTokens.SURFACE, 0.97), UiTokens.BORDER_STRONG, UiTokens.RADIUS_M, 1, UiTokens.SPACE_3, UiTokens.SPACE_3))
+	var sb := ThemeFactory.box(Color(SheetStyle.VELLUM, 0.98), Color(SheetStyle.BRASS, 0.7), UiTokens.RADIUS_M, 1, 0, 0)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 18
+	add_theme_stylebox_override("panel", sb)
 	custom_minimum_size.x = 600
+	clip_contents = true
+	add_child(SheetBackdrop.new())
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_3)
+	add_child(margin)
 	var col := SheetKit.vbox(UiTokens.SPACE_2)
-	add_child(col)
+	margin.add_child(col)
 	var head := SheetKit.hbox()
-	head.add_child(SheetKit.label("MY STATS & INVENTORY", &"Banner"))
+	var title := SheetStyle.banner("MY STATS & INVENTORY", UiTokens.SIZE_SMALL)
+	head.add_child(title)
 	head.add_child(SheetKit.spacer())
-	head.add_child(SheetKit.small_button("Close", close, "Esc"))
+	var close_button := Button.new()
+	close_button.text = "Close"
+	close_button.tooltip_text = "Esc"
+	SheetStyle.quiet_button(close_button)
+	close_button.pressed.connect(close)
+	head.add_child(close_button)
 	col.add_child(head)
 	view = SheetView.new()
 	view.setup(link, id, true)

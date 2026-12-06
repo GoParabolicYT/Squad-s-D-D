@@ -40,7 +40,7 @@ func _player_log() -> Array:
 
 
 func test_a_heros_attack_explains_itself() -> void:
-	_start([{"monster": "goblin", "name": "Goblin", "init": 10, "hp": 30}])
+	_start([{"monster": "goblin", "name": "Goblin", "init": 10, "hp": 30, "ac_hidden": false}])
 	var sword := CombatRunner.actions_for(s.state, Kit.named(s, "Test Fighter"))[0]
 	assert_ok(Kit.runner(s, [15, 6]).attack(_me(), Kit.id_of(s, "Goblin"), sword))
 	var e := Kit.last_log(s)
@@ -77,7 +77,7 @@ func test_a_critical_hit_and_a_vulnerability() -> void:
 
 func test_hidden_monster_rolls_and_hidden_ac_stay_hidden() -> void:
 	_start([{"monster": "goblin", "name": "Goblin", "init": 10, "ac_hidden": true}])
-	assert_ok(Kit.run(s, CombatModule.SETTINGS, {"key": "hide_monster_rolls", "value": true}))
+	assert_true(bool(CombatState.setting(s.state, "hide_monster_rolls")), "monster rolls are hidden by default")
 	var scim := MonsterStats.find_action(MonsterStats.entry("goblin"), "Scimitar")
 	assert_ok(Kit.runner(s, [14, 3]).attack(Kit.id_of(s, "Goblin"), _me(), scim))
 	var e := Kit.last_log(s)

@@ -51,6 +51,17 @@ static func of(action: Dictionary) -> Dictionary:
 	return out
 
 
+## A hit that grapples with no save (a crocodile's bite, a giant crab's claw): {"condition": "grappled",
+## "escape_dc", "name"}, or {} for any other action. The DM can wave it off; "auto_traits" off leaves it to them.
+static func grab_of(action: Dictionary) -> Dictionary:
+	if (action.get("attack", {}) as Dictionary).is_empty() or action.get("save") is Dictionary:
+		return {}
+	var m := RegEx.create_from_string("is grappled \\(escape dc (\\d+)\\)").search(String(action.get("text", "")).to_lower())
+	if m == null:
+		return {}
+	return {"condition": "grappled", "escape_dc": int(m.get_string(1)), "name": String(action.get("name", "the attack"))}
+
+
 ## The rider of a combatant's action by its key ({} for PCs, unknown keys and plain hits).
 static func for_attack(c: Dictionary, key: String) -> Dictionary:
 	var st: Variant = c.get("stat")

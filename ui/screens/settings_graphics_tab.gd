@@ -110,6 +110,7 @@ func _init() -> void:
 	left.add_child(_summary_card())
 	var reset := Screen.button("Reset graphics settings", &"FlatButton", _reset_all)
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_END
+	reset.tooltip_text = "Put every graphics setting back to its default."
 	left.add_child(reset)
 
 	var about := _about_card()
@@ -172,6 +173,8 @@ func _confirm_bar() -> PanelContainer:
 	row.add_child(_confirm_label)
 	row.add_child(Screen.button("Keep", &"PrimaryButton", _keep_display))
 	row.add_child(Screen.button("Go back", &"", _revert_display))
+	(row.get_child(1) as Control).tooltip_text = "Keep the new display setting."
+	(row.get_child(2) as Control).tooltip_text = "Put the old display setting back (it goes back by itself if you do nothing)."
 	return bar
 
 
@@ -219,6 +222,7 @@ func _choice_row(key: String, options: Array) -> Control:
 	row.add_child(cap)
 	row.mouse_entered.connect(_inspect.bind(key))
 	for b in seg.find_children("*", "Button", true, false):
+		(b as Control).tooltip_text = "%s: %s. About this setting explains what it changes." % [String(e["label"]), (b as Button).text]
 		(b as Control).mouse_entered.connect(_inspect.bind(key))
 		(b as Control).focus_entered.connect(_inspect.bind(key))
 	_controls[key] = seg

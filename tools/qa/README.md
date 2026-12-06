@@ -191,3 +191,11 @@ A mismatch is reported to the stream that owns it; the gate row "combat rules" m
 A bare name in `robocopy /XD campaign` skips **every** folder called `campaign`, including the game's own
 `core/campaign/` code, and the copy then fails to compile ("Could not find type CampaignSession"). Always exclude
 folders by their full path.
+
+## Atomic writes (project rule 13, 2026-12-06)
+Shared files are written to a temp file outside the tree and renamed into place, so a reader or `git add -A` never sees a half-written file.
+- Atomic: `story_conformance.py` (counts, full detail, orders detail), `hq_manifest_merge.py` (manifest.json), `asset_quality_check.py` (the g3 results file).
+- NOT yet atomic (single small writes of generated reports, low risk): `rehearsal_matrix.py`, `story_coverage.py`, `phase_gate_checks.py`, the Poly Haven API cache in `asset_quality_check.py`, `rules_oracle.ps1` (counts file), `run_qa.ps1` (the hourly summary files).
+- Never open or import the live project with Godot: `godot_import.ps1` refuses folders outside `%TEMP%` unless `-AllowLive`.
+- Manifest merge: an old manifest entry is dropped only when its source is not an allowed source and a sidecar now claims the same id under another source. A clean checkout (no sidecars) drops nothing.
+

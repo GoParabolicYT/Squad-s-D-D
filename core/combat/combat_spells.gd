@@ -168,13 +168,38 @@ static func sleep_pool(slot_level: int) -> String:
 	return "%dd8" % (5 + 2 * maxi(0, slot_level - 1))
 
 
-## How many creatures a buff can take: Bless 3, +1 per slot level above 1st; self-only spells 1.
+## How many creatures a casting can take: Bless 3, +1 per slot level above 1st; self-only spells 1 (a cone or
+## cube from the caster, like Burning Hands or Thunderwave, takes everyone in it).
 static func max_targets(e: Dictionary, slot_level: int) -> int:
 	if String(e.get("id", "")) == "bless":
 		return 3 + maxi(0, slot_level - 1)
-	if String((e.get("range", {}) as Dictionary).get("kind", "")) == "self":
+	if String((e.get("range", {}) as Dictionary).get("kind", "")) == "self" and not (e.get("area") is Dictionary):
 		return 1
 	return 99
+
+
+## What a failed save against a spell does besides damage (the SRD data says it in words only): the conditions,
+## each with how long it lasts. "save_ends" repeats the save at the end of each of the target's turns.
+const SPELL_CONDITIONS := {
+	"hold_person": [{"condition": "paralyzed", "save_ends": true}],
+	"hideous_laughter": [{"condition": "prone"}, {"condition": "incapacitated", "save_ends": true}],
+	"command": [{"condition": "prone"}],  # "Grovel": it falls prone (and stands up as usual); other words the DM narrates
+	"entangle": [{"condition": "restrained"}],
+}
+
+
+## The conditions a failed save against spell `e` brings, in the save's shape: [{"condition", "duration"}].
+## Those that last "while the caster concentrates" end with it (combat tracks them); `dc`: the caster's.
+static func conditions_for(e: Dictionary, dc: int) -> Array:
+	var out: Array = []
+	var s: Dictionary = e.get("save", {}) if e.get("save") is Dictionary else {}
+	for cv: Variant in SPELL_CONDITIONS.get(String(e.get("id", "")), []):
+		var cd: Dictionary = cv
+		var dur := {"kind": "until_removed"}
+		if bool(cd.get("save_ends", false)):
+			dur = {"kind": "save_ends", "save": {"ability": String(s.get("ability", "wis")), "dc": dc}}
+		out.append({"condition": String(cd["condition"]), "duration": dur})
+	return out
 
 
 ## Whether a casting would turn a hit into a miss with Shield (+5 AC): the attack total, the AC it hit.

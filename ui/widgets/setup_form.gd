@@ -148,7 +148,16 @@ func _make_control(f: Dictionary) -> Control:
 				o.set_item_metadata(o.item_count - 1, String(opt[0]))
 			o.disabled = read_only
 			o.fit_to_longest_item = false
-			o.item_selected.connect(func(i: int) -> void: _commit(key, String(o.get_item_metadata(i))))
+			# A long choice ("Tonight the heroes…") must not size the form past the window (1366 x 768): it's cut
+			# with an ellipsis, and the full text is in the list and the tooltip.
+			o.clip_text = true
+			o.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			o.custom_minimum_size.x = 120
+			o.item_selected.connect(func(i: int) -> void:
+				if not o.has_meta(&"tip"):
+					o.set_meta(&"tip", o.tooltip_text)
+				o.tooltip_text = "%s\n\n%s" % [o.get_item_text(i), String(o.get_meta(&"tip"))]
+				_commit(key, String(o.get_item_metadata(i))))
 			return o
 		"chapter":
 			return _chapter_picker(key)

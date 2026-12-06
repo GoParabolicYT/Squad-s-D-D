@@ -12,11 +12,11 @@ const SHADER_LOW := "res://game/env/water/water_low.gdshader"
 ## Looks by place. Colours are sRGB; absorption is per metre (red goes first).
 const PRESETS := {
 	"river": {"shallow": Color(0.36, 0.5, 0.42), "deep": Color(0.04, 0.12, 0.13), "absorption": Vector3(0.6, 0.18, 0.14),
-		"clarity": 1.0, "wave_height": 0.03, "wave_length": 2.6, "flow_speed": 0.9, "foam_width": 0.4, "foam_amount": 0.9},
+		"clarity": 1.0, "wave_height": 0.03, "wave_length": 2.6, "flow_speed": 0.9, "foam_width": 0.2, "foam_amount": 0.6},
 	"pond": {"shallow": Color(0.33, 0.45, 0.33), "deep": Color(0.05, 0.11, 0.08), "absorption": Vector3(0.8, 0.3, 0.32),
-		"clarity": 0.7, "wave_height": 0.015, "wave_length": 2.0, "flow_speed": 0.0, "foam_width": 0.18, "foam_amount": 0.55},
+		"clarity": 0.7, "wave_height": 0.015, "wave_length": 2.0, "flow_speed": 0.0, "foam_width": 0.1, "foam_amount": 0.4},
 	"pool": {"shallow": Color(0.36, 0.48, 0.44), "deep": Color(0.04, 0.12, 0.12), "absorption": Vector3(0.7, 0.24, 0.2),
-		"clarity": 0.9, "wave_height": 0.006, "wave_length": 1.2, "flow_speed": 0.0, "foam_width": 0.12, "foam_amount": 0.45,
+		"clarity": 0.9, "wave_height": 0.006, "wave_length": 1.2, "flow_speed": 0.0, "foam_width": 0.06, "foam_amount": 0.25,
 		"fake_depth": true, "fake_max_depth": 0.9, "oval": true},
 	"cave": {"shallow": Color(0.2, 0.36, 0.4), "deep": Color(0.01, 0.05, 0.08), "absorption": Vector3(0.5, 0.12, 0.08),
 		"clarity": 1.4, "wave_height": 0.003, "wave_length": 1.0, "flow_speed": 0.0, "foam_width": 0.08, "foam_amount": 0.25,

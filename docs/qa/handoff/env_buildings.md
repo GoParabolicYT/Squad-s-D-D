@@ -20,8 +20,13 @@ Stream: building exteriors and architecture for every map. Owns `game/env/buildi
 - **BuildingNode** (`building_node.gd`, root of the 55 scenes in `scenes/`): builds on instancing or on
   `env_build(params, seed)`; meshes cached and shared per recipe + params + seed; Body / Detail (no shadows) /
   Far LODs by visibility range; box collider (layer 1<<4) and BoxOccluder3D, both skipped for walk-in shells;
-  anchors at doors; chimney smoke (`building_smoke.gd`, shared GPUParticles3D resources) on lived-in houses.
-  Live: `set_cutaway`, `set_lit`, `set_weathering`, `set_door_open`, `door_ids`.
+  anchors at doors; chimney smoke (`building_smoke.gd`, shared GPUParticles3D resources) on lived-in houses;
+  a door lantern (OmniLight3D, no shadow, distance fade, meta `no_haze`) on taverns, inns and the great hall,
+  lit with the windows. Live: `set_cutaway`, `set_lit`, `set_weathering`, `set_door_open`, `door_ids`.
+- **Lived in or abandoned**: param `lived_in` (default: intact and repair are lived in; looted and burned are not).
+  Abandoned buildings never light their windows or lantern and have no smoke; `"smoke": false` turns off only the
+  smoke. Looted houses tear off some broken doors and lay them in the yard with scattered boards.
+- **Barn doors** swing outward (`doors_out` in the barn recipes); house doors swing inward.
 - **Catalogue** `game/env/data/buildings.json`: 31 kinds, 55 recipes, in EnvLibrary's format (all variants
   `"fit": "params"`, `"collision": "none"`). Includes every props.json kind the orchestrator assigned here:
   well, fountain, pillar, broken_column, ruin_wall, arch, palisade, fence, stairs_up, stairs_down, spiral_stairs,

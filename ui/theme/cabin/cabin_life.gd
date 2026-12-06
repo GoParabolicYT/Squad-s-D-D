@@ -259,11 +259,15 @@ func _stump() -> void:
 		return
 	axe.name = "Axe"
 	axe.scale = Vector3.ONE * 1.6   # a felling axe's size, not a hand hatchet's
-	axe.rotation = Vector3(deg_to_rad(125.0), deg_to_rad(-30.0), 0.0)
-	axe.position = Vector3(at.x + 0.02, 0.0, at.z + 0.02)
+	# The hatchet stands on its handle with the bit toward +z: tipped 110 degrees about x its handle rises 20
+	# degrees from the stump and the bit's edge (which runs along the handle) bites down into the top.
+	axe.rotation = Vector3(deg_to_rad(110.0), deg_to_rad(-30.0), 0.0)
 	root.add_child(axe)
+	# The middle of the edge over the stump's middle; the toe, the lowest point, 4 cm into the wood.
+	var edge_mid := axe.transform * Vector3(0.0, 0.185, 0.076)
+	axe.position += Vector3(at.x - edge_mid.x, 0.0, at.z + 0.01 - edge_mid.z)
 	var low := CabinKit.lowest_point(axe, scene.room)
-	axe.position.y += (top_y - 0.03) - low   # its bit 3 cm into the wood
+	axe.position.y += (top_y - 0.04) - low
 	CabinKit.mark_prop(axe)
 
 
@@ -317,7 +321,7 @@ func _herbs() -> void:
 		bundle.name = "Herbs"
 		var drop := 0.06 + 0.05 * float(i % 3)
 		bundle.position = Vector3(xs[i], under - drop, beam_z + _rng.randf_range(-0.02, 0.02))
-		root.add_child(bundle)
+		root.add_child(bundle, true)   # readable names (Herbs2...), not "@Node3D@41"
 		kit.cylinder(bundle, 0.0018, drop + 0.02, Vector3(0, drop * 0.5, 0), twine, 4)
 		var leaf := kit.plain(colours[i], 0.9, 0.0, {"noise": 2.0, "noise_strength": 0.9, "noise_scale": 14.0})
 		var length := _rng.randf_range(0.22, 0.32)
@@ -488,7 +492,7 @@ func _drape(chair: Node3D, mat: Material, width: float, fall: float, thick: floa
 	drape.name = "Drape"
 	drape.position = rail + back * (minf(box.size.x, box.size.z) * 0.5 - 0.05)
 	drape.rotation.y = yaw
-	scene.room.add_child(drape)
+	scene.room.add_child(drape, true)
 	var roll := kit.cylinder(drape, thick * 1.6, width, Vector3(0, -thick * 0.4, 0), mat, 14)
 	roll.rotation.z = PI * 0.5
 	var behind := kit.box(drape, Vector3(width, fall, thick), Vector3(0, -fall * 0.5, 0.03), mat, "Fall")
@@ -520,12 +524,13 @@ func _table_things() -> void:
 	# A wooden plate with bread rolls and half a croissant, and a bowl of pears.
 	var plate := kit.prop(t, scene.room, "carved_wooden_plate", Vector3(0.78, 0.0, -1.12), 20.0, top)
 	if plate != null:
-		var pb := CabinKit.solid_aabb(plate, scene.room)
-		var surface := pb.position.y + 0.012
-		var buns := kit.prop(t, scene.room, "hamburger_buns", Vector3(pb.get_center().x - 0.02, 0.0, pb.get_center().z + 0.02), 20.0, surface, 0.55)
+		# On the plate (its children, so they ride with it): a row of small rolls and a croissant side by side,
+		# clear of each other and inside the carved rim (the plate is 0.27 m across; the rolls' row 0.18 m).
+		var surface := CabinKit.solid_aabb(plate, scene.room).position.y + 0.012
+		var buns := kit.prop(plate, scene.room, "hamburger_buns", Vector3(0.0, 0.0, 0.034), 0.0, surface, 0.45)
 		if buns != null:
 			buns.name = "Bread"
-		var croissant := kit.prop(t, scene.room, "croissant", Vector3(pb.get_center().x + 0.05, 0.0, pb.get_center().z - 0.06), 110.0, surface)
+		var croissant := kit.prop(plate, scene.room, "croissant", Vector3(0.0, 0.0, -0.05), 4.0, surface, 0.62)
 		if croissant != null:
 			croissant.name = "Croissant"
 	var bowl := kit.prop(t, scene.room, "wooden_bowl_01", Vector3(1.18, 0.0, -1.08), -15.0, top, 0.85)
@@ -566,7 +571,7 @@ func _marks() -> void:
 		d.rotation.y = _rng.randf() * TAU
 		d.modulate = Color(1, 1, 1, _rng.randf_range(0.45, 0.7))
 		d.cull_mask = CabinScene.TABLE_LAYER
-		scene.fx.add_child(d)
+		scene.fx.add_child(d, true)
 	var board: DiceBoard = scene.tray.board if scene.tray != null else null
 	if board == null:
 		return
@@ -586,7 +591,7 @@ func _marks() -> void:
 		d.position = Vector3(base.x, top * u, base.z) + Vector3(_rng.randf_range(-0.01, 0.01), 0, _rng.randf_range(-0.01, 0.01)) * u
 		d.rotation.y = _rng.randf() * TAU
 		d.cull_mask = CabinScene.TABLE_LAYER
-		scene.fx.add_child(d)
+		scene.fx.add_child(d, true)
 
 
 static func _ring_texture() -> ImageTexture:

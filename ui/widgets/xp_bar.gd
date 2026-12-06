@@ -18,6 +18,9 @@ var track: Dictionary = {}
 var shown := 0.0
 var _shown_xp := 0
 var _sheen := -1.0  # a glint sweeping along the fill after an award (0..1), -1 when idle
+## "+450 XP" rising over the bar after an award (0..1), -1 when idle; `last_gain` is the amount.
+var _gain_t := -1.0
+var last_gain := 0
 var _tween: Tween
 var _last_level := 0
 var _font: Font
@@ -64,8 +67,13 @@ func set_track(t: Dictionary, animate: bool = true) -> void:
 	_tween.tween_method(_set_shown_xp, float(old_xp), float(int(t.get("xp", 0))), 0.9)
 	if gained:
 		_sheen = 0.0
+		last_gain = int(t.get("xp", 0)) - old_xp
+		_gain_t = 0.0
 		_tween.tween_property(self, "_sheen", 1.0, 1.1).set_delay(0.25)
-		_tween.chain().tween_callback(func() -> void: _sheen = -1.0)
+		_tween.tween_property(self, "_gain_t", 1.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_tween.chain().tween_callback(func() -> void:
+			_sheen = -1.0
+			_gain_t = -1.0)
 	_tween.set_parallel(false)
 	_tween.tween_callback(queue_redraw)
 
@@ -108,6 +116,9 @@ func _tip() -> String:
 	else:
 		lines.append("%s XP to go (%d%% of the way)." % [SheetCore.grouped(int(track.get("to_next", 0))), int(round(float(track.get("ratio", 0.0)) * 100.0))])
 	lines.append("XP comes from the DM's awards (2014 table).")
+	var last: Dictionary = track.get("last_award", {}) if track.get("last_award") is Dictionary else {}
+	if not last.is_empty():
+		lines.append("Latest award: " + SheetCore.award_line(last))
 	return "\n".join(lines)
 
 
@@ -132,6 +143,8 @@ func _draw() -> void:
 			right = "Milestone · level granted" if g > 0 else "Milestone"
 		elif bool(track.get("max", false)):
 			right = "%s XP · max level" % SheetCore.grouped(_shown_xp)
+		elif ready:
+			right = "%s XP · level %d reached" % [SheetCore.grouped(_shown_xp), int(track.get("reaches", lvl + 1))]
 		else:
 			right = "%s / %s XP" % [SheetCore.grouped(_shown_xp), SheetCore.grouped(int(track.get("next", 0)))]
 		var col := SheetStyle.gold_bright() if ready else SheetStyle.muted()
@@ -177,6 +190,15 @@ func _draw() -> void:
 			for k in range(6):
 				var w := 14.0 - k * 2.0
 				draw_rect(Rect2(x - w * 0.5, fr.position.y, w, fr.size.y), Color(1, 0.97, 0.85, 0.07 + k * 0.03))
+	# The award, rising and fading over the bar's middle.
+	if _gain_t >= 0.0 and _gain_t < 1.0 and last_gain != 0:
+		var gtxt := "%s%s XP" % ["+" if last_gain > 0 else "", SheetCore.grouped(last_gain)]
+		var gs := UiTokens.SIZE_SMALL if compact else UiTokens.SIZE_BODY
+		var gw := _num_font.get_string_size(gtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, gs).x
+		var gy := r.position.y - 2.0 - 10.0 * _gain_t
+		var ga := clampf(1.0 - _gain_t * _gain_t, 0.0, 1.0)
+		draw_string(_num_font, Vector2(size.x * 0.5 - gw * 0.5 + 1, gy + 1), gtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, gs, Color(0, 0, 0, 0.6 * ga))
+		draw_string(_num_font, Vector2(size.x * 0.5 - gw * 0.5, gy), gtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, gs, Color(SheetStyle.gold_bright(), ga))
 	# Quarter ticks, so "almost there" reads at a glance.
 	for q: float in [0.25, 0.5, 0.75]:
 		var tx := r.position.x + r.size.x * q

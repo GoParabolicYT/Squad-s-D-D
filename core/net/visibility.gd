@@ -27,6 +27,10 @@ extends RefCounted
 
 const DATA_PATH := "res://core/net/data/visibility.json"
 const HIDDEN_EVENT := ActionRegistry.HIDDEN_EVENT
+## A player's fresh copy of one module's part of the table, in place of an event they may not see as it is
+## (a module with project() but no project_event()). Far smaller than a whole snapshot: the stress campaign
+## sent 1740 snapshots of 180 KB in ten minutes before this.
+const ROOT_EVENT := &"net.root"
 const DM := "dm"
 const PLAYER := "player"
 const SPECTATOR := "spectator"
@@ -37,6 +41,7 @@ var config: Dictionary = {}
 var projectors: Array[Dictionary] = []
 
 var _event_script: Dictionary[StringName, Object] = {}   # event type -> the script that reduces it
+var _event_roots: Dictionary[StringName, Array] = {}     # event type -> projector roots its reducer is bound to
 var _projected_scripts: Array[Object] = []
 var _table_scripts: Array[Object] = []
 var _table_fallback := false
@@ -60,6 +65,9 @@ static func load_data() -> Dictionary:
 static func register(reg: ActionRegistry) -> void:
 	if not reg.has_event(HIDDEN_EVENT):
 		reg.event(HIDDEN_EVENT, _reduce_hidden)
+	if not reg.has_event(ROOT_EVENT):
+		reg.event(ROOT_EVENT, _reduce_root, Callable(), _describe_root)
+		reg.ambient([ROOT_EVENT] as Array[StringName])  # never what Undo or Redo acts on
 
 
 # ------------------------------------------------------------------------------------------------ who
@@ -180,7 +188,11 @@ func snapshot_for(store: StateStore, v: Dictionary) -> Dictionary:
 	var history: Array = []
 	var from := maxi(0, store.history.size() - keep)
 	for i in range(from, store.history.size()):
-		history.append(project_event(store.history[i].to_dict(), v, store.state)["event"])
+		var shown: Dictionary = project_event(store.history[i].to_dict(), v, store.state)["event"]
+		if shown.get("type", "") == String(ROOT_EVENT):
+			shown["type"] = String(HIDDEN_EVENT)  # the state above already holds it: no copy of a whole part per line
+			shown["payload"] = {}
+		history.append(shown)
 	return {"state": project_state(store.state, v), "last_seq": store.last_seq, "history": history}
 
 
@@ -271,7 +283,7 @@ func project_event(e: Dictionary, v: Dictionary, state: Dictionary) -> Dictionar
 	# ran it (ClientSession stops waiting for it). The tx is their own command id, so it tells them nothing.
 	var out: Dictionary = r["event"]
 	var who := str(e.get("actor", ""))
-	if out.get("type", "") == String(HIDDEN_EVENT) and not who.is_empty() and who == str(v.get("actor", "")):
+	if out.get("type", "") in [String(HIDDEN_EVENT), String(ROOT_EVENT)] and not who.is_empty() and who == str(v.get("actor", "")):
 		out["tx"] = str(e.get("tx", ""))
 	return r
 
@@ -285,7 +297,7 @@ func _project_event(e: Dictionary, v: Dictionary, state: Dictionary) -> Dictiona
 	var projected_module := _projected_scripts.has(script)
 	if payload.has("vis") and (not projected_module or _carries_vis(script)):
 		if not allows(payload["vis"], v, state, str(payload.get("id", ""))):
-			return {"event": hidden_placeholder(e), "resync": flagged}
+			return {"event": _hidden_form(e, script), "resync": flagged}
 		return {"event": _generic_event(e, v, state), "resync": flagged}
 	if _table_fallback and _table_scripts.has(script):
 		var t := _table_event(e, payload, v, state)
@@ -299,11 +311,60 @@ func _project_event(e: Dictionary, v: Dictionary, state: Dictionary) -> Dictiona
 			if custom is Dictionary and not (custom as Dictionary).is_empty():
 				return {"event": custom, "resync": flagged}
 			return {"event": hidden_placeholder(e), "resync": flagged}
-		return {"event": hidden_placeholder(e), "resync": true}
+		if flagged:
+			return {"event": hidden_placeholder(e), "resync": true}  # who may see what changed: everything may differ
+		return _root_event(e, v, state, script)
 	return {"event": _generic_event(e, v, state), "resync": flagged}
 
 
+## The event as a fresh projected copy of its module's part(s) of the table (ROOT_EVENT), or a placeholder and
+## a resync when no projector owns that module's events.
+func _root_event(e: Dictionary, v: Dictionary, state: Dictionary, script: Object) -> Dictionary:
+	var roots := {}
+	var bound: Array = _event_roots.get(StringName(str(e.get("type", ""))), [])
+	for p in projectors:
+		if p["script"] == script or bound.has(String(p["root"])):
+			var sub: Variant = (p["fn"] as Callable).call(state, v)
+			roots[String(p["root"])] = sub if sub is Dictionary else {}
+	if roots.is_empty():
+		return {"event": hidden_placeholder(e), "resync": true}
+	var out := hidden_placeholder(e)
+	out["type"] = String(ROOT_EVENT)
+	out["payload"] = {"roots": roots}
+	return {"event": out, "resync": false}
+
+
+## What the table's log says for it: nothing about what changed (that's the point), just that it's current.
+static func _describe_root(_e: GameEvent) -> String:
+	return "The table caught up."
+
+
+static func _reduce_root(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	var touched := PackedStringArray()
+	var roots: Variant = e.payload.get("roots", {})
+	if not (roots is Dictionary):
+		return touched
+	for path: Variant in roots:
+		var value: Variant = (roots as Dictionary)[path]
+		_set_path(state, str(path), (value as Dictionary).duplicate(true) if value is Dictionary else {})
+		touched.append(str(path))
+	return touched
+
+
 ## Same sequence number and time; nothing else.
+## A placeholder for an event the viewer may not see, or its module's stand-in when it has one
+## (hidden_event: a chat post's log trim without the line, say).
+func _hidden_form(e: Dictionary, script: Object) -> Dictionary:
+	var out := hidden_placeholder(e)
+	if script != null and script.has_method("hidden_event"):
+		var stand_in: Variant = script.call("hidden_event", e)
+		if stand_in is Dictionary and not (stand_in as Dictionary).is_empty():
+			out["type"] = str((stand_in as Dictionary).get("type", out["type"]))
+			var p: Variant = (stand_in as Dictionary).get("payload", {})
+			out["payload"] = p if p is Dictionary else {}
+	return out
+
+
 static func hidden_placeholder(e: Dictionary) -> Dictionary:
 	return {"id": "", "seq": int(e.get("seq", 0)), "type": String(HIDDEN_EVENT), "actor": "", "role": "", "at_ms": int(e.get("at_ms", 0)), "tx": "", "payload": {}}
 
@@ -361,6 +422,16 @@ func _discover(reg: ActionRegistry) -> void:
 			if o == table or o == TokenModule or o == WallModule:
 				_table_scripts.append(o)
 		projectors.append({"root": TableModule.PATH, "fn": project_table.bind(config), "script": table})
+	# Shared reducers (StoryUtil's create/change/delete, bound to their module's root) name the part of the
+	# table they change in their bound arguments: that's the root a player's fresh copy is made of.
+	for t in reg.event_types():
+		for arg: Variant in reg.reducer_for(t).get_bound_arguments():
+			if not (arg is String or arg is StringName):
+				continue
+			for p in projectors:
+				var pr := String(p["root"])
+				if (String(arg) == pr or String(arg).begins_with(pr + "/")) and not (_event_roots.get_or_add(t, []) as Array).has(pr):
+					(_event_roots[t] as Array).append(pr)
 
 
 ## CharacterModule's older shape: project_for(state, actor, command role).

@@ -16,6 +16,8 @@ func _ready() -> void:
 		if arg.begins_with("--out="):
 			out = arg.substr(6).trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(out)
+	# A step that never finishes (a dialog that didn't open, a script error) must not keep the window open.
+	get_tree().create_timer(300.0).timeout.connect(_give_up)
 	app = (load("res://ui/app.tscn") as PackedScene).instantiate() as App
 	get_tree().root.add_child.call_deferred(app)
 	await get_tree().process_frame
@@ -121,6 +123,12 @@ func _ready() -> void:
 	Net.stop()
 	await _wait(0.5)
 	print("UX TOUR DONE ", ProjectSettings.globalize_path(out))
+	get_tree().quit()
+
+
+func _give_up() -> void:
+	print("UX TOUR TIMEOUT: stopped after 300 s; the shots taken so far are in ", ProjectSettings.globalize_path(out))
+	Net.stop()
 	get_tree().quit()
 
 

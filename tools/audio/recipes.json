@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Every Lantern sound: how build_audio.py makes it (gen + seed + params) and how the game plays it (bus, volume, pitch, loop, tags). Edit here, then rebuild. gen = '<module>:<function>' (sfx = lantern_sfx, music = lantern_music, moment = lantern_music moment_*, amb = lantern_ambience, crea = lantern_creatures, foley = lantern_foley, amb2 = lantern_ambience2, music2 = lantern_music2, music3 = lantern_music3, music4 = lantern_music4, music5 = lantern_music5, amb3 and spot = lantern_ambience3). Variant v uses seed + 7919 * v.",
+  "about": "Every Lantern sound: how build_audio.py makes it (gen + seed + params) and how the game plays it (bus, volume, pitch, loop, tags). Edit here, then rebuild. gen = '<module>:<function>' (sfx = lantern_sfx, music = lantern_music, moment = lantern_music moment_*, amb = lantern_ambience, crea = lantern_creatures, foley = lantern_foley, amb2 = lantern_ambience2, music2 = lantern_music2, music3 = lantern_music3, music4 = lantern_music4, music5 = lantern_music5, music6 = lantern_music6, music7 = lantern_music7, amb3 and spot = lantern_ambience3). Variant v uses seed + 7919 * v.",
   "categories": {
     "ui":       {"folder": "sfx/ui",        "bus": "Interface", "norm": "momentary", "target": -22, "quality": 5, "channels": 1},
     "dice":     {"folder": "sfx/dice",      "bus": "Dice",      "norm": "momentary", "target": -18, "quality": 5, "channels": 1},
@@ -149,6 +149,7 @@
     {"id": "sting.combat_goblins", "category": "sting", "gen": "music3:sting_combat_goblins", "seed": 193, "tags": ["sting", "combat", "start", "goblins"]},
     {"id": "sting.combat_bandits", "category": "sting", "gen": "music3:sting_combat_bandits", "seed": 194, "tags": ["sting", "combat", "start", "bandits", "soldiers"]},
     {"id": "sting.combat_brawl", "category": "sting", "gen": "music3:sting_combat_brawl", "seed": 195, "tags": ["sting", "combat", "start", "brawl", "tavern"]},
+    {"id": "sting.combat_monsters", "category": "sting", "gen": "music6:sting_combat_monsters", "seed": 196, "tags": ["sting", "combat", "start", "monsters", "ogre", "giant"]},
 
     {"id": "music.menu",      "category": "music", "gen": "music:menu",      "seed": 101, "loop": true, "target": -20, "tags": ["music", "menu", "theme"]},
     {"id": "music.explore_1", "category": "music", "gen": "music:explore_1", "seed": 102, "loop": true, "target": -24, "tags": ["music", "explore", "calm", "subtle"]},
@@ -171,6 +172,8 @@
     {"id": "music.combat_goblins_hi", "category": "music", "gen": "music3:combat_goblins_hi", "seed": 182, "loop": true, "target": -22, "tags": ["music", "combat", "goblins", "layer", "intensity"]},
     {"id": "music.combat_bandits", "category": "music", "gen": "music3:combat_bandits", "seed": 183, "loop": true, "target": -20, "tags": ["music", "combat", "bandits", "soldiers", "march"]},
     {"id": "music.combat_bandits_hi", "category": "music", "gen": "music3:combat_bandits_hi", "seed": 184, "loop": true, "target": -22, "tags": ["music", "combat", "bandits", "layer", "intensity"]},
+    {"id": "music.combat_monsters", "category": "music", "gen": "music6:combat_monsters", "seed": 185, "loop": true, "target": -20, "tags": ["music", "combat", "monsters", "ogre", "troll", "giant", "brutes"]},
+    {"id": "music.combat_monsters_hi", "category": "music", "gen": "music6:combat_monsters_hi", "seed": 186, "loop": true, "target": -22, "tags": ["music", "combat", "monsters", "layer", "intensity"]},
     {"id": "music.greenhaven_day", "category": "music", "gen": "music4:greenhaven_day", "seed": 171, "loop": true, "target": -24, "tags": ["music", "explore", "greenhaven", "day", "fields", "pastoral"]},
     {"id": "music.greenhaven_night", "category": "music", "gen": "music4:greenhaven_night", "seed": 172, "loop": true, "target": -24, "tags": ["music", "explore", "greenhaven", "night", "nocturne", "subtle"]},
     {"id": "music.greenhaven_town", "category": "music", "gen": "music4:greenhaven_town", "seed": 173, "loop": true, "target": -21, "tags": ["music", "town", "greenhaven", "meadowbrook", "village", "dance"]},
@@ -186,6 +189,13 @@
     {"id": "music.emberwood_day", "category": "music", "gen": "music5:emberwood_day", "seed": 215, "loop": true, "target": -24, "tags": ["music", "explore", "emberwood", "kingdom", "day", "forest", "6/8", "whistle"]},
     {"id": "music.mirefen_day", "category": "music", "gen": "music5:mirefen_day", "seed": 216, "loop": true, "target": -24, "tags": ["music", "explore", "mirefen", "kingdom", "day", "swamp", "bassoon", "drone"]},
     {"id": "music.sunreach_day", "category": "music", "gen": "music5:sunreach_day", "seed": 217, "loop": true, "target": -24, "tags": ["music", "explore", "sunreach", "kingdom", "day", "bright", "strum", "tambourine"]},
+    {"id": "music.frosthaven_night", "category": "music", "gen": "music7:frosthaven_night", "seed": 221, "loop": true, "target": -24, "tags": ["music", "explore", "frosthaven", "kingdom", "night", "snow", "celesta", "choir"]},
+    {"id": "music.zephyrcliff_night", "category": "music", "gen": "music7:zephyrcliff_night", "seed": 222, "loop": true, "target": -24, "tags": ["music", "explore", "zephyrcliff", "kingdom", "night", "cliffs", "phrygian", "drone", "bell"]},
+    {"id": "music.drakonia_night", "category": "music", "gen": "music7:drakonia_night", "seed": 223, "loop": true, "target": -24, "tags": ["music", "explore", "drakonia", "kingdom", "night", "forge", "low brass", "heartbeat"]},
+    {"id": "music.xanthe_night", "category": "music", "gen": "music7:xanthe_night", "seed": 224, "loop": true, "target": -24, "tags": ["music", "explore", "xanthe", "kingdom", "night", "lydian", "celesta", "choir"]},
+    {"id": "music.emberwood_night", "category": "music", "gen": "music7:emberwood_night", "seed": 225, "loop": true, "target": -24, "tags": ["music", "explore", "emberwood", "kingdom", "night", "forest", "6/8", "alto flute"]},
+    {"id": "music.mirefen_night", "category": "music", "gen": "music7:mirefen_night", "seed": 226, "loop": true, "target": -24, "tags": ["music", "explore", "mirefen", "kingdom", "night", "swamp", "bassoon", "drone"]},
+    {"id": "music.sunreach_night", "category": "music", "gen": "music7:sunreach_night", "seed": 227, "loop": true, "target": -24, "tags": ["music", "explore", "sunreach", "kingdom", "night", "warm", "alto flute", "celesta"]},
     {"id": "music.reprise_solo", "category": "reprise", "gen": "music4:reprise_solo", "seed": 161, "tags": ["music", "reprise", "menu theme", "harp", "calm", "one shot"]},
     {"id": "music.reprise_night", "category": "reprise", "gen": "music4:reprise_night", "seed": 162, "target": -23, "tags": ["music", "reprise", "menu theme", "flute", "night", "calm", "one shot"]},
     {"id": "music.reprise_travel", "category": "reprise", "gen": "music4:reprise_travel", "seed": 163, "tags": ["music", "reprise", "menu theme", "travel", "strings", "one shot"]},
@@ -235,6 +245,7 @@
     {"id": "amb.swamp_night", "category": "ambience", "gen": "amb3:swamp_night", "seed": 9218, "loop": true, "tags": ["ambience", "swamp", "marsh", "night", "frogs", "toads"]},
     {"id": "amb.coast_night", "category": "ambience", "gen": "amb3:coast_night", "seed": 9219, "loop": true, "tags": ["ambience", "coast", "sea", "shore", "night", "waves", "buoy"]},
     {"id": "amb.mountains_night", "category": "ambience", "gen": "amb3:mountains_night", "seed": 9220, "loop": true, "tags": ["ambience", "mountains", "night", "wind", "cold", "wolves"]},
+    {"id": "amb.mountains_day", "category": "ambience", "gen": "amb3:mountains_day", "seed": 9223, "loop": true, "tags": ["ambience", "mountains", "day", "wind", "eagle", "goat bells"]},
     {"id": "amb.town_night", "category": "ambience", "gen": "amb3:town_night", "seed": 9221, "loop": true, "tags": ["ambience", "town", "city", "night", "street", "watch", "bell"]},
     {"id": "amb.cellar", "category": "ambience", "gen": "amb3:cellar", "seed": 9222, "loop": true, "target": -27, "tags": ["ambience", "cellar", "indoor", "underground", "drips", "rats"]},
 

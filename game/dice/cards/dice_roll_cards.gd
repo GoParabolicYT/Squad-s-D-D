@@ -42,9 +42,10 @@ var feed := DiceTableFeed.new()
 var lifetime := LIFETIME
 ## For tests and previews: {"reduce_motion": bool, "reduce_flashes": bool}. Otherwise the Settings autoload.
 var comfort_overrides: Dictionary = {}
-var column: VBoxContainer
+var column: BoxContainer
 var more_label: Label
 
+var _external := false               # the cards live in a column the screen made (use_column)
 var _corner: Corner = CORNER_TOP_LEFT
 var _margin := Vector2(452.0, 96.0)
 var _net: Node = null
@@ -65,12 +66,16 @@ var _bold: Font
 var _banner: Font
 
 
-## Adds the cards over `parent` (full rect; only the cards take the mouse) and follows `net` (the Net
-## autoload when null and there is one).
+## Adds the cards to `parent` and follows `net` (the Net autoload when null and there is one). A plain
+## Control: the cards cover it (full rect; only the cards take the mouse) in a column at a corner (place()).
+## A BoxContainer made for them (GameTableScreen.roll_cards_slot): the cards go straight into it, centred.
 static func attach(parent: Control, net: Node = null) -> DiceRollCards:
 	var cards := DiceRollCards.new()
 	parent.add_child(cards)
-	cards.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if parent is BoxContainer:
+		cards.use_column(parent as BoxContainer)
+	else:
+		cards.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var n := net if net != null else _autoload_net()
 	if n != null:
 		cards.bind_net(n)
@@ -86,7 +91,8 @@ func _init() -> void:
 	bold.font_weight = 650
 	_bold = bold
 	_banner = UiTokens.banner_font()
-	column = VBoxContainer.new()
+	var own := VBoxContainer.new()
+	column = own
 	column.name = "Column"
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override(&"separation", UiTokens.SPACE_2 - 2)
@@ -109,11 +115,27 @@ func _init() -> void:
 
 
 ## Where the column of cards sits: a corner and the gap from it (px). Default: top left, (452, 96), clear of
-## the table's left column and top bar.
+## the table's left column and top bar. (Not used with use_column.)
 func place(at: Corner, margin: Vector2 = Vector2(UiTokens.SPACE_4, UiTokens.SPACE_4)) -> void:
 	_corner = at
 	_margin = margin
 	_place()
+
+
+## Puts the cards in a column the screen made for them (newest first, each centred) instead of this
+## control's own. This control then hides itself and only keeps the cards' timers and tweens.
+func use_column(box: BoxContainer) -> void:
+	if box == column or box == null:
+		return
+	_external = true
+	visible = false  # takes no room in the box
+	more_label.get_parent().remove_child(more_label)
+	box.add_child(more_label)
+	more_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	more_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if column != null and column.get_parent() == self:
+		column.queue_free()
+	column = box
 
 
 # ------------------------------------------------------------------------------------------------ the table
@@ -141,6 +163,17 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	_unbind_seat()
 	feed.unbind(true)
+
+
+func _notification(what: int) -> void:
+	# Cards living in someone else's column go with this control (their tweens call back into it).
+	if what == NOTIFICATION_PREDELETE and _external:
+		for card: Dictionary in _cards:
+			var slot: Variant = card.get("slot")
+			if slot is Node and is_instance_valid(slot):
+				(slot as Node).queue_free()
+		if is_instance_valid(more_label):
+			more_label.queue_free()
 
 
 func _bind_seat(s: ClientSession) -> void:
@@ -568,9 +601,9 @@ func _make_card(entry: Dictionary, key: String) -> Dictionary:
 	var result: Dictionary = entry.get("result", {}) if entry.get("result") is Dictionary else {}
 	if not str(result.get("advantage_note", "")).is_empty():
 		tip.append(str(result["advantage_note"]))
-	var origin := source_note(str(entry.get("source", "")))
-	if not origin.is_empty():
-		tip.append(origin)
+	var came_from := source_note(str(entry.get("source", "")))
+	if not came_from.is_empty():
+		tip.append(came_from)
 	body.tooltip_text = "\n".join(tip)
 	var parts := PackedStringArray([who, label, str(total)])
 	if not word.is_empty():
@@ -992,6 +1025,8 @@ func _pill(c: Color) -> StyleBoxFlat:
 # ------------------------------------------------------------------------------------------------ the column
 
 func _place() -> void:
+	if _external:
+		return
 	var right := _on_right()
 	var bottom := _corner == CORNER_BOTTOM_LEFT or _corner == CORNER_BOTTOM_RIGHT
 	var preset := Control.PRESET_TOP_LEFT
@@ -1018,6 +1053,8 @@ func _on_right() -> bool:
 func _push(card: Dictionary) -> void:
 	var slot: Control = card["slot"]
 	var body: Control = card["body"]
+	if _external:
+		slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(slot)
 	column.move_child(slot, 0)
 	_cards.push_front(card)

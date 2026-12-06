@@ -20,7 +20,10 @@ import datetime
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CAMP = os.path.join(ROOT, "campaign")
@@ -433,15 +436,37 @@ def main():
     detail["flags"] = fl.items
     os.makedirs(PRIV, exist_ok=True)
     if not counts_only:
-        with open(FULL, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(detail, f, indent=1, ensure_ascii=False)
-        with open(os.path.join(PRIV, "orders_detail.json"), "w", encoding="utf-8", newline="\n") as f:
-            json.dump({"generated": detail["generated"], "about": "Open flags per order (docs/qa/orders.json), with story specifics. Private: never commit.", "orders": order_rows}, f, indent=1, ensure_ascii=False)
-        with open(COUNTS, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(counts, f, indent=1)
-            f.write("\n")
+        write_atomic(FULL, json.dumps(detail, indent=1, ensure_ascii=False))
+        write_atomic(os.path.join(PRIV, "orders_detail.json"), json.dumps({"generated": detail["generated"], "about": "Open flags per order (docs/qa/orders.json), with story specifics. Private: never commit.", "orders": order_rows}, indent=1, ensure_ascii=False))
+        write_atomic(COUNTS, json.dumps(counts, indent=1) + "\n")
     print(json.dumps(counts, indent=1))
     return 1 if (by_sev.get("P0", 0) or by_sev.get("P1", 0)) else 0
+
+
+def write_atomic(path, text):
+    """Project rule 13: write shared files atomically. The text goes to a file in the system temp folder (outside the tree, so a
+    half-written file never shows up for a reader or for `git add -A`), then is renamed over the target in one step. Retries a
+    few times when a reader holds the target open (Windows)."""
+    fd, tmp = tempfile.mkstemp(prefix="lantern_qa_", suffix=".part", dir=tempfile.gettempdir())
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                tmp = ""
+                return
+            except PermissionError:
+                time.sleep(0.25 * (attempt + 1))
+            except OSError:   # another drive: copy next to the target under a temporary name, then rename (rare)
+                side = path + ".part"
+                shutil.copyfile(tmp, side)
+                os.replace(side, path)
+                return
+        raise PermissionError("could not replace " + path)
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
 
 
 if __name__ == "__main__":

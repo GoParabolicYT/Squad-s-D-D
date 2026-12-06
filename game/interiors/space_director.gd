@@ -112,6 +112,11 @@ func _apply_sound(map_id: String) -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio == null or link == null or map_id.is_empty():
 		return
+	# D2-SYS-72: the Audio director is the only writer of music and ambience. It is told which map this
+	# screen shows and works out its sound itself (this space's own "ambience"/"music" first, see sound_for).
+	if audio.has_method(&"show_space"):
+		audio.call(&"show_space", map_id)
+		return
 	var s := sound_for(link.state(), map_id)
 	if not String(s["ambience"]).is_empty() and audio.has_method(&"set_ambience_scene"):
 		audio.call(&"set_ambience_scene", String(s["ambience"]))

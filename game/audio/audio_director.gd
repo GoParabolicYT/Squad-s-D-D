@@ -44,6 +44,9 @@ const LAYER_SUFFIX := "_hi"
 ## State roots whose changes can move the table's sound (AudioPlace reads them).
 const WATCHED: Array[String] = ["table", "interiors", "combat", "audio", "powers", "calendar", "overland", "heroes"]
 const CUE_EVENT := "audio.cue.played"
+## Events whose sound the director plays itself (D2-SYS-71): a fight's log lines, map items (fires, traps).
+const COMBAT_LOGGED := "combat.log.added"
+const TABLE_ITEM := "table.item."
 const AUDIO_SET := &"audio.set"
 const AUDIO_CUE := &"audio.cue"
 ## The table helpers are loaded when first needed, never referenced by class name: this autoload must load even
@@ -64,6 +67,8 @@ var combat_kind := ""
 var region := ""
 ## The place the table's sound follows (AudioPlace.resolve), {} away from the table.
 var place: Dictionary = {}
+## The map this PC's screen shows (show_space), "" for the table's place.
+var shown_space := ""
 ## Random spots on top of the ambience (off for the Sound Test and tests that count players).
 var spots_enabled := true
 
@@ -102,6 +107,8 @@ var _refresh_queued := false
 var _last_region := ""
 var _last_time := ""
 var _last_sting_ms := -1000000
+var _last_sting_id := ""
+var _last_voice_ms := -1000000
 var _helpers: Dictionary[String, Object] = {}
 
 
@@ -404,10 +411,13 @@ func play_sting(id: String) -> bool:
 		push_warning("Audio: no sting called \"%s\"" % id)
 		return false
 	var sid := ids[0]
+	if sid == _last_sting_id and Time.get_ticks_msec() - _last_sting_ms < 1000:
+		return false  # the same sting from two places at once (the battle screen and the table): play it once
 	var entry: Dictionary = _sounds[sid]
 	var stream := _pick(sid, entry)
 	if stream == null:
 		return false
+	_last_sting_id = sid
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = StringName(entry.get("bus", BUS_MUSIC))
@@ -473,7 +483,8 @@ func soundboard(cue: String) -> bool:
 	if reg is Object and not bool((reg as Object).call(&"has_command", AUDIO_SET)):
 		return play_cue(cue)  # a table without the audio module (core/modules.gd): at least the DM hears it
 	if c.has("music") or c.has("ambience"):
-		var payload := {"space": String(_helper_call(PLACE_PATH, &"space", [st], "*"))}
+		var here := shown_space if not shown_space.is_empty() else String(_helper_call(PLACE_PATH, &"space", [st], "*"))
+		var payload := {"space": here}
 		if c.has("music"):
 			payload["music"] = String(c["music"])
 			payload["combat"] = bool(_helper_call(PLACE_PATH, &"in_combat", [st], false))
@@ -723,10 +734,23 @@ func unfollow_store() -> void:
 	combat_kind = ""
 	region = ""
 	_intense = false
+	shown_space = ""
 
 
 func is_following() -> bool:
 	return _store != null and is_instance_valid(_store)
+
+
+## The map this PC's screen shows ("" = the table's place, InteriorModule.view_for). SpaceDirector calls this
+## when it swaps the shown map, instead of setting the ambience itself: this director is the only one that
+## writes music and ambience (D2-SYS-72), so two writers can't crossfade against each other.
+func show_space(map_id: String) -> void:
+	if map_id == shown_space:
+		return
+	shown_space = map_id
+	if is_following() and not _refresh_queued:
+		_refresh_queued = true
+		refresh_place.call_deferred()
 
 
 ## Works out the place again and moves the music and ambience to it (with crossfades; nothing changes when
@@ -736,7 +760,7 @@ func refresh_place() -> void:
 	var st := _state()
 	if st.is_empty():
 		return
-	var resolved: Variant = _helper_call(PLACE_PATH, &"resolve", [st, _mix], {})
+	var resolved: Variant = _helper_call(PLACE_PATH, &"resolve", [st, _mix, shown_space], {})
 	if not (resolved is Dictionary) or (resolved as Dictionary).is_empty():
 		return
 	var p: Dictionary = resolved
@@ -813,6 +837,8 @@ func _on_store_changed(path: String) -> void:
 
 
 func _on_store_events(evts: Array) -> void:
+	var rested := false
+	var moments: Array[String] = []   # fire and traps: each at most once a batch
 	for e: Variant in evts:
 		var o: Object = e
 		if o == null:
@@ -825,8 +851,131 @@ func _on_store_events(evts: Array) -> void:
 			if n > _cue_seen:
 				_cue_seen = n
 				play_cue(String(payload.get("cue", "")))
-		elif t.begins_with("character.rest") and String(payload.get("kind", payload.get("rest", ""))) == "long":
-			play_reprise()
+			continue
+		if _is_replay(o):
+			continue  # undo and redo replay a change: no cries, flames or traps again
+		if _is_long_rest(o, t, payload):
+			rested = true
+		elif t == COMBAT_LOGGED and payload.get("entry") is Dictionary:
+			_on_fight_line(payload["entry"])
+		elif t.begins_with(TABLE_ITEM) and _here(String(payload.get("map", ""))):
+			var m := _table_moment(t, payload)
+			if not m.is_empty() and not moments.has(m):
+				moments.append(m)
+	if moments.has("fire.ignite"):
+		moments.erase("fire.extinguish")   # a fire spreading and one burning out in the same step
+	for m: String in moments:
+		play(m)
+	if rested:
+		play_reprise()   # once, however many heroes rested in this batch
+
+
+## What a map item change sounds like (D2-SYS-71): a fire lit or put out (FireModule "fires"), a trap going off
+## (TrapModule "traps" turning "sprung"). "" for anything else.
+func _table_moment(t: String, payload: Dictionary) -> String:
+	var coll := String(payload.get("coll", ""))
+	if coll == "fires":
+		if t == TABLE_ITEM + "added":
+			return "fire.ignite"
+		if t == TABLE_ITEM + "removed":
+			return "fire.extinguish"
+	elif coll == "traps" and t == TABLE_ITEM + "changed":
+		var after: Variant = payload.get("after", {})
+		if after is Dictionary and bool((after as Dictionary).get("sprung", false)):
+			return String(_helper_call(PLACE_PATH, &"trap_moment",
+				[_state(), String(payload.get("map", "")), String(payload.get("id", ""))], "trap.snare"))
+	return ""
+
+
+## Is a map the one this PC hears? (a fire on a map nobody here looks at stays quiet)
+func _here(map_id: String) -> bool:
+	return place.is_empty() or map_id.is_empty() or String(place.get("space", "")) == map_id
+
+
+## A fight's log line (CombatModule "combat.log.added"): the creatures' voices from audio_mix.json
+## "creature_voices" (a cry when the fight starts, on attacking, on being hurt, on dying) and the victory or
+## defeat sting when it ends. Every PC works out the same from its own copy: chances come from the line's id.
+func _on_fight_line(entry: Dictionary) -> void:
+	if bool(entry.get("secret", false)):
+		return
+	var cfg: Dictionary = _mix.get("creature_voices", {})
+	var st := _state()
+	var kind := String(entry.get("kind", ""))
+	var line_id := String(entry.get("id", ""))
+	if kind == "start":
+		var opening: Variant = _helper_call(PLACE_PATH, &"main_voice_set", [st, cfg], {})
+		if opening is Dictionary:
+			_voice(opening, "start", line_id, cfg)
+		return
+	if kind == "end":
+		var how := String(_helper_call(PLACE_PATH, &"fight_outcome", [st], ""))
+		if how == "won":
+			play(&"encounter.victory")
+		elif how == "lost":
+			play(&"encounter.defeat")
+		return
+	var fx: Dictionary = entry.get("fx", {}) if entry.get("fx") is Dictionary else {}
+	var fx_kind := String(fx.get("kind", ""))
+	var target := String(fx.get("target", entry.get("target", "")))
+	var text := String(entry.get("text", ""))
+	if kind == "reveal" and not target.is_empty():
+		# hidden creatures break cover (an ambush): the first of them cries out
+		var revealed: Variant = _helper_call(PLACE_PATH, &"voice_set", [st, target, cfg], {})
+		if revealed is Dictionary:
+			_voice(revealed, "start", line_id, cfg)
+		return
+	if not target.is_empty() and (text.contains(" drops") or text.contains(" dies")):
+		var dying: Variant = _helper_call(PLACE_PATH, &"voice_set", [st, target, cfg], {})
+		if dying is Dictionary and _voice(dying, "death", line_id, cfg):
+			return
+	if fx_kind in ["hit", "crit", "miss"]:
+		var attacker := String(fx.get("attacker", entry.get("actor", "")))
+		var by: Variant = _helper_call(PLACE_PATH, &"voice_set", [st, attacker, cfg], {}) if not attacker.is_empty() else {}
+		if by is Dictionary and _voice(by, "attack", line_id, cfg):
+			return
+		if fx_kind != "miss" and not target.is_empty():
+			var hurt: Variant = _helper_call(PLACE_PATH, &"voice_set", [st, target, cfg], {})
+			if hurt is Dictionary:
+				_voice(hurt, "hurt", line_id, cfg)
+
+
+## Plays one of a voice set's sounds for `role` (start, attack, hurt, death), with that role's chance (from
+## the line id, so every PC agrees) and a short gap between voices (deaths always speak).
+func _voice(vset: Dictionary, role: String, line_id: String, cfg: Dictionary) -> bool:
+	var ids: Array = vset.get(role, []) if vset.get(role) is Array else []
+	if ids.is_empty():
+		return false
+	var chance := float((cfg.get("chance", {}) as Dictionary).get(role, 1.0))
+	var roll := float(absi(hash(line_id + role)) % 1000) / 1000.0
+	if roll >= chance:
+		return false
+	var now := Time.get_ticks_msec()
+	if role != "death" and now - _last_voice_ms < int(float(cfg.get("gap_s", 1.2)) * 1000.0):
+		return false
+	var pick := String(ids[absi(hash(line_id)) % ids.size()])
+	if not play(pick, null, float(cfg.get("volume_db", -3.0))):
+		return false
+	_last_voice_ms = now
+	return true
+
+
+func _is_replay(o: Object) -> bool:
+	for field: String in ["undoes", "redoes"]:
+		var v: Variant = o.get(field)
+		if v is String and not (v as String).is_empty():
+			return true
+	return false
+
+
+## A long rest, as CharacterModule records it: a sheet change whose "what" says "<name> took a long rest" (one per
+## hero; a rest waiting for the DM's approval says "Asked the DM: ..." and doesn't count). Undo and redo don't count.
+func _is_long_rest(o: Object, t: String, payload: Dictionary) -> bool:
+	if _is_replay(o):
+		return false
+	if t.begins_with("character.rest"):
+		return String(payload.get("kind", "")) in ["long", "long_rest"]
+	var what := String(payload.get("what", ""))
+	return t.begins_with("character.") and what.contains("took a long rest") and not what.begins_with("Asked the DM")
 
 
 func _state() -> Dictionary:

@@ -10,6 +10,9 @@ var _kind := "short_rest"
 var _rolls: Array = []
 var _dice_box: VBoxContainer
 var _whole_party: CheckBox
+## Hit dice still being rolled on the DM's table (a player's rolls): "Finish the rest" waits for them.
+var _rolling: Array[int] = []
+var _ok: Button
 
 
 func setup(l: SheetLink, character_id: String, kind: String = "") -> void:
@@ -38,12 +41,16 @@ func setup(l: SheetLink, character_id: String, kind: String = "") -> void:
 	ok.custom_minimum_size = Vector2(140, UiTokens.TARGET_MIN)
 	ok.pressed.connect(_confirm)
 	buttons.add_child(ok)
+	_ok = ok
 	_refresh()
 
 
 func _refresh() -> void:
 	for c in _dice_box.get_children():
 		c.queue_free()
+	if _ok != null:
+		_ok.disabled = not _rolling.is_empty()
+		_ok.tooltip_text = "Wait for the dice on the DM's table." if not _rolling.is_empty() else "Finish the rest: heal what you rolled, and features come back."
 	if _kind != "short_rest":
 		_dice_box.add_child(SheetKit.label("Everything comes back. If the rest is interrupted, the DM can undo it.", &"Caption", true))
 		return
@@ -55,14 +62,17 @@ func _refresh() -> void:
 	for die: Variant in dice:
 		var info: Dictionary = dice[die]
 		var spent_now := _rolls.filter(func(x: Variant) -> bool: return int((x as Dictionary)["die"]) == int(die)).size()
-		var left := int(info["total"]) - int(info["spent"]) - spent_now
+		var left := int(info["total"]) - int(info["spent"]) - spent_now - _rolling.count(int(die))
 		var row := SheetKit.hbox()
 		row.add_child(SheetKit.label("d%s: %d left" % [die, left]))
 		var die_n := int(die)
 		var b := SheetKit.button("Roll a d%d %+d" % [die_n, con], func() -> void: _roll(die_n))
 		b.disabled = left <= 0
+		b.tooltip_text = "Roll one hit die: you heal the roll plus your Constitution modifier when you finish." if left > 0 else "No hit dice of this size left: a long rest brings half of them back."
 		row.add_child(b)
 		_dice_box.add_child(row)
+	if not _rolling.is_empty():
+		_dice_box.add_child(SheetKit.label("Rolling on the DM's table…", &"Muted"))
 	if not _rolls.is_empty():
 		var total := 0
 		for r: Variant in _rolls:
@@ -70,12 +80,21 @@ func _refresh() -> void:
 		_dice_box.add_child(SheetKit.label("Rolled: %s → +%d HP when you finish" % [", ".join(PackedStringArray(_rolls.map(func(x: Variant) -> String: return str((x as Dictionary)["roll"])))), total], &"Muted"))
 
 
+## The die counts when its result is known: at once, or when the DM's PC answers a player's roll. "Finish
+## the rest" waits for rolls still on the DM's table.
 func _roll(die: int) -> void:
-	var r := link.roll({"kind": "hit_die", "label": "Hit die (d%d)" % die, "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "hit_die"})
-	var kept: Array = r.get("kept", [])
-	if not kept.is_empty():
-		_rolls.append({"die": die, "roll": int(kept[0])})
+	_rolling.append(die)
+	link.roll_then({"kind": "hit_die", "label": "Hit die (d%d)" % die, "formula": "1d%d" % die, "mode": "normal", "character": id, "stat": "hit_die"},
+		func(r: Dictionary) -> void: _rolled(die, r))
 	_refresh()
+
+
+func _rolled(die: int, r: Dictionary) -> void:
+	_rolling.erase(die)
+	var kept: Array = r.get("kept", [])
+	_rolls.append({"die": die, "roll": int(kept[0]) if not kept.is_empty() else int(r.get("total", 0))})
+	if is_inside_tree():
+		_refresh()
 
 
 func _confirm() -> void:

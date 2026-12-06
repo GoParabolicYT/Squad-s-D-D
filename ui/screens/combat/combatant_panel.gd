@@ -106,7 +106,13 @@ func _economy(c: Dictionary, is_current: bool) -> void:
 		r.add_child(CombatUi.pip(label_text, have, "%s: %s. Click to mark it %s." % [label_text, "still there" if have else "used", "used" if have else "back"],
 			func() -> void: link.request(CombatModule.ECONOMY, {"id": id, "what": w, "value": 0 if have else 1})))
 	if eco.has("movement"):
-		r.add_child(CombatUi.label("  %d ft. to move" % int(eco["movement"]), &"Muted", false, "Movement left this turn"))
+		r.add_child(CombatUi.label("  %d ft. to move" % CombatState.movement_left(link.state(), c), &"Muted", false, "Movement left this turn (its token's moves since the turn began are taken off)"))
+	if is_current and CombatState.has_condition(link.state(), c, "prone"):
+		var half := floori(CombatState.speed(link.state(), c) / 2.0)
+		var up := CombatUi.button("Stand up (%d ft)" % half, &"", func() -> void: link.request(CombatModule.STAND, {"id": id}),
+			"Standing up from prone costs half its speed in movement.")
+		up.name = "StandUp"
+		r.add_child(up)
 	if int(eco.get("attacks_left", 0)) > 0:
 		r.add_child(CombatUi.label("  %d attack%s left in the Attack action" % [int(eco["attacks_left"]), "" if int(eco["attacks_left"]) == 1 else "s"], &"Muted"))
 
@@ -236,6 +242,7 @@ func _actions(state: Dictionary, c: Dictionary, dm: bool) -> void:
 	if c.get("stat") is Dictionary and not (c["stat"] as Dictionary).is_empty():
 		if dm:
 			_contests()
+			_after_hit()  # a Charge or Pounce to add to the hit
 		stat_panel = MonsterStatPanel.new()
 		add_child(stat_panel)
 		stat_panel.show_combatant(c, state)

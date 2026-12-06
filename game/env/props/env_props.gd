@@ -59,6 +59,36 @@ static func flames(node: Node3D) -> Array[Vector3]:
 	return out
 
 
+## The table's entry point (PropBuilder.build delegates here first): the kind as a real model, or {} when the
+## kind has no model variant on this PC (then the table builds its shapes as before). rec is the table's prop
+## record ("seed", "id", "color"); size comes from the kind's table def (cells). Returns {"node": Node3D,
+## "flames": Array[Vector3]} in the same frame PropBuilder.build uses: standing on y = 0, facing +z.
+static func build_for_table(def_id: String, rec: Dictionary) -> Dictionary:
+	var vs: Variant = kind(def_id).get("variants", [])
+	if not (vs is Array):
+		return {}
+	var ready: Array[int] = []
+	for i in (vs as Array).size():
+		var v: Variant = (vs as Array)[i]
+		if v is Dictionary and deps_ok(String((v as Dictionary).get("scene", ""))):
+			ready.append(i)
+	if ready.is_empty():
+		return {}
+	var size: Variant = PropBuilder.def(def_id).get("size", [1, 1])
+	var cells := Vector2.ONE
+	if size is Array and (size as Array).size() >= 2:
+		cells = Vector2(float((size as Array)[0]), float((size as Array)[1]))
+	var seed := int(rec.get("seed", 0))
+	if seed == 0:
+		seed = hash(String(rec.get("id", def_id)))
+	var pick: int = ready[absi(seed) % ready.size()]
+	var node := EnvLibrary.build(def_id, {"footprint_m": cells * 1.524, "variant": pick}, seed)
+	if node == null:
+		return {}
+	apply_tint(node, def_id, String(rec.get("color", "")))
+	return {"node": node, "flames": flames(node)}
+
+
 ## Tints the cloth (or paint) of a tintable kind to the table's "color" (hex, "" leaves it). The kind's
 ## "tint" list names the materials it applies to; other kinds are left alone.
 static func apply_tint(node: Node, kind_id: String, color_hex: String) -> void:

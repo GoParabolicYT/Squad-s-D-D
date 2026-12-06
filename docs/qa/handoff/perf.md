@@ -1,6 +1,6 @@
 # Handoff: stream perf
 
-Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). Last update 06:10.
+Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). Last update 07:00.
 Measurements and method: [baseline.md](../perf/baseline.md). Tickets with status: [tickets.md](../perf/tickets.md).
 Engine threads: [threading.md](../perf/threading.md). Tier checklist: [graphics_tiers.md](../perf/graphics_tiers.md).
 Budgets: [docs/data/perf_budget.json](../../data/perf_budget.json).
@@ -32,7 +32,9 @@ Budgets: [docs/data/perf_budget.json](../../data/perf_budget.json).
 
 ### 1. Physics-thread and occlusion-culling A/B (for the project.godot lines)
 
-- **State:** not run (QA's clean soak owned the GPU 06:00-06:40).
+- **Landed:** `[threading] worker_pool/low_priority_thread_ratio=0.5` is in project.godot (orchestrator, 06:30).
+  Render thread stays Safe (Separate measured 5-10x worse).
+- **State:** runs started 06:53 (batch in the perf mirror; results go into threading.md).
 - **Next step:** in the perf mirror write `override.cfg` with `[physics]\n3d/run_on_separate_thread=true`, run
   `--target=dice` twice with and twice without; then `[rendering]\nocclusion_culling/use_occlusion_culling=true` on
   `--target=overland` and `--target=table_crowd`. Delete `override.cfg` afterwards.
@@ -44,14 +46,36 @@ Budgets: [docs/data/perf_budget.json](../../data/perf_budget.json).
 - **Next step:** `--target=overland --fx_sweep`, `--target=dice`, `--target=interior --map=<clearing id> --fx_sweep`;
   fill the after rows in baseline.md.
 
-### 3. True-native 3D on 4K screens with 150 % interface (decision for the owner)
+### 3. True-native 3D on 4K screens with 150 % interface
 
-- **State:** measured and sent to the orchestrator (06:02): CinematicView's SubViewport is sized in UI units, so on a
-  4K/150 % screen the 3D band renders at 1/1.5 per axis. The exact lines for ui_shell are in that message; the cost is
-  ~2.25x the 3D pixels on such screens. Measure it with `--set=display/ui_scale_auto:false,display/ui_scale:1.0` if the
-  owner wants the fix.
+- **Decided (orchestrator 06:20): true native.** The exact `CinematicView._layout()` lines went to ui_shell: the
+  container is sized `shown.size * content_scale_factor` and scaled back by `1 / content_scale_factor`, so the
+  SubViewport renders in physical pixels. Cost measured with `--set=display/ui_scale_auto:false,display/ui_scale:1.0`
+  (the same pixels as the fix) on the cabin menu: see baseline.md.
 
-### 4. Tickets waiting on other streams
+### 4. PERF-012: the shader baker (decided: after the pause)
+
+- **What:** bake the shaders into the exported pack so a friend's first launch doesn't compile them.
+- **Exact change:** `export_presets.cfg` line 42 `shader_baker/enabled=false` -> `shader_baker/enabled=true`, and
+  `tools/release/build.ps1` line 189 without `--headless` (the baker needs the GPU driver):
+  `$export = Invoke-Tool $Godot @("--path", $mirror, "--export-release", "Windows Desktop", (Join-Path $stage "Lantern.exe")) $exportLog`
+- **How to test:** one export in the publish mirror: no shader-baker warning in the export log; the .pck grows by
+  the baked shaders; a first launch of the build logs far fewer pipeline compiles (`perf_probe` reports
+  `pipelines_by_kind_loading`). Risk: a longer export and an editor window during it.
+
+### 5. PERF-013 follow-up (release / table)
+
+- **Done (06:40):** `core/release/campaign_assets.gd` mipmaps every run-time image; worker reads via `request()` /
+  `is_ready()` and `scene_from_glb_async()` / `scene_async_ready()` / `scene_async_take()`; tests in
+  `tests/unit/test_perf_campaign_assets.gd` (6, green with test_release*, test_dm_pack*, test_vault_service).
+- **Next exact step (not perf's files):** in `core/release/model_share.gd` `instantiate()`, replace the synchronous
+  `open_scene(path, key)` with `CampaignAssets.scene_from_glb_async(sha, ModelSeal.open(bytes, key))`, return null
+  (pawn + shimmer) until `scene_async_ready(sha)`, then `scene_async_take(sha)` into `_opened`. Decrypting can move
+  into the worker too.
+- **Must not break:** never `PackedScene.pack()` on a worker: packing reads meshes back from the RenderingServer,
+  which waits for the main thread, so a main thread waiting on that worker deadlocks.
+
+### 6. Tickets waiting on other streams
 
 PERF-005 walls (table), -006 overland (world), -009 fog redraw (table), -010 one shadow budget (table), -011 prewarm
 (table + loading), -012 shader baker (release), -013 runtime glTF on a worker (release), -014 combat copy (battle),

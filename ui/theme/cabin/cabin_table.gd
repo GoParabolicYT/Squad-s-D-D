@@ -152,7 +152,7 @@ func _board_game() -> void:
 		var mp: Vector2 = e[0]
 		mini.position = Vector3(mp.x, 0.0, mp.y)
 		mini.rotation.y = _rng.randf_range(-1.0, 1.0)
-		game.add_child(mini)
+		game.add_child(mini, true)
 		CabinKit.rest_on(mini, scene.room, surface)
 		CabinKit.mark_prop(mini)
 	# A compass and a pocket watch at the map's edge.
@@ -266,7 +266,7 @@ func _dice_tray(at: Vector3, turn_deg: float) -> float:
 	t.name = "DiceTrayPersonal"
 	t.position = at
 	t.rotation.y = deg_to_rad(turn_deg + _rng.randf_range(-8.0, 8.0))
-	root.add_child(t)
+	root.add_child(t, true)   # readable names (DiceTrayPersonal2...)
 	var leather := kit.pbr("brown_leather", {"triplanar": true, "tile": 0.3, "tint": Color(0.6, 0.38, 0.26), "fallback": Color(0.22, 0.12, 0.07)})
 	var felt := kit.plain(Color(0.08, 0.2, 0.14), 1.0, 0.0, {"noise": 8.0, "noise_strength": 0.3, "noise_scale": 30.0})
 	var size := Vector2(0.21, 0.15)

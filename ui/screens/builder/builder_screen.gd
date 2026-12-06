@@ -321,9 +321,12 @@ func _roll_scores() -> void:
 ## "4d4 * 10" style starting gold: the dice through the hook, then the multiplier.
 func _roll_gold(formula: String) -> void:
 	var mult := int(formula.get_slice("*", 1).strip_edges()) if formula.contains("*") else 1
-	var r := link.roll({"kind": "custom", "label": "Starting gold", "formula": formula.get_slice("*", 0).strip_edges(), "mode": "normal", "character": "", "stat": "gold"})
-	draft["gold"] = int(r.get("total", 0)) * maxi(1, mult)
-	_render()
+	# Recorded when the result is known: at once, or when the DM's PC answers a player's roll at a table.
+	link.roll_then({"kind": "custom", "label": "Starting gold", "formula": formula.get_slice("*", 0).strip_edges(), "mode": "normal", "character": "", "stat": "gold"},
+		func(r: Dictionary) -> void:
+			draft["gold"] = int(r.get("total", 0)) * maxi(1, mult)
+			if is_inside_tree():
+				_render())
 
 
 func _step_species() -> void:

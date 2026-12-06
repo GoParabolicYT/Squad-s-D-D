@@ -45,3 +45,26 @@ The sheet edits `sheet/proficiencies/skills` and `sheet/proficiencies/expertise`
 none -> proficient -> expertise). Today that works through `character.edit` (owner) and
 `character.dm.edit` (DM). Please keep `sheet/proficiencies/expertise` in the same field group as
 `sheet/proficiencies/skills` (data/field_groups.json), so a DM lock on proficiencies covers both.
+
+## 5. Restoring a hero from a player's copy (Phase 14)
+
+Players keep a copy of their own heroes on their PC (`HeroCopy`, `HeroCopyKeeper`). "Restore my hero"
+sends it back. A command that does it in one step, with the DM's approval for players:
+
+```
+character.copy.restore {id, record: {sheet, meta}, saved_at: ms}
+  DM: replaces the hero's sheet and the player's meta (notes, bio, appearance). One undoable step, audited
+      as "restored from a copy saved <date>".
+  The hero's player: goes into the approval flow (character.request.decide), so the DM sees the
+      differences first. DM-only paths (sheet/xp, sheet/xp_log, meta/level_grants, sheet/overrides) are
+      never taken from a player's copy.
+```
+
+`HeroCopy.restore` uses it as soon as `StateStore.registry.has_command(&"character.copy.restore")` is
+true. Until then it falls back to `character.dm.edit` (DM) or one `character.edit` per part (player).
+
+## 6. Wiring the keeper to the seat (phase1)
+
+On taking a PLAYER seat: `Store.add_child(HeroCopyKeeper.new(Store.seat.store, Store.seat.actor))`.
+On leaving the table: free it. Its `_exit_tree` writes a last copy. One line each way, routed through
+the orchestrator on 2026-12-06.

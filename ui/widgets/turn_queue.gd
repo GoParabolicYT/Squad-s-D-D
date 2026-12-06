@@ -417,17 +417,22 @@ func _ask_roll(d: Dictionary, note_text: String, contested: bool) -> void:
 	var dc := NumberField.new(15, 0, 40)
 	grid.add_child(Screen.label("DC (0 = none)" if not contested else "Their bonus"))
 	grid.add_child(dc)
+	# Both rows always join the dialog (a control never added to the tree would leak), shown as they apply.
 	var hidden := CheckBox.new()
 	hidden.text = "Keep the DC secret"
 	hidden.button_pressed = true
-	if not contested:
-		grid.add_child(Screen.label(""))
-		grid.add_child(hidden)
+	var hidden_label := Screen.label("")
+	grid.add_child(hidden_label)
+	grid.add_child(hidden)
+	hidden_label.visible = not contested
+	hidden.visible = not contested
 	var opponent := LineEdit.new()
 	opponent.placeholder_text = "Who they're up against, e.g. Guard's Perception"
-	if contested:
-		grid.add_child(Screen.label("Opponent"))
-		grid.add_child(opponent)
+	var opponent_label := Screen.label("Opponent")
+	grid.add_child(opponent_label)
+	grid.add_child(opponent)
+	opponent_label.visible = contested
+	opponent.visible = contested
 	var adv := LineEdit.new()
 	adv.placeholder_text = "Reasons for advantage, comma separated"
 	grid.add_child(Screen.label("Advantage"))

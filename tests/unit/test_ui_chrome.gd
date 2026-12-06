@@ -316,12 +316,18 @@ func test_fix_it_is_in_the_join_box_the_lobby_and_the_tables_menu() -> void:
 	var lobby := LobbyScreen.new()
 	_made.append(lobby)
 	lobby.is_dm = true
-	_made.append(_outermost(lobby._invite_card()))
+	var invite_card := lobby._invite_card()
+	_made.append(_outermost(invite_card))
+	for n: String in ["CopyCode", "CopyInvite", "NewCode", "ConnectionHelp", "FixIt"]:
+		assert_not_null(invite_card.find_child(n, true, false), "the invite card's %s has its own name (Help's Show me)" % n)
 	assert_not_null(lobby.fix_it, "the DM's invite card")
 	if lobby.fix_it != null:
 		assert_eq(lobby.fix_it.fixes[0], "cant_host", "the DM's list starts with hosting")
 	lobby.is_dm = false
-	_made.append(_outermost(lobby._you_card()))
+	var you_card := lobby._you_card()
+	_made.append(_outermost(you_card))
+	for n: String in ["RaiseHand", "StepAway", "XCard", "FixIt"]:
+		assert_not_null(you_card.find_child(n, true, false), "the You card's %s has its own name" % n)
 	assert_not_null(lobby.fix_it, "a player's own card")
 	if lobby.fix_it != null:
 		assert_eq(lobby.fix_it.fixes[0], "lobby_stuck")

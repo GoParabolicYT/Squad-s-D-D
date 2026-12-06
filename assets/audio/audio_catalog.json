@@ -2951,6 +2951,30 @@
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
+   "id": "sting.combat_monsters",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_monsters.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "monsters",
+    "ogre",
+    "giant"
+   ],
+   "seconds": [
+    3.608
+   ],
+   "source": "procedural: tools/audio/lantern_music6.py sting_combat_monsters (seed 196)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
    "id": "music.menu",
    "category": "music",
    "files": [
@@ -3427,6 +3451,54 @@
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
+   "id": "music.combat_monsters",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_monsters.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "monsters",
+    "ogre",
+    "troll",
+    "giant",
+    "brutes"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music6.py combat_monsters (seed 185)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_monsters_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_monsters_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "monsters",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music6.py combat_monsters_hi (seed 186)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
    "id": "music.greenhaven_day",
    "category": "music",
    "files": [
@@ -3799,6 +3871,189 @@
     104.348
    ],
    "source": "procedural: tools/audio/lantern_music5.py sunreach_day (seed 217)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.frosthaven_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_frosthaven_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "frosthaven",
+    "kingdom",
+    "night",
+    "snow",
+    "celesta",
+    "choir"
+   ],
+   "seconds": [
+    102.0
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py frosthaven_night (seed 221)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.zephyrcliff_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_zephyrcliff_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "zephyrcliff",
+    "kingdom",
+    "night",
+    "cliffs",
+    "phrygian",
+    "drone",
+    "bell"
+   ],
+   "seconds": [
+    102.857
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py zephyrcliff_night (seed 222)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.drakonia_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_drakonia_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "drakonia",
+    "kingdom",
+    "night",
+    "forge",
+    "low brass",
+    "heartbeat"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py drakonia_night (seed 223)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.xanthe_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_xanthe_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "xanthe",
+    "kingdom",
+    "night",
+    "lydian",
+    "celesta",
+    "choir"
+   ],
+   "seconds": [
+    109.091
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py xanthe_night (seed 224)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.emberwood_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_emberwood_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "emberwood",
+    "kingdom",
+    "night",
+    "forest",
+    "6/8",
+    "alto flute"
+   ],
+   "seconds": [
+    110.769
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py emberwood_night (seed 225)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.mirefen_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_mirefen_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "mirefen",
+    "kingdom",
+    "night",
+    "swamp",
+    "bassoon",
+    "drone"
+   ],
+   "seconds": [
+    112.0
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py mirefen_night (seed 226)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.sunreach_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_sunreach_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "sunreach",
+    "kingdom",
+    "night",
+    "warm",
+    "alto flute",
+    "celesta"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music7.py sunreach_night (seed 227)",
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
@@ -4835,6 +5090,152 @@
     70.0
    ],
    "source": "procedural: tools/audio/lantern_ambience3.py snow_hush (seed 9217)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.swamp_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_swamp_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "swamp",
+    "marsh",
+    "night",
+    "frogs",
+    "toads"
+   ],
+   "seconds": [
+    82.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py swamp_night (seed 9218)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.coast_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_coast_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "coast",
+    "sea",
+    "shore",
+    "night",
+    "waves",
+    "buoy"
+   ],
+   "seconds": [
+    86.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py coast_night (seed 9219)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.mountains_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_mountains_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "mountains",
+    "night",
+    "wind",
+    "cold",
+    "wolves"
+   ],
+   "seconds": [
+    90.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py mountains_night (seed 9220)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.mountains_day",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_mountains_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "mountains",
+    "day",
+    "wind",
+    "eagle",
+    "goat bells"
+   ],
+   "seconds": [
+    84.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py mountains_day (seed 9223)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.town_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_town_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "town",
+    "city",
+    "night",
+    "street",
+    "watch",
+    "bell"
+   ],
+   "seconds": [
+    76.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py town_night (seed 9221)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.cellar",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_cellar.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "cellar",
+    "indoor",
+    "underground",
+    "drips",
+    "rats"
+   ],
+   "seconds": [
+    68.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py cellar (seed 9222)",
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {

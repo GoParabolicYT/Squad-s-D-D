@@ -252,7 +252,7 @@ static func _bridge_stone(p: BuildingParts, r: Dictionary) -> void:
 	var bed := float(r.get("bed_y", -1.7))
 	var face := p.tinted(String(r.get("face_mat", "ashlar_moss")))
 	var trim := p.tinted(TRIM)
-	var flag := p.tinted("flagstone")
+	var flag := p.tinted(String(r.get("deck_mat", "cobble")))
 	var a := span * 0.5
 	var ys := bed + 0.25
 	var yc := deck_y - 0.62

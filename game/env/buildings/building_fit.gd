@@ -249,7 +249,7 @@ static func params_for_entry(entry: Dictionary, mpc: float = 1.524) -> Dictionar
 		"doors": doors, "interior": "none" if walk_in else "dark", "walk_in": walk_in}
 	if not windows.is_empty():
 		out["windows"] = windows
-	for key: String in ["chimney_side", "ground_h", "upper_h", "state", "roof", "roof_mat"]:
+	for key: String in ["chimney_side", "ground_h", "upper_h", "state", "roof", "roof_mat", "lived_in", "smoke"]:
 		if entry.has(key):
 			out[key] = entry[key]
 	var interior: Variant = entry.get("interior")

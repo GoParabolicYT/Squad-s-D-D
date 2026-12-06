@@ -10,7 +10,7 @@ extends TestCase
 ## The most controls without a tooltip each screen may have (measured 2026-12-06; only ever lower these).
 const CEILING := {
 	"PauseMenu (DM)": 0, "PauseMenu (player)": 0,
-	"GameTableScreen (practice)": 60, "JoinScreen": 12, "LobbyScreen": 40, "SettingsScreen": 60,
+	"GameTableScreen (practice)": 0, "JoinScreen": 0, "LobbyScreen": 0, "SettingsScreen": 0,
 	"HelpLayer": 0, "ActionTree": 0, "HelpBar": 0, "CoachRibbon": 0,
 }
 

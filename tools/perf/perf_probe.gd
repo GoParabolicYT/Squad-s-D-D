@@ -52,7 +52,12 @@ func _run() -> void:
 		for pair: String in String(_opts["set"]).split(",", false):
 			var kv := pair.split(":", true, 1)
 			if kv.size() == 2:
-				settings.call("set_value", kv[0], kv[1])
+				var v: Variant = kv[1]
+				if kv[1] == "true" or kv[1] == "false":
+					v = kv[1] == "true"
+				elif kv[1].is_valid_float():
+					v = kv[1].to_float()
+				settings.call("set_value", kv[0], v)
 	_window()
 	for i in 10:
 		await get_tree().process_frame
