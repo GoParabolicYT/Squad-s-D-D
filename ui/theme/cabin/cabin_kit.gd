@@ -20,11 +20,14 @@ var _cache: Dictionary = {}   # key -> Material or Texture2D or PackedScene
 # ------------------------------------------------------------------------------------------------ library files
 
 ## The file of one map of a Poly Haven texture set (map: "diff", "nor_gl", "arm", "disp"), or "" when absent.
+## (Some sets name their colour map "albedo" or "diffuse": "diff" finds those too.)
 func texture_path(id: String, map: String) -> String:
-	for r: String in RES:
-		var p := "%s%s/%s_%s_%s.jpg" % [PH, id, id, map, r]
-		if ResourceLoader.exists(p):
-			return p
+	var names: Array[String] = [map, "albedo", "diffuse"] if map == "diff" else [map]
+	for m: String in names:
+		for r: String in RES:
+			var p := "%s%s/%s_%s_%s.jpg" % [PH, id, id, m, r]
+			if ResourceLoader.exists(p):
+				return p
 	return ""
 
 

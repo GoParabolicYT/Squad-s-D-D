@@ -552,21 +552,27 @@
     "mistake",
     "ctrl z",
     "redo",
+    "ctrl y",
     "revert",
-    "go back"
+    "go back",
+    "put it back"
    ],
-   "summary": "Ctrl+Z takes back your last action on the table (the DM can take back anyone's); Ctrl+Y or Ctrl+Shift+Z puts it back.",
+   "summary": "Ctrl+Z takes back your last action (the DM can take back anyone's); Ctrl+Y or Ctrl+Shift+Z puts it back.",
    "steps": [
     "Click on the board so the table has the keyboard.",
-    "Press Ctrl+Z to take back your last action: a move, a drawing, a spell area, a wall.",
-    "Press Ctrl+Y (or Ctrl+Shift+Z) to redo it.",
-    "The DM's undo can also take back a player's action."
+    "Press Ctrl+Z to take back your last action: a move, a drawing, a spell area, a wall, a deleted token.",
+    "Press Ctrl+Z again to go further back, one action at a time.",
+    "Press Ctrl+Y (or Ctrl+Shift+Z) to redo what you just undid.",
+    "The DM's Ctrl+Z takes back the latest action at the table, whoever made it."
    ],
    "where": "Game table ▸ keyboard",
-   "keys": "Ctrl+Z",
+   "keys": "Ctrl+Z, Ctrl+Y",
    "tip": "Undoing a move doesn't hide again what your hero already saw.",
    "status": "ready",
    "see_also": [
+    "table.cant_undo",
+    "table.undo_buttons",
+    "table.delete_selected",
     "table.remove_template",
     "table.remove_wall"
    ]
@@ -2547,6 +2553,97 @@
    "status": "ready",
    "see_also": [
     "world.lift_carry"
+   ]
+  },
+  {
+   "id": "table.cant_undo",
+   "title": "Undo won't take back what I did",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "undo not working",
+    "cant undo",
+    "nothing to undo",
+    "only the dm can undo",
+    "redo not working",
+    "nothing to redo",
+    "ctrl z does nothing"
+   ],
+   "summary": "A player can undo only their own latest action, and only until the DM acts after it; after that, the DM undoes it.",
+   "steps": [
+    "\"The DM has acted since then, so only the DM can undo that now.\": ask the DM to press Ctrl+Z.",
+    "\"There's nothing to undo.\": nothing of yours is left to take back.",
+    "\"There's nothing to redo.\": doing something new after an undo clears what you could redo.",
+    "A few actions answer that they \"can't be undone\"; put those right by hand.",
+    "Nothing happens at all? Click the board first so your keys go to the table, not a text box."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Ctrl+Z, Ctrl+Y",
+   "status": "ready",
+   "see_also": [
+    "table.undo"
+   ]
+  },
+  {
+   "id": "table.delete_selected",
+   "title": "Delete what I selected (Delete key)",
+   "roles": "dm",
+   "category": "Tools",
+   "keywords": [
+    "delete",
+    "delete key",
+    "backspace",
+    "remove",
+    "get rid of",
+    "delete selected",
+    "delete token",
+    "delete prop",
+    "delete trap"
+   ],
+   "summary": "Select tokens, or a prop with the Hand, and press Delete or Backspace; Ctrl+Z brings it back.",
+   "steps": [
+    "Tokens: click them with \"Select\" (Shift+click or box-select for several), then press Delete.",
+    "Props: in the \"Props\" palette click \"✋ Hand: select and move props\", click a prop, press Delete.",
+    "Traps: click the trap and press \"Remove\" in its panel.",
+    "Deleted the wrong thing? Press Ctrl+Z straight away to bring it back."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Delete, Backspace",
+   "tip": "Only the DM's Delete removes tokens; a player's does nothing.",
+   "status": "ready",
+   "see_also": [
+    "table.remove_token",
+    "table.props_edit",
+    "table.undo"
+   ]
+  },
+  {
+   "id": "table.undo_buttons",
+   "title": "Undo and Redo buttons (25 steps back)",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "undo button",
+    "redo button",
+    "undo history",
+    "how far back",
+    "25 steps",
+    "undo limit",
+    "step back",
+    "undo after delete"
+   ],
+   "summary": "Undo and Redo buttons on the toolbar, an Undo offer after each Delete and a 25-step history are on the way; the keys work now.",
+   "steps": [
+    "Meanwhile press Ctrl+Z to undo and Ctrl+Y (or Ctrl+Shift+Z) to redo.",
+    "Press Ctrl+Z again to go further back, one action at a time.",
+    "After a Delete, press Ctrl+Z straight away to bring it back."
+   ],
+   "where": "Game table ▸ toolbar",
+   "keys": "Ctrl+Z, Ctrl+Y",
+   "status": "coming",
+   "see_also": [
+    "table.undo",
+    "table.delete_selected"
    ]
   }
  ]

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/cart_hay/cart_hay.gltf" id="1_m"]
+
+[node name="cart_hay" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(4.9617e-17, 0, 0.810307, 0, 0.810307, 0, -0.810307, 0, 4.9617e-17, 0, 0, 0)

@@ -39,9 +39,22 @@ class Out:
 	var emitters := 0
 	var max_lights := 10
 	var max_emitters := 14
+	## Detailed models from the shared environment library (EnvLibrary) to scatter over the site on the main
+	## thread: [{"kind", "params", "points": [Vector3 site-local, on the ground]}], one group per kind+params.
+	var env: Array = []
+	var _env_at := {}
 
 	func ground(lx: float, lz: float) -> float:
 		return data.height_at(sx + lx, sz + lz)
+
+	## Asks for an EnvLibrary model of `kind` standing at site-local `at` (its foot on the ground). Only for
+	## kinds WorldSites.env_have says this PC has; otherwise the caller builds a stylised stand-in instead.
+	func env_put(kind: String, at: Vector3, params: Dictionary = {}) -> void:
+		var key := kind + "|" + JSON.stringify(params, "", true)
+		if not _env_at.has(key):
+			_env_at[key] = env.size()
+			env.append({"kind": kind, "params": params, "points": []})
+		((env[int(_env_at[key])] as Dictionary)["points"] as Array).append(at)
 
 	## Starts a prop at site-local (lx, lz) facing yaw, with a footprint of half-extents (hx, hz).
 	func place(lx: float, lz: float, yaw: float, hx: float, hz: float, lift: float = 0.15) -> void:

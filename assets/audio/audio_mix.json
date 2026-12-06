@@ -327,7 +327,7 @@
     ],
     "camp_night": [
       "amb.campfire",
-      "amb.forest_night"
+      "amb.field_night"
     ],
     "mountains": [
       "amb.mountain_wind"
@@ -349,38 +349,37 @@
       "amb.forest_day"
     ],
     "river_night": [
-      "amb.river",
-      "amb.meadow_night"
+      "amb.river_night"
     ],
     "river_village": [
       "amb.town_crowd",
       "amb.river"
     ],
     "river_cave": [
-      "amb.cave_drips",
+      "amb.cave_deep",
       "amb.river"
     ],
     "town": [
       "amb.town_crowd"
     ],
     "village_day": [
-      "amb.town_crowd"
+      "amb.village_day"
     ],
     "village_night": [
-      "amb.meadow_night"
+      "amb.village_night"
     ],
     "tavern": [
       "amb.tavern"
     ],
     "tavern_rain": [
       "amb.tavern",
-      "amb.rain_light"
+      "amb.rain_roof"
     ],
     "cottage": [
       "amb.cottage"
     ],
     "house_night": [
-      "amb.cottage"
+      "amb.house_night"
     ],
     "hall": [
       "amb.cottage"
@@ -413,8 +412,7 @@
       "amb.dungeon"
     ],
     "graveyard_night": [
-      "amb.ruins_wind",
-      "amb.forest_night"
+      "amb.graveyard_night"
     ],
     "ruins": [
       "amb.ruins_wind"
@@ -434,6 +432,43 @@
     ],
     "burning": [
       "amb.fire_large"
+    ],
+    "field_night": [
+      "amb.field_night"
+    ],
+    "forest_night_2": [
+      "amb.forest_night_2"
+    ],
+    "rain_heavy": [
+      "amb.rain_heavy"
+    ],
+    "cottage_rain": [
+      "amb.cottage",
+      "amb.rain_roof"
+    ],
+    "dungeon_deep": [
+      "amb.dungeon_deep"
+    ],
+    "cave_deep": [
+      "amb.cave_deep"
+    ],
+    "forest_day_2": [
+      "amb.forest_day_2"
+    ],
+    "field_day": [
+      "amb.field_day"
+    ],
+    "tavern_bard": [
+      "amb.tavern_bard"
+    ],
+    "ruins_day": [
+      "amb.ruins_day"
+    ],
+    "snow": [
+      "amb.snow_hush"
+    ],
+    "wind_storm": [
+      "amb.wind_storm"
     ],
     "silence": []
   },
@@ -628,6 +663,8 @@
     },
     "amb.cottage": {
       "spots": [
+        "spot.log_shift",
+        "spot.chair_creak",
         "spot.wood_creak"
       ],
       "every_s": [
@@ -641,7 +678,9 @@
     },
     "amb.house_night": {
       "spots": [
-        "spot.wood_creak"
+        "spot.log_shift",
+        "spot.wood_creak",
+        "spot.owl"
       ],
       "every_s": [
         25,
@@ -649,16 +688,18 @@
       ],
       "distance_m": [
         3,
-        8
+        12
       ]
     },
     "amb.tavern": {
       "spots": [
+        "spot.mug_set",
+        "spot.chair_creak",
         "spot.wood_creak"
       ],
       "every_s": [
-        30,
-        80
+        20,
+        60
       ],
       "distance_m": [
         3,
@@ -790,6 +831,74 @@
         60,
         79
       ]
+    },
+    "amb.tavern_bard": {
+      "spots": [
+        "spot.mug_set",
+        "spot.chair_creak"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        3,
+        10
+      ]
+    },
+    "amb.ruins_day": {
+      "spots": [
+        "spot.crow",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.campfire": {
+      "spots": [
+        "spot.log_shift"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        2,
+        5
+      ]
+    },
+    "amb.goblin_camp": {
+      "spots": [
+        "spot.chain_rattle",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        25,
+        70
+      ],
+      "distance_m": [
+        10,
+        30
+      ]
+    },
+    "amb.snow_hush": {
+      "spots": [
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        40,
+        100
+      ],
+      "distance_m": [
+        10,
+        30
+      ]
     }
   },
   "weather": {
@@ -846,9 +955,7 @@
     "floor_rules": [
       {
         "match": [
-          "cellar",
-          "root cellar",
-          "keg"
+          "cellar"
         ],
         "env": "cellar"
       },
@@ -1107,8 +1214,14 @@
     "envs": {
       "field": {
         "ambience": {
-          "day": "meadow",
-          "night": "meadow_night"
+          "day": [
+            "meadow",
+            "field_day"
+          ],
+          "night": [
+            "meadow_night",
+            "field_night"
+          ]
         },
         "music": {
           "day": "explore_day",
@@ -1118,8 +1231,14 @@
       },
       "forest": {
         "ambience": {
-          "day": "forest_day",
-          "night": "forest_night"
+          "day": [
+            "forest_day",
+            "forest_day_2"
+          ],
+          "night": [
+            "forest_night",
+            "forest_night_2"
+          ]
         },
         "music": {
           "day": "explore_day",
@@ -1173,7 +1292,7 @@
       },
       "graveyard": {
         "ambience": {
-          "day": "ruins",
+          "day": "ruins_day",
           "night": "graveyard_night"
         },
         "music": {
@@ -1184,7 +1303,10 @@
       },
       "ruins": {
         "ambience": {
-          "day": "ruins",
+          "day": [
+            "ruins",
+            "ruins_day"
+          ],
           "night": "ruins_night"
         },
         "music": {
@@ -1270,7 +1392,10 @@
         "outdoor": false
       },
       "cave": {
-        "ambience": "cave",
+        "ambience": [
+          "cave",
+          "cave_deep"
+        ],
         "music": "cave",
         "outdoor": false
       },
@@ -1280,7 +1405,10 @@
         "outdoor": false
       },
       "dungeon": {
-        "ambience": "dungeon",
+        "ambience": [
+          "dungeon",
+          "dungeon_deep"
+        ],
         "music": "dungeon",
         "outdoor": false
       }

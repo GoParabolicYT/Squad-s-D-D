@@ -111,12 +111,14 @@ func _row(e: Dictionary) -> Control:
 	match String(e["type"]):
 		"bool":
 			var check := CheckButton.new()
+			check.tooltip_text = ("%s: click to turn it on or off. %s" % [String(e["label"]), help]).strip_edges()
 			check.toggled.connect(func(on: bool) -> void: _apply_setting(key, on))
 			info["control"] = check
 			row.add_child(check)
 		"float":
 			var box := HBoxContainer.new()
 			var slider := HSlider.new()
+			slider.tooltip_text = ("%s: drag, or click and use the arrow keys. %s" % [String(e["label"]), help]).strip_edges()
 			slider.min_value = float(e["min"])
 			slider.max_value = float(e["max"])
 			slider.step = float(e["step"])
@@ -141,6 +143,7 @@ func _row(e: Dictionary) -> Control:
 			row.add_child(box)
 		"choice":
 			var option := OptionButton.new()
+			option.tooltip_text = ("%s: click to choose. %s" % [String(e["label"]), help]).strip_edges()
 			var labels: Array = e.get("option_labels", e["options"])
 			for i in range(labels.size()):
 				option.add_item(str(labels[i]), i)

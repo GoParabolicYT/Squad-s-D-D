@@ -151,3 +151,15 @@ func test_hp_bars_animate_from_what_was_seen() -> void:
 	assert_almost(bar.temp, 5.0 / 22.0, 0.001)
 	bar.show_hp({"cur": 5, "max": 22}, -1.0)
 	assert_almost(bar.fill, bar.trail, 0.001, "first sight: no animation")
+
+
+func test_temp_hp_soaked_by_a_hit_is_on_the_fx() -> void:
+	_start([{"monster": "goblin", "name": "Goblin", "init": 10}])
+	assert_ok(Kit.run(s, CombatModule.TEMP_HP, {"targets": [_me()], "amount": 3}))
+	var scim := MonsterStats.find_action(MonsterStats.entry("goblin"), "Scimitar")
+	assert_ok(Kit.runner(s, [18, 4]).attack(Kit.id_of(s, "Goblin"), _me(), scim))
+	var fx: Dictionary = Kit.last_log(s)["fx"]
+	assert_eq(int(fx.get("absorbed", 0)), 3, "1d6 + 2 = 6: 3 soaked by temp HP, 3 lost")
+	assert_eq(int((Kit.hp(s, "Test Fighter"))["cur"]), 25)
+	var mine: Dictionary = _player_log().back()
+	assert_eq(int((mine["fx"] as Dictionary).get("absorbed", 0)), 3)

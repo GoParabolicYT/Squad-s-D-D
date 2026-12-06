@@ -65,7 +65,7 @@ def stone():
 
 
 def block_stone():
-    return kit.mat("block_stone", "medieval_blocks_02", tint=(0.7, 0.68, 0.66))
+    return kit.mat("block_stone", "medieval_blocks_02", tint=(0.62, 0.75, 0.88))
 
 
 def slate_stone():
@@ -93,7 +93,11 @@ def leather():
 
 
 def bone():
-    return kit.mat("bone", "plaster_grey_04", tint=(0.86, 0.82, 0.7), rough=0.55, use_arm=False, use_diffuse=False)
+    return kit.mat("bone", "plaster_grey_04", tint=(0.74, 0.68, 0.56), rough=0.55, use_arm=False, use_diffuse=False)
+
+
+def antler():
+    return kit.mat("antler", "plaster_grey_04", tint=(0.5, 0.4, 0.3), rough=0.6, use_arm=False, use_diffuse=False)
 
 
 def paper():
@@ -293,18 +297,28 @@ def rock(name, size, loc=(0, 0, 0), m=None, seed=0):
     return ob
 
 
-def coin_pile(name, r, h, loc=(0, 0, 0), seed=1, coins=40):
-    """A heap of gold coins: a low mound with loose coins on and round it."""
+def coin_pile(name, r, h, loc=(0, 0, 0), seed=1, coins=40, coin_r=0.022):
+    """A heap of gold coins: a low mound shingled with tilted coins, and loose coins round its foot."""
     import random
     rnd = random.Random(seed)
-    out = [lathe(name + "_mound", [(r, 0.0), (r * 0.85, h * 0.35), (r * 0.5, h * 0.8), (0.0, h)], gold(),
-                 loc=loc, segments=24)]
+    prof = [(r, 0.0), (r * 0.85, h * 0.35), (r * 0.5, h * 0.8), (0.0, h)]
+    out = [lathe(name + "_mound", prof, gold(), loc=loc, segments=24)]
+
+    def height(d):
+        for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+            if r1 <= d <= r0:
+                return z0 + (z1 - z0) * (r0 - d) / max(r0 - r1, 1e-6)
+        return 0.0
+
     for i in range(coins):
         a = rnd.uniform(0, 2 * math.pi)
-        d = rnd.uniform(0, r * 1.25)
-        hz = max(h * (1 - (d / r) ** 1.5), 0.0) if d < r else 0.0
-        c = kit.cyl("%s_c%d" % (name, i), 0.016, 0.004, gold(), verts=12, bevel=0.0,
-                    loc=(loc[0] + d * math.cos(a), loc[1] + d * math.sin(a), loc[2] + hz + 0.002),
-                    rot=(rnd.uniform(-35, 35), rnd.uniform(-35, 35), 0))
+        d = r * math.sqrt(rnd.uniform(0, 1)) * (1.3 if i % 5 == 0 else 1.0)
+        hz = height(d)
+        slope = math.degrees(math.atan2(height(max(d - 0.02, 0.0)) - height(d + 0.02), 0.04)) if d < r else 0.0
+        tilt = Matrix.Rotation(math.radians(slope + rnd.uniform(-20, 20)), 4, "X")
+        spin = Matrix.Rotation(a + math.pi / 2, 4, "Z")
+        c = kit.cyl("%s_c%d" % (name, i), coin_r, 0.004, gold(), verts=10, bevel=0.0)
+        c.data.transform(Matrix.Translation((loc[0] + d * math.cos(a), loc[1] + d * math.sin(a),
+                                             loc[2] + hz + 0.003)) @ spin @ tilt)
         out.append(c)
     return out

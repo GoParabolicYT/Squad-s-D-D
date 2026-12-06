@@ -104,3 +104,39 @@ func test_wind_reaches_registered_materials() -> void:
 	assert_almost(w.y, 1.0, 0.001)
 	assert_almost(w.z, 1.5, 0.001)
 	EnvLibrary.set_wind(Vector2(0.8, 0.6), 1.0, 1.0)
+
+
+func test_self_building_scenes_build_from_params_then_ground() -> void:
+	EnvLibrary.add_kind("test_self_build", {"category": "test",
+		"variants": [{"scene": "res://game/env/demo/test_self_build.tscn"}]})
+	var n := EnvLibrary.build("test_self_build", {"height": 5.0}, 1)
+	assert_not_null(n)
+	var size: Vector3 = n.get_meta(&"env_size")
+	assert_almost(size.y, 5.0, 0.01, "built from the params before measuring")
+	var low := _lowest(n)
+	assert_true(low <= 0.0 and low >= -EnvLibrary.MAX_SINK, "grounded after building (%f)" % low)
+	n.free()
+
+
+func test_patch_kinds_scatter_inside_the_footprint() -> void:
+	EnvLibrary.add_kind("test_patch", {"category": "test", "variants": [{"patch": {"kind": KIND, "per_m2": 4, "height_m": [0.5, 0.5]}}]})
+	assert_true(EnvLibrary.has("test_patch"))
+	var n := EnvLibrary.build("test_patch", {"footprint_m": [2.0, 2.0]}, 9)
+	assert_not_null(n)
+	var mmi := n.get_child(0) as MultiMeshInstance3D
+	assert_not_null(mmi)
+	var count := EnvLibrary.scatter_count(mmi)
+	assert_true(count >= 10 and count <= 22, "about 4 per square metre over 4 m2: %d" % count)
+	n.free()
+
+
+func test_fit_params_scenes_stay_exactly_as_built() -> void:
+	EnvLibrary.add_kind("test_fit_params", {"category": "test", "scale_jitter": 0.2,
+		"variants": [{"scene": "res://game/env/demo/test_self_build.tscn", "fit": "params", "footprint_m": [1.0, 1.0]}]})
+	var n := EnvLibrary.build("test_fit_params", {"height": 4.0, "footprint_m": [6.0, 3.0]}, 2)
+	assert_not_null(n)
+	var size: Vector3 = n.get_meta(&"env_size")
+	assert_almost(size.x, 2.0, 0.001, "not scaled to the footprint")
+	assert_almost(size.y, 4.0, 0.001)
+	assert_almost(_lowest(n), 0.25, 0.001, "not re-grounded: the scene placed itself")
+	n.free()

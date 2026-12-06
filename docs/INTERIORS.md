@@ -60,10 +60,15 @@ All of it is ordinary events, so everything syncs, can be undone and replays the
 - **Hover text for a door or path:** `InteriorModule.portal_hint(state, portals_in entry)`. It only uses names
   players may see. Examples:
   - "Enter The Copper Kettle"
-  - "Out to Silverstream" (a world-map end uses the world map's public place name)
+  - "Out to Millford" (a world-map end uses the world map's public place name, else the name of that place's own street map)
   - "Take the stairs to The Copper Kettle: Loft"
-  - "On to The Road to Silverstream"
+  - "On to The Mill Road"
   - with " (locked)" added when it's locked.
+  - A door with both ends on one map (a gate in a palisade, a door inside a dungeon) says what it is: "Through the gate (locked)".
+  - On a village street, its own road out to the world map at that same place reads "On to the open road", not
+    the village's own name. A building's door onto its town still names the town.
+  - Show only the entries a player can use: skip the arriving end of a one-way link (`one_way` and `side == "b"`).
+    A stair listed both ways is two one-way links, so it would otherwise show twice. `exits()` already skips them.
 - **Every place has a visible way out:**
   - `InteriorModule.exits(state, space)` lists a place's ways out.
   - `InteriorModule.spaces_without_exit(state)` flags any place whose only door is hidden or missing.
@@ -95,6 +100,17 @@ Every command that changes the answer also sets the table's own active map and s
 existing table screen follows with no extra wiring. `view_for(..., follow = false)` gives the answer for a
 player who has opted out of following. Their screen keeping its own place is client-side and not wired yet
 (see the end of this page).
+
+**What players receive.** `InteriorModule.project(state, viewer)` is a player's copy of the interiors state: no
+hidden portals, heroes in a private place shown as "elsewhere" to anyone who doesn't play them, and the DM's
+focus point only while focused. `InteriorModule.project_event(event, viewer, state)` applies the same rules to
+each event, so the network sends players small events instead of fresh snapshots. It returns null (send a
+snapshot) for a hidden door's change, and for a move into or out of a private place seen by someone who
+doesn't play that hero. It never names a hidden door. Add any new event type to it.
+
+**Whose mini it is.** A mini a door, stair, `interiors.place` or teleport creates or moves belongs to the hero's
+player (`InteriorModule.hero_owner`: the mini's owner, else the player who claimed the hero's character, else the
+owner of another mini of that hero). The fog follows owned minis, so an ownerless one leaves its player blind.
 
 ## Walking paths
 

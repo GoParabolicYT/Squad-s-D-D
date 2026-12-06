@@ -453,7 +453,7 @@
     "change location",
     "send heroes"
    ],
-   "summary": "A one-click \"send the heroes there\" button isn't built yet. For now: walk them through doors, pick a map to show, or drag minis on the same map.",
+   "summary": "One-click \"Send heroes…\" and \"Bring everyone here\" are on the way. For now: doors, the map list, or drag minis on the same map.",
    "steps": [
     "Heroes change places through doors and stairs (\"Go through\"); you can always pass locked ones.",
     "The map list in the Table panel shows everyone another map, but the minis stay where they were.",
@@ -464,6 +464,8 @@
    "where": "Game table ▸ Table panel",
    "status": "coming",
    "see_also": [
+    "world.bring_everyone",
+    "world.send_heroes",
     "world.go_through",
     "table.switch_map",
     "world.move_party_instantly",
@@ -493,6 +495,7 @@
    "where": "Game table",
    "status": "coming",
    "see_also": [
+    "world.send_heroes",
     "world.players_different_places",
     "world.teleport_party"
    ]
@@ -1554,6 +1557,68 @@
    "status": "ready",
    "see_also": [
     "table.remove_token"
+   ]
+  },
+  {
+   "id": "world.send_heroes",
+   "title": "Send heroes to another place (Send heroes…)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "send heroes",
+    "send to",
+    "teleport",
+    "move heroes",
+    "send party",
+    "send to map",
+    "send to door",
+    "warp",
+    "transport",
+    "send one hero"
+   ],
+   "summary": "\"Send heroes…\" in the Table panel will move the heroes you pick to a map, one of its doors, or the world map at once.",
+   "steps": [
+    "It isn't in the menus yet. Meanwhile, walk the heroes through a door or stairs with \"Go through\".",
+    "On the same map, drag their minis anywhere: the DM's moves are never limited.",
+    "On the world map, \"Put the party at the ruler's end\" moves the banner at once.",
+    "Coming too: \"Send to…\" in one hero's token panel, to send just that hero."
+   ],
+   "where": "Game table ▸ Table panel",
+   "status": "coming",
+   "see_also": [
+    "world.bring_everyone",
+    "world.teleport_party",
+    "world.go_through",
+    "world.move_party_instantly"
+   ]
+  },
+  {
+   "id": "world.bring_everyone",
+   "title": "Bring everyone here (gather the party at a door)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "bring everyone here",
+    "gather party",
+    "regroup",
+    "bring players here",
+    "summon party",
+    "everyone to me",
+    "reunite party",
+    "teleport all"
+   ],
+   "summary": "\"Bring everyone here\" in a door's or stair's panel will gather every hero in play at that doorway, in one click.",
+   "steps": [
+    "It isn't in the menus yet. Meanwhile, have each player walk their hero back through the doors and stairs.",
+    "The map list in the Table panel shows everyone the map you pick, but their minis stay where they were.",
+    "\"See as\" in the Table panel previews what one player sees, to check who is where."
+   ],
+   "where": "Game table ▸ click a door or stairs",
+   "status": "coming",
+   "see_also": [
+    "world.send_heroes",
+    "world.teleport_party",
+    "world.players_different_places"
    ]
   }
  ]

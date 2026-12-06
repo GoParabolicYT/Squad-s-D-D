@@ -24,6 +24,15 @@ float h12(vec2 p) {
 	return fract((p3.x + p3.y) * p3.z);
 }
 
+// Value noise (0..1) worked out in the shader: no texture and no mip level, so masks built on it keep their
+// shape at any render resolution, FSR step or tier mip bias.
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h12(i), h12(i + vec2(1.0, 0.0)), u.x), mix(h12(i + vec2(0.0, 1.0)), h12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
 float bevel(vec2 g) {
 	vec2 f = abs(fract(g) - 0.5);
 	return -smoothstep(0.425, 0.485, max(f.x, f.y));
@@ -50,7 +59,6 @@ void fragment() {
 	float big = texture(noise_tex, p * 0.09 + hs * 3.0).r;
 	float mid = texture(noise_tex, p * 0.35 + hs2 * 5.0).r;
 	float fine = texture(noise_tex, p * 1.6).r;
-	float low = textureLod(noise_tex, p * 0.06 + 0.37, 4.0).r;  // high mip: broad, rounded shapes only
 	vec3 dn = texture(noise_nrm, p * 0.6 + hs).rgb * 2.0 - 1.0;
 	vec3 n = normalize(nb + tilt + vec3(dn.x, 0.0, dn.y) * 0.35);
 	vec3 c = mix(stone_a, stone_b, clamp(mid * 0.65 + fine * 0.25 + (hs - 0.5) * 0.5 + 0.1, 0.0, 1.0));
@@ -63,8 +71,12 @@ void fragment() {
 	c = mix(c, moss_color * (0.8 + fine * 0.5), creep);
 	c = mix(c, mix(joint_color, moss_color, mossy), joint);
 	float inlay = smoothstep(0.013, 0.006, 0.5 - e);
-	// puddles: in low spots and along joints
-	float pud = smoothstep(0.64, 0.665, low + (fine - 0.5) * 0.04) * puddles;
+	// puddles: in low spots and along joints. Their mask is world-space value noise, never a mipmapped texture:
+	// the sampler's mip (render resolution, FSR) and the tier's mip bias would move its edges. fwidth only
+	// softens the edge, which stays in place.
+	float pn = vn(p * 0.55 + 0.37) * 0.7 + vn(p * 1.3 + 4.1) * 0.3 + (vn(p * 9.0) - 0.5) * 0.04;
+	float pw = max(0.0125, fwidth(pn));
+	float pud = smoothstep(0.7 - pw, 0.7 + pw, pn) * puddles;
 	pud *= 1.0 - inlay;
 	float side = 1.0 - smoothstep(0.6, 0.9, wnrm.y);
 	vec3 alb = mix(c, c * 0.5, pud);

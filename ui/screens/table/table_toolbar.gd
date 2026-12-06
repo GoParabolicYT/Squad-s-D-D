@@ -12,13 +12,13 @@ signal tool_picked(tool: StringName)
 
 const TOOL_INFO := {
 	&"select": {"text": "Select", "glyph": "◇", "tip": "Select and drag tokens. Shift+click adds, drag on empty floor for a box.  [1]"},
-	&"move": {"text": "Move", "glyph": "➜", "tip": "Click squares to lay a path, Enter or double-click to go.  [2]"},
+	&"move": {"text": "Move", "glyph": "➜", "tip": "Select your token, click squares to lay a path, then Enter or right-click to go.  [2]"},
 	&"ruler": {"text": "Ruler", "glyph": "⟷", "tip": "Measure: click to add points, Esc to clear.  [3]"},
 	&"template": {"text": "Area", "glyph": "◎", "tip": "Spell areas: click the origin, then aim. Tokens inside light up.  [4]"},
 	&"ping": {"text": "Ping", "glyph": "✦", "tip": "Ping a spot for everyone (Alt+click works with any tool).  [5]"},
 	&"draw": {"text": "Draw", "glyph": "✎", "tip": "Draw on the table. Strokes fade unless 'Keep' is on.  [6]"},
 	&"wall": {"text": "Walls", "glyph": "▥", "tip": "DM: drag to build walls, doors and windows.  [7]"},
-	&"fog": {"text": "Reveal", "glyph": "☀", "tip": "DM: drag a box to reveal fog for the players (Shift hides it again).  [8]"},
+	&"fog": {"text": "Reveal", "glyph": "☀", "tip": "DM: drag a box to reveal that part of the map to the players.  [8]"},
 	&"prop": {"text": "Props", "glyph": "♜", "tip": "DM: build the scene from the prop palette. R turns, [ ] resize, Ctrl+D copies, Del removes, G snaps.  [9]"},
 }
 const SHAPES := ["sphere", "cone", "cube", "cylinder", "line"]
@@ -41,6 +41,11 @@ var _tactical: Button
 var _follow: Button
 var _photo: Button
 var _look: Button
+## Undo and Redo, for everyone at the table: each says what it would undo or redo (or why it can't) and is
+## greyed out when there's nothing in reach (the store decides how far: 25 steps either way).
+var undo_button: Button
+var redo_button: Button
+var _store: StateStore  # whose history the two buttons follow
 
 
 func _init() -> void:
@@ -76,6 +81,10 @@ func _init() -> void:
 	_look.focus_mode = Control.FOCUS_NONE
 	_look.pressed.connect(_on_look_here)
 	tool_row.add_child(_look)
+	tool_row.add_child(_separator())
+	undo_button = _action("Undo", "↶ Undo", _on_undo)
+	redo_button = _action("Redo", "↷ Redo", _on_redo)
+	_refresh_undo()
 	option_row = HBoxContainer.new()
 	option_row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	add_child(option_row)
@@ -151,6 +160,9 @@ func attach(v: TableView) -> void:
 
 
 func detach() -> void:
+	if _store != null and _store.history_changed.is_connected(_refresh_undo):
+		_store.history_changed.disconnect(_refresh_undo)
+	_store = null
 	if view == null or not is_instance_valid(view):
 		view = null
 		return
@@ -181,6 +193,19 @@ func _toggle(text: String, tip: String, handler: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	_mark_pressed(b)
 	b.toggled.connect(handler)
+	tool_row.add_child(b)
+	return b
+
+
+## A plain action button in the tool row (not a toggle).
+func _action(node_name: String, text: String, handler: Callable) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = text
+	b.theme_type_variation = &"FlatButton"
+	b.custom_minimum_size = Vector2(0, UiTokens.TARGET_MIN)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(handler)
 	tool_row.add_child(b)
 	return b
 
@@ -242,13 +267,55 @@ func _on_map_changed(_id: String) -> void:
 		_photo.set_pressed_no_signal(view.camera.photo)
 
 
-## Keeps the view toggles honest when the keyboard (T, F, P) changes them.
+## Keeps the view toggles honest when the keyboard (T, F, P) changes them, and the Undo/Redo buttons on the
+## table's current store (the practice table's own, or the seat's at a hosted table).
 func _process(_delta: float) -> void:
 	if view == null or not is_instance_valid(view):
 		return
 	_tactical.set_pressed_no_signal(view.camera.tactical)
 	_photo.set_pressed_no_signal(view.camera.photo)
 	_follow.set_pressed_no_signal(view.camera.follow != null)
+	var store: StateStore = view.link.store if view.link != null else null
+	if store != _store:
+		_follow_store(store)
+
+
+func _on_undo() -> void:
+	if view != null:
+		view.controller.undo(false)
+
+
+func _on_redo() -> void:
+	if view != null:
+		view.controller.undo(true)
+
+
+func _follow_store(store: StateStore) -> void:
+	if _store != null and _store.history_changed.is_connected(_refresh_undo):
+		_store.history_changed.disconnect(_refresh_undo)
+	_store = store
+	if _store != null:
+		_store.history_changed.connect(_refresh_undo)
+	_refresh_undo()
+
+
+## Labels the two buttons from the history: "Undo: Moved Greythorn  [Ctrl+Z]", or why it's unavailable.
+func _refresh_undo() -> void:
+	if undo_button == null:
+		return
+	if _store == null or view == null or view.link == null:
+		undo_button.disabled = true
+		redo_button.disabled = true
+		undo_button.tooltip_text = "Nothing to undo yet."
+		redo_button.tooltip_text = "Nothing to redo yet."
+		return
+	var role := CommandContext.DM if view.link.is_dm else CommandContext.PLAYER
+	var u := _store.undo_target(view.link.actor, role)
+	undo_button.disabled = not u.ok
+	undo_button.tooltip_text = ("Undo: %s  [%s]" % [_store.describe_tx(u.value as Dictionary), Settings.shortcut_text("input/undo")]) if u.ok else u.message
+	var r := _store.redo_target(view.link.actor)
+	redo_button.disabled = not r.ok
+	redo_button.tooltip_text = ("Redo: %s  [%s]" % [_store.describe_tx(r.value as Dictionary), Settings.shortcut_text("input/redo")]) if r.ok else r.message
 
 
 func _on_measured(text: String) -> void:

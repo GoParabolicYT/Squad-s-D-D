@@ -1,0 +1,151 @@
+{
+  "about": "Help topics: Fix it, the connection problems people hit most, each with a Do it that opens the Connection Doctor on that problem (net's Fix-it, phase 14). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+  "topics": [
+    {
+      "id": "fixit.cant_join",
+      "title": "I can't join the game",
+      "roles": "player",
+      "category": "Fix it",
+      "keywords": ["can't join", "cannot join", "won't connect", "join failed", "connection failed", "code doesn't work", "timeout", "can't connect", "not connecting"],
+      "summary": "Press Do it: the Connection Doctor checks the code, your network and the DM's PC, and shows the fix for the first thing that fails.",
+      "steps": [
+        "Make sure you pasted tonight's code: it changes every time the DM hosts.",
+        "Press \"Do it\" below (or \"Open Connection Doctor\" on the Join screen).",
+        "Read the first step marked FAILED and follow its \"HOW TO FIX\" note.",
+        "Still stuck? Press \"Copy report\" and paste it to your DM in Discord."
+      ],
+      "where": "Join a game ▸ Open Connection Doctor",
+      "action": "Connection/Fix it: can't join",
+      "tip": "Usual causes: the DM isn't hosting yet, or pressed New code.",
+      "status": "ready",
+      "see_also": ["setup.ts_code_not_current", "setup.doctor_player", "fixit.firewall"]
+    },
+    {
+      "id": "fixit.lobby_stuck",
+      "title": "Stuck at the door, or the lobby won't connect",
+      "roles": "player",
+      "category": "Fix it",
+      "keywords": ["stuck at the door", "waiting at the door", "lobby won't load", "lobby stuck", "stuck joining", "nothing happens", "loading forever", "can't get in"],
+      "summary": "Waiting at the door means the DM has to let you in; if nothing moves for a minute, run the Connection Doctor.",
+      "steps": [
+        "\"Waiting at the door\"? Tell the DM in Discord: they press \"Let in\" in their lobby.",
+        "Nothing happens for a minute? Press \"Do it\" below to run the Connection Doctor.",
+        "Fix the first FAILED step, then join again with the same code.",
+        "Your seat and hero are kept while you sort it out."
+      ],
+      "where": "Join a game ▸ the journey steps",
+      "action": "Connection/Fix it: the lobby won't connect",
+      "status": "ready",
+      "see_also": ["setup.join_at_door", "setup.lobby_let_in", "fixit.cant_join"]
+    },
+    {
+      "id": "fixit.lag",
+      "title": "Fix lag (delays, jumpy tokens)",
+      "roles": "both",
+      "category": "Fix it",
+      "keywords": ["fix lag", "lag", "laggy", "slow", "delay", "high ping", "rubber banding", "jumpy", "stutter online", "latency"],
+      "summary": "Everything goes through the DM's PC: check ping, use a cable, pause downloads; Do it measures the connection and says what to change.",
+      "steps": [
+        "Press \"Do it\" below: the Connection Doctor measures the line to the DM's PC.",
+        "Plug in a network cable if you can, and pause downloads, streams and cloud syncing.",
+        "The DM's upload carries everyone: the DM should do the same.",
+        "Smooth network but a choppy picture? That's frame rate: press F3 and lower graphics."
+      ],
+      "where": "Lobby ▸ AT THE TABLE (ping), or F3",
+      "keys": "F3",
+      "action": "Connection/Fix it: lag",
+      "status": "ready",
+      "see_also": ["setup.ts_lag", "settings.slow_game", "setup.ts_diagnostics"]
+    },
+    {
+      "id": "fixit.out_of_sync",
+      "title": "My table looks different from the DM's (out of sync)",
+      "roles": "both",
+      "category": "Fix it",
+      "keywords": ["out of sync", "desync", "different from dm", "wrong position", "token in wrong place", "hp wrong", "resync", "not updating", "frozen table"],
+      "summary": "The DM's PC holds the true table; Do it checks your copy and resyncs it. Rejoining also gives you a fresh copy with your seat kept.",
+      "steps": [
+        "Press \"Do it\" below to check and resync your copy of the table.",
+        "Still different? Open the menu (Esc) ▸ \"Leave the table\", then \"Join a game\" ▸ \"Rejoin\".",
+        "Your seat and hero come back with the DM's current table.",
+        "Tell the DM what looked wrong, so they can check it on their screen."
+      ],
+      "where": "Esc ▸ Leave the table, then Join a game ▸ Rejoin",
+      "action": "Connection/Fix it: out of sync",
+      "status": "ready",
+      "see_also": ["setup.join_rejoin", "fixit.lost_connection"]
+    },
+    {
+      "id": "fixit.wrong_version",
+      "title": "\"Wrong version\": my Lantern doesn't match the DM's",
+      "roles": "both",
+      "category": "Fix it",
+      "keywords": ["wrong version", "version mismatch", "different version", "update", "outdated", "old version", "new version", "reinstall"],
+      "summary": "Everyone needs the same Lantern as the DM: install the latest from the DM's download link, then join again.",
+      "steps": [
+        "Ask the DM for the current download link (same link every time).",
+        "Run the new installer: your characters and settings are kept.",
+        "Open Lantern and join with tonight's code.",
+        "Not sure which one you have? Press \"Do it\" below: the doctor compares versions."
+      ],
+      "where": "Settings ▸ About (your version)",
+      "action": "Connection/Fix it: wrong version",
+      "status": "ready",
+      "see_also": ["setup.install", "settings.about"]
+    },
+    {
+      "id": "fixit.firewall",
+      "title": "Windows Firewall or an antivirus blocks Lantern",
+      "roles": "both",
+      "category": "Fix it",
+      "keywords": ["firewall", "windows firewall", "antivirus", "blocked", "windows defender", "allow access", "security", "norton", "avast"],
+      "summary": "The DM's PC must let Lantern in (players usually needn't); Do it checks the rule and says what to allow.",
+      "steps": [
+        "Press \"Do it\" below: the doctor's \"The firewall lets Lantern in\" step checks the rule.",
+        "When Windows asks, tick Private and Public, then click Allow.",
+        "An antivirus with its own firewall? Add Lantern to its allowed apps.",
+        "Host (or join) again and run the checks once more."
+      ],
+      "where": "Windows' prompt the first time you host",
+      "action": "Connection/Fix it: firewall",
+      "status": "ready",
+      "see_also": ["setup.firewall", "fixit.cant_host"]
+    },
+    {
+      "id": "fixit.cant_host",
+      "title": "I can't host, or friends can't reach my PC",
+      "roles": "dm",
+      "category": "Fix it",
+      "keywords": ["can't host", "hosting failed", "friends can't reach me", "nobody can join", "router", "port", "upnp", "port forwarding", "cgnat", "port in use"],
+      "summary": "Do it runs the DM's checks: the port, the firewall, your router's door (UPnP) and whether your internet provider shares your address (CGNAT).",
+      "steps": [
+        "Press \"Do it\" below to run the DM's Connection Doctor.",
+        "Fix the first FAILED step: each one has a \"HOW TO FIX\" note.",
+        "Router won't open the door by itself? Follow the port-forwarding guide in the doctor.",
+        "Read the line under your code in the lobby: \"Friends anywhere can join\" means you're open."
+      ],
+      "where": "Lobby ▸ INVITE YOUR FRIENDS ▸ Connection help",
+      "action": "Connection/Fix it: the DM can't host",
+      "status": "ready",
+      "see_also": ["setup.ts_friend_cant_connect", "setup.upnp", "setup.port_forward", "setup.cgnat", "setup.ts_port_in_use"]
+    },
+    {
+      "id": "fixit.lost_connection",
+      "title": "I lost the connection to the table",
+      "roles": "both",
+      "category": "Fix it",
+      "keywords": ["lost connection", "disconnected", "dropped", "kicked", "connection lost", "reconnect", "rejoin", "wifi dropped", "pc slept"],
+      "summary": "Lantern retries by itself; if it can't, Rejoin brings your seat and hero back. Do it checks what dropped.",
+      "steps": [
+        "Wait a moment: Lantern tries again by itself.",
+        "\"Couldn't get back to the DM's table\"? Click \"Join a game\" ▸ \"Rejoin\".",
+        "Did the DM's Lantern close? Once they host again, ask for the new code.",
+        "Keeps happening? Press \"Do it\" below, and keep your PC from sleeping during the game."
+      ],
+      "where": "Join a game ▸ Rejoin",
+      "action": "Connection/Fix it: lost connection",
+      "status": "ready",
+      "see_also": ["setup.ts_disconnected", "setup.join_rejoin", "fixit.out_of_sync"]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/map_table/map_table.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_goblets/brass_goblets_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/food_apple_01/food_apple_01_2k.gltf" id="3_m"]
+
+[node name="map_table_feast" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.658429, 0, 0, 0, 0.658429, 0, 0, 0, 0.658429, 0.615656, 0.95676, 0.349525)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.936878, 0, 0, 0, 0.936878, 0, 0, 0, 0.936878, -0.700374, 0.960021, 0.398001)

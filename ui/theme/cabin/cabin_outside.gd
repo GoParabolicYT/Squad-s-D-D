@@ -8,6 +8,7 @@ extends RefCounted
 
 const SKY_SHADER := preload("res://ui/theme/cabin/shaders/cabin_outside.gdshader")
 const LEAF_SHADER := preload("res://ui/theme/cabin/shaders/cabin_leaf.gdshader")
+const GLINT_SHADER := preload("res://ui/theme/cabin/shaders/cabin_glint.gdshader")
 ## The night picture's point (fractions across and down) that sits in the window's middle, and how much the
 ## angles away from it are stretched to fit the picture into the frame.
 const CENTER_UV := Vector2(0.6, 0.56)
@@ -23,6 +24,7 @@ var sky_material: ShaderMaterial
 var moon: SpotLight3D
 var glow: SpotLight3D
 var leaves: GPUParticles3D
+var glints: Array[MeshInstance3D] = []
 var _axis := Vector3.FORWARD
 var _hold := HOLD_SECONDS
 var _active := true
@@ -40,6 +42,7 @@ func build() -> void:
 	_night_view()
 	_sky()
 	_lights()
+	_glint()
 	_firs()
 	_leaves()
 	_clear_air()
@@ -211,6 +214,40 @@ func _lights() -> void:
 	scene.add_flicker(glow, 0.22, 0.35, true)
 
 
+## The circle's glow caught softly in the window glass: an additive card on the room side of each pane
+## (cabin_glint.gdshader) haloes the circle where it is seen through the glass, flickering with its light.
+func _glint() -> void:
+	var toward := picture_direction(Vector2(0.7, 0.58))
+	if scene.room.is_inside_tree():
+		toward = (scene.room.global_basis * toward).normalized()
+	var mat := ShaderMaterial.new()
+	mat.shader = GLINT_SHADER
+	mat.set_shader_parameter(&"glint_dir", toward)
+	mat.set_shader_parameter(&"glint_col", glow.light_color)
+	var panes: Array[MeshInstance3D] = []
+	_find_panes(scene.room, panes)
+	for pane: MeshInstance3D in panes:
+		var card := MeshInstance3D.new()
+		card.name = "GlassGlint"
+		card.mesh = pane.mesh
+		card.material_override = mat
+		card.position = Vector3(0.0, 0.0, 0.004)
+		card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		CabinKit.not_solid(card)
+		pane.add_child(card)
+		glints.append(card)
+	var base := glow.light_energy
+	scene.add_ticker(func(_delta: float) -> void: mat.set_shader_parameter(&"glint", glow.light_energy / base))
+
+
+func _find_panes(node: Node, out: Array[MeshInstance3D]) -> void:
+	var m := node as MeshInstance3D
+	if m != null and m.name == &"Glass" and m.mesh is QuadMesh:
+		out.append(m)
+	for c: Node in node.get_children():
+		_find_panes(c, out)
+
+
 ## Dark firs down the slope, framing the side panes: tiers of drooping boughs on a trunk.
 func _firs() -> void:
 	# Silhouettes: unlit, so neither the room's reflections nor its glow grey them against the night.
@@ -239,7 +276,41 @@ func _firs() -> void:
 			var cone := kit.cylinder(tree, r, tier_h, Vector3(0, y + tier_h * 0.5, 0), needles, 10, 0.0)
 			cone.rotation.y = rng.randf() * TAU
 			cone.rotation.z = rng.randf_range(-0.05, 0.05)
+	_autumn_trees()
 	_layers(root)
+
+
+## Autumn trees down the slope among the firs (the shared library's oaks, turned red and orange), their leaves
+## catching the circle's warm, flickering glow and swaying in the wind. A light of their own lights only them.
+func _autumn_trees() -> void:
+	if not EnvLibrary.has("tree_oak"):
+		return
+	var u := CabinScene.UNIT
+	# [x, z, base y, seed] in metres, on the falling ground outside the window.
+	var spots: Array[Array] = [[2.7, -6.3, -1.7, 3], [-2.8, -9.5, -2.8, 1], [5.6, -12.0, -3.8, 2]]
+	var tints: Array[Color] = [Color(1.9, 0.7, 0.26), Color(1.75, 0.4, 0.18), Color(1.8, 1.0, 0.3)]
+	var count := 1 if scene.tier() == "low" else spots.size()
+	for i in range(count):
+		var s: Array = spots[i]
+		var t := EnvLibrary.build("tree_oak", {"tint": tints[i], "shadows": false, "collision": "none"}, int(s[3]))
+		if t == null:
+			continue
+		t.name = "AutumnTree"
+		t.position = Vector3(float(s[0]), float(s[2]), float(s[1]))
+		root.add_child(t)
+	var l := OmniLight3D.new()
+	l.name = "GlowOnTrees"
+	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_energy = 2.6
+	l.omni_range = 16.0 * u
+	l.omni_attenuation = 1.2
+	l.light_cull_mask = CabinScene.OUTSIDE_LAYER
+	l.light_volumetric_fog_energy = 0.0
+	l.shadow_enabled = false
+	l.set_meta(&"no_haze", true)
+	l.position = Vector3(0.6, 3.5, -15.0) * u
+	scene.fx.add_child(l)
+	scene.add_flicker(l, 0.16, 0.6)
 
 
 func _layers(node: Node) -> void:

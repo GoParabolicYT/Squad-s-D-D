@@ -21,6 +21,10 @@ extends Control
 ##   cards.show_entry(entry)                                    # or feed it by hand (a DiceTableFeed entry)
 
 signal card_shown(key: String)
+## A roll this seat may see just landed on a card (a group's rolls too, one by one): for effects elsewhere,
+## e.g. the 3D outcome over the roller's token. outcome: nat20 | nat1 | success | fail | neutral; origin:
+## dm_asked | combat | other. entry has at least roller_id, name, label, total.
+signal roll_shown(entry: Dictionary, outcome: StringName, origin: String)
 
 const MAX_VISIBLE := 6
 const LIFETIME := 8.0
@@ -228,7 +232,10 @@ func show_entry(entry: Dictionary) -> void:
 		var id := key.get_slice(":", 1)
 		if _groups.has(id) or _groups_done.has(id):
 			return
-	_push(_make_card(entry, key))
+	var card := _make_card(entry, key)
+	_push(card)
+	if str(card["tone"]) != "hidden":
+		roll_shown.emit(entry, vfx_outcome(str(card["tone"])), str(card["origin"]))
 
 
 ## Shows or updates a call as a group card (a call dict from the turn view: id, label, status, group, dc,
@@ -282,7 +289,21 @@ func card_info(index: int) -> Dictionary:
 		return {}
 	var c: Dictionary = _cards[index]
 	return {"key": c["key"], "text": c["text"], "tone": c["tone"], "kind": c["kind"], "icon": c["icon_kind"],
-		"badges": c["badges"], "waiting": str(c.get("waiting_text", ""))}
+		"badges": c["badges"], "waiting": str(c.get("waiting_text", "")), "origin": str(c.get("origin", "dm_asked" if bool(c["group"]) else "other"))}
+
+
+## The outcome in the 3D effects' words (VfxPlayer.play_roll_outcome): nat20, nat1, success, fail, neutral.
+static func vfx_outcome(tone: String) -> StringName:
+	match tone:
+		"nat20":
+			return &"nat20"
+		"nat1":
+			return &"nat1"
+		"success":
+			return &"success"
+		"failure":
+			return &"fail"
+	return &"neutral"
 
 
 ## The card's panel, top first (for tests that read every label on it).
@@ -336,6 +357,19 @@ static func outcome_word(kind: String, outcome: String) -> String:
 					return "failure"
 			return "failed"
 	return ""
+
+
+## Who set a roll off: "dm_asked" (the DM's call for a roll), "combat" (the fight: the table's own dice, an
+## attack, damage or initiative), or "other" (a player's own roll, chat). The card shows the first two as a
+## small tag.
+static func roll_origin(entry: Dictionary, kind: String = "") -> String:
+	var source := str(entry.get("source", ""))
+	if source == "call":
+		return "dm_asked"
+	var k := kind if not kind.is_empty() else DiceRollIcons.roll_kind(entry)
+	if source == "host" or k in ["attack", "damage", "initiative"]:
+		return "combat"
+	return "other"
 
 
 ## Where a roll came from, for the card's tooltip (a DiceTableFeed entry's source).
@@ -431,6 +465,8 @@ func _make_card(entry: Dictionary, key: String) -> Dictionary:
 	var card := _shell(key, accent)
 	card["kind"] = kind
 	card["icon_kind"] = icon_kind
+	var origin := roll_origin(entry, kind if seen else "")
+	card["origin"] = origin
 	var body: PanelContainer = card["body"]
 	var row: HBoxContainer = card["row"]
 	var icon := DiceRollIcons.make(icon_kind, ICON_PX) as DiceRollIcons
@@ -446,6 +482,9 @@ func _make_card(entry: Dictionary, key: String) -> Dictionary:
 		line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.add_child(line)
+		if origin != "other":
+			card["tag"] = _origin_tag(origin)
+			row.add_child(card["tag"] as Control)
 		body.tooltip_text = "Behind the DM's screen: only the DM sees this roll."
 		body.add_theme_stylebox_override(&"panel", _style("hidden"))
 		card["text"] = line.text
@@ -500,6 +539,9 @@ func _make_card(entry: Dictionary, key: String) -> Dictionary:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(name_label)
+	if origin != "other":
+		card["tag"] = _origin_tag(origin)
+		top.add_child(card["tag"] as Control)
 	for b: String in badges:
 		top.add_child(_badge(b))
 	var bottom := HBoxContainer.new()
@@ -662,7 +704,9 @@ func _update_group(card: Dictionary, call: Dictionary) -> void:
 				passed += 1 if bool(beats) else 0
 				outcome = "success" if bool(beats) else "failure"
 			if not bool(m["filled"]):
-				_fill_mini(m, r, outcome, kind)
+				var mini_tone := _fill_mini(m, r, outcome, kind)
+				roll_shown.emit({"roller_id": actor, "name": who, "label": label, "total": int(r.get("total", 0)), "source": "call", "result": r},
+					vfx_outcome(mini_tone), "dm_asked")
 			var w := outcome_word(kind, outcome)
 			parts.append("%s %d%s" % [who, int(r.get("total", 0)), (" " + w) if not w.is_empty() else ""])
 		else:
@@ -723,7 +767,8 @@ func _make_mini(who: String, accent: Color) -> Dictionary:
 	return {"panel": panel, "total": total, "word": word, "filled": false}
 
 
-func _fill_mini(m: Dictionary, res: Dictionary, outcome: String, kind: String) -> void:
+## Fills a mini card in; returns its tone (nat20, nat1, success, failure, done).
+func _fill_mini(m: Dictionary, res: Dictionary, outcome: String, kind: String) -> String:
 	m["filled"] = true
 	var panel: PanelContainer = m["panel"]
 	var total: Label = m["total"]
@@ -753,6 +798,17 @@ func _fill_mini(m: Dictionary, res: Dictionary, outcome: String, kind: String) -
 	if not reduce_motion() and not reduce_flashes():
 		panel.modulate = Color(1.5, 1.35, 1.1)
 		panel.create_tween().tween_property(panel, "modulate", Color.WHITE, 0.35)
+	return short
+
+
+## The roll-type tag beside the name: DM ASKED in gold, COMBAT in ember.
+func _origin_tag(origin: String) -> Label:
+	var asked := origin == "dm_asked"
+	var l := _label("DM ASKED" if asked else "COMBAT", _banner, UiTokens.SIZE_CAPTION - 3, UiTokens.GOLD if asked else EMBER.lightened(0.3))
+	l.name = "Origin"
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return l
 
 
 func _badge(text: String) -> Control:
@@ -1092,6 +1148,9 @@ func _intro(card: Dictionary) -> void:
 		_add_crack(card)
 	if reduce_motion():
 		return
+	var tag: Variant = card.get("tag")
+	if tag is Control:
+		_pop(tag as Control, 0.14)  # the DM ASKED / COMBAT tag stamps in just after the card
 	body.modulate.a = 0.0
 	var tw := body.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(body, "modulate:a", 1.0, 0.3 if kind == "hidden" else 0.14)

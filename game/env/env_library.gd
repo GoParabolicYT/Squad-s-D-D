@@ -214,6 +214,9 @@ static func _scene(path: String) -> PackedScene:
 ##   "scale": float  extra uniform scale;   "variant": int  force a catalog variant index
 ##   "tint": Color   multiplies foliage colour;   "collision": "box"|"none" overrides the variant's
 ##   "collision_layer": int;   "shadows": bool;   "lod_bias": float;   "visibility_end": float (m)
+## A scene whose root has env_build(params: Dictionary, seed: int) gets that call with these params (its own
+## keys too: doors, windows, state, cut) before it is measured, fitted and grounded; with the variant's "fit":
+## "params" (env_buildings' BuildingNode) it builds itself to the footprint and is left exactly as built.
 ## The returned node's origin is the footprint's centre on the ground (y = 0 is the support surface): place it
 ## at the surface height. Meta: env_kind, env_variant, env_scene, env_size (Vector3, metres, after scaling).
 static func build(kind: String, params: Dictionary = {}, seed: int = 0) -> Node3D:
@@ -230,7 +233,18 @@ static func build(kind: String, params: Dictionary = {}, seed: int = 0) -> Node3
 	var inst := _instance(v)
 	if inst == null:
 		return null
-	var shape := _shape_of(_vkey(v), inst)
+	# a self-building scene (env_buildings' BuildingNode) builds itself from the params first, and is then
+	# measured as built (not cached: its shape depends on the params)
+	var shape: Dictionary
+	if inst.has_method(&"env_build"):
+		inst.call(&"env_build", params, seed)
+		shape = _measure(inst)
+	else:
+		shape = _shape_of(_vkey(v), inst)
+	# "fit": "params": the scene built itself to params.footprint_m, centred and grounded (env_buildings'
+	# BuildingNode: doors on the map's sides, bridges and stairs reaching below y = 0 on purpose), so it is not
+	# turned, scaled, re-centred or re-grounded here (only params.scale applies)
+	var self_built := String(v.get("fit", "")) == "params"
 	var base := _scale3(v.get("scale", 1.0))
 	var root := Node3D.new()
 	root.name = kind.to_pascal_case()
@@ -246,15 +260,19 @@ static func build(kind: String, params: Dictionary = {}, seed: int = 0) -> Node3
 	var s := 1.0
 	var target := _vec2(params.get("footprint_m", null), Vector2.ZERO)
 	var turned := false
-	if target.x > 0.0 and target.y > 0.0 and fp.x > 0.001 and fp.y > 0.001:
+	if not self_built and target.x > 0.0 and target.y > 0.0 and fp.x > 0.001 and fp.y > 0.001:
 		turned = (target.x >= target.y) != (fp.x >= fp.y) and absf(fp.x - fp.y) > 0.05 * maxf(fp.x, fp.y) \
 			and absf(target.x - target.y) > 0.05 * maxf(target.x, target.y)
 		if turned:
 			yaw = PI * 0.5
 			fp = Vector2(fp.y, fp.x)
 		s = minf(target.x / fp.x, target.y / fp.y)
+	var stretch := Vector2.ONE
+	if String(v.get("fit", "")) == "stretch" and target.x > 0.0 and target.y > 0.0 and fp.x > 0.001 and fp.y > 0.001:
+		# flat things (pools, puddles) take the footprint's shape: x and z scale apart, height by the smaller
+		stretch = Vector2(target.x / fp.x, target.y / fp.y) / maxf(s, 0.0001)
 	var jitter := float(d.get("scale_jitter", 0.0))
-	if jitter > 0.0:
+	if jitter > 0.0 and not self_built:
 		s *= rng.randf_range(1.0 - jitter, 1.0 + jitter)
 	s *= float(params.get("scale", 1.0))
 	match String(d.get("yaw", "none")):
@@ -264,17 +282,21 @@ static func build(kind: String, params: Dictionary = {}, seed: int = 0) -> Node3
 			yaw += PI if rng.randf() < 0.5 else 0.0
 			yaw += rng.randf_range(-0.08, 0.08)
 	model.rotation.y = yaw
-	model.scale = Vector3.ONE * s
+	model.scale = Vector3(s * stretch.x, s, s * stretch.y)
 	# the centre of the model's bounds over the origin, its measured lowest point on the ground
-	var centre := Vector3((aabb.position.x + aabb.size.x * 0.5) * base.x, 0.0, (aabb.position.z + aabb.size.z * 0.5) * base.z)
+	var centre := Vector3.ZERO if self_built else Vector3((aabb.position.x + aabb.size.x * 0.5) * base.x, 0.0, (aabb.position.z + aabb.size.z * 0.5) * base.z)
 	inst.position -= centre
 	var low := float(shape["low"]) * base.y * s
-	var sink := clampf(GROUND_SINK - float(v.get("y_offset", 0.0)), 0.0, MAX_SINK)
-	model.position.y = -low - sink
-	var world_size := size * s
+	# y_offset < 0 sinks a little more (roots, buried rock), never past MAX_SINK; > 0 lifts something that
+	# isn't solid (a water surface over the board)
+	var yo := clampf(float(v.get("y_offset", 0.0)), GROUND_SINK - MAX_SINK, 0.05)
+	model.position.y = 0.0 if self_built else -low - GROUND_SINK + yo
+	var world_size := Vector3(size.x * s * stretch.x, size.y * s, size.z * s * stretch.y)
 	if turned:
 		world_size = Vector3(world_size.z, world_size.y, world_size.x)
-	_dress(inst, d, v, params, rng)
+	_dress(inst, d, v, params, rng, self_built)
+	if String(d.get("dress", "")) == "water":
+		EnvWater.dress_pool(root, rng.randi(), String(d.get("water", "pool")))
 	var col := String(params.get("collision", v.get("collision", "none")))
 	if col == "box":
 		_collider(root, v, size * s, s, yaw, int(params.get("collision_layer", COLLISION_LAYER)))
@@ -413,6 +435,13 @@ static func _vkey(v: Dictionary) -> String:
 static func _shape_of(path: String, inst: Node3D) -> Dictionary:
 	if _shape.has(path):
 		return _shape[path]
+	var e := _measure(inst)
+	_shape[path] = e
+	return e
+
+
+## Bounds and exact lowest point of an instanced model, in its own frame (see _shape_of).
+static func _measure(inst: Node3D) -> Dictionary:
 	var aabb := AABB()
 	var first := true
 	var low := INF
@@ -429,9 +458,7 @@ static func _shape_of(path: String, inst: Node3D) -> Dictionary:
 				var verts: PackedVector3Array = mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
 				for p: Vector3 in verts:
 					low = minf(low, (xf * p).y)
-	var e := {"aabb": aabb, "low": low if is_finite(low) else aabb.position.y}
-	_shape[path] = e
-	return e
+	return {"aabb": aabb, "low": low if is_finite(low) else aabb.position.y}
 
 
 static func _meshes(n: Node) -> Array[MeshInstance3D]:
@@ -460,14 +487,15 @@ static func _rel(n: Node3D, top: Node3D) -> Transform3D:
 
 
 ## Shadows, ranges, LOD bias and (for wind kinds) the foliage materials with this instance's tint.
-static func _dress(inst: Node3D, d: Dictionary, v: Dictionary, params: Dictionary, rng: RandomNumberGenerator) -> void:
+static func _dress(inst: Node3D, d: Dictionary, v: Dictionary, params: Dictionary, rng: RandomNumberGenerator, keep_shadows: bool = false) -> void:
 	var lod := _lod(v, params)
 	var t: Dictionary = TIERS.get(tier, TIERS["high"])
 	var shadows := bool(params.get("shadows", lod.get("shadows", true)))
 	var windy := bool(d.get("wind", false))
 	var tint := _tint(d, params, rng)
 	for mi: MeshInstance3D in _meshes(inst):
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not keep_shadows:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.lod_bias = float(lod.get("bias", 1.0))
 		var end := float(lod.get("end", 0.0)) * float(t["range"])
 		if end > 0.0:
@@ -802,6 +830,26 @@ static func set_wind(direction: Vector2, strength: float, gust: float = 1.0) -> 
 			m.set_shader_parameter(&"wind", wind)
 
 
+## Foliage between the camera and these points (tokens' feet, world metres) fades out in a dither, so tree
+## crowns never hide a hero (Field Manual A143). Up to 8 points; an empty list turns it off. Cheap: a handful
+## of shared materials get the list.
+static func set_reveal(points: Array, radius: float = 1.5) -> void:
+	var arr := PackedVector4Array()
+	for pv: Variant in points:
+		if arr.size() >= 8:
+			break
+		if pv is Vector3:
+			var p: Vector3 = pv
+			arr.append(Vector4(p.x, p.y, p.z, radius))
+	while arr.size() < 8:
+		arr.append(Vector4.ZERO)
+	var n := mini(points.size(), 8)
+	for m in _wind_mats:
+		if m != null and m.shader != null and m.shader.resource_path == LEAF_SHADER:
+			m.set_shader_parameter(&"reveal", arr)
+			m.set_shader_parameter(&"reveal_count", n)
+
+
 ## Adds a material (water, a banner) to the set that set_wind() drives; it gets the current wind now.
 static func register_wind_material(m: ShaderMaterial) -> void:
 	if m == null or _wind_mats.has(m):
@@ -814,6 +862,7 @@ static func register_wind_material(m: ShaderMaterial) -> void:
 static func set_tier(name: String) -> void:
 	if TIERS.has(name):
 		tier = name
+		EnvWater.set_tier(name)
 
 
 # --- small helpers ------------------------------------------------------------------------------------------

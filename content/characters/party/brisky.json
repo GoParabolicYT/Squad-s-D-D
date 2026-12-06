@@ -1,7 +1,7 @@
 {
   "kind": "lantern.character.export",
   "format": 1,
-  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "about": "A starter character for one of the party: the player-known facts from assets/characters/party_roster.json, plus a playable level-3 draft (scores, class, skills, spells, starting gear) so the table works before the real sheet is entered. Every guessed value is flagged in meta.unconfirmed. The DM's campaign pack may hold a fuller draft (CharacterIO.load_starter prefers it). Never add backstory here.",
   "record": {
     "sheet": {
       "schema_version": 1,
@@ -11,12 +11,110 @@
       "classes": [
         {
           "id": "rogue",
-          "level": 1
+          "level": 3,
+          "subclass": "thief"
         }
       ],
       "details": {
         "height": "3 ft"
-      }
+      },
+      "subspecies": "rock_gnome",
+      "abilities": {
+        "str": 8,
+        "dex": 15,
+        "con": 13,
+        "int": 12,
+        "wis": 10,
+        "cha": 14
+      },
+      "proficiencies": {
+        "skills": [
+          "stealth",
+          "sleight_of_hand",
+          "deception",
+          "perception"
+        ],
+        "expertise": [
+          "stealth",
+          "sleight_of_hand"
+        ],
+        "tools": [
+          "thieves_tools",
+          "tinkers_tools"
+        ],
+        "languages": [
+          "common",
+          "gnomish"
+        ]
+      },
+      "currency": {
+        "cp": 0,
+        "sp": 0,
+        "ep": 0,
+        "gp": 10,
+        "pp": 0
+      },
+      "xp": 900,
+      "inventory": [
+        {
+          "uid": "itm_leather_armor",
+          "item": "leather_armor",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_rapier",
+          "item": "rapier",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_shortbow",
+          "item": "shortbow",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_arrow",
+          "item": "arrow",
+          "qty": 20
+        },
+        {
+          "uid": "itm_thieves_tools",
+          "item": "thieves_tools",
+          "qty": 1
+        },
+        {
+          "uid": "itm_brisky_pack",
+          "item": "backpack",
+          "qty": 1
+        },
+        {
+          "uid": "itm_rations",
+          "item": "rations",
+          "qty": 5
+        },
+        {
+          "uid": "itm_waterskin",
+          "item": "waterskin",
+          "qty": 1
+        },
+        {
+          "uid": "itm_hempen_rope",
+          "item": "hempen_rope",
+          "qty": 1
+        },
+        {
+          "uid": "itm_crowbar",
+          "item": "crowbar",
+          "qty": 1
+        },
+        {
+          "uid": "itm_tinderbox",
+          "item": "tinderbox",
+          "qty": 1
+        }
+      ]
     },
     "meta": {
       "appearance": {
@@ -25,9 +123,19 @@
         "scale": 1.0
       },
       "hints": {
-        "level": "The roster doesn't give Brisky's level yet: set it with the DM.",
+        "level": "Draft at level 3: confirm the level with the DM.",
         "subspecies": "Gnome: pick the subrace (the SRD has Rock Gnome)."
-      }
+      },
+      "unconfirmed": {
+        "sheet/classes": "Level 3 and the subclass are a draft: confirm with the player and the DM.",
+        "sheet/abilities": "Standard array arranged for the class: replace with the player's real scores.",
+        "sheet/proficiencies": "Skills, tools and languages are a draft: check the player's sheet.",
+        "sheet/inventory": "Class starting gear: check the player's sheet.",
+        "sheet/currency": "10 gp is a placeholder.",
+        "sheet/xp": "900 XP is the level-3 minimum; the table may use milestones instead.",
+        "sheet/subspecies": "Subrace is a draft."
+      },
+      "status": "approved"
     }
   }
 }

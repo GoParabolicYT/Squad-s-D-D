@@ -152,3 +152,23 @@ func test_cards_share_the_width_up_to_a_limit() -> void:
 	assert_eq(c.custom_minimum_size.x, HeroSelect.MAX_CARD, "two heroes in 1200 px: as large as a card gets")
 	assert_eq(c.custom_minimum_size.y, HeroCard.height_for(HeroSelect.MAX_CARD))
 	assert_true(c.custom_minimum_size.y > c.custom_minimum_size.x, "portrait cards, taller than wide")
+
+
+## The lobby must fit the 1280 x 720 room (SettingsSchema.MIN_ROOM): the select gives width back when the
+## window shrinks after being large, and the DM's casting tools sit under the title, not beside it.
+func test_the_select_gives_width_back_when_the_window_shrinks() -> void:
+	sel.size = Vector2(1800, 1000)
+	sel._fit()
+	await wait_frames(3)
+	sel.size = Vector2(600, 1000)
+	sel._fit()
+	await wait_frames(3)
+	assert_true(sel.get_combined_minimum_size().x <= 600.0, "nothing holds it wide: needs %s" % sel.get_combined_minimum_size())
+	assert_true(sel.size.x <= 600.5, "it shrank back: %s" % sel.size)
+	assert_eq(sel._tools.get_parent(), sel._header, "the casting tools are in the header…")
+	assert_eq(sel._tools.get_index(), sel._header.get_child_count() - 1, "…on their own line under the title")
+	var frame := sel.find_child("StageFrame", true, false) as Control
+	assert_not_null(frame)
+	if frame != null:
+		assert_almost(frame.size.x / maxf(frame.size.y, 1.0), sel.stage.aspect, 0.05, "the stage keeps its 16:9: %s" % frame.size)
+		assert_true(frame.size.x <= sel.size.x, "inside the column")

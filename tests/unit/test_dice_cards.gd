@@ -114,6 +114,10 @@ func test_card_text_for_success_and_failure() -> void:
 	assert_eq(str(c.card_info(1)["tone"]), "failure")
 	assert_eq(str(c.card_info(2)["tone"]), "success")
 	assert_eq(str(c.card_info(2)["icon"]), "stealth")
+	assert_eq(str(c.card_info(0)["origin"]), "combat", "an attack is the fight's")
+	assert_eq(str(c.card_info(2)["origin"]), "other", "a player's own check")
+	var tags := _all_text(c.card_node(0))
+	assert_true(tags.contains("COMBAT"), "the roll type shows on the card: " + tags)
 
 
 func test_no_outcome_word_when_the_dc_is_hidden() -> void:
@@ -143,6 +147,8 @@ func test_the_dm_sees_a_secret_badge() -> void:
 
 func test_natural_20_natural_1_and_damage_cards() -> void:
 	var c := _cards()
+	var outcomes: Array[StringName] = []
+	c.roll_shown.connect(func(_e: Dictionary, outcome: StringName, _origin: String) -> void: outcomes.append(outcome))
 	c.show_entry(_e("Itachi", "p1", "Longsword", "attack", 26, 20, "success", {"key": "a"}))
 	c.show_entry(_e("Aria", "p2", "Wis save", "save", 3, 1, "failure", {"key": "b"}))
 	var sixes: Array = []
@@ -161,6 +167,7 @@ func test_natural_20_natural_1_and_damage_cards() -> void:
 	assert_eq(str(c.card_info(1)["icon"]), "fire")
 	assert_has(c.card_info(0)["badges"], "CRIT")
 	assert_false((c.card_info(0)["badges"] as PackedStringArray).has("MAX"))
+	assert_eq(outcomes, [&"nat20", &"nat1", &"neutral", &"neutral"] as Array[StringName], "roll_shown, in the 3D effects' words")
 	await wait_frames(2)  # the sparkle and the crack draw
 
 
@@ -197,6 +204,8 @@ func test_a_group_call_is_one_card_that_fills_in() -> void:
 		c.take_view(view)       # the seat's turn view first, as when bound to the table
 		c.feed.take_view(view)
 	sync.call()  # primes
+	var shown: Array[String] = []
+	c.roll_shown.connect(func(e: Dictionary, _outcome: StringName, origin: String) -> void: shown.append("%s:%s" % [str(e["name"]), origin]))
 	var call := desk.call_for_rolls([{"actor": "p1", "name": "Aria"}, {"actor": "p2", "name": "Bram"}, {"actor": "p3", "name": "Cleo"}],
 		{"label": "Dex save", "dc": 14, "group": true, "dc_hidden": false})
 	assert_ok(call)
@@ -219,6 +228,7 @@ func test_a_group_call_is_one_card_that_fills_in() -> void:
 	assert_true(text.ends_with("group succeeds") or text.ends_with("group fails"), "the verdict once the call closes: " + text)
 	sync.call()
 	assert_eq(c.visible_count(), 1, "a closed call isn't shown again")
+	assert_eq(shown, ["Aria:dm_asked", "Bram:dm_asked", "Cleo:dm_asked"] as Array[String], "each roll in the group reaches roll_shown once")
 
 
 func test_a_players_single_call_shows_its_outcome_from_the_view() -> void:
@@ -239,6 +249,8 @@ func test_a_players_single_call_shows_its_outcome_from_the_view() -> void:
 	assert_true(text.begins_with("Aria · Athletics · "), text)
 	assert_true(text.ends_with(" · success") or text.ends_with(" · failed"), "the DC was shown, so the outcome is too: " + text)
 	assert_eq(str(c.card_info(0)["icon"]), "athletics")
+	assert_eq(str(c.card_info(0)["origin"]), "dm_asked")
+	assert_true(_all_text(c.card_node(0)).contains("DM ASKED"))
 
 
 # ------------------------------------------------------------------------------------------------ request card

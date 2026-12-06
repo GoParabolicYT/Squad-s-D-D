@@ -1016,18 +1016,20 @@
     {
       "id": "combat.other_reactions",
       "title": "Shield, Counterspell and other reactions",
-      "roles": "player",
+      "roles": "both",
       "category": "Spells in a fight",
-      "keywords": ["shield spell", "counterspell", "uncanny dodge", "reaction", "hellish rebuke", "readied reaction"],
-      "summary": "Only opportunity attacks pop up a prompt today; automatic prompts for Shield, Counterspell and others are coming.",
+      "keywords": ["shield spell", "cast shield", "take the hit", "counterspell", "uncanny dodge", "reaction", "hellish rebuke", "readied reaction"],
+      "summary": "Shield is offered on the DM's screen when it would turn a hit into a miss; for Counterspell and the rest, call it out yourself.",
       "steps": [
-        "When you want a reaction, say so at once (voice, or \"/w DM\" in the chat).",
+        "When the DM attacks a hero who could cast Shield and +5 AC would make it miss, the DM's screen asks \"Shield?\".",
+        "The DM presses \"Cast Shield\" (a reaction and a 1st-level slot; the attack misses) or \"Take the hit\".",
+        "Other reactions don't prompt yet: say so at once (voice, or \"/w DM\" in the chat).",
         "The DM applies it; mark your \"Reaction\" pip as used in the Turn tab.",
-        "Cast it from your sheet's Spells tab if it uses a slot.",
-        "\"Reaction settings…\" already lists these kinds, ready for when the prompts arrive."
+        "\"Reaction settings…\" already lists these kinds, ready for when their prompts arrive."
       ],
-      "where": "Table ▸ Turns drawer ▸ Reaction settings…",
-      "status": "coming",
+      "where": "Table ▸ battle panel (DM's screen)",
+      "tip": "The Shield question only comes when the DM presses the attack; turns the enemy AI plays don't ask yet.",
+      "status": "ready",
       "see_also": ["combat.oa_hero", "combat.whats_left"]
     },
     {
@@ -1039,79 +1041,136 @@
       "summary": "On its turn the monster is shown already: move its token on the map, tick its target, press its actions, then \"Next turn  ▶\".",
       "steps": [
         "When the monster's turn starts, its stat block is in the \"Turn\" tab.",
+        "If the \"Enemy AI\" tab has a plan waiting, press \"Skip\" (or \"Manual\") so the AI stays out of it.",
         "Move its token on the map as usual (heroes may get opportunity attack prompts).",
         "Tick its target in the order and press its attack or ability.",
         "Use its pips, bonus actions and legendary actions as needed, then press \"Next turn  ▶\"."
       ],
       "where": "Table ▸ battle panel ▸ Turn tab",
       "status": "ready",
-      "see_also": ["combat.dm_attack", "combat.tactics", "combat.enemy_not_moving"]
+      "see_also": ["combat.take_control", "combat.manual_battle", "combat.dm_attack", "combat.tactics"]
     },
     {
       "id": "combat.enemy_not_moving",
       "title": "The enemy isn't moving or attacking",
       "roles": "dm",
       "category": "Monsters and AI",
-      "keywords": ["enemy not moving", "monster stuck", "ai not working", "monster does nothing", "auto play", "enemy ai"],
-      "summary": "Monsters don't act by themselves at the table yet: the DM moves and attacks for them. The enemy AI is coming.",
+      "keywords": ["enemy not moving", "monster stuck", "ai not working", "monster does nothing", "auto play", "enemy ai", "ai stopped", "ai waiting"],
+      "summary": "Enemies only play themselves on \"Auto\"; on \"Suggest\" (the starting setting) the AI waits for you to press \"Run\".",
       "steps": [
-        "Check whose turn it is in the panel's header; the monster only acts when you play it.",
-        "Move its token on the map, then tick a target and press its attack.",
-        "Read \"Tactics (only you see this)\" in its Turn tab for ideas.",
-        "Press \"Next turn  ▶\" when it's done."
+        "Open the \"Enemy AI\" tab and read the line under \"Now:\" for this enemy.",
+        "\"Suggestion ready: Run it, change it, or Skip.\": press \"Run\", or set \"Battle:\" to \"Auto\".",
+        "\"Paused.\": press \"Resume AI\". \"Manual: you play this turn.\": play it yourself, or press \"Auto\".",
+        "\"Held: this turn is yours to play.\" with a \"Note:\": its plan didn't work; play it or press \"Another idea\".",
+        "Heroes and lair actions are never played by the AI: someone has to play them."
       ],
-      "where": "Table ▸ battle panel ▸ Turn tab",
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "BattleMode"},
+      "tip": "Hiding the battle panel with \"✕\" doesn't stop the AI. Players never see the \"Enemy AI\" tab.",
       "status": "ready",
-      "see_also": ["combat.run_monster", "combat.ai_modes"]
+      "see_also": ["combat.ai_modes", "combat.ai_plan", "combat.run_monster"]
     },
     {
       "id": "combat.ai_modes",
-      "title": "Enemy AI: Auto, Suggest or Manual",
+      "title": "Enemy AI: Auto, Suggest or Manual for the whole battle",
       "roles": "dm",
       "category": "Monsters and AI",
-      "keywords": ["enemy ai", "auto", "suggest", "manual", "ai mode", "pause ai", "monster ai", "automate monsters"],
-      "summary": "An \"Enemy AI\" panel will let the AI play enemies (Auto), propose their turns (Suggest) or stay out (Manual), with \"Pause AI\".",
+      "keywords": ["enemy ai", "auto", "suggest", "manual", "ai mode", "battle mode", "pause ai", "monster ai", "automate monsters", "let the ai play", "ai settings"],
+      "summary": "In the \"Enemy AI\" tab, \"Battle:\" sets how every enemy is played: \"Auto\" (AI plays), \"Suggest\" (AI proposes) or \"Manual\" (you).",
       "steps": [
-        "Meanwhile, every monster is played by hand: see running a monster's turn.",
-        "Planned: a \"Battle:\" switch for every enemy in the fight (Auto, Suggest or Manual).",
-        "Planned: \"Pause AI\" to stop every AI turn where it is.",
-        "Heroes are never played by the AI."
+        "In a fight, open the battle panel's \"Enemy AI\" tab (only the DM has it).",
+        "Next to \"Battle:\", pick \"Auto\", \"Suggest\" or \"Manual\". Until you change it, it's \"Suggest\".",
+        "\"Auto\": the AI plays each enemy's turn one step at a time, then ends the turn.",
+        "\"Suggest\": the AI shows its plan and waits for you. \"Manual\": no AI; you move, attack and roll.",
+        "Switch any time, even mid-turn: what's already done stays done and is never repeated.",
+        "\"Pause AI\" stops every AI turn where it is; \"Resume AI\" carries on."
       ],
-      "where": "Table ▸ battle panel (coming)",
-      "status": "coming",
-      "see_also": ["combat.run_monster", "combat.ai_one_creature", "combat.ai_plan"]
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "BattleMode"},
+      "tip": "On the Battle screen the same switch is in the \"Enemy AI\" card on the right. Players never see any of it.",
+      "status": "ready",
+      "see_also": ["combat.ai_one_creature", "combat.manual_battle", "combat.take_control", "combat.ai_plan"]
     },
     {
       "id": "combat.ai_one_creature",
-      "title": "Set the AI for one creature or its group",
+      "title": "Set Auto, Suggest or Manual for one creature or its group",
       "roles": "dm",
       "category": "Monsters and AI",
-      "keywords": ["ai per creature", "one monster manual", "group ai", "follow battle", "boss manual", "ai profile"],
-      "summary": "Coming: each enemy will get its own Auto / Suggest / Manual buttons, \"Whole group\", \"Follow battle\" and a profile (brute, kiter…).",
+      "keywords": ["ai per creature", "one monster manual", "group ai", "follow battle", "boss manual", "whole group", "one enemy auto", "per creature mode", "mix ai and manual"],
+      "summary": "Under the creature's name in the \"Enemy AI\" tab, press \"Auto\", \"Suggest\" or \"Manual\": it keeps that mode, whatever \"Battle:\" says.",
       "steps": [
-        "Meanwhile, play the creature yourself from its Turn tab.",
-        "Planned: click a creature in the order to see its mode and switch it on its own.",
-        "Planned: \"Whole group\" gives its group the same mode; \"Follow battle\" drops its own setting."
+        "On its turn the tab shows \"Now: <name> · <mode>\"; for another creature, click its name in the order.",
+        "Press \"Auto\", \"Suggest\" or \"Manual\" under its name. The lit button is its mode now.",
+        "\"Whole group: <mode>\" gives that mode to every creature of its group.",
+        "\"Follow battle\" drops its own mode, so it follows \"Battle:\" again.",
+        "The words in brackets say where its mode comes from, like \"set for this creature\" or \"the battle's mode\"."
       ],
-      "where": "Table ▸ battle panel (coming)",
-      "status": "coming",
-      "see_also": ["combat.ai_modes"]
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "Mode_auto_now"},
+      "tip": "A group is monsters added together with \"One initiative for the group\" ticked.",
+      "status": "ready",
+      "see_also": ["combat.ai_modes", "combat.take_control", "combat.monster_group"]
     },
     {
       "id": "combat.ai_plan",
-      "title": "Approve, change or skip the AI's plan",
+      "title": "Run, change or skip the AI's suggested turn",
       "roles": "dm",
       "category": "Monsters and AI",
-      "keywords": ["approve ai", "run plan", "hold", "skip ai turn", "other target", "another idea", "morale"],
-      "summary": "Coming: under Suggest, the AI shows its plan and reasons; you press \"Run\", \"Skip\", \"Other target\" or \"Another idea\", and \"Hold\" to take over.",
+      "keywords": ["approve ai", "run plan", "run group", "skip ai turn", "other target", "another idea", "morale", "ai profile", "ai suggestion", "why"],
+      "summary": "On \"Suggest\", the \"Enemy AI\" tab shows the enemy's plan and \"Why:\"; press \"Run\", change it, or \"Skip\" and play it yourself.",
       "steps": [
-        "Meanwhile, decide the monster's turn yourself (its \"Tactics\" card helps).",
-        "Planned: \"Run\" plays the plan step by step, and undo works on every step.",
-        "Planned: \"Hold\" stops before the next step; \"Skip\" lets you play this turn yourself."
+        "When the enemy's turn starts, read its plan, the \"Why:\" line and each step in the \"Enemy AI\" tab.",
+        "Press \"Run\" to play it step by step (undo works on every step); \"Run group\" also runs its group this round.",
+        "Not right? \"Other target\" plans without that target; \"Another idea\" plans the turn a little differently.",
+        "Pick another way to play it in the \"Profile: …\" list, like Brute, Pack hunter or Cowardly.",
+        "If it shows \"Roll morale (DC N Wis)\", press it: on a fail the creature may flee or give up.",
+        "\"Skip\" means you play this turn yourself; it keeps its mode for its next turn."
       ],
-      "where": "Table ▸ battle panel (coming)",
-      "status": "coming",
-      "see_also": ["combat.ai_modes", "combat.tactics"]
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "AiRun"},
+      "status": "ready",
+      "see_also": ["combat.ai_modes", "combat.take_control", "combat.tactics"]
+    },
+    {
+      "id": "combat.take_control",
+      "title": "Take control of an enemy from the AI",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["take control", "take over enemy", "control monster", "stop the ai", "hold", "play it myself", "ai took over", "override ai", "manual enemy", "skip"],
+      "summary": "Press \"Hold\" while the AI plays it, or \"Skip\" before it starts; press \"Manual\" under its name to keep it yours every turn.",
+      "steps": [
+        "While the AI is playing its turn, press \"Hold\": it stops before its next step.",
+        "When it reads \"Held: this turn is yours to play.\", finish the turn by hand from the \"Turn\" tab.",
+        "If its plan is still waiting (\"Suggest\"), press \"Skip\" to play the whole turn yourself.",
+        "Changed your mind? Press \"Run\": the AI carries on from where things stand now.",
+        "To play it yourself every turn, press \"Manual\" under its name in the \"Enemy AI\" tab.",
+        "End the turn as usual with \"Next turn  ▶\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "Mode_manual_now"},
+      "tip": "What the AI already did stays done; press \"Undo\" to take back its last step.",
+      "status": "ready",
+      "see_also": ["combat.run_monster", "combat.ai_one_creature", "combat.manual_battle", "combat.undo"]
+    },
+    {
+      "id": "combat.manual_battle",
+      "title": "Run the whole battle by hand (no AI)",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["manual battle", "turn off ai", "no ai", "disable ai", "ai off", "play all monsters", "dm plays enemies", "manual mode", "without ai"],
+      "summary": "Set \"Battle:\" to \"Manual\" in the \"Enemy AI\" tab: the AI moves no enemy and you play every turn yourself.",
+      "steps": [
+        "In a fight, open the battle panel's \"Enemy AI\" tab.",
+        "Next to \"Battle:\", pick \"Manual\".",
+        "A creature you switched on its own keeps its mode: click it in the order and press \"Follow battle\".",
+        "Play each enemy from its \"Turn\" tab, then press \"Next turn  ▶\".",
+        "Want the AI for just one creature? Click it in the order and press \"Auto\" or \"Suggest\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Enemy AI tab",
+      "show_me": {"screen": "table", "control": "BattleMode"},
+      "tip": "Switch back to \"Suggest\" or \"Auto\" at any moment, even in the middle of a round.",
+      "status": "ready",
+      "see_also": ["combat.ai_modes", "combat.run_monster", "combat.take_control"]
     },
     {
       "id": "combat.tactics",

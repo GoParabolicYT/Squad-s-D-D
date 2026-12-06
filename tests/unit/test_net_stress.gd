@@ -225,6 +225,18 @@ func test_a_whole_session_over_a_bad_line_stays_in_step_and_keeps_the_dms_secret
 		assert_eq(f.store.last_seq, host_store.last_seq, "%s caught up" % who)
 		assert_eq(diff(host.visibility.project_state(host_store.state, v), f.store.state), "", "%s's replica is the host's projection for them" % who)
 	assert_eq(diff(host_store.state, dm.store.state), "", "the DM's replica is the table")
+	# Same picture for everyone (phase 14): the host's fingerprint of each friend's view matches their copy,
+	# and a token that drifted on one PC shows up.
+	for who: String in SEATS:
+		var f := friends[who]
+		var v := host.visibility.viewer(host_store.state, f.actor, "player")
+		assert_eq(host.visibility.checksum(host_store.state, v), Visibility.replica_checksum(f.store.state), "%s's picture matches the host's" % who)
+	var sam_copy: Dictionary = friends["Sam"].store.state.duplicate(true)
+	var sam_tok: Dictionary = (((sam_copy["table"] as Dictionary)["maps"] as Dictionary)["street"] as Dictionary)["tokens"]["tok_" + SEATS["Sam"]]
+	sam_tok["at"] = [1.5, 1.5]
+	var sam_v := host.visibility.viewer(host_store.state, actor_of("Sam"), "player")
+	assert_ne(host.visibility.checksum(host_store.state, sam_v), Visibility.replica_checksum(sam_copy), "a token in the wrong place is caught")
+	assert_ne(host.visibility.checksum(host_store.state, sam_v), host.visibility.checksum(host_store.state, host.visibility.viewer(host_store.state, "dm", "dm")), "the DM's picture (hidden foe included) isn't a player's")
 	var stuck := PackedStringArray()
 	for who: String in SEATS:
 		stuck.append("%s %d" % [who, friends[who].waiting_count()])

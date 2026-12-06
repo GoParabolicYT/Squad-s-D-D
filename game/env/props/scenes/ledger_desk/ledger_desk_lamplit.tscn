@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/ledger_desk/ledger_desk.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_lantern_01/wooden_lantern_01_2k.gltf" id="2_m"]
+
+[node name="ledger_desk_lamplit" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.603618, 0, 0, 0, 0.603618, 0, 0, 0, 0.603618, 0.519996, 1.10857, -0.184116)
+
+[node name="Flame0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5200, 1.2457, -0.1800)
+metadata/flame = true

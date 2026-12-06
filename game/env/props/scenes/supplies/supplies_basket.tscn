@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wicker_basket_01/wicker_basket_01_2k.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/pack/pack.gltf" id="2_m"]
+
+[node name="supplies_basket" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(2.71573, 0, 0, 0, 2.71573, 0, 0, 0, 2.71573, -0.137267, 0.00248939, 0.00118256)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.936431, 0, -0.340833, 0, 0.996529, 0, 0.340833, 0, 0.936431, 0.39016, 0, -0.0498265)

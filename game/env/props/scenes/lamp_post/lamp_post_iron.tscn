@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/lamp_post_iron/lamp_post_iron.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/Lantern_01/Lantern_01_4k.gltf" id="2_m"]
+
+[node name="lamp_post_iron" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.021079, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(1.42737, 0, 0, 0, 1.42737, 0, 0, 0, 1.42737, 0.289678, 2.358, 1.59521e-08)
+
+[node name="Flame0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2897, 2.5470, 0.0000)
+metadata/flame = true

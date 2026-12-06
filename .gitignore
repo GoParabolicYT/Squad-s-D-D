@@ -44,3 +44,10 @@ world/reference/
 # manifest is committed, so any machine can fetch them again. Backed up locally with campaign/.
 assets/hq/*
 !assets/hq/manifest.json
+
+# The DM's private story pack (tools/release/make_dm_pack.py): never in git.
+*.lanterndm
+
+# Atomic-save temp files of the editing tools (<file>.tmp.<pid>.<hex>, renamed over the target a moment later):
+# a backup's git add -A must never pick one up mid-rename.
+*.tmp.*

@@ -363,6 +363,7 @@ func specs() -> Array:
 		if place_check != null and place_check.visible and place_check.button_pressed and not map_id.is_empty():
 			# Tokens for them, on free squares; later groups pack around the ones placed before.
 			group = CombatPlacement.place(_with_tokens(state, out, map_id), group, map_id, link.place_near())
+			ModelShare.share_places(group)  # [release] seal campaign models for the players (DM's PC)
 		out.append_array(group)
 	return out
 

@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/plinth_low/plinth_low.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/horse_statue_01/horse_statue_01_2k.gltf" id="2_m"]
+
+[node name="statue_horse" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(4.3186, 0, 0, 0, 4.3186, 0, 0, 0, 4.3186, 0.0158184, 0.419921, 6.36764e-05)

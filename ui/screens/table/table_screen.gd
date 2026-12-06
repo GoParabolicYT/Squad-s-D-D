@@ -35,6 +35,7 @@ var _seen_sig := ""
 ## director's shown map, which only moves once the loading screen covers the swap.
 var director: SpaceDirector
 var _portal := ""   # the portal whose panel is open ("" = none)
+var _fight_was := false   # a fight was on at the last state change (QO-001: its start clears poses)
 ## The scenic loading screen over the first build, while models stream in and effects warm up.
 var _entry_screen: SceneLoadingScreen
 const READY_WAIT_S := 25.0   # the longest a loading screen waits for models before showing the table anyway
@@ -88,6 +89,7 @@ func on_enter() -> void:
 	view.map_source = director.shown_map
 	director.swap.connect(_on_swap)
 	view.bind(link)
+	_fight_was = CombatState.is_active(link.state())
 	link.changed.connect(_on_state_changed)
 	toolbar.attach(view)
 	palette.attach(view)
@@ -316,6 +318,10 @@ func _build_prep_veil() -> void:
 # ------------------------------------------------------------------------------------------------ DM panel
 
 func _on_state_changed(_path: String) -> void:
+	var fight := CombatState.is_active(view.state())
+	if fight and not _fight_was:
+		_clear_poses_for_fight.call_deferred()
+	_fight_was = fight
 	var st := view.state()
 	var vm := view.map()
 	var sig := JsonUtil.stringify([TableData.maps(st).keys(), TableData.root(st).get("requests", {}), TableData.root(st).get("active_map", ""), TableData.settings(st),
@@ -355,21 +361,31 @@ func _refresh_dm_panel() -> void:
 		view.request(TableModule.MAP_ACTIVATE, {"map": String(pick.get_item_metadata(i))}))
 	dm_box.add_child(pick)
 	var row := HBoxContainer.new()
-	row.add_child(button("Import map…", &"FlatButton", _open_import))
-	row.add_child(button("Sample dungeon", &"FlatButton", _add_sample))
+	var imp := button("Import map…", &"FlatButton", _open_import)
+	imp.tooltip_text = "Make a map from a battle-map picture: pick the image, then line its grid up."
+	row.add_child(imp)
+	var sample := button("Sample dungeon", &"FlatButton", _add_sample)
+	sample.tooltip_text = "A ready-made dungeon map to try things on."
+	row.add_child(sample)
 	dm_box.add_child(row)
 	var scene_row := HBoxContainer.new()
-	scene_row.add_child(button("Save scene…", &"FlatButton", _save_scene))
-	scene_row.add_child(button("Load scene…", &"FlatButton", _load_scene))
+	var save_b := button("Save scene…", &"FlatButton", _save_scene)
+	save_b.tooltip_text = "Save this map with its walls, doors, lights, terrain and props to a file."
+	scene_row.add_child(save_b)
+	var load_b := button("Load scene…", &"FlatButton", _load_scene)
+	load_b.tooltip_text = "Open a scene you saved earlier."
+	scene_row.add_child(load_b)
 	dm_box.add_child(scene_row)
-	if Store.registry.has_command(InteriorModule.USE) or practice:
+	if practice or (Store.registry != null and Store.registry.has_command(InteriorModule.USE)):
 		var int_row := HBoxContainer.new()
 		var pack := TableInteriors.default_pack_dir()
 		var quick := button("Load interiors", &"PrimaryButton", func() -> void: load_interiors(pack))
 		quick.disabled = pack.is_empty()
 		quick.tooltip_text = ("Builds every interior in %s: each floor as a map, with its doors and stairs." % pack) if not pack.is_empty() else "There's no interiors pack on this PC: choose its folder."
 		int_row.add_child(quick)
-		int_row.add_child(button("Interiors folder…", &"FlatButton", _pick_interiors))
+		var folder := button("Interiors folder…", &"FlatButton", _pick_interiors)
+		folder.tooltip_text = "Choose the folder of the interiors pack (the DM's pack of buildings and floors)."
+		int_row.add_child(folder)
 		dm_box.add_child(int_row)
 	_add_lighting(dm_box)
 	_add_terrain(dm_box)
@@ -401,11 +417,16 @@ func _refresh_dm_panel() -> void:
 	for key: String in ["dm_approves_moves", "enforce_movement", "shared_vision"]:
 		var cb := CheckBox.new()
 		cb.text = String({"dm_approves_moves": "Approve player moves", "enforce_movement": "Enforce speed", "shared_vision": "Party shares vision"}[key])
+		cb.tooltip_text = String({"dm_approves_moves": "Players' moves wait for your Allow (they show under Requests).",
+			"enforce_movement": "A token can't move further than its speed this round.",
+			"shared_vision": "Every player sees what any hero sees, not only their own."}[key])
 		cb.button_pressed = bool(TableData.setting(st, key, false))
 		cb.toggled.connect(func(on: bool) -> void: view.request(TableModule.SETTINGS_UPDATE, {"patch": {key: on}}))
 		dm_box.add_child(cb)
-	dm_box.add_child(button("New round (reset movement)", &"FlatButton", func() -> void:
-		view.request(TokenModule.RESET_MOVES, {"map": view.map_id})))
+	var new_round := button("New round (reset movement)", &"FlatButton", func() -> void:
+		view.request(TokenModule.RESET_MOVES, {"map": view.map_id}))
+	new_round.tooltip_text = "Everyone gets their full movement again (outside a fight; fights do this each turn)."
+	dm_box.add_child(new_round)
 	# requests
 	var reqs: Dictionary = TableData.root(st).get("requests", {})
 	if not reqs.is_empty():
@@ -495,11 +516,13 @@ func _add_lighting(box: VBoxContainer) -> void:
 	var kind := OptionButton.new()
 	for k: String in LIGHT_KINDS:
 		kind.add_item(k.capitalize())
+	kind.tooltip_text = "Which light to place: torch, lantern, campfire, candle or brazier."
 	place.add_child(kind)
 	place.add_child(button("Place light…", &"FlatButton", func() -> void:
 		var what: String = LIGHT_KINDS[maxi(kind.selected, 0)]
 		view.controller.ask_point("Click where the %s goes" % what, func(cell: Vector2) -> void:
 			place_light(what, cell))))
+	(place.get_child(-1) as Control).tooltip_text = "Then click the square where it goes. Lights decide who can see what."
 	box.add_child(place)
 	var lights := TableData.items(m, "lights")
 	var lids := lights.keys()
@@ -513,8 +536,10 @@ func _add_lighting(box: VBoxContainer) -> void:
 		lrow.add_child(name_l)
 		lrow.add_child(button("Put out" if on else "Light", &"FlatButton", func() -> void:
 			view.request(WallModule.LIGHT_UPDATE, {"map": view.map_id, "id": String(lid), "patch": {"enabled": not on}})))
+		(lrow.get_child(-1) as Control).tooltip_text = "Put this light out." if on else "Light it again."
 		lrow.add_child(button("✕", &"FlatButton", func() -> void:
 			view.request(WallModule.LIGHT_DELETE, {"map": view.map_id, "id": String(lid)})))
+		(lrow.get_child(-1) as Control).tooltip_text = "Remove this light (Ctrl+Z brings it back)."
 		box.add_child(lrow)
 
 
@@ -545,15 +570,18 @@ func _add_terrain(box: VBoxContainer) -> void:
 	var kind := OptionButton.new()
 	for k: String in TERRAIN_TOOLS:
 		kind.add_item(String(WallModule.TERRAIN_KINDS.get(k, {}).get("label", k.capitalize())) if WallModule.TERRAIN_KINDS.has(k) else "Difficult terrain")
+	kind.tooltip_text = "Which kind of area: tall grass and undergrowth hide small creatures; all of them slow movement."
 	row.add_child(kind)
 	row.add_child(button("Area…", &"FlatButton", func() -> void:
 		var k: String = TERRAIN_TOOLS[maxi(kind.selected, 0)]
 		view.controller.ask_point("Click one corner of the area", func(a: Vector2) -> void:
 			view.controller.ask_point("Click the opposite corner", func(b: Vector2) -> void:
 				add_terrain_rect(k, a, b)))))
+	(row.get_child(-1) as Control).tooltip_text = "Then click two opposite corners on the map."
 	row.add_child(button("Remove…", &"FlatButton", func() -> void:
 		view.controller.ask_point("Click inside the area to remove", func(c: Vector2) -> void:
 			remove_terrain_at(c))))
+	(row.get_child(-1) as Control).tooltip_text = "Then click inside the area to take away."
 	box.add_child(row)
 
 
@@ -596,6 +624,7 @@ func _add_traps(box: VBoxContainer) -> void:
 	var kinds := TrapModule.KINDS.keys()
 	for k: Variant in kinds:
 		kind.add_item(String((TrapModule.KINDS[k] as Dictionary)["label"]))
+	kind.tooltip_text = "Which trap to hide."
 	row.add_child(kind)
 	row.add_child(button("Hide a trap…", &"FlatButton", func() -> void:
 		var k := String(kinds[maxi(kind.selected, 0)])
@@ -603,6 +632,7 @@ func _add_traps(box: VBoxContainer) -> void:
 			var r := view.request(TrapModule.SET, {"map": view.map_id, "trap": {"kind": k, "at": [cell.x, cell.y]}})
 			if not r.ok:
 				_on_message(r.message, &"warning"))))
+	(row.get_child(-1) as Control).tooltip_text = "Then click its square. Only you see it; heroes may notice it as they pass."
 	box.add_child(row)
 
 
@@ -718,6 +748,8 @@ func _add_fire(box: VBoxContainer) -> void:
 				_on_message("There's no fire there.", &"info")
 			else:
 				view.request(FireModule.EXTINGUISH, {"map": view.map_id, "id": fid}))))
+	(row.get_child(0) as Control).tooltip_text = "Then click a prop or a bare square to set it on fire. Fire spreads at the end of a round (you confirm)."
+	(row.get_child(1) as Control).tooltip_text = "Then click a fire on the map to put it out."
 	box.add_child(row)
 	if burning.is_empty():
 		return
@@ -876,6 +908,7 @@ func _on_selection(ids: Array[String]) -> void:
 			if i > 0:
 				_toggle_condition(id, String(cond_pick.get_item_metadata(i))))
 		context_box.add_child(cond_pick)
+		context_box.add_child(_pose_picker(id, tok))
 	if mine:
 		var light: Variant = tok.get("light", {})
 		var lit := light is Dictionary and float((light as Dictionary).get("dim", 0)) > 0.0 and bool((light as Dictionary).get("enabled", true))
@@ -1033,6 +1066,45 @@ func _on_swap(_map_id: String) -> void:
 	await _cover_until_ready(null, func() -> void:
 		if director != null:
 			director.loaded())
+
+
+## The DM's pose list for a token (QO-001): what it's doing when the scene opens. Players see it; it
+## stands ready once a fight starts.
+func _pose_picker(id: String, tok: Dictionary) -> OptionButton:
+	var pick := OptionButton.new()
+	pick.name = "PosePick"
+	pick.tooltip_text = "What it's doing: asleep, sitting, feeding, drawing a bow... Players see it. A fight wakes it."
+	var cur := String(tok.get("pose", ""))
+	var tv: TokenView = view.tokens.get(id, null)
+	var choices: Array[String] = tv.pose_choices() if tv != null else ([""] as Array[String])
+	if not choices.has(cur):
+		choices.append(cur)
+	for p in choices:
+		pick.add_item("Pose: standing" if p.is_empty() else "Pose: %s" % p.replace("_", " "))
+		pick.set_item_metadata(pick.item_count - 1, p)
+		if p == cur:
+			pick.select(pick.item_count - 1)
+	pick.item_selected.connect(func(i: int) -> void: set_pose(id, String(pick.get_item_metadata(i))))
+	return pick
+
+
+## Sets a token's pose ("" = standing idle). Undoable like any token change.
+func set_pose(token_id: String, pose: String) -> Result:
+	return view.request(TokenModule.UPDATE, {"map": view.map_id, "id": token_id, "patch": {"pose": pose}})
+
+
+## When a fight starts, the DM's table clears the combatants' poses (a sleeping goblin wakes up), as
+## ordinary token changes, so Undo puts them back.
+func _clear_poses_for_fight() -> void:
+	if link == null or not link.is_dm:
+		return
+	var st := view.state()
+	for c: Variant in CombatState.combatants(st).values():
+		var ref := CombatState.token_ref(c as Dictionary)
+		var mid := String(ref.get("map", ""))
+		var tid := String(ref.get("id", ""))
+		if not String(TableData.token(st, mid, tid).get("pose", "")).is_empty():
+			view.request(TokenModule.UPDATE, {"map": mid, "id": tid, "patch": {"pose": ""}})
 
 
 func _change_hp(id: String, delta: int) -> void:

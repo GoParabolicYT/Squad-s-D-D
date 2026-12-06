@@ -85,6 +85,7 @@ try:
 except (OSError, ValueError, AttributeError):
     pass
 hits_path, hits_email, hits_name = [], [], []
+hits_cpu2d = []   # Godot 4.7.2: CPUParticles2D stops drawing ("uniform_set is null" every frame) once any viewport uses FSR 2 or TAA; use GPUParticles2D
 for f in files:
     if f.startswith(("campaign/", ".godot/")) or not exists(f):
         continue
@@ -99,6 +100,12 @@ for f in files:
     if b"\0" in raw[:8192]:
         continue
     text = raw.decode("utf-8", "replace")
+    if f.startswith(("ui/", "game/", "core/")) and ext in (".gd", ".tscn", ".tres") and "CPUParticles2D" in text:
+        for ln in text.splitlines():
+            code = ln.split("#", 1)[0] if ext == ".gd" else ln   # a comment that explains the rule does not count
+            if "CPUParticles2D" in code:
+                hits_cpu2d.append(f)
+                break
     if path_re.search(text):
         hits_path.append(f)
     scan = text
@@ -131,6 +138,7 @@ add("hyg_paths", "No personal paths (drive\\Users\\..., /Users/...)", "FAIL" if 
 add("hyg_name", "No Windows user name in files" + ("" if name_re else " (skipped: no user name found)"),
     "FAIL" if hits_name else "PASS", hits_name)
 add("hyg_email", "No emails except the noreply identity", "FAIL" if hits_email else "PASS", hits_email)
+add("hyg_cpu2d", "No CPUParticles2D in ui/, game/, core/ (it stops drawing under FSR 2 or TAA in Godot 4.7.2; use GPUParticles2D)", "FAIL" if hits_cpu2d else "PASS", hits_cpu2d)
 add("hyg_fbx", "No .fbx in anything git would commit", "FAIL" if fbx else "PASS", fbx)
 add("hyg_big", f"No file over {BIG_FILE_MB} MB outside LFS", "FAIL" if big_bad else "PASS", big_bad)
 add("hyg_campaign", "campaign/ is git-ignored and nothing from it would be committed",

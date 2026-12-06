@@ -11,7 +11,7 @@ You host the game: your PC is the server, and friends connect straight to it wit
 
 Send your players the same installer (and any **Lantern_Setup_0.1.0-1.bin**, **-2.bin**… files that came with it: they belong in the same folder); they don't need the firewall option.
 
-Uninstalling (Windows **Settings > Apps > Lantern > Uninstall**, or **Uninstall Lantern** in the Start menu) removes the program but keeps saves, campaigns, characters and settings in `%APPDATA%\Lantern`. Reinstalling picks them up again.
+Uninstalling (Windows **Settings > Apps > Lantern > Uninstall**, or **Uninstall Lantern** in the Start menu) removes the program but keeps saves, campaigns, characters and settings in `%APPDATA%\Lantern`. Reinstalling picks them up again. The uninstaller also offers to remove the firewall rule; it asks first and needs administrator permission.
 
 ## Host a campaign
 
@@ -38,6 +38,8 @@ A newer pack later? Load it the same way: it replaces the old data and keeps the
 ## Open the table (join code, seats)
 
 After **Host this table**, the **Lobby** opens.
+
+The join code in short: copy the invite from the lobby; friends paste it into **Join a game**; a friend with a reserved seat is seated by name; with **Let people in myself** on, newcomers wait at the door for you. **New code** replaces the code for newcomers.
 
 1. On the **Invite your friends** card, press **Copy invite** (install steps plus the code) or **Copy code**, and paste it into Discord.
 2. Below the code, Lantern says who can reach you. It asks your router to open the port by itself; "Your router opened the door: friends anywhere can join with your code." is what you want. When a friend joins from the internet, a tick appears.
@@ -82,6 +84,16 @@ At the table, on the **Declared turns** card:
 **Play a hero** lets you declare for any hero, such as an absent player's. **Undo** and **Redo** in the top bar take back the last action.
 
 Coming, not there yet: the battle screen (initiative order, monster stat blocks, damage and conditions) and the 3D map are built but not yet connected to the table; the **Counter** card at the table stands in for them. Until then, track initiative and hit points as you do today and step through the order with **Whose turn:**.
+
+## Find things, undo and delete
+
+- **F1** (or **?**, bottom left) opens **Help**: type what you want to do, then **Show me** or **Do it**. **F2** (or **☰**) opens the action tree, with search. Esc closes either.
+- **Undo** and **Redo** in the top bar take back and replay actions at the table, whoever made them (up to 25 steps). As DM you can undo the latest action.
+- **Delete** on a campaign's row moves it to Lantern's trash, and the message that follows has **Undo**. Nothing is removed at once.
+
+## Fix it (the problems you can hit)
+
+**Fix it ▾** sits in the join box, the lobby and the pause menu. It lists the problems for your side and a **Fix it** button where Lantern can fix one itself; otherwise it names the one step only you can take. On your side: **Can't host** (check the firewall step above), **Firewall**, **Lag**, **Out of sync**, **Wrong version** and **Lost connection**. **Connection help** in the lobby runs the full check.
 
 ## Backups and the Time Machine
 

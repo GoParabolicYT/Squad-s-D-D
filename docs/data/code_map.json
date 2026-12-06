@@ -18,6 +18,7 @@
   "ActionModel": "core/rules/action_model.gd",
   "ActionRegistry": "core/events/action_registry.gd",
   "ActionSeed": "ui/help/action_seed.gd",
+  "ActionTree": "ui/widgets/action_tree.gd",
   "Actions": "ui/help/actions.gd",
   "AiControl": "core/combat/ai/ai_control.gd",
   "AiDirector": "core/combat/ai/ai_director.gd",
@@ -46,6 +47,7 @@
   "AutomationConfig": "core/rules/automation.gd",
   "BoardView": "game/table/board_view.gd",
   "Breakdown": "core/rules/breakdown.gd",
+  "BuildInfo": "core/release/build_info.gd",
   "BuilderScreen": "ui/screens/builder/builder_screen.gd",
   "BuildingCatalog": "game/env/buildings/building_catalog.gd",
   "BuildingFit": "game/env/buildings/building_fit.gd",
@@ -58,6 +60,7 @@
   "CabinDecor": "ui/theme/cabin/cabin_decor.gd",
   "CabinHearth": "ui/theme/cabin/cabin_hearth.gd",
   "CabinKit": "ui/theme/cabin/cabin_kit.gd",
+  "CabinLife": "ui/theme/cabin/cabin_life.gd",
   "CabinOutside": "ui/theme/cabin/cabin_outside.gd",
   "CabinRoom": "ui/theme/cabin/cabin_room.gd",
   "CabinScene": "ui/theme/cabin/cabin_scene.gd",
@@ -96,6 +99,8 @@
   "Clipboard": "ui/clipboard.gd",
   "ClockFace": "ui/screens/dm/widgets/clock_face.gd",
   "ClocksPanel": "ui/screens/dm/panels/clocks_panel.gd",
+  "Coach": "ui/help/coach.gd",
+  "CoachRibbon": "ui/widgets/coach_ribbon.gd",
   "CodeSeal": "ui/widgets/code_seal.gd",
   "CodexIndex": "core/story/codex_index.gd",
   "CodexModule": "core/story/codex_module.gd",
@@ -119,6 +124,7 @@
   "CombatRunner": "core/combat/combat_runner.gd",
   "CombatScreen": "ui/screens/combat/combat_screen.gd",
   "CombatSetupView": "ui/screens/combat/combat_setup_view.gd",
+  "CombatSpells": "core/combat/combat_spells.gd",
   "CombatState": "core/combat/combat_state.gd",
   "CombatTactics": "core/combat/combat_tactics.gd",
   "CombatTx": "core/combat/combat_tx.gd",
@@ -187,6 +193,7 @@
   "EnetTransport": "core/net/enet_transport.gd",
   "EntryCard": "ui/screens/compendium/entry_card.gd",
   "EntryText": "ui/screens/compendium/entry_text.gd",
+  "EnvGround": "game/env/ground/env_ground.gd",
   "EnvLibrary": "game/env/env_library.gd",
   "EnvPropSurfaces": "game/env/props/env_prop_surfaces.gd",
   "EnvProps": "game/env/props/env_props.gd",
@@ -201,6 +208,8 @@
   "FileTree": "core/save/file_tree.gd",
   "FireModule": "core/table/fire_module.gd",
   "FiresView": "game/table/fires_view.gd",
+  "FixIt": "ui/screens/doctor/fix_it.gd",
+  "FixItMenu": "ui/widgets/fix_it_menu.gd",
   "FogView": "game/table/fog_view.gd",
   "Formula": "core/rules/formula.gd",
   "GameEvent": "core/events/game_event.gd",
@@ -217,9 +226,13 @@
   "HandoutNotifier": "ui/screens/handouts/handout_notifier.gd",
   "HandoutsPanel": "ui/screens/dm/panels/handouts_panel.gd",
   "HashChain": "core/save/hash_chain.gd",
+  "HelpBar": "ui/widgets/help_bar.gd",
   "HelpIndex": "ui/help/help_index.gd",
   "HelpLayer": "ui/help/help_layer.gd",
+  "HelpPrefs": "ui/help/help_prefs.gd",
+  "HelpSpotlight": "ui/help/help_spotlight.gd",
   "HelpText": "ui/help/help_text.gd",
+  "HelpTour": "ui/help/help_tour.gd",
   "HeroCard": "ui/widgets/hero_card.gd",
   "HeroLinks": "ui/screens/sheet/hero_links.gd",
   "HeroSelect": "ui/widgets/hero_select.gd",
@@ -1396,7 +1409,8 @@
   },
   "core/character/character_ops.gd": {
    "consts": [
-    "ZERO_HP_SOURCE"
+    "ZERO_HP_SOURCE",
+    "ENDS_CONCENTRATION"
    ],
    "funcs": [
     {
@@ -2423,6 +2437,14 @@
     {
      "sig": "static second_wind_formula(state: Dictionary, c: Dictionary) -> String",
      "doc": "Second Wind (fighter 1): a bonus action, regain 1d10 + fighter level HP. \"\" when the hero lacks it."
+    },
+    {
+     "sig": "static relentless_max(c: Dictionary) -> int",
+     "doc": "Relentless: the most damage it can take and stay up at 1 HP (once per rest), or 0 when it hasn't the trait."
+    },
+    {
+     "sig": "static charge_for(c: Dictionary, action_name: String) -> Dictionary",
+     "doc": "Charge or Pounce after a hit with the named attack: {\"kind\": \"charge\" | \"pounce\", \"attack\", \"damage\""
     }
    ],
    "class_name": "CombatFeatures",
@@ -2462,6 +2484,7 @@
     "RIDER",
     "FEATURE",
     "STANDARD",
+    "CAST",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -2474,6 +2497,7 @@
     "HP_VISIBILITY",
     "SETTING_KEYS",
     "ECONOMY_KEYS",
+    "INCAPACITATING",
     "SIZES",
     "CONTEST_KINDS"
    ],
@@ -2810,6 +2834,10 @@
      "doc": "Uses a class feature on a target: Sneak Attack or Divine Smite (rolls the extra damage, doubled dice on a"
     },
     {
+     "sig": "cast(caster_id: String, spell_id: String, level: int, targets: Array, opts: Dictionary = {}) -> Result",
+     "doc": "Casts a spell (D2-SYS-13): rolls what it needs and sends combat.cast, the slot, the action, concentration"
+    },
+    {
      "sig": "standard(combatant_id: String, action: String, opts: Dictionary = {}) -> Result",
      "doc": "A standard action (D2-SYS-52/53): \"dodge\", \"disengage\", \"dash\", \"hide\" (rolls Stealth), \"help\" (opts"
     },
@@ -2840,6 +2868,71 @@
    "class_name": "CombatRunner",
    "extends": "RefCounted",
    "doc": "The DM's side of the battle (Phase 8): it reads the full state, works out what to roll (bonuses, advantage and disadvantage with their reasons, critical hits under the ruleset's rule), rolls through the dice host, and sends the combat command with the results. The host's handler checks it all again."
+  },
+  "core/combat/combat_spells.gd": {
+   "consts": [
+    "PREPARES"
+   ],
+   "funcs": [
+    {
+     "sig": "static spells_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]",
+     "doc": "The spells this hero can cast now: [{spell, name, level, kind, casting, concentration, slots: [levels],"
+    },
+    {
+     "sig": "static kind_of(e: Dictionary) -> String"
+    },
+    {
+     "sig": "static casting_of(e: Dictionary) -> String",
+     "doc": "\"action\", \"bonus_action\" or \"reaction\" (longer casting times count as an action in a fight)."
+    },
+    {
+     "sig": "static numbers(state: Dictionary, c: Dictionary) -> Dictionary",
+     "doc": "The caster's spellcasting numbers: {\"ability\", \"mod\", \"dc\", \"attack\"} (the first spellcasting class)."
+    },
+    {
+     "sig": "static with_mod(formula: String, mod: int) -> String",
+     "doc": "A formula with \"@mod\" replaced by the caster's modifier: \"1d8 + @mod\" -> \"1d8+3\"."
+    },
+    {
+     "sig": "static more_dice(formula: String, per: String, times: int) -> String",
+     "doc": "Adds `extra` dice of the same kind to a formula's first dice term: (\"2d6\", 1) -> \"3d6\"."
+    },
+    {
+     "sig": "static cantrip_steps(char_level: int) -> int",
+     "doc": "How many times a cantrip's dice grow at this character level (5th, 11th, 17th)."
+    },
+    {
+     "sig": "static damage(e: Dictionary, slot_level: int, char_level: int, mod: int) -> Array[Dictionary]",
+     "doc": "The damage a casting deals: [{formula, type, instances}], scaled for the slot (or the caster's level for"
+    },
+    {
+     "sig": "static healing(e: Dictionary, slot_level: int, mod: int) -> String",
+     "doc": "The healing a casting rolls (\"1d8+3\", \"2d8+3\" from a 2nd-level slot), or \"\"."
+    },
+    {
+     "sig": "static sleep_pool(slot_level: int) -> String",
+     "doc": "Sleep's pool of hit points: 5d8, +2d8 per slot level above 1st."
+    },
+    {
+     "sig": "static max_targets(e: Dictionary, slot_level: int) -> int",
+     "doc": "How many creatures a buff can take: Bless 3, +1 per slot level above 1st; self-only spells 1."
+    },
+    {
+     "sig": "static shield_turns(total: int, ac: int, crit: bool) -> bool",
+     "doc": "Whether a casting would turn a hit into a miss with Shield (+5 AC): the attack total, the AC it hit."
+    },
+    {
+     "sig": "static can_shield(state: Dictionary, c: Dictionary) -> bool",
+     "doc": "Whether a hero can cast Shield now: prepared or known, a free slot, and a reaction left."
+    },
+    {
+     "sig": "static shield_slot(state: Dictionary, c: Dictionary) -> int",
+     "doc": "The lowest slot a hero would spend on Shield now (0: they can't cast it: no spell, slot or reaction)."
+    }
+   ],
+   "class_name": "CombatSpells",
+   "extends": "RefCounted",
+   "doc": "Spells a hero casts in a fight (D2-SYS-13), as rules: which spells they have ready, at which slot levels, and what a casting rolls, from the SRD spell data. Pure; CombatRunner.cast rolls and sends combat.cast. kind \"attack\"  a spell attack per ray or bolt (Fire Bolt, Scorching Ray: 3 rays, +1 per sl"
   },
   "core/combat/combat_state.gd": {
    "consts": [
@@ -5532,6 +5625,14 @@
      "doc": "What a newly joined (or resyncing) person gets: their projection of the state, and the latest events"
     },
     {
+     "sig": "checksum(state: Dictionary, v: Dictionary) -> int",
+     "doc": "A fingerprint of the shared picture as `v` sees it (checksum_roots in the data: the battle map's tokens,"
+    },
+    {
+     "sig": "static replica_checksum(state: Dictionary, roots: Array = []) -> int",
+     "doc": "The same fingerprint of a player's own copy (already their projection, so nothing is removed)."
+    },
+    {
      "sig": "unprojected_roots(state: Dictionary) -> PackedStringArray",
      "doc": "State roots that no module projects and that aren't listed as public or DM-only: the DM's copy of"
     },
@@ -6257,6 +6358,38 @@
    "class_name": "RandomTables",
    "extends": "RefCounted",
    "doc": "The random tables engine (Phase 9.9): any dice, weighted, nested, as JSON (content/random_tables/*.json).  A file holds {\"tables\": [table, ...]}. A table: {\"id\": \"trinkets\", \"name\": \"Trinkets\", \"category\": \"Loot\", \"dice\": \"1d100\", \"entries\": [{\"range\": [1, 2], \"text\": \"...\"}, ...]}            rolled"
+  },
+  "core/release/build_info.gd": {
+   "consts": [
+    "PATH",
+    "MAX_LENGTH",
+    "_ALLOWED"
+   ],
+   "funcs": [
+    {
+     "sig": "static read(path: String = PATH) -> Dictionary",
+     "doc": "{\"version\", \"build\", \"commit\"} (each \"\" when missing), or {} when there's no readable stamp."
+    },
+    {
+     "sig": "static build(path: String = PATH) -> String",
+     "doc": "The build stamp (\"2026-12-06 04:28\"), or \"\"."
+    },
+    {
+     "sig": "static commit(path: String = PATH) -> String",
+     "doc": "The commit it was built from (short hash), or \"\"."
+    },
+    {
+     "sig": "static label(path: String = PATH) -> String",
+     "doc": "\"build 2026-12-06 04:28 (a1b2c3d)\", \"build 2026-12-06 04:28\", or \"\" for an unstamped copy."
+    },
+    {
+     "sig": "static clean(text: String) -> String",
+     "doc": "`text` with only plain characters, trimmed, at most MAX_LENGTH long."
+    }
+   ],
+   "class_name": "BuildInfo",
+   "extends": "RefCounted",
+   "doc": "Which build of Lantern this is: the stamp tools/release/publish_cycle.sh writes into the game it exports, res://build_info.json ({\"version\", \"build\", \"commit\"}). A copy run from the project has no stamp, and every answer here is \"\" there.  BuildInfo.build()   # \"2026-12-06 04:28\", or \"\" BuildInfo.la"
   },
   "core/release/campaign_assets.gd": {
    "consts": [
@@ -9672,7 +9805,11 @@
     "SILENT_DB",
     "LAYER_SUFFIX",
     "WATCHED",
-    "CUE_EVENT"
+    "CUE_EVENT",
+    "AUDIO_SET",
+    "AUDIO_CUE",
+    "PLACE_PATH",
+    "TABLE_PATH"
    ],
    "vars": [
     "time_scale",
@@ -9736,6 +9873,10 @@
     {
      "sig": "play_sfx(id: String, where: Variant = null, volume_db: float = 0.0) -> bool",
      "doc": "A one-shot effect: a random variant (never the same one twice running) at a slightly random pitch."
+    },
+    {
+     "sig": "play_loop_at(id: String, node: Node3D, volume_db: float = 0.0) -> AudioStreamPlayer3D",
+     "doc": "A looping sound attached to a node in 3D, e.g. \"amb.grass_rustle\" on a hidden creature creeping through tall"
     },
     {
      "sig": "play_ui(id: String) -> bool",
@@ -9851,6 +9992,10 @@
     },
     {
      "sig": "static resolve(state: Dictionary, mix: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static in_combat(state: Dictionary) -> bool",
+     "doc": "Is a fight on? (for the soundboard: a music pick made during a fight is for fights there)"
     },
     {
      "sig": "static map_env(state: Dictionary, map_id: String, map: Dictionary, cfg: Dictionary) -> String",
@@ -10191,7 +10336,8 @@
   },
   "game/dice/cards/dice_roll_cards.gd": {
    "signals": [
-    "card_shown(key: String)"
+    "card_shown(key: String)",
+    "roll_shown(entry: Dictionary, outcome: StringName, origin: String)"
    ],
    "consts": [
     "MAX_VISIBLE",
@@ -10264,6 +10410,10 @@
      "doc": "A card's facts, top first: key, text, tone (plain, success, failure, nat20, nat1, hidden, group,"
     },
     {
+     "sig": "static vfx_outcome(tone: String) -> StringName",
+     "doc": "The outcome in the 3D effects' words (VfxPlayer.play_roll_outcome): nat20, nat1, success, fail, neutral."
+    },
+    {
      "sig": "card_node(index: int) -> Control",
      "doc": "The card's panel, top first (for tests that read every label on it)."
     },
@@ -10280,6 +10430,10 @@
     {
      "sig": "static outcome_word(kind: String, outcome: String) -> String",
      "doc": "The word after the total: hit / miss for attacks, saved / failed for saves, success / failed otherwise"
+    },
+    {
+     "sig": "static roll_origin(entry: Dictionary, kind: String = \"\") -> String",
+     "doc": "Who set a roll off: \"dm_asked\" (the DM's call for a roll), \"combat\" (the fight: the table's own dice, an"
     },
     {
      "sig": "static source_note(source: String) -> String",
@@ -10367,6 +10521,7 @@
     "SURFACES",
     "TIERS",
     "MAX_LANDINGS",
+    "BAKE_PIECE",
     "TABLE_Y",
     "COIN_HEIGHT",
     "SCENERY_LAYER"
@@ -10515,6 +10670,10 @@
     {
      "sig": "static is_clear(die: Node3D) -> bool",
      "doc": "True for gem and glass dice, which let light through (caustics, light tinted shadows)."
+    },
+    {
+     "sig": "static roll_context(outcome: Dictionary) -> String",
+     "doc": "Who a roll is for, from its outcome: \"dm\" when the DM asked for it (\"requested\" true, or \"source\" \"dm\" or"
     }
    ],
    "class_name": "DiceFeel",
@@ -10538,7 +10697,8 @@
     "GOLD",
     "FUMBLE_RED",
     "SHADOW_SHADER",
-    "CAUSTIC_SHADER"
+    "CAUSTIC_SHADER",
+    "HELD_MAX"
    ],
    "funcs": [
     {
@@ -11611,6 +11771,30 @@
     {
      "sig": "static suggest_kind(rect: Rect2i, params: Dictionary) -> String",
      "doc": "A sensible kind for a wall rectangle when the map doesn't name one."
+    },
+    {
+     "sig": "static rect_of(footprint: Variant) -> Rect2i",
+     "doc": "A footprint [x0, y0, x1, y1] in cells as a Rect2i (empty when malformed)."
+    },
+    {
+     "sig": "static centre_cells(entry: Dictionary) -> Vector2",
+     "doc": "The middle of an entry's footprint in cells (x east, y south): where the building's origin goes, rot 0."
+    },
+    {
+     "sig": "static params_for_entry(entry: Dictionary, mpc: float = 1.524) -> Dictionary",
+     "doc": "Params for one building of a buildings list: {footprint: [x0, y0, x1, y1], doors and windows: [{side,"
+    },
+    {
+     "sig": "static kind_for_entry(entry: Dictionary) -> String",
+     "doc": "The building kind for an entry of a buildings list: its \"env_kind\" when the catalogue has it, else its"
+    },
+    {
+     "sig": "static building_in(n: Node) -> BuildingNode",
+     "doc": "The BuildingNode in what EnvLibrary.build or BuildingCatalog.build returned (EnvLibrary wraps it in a root"
+    },
+    {
+     "sig": "static structure_pieces(structs: Dictionary, mpc: float = 1.524) -> Array",
+     "doc": "The pieces of a map's other structures, {bridges: [{a, b, width_cells}] (a -> b from bank to bank),"
     }
    ],
    "class_name": "BuildingFit",
@@ -11807,6 +11991,27 @@
    "extends": "RefCounted",
    "doc": "What a generator makes for one building, before it becomes nodes: three levels of detail and the moving parts. BuildingNode turns this into MeshInstance3Ds with visibility ranges (Field Manual \"visibility ranges / HLOD\"), a collision box, an occluder and door anchors. Kept as plain data so the same "
   },
+  "game/env/buildings/demo/buildings_demo.gd": {
+   "consts": [
+    "MPC",
+    "REGION",
+    "ANGLE_RECIPES",
+    "ANGLES"
+   ],
+   "vars": [
+    "viewport: SubViewport",
+    "env: Environment",
+    "sun: DirectionalLight3D",
+    "camera: Camera3D",
+    "stage: Node3D",
+    "ground: Node3D",
+    "tier",
+    "cell",
+    "settle"
+   ],
+   "extends": "Node",
+   "doc": "Building kit render harness (game/env/buildings): contact sheets of every recipe, the village buildings from several angles and times of day, their states (looted, burned, wet, snow, cut away, seeds), whole maps laid out from a buildings list, and what it all costs on a Graphics tier. Lit with Looks"
+  },
   "game/env/buildings/house_generator.gd": {
    "consts": [
     "DEFAULTS",
@@ -11854,6 +12059,31 @@
    "class_name": "TowerGenerator",
    "extends": "RefCounted",
    "doc": "Watchtowers. \"stone\": a square stone tower of several floors on a stepped plinth, with string courses, dressed quoins, arrow slits, a door, a corbelled crenellated parapet and (optionally) a shingled watch roof on posts with a pennant. \"timber\": a log tower on four splayed legs with braces, a plank "
+  },
+  "game/env/demo/env_demo.gd": {
+   "consts": [
+    "KINDS"
+   ],
+   "vars": [
+    "args: Dictionary",
+    "cam: Camera3D",
+    "sun: DirectionalLight3D",
+    "env: Environment",
+    "shots: Array[Dictionary]",
+    "frame",
+    "perf_frames: Array[float]"
+   ],
+   "extends": "Node3D",
+   "doc": "Environment demo and contact sheets (env_nature): shows EnvLibrary kinds, EnvGround and EnvWater, takes screenshots and measures frame time and video memory. Run in a private mirror (never the shared folder): bash tools/dev/mirror_test.sh envnature --with=assets,campaign --scene=res://game/env/demo/"
+  },
+  "game/env/demo/test_self_build.gd": {
+   "funcs": [
+    {
+     "sig": "env_build(params: Dictionary, _seed: int) -> void"
+    }
+   ],
+   "extends": "Node3D",
+   "doc": "Test fixture for EnvLibrary's env_build hook (tests/unit/test_env_library.gd): a scene that builds itself from the params, as env_buildings' BuildingNode does."
   },
   "game/env/env_library.gd": {
    "consts": [
@@ -11923,6 +12153,10 @@
      "doc": "Sets the shared wind for every foliage and water material: direction on the ground (x, z), strength"
     },
     {
+     "sig": "static set_reveal(points: Array, radius: float = 1.5) -> void",
+     "doc": "Foliage between the camera and these points (tokens' feet, world metres) fades out in a dither, so tree"
+    },
+    {
      "sig": "static register_wind_material(m: ShaderMaterial) -> void",
      "doc": "Adds a material (water, a banner) to the set that set_wind() drives; it gets the current wind now."
     },
@@ -11934,6 +12168,71 @@
    "class_name": "EnvLibrary",
    "extends": "RefCounted",
    "doc": "The shared environment library: detailed models for trees, rocks, plants, buildings and props, picked by kind from the catalogs in game/env/data/*.json (nature.json, buildings.json, props.json, ...), so every map, the scene builder and the overland place the same assets the same way.  Catalog format"
+  },
+  "game/env/ground/env_ground.gd": {
+   "consts": [
+    "SHADER",
+    "PH",
+    "SETS",
+    "KIND_LAYER",
+    "WATER",
+    "ORDER",
+    "MAX_LAYERS",
+    "WATER_Y",
+    "CARVE_MAX"
+   ],
+   "funcs": [
+    {
+     "sig": "static layer_ok(layer: String) -> bool",
+     "doc": "Whether this PC has the files for a layer."
+    },
+    {
+     "sig": "static available(base: String = \"grass\") -> bool",
+     "doc": "True when the ground can be drawn here (the base layer's files are on this PC)."
+    },
+    {
+     "sig": "static areas_from_terrain(terrain: Variant, mpc: float) -> Array[Dictionary]",
+     "doc": "Terrain areas from a map's terrain items (a Dictionary id -> item, or an Array of items), as"
+    },
+    {
+     "sig": "static build_for_map(terrain: Variant, mpc: float, rect: Rect2, params: Dictionary = {}) -> Node3D",
+     "doc": "The ground, water and ground cover of an outdoor map. `rect` is the map's area in world xz metres (the"
+    },
+    {
+     "sig": "static is_water(terrain: Variant, mpc: float, at: Vector2) -> bool",
+     "doc": "Whether a point (world xz metres) is in a water area of this terrain (the table skips old \"pool\" props"
+    },
+    {
+     "sig": "static cover_count(ground: Node3D) -> int",
+     "doc": "How many instances the cover of a built ground draws (tests and the perf overlay)."
+    },
+    {
+     "sig": "static set_tier(name: String) -> void"
+    }
+   ],
+   "class_name": "EnvGround",
+   "extends": "RefCounted",
+   "doc": "The ground of an outdoor map (a map with no image of its own): realistic 4K PBR ground per terrain kind (grass, meadow, forest floor, path, road, mud, gravel, riverbed, rock, sand, snow, cobble) blended by height and noise, rivers and ponds carved into the ground with EnvWater surfaces over them, we"
+  },
+  "game/env/nature/cave_growth.gd": {
+   "consts": [
+    "ROCK"
+   ],
+   "funcs": [
+    {
+     "sig": "env_build(params: Dictionary, seed: int) -> void"
+    }
+   ],
+   "extends": "Node3D",
+   "doc": "Cave growths for EnvLibrary, built from a seed when EnvLibrary.build() calls env_build(): a cluster of stalagmites (lathed, wobbly, wet rock: Poly Haven rock_ground mapped triplanar), glowing crystals (faceted prisms with a cold inner glow) or glowing mushrooms (stems and caps with luminous gills). "
+  },
+  "game/env/props/demo/env_props_demo.gd": {
+   "consts": [
+    "GAP",
+    "LABEL_PX"
+   ],
+   "extends": "Node3D",
+   "doc": "env_props contact sheets and cost: every prop kind in game/env/data/props.json in a row, the table's shape-built version first, then each model variant built through EnvLibrary exactly as the table will build it.  Godot --path <copy> res://game/env/props/demo/env_props_demo.tscn -- --render=<dir> [-"
   },
   "game/env/props/demo/env_props_measure.gd": {
    "extends": "Node",
@@ -12447,7 +12746,8 @@
     "visible_root: Node2D",
     "quad: MeshInstance3D",
     "post: ShaderMaterial",
-    "px_per_cell"
+    "px_per_cell",
+    "redraws"
    ],
    "funcs": [
     {
@@ -12886,6 +13186,7 @@
     "prop_scale",
     "prop_snap",
     "selected_prop",
+    "selected_trap",
     "use_routes"
    ],
    "funcs": [
@@ -12911,6 +13212,14 @@
     },
     {
      "sig": "select_prop(id: String) -> void"
+    },
+    {
+     "sig": "undo(redo: bool = false) -> void",
+     "doc": "Undo (or Redo) one step, for the keys and the toolbar's buttons. A refusal (\"nothing to undo\", the"
+    },
+    {
+     "sig": "delete_selection() -> bool",
+     "doc": "Delete (DM): removes what's selected: the selected tokens (heroes and monsters alike, one Undo step"
     },
     {
      "sig": "place_prop(cell: Vector2) -> void"
@@ -13119,6 +13428,9 @@
     "map_changed(map_id: String)",
     "prep_changed(on: bool)"
    ],
+   "consts": [
+    "VIEW_ROOTS"
+   ],
    "vars": [
     "link: TableLink",
     "quality_name",
@@ -13148,7 +13460,8 @@
     "vfx: VfxPlayer",
     "fires: FiresView",
     "map_source: Callable",
-    "assets"
+    "assets",
+    "vision_queries"
    ],
    "funcs": [
     {
@@ -13257,6 +13570,7 @@
     "ONE_SHOT",
     "POSE_WORDS",
     "POSE_FALLBACK",
+    "POSES",
     "AIM_CHILD",
     "FEET",
     "FPS"
@@ -13404,6 +13718,7 @@
     "targeted",
     "animated",
     "pose",
+    "in_fight",
     "down",
     "stream_model"
    ],
@@ -13422,6 +13737,14 @@
     {
      "sig": "clip_for(slot: String) -> StringName",
      "doc": "The animation that plays `slot` on this token (\"\" when none): the model's own clip, the library's,"
+    },
+    {
+     "sig": "set_in_fight(on: bool) -> void",
+     "doc": "Puts the token in or out of an active fight (TableView: a combatant while combat is on)."
+    },
+    {
+     "sig": "pose_choices() -> Array[String]",
+     "doc": "The poses this token's model can stand in: the standard list plus its own clips (monsters ship theirs)."
     },
     {
      "sig": "act(slot: String, toward: Vector3 = Vector3.INF) -> bool",
@@ -13719,6 +14042,10 @@
      "doc": "A short word in small capitals (\"CONCENTRATION LOST\", \"DOWN\")."
     },
     {
+     "sig": "banner(target: Variant, text: String, colour: Color, big: bool = false, sub: String = \"\", delay: float = 0.0) -> void",
+     "doc": "A roll's outcome over the roller (\"NATURAL 20\", \"SUCCESS\"): `big` gets the crit's size and punch; `sub`"
+    },
+    {
      "sig": "clear() -> void"
     },
     {
@@ -13915,6 +14242,9 @@
     "HIT_KINDS",
     "AREA_KINDS",
     "RANGED_M",
+    "ROLL_COLOURS",
+    "ROLL_WORDS",
+    "ROLL_TYPE_COLOURS",
     "MAX_BURN_MARKS"
    ],
    "vars": [
@@ -14046,6 +14376,14 @@
     {
      "sig": "static label_of_text(text: String, log_kind: String = \"\") -> String",
      "doc": "The action named in a battle-log line: \"A hits B with Longsword: 17 vs AC 15, ...\" -> \"Longsword\";"
+    },
+    {
+     "sig": "play_roll_outcome(outcome: StringName, roller: Variant, params: Dictionary = {}) -> void",
+     "doc": "A roll's outcome over the roller's token, for everyone at the table (ui_table calls it as a result reaches"
+    },
+    {
+     "sig": "play_roll_outcome_from(outcome: Dictionary, roller: Variant = null) -> void",
+     "doc": "The same from the dice tray's outcome dict (DiceTray.outcome_revealed): crit / fumble, result \"success\" |"
     },
     {
      "sig": "start_weather(area: Rect2, w: Dictionary) -> int",
@@ -14195,7 +14533,9 @@
   },
   "game/vfx/vfx_weather.gd": {
    "consts": [
-    "DEFAULT_WIND_DIR"
+    "DEFAULT_WIND_DIR",
+    "VIEW_NEAR_M",
+    "VIEW_K_MAX"
    ],
    "vars": [
     "player: VfxPlayer"
@@ -14363,7 +14703,11 @@
     },
     {
      "sig": "apply_to_viewport(vp: Viewport) -> void",
-     "doc": "Anti-aliasing, upscaling, LOD and texture sharpness for a viewport. The main window also gets the"
+     "doc": "Anti-aliasing, upscaling, LOD and texture sharpness for a viewport."
+    },
+    {
+     "sig": "static set_up_viewport(vp: Viewport, p: Dictionary) -> void",
+     "doc": "Applies profile `p` (GraphicsProfile.compute) to a viewport. Every viewport gets the main window's 3D"
     },
     {
      "sig": "apply_to_tree(root: Node) -> void"
@@ -15102,6 +15446,10 @@
    "extends": "Node",
    "doc": "Malformed commands from a client, every command type (part of the stress campaign's \"limits\"): the host runs whatever a player's PC sends through the same StateStore.dispatch, so a handler must refuse bad input with a plain Result, never with a script error, and a refused command must leave the tabl"
   },
+  "tools/dev/stress/dtls_probe.gd": {
+   "extends": "Node",
+   "doc": "Are the \"TLS handshake error: -30464\" lines (packet_peer_mbed_dtls.cpp:100) noise or real retries? Opens a host (EnetTransport + the profile's host key, as NetService does) and joins it N times in a row from this PC, one fresh client socket per join, as a player's Lantern does. For each join it note"
+  },
   "tools/dev/stress/resync_census.gd": {
    "extends": "Node",
    "doc": "Why does a player get so many full snapshots? Replays a campaign's journal (a stress campaign's, or any saved one) through the spoiler firewall and counts, per event type, how often a player's copy of the event had to become a fresh snapshot (\"resync\") instead of an event. Then times what one player"
@@ -15191,6 +15539,14 @@
    "extends": "Node",
    "doc": "QA: loads every script, scene, shader and resource under res:// inside the running app (so the autoloads exist) and prints LOADFAIL for each one that does not compile. Run through tools/qa/run_qa.ps1."
   },
+  "tools/qa/pose_check.gd": {
+   "consts": [
+    "ROOT_DIR",
+    "MOMENTS"
+   ],
+   "extends": "Node3D",
+   "doc": "QA (order QO-005): renders every (monster model, pose) pair the built scenes use, so a person can look at the pose and see that it reads right and that nothing floats or sinks. A pose is resolved the way the table has to: through the model's meta.json clip_map, else as a clip name. A pose that resol"
+  },
   "tools/qa/rules_oracle.gd": {
    "consts": [
     "DAMAGE_TYPES",
@@ -15242,7 +15598,7 @@
     "app: App"
    ],
    "extends": "Node",
-   "doc": "QA: opens every screen of the real app at each window size, saves a PNG of each, and prints OFFSCREEN / TEXT_OVERFLOW / BUTTON_TEXT_CLIPPED for anything that does not fit. Env: SHOT_DIR (output folder), SHOT_SIZES (e.g. \"1366x768,1920x1080,3840x2160\"). Run via tools/qa/run_qa.ps1."
+   "doc": "QA: opens every screen of the real app at each window size, saves a PNG of each, and prints OFFSCREEN / TEXT_OVERFLOW / BUTTON_TEXT_CLIPPED for anything that does not fit. Env: SHOT_DIR (output folder), SHOT_SIZES (e.g. \"1366x768,1920x1080,3840x2160\"), SHOT_UI_SCALES (e.g. \"1.0,1.5\": the interface s"
   },
   "tools/qa/vram_probe.gd": {
    "extends": "Node",
@@ -15422,6 +15778,10 @@
    "doc": "Every DM and player action in one list, sorted into a tree by its path (\"Sky/Change the weather\"), so the DM's action tree (ActionTree), the Help bar's \"Do it\" buttons and the coach all read the same thing.  Reach the shared catalog through `Actions` (ui/help/actions.gd), never by building one: othe"
   },
   "ui/help/action_seed.gd": {
+   "consts": [
+    "FIXES",
+    "CASES"
+   ],
    "funcs": [
     {
      "sig": "static register(c: ActionCatalog) -> void"
@@ -15463,7 +15823,18 @@
      "sig": "static my_sheet() -> void"
     },
     {
+     "sig": "static enemy_ai() -> void",
+     "doc": "Opens the battle panel and rings its \"Battle:\" AI switch."
+    },
+    {
      "sig": "static rewind() -> void"
+    },
+    {
+     "sig": "static fix_path(case_or_fix: String) -> String",
+     "doc": "The action path for a Fix-it case or fix id (\"\" when there's none): \"stale_code\" -> \"Connection/Fix it: can't join\"."
+    },
+    {
+     "sig": "static doctor(fix: String) -> void"
     }
    ],
    "class_name": "ActionSeed",
@@ -15525,7 +15896,7 @@
      "doc": "Calls a method on the table screen, if it has it."
     },
     {
-     "sig": "static use_tool(tool: StringName) -> void",
+     "sig": "static use_tool(tool_id: StringName) -> void",
      "doc": "Picks a table tool (&\"select\", &\"move\", &\"ruler\", &\"template\", &\"ping\", &\"draw\", &\"wall\", &\"fog\", &\"prop\")."
     },
     {
@@ -15552,6 +15923,25 @@
    "class_name": "Actions",
    "extends": "RefCounted",
    "doc": "The one door to the shared ActionCatalog, plus small helpers actions use to reach the screen that's showing.  Register an action with one line (other streams: when your screen opens, bound to the live screen): Actions.add(\"Battle/Start a fight\", \"Set up a fight and roll initiative.\", open_fight, {\"r"
+  },
+  "ui/help/coach.gd": {
+   "consts": [
+    "IDLE_TURN",
+    "IDLE_MONSTER",
+    "IDLE_LOST"
+   ],
+   "funcs": [
+    {
+     "sig": "static next_hint(c: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static party_down(state: Dictionary) -> bool",
+     "doc": "True when every hero in the fight is at 0 HP (a likely wipe, or a mistake to rewind)."
+    }
+   ],
+   "class_name": "Coach",
+   "extends": "RefCounted",
+   "doc": "The coach: one gentle next-step hint from what's happening, for someone who seems stuck. Pure: it reads a context (Actions.context() plus a few extras) and returns the hint, or {} when there's nothing worth saying. The ribbon (CoachRibbon) decides when to show it, how often, and remembers what was d"
   },
   "ui/help/help_index.gd": {
    "consts": [
@@ -15602,7 +15992,23 @@
   },
   "ui/help/help_layer.gd": {
    "consts": [
-    "LAYER"
+    "LAYER",
+    "BAND",
+    "TICK",
+    "TOUR_DELAY",
+    "QUIET_SCREENS"
+   ],
+   "vars": [
+    "prefs",
+    "index: HelpIndex",
+    "root: Control",
+    "help_button: Button",
+    "actions_button: Button",
+    "ribbon: CoachRibbon",
+    "drawer: PanelContainer",
+    "tree: ActionTree",
+    "bar: HelpBar",
+    "tour_card: PanelContainer"
    ],
    "funcs": [
     {
@@ -15610,12 +16016,94 @@
      "doc": "Calls `method` on the help layer that's in the tree, if there is one."
     },
     {
-     "sig": "open_help(_query: String = \"\") -> void"
+     "sig": "open_help(query: String = \"\") -> void",
+     "doc": "Opens the Help bar on a search (or a topic id). Also `Actions.open_help(...)`."
+    },
+    {
+     "sig": "toggle_help() -> void"
+    },
+    {
+     "sig": "toggle_actions() -> void"
+    },
+    {
+     "sig": "toggle_hints() -> void"
+    },
+    {
+     "sig": "show_me(topic: Dictionary) -> void",
+     "doc": "\"Show me\": goes to the guide's screen (if it's another one), then rings the control in gold."
+    },
+    {
+     "sig": "ring(control_name: String, caption: String = \"\") -> bool",
+     "doc": "Rings a control by name on the current screen (or on this layer), after showing its tab. False if not found."
+    },
+    {
+     "sig": "start_tour(tour: String = \"\") -> void",
+     "doc": "Starts the tour for this seat's role (or `tour`)."
+    },
+    {
+     "sig": "end_tour() -> void"
+    },
+    {
+     "sig": "coach_context() -> Dictionary",
+     "doc": "Actions.context() plus what the coach needs (see Coach)."
     }
    ],
    "class_name": "HelpLayer",
    "extends": "CanvasLayer",
-   "doc": "Help everywhere (being built): F1 and the \"?\" button open the Help bar, F2 the action tree, and the coach's hints show at the bottom. The app adds one of these over every screen."
+   "doc": "Help on every screen, over everything (the app adds one: `add_child(HelpLayer.new())` in App._ready): - F1 or the ? button (bottom left) opens the Help bar (HelpBar): guides, Show me, Do it; - F2 or ☰ opens the action tree (ActionTree) in a drawer on the left: the DM's long one, a player's short one"
+  },
+  "ui/help/help_prefs.gd": {
+   "consts": [
+    "PATH"
+   ],
+   "vars": [
+    "path",
+    "hints_on",
+    "tours_done",
+    "muted"
+   ],
+   "funcs": [
+    {
+     "sig": "load_prefs() -> void"
+    },
+    {
+     "sig": "save_prefs() -> void"
+    },
+    {
+     "sig": "tour_done(id: String) -> bool"
+    },
+    {
+     "sig": "mark_tour(id: String) -> void"
+    },
+    {
+     "sig": "mute(hint_id: String) -> void"
+    },
+    {
+     "sig": "set_hints(on: bool) -> void"
+    }
+   ],
+   "class_name": "HelpPrefs",
+   "extends": "RefCounted",
+   "doc": "What each person chose about help, kept on their own PC (user://help.cfg): hints on or off, which tours they've finished or skipped, and the hints they asked never to see again. Never synced, never in a save. An empty `path` keeps everything in memory (tests and previews)."
+  },
+  "ui/help/help_spotlight.gd": {
+   "consts": [
+    "SECONDS",
+    "PAD"
+   ],
+   "vars": [
+    "target: Control",
+    "caption"
+   ],
+   "funcs": [
+    {
+     "sig": "static ring(on: Control, text: String, parent: Control) -> Control",
+     "doc": "Rings `on` under `parent` (removing any earlier ring there). Returns the ring."
+    }
+   ],
+   "class_name": "HelpSpotlight",
+   "extends": "Control",
+   "doc": "\"Show me\": a soft gold ring that breathes around a control for a few seconds, with a small label saying what it is. Never takes the mouse, so the control under it still works. Follows the control if it moves.  HelpSpotlight.ring(target, \"Sheet\", parent)   # parent: a full-window Control on a top lay"
   },
   "ui/help/help_text.gd": {
    "consts": [
@@ -15651,6 +16139,33 @@
    "class_name": "HelpText",
    "extends": "RefCounted",
    "doc": "Words for the Help bar's search: splitting what someone typed into words, dropping the filler (\"how do I\"), widening slang to the words the guides use (\"pm\" -> whisper, \"hp\" -> hit points), and forgiving typos (\"wisper\", \"inititive\") and half-typed words (\"lev\" while typing \"level\"). Pure functions,"
+  },
+  "ui/help/help_tour.gd": {
+   "consts": [
+    "DM",
+    "PLAYER"
+   ],
+   "funcs": [
+    {
+     "sig": "static for_role(role: String) -> String"
+    },
+    {
+     "sig": "static steps(tour: String) -> Array[Dictionary]",
+     "doc": "[{title, text, control}] for a tour."
+    }
+   ],
+   "class_name": "HelpTour",
+   "extends": "RefCounted",
+   "doc": "The first-run tours: a few steps that ring one control each and say what it's for. Skippable, \"don't show again\", and re-openable from Help (F1 ▸ Take the tour). A step whose control isn't on screen just shows its words. Controls are found by node name on the screen that's showing (Actions.find_cont"
+  },
+  "ui/help/preview/ux_tour.gd": {
+   "vars": [
+    "out",
+    "app: App",
+    "layer: HelpLayer"
+   ],
+   "extends": "Node",
+   "doc": "The UX audit's screenshot tour (run windowed, not headless): bash tools/dev/mirror_test.sh ux --with=assets,showcase --scene=res://ui/help/preview/ux_tour.tscn -- --out=<folder> Boots the real app with the help layer, hosts on this PC only with two test players, and saves a PNG of each place people "
   },
   "ui/router.gd": {
    "signals": [
@@ -17225,6 +17740,8 @@
    ],
    "vars": [
     "doctor",
+    "fix_it",
+    "fix_box: VBoxContainer",
     "side: StringName",
     "results: Array[Dictionary]",
     "run_button: Button",
@@ -17258,11 +17775,70 @@
     {
      "sig": "copy_report() -> void",
      "doc": "Puts the whole run, as text, on the clipboard."
+    },
+    {
+     "sig": "show_fix(ask: String) -> void",
+     "doc": "Shows the Fix it cases for `ask` (a Help bar id or a case id) above the verdict; \"\" hides them."
+    },
+    {
+     "sig": "apply_fix(action: String) -> void",
+     "doc": "Runs a Fix it action and says what happened."
     }
    ],
    "class_name": "DoctorScreen",
    "extends": "Screen",
    "doc": "The Connection Doctor (MASTER_PLAN 3.12): what works and what doesn't between friends and the DM, step by step, with the fix for each, in plain words. The DM opens it from the lobby; a player from Join.  Params (all optional): \"side\":    \"dm\" (default) or \"player\" \"context\": what NetDoctor.run() tak"
+  },
+  "ui/screens/doctor/fix_it.gd": {
+   "consts": [
+    "DATA_PATH",
+    "FIREWALL_SCRIPT"
+   ],
+   "vars": [
+    "data: Dictionary"
+   ],
+   "funcs": [
+    {
+     "sig": "static load_data() -> Dictionary"
+    },
+    {
+     "sig": "static register(action: String, run_fn: Callable, ready_fn: Callable = Callable()) -> void",
+     "doc": "Lets another part of Lantern provide an action: `run` does it, `ready` says whether it can right now."
+    },
+    {
+     "sig": "static unregister(action: String) -> void"
+    },
+    {
+     "sig": "cases_for(ask: String, side: StringName) -> Array[Dictionary]",
+     "doc": "The cases for a Help bar id (\"cant_join\") or a case id (\"firewall\"), for one side (\"dm\" or \"player\")."
+    },
+    {
+     "sig": "cases_for_step(step_id: String, side: StringName) -> Array[Dictionary]",
+     "doc": "The cases a Connection Doctor check points at, when it fails or warns."
+    },
+    {
+     "sig": "case(id: String) -> Dictionary",
+     "doc": "One case with its id filled in ({} when there's no such case)."
+    },
+    {
+     "sig": "can_run(action: String) -> bool",
+     "doc": "Can this PC do `action` right now (so the case shows its Fix it button)?"
+    },
+    {
+     "sig": "run(action: String) -> Result",
+     "doc": "Does it. Ok: what happened, in a sentence for a toast. Not ok: why not, and what to do instead."
+    },
+    {
+     "sig": "add_firewall_rule() -> Result",
+     "doc": "Runs the installer's lantern_firewall.cmd as administrator (Windows asks the person once)."
+    },
+    {
+     "sig": "static firewall_script() -> String"
+    }
+   ],
+   "class_name": "FixIt",
+   "extends": "RefCounted",
+   "doc": "Fix it (phase 14): every connection problem Lantern knows, in plain words, each with a one-button fix or the one step only the person can do. The cases live in res://core/net/data/fix_it.json; the Connection Doctor shows them (DoctorScreen params {\"fix\": id}, and a Fix it button on a failed check), "
   },
   "ui/screens/game_table/dm_tracker.gd": {
    "signals": [
@@ -17377,7 +17953,6 @@
     "SHEET_WIDTH",
     "TRAY_SIZE",
     "CARDS_HEIGHT",
-    "LETTERBOX",
     "SHEET_PANEL",
     "DICE_TRAY",
     "FIGHT_TIPS"
@@ -17697,6 +18272,7 @@
     "rejoin_button: Button",
     "connecting",
     "doctor_button: Button  # Phase 3: shown when joining fails",
+    "fix_it: FixItMenu  # phase 14: \"Trouble joining? ▾\", Net's Fix-it doctor on the problem picked",
     "seal: CodeSeal",
     "journey: JourneySteps"
    ],
@@ -17977,9 +18553,13 @@
    "doc": "Shown while the app starts: the wordmark, a progress bar and what's happening now. Never a blank window, so a slow first start still looks alive."
   },
   "ui/screens/lobby_screen.gd": {
+   "consts": [
+    "SETUP_TABS_SIZE"
+   ],
    "vars": [
     "view: Dictionary",
     "is_dm",
+    "fix_it: FixItMenu",
     "left: VBoxContainer",
     "right: VBoxContainer",
     "banner: PanelContainer",
@@ -19247,6 +19827,10 @@
     {
      "sig": "load_scene(path: String) -> Result",
      "doc": "Builds the scene in a JSON file (any path) as a new map and shows it."
+    },
+    {
+     "sig": "set_pose(token_id: String, pose: String) -> Result",
+     "doc": "Sets a token's pose (\"\" = standing idle). Undoable like any token change."
     }
    ],
    "class_name": "TableScreen",
@@ -19267,7 +19851,9 @@
     "view: TableView",
     "tool_row: HBoxContainer",
     "option_row: HBoxContainer",
-    "readout: Label"
+    "readout: Label",
+    "undo_button: Button",
+    "redo_button: Button"
    ],
    "funcs": [
     {
@@ -19740,10 +20326,42 @@
    "extends": "RefCounted",
    "doc": "Building blocks for the cabin (ui/theme/cabin/): Poly Haven PBR materials and models (assets/hq/polyhaven/<id>/, CC0, listed in assets/hq/manifest.json), meshes made in code (boxes, lathes, tubes, logs), and placing things by their measured base (docs/data/grounding_rules.json).  Geometry is authore"
   },
+  "ui/theme/cabin/cabin_life.gd": {
+   "consts": [
+    "SHIMMER_SHADER",
+    "BOARD_FLAME",
+    "STEAM_SHADER",
+    "DOOR_Z",
+    "DOOR_W",
+    "DOOR_H",
+    "PEGS_Z",
+    "PEGS_Y"
+   ],
+   "vars": [
+    "scene: CabinScene",
+    "kit: CabinKit",
+    "root: Node3D",
+    "shimmers: Array[MeshInstance3D]",
+    "dust: GPUParticles3D"
+   ],
+   "funcs": [
+    {
+     "sig": "build() -> void"
+    },
+    {
+     "sig": "apply_tier() -> void",
+     "doc": "The tier's extras on the table's candles: on High two of them cast soft shadows (Ultra: the board does them all)."
+    }
+   ],
+   "class_name": "CabinLife",
+   "extends": "RefCounted",
+   "doc": "The hunter's things and the cabin's small life (docs/data/cabin_spec.json, \"detail\"), in metres under the room: the plank door with its strap hinges, a peg rail beside it with a knitted scarf, a quiver of arrows and the hunting bow, a chopping stump with the axe in it, snowshoes on the wall over the"
+  },
   "ui/theme/cabin/cabin_outside.gd": {
    "consts": [
     "SKY_SHADER",
     "LEAF_SHADER",
+    "GLINT_SHADER",
     "CENTER_UV",
     "ZOOM",
     "HOLD_SECONDS"
@@ -19757,7 +20375,8 @@
     "sky_material: ShaderMaterial",
     "moon: SpotLight3D",
     "glow: SpotLight3D",
-    "leaves: GPUParticles3D"
+    "leaves: GPUParticles3D",
+    "glints: Array[MeshInstance3D]"
    ],
    "funcs": [
     {
@@ -19858,7 +20477,6 @@
     "CHAIR_YAW",
     "ROCKER_YAW",
     "BREATHE",
-    "LEAN",
     "STAGES"
    ],
    "vars": [
@@ -19882,6 +20500,7 @@
     "outside: CabinOutside",
     "hearth: CabinHearth",
     "decor: CabinDecor",
+    "life: CabinLife",
     "sound: CabinSound",
     "at_table",
     "gliding",
@@ -19908,7 +20527,7 @@
     },
     {
      "sig": "set_pointer(at: Vector2) -> void",
-     "doc": "Where the pointer is, -1..1 across the view: the camera leans toward it a little."
+     "doc": "Where the pointer is, -1..1 across the view (kept for callers; the view no longer follows it)."
     },
     {
      "sig": "pointer() -> Vector2",
@@ -19983,7 +20602,10 @@
     "RADIO_DB",
     "CATALOG",
     "OWL_WAIT",
-    "OWL_RATE"
+    "OWL_RATE",
+    "SYNTH_RATE",
+    "ACCENT_WAIT",
+    "ACCENTS"
    ],
    "vars": [
     "radio: AudioStreamPlayer3D",
@@ -19991,6 +20613,10 @@
     "crickets: AudioStreamPlayer3D",
     "wind: AudioStreamPlayer3D",
     "owl: AudioStreamPlayer3D",
+    "accent_table: AudioStreamPlayer3D",
+    "accent_hearth: AudioStreamPlayer3D",
+    "accent_room: AudioStreamPlayer3D",
+    "accent_outside: AudioStreamPlayer3D",
     "active",
     "follows_director"
    ],
@@ -20004,8 +20630,20 @@
      "doc": "Starts or stops everything (the cabin shown or hidden)."
     },
     {
-     "sig": "static owl_call() -> AudioStreamWAV",
-     "doc": "A tawny owl's call: a hoot, a pause, then a short \"hu\" and a long wavering \"hoooo\"."
+     "sig": "play_accent(id: String) -> bool",
+     "doc": "Plays one accent from where it happens. False when its sound is missing."
+    },
+    {
+     "sig": "static owl_call(seed_value: int = 911) -> AudioStreamWAV",
+     "doc": "A tawny owl's call: a hoot, a pause, then a short \"hu\" and a long wavering \"hoooo\". Each seed is its own take"
+    },
+    {
+     "sig": "static creak(seed_value: int, length: float, rate: float) -> AudioStreamWAV",
+     "doc": "Wood under strain (the cabin's logs settling in the cold, a chair taking someone's weight): stick-slip clicks at"
+    },
+    {
+     "sig": "static log_shift(seed_value: int) -> AudioStreamWAV",
+     "doc": "A log slumping in the grate: a soft thud and a spill of crackles."
     }
    ],
    "class_name": "CabinSound",
@@ -20491,6 +21129,30 @@
    "extends": "RefCounted",
    "doc": "Design tokens: the colours, spacing, sizes and motion every screen is built from. \"Parchment on night\": warm paper-coloured text on deep blue-black, with lantern gold for the one thing that matters most on each screen. Change a value here and the whole app follows (ThemeFactory reads these)."
   },
+  "ui/widgets/action_tree.gd": {
+   "signals": [
+    "ran(path: String)",
+    "guide_requested(topic: String)"
+   ],
+   "consts": [
+    "CATEGORY_TIPS"
+   ],
+   "vars": [
+    "role",
+    "search: LineEdit",
+    "list: VBoxContainer",
+    "empty_note: Label"
+   ],
+   "funcs": [
+    {
+     "sig": "refresh(ctx: Dictionary = {}) -> void",
+     "doc": "Rebuilds the rows for `role` and what's possible right now."
+    }
+   ],
+   "class_name": "ActionTree",
+   "extends": "VBoxContainer",
+   "doc": "Every action you can take, as a tree of categories (ActionCatalog): the DM's long one (Scene and maps, Places and doors, Party, Battle, Story, Sky, Sound, Dice, Time machine, Settings, Help) or a player's short one (My hero, My turn, Talk, Dice, Look around, Settings, Help). Search as you type; ever"
+  },
   "ui/widgets/cast_chip.gd": {
    "vars": [
     "actor",
@@ -20610,6 +21272,42 @@
    "extends": "Control",
    "doc": "A 3D view with subtle cinematic bars (Settings ▸ Graphics ▸ Cinematic bars, on by default). On a screen narrower than 2:1 (16:9, 16:10, 4:3) the 3D world is drawn in a centred 2:1 band with pure black above and below; on 21:9 and wider there are no bars. Only the band is rendered, and the pixels sav"
   },
+  "ui/widgets/coach_ribbon.gd": {
+   "signals": [
+    "action_requested(path: String)",
+    "topic_requested(id: String)"
+   ],
+   "consts": [
+    "GAP",
+    "URGENT_GAP",
+    "REPEAT"
+   ],
+   "vars": [
+    "prefs: HelpPrefs",
+    "current: Dictionary",
+    "text_label: Label",
+    "do_button: Button",
+    "how_button: Button",
+    "close_button: Button"
+   ],
+   "funcs": [
+    {
+     "sig": "offer(hint: Dictionary, now: float = -1.0) -> bool",
+     "doc": "Offers a hint (or {} for none). Shows it if the rules allow. `now` is for tests (seconds)."
+    },
+    {
+     "sig": "dismiss() -> void",
+     "doc": "Hides the hint and doesn't offer it again this session."
+    },
+    {
+     "sig": "mute_current() -> void",
+     "doc": "Never shows this hint again (kept in the person's help settings)."
+    }
+   ],
+   "class_name": "CoachRibbon",
+   "extends": "PanelContainer",
+   "doc": "The coach's hint, in a slim leather ribbon at the bottom of the screen: \"It's your turn: plan it in Turns…\" with \"Do it\", \"How?\" and ✕. It never nags: - at most one hint every GAP seconds (urgent ones, like a player waiting on the DM, after URGENT_GAP); - the same hint again only after REPEAT second"
+  },
   "ui/widgets/code_seal.gd": {
    "enums": [
     "Look"
@@ -20695,6 +21393,75 @@
    "class_name": "DiagnosticsOverlay",
    "extends": "Control",
    "doc": "F3: what Lantern is doing right now, plus \"Copy diagnostics\" for bug reports (paths scrubbed).  Frame times are shown as the median and the worst of the last 2 seconds: one long frame is what you feel, and an average hides it."
+  },
+  "ui/widgets/fix_it_menu.gd": {
+   "consts": [
+    "PLACES",
+    "ALL",
+    "TIP"
+   ],
+   "vars": [
+    "open_fix: Callable",
+    "fixes: Array[String]"
+   ],
+   "funcs": [
+    {
+     "sig": "static fill(pop: PopupMenu, place: StringName) -> Array[String]",
+     "doc": "Fills `pop` with `place`'s problems (title, hover text and the fix id as metadata) and \"Check"
+    },
+    {
+     "sig": "static title_of(help_title: String) -> String",
+     "doc": "\"Fix it: can't join\" -> \"Can't join\" (the menu already says Fix it)."
+    }
+   ],
+   "class_name": "FixItMenu",
+   "extends": "MenuButton",
+   "doc": "\"Fix it ▾\": the way into Net's Fix-it doctor (phase 14) from the join box, the lobby and the pause menu. It lists the connection problems most likely where it sits, in the Help bar's words (ActionSeed.FIXES), and \"Check everything\" last. Picking one opens the Connection Doctor on that problem (Actio"
+  },
+  "ui/widgets/help_bar.gd": {
+   "signals": [
+    "dismissed",
+    "show_me_requested(topic: Dictionary)",
+    "tour_requested",
+    "hints_toggled"
+   ],
+   "consts": [
+    "PANEL_SIZE"
+   ],
+   "vars": [
+    "index: HelpIndex",
+    "role",
+    "ctx: Dictionary",
+    "search: LineEdit",
+    "results: VBoxContainer",
+    "guide: VBoxContainer",
+    "hints_button: Button",
+    "shown: Dictionary",
+    "hints_on"
+   ],
+   "funcs": [
+    {
+     "sig": "open(query: String = \"\", context: Dictionary = {}) -> void",
+     "doc": "Opens the bar (on a search, or on a topic id), for who's looking and what's happening."
+    },
+    {
+     "sig": "close() -> void"
+    },
+    {
+     "sig": "set_hints(on: bool) -> void"
+    },
+    {
+     "sig": "show_topic(id: String) -> void",
+     "doc": "Shows one guide on the right."
+    },
+    {
+     "sig": "action_for(t: Dictionary) -> Dictionary",
+     "doc": "The action that does what a guide describes: the topic's \"action\" path, else one whose help is this topic."
+    }
+   ],
+   "class_name": "HelpBar",
+   "extends": "Control",
+   "doc": "The Help bar (F1, or ? at the bottom left): type what you want to do (\"how do I whisper\", \"level up\", \"teleport players\", \"undo\", \"fix lag\") and pick a small guide: the steps, where to click (named as on screen), \"Show me\" (opens the screen and rings the control in gold) and \"Do it\" (when there's an"
   },
   "ui/widgets/hero_card.gd": {
    "signals": [
@@ -20945,7 +21712,9 @@
    "vars": [
     "is_dm",
     "online",
-    "entries: Dictionary[StringName, MenuItemButton]"
+    "entries: Dictionary[StringName, MenuItemButton]",
+    "fix_menu: PopupMenu",
+    "open_fix: Callable"
    ],
    "class_name": "PauseMenu",
    "extends": "Modal",
@@ -22129,6 +22898,10 @@
   "world/scripts/world_sites.gd": {
    "consts": [
     "MESH_KINDS",
+    "ENV_KINDS",
+    "ENV_TREE_HANDOFF_M",
+    "ENV_FAR",
+    "ENV_KIND_OF",
     "SITE_KINDS",
     "CAMPAIGN_PROPS",
     "CHUNK_INSTANCES",
@@ -22139,6 +22912,14 @@
     {
      "sig": "static build(data: WorldData, styles: Dictionary, site: Dictionary) -> Dictionary",
      "doc": "Builds a site as plain data: {\"x\", \"z\", \"batches\", \"fx\", \"life\"}. Worker-thread safe."
+    },
+    {
+     "sig": "static prepare_env() -> void",
+     "doc": "Which EnvLibrary kinds this PC has, for the site builders (workers only read it). Main thread, before any"
+    },
+    {
+     "sig": "static apply_env(root: Node3D, r: Dictionary) -> void",
+     "doc": "The site's detailed EnvLibrary models (r[\"env\"]), scattered under `root` (main thread, after the site's"
     },
     {
      "sig": "static build_lines_in_cell(data: WorldData, x0: float, z0: float, size: float, mx: float, mz: float, batches: Dictionary) -> void"
@@ -22612,6 +23393,10 @@
    "root": "DiceWorkshopDemo (Node)",
    "script": "res://game/dice/workshop/dice_workshop_demo.gd"
   },
+  "game/env/buildings/demo/buildings_demo.tscn": {
+   "root": "BuildingsDemo (Node)",
+   "script": "res://game/env/buildings/demo/buildings_demo.gd"
+  },
   "game/env/buildings/scenes/arch_stone.tscn": {
    "root": "ArchStone (Node3D)",
    "script": "res://game/env/buildings/building_node.gd"
@@ -22832,13 +23617,517 @@
    "root": "WellSlate (Node3D)",
    "script": "res://game/env/buildings/building_node.gd"
   },
+  "game/env/demo/env_demo.tscn": {
+   "root": "EnvDemo (Node3D)",
+   "script": "res://game/env/demo/env_demo.gd"
+  },
   "game/env/demo/test_block.tscn": {
    "root": "TestBlock (Node3D)",
    "script": ""
   },
+  "game/env/demo/test_self_build.tscn": {
+   "root": "SelfBuild (Node3D)",
+   "script": "res://game/env/demo/test_self_build.gd"
+  },
+  "game/env/nature/cave_crystals.tscn": {
+   "root": "CaveCrystals (Node3D)",
+   "script": "res://game/env/nature/cave_growth.gd"
+  },
+  "game/env/nature/cave_mushrooms.tscn": {
+   "root": "CaveMushrooms (Node3D)",
+   "script": "res://game/env/nature/cave_growth.gd"
+  },
+  "game/env/nature/cave_stalagmites.tscn": {
+   "root": "CaveStalagmites (Node3D)",
+   "script": "res://game/env/nature/cave_growth.gd"
+  },
+  "game/env/props/demo/env_props_demo.tscn": {
+   "root": "EnvPropsDemo (Node3D)",
+   "script": "res://game/env/props/demo/env_props_demo.gd"
+  },
   "game/env/props/demo/env_props_measure.tscn": {
    "root": "EnvPropsMeasure (Node)",
    "script": "res://game/env/props/demo/env_props_measure.gd"
+  },
+  "game/env/props/scenes/alarm_gong/alarm_gong_bell.tscn": {
+   "root": "alarm_gong_bell (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/alarm_gong/alarm_gong_gong.tscn": {
+   "root": "alarm_gong_gong (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/anvil/anvil_smithy.tscn": {
+   "root": "anvil_smithy (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/anvil/anvil_stump.tscn": {
+   "root": "anvil_stump (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/armor_stand/armor_stand_leather.tscn": {
+   "root": "armor_stand_leather (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/armor_stand/armor_stand_plate.tscn": {
+   "root": "armor_stand_plate (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/arrow_barrel/arrow_barrel_basket.tscn": {
+   "root": "arrow_barrel_basket (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/arrow_barrel/arrow_barrel_open.tscn": {
+   "root": "arrow_barrel_open (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/banner/banner_hanging.tscn": {
+   "root": "banner_hanging (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/banner/banner_standard.tscn": {
+   "root": "banner_standard (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/barrel/barrel_oak.tscn": {
+   "root": "barrel_oak (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/barrels/barrels_row.tscn": {
+   "root": "barrels_row (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/barrels/barrels_trio.tscn": {
+   "root": "barrels_trio (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/bedding_pile/bedding_pile_furs.tscn": {
+   "root": "bedding_pile_furs (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/bedding_pile/bedding_pile_straw.tscn": {
+   "root": "bedding_pile_straw (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/bedroll/bedroll_laid.tscn": {
+   "root": "bedroll_laid (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/bedroll/bedroll_rolled.tscn": {
+   "root": "bedroll_rolled (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/bones/bones_scatter.tscn": {
+   "root": "bones_scatter (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/brazier/brazier_pedestal.tscn": {
+   "root": "brazier_pedestal (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/brazier/brazier_tripod.tscn": {
+   "root": "brazier_tripod (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/broken_crate/broken_crate_beside_whole.tscn": {
+   "root": "broken_crate_beside_whole (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/broken_crate/broken_crate_smashed.tscn": {
+   "root": "broken_crate_smashed (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cage/cage_iron.tscn": {
+   "root": "cage_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cage/cage_round.tscn": {
+   "root": "cage_round (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cage/cage_timber.tscn": {
+   "root": "cage_timber (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/campfire/campfire_pit.tscn": {
+   "root": "campfire_pit (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/campfire/campfire_ring.tscn": {
+   "root": "campfire_ring (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cart/cart_empty.tscn": {
+   "root": "cart_empty (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cart/cart_hay.tscn": {
+   "root": "cart_hay (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cart/cart_sacks.tscn": {
+   "root": "cart_sacks (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/cell_bars/cell_bars_door.tscn": {
+   "root": "cell_bars_door (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/charred_beam/charred_beam_beam.tscn": {
+   "root": "charred_beam_beam (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/chest/chest_travel.tscn": {
+   "root": "chest_travel (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/chest/chest_treasure.tscn": {
+   "root": "chest_treasure (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/coffin/coffin_closed.tscn": {
+   "root": "coffin_closed (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/coffin/coffin_open.tscn": {
+   "root": "coffin_open (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/crate/crate_lidded.tscn": {
+   "root": "crate_lidded (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/crate/crate_marked.tscn": {
+   "root": "crate_marked (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/crate/crate_plank.tscn": {
+   "root": "crate_plank (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/crate_stack/crate_stack_pair.tscn": {
+   "root": "crate_stack_pair (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/crate_stack/crate_stack_three.tscn": {
+   "root": "crate_stack_three (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/firewood_pile/firewood_pile_heap.tscn": {
+   "root": "firewood_pile_heap (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/firewood_pile/firewood_pile_stacked.tscn": {
+   "root": "firewood_pile_stacked (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hanging_sign/hanging_sign_chains.tscn": {
+   "root": "hanging_sign_chains (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hay_bale/hay_bale_broken.tscn": {
+   "root": "hay_bale_broken (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hay_bale/hay_bale_single.tscn": {
+   "root": "hay_bale_single (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hay_bale/hay_bale_stacked.tscn": {
+   "root": "hay_bale_stacked (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/herb_rack/herb_rack_drying.tscn": {
+   "root": "herb_rack_drying (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/herb_rack/herb_rack_harvest.tscn": {
+   "root": "herb_rack_harvest (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hide_rack/hide_rack_frame.tscn": {
+   "root": "hide_rack_frame (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hunting_trophy/hunting_trophy_bull.tscn": {
+   "root": "hunting_trophy_bull (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/hunting_trophy/hunting_trophy_stag.tscn": {
+   "root": "hunting_trophy_stag (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/junk_throne/junk_throne_goblin.tscn": {
+   "root": "junk_throne_goblin (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/ladder/ladder_rope.tscn": {
+   "root": "ladder_rope (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/ladder/ladder_wood.tscn": {
+   "root": "ladder_wood (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lamp_post/lamp_post_iron.tscn": {
+   "root": "lamp_post_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lamp_post/lamp_post_timber.tscn": {
+   "root": "lamp_post_timber (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lantern_post/lantern_post_iron.tscn": {
+   "root": "lantern_post_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lantern_post/lantern_post_timber.tscn": {
+   "root": "lantern_post_timber (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/ledger_desk/ledger_desk_clerk.tscn": {
+   "root": "ledger_desk_clerk (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/ledger_desk/ledger_desk_lamplit.tscn": {
+   "root": "ledger_desk_lamplit (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lever/lever_floor.tscn": {
+   "root": "lever_floor (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/log_seat/log_seat_bench.tscn": {
+   "root": "log_seat_bench (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/log_seat/log_seat_log.tscn": {
+   "root": "log_seat_log (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/loot_pile/loot_pile_chest.tscn": {
+   "root": "loot_pile_chest (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/loot_pile/loot_pile_hoard.tscn": {
+   "root": "loot_pile_hoard (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lumber_stack/lumber_stack_planks.tscn": {
+   "root": "lumber_stack_planks (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/lumber_stack/lumber_stack_worked.tscn": {
+   "root": "lumber_stack_worked (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/map_table/map_table_feast.tscn": {
+   "root": "map_table_feast (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/map_table/map_table_war.tscn": {
+   "root": "map_table_war (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/market_stall/market_stall_awning.tscn": {
+   "root": "market_stall_awning (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/market_stall/market_stall_bare.tscn": {
+   "root": "market_stall_bare (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/notice_board/notice_board_roofed.tscn": {
+   "root": "notice_board_roofed (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/notice_board/notice_board_slate.tscn": {
+   "root": "notice_board_slate (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/overturned_table/overturned_table_side.tscn": {
+   "root": "overturned_table_side (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/overturned_table/overturned_table_tipped.tscn": {
+   "root": "overturned_table_tipped (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/pit_trap/pit_trap_open.tscn": {
+   "root": "pit_trap_open (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/potion_shelf/potion_shelf_apothecary.tscn": {
+   "root": "potion_shelf_apothecary (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rope_coil/rope_coil_coil.tscn": {
+   "root": "rope_coil_coil (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rope_coil/rope_coil_hank.tscn": {
+   "root": "rope_coil_hank (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rowboat/rowboat_oars.tscn": {
+   "root": "rowboat_oars (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rubble/rubble_burnt.tscn": {
+   "root": "rubble_burnt (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/rubble/rubble_masonry.tscn": {
+   "root": "rubble_masonry (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sack/sack_heap.tscn": {
+   "root": "sack_heap (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sack/sack_open.tscn": {
+   "root": "sack_open (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sack/sack_tied.tscn": {
+   "root": "sack_tied (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sarcophagus/sarcophagus_stone.tscn": {
+   "root": "sarcophagus_stone (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sawhorse/sawhorse_plank.tscn": {
+   "root": "sawhorse_plank (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/sawhorse/sawhorse_saw.tscn": {
+   "root": "sawhorse_saw (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/signal_horn/signal_horn_tripod.tscn": {
+   "root": "signal_horn_tripod (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/signpost/signpost_three.tscn": {
+   "root": "signpost_three (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/skull_trophy/skull_trophy_horned.tscn": {
+   "root": "skull_trophy_horned (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/spike_trap/spike_trap_pit.tscn": {
+   "root": "spike_trap_pit (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/statue/statue_bust.tscn": {
+   "root": "statue_bust (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/statue/statue_figure.tscn": {
+   "root": "statue_figure (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/statue/statue_horse.tscn": {
+   "root": "statue_horse (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/straw_pile/straw_pile_bedding.tscn": {
+   "root": "straw_pile_bedding (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/straw_pile/straw_pile_heap.tscn": {
+   "root": "straw_pile_heap (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/strongbox/strongbox_iron.tscn": {
+   "root": "strongbox_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/strongbox/strongbox_oak.tscn": {
+   "root": "strongbox_oak (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/supplies/supplies_basket.tscn": {
+   "root": "supplies_basket (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/supplies/supplies_pack.tscn": {
+   "root": "supplies_pack (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/tent/tent_aframe.tscn": {
+   "root": "tent_aframe (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/tent/tent_leanto.tscn": {
+   "root": "tent_leanto (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/throne/throne_oak.tscn": {
+   "root": "throne_oak (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/toppled_stool/toppled_stool_broken.tscn": {
+   "root": "toppled_stool_broken (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/toppled_stool/toppled_stool_three_leg.tscn": {
+   "root": "toppled_stool_three_leg (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/torch_stand/torch_stand_iron.tscn": {
+   "root": "torch_stand_iron (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/torch_stand/torch_stand_post.tscn": {
+   "root": "torch_stand_post (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/trapdoor/trapdoor_planks.tscn": {
+   "root": "trapdoor_planks (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/trophy_totem/trophy_totem_skulls.tscn": {
+   "root": "trophy_totem_skulls (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/urn/urn_brass.tscn": {
+   "root": "urn_brass (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/urn/urn_clay.tscn": {
+   "root": "urn_clay (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/urn/urn_crock.tscn": {
+   "root": "urn_crock (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/urn/urn_jug.tscn": {
+   "root": "urn_jug (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/wall_trophy_arms/wall_trophy_arms_blades.tscn": {
+   "root": "wall_trophy_arms_blades (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/wall_trophy_arms/wall_trophy_arms_shield.tscn": {
+   "root": "wall_trophy_arms_shield (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/weapon_rack/weapon_rack_armed.tscn": {
+   "root": "weapon_rack_armed (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/weapon_rack/weapon_rack_barracks.tscn": {
+   "root": "weapon_rack_barracks (Node3D)",
+   "script": ""
+  },
+  "game/env/props/scenes/weapon_rack/weapon_rack_standing.tscn": {
+   "root": "weapon_rack_standing (Node3D)",
+   "script": ""
   },
   "game/env/water/pool.tscn": {
    "root": "Pool (Node3D)",
@@ -22892,6 +24181,10 @@
    "root": "CommandFuzz (Node)",
    "script": "res://tools/dev/stress/command_fuzz.gd"
   },
+  "tools/dev/stress/dtls_probe.tscn": {
+   "root": "DtlsProbe (Node)",
+   "script": "res://tools/dev/stress/dtls_probe.gd"
+  },
   "tools/dev/stress/resync_census.tscn": {
    "root": "ResyncCensus (Node)",
    "script": "res://tools/dev/stress/resync_census.gd"
@@ -22923,6 +24216,10 @@
   "tools/qa/load_all.tscn": {
    "root": "LoadAll (Node)",
    "script": "res://tools/qa/load_all.gd"
+  },
+  "tools/qa/pose_check.tscn": {
+   "root": "PoseCheck (Node3D)",
+   "script": "res://tools/qa/pose_check.gd"
   },
   "tools/qa/rules_oracle.tscn": {
    "root": "RulesOracle (Node)",
@@ -22963,6 +24260,10 @@
   "ui/app.tscn": {
    "root": "App (Control)",
    "script": "res://ui/app.gd"
+  },
+  "ui/help/preview/ux_tour.tscn": {
+   "root": "UxTour (Node)",
+   "script": "res://ui/help/preview/ux_tour.gd"
   },
   "ui/screens/combat/combat_demo.tscn": {
    "root": "BattleDemo (Control)",
@@ -23016,19 +24317,21 @@
    "tests/unit/test_audio_catalog.gd": 5,
    "tests/unit/test_audio_director.gd": 7,
    "tests/unit/test_audio_sound_test.gd": 1,
-   "tests/unit/test_audio_table.gd": 10,
+   "tests/unit/test_audio_table.gd": 11,
    "tests/unit/test_backup.gd": 5,
    "tests/unit/test_builder.gd": 8,
    "tests/unit/test_bundle.gd": 7,
-   "tests/unit/test_cabin.gd": 12,
+   "tests/unit/test_cabin.gd": 15,
    "tests/unit/test_cabin_grounding.gd": 1,
    "tests/unit/test_calendar.gd": 7,
    "tests/unit/test_character.gd": 32,
    "tests/unit/test_character_drafts.gd": 6,
    "tests/unit/test_character_party.gd": 14,
+   "tests/unit/test_character_rules_gaps.gd": 3,
    "tests/unit/test_chat.gd": 15,
    "tests/unit/test_cinematic_view.gd": 9,
    "tests/unit/test_clock.gd": 3,
+   "tests/unit/test_coach.gd": 11,
    "tests/unit/test_codex.gd": 11,
    "tests/unit/test_codex_ui.gd": 4,
    "tests/unit/test_combat.gd": 13,
@@ -23037,7 +24340,7 @@
    "tests/unit/test_combat_cover.gd": 5,
    "tests/unit/test_combat_features.gd": 4,
    "tests/unit/test_combat_kit.gd": 0,
-   "tests/unit/test_combat_log_detail.gd": 6,
+   "tests/unit/test_combat_log_detail.gd": 7,
    "tests/unit/test_combat_net.gd": 2,
    "tests/unit/test_combat_reach.gd": 4,
    "tests/unit/test_combat_reactions.gd": 3,
@@ -23045,7 +24348,10 @@
    "tests/unit/test_combat_rules_matrix.gd": 12,
    "tests/unit/test_combat_rules_matrix_more.gd": 12,
    "tests/unit/test_combat_rules_matrix_sheet.gd": 3,
+   "tests/unit/test_combat_rules_matrix_wave3.gd": 6,
    "tests/unit/test_combat_screen.gd": 5,
+   "tests/unit/test_combat_spell_screen.gd": 2,
+   "tests/unit/test_combat_spells.gd": 9,
    "tests/unit/test_combat_surprise.gd": 3,
    "tests/unit/test_combat_tokens.gd": 7,
    "tests/unit/test_combat_view.gd": 8,
@@ -23061,7 +24367,7 @@
    "tests/unit/test_dice_board.gd": 12,
    "tests/unit/test_dice_cards.gd": 15,
    "tests/unit/test_dice_fairness.gd": 10,
-   "tests/unit/test_dice_feel.gd": 20,
+   "tests/unit/test_dice_feel.gd": 21,
    "tests/unit/test_dice_notation.gd": 13,
    "tests/unit/test_dice_packs.gd": 6,
    "tests/unit/test_dice_rolls.gd": 11,
@@ -23070,23 +24376,26 @@
    "tests/unit/test_dice_workshop.gd": 9,
    "tests/unit/test_dm_pack.gd": 10,
    "tests/unit/test_doctor.gd": 26,
+   "tests/unit/test_doctor_fixit.gd": 7,
    "tests/unit/test_encounter.gd": 5,
    "tests/unit/test_encounter_ambush.gd": 1,
    "tests/unit/test_encounter_clearing.gd": 1,
-   "tests/unit/test_env_buildings.gd": 10,
-   "tests/unit/test_env_library.gd": 6,
+   "tests/unit/test_env_buildings.gd": 13,
+   "tests/unit/test_env_ground.gd": 6,
+   "tests/unit/test_env_library.gd": 9,
    "tests/unit/test_env_props.gd": 6,
    "tests/unit/test_faction.gd": 3,
    "tests/unit/test_fog.gd": 8,
    "tests/unit/test_formula.gd": 8,
-   "tests/unit/test_game_table.gd": 16,
+   "tests/unit/test_game_table.gd": 18,
    "tests/unit/test_game_table_log.gd": 8,
    "tests/unit/test_golden.gd": 19,
    "tests/unit/test_graphics_profile.gd": 10,
+   "tests/unit/test_graphics_service.gd": 3,
    "tests/unit/test_graphics_tiers.gd": 5,
    "tests/unit/test_handout.gd": 5,
    "tests/unit/test_help.gd": 10,
-   "tests/unit/test_hero_select.gd": 10,
+   "tests/unit/test_hero_select.gd": 11,
    "tests/unit/test_heroes.gd": 10,
    "tests/unit/test_initiative.gd": 6,
    "tests/unit/test_interior_pack.gd": 6,
@@ -23128,6 +24437,7 @@
    "tests/unit/test_recovery.gd": 6,
    "tests/unit/test_release.gd": 11,
    "tests/unit/test_release_assets.gd": 5,
+   "tests/unit/test_release_build_info.gd": 3,
    "tests/unit/test_release_models.gd": 5,
    "tests/unit/test_rest.gd": 4,
    "tests/unit/test_router_door.gd": 19,
@@ -23145,21 +24455,25 @@
    "tests/unit/test_store.gd": 13,
    "tests/unit/test_table.gd": 15,
    "tests/unit/test_table_control.gd": 5,
+   "tests/unit/test_table_delete_undo.gd": 7,
    "tests/unit/test_table_fire.gd": 6,
    "tests/unit/test_table_interiors.gd": 10,
    "tests/unit/test_table_kit.gd": 0,
    "tests/unit/test_table_props.gd": 11,
    "tests/unit/test_table_setup.gd": 7,
    "tests/unit/test_table_traps.gd": 6,
+   "tests/unit/test_table_view_sync.gd": 3,
    "tests/unit/test_template.gd": 6,
    "tests/unit/test_theme.gd": 7,
    "tests/unit/test_token.gd": 9,
    "tests/unit/test_token_anim.gd": 4,
    "tests/unit/test_token_moments.gd": 8,
+   "tests/unit/test_token_pose.gd": 6,
    "tests/unit/test_token_stream.gd": 3,
+   "tests/unit/test_tooltips.gd": 5,
    "tests/unit/test_track.gd": 8,
    "tests/unit/test_turns.gd": 26,
-   "tests/unit/test_ui_chrome.gd": 15,
+   "tests/unit/test_ui_chrome.gd": 19,
    "tests/unit/test_undo_redo.gd": 9,
    "tests/unit/test_vault_atomic.gd": 6,
    "tests/unit/test_vault_base.gd": 0,
@@ -23168,8 +24482,8 @@
    "tests/unit/test_vault_schemas.gd": 3,
    "tests/unit/test_vault_service.gd": 8,
    "tests/unit/test_vault_timemachine.gd": 5,
-   "tests/unit/test_vfx_actions.gd": 13,
-   "tests/unit/test_vfx_combat_text.gd": 11,
+   "tests/unit/test_vfx_actions.gd": 14,
+   "tests/unit/test_vfx_combat_text.gd": 13,
    "tests/unit/test_vfx_cost.gd": 3,
    "tests/unit/test_vfx_heat_shimmer.gd": 6,
    "tests/unit/test_vfx_library.gd": 15,
@@ -23180,10 +24494,10 @@
    "tests/unit/test_vision_obscured.gd": 5,
    "tests/unit/test_vision_perf.gd": 5,
    "tests/unit/test_widgets.gd": 14,
-   "tests/unit/test_world_campaign_sites.gd": 3,
+   "tests/unit/test_world_campaign_sites.gd": 4,
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1485
+  "total_test_functions": 1579
  }
 }

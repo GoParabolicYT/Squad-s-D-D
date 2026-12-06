@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ceramic_vase_02/ceramic_vase_02_2k.gltf" id="1_m"]
+
+[node name="urn_crock" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45058e-09, -0.00114359, -1.49012e-08)

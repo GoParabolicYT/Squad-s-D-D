@@ -29,6 +29,7 @@ var cancel_button: Button
 var rejoin_button: Button
 var connecting := false
 var doctor_button: Button  # Phase 3: shown when joining fails
+var fix_it: FixItMenu  # phase 14: "Trouble joining? ▾", Net's Fix-it doctor on the problem picked
 var seal: CodeSeal
 var journey: JourneySteps
 
@@ -145,6 +146,7 @@ func _init() -> void:
 	_row(box, actions)
 	rejoin_button = button("", &"FlatButton", rejoin_last)
 	rejoin_button.name = "Rejoin"
+	rejoin_button.tooltip_text = "Join the last table you were at again, with the same address and seat."
 	rejoin_button.visible = false
 	actions.add_child(rejoin_button)
 	# Phase 3: when joining fails, the Connection Doctor checks each step from this side.
@@ -153,6 +155,11 @@ func _init() -> void:
 	doctor_button.visible = false
 	doctor_button.tooltip_text = "Checks each step between you and the DM's PC, and says in plain words what's in the way."
 	actions.add_child(doctor_button)
+	# Phase 14: whatever the trouble, Net's Fix-it doctor is a click away, with the code typed so far.
+	fix_it = FixItMenu.new(&"join", "Trouble joining?  ▾")
+	fix_it.open_fix = func(fix: String) -> void:
+		Bus.go(&"doctor", {"side": "player", "fix": fix, "context": {"code_text": field.text.strip_edges()}})
+	actions.add_child(fix_it)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)

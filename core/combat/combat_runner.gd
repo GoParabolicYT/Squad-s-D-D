@@ -552,6 +552,8 @@ func _save_roll(state: Dictionary, c: Dictionary, ability: String, dc: int, labe
 		var why := CombatFeatures.magic_save_advantage(state, c, ability)
 		if not why.is_empty():
 			req.add_advantage(why)
+	for bonus: Dictionary in Effects.dice_bonuses(CombatState.effects(state, c), PackedStringArray(["save", "save." + ability]), {}):
+		req.add_dice_modifier(String(bonus["source"]), String(bonus["formula"]))  # Bless: +1d4
 	for s: String in mode["disadvantage"]:
 		req.add_disadvantage(s)
 	var hidden := String(c.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
@@ -757,6 +759,123 @@ func feature(kind: String, actor_id: String, target_id: String, opts: Dictionary
 			payload["type"] = dtype
 			return _send(CombatModule.FEATURE, payload)
 	return Result.fail(&"unknown", "Lantern doesn't know that feature.")
+
+
+# ------------------------------------------------------------------------------------------------ spells
+
+## Casts a spell (D2-SYS-13): rolls what it needs and sends combat.cast, the slot, the action, concentration
+## and the effect as one step. `level`: the slot (0 or the spell's level for a cantrip). `targets`: combatant
+## ids (Scorching Ray's rays and Magic Missile's darts go round them in turn unless opts "split" {id: n}).
+## opts: "spend" (another casting cost), "dc" and "attack" (a monster's numbers). Value: {"payload", "preview"}.
+func cast(caster_id: String, spell_id: String, level: int, targets: Array, opts: Dictionary = {}) -> Result:
+	var state := _state()
+	var c := CombatState.combatant(state, caster_id)
+	if c.is_empty():
+		return Result.fail(&"no_combatant", "Pick who casts.")
+	var e := RulesAdapter.entry("spell", spell_id)
+	if e.is_empty():
+		return Result.fail(&"unknown", "There's no spell \"%s\" in the loaded content." % spell_id)
+	var kind := CombatSpells.kind_of(e)
+	var base := int(e.get("level", 0))
+	var lvl := maxi(level, base)
+	var nums := CombatSpells.numbers(state, c)
+	if opts.has("dc"):
+		nums["dc"] = int(opts["dc"])
+	if opts.has("attack"):
+		nums["attack"] = int(opts["attack"])
+		nums["attack_parts"] = []
+	var mod := int(nums.get("mod", 0))
+	var char_level := int(CombatState.derived(state, c).get("level", 1)) if CombatState.home(state, c) == CombatState.HOME_CHARACTER else int(opts.get("caster_level", 1))
+	var who: Array = targets.duplicate()
+	if who.is_empty() and kind in ["buff", "heal", "utility"]:
+		who = [caster_id]
+	if who.is_empty() and kind in ["attack", "save", "darts", "sleep"]:
+		return Result.fail(&"no_targets", "Tick who %s targets in the order first." % e.get("name", spell_id))
+	var limit := CombatSpells.max_targets(e, lvl)
+	if who.size() > limit:
+		return Result.fail(&"too_many", "%s takes at most %d creature%s at this level." % [e.get("name", spell_id), limit, "" if limit == 1 else "s"])
+	var payload := {"caster": caster_id, "spell": spell_id, "level": lvl if base > 0 else 0, "targets": who,
+		"spend": String(opts.get("spend", CombatSpells.casting_of(e)))}
+	var lines: Array[String] = []
+	var dmg := CombatSpells.damage(e, lvl, char_level, mod)
+	var name := String(e.get("name", spell_id))
+	match kind:
+		"attack":
+			var count := int(dmg[0].get("instances", 1)) if not dmg.is_empty() else 1
+			var parts: Array = []
+			for d: Dictionary in dmg:
+				parts.append({"formula": String(d["formula"]), "type": String(d["type"])})
+			var aims := _aim(who, count, opts.get("split", {}))
+			var attacks: Array = []
+			for tid: String in aims:
+				var action := {"name": name, "key": spell_id, "attack": {"kind": String(e.get("attack", "ranged_spell")), "bonus": int(nums.get("attack", 0))},
+					"bonus_parts": nums.get("attack_parts", []), "damage": parts, "magical": true, "list": ""}
+				var plan := plan_attack(caster_id, tid, action, {"spend": ""})
+				if not plan.ok:
+					return plan
+				attacks.append((plan.value as Dictionary)["payload"])
+				lines.append(String((plan.value as Dictionary)["preview"]))
+			payload["attacks"] = attacks
+		"save":
+			var s: Dictionary = e.get("save", {})
+			var parts: Array = []
+			for d: Dictionary in dmg:
+				parts.append({"formula": String(d["formula"]), "type": String(d["type"])})
+			var plan := plan_save(who, {"label": name, "ability": String(s.get("ability", "dex")), "dc": int(nums.get("dc", 10)),
+				"on_success": String(s.get("on_success", "half")), "damage": parts, "spell": spell_id, "source": caster_id, "spend": "", "action_id": spell_id})
+			if not plan.ok:
+				return plan
+			payload["save"] = (plan.value as Dictionary)["payload"]
+			lines.append(String((plan.value as Dictionary)["preview"]))
+		"darts":
+			var count := int(dmg[0].get("instances", 3)) if not dmg.is_empty() else 3
+			var formula := String(dmg[0]["formula"]) if not dmg.is_empty() else "1d4+1"
+			var darts := {}
+			for tid: String in _aim(who, count, opts.get("split", {})):
+				var req := RollRequest.new(&"damage", "%s dart" % name, formula)
+				req.damage_type = "force"
+				var r := dice.roll(req, false)
+				if not r.ok:
+					return r
+				if not darts.has(tid):
+					darts[tid] = []
+				(darts[tid] as Array).append((r.value as RollResult).to_dict())
+			payload["darts"] = darts
+			lines.append("%s: %d darts" % [name, count])
+		"heal":
+			var f := CombatSpells.healing(e, lvl, mod)
+			var heals := {}
+			for t: Variant in who:
+				var r := dice.roll(RollRequest.new(&"custom", "%s healing" % name, f), false)
+				if not r.ok:
+					return r
+				heals[String(t)] = (r.value as RollResult).to_dict()
+				lines.append("%s: %d HP" % [CombatState.name_of(state, String(t)), (r.value as RollResult).total])
+			payload["heal"] = heals
+		"sleep":
+			var r := dice.roll(RollRequest.new(&"custom", "Sleep: hit points", CombatSpells.sleep_pool(lvl)), false)
+			if not r.ok:
+				return r
+			payload["sleep"] = (r.value as RollResult).to_dict()
+			lines.append("Sleep: %d HP" % (r.value as RollResult).total)
+	var sent := _send(CombatModule.CAST, payload)
+	if not sent.ok:
+		return sent
+	return Result.success({"payload": payload, "preview": "%s casts %s. %s" % [c.get("name", ""), name, " · ".join(lines)]})
+
+
+## Who each of `count` rays or darts goes to: `split` {id: n} when given, else round the targets in turn.
+static func _aim(targets: Array, count: int, split: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if split is Dictionary and not (split as Dictionary).is_empty():
+		for k: Variant in split:
+			for i in int((split as Dictionary)[k]):
+				if out.size() < count:
+					out.append(String(k))
+		return out
+	for i in count:
+		out.append(String(targets[i % targets.size()]))
+	return out
 
 
 ## A standard action (D2-SYS-52/53): "dodge", "disengage", "dash", "hide" (rolls Stealth), "help" (opts

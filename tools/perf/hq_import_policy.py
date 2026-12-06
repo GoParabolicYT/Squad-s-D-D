@@ -34,7 +34,7 @@ HDR_EXT = (".hdr", ".exr")
 SKIP_DIRS = ("world/reference", "world/previews")
 NORMAL_RE = re.compile(r"(_nor_gl|_nor_dx|_nor\b|normal|_nrm|_norm\b|_n\b)", re.I)
 DX_RE = re.compile(r"_nor_dx", re.I)
-DATA_RE = re.compile(r"(_arm(?=_|$)|_orm(?=_|$)|_rough|roughness|_metal|metallic|_ao(?=_|$)|occlusion|_disp(?=_|$)|height|_spec(?=_|$)|_mask|_rm(?=_|$)|_bump)", re.I)
+DATA_RE = re.compile(r"(_arm(?=_|$)|_orm(?=_|$)|_rough|roughness|_metal|metallic|_ao(?=_|$)|occlusion|_disp(?=_|$)|height|_spec(?=_|$)|_mask|_rm(?=_|$)|_mr(?=_|$)|_bump)", re.I)
 ALBEDO_RE = re.compile(r"(_diff|_col\b|_col_|albedo|basecolor|base_color|diffuse|_color)", re.I)
 MIP = 4.0 / 3.0
 
@@ -279,7 +279,7 @@ def main(argv):
         for dirpath, dirnames, files in os.walk(lp(top)):
             clean = dirpath[4:] if dirpath.startswith("\\\\?\\") else dirpath
             rel_dir = os.path.relpath(clean, root).replace("\\", "/")
-            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            dirnames[:] = [d for d in dirnames if not d.startswith(".") and not d.startswith("_")]  # _check, _tools: review shots, not game textures
             if any(rel_dir == s or rel_dir.startswith(s + "/") for s in SKIP_DIRS):
                 dirnames[:] = []
                 continue

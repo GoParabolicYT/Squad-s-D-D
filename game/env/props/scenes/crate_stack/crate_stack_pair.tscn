@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_crate_02/wooden_crate_02_2k.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_military_crate/wooden_military_crate_2k.gltf" id="2_m"]
+
+[node name="crate_stack_pair" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.904115, 0, -0.0632219, 0, 0.906323, 0, 0.0632219, 0, 0.904115, -0.29697, 0.0089034, -0.0319399)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(5.54963e-17, 0, 0.906323, 0, 0.906323, 0, -0.906323, 0, 5.54963e-17, 0.337468, 0, 0.0132159)
+
+[node name="Part2" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(-0.906323, 0, 1.10993e-16, 0, 0.906323, 0, -1.10993e-16, 0, -0.906323, -0.278832, 0.429396, -0.0322611)

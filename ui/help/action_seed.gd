@@ -21,6 +21,7 @@ static func register(c: ActionCatalog) -> void:
 	_my_turn(c)
 	_talk(c)
 	_look(c)
+	_connection(c)
 	_settings(c)
 	_help(c)
 
@@ -105,6 +106,16 @@ static func my_sheet() -> void:
 		Actions.on_table(&"open_my_sheet")
 	else:
 		Bus.go(&"characters")
+
+
+## Opens the battle panel and rings its "Battle:" AI switch.
+static func enemy_ai() -> void:
+	var s := Actions.table_screen()
+	if s == null:
+		return
+	if s.has_method(&"fight_docked") and not bool(s.call(&"fight_docked")):
+		Actions.on_table(&"open_fight")
+	HelpLayer.call_on_layer(&"ring", ["BattleMode", "Enemy AI: Auto, Suggest or Manual"])
 
 
 static func rewind() -> void:
@@ -199,8 +210,8 @@ static func _battle(c: ActionCatalog) -> void:
 		dm.merged({"keywords": ["monsters", "enemies", "spawn", "add monster", "goblin"], "help": "combat.add_monsters", "when": Actions.when_table()}))
 	c.add("Battle/Story encounters", "The prepared encounters, with the right creatures and counts.", func() -> void: Actions.open_powers("Enemies"),
 		dm.merged({"keywords": ["encounter", "preset", "ambush"], "help": "world.story_encounters", "when": Actions.when_table()}))
-	c.add("Battle/Enemy AI: Auto, Suggest or Manual", "Choose whether enemies act by themselves, suggest a move for you to approve, or wait for you.",
-		guide("combat.ai_modes"), dm.merged({"keywords": ["ai", "auto", "manual", "suggest", "control monster"], "help": "combat.ai_modes", "status": "coming"}))
+	c.add("Battle/Enemy AI: Auto, Suggest or Manual", "The battle panel's Enemy AI tab: enemies act by themselves, suggest a move for you to approve, or wait for you.",
+		func() -> void: enemy_ai(), dm.merged({"keywords": ["ai", "auto", "manual", "suggest", "control monster", "by hand"], "help": "combat.ai_modes", "when": Actions.when_fight(true)}))
 	c.add("Battle/Run a monster yourself", "Act for any enemy from the battle panel on its turn.", guide("combat.run_monster"),
 		dm.merged({"keywords": ["control monster", "monster turn", "manual"], "help": "combat.run_monster"}))
 	c.add("Battle/How hard is this fight?", "The difficulty for this party, from the setup.", guide("combat.difficulty"),
@@ -357,6 +368,56 @@ static func _look(c: ActionCatalog) -> void:
 
 
 # ------------------------------------------------------------------------------------------------ everyone
+
+## Net's Fix-it doctor (phase 14): each opens the Connection Doctor on that problem (params "side", "fix").
+## Agreed with net: the doctor runs that check first and shows its Fix it button; an unknown fix runs them all.
+const FIXES := [
+	["cant_join", "Fix it: can't join", "Checks the code, your network and the DM's PC, and fixes what it can.", ["can't join", "cannot connect", "join failed", "code doesn't work"]],
+	["lobby_stuck", "Fix it: the lobby won't connect", "Stuck at the door or the lobby never loads: finds out why.", ["lobby stuck", "waiting at the door", "lobby won't load", "stuck"]],
+	["lag", "Fix it: lag", "Slow or jumpy table: measures the connection and suggests the fix.", ["lag", "laggy", "slow", "delay", "rubber band", "ping"]],
+	["out_of_sync", "Fix it: out of sync", "Tokens or HP look different from the DM's: resyncs your table.", ["out of sync", "desync", "different", "wrong position", "resync"]],
+	["wrong_version", "Fix it: wrong version", "Your Lantern and the DM's don't match: how to get the same version.", ["version", "update", "mismatch", "outdated"]],
+	["firewall", "Fix it: firewall", "Windows Firewall or an antivirus is blocking Lantern.", ["firewall", "antivirus", "blocked", "windows defender"]],
+	["cant_host", "Fix it: the DM can't host", "Hosting fails or friends can't reach the DM's PC: router, port, firewall.", ["can't host", "hosting failed", "router", "port", "upnp", "cgnat"]],
+	["lost_connection", "Fix it: lost connection", "Dropped out of the table: reconnect with your seat kept.", ["lost connection", "disconnected", "dropped", "reconnect", "kicked"]],
+]
+
+
+## The help writers' Fix-it case names (a topic's "fix_it": {"cases": [...]}) -> the doctor's fix ids above.
+const CASES := {
+	"wrong_code": "cant_join", "stale_code": "cant_join", "cant_reach": "cant_join",
+	"stuck_join": "lobby_stuck", "stuck_lobby": "lobby_stuck",
+	"slow_upload": "lag", "packet_loss": "lag",
+	"resync": "out_of_sync", "version_mismatch": "wrong_version",
+	"firewall": "firewall", "antivirus": "firewall", "vpn": "firewall",
+	"port_in_use": "cant_host", "no_upnp": "cant_host", "cgnat": "cant_host", "double_nat": "cant_host",
+	"friends_cant_reach": "cant_host", "no_network": "cant_host", "ipv6_fallback": "cant_host", "ipv6_only": "cant_host",
+	"wifi_drop": "lost_connection", "rejoin": "lost_connection",
+}
+
+
+## The action path for a Fix-it case or fix id ("" when there's none): "stale_code" -> "Connection/Fix it: can't join".
+static func fix_path(case_or_fix: String) -> String:
+	var fix := String(CASES.get(case_or_fix, case_or_fix))
+	if case_or_fix == "restore_backup":
+		return "Time machine/Restore an earlier moment"
+	for f: Array in FIXES:
+		if String(f[0]) == fix:
+			return "Connection/" + String(f[1])
+	return ""
+
+
+static func _connection(c: ActionCatalog) -> void:
+	for f: Array in FIXES:
+		var fix := String(f[0])
+		var keys: Array = f[3]
+		c.add("Connection/" + String(f[1]), String(f[2]), func() -> void: doctor(fix),
+			{"roles": "dm" if fix == "cant_host" else "both", "keywords": keys, "help": "fixit." + fix})
+
+
+static func doctor(fix: String) -> void:
+	var dm := Net.seat != null and Net.seat.is_dm() or Net.is_hosting()
+	Bus.go(&"doctor", {"side": "dm" if dm else "player", "fix": fix})
 
 static func _settings(c: ActionCatalog) -> void:
 	c.add("Settings/All settings", "Display, sound, controls and accessibility.", route(&"settings"),

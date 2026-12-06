@@ -3,12 +3,12 @@
   "tiers": {
     "low":    {"dof": false, "dof_amount": 0.0,  "haze": false, "fibre_detail": 0.0, "props": true, "background_lights": false, "candle_shadows": false, "key_shadow_blur": 0.8, "key_angular": 0.0, "ssao": false, "flicker": false, "reflection_probe": false, "ssil": false, "ssr": false, "pile_shells": 0, "pile_map": 0, "vignette": true},
     "medium": {"dof": true,  "dof_amount": 0.1,  "haze": false, "fibre_detail": 0.6, "props": true, "background_lights": true,  "candle_shadows": false, "key_shadow_blur": 1.6, "key_angular": 0.0, "ssao": true,  "flicker": true,  "reflection_probe": true, "ssil": false, "ssr": false, "pile_shells": 4, "pile_map": 2048, "vignette": true},
-    "high":   {"dof": true,  "dof_amount": 0.16, "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": false, "key_shadow_blur": 1.4, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true, "ssil": true, "ssr": true, "pile_shells": 12, "pile_map": 4096, "vignette": true},
+    "high":   {"dof": true,  "dof_amount": 0.16, "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": false, "key_shadow_blur": 1.4, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true, "ssil": true, "ssr": true, "pile_shells": 8, "pile_map": 4096, "vignette": true},
     "ultra":  {"dof": true,  "dof_amount": 0.2,  "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": true,  "key_shadow_blur": 1.8, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true, "ssil": true, "ssr": true, "pile_shells": 16, "pile_map": 4096, "vignette": true}
   },
   "felt": {"color": "#1d3b2c", "sheen": 0.8, "wear": 0.55, "dust": 0.5,
     "pile": {"_doc": "The fur (shell layers, game/dice/shaders/felt_pile.gdshader): height in world units (1 unit = 40 mm, so 0.03 is about 1.2 mm of pile), tile = world units per repeat of a 4096 fibre map, lean = how far the top of the pile shifts along the nap, in pile heights, brightness matches the pile to the cloth.",
-      "height": 0.03, "tile": 1.6, "lean": 0.3, "fibre_glint": 0.55, "brightness": 1.3, "nap": [0.94, 0.34]}},
+      "height": 0.03, "tile": 1.6, "lean": 0.3, "fibre_glint": 0.55, "brightness": 1.62, "nap": [0.94, 0.34]}},
   "rim": {"inner_radius": 0.05, "outer_radius": 0.08, "arc_steps": 7, "wood_light": "#5f3c24", "wood_dark": "#26140a", "brass": "#c79b55",
     "maps": {"source": "polyhaven/dark_wood (CC0, 4K: the world cap; assets/hq/manifest.json)", "albedo": "res://assets/hq/polyhaven/dark_wood/dark_wood_diff_4k.jpg", "normal": "res://assets/hq/polyhaven/dark_wood/dark_wood_nor_gl_4k.jpg", "arm": "res://assets/hq/polyhaven/dark_wood/dark_wood_arm_4k.jpg", "size": 5.5, "tint": [0.64, 0.96, 1.0], "normal_strength": 1.0}},
   "table": {"size": 46.0, "wood_light": "#4a3020", "wood_dark": "#1a0f08",

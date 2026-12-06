@@ -176,12 +176,14 @@ func _check(tag: String) -> void:
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_shots, full])
 
 
-func _walk(n: Node, tag: String, vp: Rect2) -> void:
+## `in_scroll`: n is inside a ScrollContainer. Content there may reach past the window (that's what scrolling is
+## for), so only the scroll itself is held to the window; the text checks still run on everything inside.
+func _walk(n: Node, tag: String, vp: Rect2, in_scroll: bool = false) -> void:
 	for c in n.get_children():
 		if c is Control and (c as Control).is_visible_in_tree():
 			var ctl := c as Control
 			var r := ctl.get_global_rect()
-			if r.size.x > 1.0 and r.size.y > 1.0 and not vp.encloses(r.grow(-1.0)) and not (ctl.get_parent() is ScrollContainer):
+			if not in_scroll and r.size.x > 1.0 and r.size.y > 1.0 and not vp.encloses(r.grow(-1.0)):
 				_problem("OFFSCREEN [%s] %s rect=%s" % [tag, ctl.get_path(), r])
 				_explain(ctl, 1)
 				continue  # its children are off with it
@@ -197,7 +199,7 @@ func _walk(n: Node, tag: String, vp: Rect2) -> void:
 					var w2 := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 					if w2 > b.size.x:
 						_problem("BUTTON_TEXT_CLIPPED [%s] %s text='%s' need=%.0f have=%.0f" % [tag, b.get_path(), b.text.left(40), w2, b.size.x])
-		_walk(c, tag, vp)
+		_walk(c, tag, vp, in_scroll or c is ScrollContainer)
 
 
 ## Why a control is too big: its minimum size, then the children that make most of it, down to the culprits

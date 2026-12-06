@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/planter_pot_clay/planter_pot_clay_2k.gltf" id="1_m"]
+
+[node name="urn_clay" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0010078, -0.000401994, -0.0114487)

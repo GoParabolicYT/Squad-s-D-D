@@ -114,6 +114,18 @@ var _last_action := ""
 var _last_action_us := 0
 var _cost: Dictionary = {}   # action kind -> PackedFloat32Array of ms the command call itself took (handler + the table view reacting, on the main thread)
 var _hitch_count_50 := 0
+# Combat metric (battle P0: every combat turn resyncs the players). SOAK_COMBAT=1 starts a fight a quarter of the way in and sends one
+# combat.turn.next every 8 seconds; each turn records the host's time for the call, the events it added and, over the next 1.5 s, the bytes the
+# host sent beyond its usual traffic (rough: the bots' moves go on at the same time).
+var _combat_on := false
+var _combat_started := false
+var _turn_ms := PackedFloat32Array()
+var _turn_events := PackedFloat32Array()
+var _turn_bytes := PackedFloat64Array()
+var _bytes_hist := PackedFloat64Array()   # the host's bytes_sent at each one-second flush
+var _turn_check_at_us := 0
+var _turn_bytes_before := 0.0
+var _turn_ev0 := 0
 var _worst := 0.0
 var _orphans_max := 0.0
 var _draw_calls_max := 0.0
@@ -260,6 +272,8 @@ func _measure(overlay: DiagnosticsOverlay) -> void:
 	var next_hp := t0 + 4000000
 	var reveal_at := t0 + int(span_us * 0.4)
 	var next_reveal := reveal_at
+	var combat_at := t0 + int(span_us * 0.25)
+	var next_turn := 0
 	var frames := 0
 	# Where a long frame went: the script's own time, the renderer's CPU time and the GPU's time (the last two are for the frame
 	# drawn just before, so a hitch line shows this frame and the one before it). What is left over of a long frame is the
@@ -315,6 +329,19 @@ func _measure(overlay: DiagnosticsOverlay) -> void:
 			_reveal_one()
 			_last_action = "reveal"
 			_last_action_us = now
+		if _actions_on and _combat_on:
+			if not _combat_started and now >= combat_at:
+				_combat_start()
+				next_turn = now + 8000000
+				_last_action = "combat start"
+				_last_action_us = now
+			elif _combat_started and now >= next_turn:
+				next_turn += 8000000
+				_combat_turn(now)
+				_last_action = "combat turn"
+				_last_action_us = now
+		if _turn_check_at_us > 0 and now >= _turn_check_at_us:
+			_combat_turn_bytes()
 		_set_camera(elapsed)
 		if now - sec_start >= 1000000:
 			_flush_second(elapsed)
@@ -353,6 +380,8 @@ func _flush_second(elapsed: float) -> void:
 	_objects.append(objs)
 	var evs := float(_store.history.size()) if _store != null else 0.0
 	_events.append(evs)
+	if _combat_on and _target == "net":
+		_bytes_hist.append(float(Net.stats().get("bytes_sent", 0)))
 	_nodes.append(nodes)
 	_orphans.append(orph)
 	_static.append(stat)
@@ -447,6 +476,22 @@ func _finish(frames: int, measured_s: float, overlay: DiagnosticsOverlay) -> voi
 		for c in costs:
 			sum += c
 		print("SOAK_COST %s n=%d avg_ms=%.2f p95_ms=%.2f max_ms=%.2f (the command call alone: handler plus the table view reacting)" % [kind, costs.size(), sum / maxf(costs.size(), 1), _pct(costs, 0.95), costs[costs.size() - 1]])
+	if _combat_on:
+		var t_sum := 0.0
+		var t_max := 0.0
+		for v in _turn_ms:
+			t_sum += v
+			t_max = maxf(t_max, v)
+		var e_sum := 0.0
+		for v in _turn_events:
+			e_sum += v
+		var b_sum := 0.0
+		var b_max := 0.0
+		for v in _turn_bytes:
+			b_sum += v
+			b_max = maxf(b_max, v)
+		print("SOAK_COMBAT started=%d turns=%d host_ms_avg=%.1f host_ms_max=%.1f events_per_turn_avg=%.1f bytes_per_turn_avg=%.0f bytes_per_turn_max=%.0f (bytes: what the host sent in the 1.5 s after a turn beyond its usual traffic; rough)" % [
+			1 if _combat_started else 0, _turn_ms.size(), t_sum / maxf(_turn_ms.size(), 1), t_max, e_sum / maxf(_turn_events.size(), 1), b_sum / maxf(_turn_bytes.size(), 1), b_max])
 	if _target == "net":
 		var ph := _party_hash()
 		print("SOAK_STATE hash=%s party=%d maps=%d" % [ph[0], int(ph[1]), int(ph[2])])
@@ -577,6 +622,46 @@ func _reveal_one() -> void:
 	var t0 := Time.get_ticks_usec()
 	_dispatch(TokenModule.UPDATE, {"map": _map_id, "id": id, "patch": {"hidden": false}})
 	_note_cost("reveal", t0)
+
+
+## Starts a fight with the first 14 tokens (heroes and monsters) so the turn metric has something to resync.
+func _combat_start() -> void:
+	var specs: Array = []
+	for i in mini(_ids.size(), 14):
+		specs.append({"token": {"map": _map_id, "id": _ids[i]}, "init": 30 - i})
+	var t0 := Time.get_ticks_usec()
+	var r := _dispatch(CombatModule.START, {"combatants": specs, "name": "soak"})
+	_note_cost("combat_start" if r.ok else "combat_start_refused", t0)
+	_combat_started = r.ok
+	if not r.ok:
+		print("SOAK_COMBAT_NOTE the fight did not start: %s (%s)" % [String(r.code), r.message])
+
+
+func _combat_turn(now_us: int) -> void:
+	_turn_bytes_before = float(Net.stats().get("bytes_sent", 0)) if _target == "net" else 0.0
+	_turn_ev0 = _store.history.size()
+	var t0 := Time.get_ticks_usec()
+	var r := _dispatch(CombatModule.NEXT, {})
+	_turn_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+	_turn_events.append(0.0)
+	_note_cost("combat_turn" if r.ok else "combat_turn_refused", t0)
+	_turn_check_at_us = now_us + 1500000
+
+
+## 1.5 s after a turn: the events it added and the bytes the host sent since, minus the usual traffic of that long (taken from the five
+## seconds before the turn).
+func _combat_turn_bytes() -> void:
+	_turn_check_at_us = 0
+	if not _turn_events.is_empty():
+		_turn_events[_turn_events.size() - 1] = float(_store.history.size() - _turn_ev0)
+	if _target != "net":
+		return
+	var after := float(Net.stats().get("bytes_sent", 0))
+	var n := _bytes_hist.size()
+	var usual := 0.0
+	if n >= 6:
+		usual = (_bytes_hist[n - 1] - _bytes_hist[n - 6]) / 5.0 * 1.5
+	_turn_bytes.append(maxf(after - _turn_bytes_before - usual, 0.0))
 
 
 func _note_cost(kind: String, started_us: int) -> void:
@@ -752,8 +837,9 @@ func _on_net_refused(message: String) -> void:
 	_refused_by["net: " + key] = int(_refused_by.get("net: " + key, 0)) + 1
 
 
-## A checksum of the party as the host sees it: every token that stands for a hero, with its place and hit points. soak_bot.gd prints the same
-## sum of what each player sees; a difference after everyone stopped moving is a desync.
+## A checksum of the table as the host sees it: every token that stands for a hero with its place, facing, height and hit points, and every
+## other token that is not hidden with its place, facing and height. soak_bot.gd prints the same sum of what each player sees; a difference
+## after everyone stopped moving is a desync (position, facing or hit points).
 func _party_hash() -> Array:
 	var maps := TableData.maps(_store.state)
 	var lines: PackedStringArray = PackedStringArray()
@@ -762,9 +848,13 @@ func _party_hash() -> Array:
 		for id: String in toks:
 			var t: Dictionary = toks[id]
 			if String(t.get("hero", "")).is_empty():
+				# Not a hero: a player sees it only when it is not hidden, and then sees its place, facing and height (hit points stay with the DM).
+				if bool(t.get("hidden", false)):
+					continue
+				lines.append("%s|%s|%.2f|%.2f|%.1f|%.2f" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), float(t.get("facing", 90.0)), float(t.get("elevation", 0.0))])
 				continue
 			var hp: Dictionary = t.get("hp", {}) if t.get("hp") is Dictionary else {}
-			lines.append("%s|%s|%.2f|%.2f|%d" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), int(hp.get("cur", -1))])
+			lines.append("%s|%s|%.2f|%.2f|%.1f|%.2f|%d" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), float(t.get("facing", 90.0)), float(t.get("elevation", 0.0)), int(hp.get("cur", -1))])
 	lines.sort()
 	return ["\n".join(lines).md5_text(), lines.size(), maps.size()]
 
@@ -795,6 +885,7 @@ func _read_config() -> void:
 	_scene_path = _env("SOAK_SCENE", "")
 	_target = _env("SOAK_TARGET", "demo")
 	_actions_on = _env("SOAK_ACTIONS", "1") == "1"
+	_combat_on = _env("SOAK_COMBAT", "0") == "1"
 	_bots = clampi(int(_env("SOAK_BOTS", "0")), 0, SEATS.size())
 	_code_file = _env("SOAK_CODE_FILE", "")
 	var low := _tier == "low"

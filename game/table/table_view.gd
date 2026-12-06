@@ -258,6 +258,8 @@ func rebuild() -> void:
 	tokens.clear()
 	selected.clear()
 	_built_sig = ""
+	_fog_sig = ""
+	_seen_sig = ""
 	_fires_live = false
 	_last_throw_seen = int((InteriorModule.root(state()).get("last_throw", {}) as Dictionary).get("at_ms", -1)) if state().has(InteriorModule.ROOT) else -1
 	if m.is_empty():
@@ -441,7 +443,20 @@ func provide_texture(path: String, tex: Texture2D) -> void:
 	_textures[path] = tex
 
 
-func _on_changed(_path: String) -> void:
+## The state roots the board draws from. Chat, presence, the story, the calendar, the session and music
+## tracks change often and never touch the board, so they don't cost a sync (QA PERF-009: 22-48 ms per chat
+## message on a player's PC).
+const VIEW_ROOTS := {"table": true, "interiors": true, "combat": true, "heroes": true}
+
+var vision_queries := 0   # times a player's visible tokens were worked out (perf tests)
+var _fog_sig := ""
+var _seen_sig := ""
+var _seen_ids: Dictionary = {}
+
+
+func _on_changed(path: String) -> void:
+	if not path.is_empty() and not VIEW_ROOTS.has(path.get_slice("/", 0)):
+		return
 	if not _dirty:
 		_dirty = true
 		_sync.call_deferred()
@@ -487,8 +502,28 @@ func _sync() -> void:
 	lights.visible = not shroud
 	fog.set_enabled(not dm_view)
 	if not dm_view:
-		fog.redraw(state(), m, eyes, quality, shroud)
+		# only when what the player sees can have changed: their eyes, the room (walls, doors, scenery,
+		# lights) or their explored memory
+		var sig := "%s|%d|%d" % [_vision_sig(m, eyes, shroud), hash((m.get("explored", {}) as Dictionary).get(eyes, "")),
+			int(quality.get("fog_mask_px_per_cell", 16))]
+		if sig != _fog_sig:
+			_fog_sig = sig
+			fog.redraw(state(), m, eyes, quality, shroud)
+	else:
+		_fog_sig = ""
 	controller.on_state_changed()
+
+
+## What a player's sight depends on, short of the other tokens: the map, whose eyes, those eyes' tokens
+## (where they stand, their senses), and the room (VisionQuery.env_key: walls and doors, scenery, lights,
+## ambient light, grid).
+func _vision_sig(m: Dictionary, eyes: String, shroud: bool) -> String:
+	var toks := TableData.items(m, "tokens")
+	var viewers: Array = []
+	for vid in VisionQuery.viewers(state(), m, eyes):
+		var t: Dictionary = toks.get(vid, {})
+		viewers.append([vid, t.get("x"), t.get("y"), t.get("vision"), t.get("size"), t.get("elevation")])
+	return "%s|%s|%s|%d|%s" % [map_id, eyes, shroud, hash(viewers), VisionQuery.env_key(m, VisionQuery.light_sources(m), ExploredMemory.spc())]
 
 
 ## A prop thrown or flung on this map flies along its arc from where it left to where it landed (the
@@ -519,8 +554,18 @@ func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 	var toks := TableData.items(m, "tokens")
 	visible_tokens.clear()
 	if not dm_view and not shrouded():
-		for id: Variant in VisionQuery.visible_ids(state(), map_id, eyes)["tokens"]:
-			visible_tokens[String(id)] = true
+		# worked out again only when sight or any token (where it is, hidden, spotted...) or the terrain changed
+		var sig := "%s|%d|%d|%d" % [_vision_sig(m, eyes, false), hash(toks), hash(TableData.items(m, "terrain")), hash(TableData.settings(state()))]
+		if sig != _seen_sig:
+			_seen_sig = sig
+			_seen_ids = {}
+			vision_queries += 1
+			for id: Variant in VisionQuery.visible_ids(state(), map_id, eyes)["tokens"]:
+				_seen_ids[String(id)] = true
+		visible_tokens = _seen_ids.duplicate()
+	else:
+		_seen_sig = ""
+	var fight := CombatState.is_active(state())
 	for id: String in toks:
 		var t: Dictionary = toks[id]
 		var tv: TokenView = tokens.get(id, null)
@@ -535,6 +580,7 @@ func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 		else:
 			tv.refresh(t, link.actor if not link.is_dm else "", link.is_dm)
 			tv.set_down(down, true)
+		tv.set_in_fight(fight and not CombatState.by_token(state(), map_id, id).is_empty())
 		tv.visible = dm_view or visible_tokens.has(id)
 		if bool(t.get("hidden", false)) and dm_view:
 			tv.name_label.modulate = Color(0.75, 0.7, 1.0, 0.6)

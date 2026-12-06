@@ -1,7 +1,8 @@
 extends Node
 ## QA: opens every screen of the real app at each window size, saves a PNG of each, and prints
 ## OFFSCREEN / TEXT_OVERFLOW / BUTTON_TEXT_CLIPPED for anything that does not fit.
-## Env: SHOT_DIR (output folder), SHOT_SIZES (e.g. "1366x768,1920x1080,3840x2160"). Run via tools/qa/run_qa.ps1.
+## Env: SHOT_DIR (output folder), SHOT_SIZES (e.g. "1366x768,1920x1080,3840x2160"), SHOT_UI_SCALES (e.g. "1.0,1.5": the interface size, 100 % and
+## 150 %; the glitch sweep of phase 12). Run via tools/qa/run_qa.ps1 (-Sizes, -UiScales).
 
 const SCREENS: Array[StringName] = [&"menu", &"table", &"join", &"settings", &"characters", &"content"]
 var app: App
@@ -18,17 +19,29 @@ func _ready() -> void:
 	var sizes := OS.get_environment("SHOT_SIZES").split(",", false)
 	if sizes.is_empty():
 		sizes = PackedStringArray(["1366x768"])
+	var scales := OS.get_environment("SHOT_UI_SCALES").split(",", false)   # interface sizes, e.g. "1.0,1.5" (100 % and 150 %)
+	if scales.is_empty():
+		scales = PackedStringArray(["1.0"])
 	for sz: String in sizes:
 		var wh := sz.split("x")
 		var win := get_window()
 		win.mode = Window.MODE_WINDOWED
 		win.size = Vector2i(int(wh[0]), int(wh[1]))
 		await _frames(20)
-		for s: StringName in SCREENS:
-			Bus.go(s)
-			await _frames(40)
-			_audit("%s@%s" % [s, sz])
-			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [out, sz, s])
+		for sc: String in scales:
+			# More than one scale (or one other than 100 %): set the interface size the way the player does (Settings, test profile only).
+			var scaled := scales.size() > 1 or sc != "1.0"
+			if scaled:
+				Settings.set_value("display/ui_scale_auto", false)
+				Settings.set_value("display/ui_scale", float(sc))
+				await _frames(20)
+			var tag_scale := (" x%s" % sc) if scaled else ""
+			var file_scale := ("_x%s" % sc) if scaled else ""
+			for s: StringName in SCREENS:
+				Bus.go(s)
+				await _frames(40)
+				_audit("%s@%s%s" % [s, sz, tag_scale])
+				get_viewport().get_texture().get_image().save_png("%s/%s_%s%s.png" % [out, sz, s, file_scale])
 	get_tree().quit(0)
 
 

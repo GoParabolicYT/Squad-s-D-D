@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T05:04:17",
+ "generated": "2026-12-06T06:23:49",
  "days_built": 3,
  "days_outline_only": 3,
  "chapters_checked": 14,
@@ -12,8 +12,9 @@
  "enemy_groups_exact": 13,
  "enemy_tokens_without_pose": 0,
  "npc_tokens_still_placeholder": 75,
- "flags_total": 56,
- "flags_signed_off": 19,
+ "npc_tokens_on_library_model": 0,
+ "flags_total": 52,
+ "flags_signed_off": 15,
  "flags_open": 37,
  "open_by_severity": {
   "P1": 12,
@@ -29,6 +30,7 @@
   "NPC-PLACEHOLDER": 22,
   "DAY-OUTLINE": 3
  },
+ "reviews_orphaned": 0,
  "open_by_order": {
   "QO-001": 0,
   "QO-002": 0,

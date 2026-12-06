@@ -76,6 +76,23 @@ float tr(vec2 p, float period) {
 	return texture(detail_smooth, p / period).g;
 }
 
+// Value noise (0..1) at a period in metres that divides 8192, worked out in the shader: no texture, so no mip
+// level, and its shapes stay put at any render resolution, FSR step or tier mip bias. Tiles like tn().
+float vn(vec2 p, float period) {
+	vec2 q = p / period;
+	vec2 i = floor(q);
+	vec2 f = q - i;
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	float n = 8192.0 / period;
+	vec2 i0 = mod(i, n);
+	vec2 i1 = mod(i + 1.0, n);
+	float a = hash22(i0).x;
+	float b = hash22(vec2(i1.x, i0.y)).x;
+	float c = hash22(vec2(i0.x, i1.y)).x;
+	float d = hash22(i1).x;
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
 // Detail-noise gradient of one octave (rise per metre of the unit noise), by central differences.
 vec2 octave_grad(vec2 p, int o, float rug) {
 	float e = 1.0 / 512.0;
@@ -252,7 +269,11 @@ void fragment() {
 		vec3 water_c = mix(vec3(0.05, 0.2, 0.26), vec3(0.12, 0.38, 0.42), n_mid * 0.5 + 0.5);
 		g = mix(g, water_c, river);
 		// marsh puddles
-		float puddle = acc_a.a * smoothstep(0.22, 0.32, -tn(p, 32.0) + tn(p, 4.0) * 0.1) * (1.0 - rock);
+		// (shader-made noise, not the mipmapped detail texture: the puddles keep their shape at any resolution;
+		// fwidth only softens the edge, which stays where it is)
+		float pn = -(vn(p, 32.0) * 2.0 - 1.0) * 0.8 - (vn(p, 16.0) * 2.0 - 1.0) * 0.2 + (vn(p, 4.0) * 2.0 - 1.0) * 0.1;
+		float pw = max(0.05, fwidth(pn));
+		float puddle = acc_a.a * smoothstep(0.27 - pw, 0.27 + pw, pn) * (1.0 - rock);
 		g = mix(g, vec3(0.05, 0.1, 0.1), puddle);
 		rough = mix(rough, 0.12, max(river, puddle));
 		spec = mix(spec, 0.6, max(river, puddle));

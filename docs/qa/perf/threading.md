@@ -52,12 +52,24 @@ Measured first, per the Field Manual (p.57: "benchmark Jolt, navigation and rend
   which is the only fair test because the same binary and scene run with only that changed.
 - **Decision rule:** propose `thread_model=2` only if it gains >= 1 ms p50 and causes no errors in the table, the
   interiors, the dice and the menu, and the full test suite passes with it; otherwise keep Safe (stability first).
+- **Measured (05:47-05:52, same build, same scenes, back to back, 20 other Godot processes running):**
+
+  | Scene (`--moves=30`) | Safe: frame p50 / p95 / max | Separate: frame p50 / p95 / max | Frames over 33 ms (of 900) |
+  |---|---|---|---|
+  | sample dungeon crowd | 5.8 / 6.3 / 10.9 ms | **58.9 / 129.2 / 1144 ms** | 0 vs 878 |
+  | tavern ground floor | 11.1 / 15.5 / 28.9 ms | **47.8 / 74.8 / 3300 ms** | 0 vs 891 |
+
+  GPU time was the same (5.4-8.2 ms): with Separate the main thread waits on the render thread every frame. Some
+  of that is code that reads back from the RenderingServer each frame (every such call waits for the render thread
+  to catch up; the probe's own per-frame timing reads are among them), but stalls of 1-3 s are far beyond that.
+  **Decision: keep Safe (`thread_model=1`, the default). No line for project.godot.** Revisit only after every
+  per-frame RenderingServer read-back in game code is gone.
 
 ### 3. Physics on its own thread
 
 - `physics/3d/run_on_separate_thread=false` (default). Physics costs 0.1-0.5 ms a frame on average (p95 <= 2.3 ms
   while dice roll), so a separate thread could save at most that. It would also break code that queries the
-  physics space outside `_physics_process`: `game/vfx/vfx_player.gd:500` uses `direct_space_state.intersect_ray`
+  physics space outside `_physics_process`: `game/vfx/vfx_player.gd:561` (`_ground_ray`, called from `_process`) uses `direct_space_state.intersect_ray`
   (direct space state is only safe in the physics step when physics runs on its own thread).
 - **Proposed: keep false.** Jolt in 4.7 already spreads its own solver jobs over the worker pool; it has no thread
   setting of its own (`physics/jolt_physics_3d/*` holds only simulation, limit and query settings).
@@ -87,4 +99,5 @@ Lantern uses no NavigationServer (its paths are a GDScript grid A*, `core/interi
 worker_pool/low_priority_thread_ratio=0.5
 ```
 
-(and `[rendering] driver/threads/thread_model=2` only if the A/B in baseline.md passes the decision rule above.)
+The render thread stays "Safe" (measured above: "Separate" is 5-10x slower here); physics stays on the main thread
+(below 0.5 ms a frame; would break `vfx_player.gd:561`); navigation has nothing to thread.

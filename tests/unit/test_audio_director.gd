@@ -27,8 +27,11 @@ func after_each() -> void:
 			AudioServer.set_bus_mute(idx, false)
 
 
+## Waits some time and then some frames: timers fire before tweens step in a frame, so on a busy machine a
+## (time-scaled) fade can lag a frame behind a timer.
 func _wait(seconds: float) -> void:
 	await tree.create_timer(seconds).timeout
+	await wait_frames(3)
 
 
 func _children_named(prefix: String) -> Array[Node]:

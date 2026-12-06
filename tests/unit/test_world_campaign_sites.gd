@@ -139,3 +139,41 @@ func test_players_get_a_site_only_with_its_revealed_place() -> void:
 	assert_eq(String((sites[0] as Dictionary)["id"]), "camp_fx_spot")
 	assert_almost(float((sites[0] as Dictionary)["x"]), at.x, 0.01)
 	assert_eq((cls("world_sites").call("sites_from_doc", {}, w) as Array).size(), 0, "nothing revealed, nothing built")
+
+
+func test_a_site_asks_for_library_trees_and_dressing_where_this_pc_has_them() -> void:
+	if not has_world():
+		return
+	var sites: GDScript = cls("world_sites")
+	sites.call("prepare_env")
+	var have: Dictionary = sites.get("env_have")
+	var at := spot()
+	var site := {"id": "fx_dressed", "x": at.x, "z": at.y, "layout": "meadow", "radius_m": 60.0, "params": {"seed": 9,
+		"env": [{"kind": "fern", "zones": [[0, 0, 20]], "count": 25, "clear": [[0, 0, 5]]}, {"kind": "fx_missing_kind", "zones": [[0, 0, 20]], "count": 5}]},
+		"props": [{"kind": "tree", "offset_m": [8, 0], "type": "broadleaf", "height": 12}]}
+	var r := build(site)
+	var w: Variant = world()
+	var groups: Array = r.get("env", [])
+	if bool(have.get("tree_oak", false)):
+		# the library tree up close, its stylised far piece beyond the hand-over
+		assert_eq(instances(r, "broadleaf").size(), 0, "no stylised near tree")
+		assert_eq(instances(r, "broadleaf_far").size(), 1, "the stylised far piece")
+		var found := false
+		for g: Variant in groups:
+			if String((g as Dictionary)["kind"]) == "tree_oak":
+				found = true
+				var p: Vector3 = ((g as Dictionary)["points"] as Array)[0]
+				assert_almost(p.x, 8.0, 0.01)
+				assert_true(p.y <= w.height_at(at.x + 8.0, at.y) + 0.01, "the tree's foot is on the lowest ground under it")
+		assert_true(found, "a library oak where the camp kit planted a broadleaf")
+	else:
+		assert_eq(instances(r, "broadleaf").size(), 1, "without the library: the stylised tree")
+	for g: Variant in groups:
+		assert_ne(String((g as Dictionary)["kind"]), "fx_missing_kind", "kinds this PC lacks are skipped")
+		if String((g as Dictionary)["kind"]) == "fern":
+			var pts: Array = (g as Dictionary)["points"]
+			assert_eq(pts.size(), 25)
+			for p: Vector3 in pts:
+				assert_true(Vector2(p.x, p.z).length() >= 5.0 and Vector2(p.x, p.z).length() <= 20.0, "in the zone, out of the clearing")
+				assert_true(absf(p.y - w.height_at(at.x + p.x, at.y + p.z)) < 1.0, "on the ground")
+	assert_eq(bool(have.get("fern", false)), groups.any(func(g: Variant) -> bool: return String((g as Dictionary)["kind"]) == "fern"))

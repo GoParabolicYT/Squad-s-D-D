@@ -4,7 +4,20 @@ extends RefCounted
 ## the prop kit on a worker thread, then turned into nodes on the main thread by apply_extras(). Also the
 ## Drakonian great wall (a line, built cell by cell) and DM-only prop sites from campaign/iknoxia_props.json.
 
-const MESH_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "plane", "tent", "ring", "arch", "hull", "sail", "flagq", "ribbon", "crystal", "crystal_single", "boulder", "broadleaf", "pine", "tall_grass", "tall_grass_far", "river"]
+const MESH_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "plane", "tent", "ring", "arch", "hull", "sail", "flagq", "ribbon", "crystal", "crystal_single", "boulder", "broadleaf", "pine", "tall_grass", "tall_grass_far", "river", "broadleaf_far", "pine_far"]
+
+## Detailed models from the shared environment library (game/env, EnvLibrary) that sites may use: trees
+## where the camp kit plants one, and the "env" scatters a site's params ask for (bushes, ferns, flowers,
+## stumps, logs, mossy rocks). env_have says which this PC has (prepare_env, on the main thread before any
+## site builds); a site falls back to its stylised pieces for the rest.
+const ENV_KINDS := ["tree_oak", "tree_pine", "bush", "fern", "flower_clump", "stump", "log", "mossy_rock", "boulder", "sapling"]
+## A detailed tree hands over to its stylised far LOD at this distance from the site's trees; the far piece
+## is the detailed ones' visibility parent, so they swap exactly, with no gap and no double.
+const ENV_TREE_HANDOFF_M := 400.0
+const ENV_FAR := {"tree_oak": "broadleaf_far", "tree_pine": "pine_far"}
+const ENV_KIND_OF := {"broadleaf": "tree_oak", "pine": "tree_pine"}  ## camp-kit tree type -> library kind
+static var env_have: Dictionary = {}
+
 ## How site kinds draw where the default (all distances, casting shadows) is wrong: meadows switch to a light
 ## far LOD of the same clumps (same tiles, so the switch leaves no gap), and neither grass nor water casts
 ## sun shadows.
@@ -12,7 +25,11 @@ const SITE_KINDS := {
 	"tall_grass": {"range": [0.0, 260.0], "shadow": false},
 	"tall_grass_far": {"range": [240.0, 1400.0], "shadow": false},
 	"river": {"range": [0.0, 6000.0], "shadow": false},
+	# stylised stand-ins for the detailed EnvLibrary trees beyond ENV_TREE_HANDOFF_M (see apply_env)
+	"broadleaf_far": {"range": [ENV_TREE_HANDOFF_M, 6000.0], "shadow": false, "fade": false},
+	"pine_far": {"range": [ENV_TREE_HANDOFF_M, 6000.0], "shadow": false, "fade": false},
 }
+
 const CAMPAIGN_PROPS := "campaign/iknoxia_props.json"  ## found like WorldSecrets.path(): user data, then the project
 const CHUNK_INSTANCES := 2500  ## batches bigger than this are split into tiles
 const CHUNK_TILE_M := 256.0
@@ -82,16 +99,112 @@ static func build(data: WorldData, styles: Dictionary, site: Dictionary) -> Dict
 		var pd: Dictionary = prop
 		var off: Array = pd.get("offset_m", [0, 0])
 		WorldPropKit.build(o, String(pd.get("kind", "")), pd, float(off[0]), float(off[1]), pal)
+	_env_scatter(o, p, rng)
 	var packed := {}
 	var offsets := {}
 	for kind: String in o.batches:
 		_pack(kind, o.batches[kind] as Array, packed, offsets)
 	var out := {"x": o.sx, "z": o.sz, "batches": packed, "offsets": offsets, "fx": o.fx, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+	if not o.env.is_empty():
+		out["env"] = o.env
 	var birds := int(p.get("birds", 8 if villagers > 0 or String(site.get("layout")) in ["ruins", "keep", "dark_fortress", "crystal_city"] else 0))
 	if villagers > 0 or birds > 0:
 		var doors: Array = o.doors
 		out["life"] = {"villagers": mini(villagers, maxi(0, doors.size() * 3)), "doors": doors, "birds": birds, "radius": float(site.get("radius_m", 200.0)), "seed": rng.randi(), "tunics": _tunics(pal)}
 	return out
+
+
+## Which EnvLibrary kinds this PC has, for the site builders (workers only read it). Main thread, before any
+## site builds; also warms the kinds' files on a loader thread.
+static func prepare_env() -> void:
+	var have := {}
+	var warm: Array = []
+	var g := Engine.get_main_loop() as SceneTree
+	var gfx: Node = g.root.get_node_or_null("Graphics") if g != null else null
+	if gfx != null and gfx.has_method("tier"):
+		EnvLibrary.set_tier(String(gfx.call("tier")))
+	for kind: String in ENV_KINDS:
+		have[kind] = EnvLibrary.has(kind)
+		if bool(have[kind]):
+			warm.append(kind)
+	env_have = have
+	if not warm.is_empty():
+		EnvLibrary.warm(warm)
+
+
+## Site params "env": [{"kind", "zones": [[x, z, r]], "count", "clear": [[x, z, r]], "height_m"?: [a, b],
+## "scale"?: [a, b]}]: that many detailed models at random spots in the zones (never in `clear`), each on
+## the lowest ground under it. Kinds this PC lacks are skipped (the site's stylised dressing stays).
+static func _env_scatter(o: WorldPropKit.Out, p: Dictionary, rng: RandomNumberGenerator) -> void:
+	for e: Variant in p.get("env", []):
+		if not e is Dictionary:
+			continue
+		var ed: Dictionary = e
+		var kind := String(ed.get("kind", ""))
+		if not bool(env_have.get(kind, false)):
+			continue
+		var zones: Array = ed.get("zones", [])
+		var clear: Array = ed.get("clear", [])
+		var count := int(ed.get("count", 0))
+		if zones.is_empty() or count <= 0:
+			continue
+		var params := {"seed": rng.randi() % 100000}
+		for k: String in ["height_m", "scale"]:
+			if ed.has(k):
+				params[k] = ed[k]
+		var total := 0.0
+		for z: Variant in zones:
+			total += pow(float((z as Array)[2]), 2.0)
+		var made := 0
+		var tries := 0
+		while made < count and tries < count * 8:
+			tries += 1
+			var pick := rng.randf() * total
+			var zone: Array = zones[0]
+			for z: Variant in zones:
+				pick -= pow(float((z as Array)[2]), 2.0)
+				zone = z
+				if pick <= 0.0:
+					break
+			var a := rng.randf() * TAU
+			var rr := sqrt(rng.randf()) * float(zone[2])
+			var q := Vector2(float(zone[0]) + cos(a) * rr, float(zone[1]) + sin(a) * rr)
+			var blocked := false
+			for c: Variant in clear:
+				if q.distance_to(Vector2(float((c as Array)[0]), float((c as Array)[1]))) < float((c as Array)[2]):
+					blocked = true
+					break
+			if blocked:
+				continue
+			var y := o.data.lowest_under(o.sx + q.x, o.sz + q.y, 0.4, 0.4, 0.0)
+			o.env_put(kind, Vector3(q.x, y, q.y), params)
+			made += 1
+
+
+## The site's detailed EnvLibrary models (r["env"]), scattered under `root` (main thread, after the site's
+## batches, so a tree's stylised far piece is there to be its visibility parent).
+static func apply_env(root: Node3D, r: Dictionary) -> void:
+	for g: Variant in r.get("env", []):
+		var gd: Dictionary = g
+		var kind := String(gd.get("kind", ""))
+		var params: Dictionary = (gd.get("params", {}) as Dictionary).duplicate()
+		params["chunk_m"] = 128.0
+		var mmi := EnvLibrary.scatter(kind, gd.get("points", []) as Array, params)
+		if mmi == null:
+			continue
+		root.add_child(mmi)
+		var far: GeometryInstance3D = null
+		if ENV_FAR.has(kind):
+			far = root.get_node_or_null(NodePath(String(ENV_FAR[kind]))) as GeometryInstance3D
+		if far == null:
+			continue
+		var all: Array[Node] = [mmi]
+		all.append_array(mmi.find_children("*", "MultiMeshInstance3D", true, false))
+		for n: Node in all:
+			var m := n as GeometryInstance3D
+			m.visibility_range_end = 0.0
+			m.visibility_range_end_margin = 0.0
+			m.visibility_parent = m.get_path_to(far)
 
 
 ## Packs one kind's instances. Big batches (a city's thousands of wall blocks) are split into 256 m tiles,

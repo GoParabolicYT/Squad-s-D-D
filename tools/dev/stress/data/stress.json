@@ -13,7 +13,7 @@
   "Mo": {"rtt_ms": 180, "jitter_ms": 30, "loss": 0.02, "kbytes_per_s": 0},
   "Sam2": {"rtt_ms": 150, "jitter_ms": 20, "loss": 0.02, "kbytes_per_s": 0}
  },
- "phases_s": {"gather": 120, "explore": 100, "travel": 35, "combat": 240, "late_join": 90, "afternoon": 70, "save_resume": 120, "duplicate": 90, "limits": 70, "finale": 30, "close": 30},
+ "phases_s": {"gather": 120, "explore": 240, "travel": 35, "combat": 240, "late_join": 90, "afternoon": 240, "save_resume": 120, "duplicate": 90, "limits": 70, "finale": 30, "close": 30},
  "dm": {
   "commands_per_s": 12,
   "every_s": {"roll_call": 14, "secret_call": 23, "handout": 17, "whisper": 11, "story_reveal": 19, "interior": 21, "travel_leg": 3, "fog": 9},
@@ -23,7 +23,7 @@
   "dm_notes": "STRESS-DM-ONLY-NOTE: the vault key is under the third bell"
  },
  "player": {
-  "per_min": {"chat": 7, "roll": 2.5, "move": 8, "marker": 1, "declare": 1.2, "react": 1},
+  "per_min": {"chat": 20, "roll": 6, "move": 24, "marker": 3, "declare": 3, "react": 3},
   "typing": true,
   "max_commands_per_s": 4
  },

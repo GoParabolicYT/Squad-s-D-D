@@ -23,7 +23,9 @@ extends TableScreen
 ##   column that stacks upward from the tray's top edge; add cards as children);
 ## - a hero's sheet in a drawer on the right (SheetPanel in `sheet_drawer`, once that widget exists; until
 ##   then the full sheet screen). Players open their own, the DM any hero from the tracker;
-## - room for the cinematic letterbox: the bottom docks keep `letterbox` (a share of the height) clear;
+## - room for the cinematic letterbox: the bottom docks keep `letterbox` (a share of the height) clear,
+##   following the board's CinematicView as its bars ease in, switch off or change with the window;
+## - in a fight, the monster AI's planned move drawn on the board while the battle dock previews it;
 ## - the DM's Set / Reveal the scene; a break banner; and everyone back to the lobby when the DM says so.
 ## Esc opens the table's menu (PauseMenu). Without a table open it's TableScreen's practice table.
 
@@ -33,8 +35,6 @@ const SHEET_WIDTH := 460
 const TRAY_SIZE := Vector2(560, 300)
 ## The roll cards' column above the tray (px at 1080p): as wide as the tray, cards stacked from the bottom.
 const CARDS_HEIGHT := 220
-## The ui_shell's CinematicView letterbox: about 5.5% of a 16:9 screen, top and bottom.
-const LETTERBOX := 0.055
 ## Other streams' widgets, loaded by path so this screen still compiles while they're being written.
 const SHEET_PANEL := "res://ui/widgets/sheet_panel.gd"
 const DICE_TRAY := "res://game/dice/dice_tray_overlay.gd"
@@ -73,9 +73,9 @@ var dice_tray: Control
 var sheet_panel: Control
 var big_view_button: Button
 var actions_corner: VBoxContainer
-## The share of the height a cinematic letterbox band takes at the bottom (and top): the bottom docks sit
-## just above it. 0 when there are no bands.
-var letterbox := LETTERBOX
+## The share of the height a cinematic letterbox bar takes at the bottom (and top): the bottom docks sit
+## just above it. Kept by the board's CinematicView (bands_changed); 0 with no bars.
+var letterbox := 0.0
 var break_label: Label
 var fight_running := false
 
@@ -88,6 +88,7 @@ var _glowing := false
 var _chat_open := false
 var _chat_seen := 0  # chat lines there were when the dock was last open
 var _docks_queued := false
+var _ai_path_shown := false  # the board shows the battle's AI preview (so only that path is cleared)
 
 
 func _init() -> void:
@@ -96,6 +97,11 @@ func _init() -> void:
 	_build_actions()
 	_build_left_column()
 	_build_docks()
+	# TableScreen draws the board in a CinematicView: the docks follow its bars as they ease in or change.
+	var cine := find_child("CinematicView", false, false) as CinematicView
+	if cine != null:
+		cine.bands_changed.connect(_on_bands)
+		letterbox = cine.fraction()
 	if frame != null:
 		turns_button = _quick("Turns", "Turn plans and roll requests: what everyone means to do next.", toggle_turns)
 		sheet_button = _quick("Sheet", "Your hero's character sheet.", open_my_sheet)
@@ -199,11 +205,10 @@ static func combat_link() -> CombatLink:
 	var send := func(type: StringName, payload: Dictionary) -> Result: return Store.request(type, payload)
 	# The host's dice are the DM's; a player (even a test player on the host PC) gets none.
 	var dice: CombatDice = CombatDice.new(Net.host.dice) if Net.host != null and runs_it else null
-	if dice != null and Net.host.turns != null and Net.host.turns.has_method(&"note_roll"):
-		# The DM's fight rolls show in everyone's dice tray, through the turn desk (TurnDesk.note_roll).
-		var desk: Object = Net.host.turns
-		dice.rolled.connect(func(r: RollResult, hidden: bool) -> void:
-			desk.call(&"note_roll", r.request.actor if not r.request.actor.is_empty() else "dm", "DM", r.to_dict(), hidden))
+	if dice != null:
+		# The DM's fight rolls join the table's recent rolls, so everyone's dice tray and log show them
+		# (hidden ones only say the DM rolled).
+		dice.rolled.connect(Net.note_combat_roll)
 	return CombatLink.new(seat.store, send, viewer, dice, func() -> Result: return Store.undo())
 
 
@@ -222,11 +227,39 @@ func open_fight() -> void:
 	combat_dock.add_child(combat_dock_node)
 	view.selection_changed.connect(combat_dock_node.on_board_selection)
 	combat_dock_node.focus_requested.connect(view.focus_token)
+	combat_dock_node.ai_preview.connect(_show_ai_preview)
 	combat_dock_node.closed.connect(func() -> void:
 		combat_dock_node.visible = false
+		_show_ai_preview({})
 		_queue_docks())
 	combat_dock_node.visibility_changed.connect(_queue_docks)
 	_queue_docks()
+
+
+## The battle's monster AI previews a move (D2-AI-01): its path on this board, labelled, or cleared when
+## the preview ends, is for another map, or the dock closes. Only a path this drew is cleared, so a
+## move someone is dragging stays.
+func _show_ai_preview(pv: Dictionary) -> void:
+	if view == null or view.overlay == null:
+		return
+	if pv.is_empty() or String(pv.get("map", "")) != view.map_id:
+		if _ai_path_shown:
+			view.overlay.clear_path()
+			_ai_path_shown = false
+		return
+	var cells: Array[Vector2] = []
+	for c: Variant in pv.get("cells", []):
+		if c is Array and (c as Array).size() >= 2:
+			cells.append(Vector2(float((c as Array)[0]), float((c as Array)[1])))
+	var none: Array[Vector2] = []
+	view.overlay.show_path(cells, none, String(pv.get("label", "")), true, view.mpc)
+	_ai_path_shown = true
+
+
+## The board's letterbox bars changed (switched, resized, easing in): the bottom docks follow.
+func _on_bands(fraction: float) -> void:
+	letterbox = fraction
+	_fit_bands()
 
 
 ## The whole battle on one screen (the board waits underneath); Back returns here.

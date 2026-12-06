@@ -32,7 +32,7 @@ static func model_for(monster_id: String) -> String:
 static func table() -> Dictionary:
 	if not _loaded:
 		_loaded = true
-		_table = build(_read(INDEX), _read(MAPPING))
+		_table = build(_read(CampaignFiles.path("monsters/index.json")), _read(CampaignFiles.path("monsters/token_models.json")))
 	return _table
 
 
@@ -83,7 +83,7 @@ static func _res(p: String) -> String:
 
 
 static func _exists(path: String) -> bool:
-	return ResourceLoader.exists(path) or FileAccess.file_exists(path)
+	return ResourceLoader.exists(path) or FileAccess.file_exists(path) or CampaignAssets.exists(path)
 
 
 static func _read(path: String) -> Dictionary:

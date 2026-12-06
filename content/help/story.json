@@ -6,7 +6,18 @@
       "title": "Open the chat and say something",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["chat", "talk", "message", "type", "text chat", "open chat", "say", "send message", "chat box", "commands"],
+      "keywords": [
+        "chat",
+        "talk",
+        "message",
+        "type",
+        "text chat",
+        "open chat",
+        "say",
+        "send message",
+        "chat box",
+        "commands"
+      ],
       "summary": "Click \"▸ Chat\" on the left of the table, type in the box at the bottom and press Enter (or \"Send\"); type /help to see every chat command.",
       "steps": [
         "At the table, find \"▸ Chat\" on the left (it starts open for players, folded for the DM).",
@@ -15,17 +26,32 @@
         "Type /help and press Enter to list the commands (only you see the list)."
       ],
       "where": "Table ▸ left side ▸ Chat",
-      "show_me": {"screen": "", "control": "ChatToggle"},
+      "show_me": {
+        "screen": "",
+        "control": "ChatToggle"
+      },
       "tip": "Messages can be up to 500 characters. Undo (Ctrl+Z) never takes back chat lines.",
       "status": "ready",
-      "see_also": ["story.whisper", "story.roll_in_chat", "story.say_in_character"]
+      "see_also": [
+        "story.whisper",
+        "story.roll_in_chat",
+        "story.say_in_character"
+      ]
     },
     {
       "id": "story.say_in_character",
       "title": "Speak as my character",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["in character", "ic", "roleplay", "speak as character", "say", "talk in character", "dialogue"],
+      "keywords": [
+        "in character",
+        "ic",
+        "roleplay",
+        "speak as character",
+        "say",
+        "talk in character",
+        "dialogue"
+      ],
       "summary": "Plain text in the chat is in character; \"/ic Hold the door!\" says the same thing explicitly.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -35,14 +61,25 @@
       ],
       "where": "Table ▸ Chat",
       "status": "ready",
-      "see_also": ["story.ooc", "story.emote"]
+      "see_also": [
+        "story.ooc",
+        "story.emote"
+      ]
     },
     {
       "id": "story.ooc",
       "title": "Talk out of character",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["ooc", "out of character", "brb", "as myself", "table talk", "off topic", "spectator chat"],
+      "keywords": [
+        "ooc",
+        "out of character",
+        "brb",
+        "as myself",
+        "table talk",
+        "off topic",
+        "spectator chat"
+      ],
       "summary": "Start the message with /ooc, e.g. \"/ooc brb, getting snacks\"; it's shown as out of character.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -52,14 +89,26 @@
       "where": "Table ▸ Chat",
       "tip": "Spectators can only chat out of character: their box says \"Chat out of character (you're watching this game)\".",
       "status": "ready",
-      "see_also": ["story.say_in_character"]
+      "see_also": [
+        "story.say_in_character"
+      ]
     },
     {
       "id": "story.whisper",
       "title": "Whisper to another player",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["whisper", "pm", "private message", "dm someone", "tell", "secret message", "/w", "direct message", "msg"],
+      "keywords": [
+        "whisper",
+        "pm",
+        "private message",
+        "dm someone",
+        "tell",
+        "secret message",
+        "/w",
+        "direct message",
+        "msg"
+      ],
       "summary": "Type \"/w Name message\" in the chat: only that person, you and the DM see it.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -70,14 +119,25 @@
       "where": "Table ▸ Chat",
       "tip": "Use the names people have at the table (their player names), or \"DM\".",
       "status": "ready",
-      "see_also": ["story.whisper_dm", "story.chat_errors"]
+      "see_also": [
+        "story.whisper_dm",
+        "story.chat_errors"
+      ]
     },
     {
       "id": "story.whisper_dm",
       "title": "Send a private message to the DM",
       "roles": "player",
       "category": "Chat",
-      "keywords": ["message dm", "whisper dm", "private to dm", "secret to dm", "tell the dm", "/dm", "ask dm privately"],
+      "keywords": [
+        "message dm",
+        "whisper dm",
+        "private to dm",
+        "secret to dm",
+        "tell the dm",
+        "/dm",
+        "ask dm privately"
+      ],
       "summary": "Type \"/dm\" and your message in the chat: only you and the DM see it.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -86,14 +146,25 @@
       ],
       "where": "Table ▸ Chat",
       "status": "ready",
-      "see_also": ["story.whisper", "story.x_card_at_table"]
+      "see_also": [
+        "story.whisper",
+        "story.x_card_at_table"
+      ]
     },
     {
       "id": "story.emote",
       "title": "Describe what my character does (/me)",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["emote", "/me", "action", "describe action", "em", "roleplay action", "narrate"],
+      "keywords": [
+        "emote",
+        "/me",
+        "action",
+        "describe action",
+        "em",
+        "roleplay action",
+        "narrate"
+      ],
       "summary": "Type \"/me\" and the action, e.g. \"/me draws a sword\"; it shows as an action in your name.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -102,14 +173,27 @@
       ],
       "where": "Table ▸ Chat",
       "status": "ready",
-      "see_also": ["story.say_in_character"]
+      "see_also": [
+        "story.say_in_character"
+      ]
     },
     {
       "id": "story.roll_in_chat",
       "title": "Roll dice in the chat",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["roll", "/r", "dice", "roll dice", "1d20", "d20", "roll in chat", "2d6", "dice roller", "/roll"],
+      "keywords": [
+        "roll",
+        "/r",
+        "dice",
+        "roll dice",
+        "1d20",
+        "d20",
+        "roll in chat",
+        "2d6",
+        "dice roller",
+        "/roll"
+      ],
       "summary": "Type \"/r\" and the dice, e.g. \"/r 1d20+5\" or \"/r 2d6+1d4\": everyone sees the result.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -120,14 +204,25 @@
       "where": "Table ▸ Chat",
       "tip": "Rolling a check or attack from your character sheet adds the right bonus for you.",
       "status": "ready",
-      "see_also": ["story.secret_roll", "heroes.roll_from_sheet"]
+      "see_also": [
+        "story.secret_roll",
+        "heroes.roll_from_sheet"
+      ]
     },
     {
       "id": "story.secret_roll",
       "title": "Roll secretly (only me and the DM)",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["secret roll", "hidden roll", "gm roll", "/gr", "blind roll", "dm roll", "private roll"],
+      "keywords": [
+        "secret roll",
+        "hidden roll",
+        "gm roll",
+        "/gr",
+        "blind roll",
+        "dm roll",
+        "private roll"
+      ],
       "summary": "Type \"/gr 1d20+5\" in the chat: only you and the DM see the result.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -137,14 +232,25 @@
       "where": "Table ▸ Chat",
       "tip": "DM: random tables have their own \"Secret roll\" in the Command Center.",
       "status": "ready",
-      "see_also": ["story.roll_in_chat", "story.random_table_roll"]
+      "see_also": [
+        "story.roll_in_chat",
+        "story.random_table_roll"
+      ]
     },
     {
       "id": "story.broadcast",
       "title": "DM: announce something to everyone",
       "roles": "dm",
       "category": "Chat",
-      "keywords": ["announce", "broadcast", "/b", "message everyone", "shout", "dm message", "attention everyone"],
+      "keywords": [
+        "announce",
+        "broadcast",
+        "/b",
+        "message everyone",
+        "shout",
+        "dm message",
+        "attention everyone"
+      ],
       "summary": "Type \"/b\" and the message in the chat, e.g. \"/b Ten minute break!\": it shows as \"From the DM\".",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -154,14 +260,24 @@
       ],
       "where": "Table ▸ Chat",
       "status": "ready",
-      "see_also": ["story.take_break"]
+      "see_also": [
+        "story.take_break"
+      ]
     },
     {
       "id": "story.chat_unread_typing",
       "title": "New messages, and who is typing",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["unread", "new messages", "who is typing", "typing", "missed messages", "scroll chat", "chat notification"],
+      "keywords": [
+        "unread",
+        "new messages",
+        "who is typing",
+        "typing",
+        "missed messages",
+        "scroll chat",
+        "chat notification"
+      ],
       "summary": "Folded, the chat title counts new lines (\"▸ Chat · 3 new\"); \"Sam is typing…\" shows under the log while someone types.",
       "steps": [
         "Folded chat turns gold and reads \"▸ Chat · N new\": click it to read them.",
@@ -169,16 +285,30 @@
         "Under the log, \"… is typing…\" shows who is writing right now."
       ],
       "where": "Table ▸ Chat",
-      "show_me": {"screen": "", "control": "ChatToggle"},
+      "show_me": {
+        "screen": "",
+        "control": "ChatToggle"
+      },
       "status": "ready",
-      "see_also": ["story.open_chat", "story.game_log"]
+      "see_also": [
+        "story.open_chat",
+        "story.game_log"
+      ]
     },
     {
       "id": "story.chat_errors",
       "title": "My chat message didn't send",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["whisper not working", "chat error", "nobody called", "unknown command", "message not sent", "dice error", "can't whisper"],
+      "keywords": [
+        "whisper not working",
+        "chat error",
+        "nobody called",
+        "unknown command",
+        "message not sent",
+        "dice error",
+        "can't whisper"
+      ],
       "summary": "Lantern explains the problem in red in the chat and keeps your text; the usual causes are a name nobody has, a typo in a command, or dice it can't read.",
       "steps": [
         "\"There's nobody called …\": the message lists the names you can whisper to. Use one of those.",
@@ -188,14 +318,25 @@
       ],
       "where": "Table ▸ Chat",
       "status": "ready",
-      "see_also": ["story.whisper", "story.roll_in_chat"]
+      "see_also": [
+        "story.whisper",
+        "story.roll_in_chat"
+      ]
     },
     {
       "id": "story.chat_reactions",
       "title": "React to or delete a chat message",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["react", "emoji", "reaction", "like message", "delete message", "remove message", "thumbs up"],
+      "keywords": [
+        "react",
+        "emoji",
+        "reaction",
+        "like message",
+        "delete message",
+        "remove message",
+        "thumbs up"
+      ],
       "summary": "Emoji reactions and deleting your own messages aren't in the chat box yet.",
       "steps": [
         "Meanwhile, reply with a short message, e.g. \"/ooc 👍\".",
@@ -204,14 +345,25 @@
       ],
       "where": "Table ▸ Chat",
       "status": "coming",
-      "see_also": ["story.open_chat"]
+      "see_also": [
+        "story.open_chat"
+      ]
     },
     {
       "id": "story.game_log",
       "title": "See what's been happening (Game log)",
       "roles": "both",
       "category": "Chat",
-      "keywords": ["game log", "history", "what happened", "roll history", "log", "missed", "recent events", "combat log"],
+      "keywords": [
+        "game log",
+        "history",
+        "what happened",
+        "roll history",
+        "log",
+        "missed",
+        "recent events",
+        "combat log"
+      ],
       "summary": "The \"Game log\" at the top right of the table lists everything you may see: rolls, the fight, chat, story and the party; filter it with the buttons.",
       "steps": [
         "At the table, find \"▾ Game log\" at the top right; click the title to fold or open it.",
@@ -220,16 +372,31 @@
         "Folded, the title counts the lines that arrived since."
       ],
       "where": "Table ▸ top right ▸ Game log",
-      "show_me": {"screen": "", "control": "GameLog"},
+      "show_me": {
+        "screen": "",
+        "control": "GameLog"
+      },
       "status": "ready",
-      "see_also": ["story.handout_arrived"]
+      "see_also": [
+        "story.handout_arrived"
+      ]
     },
     {
       "id": "story.open_journal",
       "title": "Open my journal (lore, quests, recaps)",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["journal", "lore", "quests", "notes", "what do we know", "quest log", "codex", "recap", "world"],
+      "keywords": [
+        "journal",
+        "lore",
+        "quests",
+        "notes",
+        "what do we know",
+        "quest log",
+        "codex",
+        "recap",
+        "world"
+      ],
       "summary": "Click \"Journal\" on the table's top bar (or Esc ▸ \"Journal\"): tabs for Lore, Quests, Handouts, The world, Sessions and any open Shops.",
       "steps": [
         "At the table, click \"Journal\" on the top bar (or press Esc ▸ \"Journal\").",
@@ -238,17 +405,33 @@
         "Press \"← Back\" (or Esc) to return to the table."
       ],
       "where": "Table ▸ top bar ▸ Journal",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "tip": "Everything here is what the DM has revealed to you, nothing more.",
       "status": "ready",
-      "see_also": ["story.journal_lore", "story.journal_quests", "story.open_handouts"]
+      "see_also": [
+        "story.journal_lore",
+        "story.journal_quests",
+        "story.open_handouts"
+      ]
     },
     {
       "id": "story.journal_lore",
       "title": "Look up lore my hero has learned",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["lore", "search lore", "codex", "what we know", "people", "places", "factions", "wiki", "encyclopedia"],
+      "keywords": [
+        "lore",
+        "search lore",
+        "codex",
+        "what we know",
+        "people",
+        "places",
+        "factions",
+        "wiki",
+        "encyclopedia"
+      ],
       "summary": "In the Journal's \"Lore\" tab, search \"Search what you know...\" or pick a page; you only see the parts the DM revealed.",
       "steps": [
         "Open \"Journal\" ▸ \"Lore\".",
@@ -257,16 +440,29 @@
         "\"You know of this, but nothing more yet.\" means only the name has been revealed."
       ],
       "where": "Journal ▸ Lore",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "status": "ready",
-      "see_also": ["story.codex_reveal"]
+      "see_also": [
+        "story.codex_reveal"
+      ]
     },
     {
       "id": "story.journal_quests",
       "title": "See our quests and objectives",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["quests", "quest log", "objectives", "tasks", "missions", "what are we doing", "goals", "reward"],
+      "keywords": [
+        "quests",
+        "quest log",
+        "objectives",
+        "tasks",
+        "missions",
+        "what are we doing",
+        "goals",
+        "reward"
+      ],
       "summary": "The Journal's \"Quests\" tab lists the party's quests with their objectives and rewards; \"Personal\" marks one only you have.",
       "steps": [
         "Open \"Journal\" ▸ \"Quests\".",
@@ -275,16 +471,30 @@
         "New objectives appear as the DM reveals them."
       ],
       "where": "Journal ▸ Quests",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "status": "ready",
-      "see_also": ["story.add_quest"]
+      "see_also": [
+        "story.add_quest"
+      ]
     },
     {
       "id": "story.journal_world",
       "title": "What's the date, and what's coming up?",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["date", "day", "time", "calendar", "what day is it", "moon", "upcoming", "festival", "factions standing"],
+      "keywords": [
+        "date",
+        "day",
+        "time",
+        "calendar",
+        "what day is it",
+        "moon",
+        "upcoming",
+        "festival",
+        "factions standing"
+      ],
       "summary": "The Journal's \"The world\" tab shows today's date and moons, events the DM told you about, and what you know of the factions.",
       "steps": [
         "Open \"Journal\" ▸ \"The world\".",
@@ -293,16 +503,29 @@
         "\"What you know of the powers\" and \"Who stands with whom\" show revealed factions and clocks."
       ],
       "where": "Journal ▸ The world",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "status": "ready",
-      "see_also": ["story.tell_event", "story.clocks"]
+      "see_also": [
+        "story.tell_event",
+        "story.clocks"
+      ]
     },
     {
       "id": "story.journal_sessions",
       "title": "Read session recaps",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["recap", "last session", "previously on", "summary", "session notes", "what happened last time", "sessions"],
+      "keywords": [
+        "recap",
+        "last session",
+        "previously on",
+        "summary",
+        "session notes",
+        "what happened last time",
+        "sessions"
+      ],
       "summary": "The Journal's \"Sessions\" tab holds each session's \"Previously on...\" and recap once the DM shares them.",
       "steps": [
         "Open \"Journal\" ▸ \"Sessions\".",
@@ -310,16 +533,30 @@
         "Nothing there yet? The DM hasn't shared a recap."
       ],
       "where": "Journal ▸ Sessions",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "status": "ready",
-      "see_also": ["story.stars_wishes", "story.recap"]
+      "see_also": [
+        "story.stars_wishes",
+        "story.recap"
+      ]
     },
     {
       "id": "story.open_handouts",
       "title": "Read the handouts the DM gave me",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["handouts", "letter", "map", "picture", "note from dm", "documents", "image", "read handout"],
+      "keywords": [
+        "handouts",
+        "letter",
+        "map",
+        "picture",
+        "note from dm",
+        "documents",
+        "image",
+        "read handout"
+      ],
       "summary": "Click \"Handouts\" on the table's top bar (or Esc ▸ \"Handouts\", or Journal ▸ \"Handouts\") and click a card to read it.",
       "steps": [
         "At the table, click \"Handouts\" on the top bar.",
@@ -328,16 +565,30 @@
         "Press \"← Back\" to return."
       ],
       "where": "Table ▸ top bar ▸ Handouts",
-      "show_me": {"screen": "handouts"},
+      "show_me": {
+        "screen": "handouts"
+      },
       "status": "ready",
-      "see_also": ["story.handout_unreadable", "story.handout_arrived"]
+      "see_also": [
+        "story.handout_unreadable",
+        "story.handout_arrived"
+      ]
     },
     {
       "id": "story.handout_unreadable",
       "title": "I can't read a handout (strange script, no picture)",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["can't read", "gibberish", "language", "runes", "elvish", "picture missing", "image not loading", "script"],
+      "keywords": [
+        "can't read",
+        "gibberish",
+        "language",
+        "runes",
+        "elvish",
+        "picture missing",
+        "image not loading",
+        "script"
+      ],
       "summary": "It's written in a language your hero doesn't read, or the picture is still on its way from the DM's PC.",
       "steps": [
         "\"Written in …, which you can't read\": only heroes who know that language see the words.",
@@ -347,14 +598,23 @@
       ],
       "where": "Handouts",
       "status": "ready",
-      "see_also": ["story.new_handout"]
+      "see_also": [
+        "story.new_handout"
+      ]
     },
     {
       "id": "story.handout_arrived",
       "title": "How do I know I got a new handout?",
       "roles": "player",
       "category": "Journal and handouts",
-      "keywords": ["new handout", "handout notification", "did i get", "got a letter", "missed handout", "handout alert"],
+      "keywords": [
+        "new handout",
+        "handout notification",
+        "did i get",
+        "got a letter",
+        "missed handout",
+        "handout alert"
+      ],
       "summary": "It's added to your Handouts at once; the Game log's \"Story\" filter shows it, and the Journal's \"Handouts (N)\" count goes up.",
       "steps": [
         "Open the \"Game log\" at the top right and click \"Story\".",
@@ -363,14 +623,26 @@
       ],
       "where": "Table ▸ Game log ▸ Story",
       "status": "ready",
-      "see_also": ["story.open_handouts", "story.game_log"]
+      "see_also": [
+        "story.open_handouts",
+        "story.game_log"
+      ]
     },
     {
       "id": "story.open_command_center",
       "title": "Open the DM's Command Center",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["command center", "dm tools", "dm screen", "dm panel", "story tools", "prep", "where are dm tools", "gm screen"],
+      "keywords": [
+        "command center",
+        "dm tools",
+        "dm screen",
+        "dm panel",
+        "story tools",
+        "prep",
+        "where are dm tools",
+        "gm screen"
+      ],
       "summary": "At the table, click \"Command Center\" on the top bar (or Esc ▸ \"Command Center\"): every story tool as panels you can arrange.",
       "steps": [
         "Host a table as the DM and go to the table.",
@@ -379,17 +651,30 @@
         "Press \"← Menu\" (or Esc) to go back to the table."
       ],
       "where": "Table ▸ top bar ▸ Command Center",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "Players who open it see \"The command center is the DM's\": their tools are in the Journal.",
       "status": "ready",
-      "see_also": ["story.panels_menu", "story.layouts"]
+      "see_also": [
+        "story.panels_menu",
+        "story.layouts"
+      ]
     },
     {
       "id": "story.panels_menu",
       "title": "Show or hide a Command Center panel",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["panels", "show panel", "hide panel", "add panel", "close panel", "missing panel", "where is the calendar"],
+      "keywords": [
+        "panels",
+        "show panel",
+        "hide panel",
+        "add panel",
+        "close panel",
+        "missing panel",
+        "where is the calendar"
+      ],
       "summary": "Click \"Panels ▾\" on the Command Center's top bar and tick a panel to open it, or untick it to close it.",
       "steps": [
         "Open the Command Center.",
@@ -398,16 +683,30 @@
         "Untick it to close it. A closed panel loses nothing."
       ],
       "where": "Command Center ▸ Panels ▾",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.move_panels", "story.cc_missing_panels"]
+      "see_also": [
+        "story.move_panels",
+        "story.cc_missing_panels"
+      ]
     },
     {
       "id": "story.layouts",
       "title": "Switch Command Center layouts (Live, Prep, Laptop, Two screens)",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["layout", "switch layout", "prep layout", "live layout", "laptop", "two screens", "arrangement", "reset layout"],
+      "keywords": [
+        "layout",
+        "switch layout",
+        "prep layout",
+        "live layout",
+        "laptop",
+        "two screens",
+        "arrangement",
+        "reset layout"
+      ],
       "summary": "Click \"Layout ▾\" and pick a built-in layout: \"Live\" for running a session, \"Prep\" between sessions, \"Laptop\" for one small screen, \"Two screens\".",
       "steps": [
         "Open the Command Center and click \"Layout ▾\".",
@@ -416,16 +715,28 @@
         "\"Reset to \"Live\"\" puts the default back."
       ],
       "where": "Command Center ▸ Layout ▾",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.save_layout", "story.pop_out"]
+      "see_also": [
+        "story.save_layout",
+        "story.pop_out"
+      ]
     },
     {
       "id": "story.save_layout",
       "title": "Save my Command Center layout",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["save layout", "my layout", "keep arrangement", "name layout", "delete layout", "custom layout"],
+      "keywords": [
+        "save layout",
+        "my layout",
+        "keep arrangement",
+        "name layout",
+        "delete layout",
+        "custom layout"
+      ],
       "summary": "Arrange the panels, then \"Layout ▾\" ▸ \"Save this layout as...\", type a name and click \"Save\".",
       "steps": [
         "Arrange the panels the way you like.",
@@ -434,16 +745,29 @@
         "It's in \"Layout ▾\" from now on; \"Delete \"name\"\" removes it while it's in use."
       ],
       "where": "Command Center ▸ Layout ▾ ▸ Save this layout as...",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.layouts"]
+      "see_also": [
+        "story.layouts"
+      ]
     },
     {
       "id": "story.move_panels",
       "title": "Move, resize or close Command Center panels",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["move panel", "drag tab", "resize", "dock", "column", "rearrange", "bigger panel", "close panel"],
+      "keywords": [
+        "move panel",
+        "drag tab",
+        "resize",
+        "dock",
+        "column",
+        "rearrange",
+        "bigger panel",
+        "close panel"
+      ],
       "summary": "Drag a panel's tab onto another area to move it, drag the handles between areas to resize, or use the area's menu at the right of its tabs.",
       "steps": [
         "Drag a panel's tab onto another area's tabs to move it there.",
@@ -453,14 +777,25 @@
       ],
       "where": "Command Center ▸ any area",
       "status": "ready",
-      "see_also": ["story.pop_out", "story.save_layout"]
+      "see_also": [
+        "story.pop_out",
+        "story.save_layout"
+      ]
     },
     {
       "id": "story.pop_out",
       "title": "Pop a panel out onto my second screen",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["pop out", "second monitor", "second screen", "own window", "two monitors", "detach panel", "undock"],
+      "keywords": [
+        "pop out",
+        "second monitor",
+        "second screen",
+        "own window",
+        "two monitors",
+        "detach panel",
+        "undock"
+      ],
       "summary": "Open the area's menu (right end of its tabs) ▸ \"Pop out … to its own window\": it opens on your second monitor if you have one.",
       "steps": [
         "Pick the panel's tab in the Command Center.",
@@ -471,14 +806,24 @@
       "where": "Command Center ▸ area menu ▸ Pop out",
       "tip": "The \"Two screens\" layout pops out the Codex and Influence for you.",
       "status": "ready",
-      "see_also": ["story.layouts"]
+      "see_also": [
+        "story.layouts"
+      ]
     },
     {
       "id": "story.view_as",
       "title": "DM: see exactly what a player sees",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["view as", "preview player", "spoiler check", "what can they see", "player view", "check reveals", "firewall"],
+      "keywords": [
+        "view as",
+        "preview player",
+        "spoiler check",
+        "what can they see",
+        "player view",
+        "check reveals",
+        "firewall"
+      ],
       "summary": "Click \"View as ▾\" on the Command Center's top bar and pick a player: their journal opens exactly as they see it.",
       "steps": [
         "Open the Command Center and click \"View as ▾\".",
@@ -487,17 +832,30 @@
         "Press \"← Back\" to return."
       ],
       "where": "Command Center ▸ View as ▾",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "Players appear in the list once they've taken a seat in the lobby.",
       "status": "ready",
-      "see_also": ["story.codex_reveal", "story.send_handout"]
+      "see_also": [
+        "story.codex_reveal",
+        "story.send_handout"
+      ]
     },
     {
       "id": "story.cc_top_bar",
       "title": "Read the Command Center's top bar",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["top bar", "phase", "world time", "x-card badge", "red badge", "clock", "status chip"],
+      "keywords": [
+        "top bar",
+        "phase",
+        "world time",
+        "x-card badge",
+        "red badge",
+        "clock",
+        "status chip"
+      ],
       "summary": "The top bar shows a red \"X-card\" badge when someone taps it, the table's phase (Playing, On a break…), and the time in the world.",
       "steps": [
         "Red \"X-card\": someone tapped it. Click it to open the \"Safety\" panel.",
@@ -505,16 +863,29 @@
         "The date and time are the world clock; change them in the \"Calendar\" panel."
       ],
       "where": "Command Center ▸ top bar",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.x_card_dm", "story.advance_time"]
+      "see_also": [
+        "story.x_card_dm",
+        "story.advance_time"
+      ]
     },
     {
       "id": "story.cc_missing_panels",
       "title": "Initiative, Intent queue and Roll log panels",
       "roles": "dm",
       "category": "Command Center",
-      "keywords": ["initiative panel", "intent queue", "roll log", "other phases", "placeholder", "empty panel", "turn order panel"],
+      "keywords": [
+        "initiative panel",
+        "intent queue",
+        "roll log",
+        "other phases",
+        "placeholder",
+        "empty panel",
+        "turn order panel"
+      ],
       "summary": "These three panels under \"Other phases\" in \"Panels ▾\" are placeholders for now; use the table instead.",
       "steps": [
         "Turn order: use \"Start a fight\" / \"Back to the fight\" on the table.",
@@ -523,14 +894,25 @@
       ],
       "where": "Command Center ▸ Panels ▾ ▸ Other phases",
       "status": "coming",
-      "see_also": ["story.game_log"]
+      "see_also": [
+        "story.game_log"
+      ]
     },
     {
       "id": "story.add_npc",
       "title": "Add an NPC",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["add npc", "new npc", "create npc", "character", "innkeeper", "villain", "make an npc", "non player character"],
+      "keywords": [
+        "add npc",
+        "new npc",
+        "create npc",
+        "character",
+        "innkeeper",
+        "villain",
+        "make an npc",
+        "non player character"
+      ],
       "summary": "In the Command Center's \"NPCs\" panel, type a name in \"New NPC name\" and click \"+\"; then \"Edit\" to fill in the rest.",
       "steps": [
         "Open the Command Center ▸ \"NPCs\" panel (\"Panels ▾\" if it's hidden).",
@@ -539,16 +921,31 @@
         "New NPCs are hidden from players until you reveal them."
       ],
       "where": "Command Center ▸ NPCs",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.edit_npc", "story.reveal_npc"]
+      "see_also": [
+        "story.edit_npc",
+        "story.reveal_npc"
+      ]
     },
     {
       "id": "story.edit_npc",
       "title": "Edit an NPC (voice, secrets, stat block)",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["edit npc", "npc voice", "talking points", "npc secret", "stat block", "true name", "known as", "dead npc", "find npc"],
+      "keywords": [
+        "edit npc",
+        "npc voice",
+        "talking points",
+        "npc secret",
+        "stat block",
+        "true name",
+        "known as",
+        "dead npc",
+        "find npc"
+      ],
       "summary": "Pick the NPC (search \"Find an NPC...\") and click \"Edit\": change any field, then \"Save\".",
       "steps": [
         "In the \"NPCs\" panel, type in \"Find an NPC...\" and click the person.",
@@ -558,14 +955,25 @@
       ],
       "where": "Command Center ▸ NPCs ▸ Edit",
       "status": "ready",
-      "see_also": ["story.add_npc", "story.npc_attitudes"]
+      "see_also": [
+        "story.add_npc",
+        "story.npc_attitudes"
+      ]
     },
     {
       "id": "story.reveal_npc",
       "title": "Reveal an NPC (or their true name) to players",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["reveal npc", "introduce npc", "show npc", "true name", "players meet", "hide npc", "who knows"],
+      "keywords": [
+        "reveal npc",
+        "introduce npc",
+        "show npc",
+        "true name",
+        "players meet",
+        "hide npc",
+        "who knows"
+      ],
       "summary": "Pick the NPC and use \"Reveal ▾\": choose Everyone, a party, or one player; \"True name ▾\" reveals their real name separately.",
       "steps": [
         "In the \"NPCs\" panel, click the person.",
@@ -576,14 +984,25 @@
       "where": "Command Center ▸ NPCs ▸ Reveal ▾",
       "tip": "Players read about people on their Codex pages: reveal the NPC's page too.",
       "status": "ready",
-      "see_also": ["story.codex_reveal", "story.npc_attitudes"]
+      "see_also": [
+        "story.codex_reveal",
+        "story.npc_attitudes"
+      ]
     },
     {
       "id": "story.npc_attitudes",
       "title": "Set how an NPC feels about each hero",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["attitude", "friendly", "hostile", "indifferent", "relationship", "npc opinion", "disposition"],
+      "keywords": [
+        "attitude",
+        "friendly",
+        "hostile",
+        "indifferent",
+        "relationship",
+        "npc opinion",
+        "disposition"
+      ],
       "summary": "Pick the NPC; under \"Attitude toward each character\" set Friendly, Indifferent or Hostile per hero; \"Attitudes ▾\" lets players see theirs.",
       "steps": [
         "In the \"NPCs\" panel, click the person.",
@@ -593,14 +1012,24 @@
       "where": "Command Center ▸ NPCs",
       "tip": "Heroes appear here once players have taken their seats in the lobby.",
       "status": "ready",
-      "see_also": ["story.reveal_npc"]
+      "see_also": [
+        "story.reveal_npc"
+      ]
     },
     {
       "id": "story.spawn_npc",
       "title": "Put an NPC on the map",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["spawn npc", "npc token", "place npc", "add to map", "token", "drop npc", "npc on map"],
+      "keywords": [
+        "spawn npc",
+        "npc token",
+        "place npc",
+        "add to map",
+        "token",
+        "drop npc",
+        "npc on map"
+      ],
       "summary": "Pick the NPC and click \"Spawn token\": a hidden token appears in the middle of the map you're showing; drag it into place and reveal it.",
       "steps": [
         "Show a map on the table first.",
@@ -611,14 +1040,25 @@
       "where": "Command Center ▸ NPCs ▸ Spawn token",
       "tip": "\"Show a map on the table first\" means no map is being shown yet.",
       "status": "ready",
-      "see_also": ["story.add_npc"]
+      "see_also": [
+        "story.add_npc"
+      ]
     },
     {
       "id": "story.add_quest",
       "title": "Add a quest",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["add quest", "new quest", "create quest", "mission", "task", "quest log", "secret quest", "shared quest"],
+      "keywords": [
+        "add quest",
+        "new quest",
+        "create quest",
+        "mission",
+        "task",
+        "quest log",
+        "secret quest",
+        "shared quest"
+      ],
       "summary": "In the \"Quests\" panel, type a title in \"New quest title\", choose \"Shared\" or \"Secret\", and click \"+ Add\".",
       "steps": [
         "Open the Command Center ▸ \"Quests\" panel.",
@@ -627,16 +1067,29 @@
         "Click \"+ Add\", then add its objectives."
       ],
       "where": "Command Center ▸ Quests",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.quest_objectives", "story.journal_quests"]
+      "see_also": [
+        "story.quest_objectives",
+        "story.journal_quests"
+      ]
     },
     {
       "id": "story.quest_objectives",
       "title": "Add, tick off or hide quest objectives",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["objective", "quest step", "tick objective", "hidden objective", "twist", "reveal objective", "checklist"],
+      "keywords": [
+        "objective",
+        "quest step",
+        "tick objective",
+        "hidden objective",
+        "twist",
+        "reveal objective",
+        "checklist"
+      ],
       "summary": "Type in \"Add an objective\" and press Enter; tick its box when it's done; \"Shown\"/\"Hidden\" decides whether players see it.",
       "steps": [
         "In the \"Quests\" panel, find the quest.",
@@ -646,14 +1099,24 @@
       ],
       "where": "Command Center ▸ Quests",
       "status": "ready",
-      "see_also": ["story.finish_quest"]
+      "see_also": [
+        "story.finish_quest"
+      ]
     },
     {
       "id": "story.finish_quest",
       "title": "Complete or fail a quest",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["complete quest", "finish quest", "fail quest", "quest done", "reopen quest", "close quest", "finished quests"],
+      "keywords": [
+        "complete quest",
+        "finish quest",
+        "fail quest",
+        "quest done",
+        "reopen quest",
+        "close quest",
+        "finished quests"
+      ],
       "summary": "Click \"Complete\" or \"Fail\" on the quest; \"Show finished quests\" lists them again, with \"Reopen\".",
       "steps": [
         "In the \"Quests\" panel, find the quest.",
@@ -664,14 +1127,24 @@
       "where": "Command Center ▸ Quests",
       "keys": "Ctrl+Z",
       "status": "ready",
-      "see_also": ["story.quest_objectives"]
+      "see_also": [
+        "story.quest_objectives"
+      ]
     },
     {
       "id": "story.share_secret_quest",
       "title": "Share a secret quest, or edit a quest's summary and reward",
       "roles": "dm",
       "category": "NPCs and quests",
-      "keywords": ["share quest", "reveal quest", "secret to shared", "personal quest", "quest reward", "quest summary", "edit quest"],
+      "keywords": [
+        "share quest",
+        "reveal quest",
+        "secret to shared",
+        "personal quest",
+        "quest reward",
+        "quest summary",
+        "edit quest"
+      ],
       "summary": "Turning a secret quest into a shared one, personal quests, and editing a quest's summary or reward aren't in the Quests panel yet.",
       "steps": [
         "To reveal a secret quest, add a new \"Shared\" quest with the same title.",
@@ -680,14 +1153,25 @@
       ],
       "where": "Command Center ▸ Quests",
       "status": "coming",
-      "see_also": ["story.add_quest"]
+      "see_also": [
+        "story.add_quest"
+      ]
     },
     {
       "id": "story.advance_time",
       "title": "Move time forward (advance the calendar)",
       "roles": "dm",
       "category": "Calendar and time",
-      "keywords": ["advance time", "pass time", "next day", "calendar", "time skip", "move clock", "hours pass", "world clock"],
+      "keywords": [
+        "advance time",
+        "pass time",
+        "next day",
+        "calendar",
+        "time skip",
+        "move clock",
+        "hours pass",
+        "world clock"
+      ],
       "summary": "In the Command Center's \"Calendar\" panel, click \"+10 min\", \"+1 hour\", \"Short rest\", \"Long rest\" or \"+1 day\".",
       "steps": [
         "Open the Command Center ▸ \"Calendar\" panel.",
@@ -696,17 +1180,29 @@
         "Players see the new date in \"Journal\" ▸ \"The world\"."
       ],
       "where": "Command Center ▸ Calendar",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "These only move the clock: heroes heal with \"Rest…\" on their sheets.",
       "status": "ready",
-      "see_also": ["story.travel_time", "heroes.rest_and_clock"]
+      "see_also": [
+        "story.travel_time",
+        "heroes.party_rest"
+      ]
     },
     {
       "id": "story.turn_back_time",
       "title": "Turn the clock back",
       "roles": "dm",
       "category": "Calendar and time",
-      "keywords": ["turn back time", "undo time", "rewind clock", "wrong time", "minus hour", "fix date"],
+      "keywords": [
+        "turn back time",
+        "undo time",
+        "rewind clock",
+        "wrong time",
+        "minus hour",
+        "fix date"
+      ],
       "summary": "Click \"−1 hour\" in the Calendar panel, or Undo (Ctrl+Z) to take back the last time change.",
       "steps": [
         "Open the Command Center ▸ \"Calendar\" panel.",
@@ -716,14 +1212,25 @@
       "where": "Command Center ▸ Calendar",
       "keys": "Ctrl+Z",
       "status": "ready",
-      "see_also": ["story.advance_time"]
+      "see_also": [
+        "story.advance_time"
+      ]
     },
     {
       "id": "story.travel_time",
       "title": "Work out travel time for a journey",
       "roles": "dm",
       "category": "Calendar and time",
-      "keywords": ["travel", "journey", "miles", "pace", "how long to travel", "overland", "days of travel", "fast pace"],
+      "keywords": [
+        "travel",
+        "journey",
+        "miles",
+        "pace",
+        "how long to travel",
+        "overland",
+        "days of travel",
+        "fast pace"
+      ],
       "summary": "Under \"Travel\" in the Calendar panel, set the miles and pace (Slow 18, Normal 24, Fast 30 a day) and click \"Travel\" to move the clock on.",
       "steps": [
         "Open the Command Center ▸ \"Calendar\" panel.",
@@ -733,14 +1240,25 @@
       ],
       "where": "Command Center ▸ Calendar ▸ Travel",
       "status": "ready",
-      "see_also": ["story.advance_time"]
+      "see_also": [
+        "story.advance_time"
+      ]
     },
     {
       "id": "story.schedule_event",
       "title": "Schedule an event on the calendar",
       "roles": "dm",
       "category": "Calendar and time",
-      "keywords": ["schedule", "event", "festival", "deadline", "market day", "reminder", "coming up", "plan event"],
+      "keywords": [
+        "schedule",
+        "event",
+        "festival",
+        "deadline",
+        "market day",
+        "reminder",
+        "coming up",
+        "plan event"
+      ],
       "summary": "Under \"Coming up\" in the Calendar panel, type the event, set \"in N days\", and click \"+ Add\"; it stays secret until you tell players.",
       "steps": [
         "Open the Command Center ▸ \"Calendar\" panel.",
@@ -750,14 +1268,23 @@
       ],
       "where": "Command Center ▸ Calendar ▸ Coming up",
       "status": "ready",
-      "see_also": ["story.tell_event"]
+      "see_also": [
+        "story.tell_event"
+      ]
     },
     {
       "id": "story.tell_event",
       "title": "Tell players about an upcoming event",
       "roles": "dm",
       "category": "Calendar and time",
-      "keywords": ["tell players", "reveal event", "share event", "announce date", "upcoming", "public event"],
+      "keywords": [
+        "tell players",
+        "reveal event",
+        "share event",
+        "announce date",
+        "upcoming",
+        "public event"
+      ],
       "summary": "Click \"Tell ▾\" beside the event in the Calendar panel and choose who: it appears in their Journal ▸ The world ▸ Coming up.",
       "steps": [
         "In the Calendar panel, find the event under \"Coming up\".",
@@ -766,14 +1293,25 @@
       ],
       "where": "Command Center ▸ Calendar ▸ Tell ▾",
       "status": "ready",
-      "see_also": ["story.journal_world", "story.schedule_event"]
+      "see_also": [
+        "story.journal_world",
+        "story.schedule_event"
+      ]
     },
     {
       "id": "story.see_date",
       "title": "What time is it in the world?",
       "roles": "both",
       "category": "Calendar and time",
-      "keywords": ["what time is it", "date", "day", "night", "current date", "time of day", "calendar"],
+      "keywords": [
+        "what time is it",
+        "date",
+        "day",
+        "night",
+        "current date",
+        "time of day",
+        "calendar"
+      ],
       "summary": "Players: Journal ▸ \"The world\" shows today's date. DM: the Command Center's top bar and Calendar panel show the date and time.",
       "steps": [
         "Player: open \"Journal\" ▸ \"The world\"; the top line is today's date.",
@@ -782,14 +1320,27 @@
       ],
       "where": "Journal ▸ The world / Command Center ▸ Calendar",
       "status": "ready",
-      "see_also": ["story.journal_world", "story.advance_time"]
+      "see_also": [
+        "story.journal_world",
+        "story.advance_time"
+      ]
     },
     {
       "id": "story.codex_new_page",
       "title": "Write a lore page in the Codex",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["codex", "lore page", "wiki", "worldbuilding", "new page", "template", "write lore", "link pages", "edit section"],
+      "keywords": [
+        "codex",
+        "lore page",
+        "wiki",
+        "worldbuilding",
+        "new page",
+        "template",
+        "write lore",
+        "link pages",
+        "edit section"
+      ],
       "summary": "In the \"Codex\" panel under \"New page\", pick a kind (Person, Faction, Settlement…), type a title and click \"+\"; then \"Edit\" each section.",
       "steps": [
         "Open the Command Center ▸ \"Codex\" panel.",
@@ -798,17 +1349,29 @@
         "Click \"Edit\" on a section, write it (link pages with [[Page title]]), then \"Save\"."
       ],
       "where": "Command Center ▸ Codex ▸ New page",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "Search with \"Search the codex (names, tags, text)...\" and filter with \"All kinds\".",
       "status": "ready",
-      "see_also": ["story.codex_reveal"]
+      "see_also": [
+        "story.codex_reveal"
+      ]
     },
     {
       "id": "story.codex_reveal",
       "title": "Reveal lore to players (a page or one section)",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["reveal lore", "share lore", "reveal section", "players learn", "hide lore", "spoiler", "reveal page"],
+      "keywords": [
+        "reveal lore",
+        "share lore",
+        "reveal section",
+        "players learn",
+        "hide lore",
+        "spoiler",
+        "reveal page"
+      ],
       "summary": "Open the page in the Codex panel: \"Reveal the basics ▾\" or \"Reveal all ▾\" for the page, or a section's own \"Reveal ▾\"; pick who learns it.",
       "steps": [
         "In the \"Codex\" panel, open the page.",
@@ -819,14 +1382,26 @@
       "where": "Command Center ▸ Codex",
       "tip": "◉ before a page's name means players know it. Check with \"View as ▾\".",
       "status": "ready",
-      "see_also": ["story.journal_lore", "story.view_as"]
+      "see_also": [
+        "story.journal_lore",
+        "story.view_as"
+      ]
     },
     {
       "id": "story.new_handout",
       "title": "Write a handout (letter, map, picture)",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["new handout", "make handout", "letter", "map handout", "picture", "write a letter", "prop", "wax seal"],
+      "keywords": [
+        "new handout",
+        "make handout",
+        "letter",
+        "map handout",
+        "picture",
+        "write a letter",
+        "prop",
+        "wax seal"
+      ],
       "summary": "In the \"Handouts\" panel, click \"New handout\", fill in the title, look, text or picture, and click \"Save\".",
       "steps": [
         "Open the Command Center ▸ \"Handouts\" panel and click \"New handout\".",
@@ -835,16 +1410,28 @@
         "Optional: a language (only heroes who read it see the words) and DM notes. Click \"Save\"."
       ],
       "where": "Command Center ▸ Handouts ▸ New handout",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.send_handout"]
+      "see_also": [
+        "story.send_handout"
+      ]
     },
     {
       "id": "story.send_handout",
       "title": "Send a handout to one player (or everyone)",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["send handout", "give handout", "share handout", "one player", "private handout", "hand out", "show players"],
+      "keywords": [
+        "send handout",
+        "give handout",
+        "share handout",
+        "one player",
+        "private handout",
+        "hand out",
+        "show players"
+      ],
       "summary": "Select the handout in the Handouts panel, click \"Give to ▾\" and pick the player under \"Only\" (or \"Everyone\", or a party).",
       "steps": [
         "In the \"Handouts\" panel, click the handout in the list.",
@@ -855,14 +1442,25 @@
       "where": "Command Center ▸ Handouts ▸ Give to ▾",
       "tip": "Players appear in the list once they've taken a seat in the lobby.",
       "status": "ready",
-      "see_also": ["story.take_back_handout", "story.new_handout"]
+      "see_also": [
+        "story.take_back_handout",
+        "story.new_handout"
+      ]
     },
     {
       "id": "story.take_back_handout",
       "title": "Take a handout back, or copy its text",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["take back handout", "unshare", "remove handout", "hide handout", "copy text", "read aloud", "mistake handout"],
+      "keywords": [
+        "take back handout",
+        "unshare",
+        "remove handout",
+        "hide handout",
+        "copy text",
+        "read aloud",
+        "mistake handout"
+      ],
       "summary": "Select the handout and click \"Take back\" to hide it from everyone; \"Copy text\" copies it to read aloud or paste.",
       "steps": [
         "In the \"Handouts\" panel, click the handout (◉ means someone has it).",
@@ -872,14 +1470,26 @@
       ],
       "where": "Command Center ▸ Handouts",
       "status": "ready",
-      "see_also": ["story.send_handout"]
+      "see_also": [
+        "story.send_handout"
+      ]
     },
     {
       "id": "story.random_table_roll",
       "title": "Roll on a random table (names, loot, weather…)",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["random table", "roll table", "random name", "loot table", "weather", "rumour", "generator", "tavern name", "encounter table"],
+      "keywords": [
+        "random table",
+        "roll table",
+        "random name",
+        "loot table",
+        "weather",
+        "rumour",
+        "generator",
+        "tavern name",
+        "encounter table"
+      ],
       "summary": "In the \"Random tables\" panel, pick a table and click \"Secret roll\" (only you) or \"Open roll\" (everyone sees it).",
       "steps": [
         "Open the Command Center ▸ \"Random tables\" panel.",
@@ -888,17 +1498,29 @@
         "Results stay in the list with \"Copy\". \"New table\" writes your own, one result per line."
       ],
       "where": "Command Center ▸ Random tables",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "Only your own tables (★) can be changed with \"Edit\".",
       "status": "ready",
-      "see_also": ["story.random_table_fight"]
+      "see_also": [
+        "story.random_table_fight"
+      ]
     },
     {
       "id": "story.random_table_fight",
       "title": "Set up a fight from a random encounter",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["random encounter", "set up this fight", "encounter", "ambush", "monsters", "roll encounter", "wandering monster"],
+      "keywords": [
+        "random encounter",
+        "set up this fight",
+        "encounter",
+        "ambush",
+        "monsters",
+        "roll encounter",
+        "wandering monster"
+      ],
       "summary": "When a roll lands on a fight, click \"Set up this fight\"; back at the table, \"Start a fight\" opens with the monsters filled in.",
       "steps": [
         "Roll on an encounter table in the \"Random tables\" panel.",
@@ -907,14 +1529,25 @@
       ],
       "where": "Command Center ▸ Random tables",
       "status": "ready",
-      "see_also": ["story.random_table_roll"]
+      "see_also": [
+        "story.random_table_roll"
+      ]
     },
     {
       "id": "story.clocks",
       "title": "Use progress clocks",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["clock", "progress clock", "countdown", "doom clock", "tick", "segments", "timer", "show clock"],
+      "keywords": [
+        "clock",
+        "progress clock",
+        "countdown",
+        "doom clock",
+        "tick",
+        "segments",
+        "timer",
+        "show clock"
+      ],
       "summary": "In the \"Clocks\" panel, name a clock, pick 4, 6 or 8 segments and click \"+ Add\"; click it to tick, right-click to tick back.",
       "steps": [
         "Open the Command Center ▸ \"Clocks\" panel.",
@@ -923,16 +1556,29 @@
         "\"Show ▾\" lets players see it in \"Journal\" ▸ \"The world\"."
       ],
       "where": "Command Center ▸ Clocks",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["story.influence_factions"]
+      "see_also": [
+        "story.influence_factions"
+      ]
     },
     {
       "id": "story.influence_factions",
       "title": "Track faction influence and relationships",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["faction", "influence", "faction web", "reputation", "allies", "rivals", "standing", "politics"],
+      "keywords": [
+        "faction",
+        "influence",
+        "faction web",
+        "reputation",
+        "allies",
+        "rivals",
+        "standing",
+        "politics"
+      ],
       "summary": "The \"Influence\" panel ranks factions with \"−\"/\"+\" and a reason; the \"Faction web\" shows who stands with whom, with \"Reveal ▾\" per link.",
       "steps": [
         "Open \"Influence\": type a reason, pick the step (±N), click \"−\" or \"+\" beside a faction.",
@@ -943,14 +1589,24 @@
       "where": "Command Center ▸ Influence / Faction web",
       "tip": "Factions and links come with your campaign; adding new ones isn't in these panels yet.",
       "status": "ready",
-      "see_also": ["story.clocks"]
+      "see_also": [
+        "story.clocks"
+      ]
     },
     {
       "id": "story.dm_notes",
       "title": "Keep DM notes",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["dm notes", "notes", "notepad", "session plan", "reminders", "pin note", "write notes"],
+      "keywords": [
+        "dm notes",
+        "notes",
+        "notepad",
+        "session plan",
+        "reminders",
+        "pin note",
+        "write notes"
+      ],
       "summary": "In the \"Notes\" panel, click \"+ New note\", write, and click \"Save\"; \"Pin\" keeps it at the top. Only you see them.",
       "steps": [
         "Open the Command Center ▸ \"Notes\" panel.",
@@ -959,16 +1615,28 @@
         "\"Delete\" removes it (Undo brings it back)."
       ],
       "where": "Command Center ▸ Notes",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "status": "ready",
-      "see_also": ["heroes.notes"]
+      "see_also": [
+        "heroes.notes"
+      ]
     },
     {
       "id": "story.party_panel",
       "title": "See the party's HP and conditions at a glance",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["party vitals", "party hp", "who is hurt", "party status", "vitals", "conditions", "attendance"],
+      "keywords": [
+        "party vitals",
+        "party hp",
+        "who is hurt",
+        "party status",
+        "vitals",
+        "conditions",
+        "attendance"
+      ],
       "summary": "The Command Center's \"Party\" panel lists each seated hero with HP, AC, conditions and exhaustion; on the table, the \"Party\" box at the top right does the same.",
       "steps": [
         "Open the Command Center ▸ \"Party\" panel.",
@@ -979,14 +1647,24 @@
       "where": "Command Center ▸ Party",
       "tip": "Players appear when they take a seat in the lobby.",
       "status": "ready",
-      "see_also": ["heroes.dm_open_any_sheet"]
+      "see_also": [
+        "heroes.dm_open_any_sheet"
+      ]
     },
     {
       "id": "story.session_record",
       "title": "Begin and end a session (attendance, XP)",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["begin session", "end session", "session number", "attendance", "who came", "session xp", "start session"],
+      "keywords": [
+        "begin session",
+        "end session",
+        "session number",
+        "attendance",
+        "who came",
+        "session xp",
+        "start session"
+      ],
       "summary": "In the \"Session\" panel, click \"Begin session N\" (with an optional title); at the end set the XP and click \"End session\".",
       "steps": [
         "Open the Command Center ▸ \"Session\" panel.",
@@ -995,17 +1673,30 @@
         "At the end, set \"XP\" and click \"End session\": the table goes back to the lobby."
       ],
       "where": "Command Center ▸ Session",
-      "show_me": {"screen": "dm"},
+      "show_me": {
+        "screen": "dm"
+      },
       "tip": "Undo reopens a session you ended by mistake.",
       "status": "ready",
-      "see_also": ["story.recap", "story.take_break"]
+      "see_also": [
+        "story.recap",
+        "story.take_break"
+      ]
     },
     {
       "id": "story.recap",
       "title": "Write and share the recap (and \"Previously on...\")",
       "roles": "dm",
       "category": "DM tools",
-      "keywords": ["recap", "session recap", "previously on", "summary", "share recap", "copy recap", "group chat"],
+      "keywords": [
+        "recap",
+        "session recap",
+        "previously on",
+        "summary",
+        "share recap",
+        "copy recap",
+        "group chat"
+      ],
       "summary": "In the \"Session\" panel, click \"Draft\" under Recap (or Previously on...), edit it, then \"Share\" (or \"Show players\"); \"Copy\" copies it for your group chat.",
       "steps": [
         "Open the \"Session\" panel.",
@@ -1015,14 +1706,27 @@
       ],
       "where": "Command Center ▸ Session ▸ Recap",
       "status": "ready",
-      "see_also": ["story.journal_sessions", "story.session_record"]
+      "see_also": [
+        "story.journal_sessions",
+        "story.session_record"
+      ]
     },
     {
       "id": "story.play_sound",
       "title": "Play a sound effect (soundboard)",
       "roles": "dm",
       "category": "Sound and music",
-      "keywords": ["sound", "soundboard", "sound effect", "sfx", "thunder", "door slam", "sting", "play sound", "scream"],
+      "keywords": [
+        "sound",
+        "soundboard",
+        "sound effect",
+        "sfx",
+        "thunder",
+        "door slam",
+        "sting",
+        "play sound",
+        "scream"
+      ],
       "summary": "The Command Center's \"Soundboard\" panel has buttons for stingers, ambience and music, but they don't play at the table yet.",
       "steps": [
         "Open the Command Center ▸ \"Soundboard\" panel to see the cues (Thunder, Door slam, Tavern, Rain…).",
@@ -1031,14 +1735,26 @@
       ],
       "where": "Command Center ▸ Soundboard",
       "status": "coming",
-      "see_also": ["story.auto_music", "story.change_music"]
+      "see_also": [
+        "story.auto_music",
+        "story.change_music"
+      ]
     },
     {
       "id": "story.change_music",
       "title": "Change the music",
       "roles": "dm",
       "category": "Sound and music",
-      "keywords": ["music", "change music", "play music", "stop music", "battle music", "mood", "soundtrack", "background music"],
+      "keywords": [
+        "music",
+        "change music",
+        "play music",
+        "stop music",
+        "battle music",
+        "mood",
+        "soundtrack",
+        "background music"
+      ],
       "summary": "Choosing the music by hand (the Soundboard's Explore, Tension, Combat, Sad, Stop music) isn't connected yet; the music changes by itself in fights and places.",
       "steps": [
         "Start a fight: combat music plays, and the earlier music comes back when it ends.",
@@ -1047,14 +1763,25 @@
       ],
       "where": "Command Center ▸ Soundboard ▸ Music",
       "status": "coming",
-      "see_also": ["story.auto_music", "story.volume"]
+      "see_also": [
+        "story.auto_music",
+        "story.volume"
+      ]
     },
     {
       "id": "story.auto_music",
       "title": "Why did the music or ambience change?",
       "roles": "both",
       "category": "Sound and music",
-      "keywords": ["music changed", "ambience", "background sound", "rain sound", "combat music", "tavern noise", "sound changed"],
+      "keywords": [
+        "music changed",
+        "ambience",
+        "background sound",
+        "rain sound",
+        "combat music",
+        "tavern noise",
+        "sound changed"
+      ],
       "summary": "Lantern switches by itself: combat music during a fight, and a place's own ambience and music when its map is shown.",
       "steps": [
         "A fight starts: combat music; it fades back when the fight ends.",
@@ -1064,14 +1791,25 @@
       ],
       "where": "Automatic",
       "status": "ready",
-      "see_also": ["story.volume"]
+      "see_also": [
+        "story.volume"
+      ]
     },
     {
       "id": "story.volume",
       "title": "Turn the music, ambience or effects up or down",
       "roles": "both",
       "category": "Sound and music",
-      "keywords": ["volume", "too loud", "mute", "quiet", "sound settings", "music volume", "turn off music", "audio"],
+      "keywords": [
+        "volume",
+        "too loud",
+        "mute",
+        "quiet",
+        "sound settings",
+        "music volume",
+        "turn off music",
+        "audio"
+      ],
       "summary": "Open Settings ▸ \"Audio\" and move \"Overall volume\", \"Music\", \"Ambience\", \"Effects\" or \"Interface\"; each person sets their own.",
       "steps": [
         "Press Esc and choose \"Settings\" (or Main menu ▸ \"Settings\").",
@@ -1080,16 +1818,30 @@
         "It only changes your own PC: other players keep their settings."
       ],
       "where": "Settings ▸ Audio",
-      "show_me": {"screen": "settings"},
+      "show_me": {
+        "screen": "settings"
+      },
       "status": "ready",
-      "see_also": ["story.auto_music"]
+      "see_also": [
+        "story.auto_music"
+      ]
     },
     {
       "id": "story.x_card",
       "title": "Tap the X-card",
       "roles": "player",
       "category": "Safety",
-      "keywords": ["x-card", "x card", "uncomfortable", "stop scene", "skip this", "safety", "too much", "not ok", "content"],
+      "keywords": [
+        "x-card",
+        "x card",
+        "uncomfortable",
+        "stop scene",
+        "skip this",
+        "safety",
+        "too much",
+        "not ok",
+        "content"
+      ],
       "summary": "In the lobby, click the red \"X-card\" and confirm \"Tap the X-card\": the DM is told someone tapped it, never who.",
       "steps": [
         "In the lobby, click the red \"X-card\" under your seat card.",
@@ -1098,17 +1850,30 @@
         "Everyone is told the X-card was tapped and the DM will adjust the scene; nobody learns who."
       ],
       "where": "Lobby ▸ X-card",
-      "show_me": {"screen": "", "control": "XCard"},
+      "show_me": {
+        "screen": "",
+        "control": "XCard"
+      },
       "tip": "No X-card button? The DM has it switched off: talk to the DM privately instead.",
       "status": "ready",
-      "see_also": ["story.x_card_at_table", "story.lines_veils"]
+      "see_also": [
+        "story.x_card_at_table",
+        "story.lines_veils"
+      ]
     },
     {
       "id": "story.x_card_at_table",
       "title": "Tap the X-card during play at the table",
       "roles": "player",
       "category": "Safety",
-      "keywords": ["x-card at table", "x card during game", "stop the scene", "safety at table", "need a break", "uncomfortable now"],
+      "keywords": [
+        "x-card at table",
+        "x card during game",
+        "stop the scene",
+        "safety at table",
+        "need a break",
+        "uncomfortable now"
+      ],
       "summary": "The X-card button is only in the lobby for now, not on the table; meanwhile whisper the DM.",
       "steps": [
         "Open the chat (\"▸ Chat\" on the left of the table).",
@@ -1117,14 +1882,24 @@
       ],
       "where": "Table ▸ Chat",
       "status": "coming",
-      "see_also": ["story.whisper_dm", "story.x_card"]
+      "see_also": [
+        "story.whisper_dm",
+        "story.x_card"
+      ]
     },
     {
       "id": "story.x_card_dm",
       "title": "DM: someone tapped the X-card",
       "roles": "dm",
       "category": "Safety",
-      "keywords": ["x-card alert", "x card tapped", "red badge", "safety alert", "what to do x card", "skip scene"],
+      "keywords": [
+        "x-card alert",
+        "x card tapped",
+        "red badge",
+        "safety alert",
+        "what to do x card",
+        "skip scene"
+      ],
       "summary": "You get a notice and a red \"X-card\" badge on the Command Center's top bar; skip, rewind or fade out what's happening, no questions asked.",
       "steps": [
         "Read the notice: \"Someone tapped the X-card…\". Lantern never says who.",
@@ -1134,14 +1909,25 @@
       ],
       "where": "Command Center ▸ X-card badge ▸ Safety",
       "status": "ready",
-      "see_also": ["story.safety_switches"]
+      "see_also": [
+        "story.safety_switches"
+      ]
     },
     {
       "id": "story.lines_veils",
       "title": "Lines and veils",
       "roles": "both",
       "category": "Safety",
-      "keywords": ["lines and veils", "lines", "veils", "off limits", "boundaries", "hard limits", "soft limits", "fade to black"],
+      "keywords": [
+        "lines and veils",
+        "lines",
+        "veils",
+        "off limits",
+        "boundaries",
+        "hard limits",
+        "soft limits",
+        "fade to black"
+      ],
       "summary": "The DM adds them in the Command Center's \"Safety\" panel; players read them in the lobby's \"Safety\" tab.",
       "steps": [
         "DM: open the Command Center ▸ \"Safety\" panel.",
@@ -1151,14 +1937,25 @@
       ],
       "where": "Command Center ▸ Safety / Lobby ▸ Safety tab",
       "status": "ready",
-      "see_also": ["story.content_notes", "story.session_zero"]
+      "see_also": [
+        "story.content_notes",
+        "story.session_zero"
+      ]
     },
     {
       "id": "story.content_notes",
       "title": "Content notes for tonight",
       "roles": "both",
       "category": "Safety",
-      "keywords": ["content notes", "content warning", "trigger warning", "heads up", "tonight's themes", "cw", "tw"],
+      "keywords": [
+        "content notes",
+        "content warning",
+        "trigger warning",
+        "heads up",
+        "tonight's themes",
+        "cw",
+        "tw"
+      ],
       "summary": "The DM types them under \"Content notes for tonight\" in the Safety panel; players see them in the lobby's \"Tonight\" tab before play.",
       "steps": [
         "DM: open the Command Center ▸ \"Safety\" panel.",
@@ -1167,14 +1964,23 @@
       ],
       "where": "Command Center ▸ Safety",
       "status": "ready",
-      "see_also": ["story.lines_veils"]
+      "see_also": [
+        "story.lines_veils"
+      ]
     },
     {
       "id": "story.safety_switches",
       "title": "DM: switch the X-card, open door or stars & wishes on or off",
       "roles": "dm",
       "category": "Safety",
-      "keywords": ["safety settings", "turn off x-card", "open door", "stars and wishes", "safety tools", "enable x card"],
+      "keywords": [
+        "safety settings",
+        "turn off x-card",
+        "open door",
+        "stars and wishes",
+        "safety tools",
+        "enable x card"
+      ],
       "summary": "Tick or untick \"X-card\", \"Open door\" and \"Stars & wishes\" in the Command Center's Safety panel (or the lobby's \"Edit setup\" ▸ Safety).",
       "steps": [
         "Open the Command Center ▸ \"Safety\" panel.",
@@ -1184,14 +1990,24 @@
       ],
       "where": "Command Center ▸ Safety",
       "status": "ready",
-      "see_also": ["story.x_card_dm", "story.stars_wishes"]
+      "see_also": [
+        "story.x_card_dm",
+        "story.stars_wishes"
+      ]
     },
     {
       "id": "story.session_zero",
       "title": "Go through the Session Zero checklist",
       "roles": "dm",
       "category": "Safety",
-      "keywords": ["session zero", "checklist", "expectations", "table agreement", "first session", "group rules"],
+      "keywords": [
+        "session zero",
+        "checklist",
+        "expectations",
+        "table agreement",
+        "first session",
+        "group rules"
+      ],
       "summary": "The Safety panel's \"Session zero\" list has each topic with a status and a note; set each as you agree on it.",
       "steps": [
         "Open the Command Center ▸ \"Safety\" panel and scroll to \"Session zero\".",
@@ -1201,14 +2017,24 @@
       ],
       "where": "Command Center ▸ Safety ▸ Session zero",
       "status": "ready",
-      "see_also": ["story.lines_veils"]
+      "see_also": [
+        "story.lines_veils"
+      ]
     },
     {
       "id": "story.stars_wishes",
       "title": "Send stars and wishes (feedback to the DM)",
       "roles": "player",
       "category": "Safety",
-      "keywords": ["stars and wishes", "feedback", "i loved", "i wish", "tell the dm", "suggestion", "end of session"],
+      "keywords": [
+        "stars and wishes",
+        "feedback",
+        "i loved",
+        "i wish",
+        "tell the dm",
+        "suggestion",
+        "end of session"
+      ],
       "summary": "In Journal ▸ \"Sessions\", choose \"★ I loved...\" or \"✧ I wish...\", type it and click \"Send\": only the DM reads it.",
       "steps": [
         "Open \"Journal\" ▸ \"Sessions\".",
@@ -1217,17 +2043,30 @@
         "You'll see \"Thanks: the DM will see it.\""
       ],
       "where": "Journal ▸ Sessions",
-      "show_me": {"screen": "journal"},
+      "show_me": {
+        "screen": "journal"
+      },
       "tip": "The DM reads them in the Command Center's \"Session\" panel.",
       "status": "ready",
-      "see_also": ["story.journal_sessions"]
+      "see_also": [
+        "story.journal_sessions"
+      ]
     },
     {
       "id": "story.take_break",
       "title": "Take a break",
       "roles": "both",
       "category": "Safety",
-      "keywords": ["break", "pause", "take a break", "bathroom break", "snack break", "brb", "timer", "end break"],
+      "keywords": [
+        "break",
+        "pause",
+        "take a break",
+        "bathroom break",
+        "snack break",
+        "brb",
+        "timer",
+        "end break"
+      ],
       "summary": "DM: click \"Break (10 min)\" in the Session panel; everyone sees \"Break · back in N min\". Click \"End the break\" to carry on.",
       "steps": [
         "DM: open the Command Center ▸ \"Session\" panel while playing.",
@@ -1238,14 +2077,27 @@
       "where": "Command Center ▸ Session ▸ Break (10 min)",
       "tip": "Players: need a break yourself? Say \"/ooc brb\" in the chat.",
       "status": "ready",
-      "see_also": ["story.broadcast", "story.raise_hand_away"]
+      "see_also": [
+        "story.broadcast",
+        "story.raise_hand_away"
+      ]
     },
     {
       "id": "story.raise_hand_away",
       "title": "Raise my hand, step away, or say I'm ready",
       "roles": "player",
       "category": "Safety",
-      "keywords": ["raise hand", "step away", "away", "afk", "ready", "i'm ready", "get dm attention", "presence", "dots"],
+      "keywords": [
+        "raise hand",
+        "step away",
+        "away",
+        "afk",
+        "ready",
+        "i'm ready",
+        "get dm attention",
+        "presence",
+        "dots"
+      ],
       "summary": "In the lobby, \"Raise hand\" gets the DM's attention, \"Step away\" marks you away and \"I'm ready\" tells the DM you're set; the dots on the table's top bar show it.",
       "steps": [
         "In the lobby, click \"Raise hand\" (again to lower it). The DM gets a notice.",
@@ -1254,10 +2106,16 @@
         "At the table, hover the coloured dots on the top bar to see who is away, ready or has a hand up."
       ],
       "where": "Lobby ▸ your seat card",
-      "show_me": {"screen": "", "control": "Ready"},
+      "show_me": {
+        "screen": "",
+        "control": "Ready"
+      },
       "tip": "During play at the table, use \"/ooc brb\" or \"/dm\" in the chat instead.",
       "status": "ready",
-      "see_also": ["story.take_break", "story.whisper_dm"]
+      "see_also": [
+        "story.take_break",
+        "story.whisper_dm"
+      ]
     }
   ]
 }

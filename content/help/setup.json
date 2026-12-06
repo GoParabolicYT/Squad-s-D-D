@@ -6,7 +6,17 @@
       "title": "Install Lantern",
       "roles": "both",
       "category": "Getting started",
-      "keywords": ["install", "installer", "download lantern", "setup exe", "windows protected your pc", "run anyway", "more info", "get lantern", "first time"],
+      "keywords": [
+        "install",
+        "installer",
+        "download lantern",
+        "setup exe",
+        "windows protected your pc",
+        "run anyway",
+        "more info",
+        "get lantern",
+        "first time"
+      ],
       "summary": "Run the Lantern_Setup installer your DM shares, click More info then Run anyway if Windows warns you, and open Lantern from the Start menu.",
       "steps": [
         "Get the installer (Lantern_Setup_….exe) from your DM. Keep any .bin files that came with it in the same folder.",
@@ -18,14 +28,27 @@
       "where": "Windows ▸ Lantern_Setup_….exe",
       "tip": "The Start menu also has \"Quick start for players\" and \"Quick start for the DM\".",
       "status": "ready",
-      "see_also": ["setup.firewall", "setup.uninstall", "setup.what_you_need"]
+      "see_also": [
+        "setup.firewall",
+        "setup.uninstall",
+        "setup.what_you_need"
+      ]
     },
     {
       "id": "setup.uninstall",
       "title": "Uninstall or reinstall without losing anything",
       "roles": "both",
       "category": "Getting started",
-      "keywords": ["uninstall", "reinstall", "remove lantern", "where are my saves", "appdata", "keep characters", "lose my campaign", "new version"],
+      "keywords": [
+        "uninstall",
+        "reinstall",
+        "remove lantern",
+        "where are my saves",
+        "appdata",
+        "keep characters",
+        "lose my campaign",
+        "new version"
+      ],
       "summary": "Uninstalling removes only the program: campaigns, characters and settings stay in %APPDATA%\\Lantern and come back when you reinstall.",
       "steps": [
         "Open Windows \"Settings ▸ Apps ▸ Lantern ▸ Uninstall\", or \"Uninstall Lantern\" in the Start menu.",
@@ -35,14 +58,27 @@
       "where": "Windows ▸ Settings ▸ Apps ▸ Lantern",
       "tip": "DMs: \"Export…\" on the Campaigns screen makes a one-file copy of a campaign to keep somewhere safe.",
       "status": "ready",
-      "see_also": ["setup.install", "setup.campaign_export_import"]
+      "see_also": [
+        "setup.install",
+        "setup.campaign_export_import"
+      ]
     },
     {
       "id": "setup.main_menu",
       "title": "Find your way around the main menu",
       "roles": "both",
       "category": "Getting started",
-      "keywords": ["main menu", "start screen", "home", "what do the buttons do", "menu", "where do i start", "continue", "quit", "go back"],
+      "keywords": [
+        "main menu",
+        "start screen",
+        "home",
+        "what do the buttons do",
+        "menu",
+        "where do i start",
+        "continue",
+        "quit",
+        "go back"
+      ],
       "summary": "Host a game is for the DM, Join a game for everyone else; below them are Continue, Characters, Compendium, Homebrew, Practice table, Settings and Quit.",
       "steps": [
         "DM: click \"Host a game\" to pick a campaign and open your table.",
@@ -52,18 +88,36 @@
         "\"About and credits\" (bottom right) shows the version and licences. \"Quit\" closes Lantern."
       ],
       "where": "Main menu",
-      "show_me": {"screen": "menu", "control": "Host"},
+      "show_me": {
+        "screen": "menu",
+        "control": "Host"
+      },
       "keys": "Esc",
       "tip": "Esc always goes back. During a game it opens the table menu.",
       "status": "ready",
-      "see_also": ["setup.host_game", "setup.join_game", "setup.practice_table"]
+      "see_also": [
+        "setup.host_game",
+        "setup.join_game",
+        "setup.practice_table"
+      ]
     },
     {
       "id": "setup.practice_table",
       "title": "Try the table on your own (practice table)",
       "roles": "both",
       "category": "Getting started",
-      "keywords": ["practice", "practice table", "demo", "try it out", "test the table", "offline", "solo", "learn", "sandbox", "tutorial"],
+      "keywords": [
+        "practice",
+        "practice table",
+        "demo",
+        "try it out",
+        "test the table",
+        "offline",
+        "solo",
+        "learn",
+        "sandbox",
+        "tutorial"
+      ],
       "summary": "Main menu ▸ Practice table opens a sample map on this PC with you as the DM, so you can try the tools without hosting. Nothing there is saved.",
       "steps": [
         "On the main menu, click \"Practice table\".",
@@ -72,17 +126,34 @@
         "To leave, press Esc and choose \"Leave the table\"."
       ],
       "where": "Main menu ▸ Practice table",
-      "show_me": {"screen": "menu", "control": "Demo table"},
+      "show_me": {
+        "screen": "menu",
+        "control": "Demo table"
+      },
       "tip": "DMs can also try the lobby with a pretend player: \"Add a test player\" under AT THE TABLE.",
       "status": "ready",
-      "see_also": ["setup.main_menu", "setup.lobby_tour"]
+      "see_also": [
+        "setup.main_menu",
+        "setup.lobby_tour"
+      ]
     },
     {
       "id": "setup.what_you_need",
       "title": "What do I need to play?",
       "roles": "both",
       "category": "Getting started",
-      "keywords": ["what do i need", "account", "sign up", "login", "discord", "voice chat", "requirements", "server", "how does it work", "free"],
+      "keywords": [
+        "what do i need",
+        "account",
+        "sign up",
+        "login",
+        "discord",
+        "voice chat",
+        "requirements",
+        "server",
+        "how does it work",
+        "free"
+      ],
       "summary": "Lantern and the DM's join code. No account and no outside server: the DM's PC hosts the table, and voice stays in Discord.",
       "steps": [
         "Install Lantern from the installer your DM shares.",
@@ -91,17 +162,34 @@
         "Talk in Discord as usual: Lantern handles the table, the dice and the map."
       ],
       "where": "Main menu",
-      "show_me": {"screen": "menu", "control": "Join"},
+      "show_me": {
+        "screen": "menu",
+        "control": "Join"
+      },
       "tip": "Lantern connects straight to the DM's computer; nothing goes through anyone else's server.",
       "status": "ready",
-      "see_also": ["setup.install", "setup.join_game", "setup.host_game"]
+      "see_also": [
+        "setup.install",
+        "setup.join_game",
+        "setup.host_game"
+      ]
     },
     {
       "id": "setup.host_game",
       "title": "Host a game (start to finish)",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["host", "host a game", "start a game", "run a session", "be the dm", "server", "open my table", "host tonight", "create game"],
+      "keywords": [
+        "host",
+        "host a game",
+        "start a game",
+        "run a session",
+        "be the dm",
+        "server",
+        "open my table",
+        "host tonight",
+        "create game"
+      ],
       "summary": "Host a game ▸ Open your campaign ▸ Host this table, answer where the story starts, then send the join code from the lobby.",
       "steps": [
         "On the main menu, click \"Host a game\". Your campaigns open.",
@@ -111,17 +199,35 @@
         "In the lobby, press \"Copy invite\" and paste it into Discord."
       ],
       "where": "Main menu ▸ Host a game ▸ Open ▸ Host this table",
-      "show_me": {"screen": "menu", "control": "Host"},
+      "show_me": {
+        "screen": "menu",
+        "control": "Host"
+      },
       "tip": "Next time, \"Continue “…”\" on the main menu opens your last campaign in one click.",
       "status": "ready",
-      "see_also": ["setup.share_code", "setup.host_story_prompt", "setup.campaign_create", "setup.firewall"]
+      "see_also": [
+        "setup.share_code",
+        "setup.host_story_prompt",
+        "setup.campaign_create",
+        "setup.firewall"
+      ]
     },
     {
       "id": "setup.host_starting_point",
       "title": "Start a new table from a preset",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["preset", "new table", "one-shot", "standard 5e", "2014 rules", "2024 rules", "starting point", "template", "default rules"],
+      "keywords": [
+        "preset",
+        "new table",
+        "one-shot",
+        "standard 5e",
+        "2014 rules",
+        "2024 rules",
+        "starting point",
+        "template",
+        "default rules"
+      ],
       "summary": "On the Host a game screen, click a tile under START SOMETHING NEW (Standard 5e (2014), Standard 5e (2024), One-shot…) to load its defaults, then adjust the tabs.",
       "steps": [
         "Open your campaign to reach the \"Host a game\" screen.",
@@ -131,17 +237,32 @@
         "Change anything in the tabs, then click \"Host this table  →\"."
       ],
       "where": "Host a game ▸ START SOMETHING NEW",
-      "show_me": {"screen": "host", "control": "Tables"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tables"
+      },
       "tip": "\"One-shot\" sets level 3 characters and the standard array, for a single evening.",
       "status": "ready",
-      "see_also": ["setup.host_saved_table", "setup.host_setup_tabs"]
+      "see_also": [
+        "setup.host_saved_table",
+        "setup.host_setup_tabs"
+      ]
     },
     {
       "id": "setup.host_saved_table",
       "title": "Carry on with a table you hosted before",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["saved table", "last time", "same setup", "session number", "your tables", "previous session", "reuse settings", "next session"],
+      "keywords": [
+        "saved table",
+        "last time",
+        "same setup",
+        "session number",
+        "your tables",
+        "previous session",
+        "reuse settings",
+        "next session"
+      ],
       "summary": "Under YOUR TABLES, click last time's table: its whole setup loads, and on a new day the session number goes up by one.",
       "steps": [
         "On the \"Host a game\" screen, look under \"YOUR TABLES\" (most recent first).",
@@ -151,17 +272,33 @@
         "Click \"Host this table  →\"."
       ],
       "where": "Host a game ▸ YOUR TABLES",
-      "show_me": {"screen": "host", "control": "Tables"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tables"
+      },
       "tip": "Changes you make in the lobby are saved to this table too, so next time it's one click.",
       "status": "ready",
-      "see_also": ["setup.host_starting_point", "setup.host_setup_tabs"]
+      "see_also": [
+        "setup.host_starting_point",
+        "setup.host_setup_tabs"
+      ]
     },
     {
       "id": "setup.host_setup_tabs",
       "title": "What the table setup tabs hold",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["table setup", "setup tabs", "house rules", "options", "campaign name", "session title", "configure", "game settings", "your notes"],
+      "keywords": [
+        "table setup",
+        "setup tabs",
+        "house rules",
+        "options",
+        "campaign name",
+        "session title",
+        "configure",
+        "game settings",
+        "your notes"
+      ],
       "summary": "Story, Table, Seats, Rules, At the table, Campaign, Safety and Connection hold every choice for tonight; rest the mouse on a tab to see what it covers.",
       "steps": [
         "\"Story\": continue or start over, the day, and the chapter (only you see it).",
@@ -171,17 +308,31 @@
         "\"Campaign\": optional campaign systems. \"Connection\": port, router and the address in the code."
       ],
       "where": "Host a game ▸ tabs (or Lobby ▸ Edit setup)",
-      "show_me": {"screen": "host", "control": "Tabs"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tabs"
+      },
       "tip": "A field marked \"Only you see this.\" is never sent to players.",
       "status": "ready",
-      "see_also": ["setup.lobby_edit_setup", "setup.reserve_seat"]
+      "see_also": [
+        "setup.lobby_edit_setup",
+        "setup.reserve_seat"
+      ]
     },
     {
       "id": "setup.host_story_prompt",
       "title": "\"Where does tonight's story start?\"",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["story start", "continue or start over", "fresh sheets", "day of the adventure", "chapter", "where does tonight's story start", "catch up heroes"],
+      "keywords": [
+        "story start",
+        "continue or start over",
+        "fresh sheets",
+        "day of the adventure",
+        "chapter",
+        "where does tonight's story start",
+        "catch up heroes"
+      ],
       "summary": "Hosting asks once per session whether the heroes carry on or start over, the day, and the chapter. Players learn the first two, never the chapter.",
       "steps": [
         "Click \"Host this table  →\". The question appears once for each session number.",
@@ -190,17 +341,29 @@
         "Click \"Host this table\" to open the lobby, or \"Back\" to keep editing."
       ],
       "where": "Host a game ▸ Host this table",
-      "show_me": {"screen": "host", "control": "HostButton"},
+      "show_me": {
+        "screen": "host",
+        "control": "HostButton"
+      },
       "tip": "\"What changed for the heroes\" is a note players read in the lobby.",
       "status": "ready",
-      "see_also": ["setup.host_game"]
+      "see_also": [
+        "setup.host_game"
+      ]
     },
     {
       "id": "setup.host_no_campaign",
       "title": "\"Which campaign is this?\" when hosting",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["which campaign is this", "no campaign open", "host without saving", "nothing saved", "pick a campaign", "unsaved game"],
+      "keywords": [
+        "which campaign is this",
+        "no campaign open",
+        "host without saving",
+        "nothing saved",
+        "pick a campaign",
+        "unsaved game"
+      ],
       "summary": "No campaign is open, so nothing from tonight would be saved: choose Pick a campaign, or Host without saving for a throwaway game.",
       "steps": [
         "Click \"Pick a campaign\" to go to your campaigns.",
@@ -208,16 +371,32 @@
         "Just testing? \"Host without saving\" hosts anyway; nothing is kept once you close the table."
       ],
       "where": "Host a game ▸ Host this table",
-      "show_me": {"screen": "campaigns", "control": "New"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "New"
+      },
       "status": "ready",
-      "see_also": ["setup.campaign_create", "setup.host_game"]
+      "see_also": [
+        "setup.campaign_create",
+        "setup.host_game"
+      ]
     },
     {
       "id": "setup.share_code",
       "title": "Send the join code to your players",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["join code", "invite", "copy code", "copy invite", "share code", "send code", "invite friends", "discord", "where is the code"],
+      "keywords": [
+        "join code",
+        "invite",
+        "copy code",
+        "copy invite",
+        "share code",
+        "send code",
+        "invite friends",
+        "discord",
+        "where is the code"
+      ],
       "summary": "In the lobby's INVITE YOUR FRIENDS card, press Copy invite (install steps plus the code) or Copy code, and paste it into Discord.",
       "steps": [
         "Host your table; the lobby opens.",
@@ -227,17 +406,32 @@
         "Read the line under the buttons: \"Friends anywhere can join with this code.\" is what you want."
       ],
       "where": "Lobby ▸ INVITE YOUR FRIENDS",
-      "show_me": {"screen": "lobby", "control": "CopyCode"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "CopyCode"
+      },
       "tip": "Every time you host you get a new code, so send tonight's code, not last week's.",
       "status": "ready",
-      "see_also": ["setup.reach_status", "setup.new_code", "setup.ts_friend_cant_connect"]
+      "see_also": [
+        "setup.reach_status",
+        "setup.new_code",
+        "setup.ts_friend_cant_connect"
+      ]
     },
     {
       "id": "setup.new_code",
       "title": "Make a new join code",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["new code", "change code", "code leaked", "reset code", "someone has the code", "stop strangers joining", "fresh code"],
+      "keywords": [
+        "new code",
+        "change code",
+        "code leaked",
+        "reset code",
+        "someone has the code",
+        "stop strangers joining",
+        "fresh code"
+      ],
       "summary": "New code makes a fresh join code: the old one stops working for newcomers, while everyone already in stays and can still reconnect.",
       "steps": [
         "In the lobby, find the \"INVITE YOUR FRIENDS\" card.",
@@ -245,17 +439,33 @@
         "Send the new code to anyone who still has to join."
       ],
       "where": "Lobby ▸ INVITE YOUR FRIENDS ▸ New code",
-      "show_me": {"screen": "lobby", "control": "JoinCode"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "JoinCode"
+      },
       "tip": "Worried about a passed-around code? \"Let people in myself\" makes newcomers wait at the door.",
       "status": "ready",
-      "see_also": ["setup.lobby_let_in", "setup.ts_code_not_current"]
+      "see_also": [
+        "setup.lobby_let_in",
+        "setup.ts_code_not_current"
+      ]
     },
     {
       "id": "setup.reserve_seat",
       "title": "Keep a seat for a regular player",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["reserve seat", "seats", "add a seat", "regular player", "seat by name", "auto seat", "seat color", "player's hero", "remove seat"],
+      "keywords": [
+        "reserve seat",
+        "seats",
+        "add a seat",
+        "regular player",
+        "seat by name",
+        "auto seat",
+        "seat color",
+        "player's hero",
+        "remove seat"
+      ],
       "summary": "Under Seats, add a seat with the character and the player's Lantern name; when they join with that name, they're seated with their hero automatically.",
       "steps": [
         "Open the \"Seats\" tab (Host a game), or \"Edit setup\" ▸ \"Seats\" in the lobby.",
@@ -265,17 +475,32 @@
         "When they join with that name (capitals don't matter), the seat is theirs."
       ],
       "where": "Host a game ▸ Seats (or Lobby ▸ Edit setup ▸ Seats)",
-      "show_me": {"screen": "host", "control": "Tabs"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tabs"
+      },
       "tip": "\"Remove\" on a row takes that seat away.",
       "status": "ready",
-      "see_also": ["setup.join_name", "setup.lobby_cast_party"]
+      "see_also": [
+        "setup.join_name",
+        "setup.lobby_cast_party"
+      ]
     },
     {
       "id": "setup.back_to_lobby_end",
       "title": "Go back to the lobby or end the session",
       "roles": "dm",
       "category": "Hosting",
-      "keywords": ["end session", "stop hosting", "back to lobby", "finish game", "close table", "end the game", "call it a night", "return to lobby"],
+      "keywords": [
+        "end session",
+        "stop hosting",
+        "back to lobby",
+        "finish game",
+        "close table",
+        "end the game",
+        "call it a night",
+        "return to lobby"
+      ],
       "summary": "At the table press Esc (or Menu): Back to the lobby takes everyone with you; End the session closes the table for everyone.",
       "steps": [
         "At the table, press Esc or click \"Menu\".",
@@ -285,18 +510,34 @@
         "In the lobby, \"←  Leave\" then \"Stop hosting\" also ends hosting."
       ],
       "where": "Table ▸ Menu",
-      "show_me": {"screen": "", "control": "Menu"},
+      "show_me": {
+        "screen": "",
+        "control": "Menu"
+      },
       "keys": "Esc",
       "tip": "\"Quit Lantern\" in the same menu disconnects everyone at your table too.",
       "status": "ready",
-      "see_also": ["setup.lobby_start_session", "setup.leave_table"]
+      "see_also": [
+        "setup.lobby_start_session",
+        "setup.leave_table"
+      ]
     },
     {
       "id": "setup.join_game",
       "title": "Join a game with the DM's code",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["join", "join a game", "join code", "connect", "enter code", "paste code", "play with friends", "get in", "invite"],
+      "keywords": [
+        "join",
+        "join a game",
+        "join code",
+        "connect",
+        "enter code",
+        "paste code",
+        "play with friends",
+        "get in",
+        "invite"
+      ],
       "summary": "Click Join a game, let the code fill in (or press Paste), type your name, and click Join the table.",
       "steps": [
         "Copy the code the DM posted in Discord.",
@@ -306,18 +547,36 @@
         "Click \"Join the table\". The lobby opens once you're in."
       ],
       "where": "Main menu ▸ Join a game",
-      "show_me": {"screen": "join", "control": "Paste"},
+      "show_me": {
+        "screen": "join",
+        "control": "Paste"
+      },
       "keys": "Ctrl+V",
       "tip": "You can paste the DM's whole invite message: Lantern finds the code in it.",
       "status": "ready",
-      "see_also": ["setup.join_rejoin", "setup.join_at_door", "setup.ts_couldnt_reach"]
+      "see_also": [
+        "setup.join_rejoin",
+        "setup.join_at_door",
+        "setup.ts_couldnt_reach"
+      ]
     },
     {
       "id": "setup.join_name",
       "title": "Choose your name (and color)",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["name", "your name", "nickname", "change name", "display name", "name chips", "edit names", "color", "colour", "reserved seat"],
+      "keywords": [
+        "name",
+        "your name",
+        "nickname",
+        "change name",
+        "display name",
+        "name chips",
+        "edit names",
+        "color",
+        "colour",
+        "reserved seat"
+      ],
       "summary": "Type it under YOUR NAME on the Join screen or tap a name chip; a seat the DM reserved under that name comes with your hero. In the lobby, change it on your YOU card.",
       "steps": [
         "On the Join screen, type your name under \"YOUR NAME\", or tap a name chip below it.",
@@ -327,17 +586,32 @@
         "The color swatches on the \"YOU\" card change your color."
       ],
       "where": "Join a game ▸ YOUR NAME (or Lobby ▸ YOU)",
-      "show_me": {"screen": "join", "control": "YourName"},
+      "show_me": {
+        "screen": "join",
+        "control": "YourName"
+      },
       "tip": "A dimmed chip is a name already at the table; picking it anyway makes you \"Name (2)\".",
       "status": "ready",
-      "see_also": ["setup.join_game", "setup.reserve_seat"]
+      "see_also": [
+        "setup.join_game",
+        "setup.reserve_seat"
+      ]
     },
     {
       "id": "setup.join_rejoin",
       "title": "Rejoin the table you were just at",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["rejoin", "reconnect", "come back", "join again", "last table", "get my seat back", "back in", "after a crash"],
+      "keywords": [
+        "rejoin",
+        "reconnect",
+        "come back",
+        "join again",
+        "last table",
+        "get my seat back",
+        "back in",
+        "after a crash"
+      ],
       "summary": "On the Join screen, press ↺ Rejoin to reuse the last code that worked; your seat and hero come back with you.",
       "steps": [
         "On the main menu, click \"Join a game\".",
@@ -345,17 +619,32 @@
         "Lantern reuses the code that worked last time and puts you back in your seat."
       ],
       "where": "Join a game ▸ Rejoin",
-      "show_me": {"screen": "join", "control": "Rejoin"},
+      "show_me": {
+        "screen": "join",
+        "control": "Rejoin"
+      },
       "tip": "If the DM has hosted again or pressed New code since, ask for the current code instead.",
       "status": "ready",
-      "see_also": ["setup.ts_code_not_current", "setup.ts_disconnected"]
+      "see_also": [
+        "setup.ts_code_not_current",
+        "setup.ts_disconnected"
+      ]
     },
     {
       "id": "setup.join_at_door",
       "title": "Waiting at the door",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["at the door", "waiting", "let me in", "stuck joining", "waiting for dm", "connecting", "cancel join", "door"],
+      "keywords": [
+        "at the door",
+        "waiting",
+        "let me in",
+        "stuck joining",
+        "waiting for dm",
+        "connecting",
+        "cancel join",
+        "door"
+      ],
       "summary": "\"You're at the door\" means this DM lets people in by hand: wait for them to click Let in, or press Cancel to stop trying.",
       "steps": [
         "After \"Join the table\", a lantern travels the road: the DM's PC, the door, the table.",
@@ -364,17 +653,33 @@
         "Changed your mind? Press \"Cancel\". Nothing is lost; you can try again straight away."
       ],
       "where": "Join a game",
-      "show_me": {"screen": "join", "control": "Cancel"},
+      "show_me": {
+        "screen": "join",
+        "control": "Cancel"
+      },
       "tip": "\"The DM didn't let you in this time.\" means they pressed Turn away: check with them.",
       "status": "ready",
-      "see_also": ["setup.lobby_let_in", "setup.ts_removed"]
+      "see_also": [
+        "setup.lobby_let_in",
+        "setup.ts_removed"
+      ]
     },
     {
       "id": "setup.join_code_check",
       "title": "What the seal and \"The code checks out\" mean",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["code checks out", "seal", "red seal", "gold seal", "code format", "keep going", "characters so far", "valid code", "dashes"],
+      "keywords": [
+        "code checks out",
+        "seal",
+        "red seal",
+        "gold seal",
+        "code format",
+        "keep going",
+        "characters so far",
+        "valid code",
+        "dashes"
+      ],
       "summary": "The seal beside the code box lights a quarter for each group of four characters and turns gold when the code is valid; red means a typo.",
       "steps": [
         "Paste or type the code. Capitals, spaces and dashes don't matter.",
@@ -383,17 +688,32 @@
         "Red seal: a character is missing or mistyped. Copy the code again from the DM's message."
       ],
       "where": "Join a game ▸ JOIN CODE",
-      "show_me": {"screen": "join", "control": "Code"},
+      "show_me": {
+        "screen": "join",
+        "control": "Code"
+      },
       "tip": "A valid code only proves it's typed right: the DM still has to be hosting.",
       "status": "ready",
-      "see_also": ["setup.ts_code_typo", "setup.join_game"]
+      "see_also": [
+        "setup.ts_code_typo",
+        "setup.join_game"
+      ]
     },
     {
       "id": "setup.leave_table",
       "title": "Leave the table (and come back later)",
       "roles": "player",
       "category": "Joining",
-      "keywords": ["leave", "leave table", "exit game", "disconnect", "go home", "quit session", "log off", "come back later"],
+      "keywords": [
+        "leave",
+        "leave table",
+        "exit game",
+        "disconnect",
+        "go home",
+        "quit session",
+        "log off",
+        "come back later"
+      ],
       "summary": "Press Esc at the table and choose Leave the table (or ← Leave in the lobby); your seat is kept and the same code brings you back.",
       "steps": [
         "At the table, press Esc or click \"Menu\", then \"Leave the table\".",
@@ -402,18 +722,34 @@
         "To return, use \"Join a game\" ▸ \"Rejoin\": your seat is kept."
       ],
       "where": "Table ▸ Menu ▸ Leave the table",
-      "show_me": {"screen": "", "control": "Menu"},
+      "show_me": {
+        "screen": "",
+        "control": "Menu"
+      },
       "keys": "Esc",
       "tip": "\"Quit Lantern\" in the same menu leaves the table and closes Lantern.",
       "status": "ready",
-      "see_also": ["setup.join_rejoin"]
+      "see_also": [
+        "setup.join_rejoin"
+      ]
     },
     {
       "id": "setup.lobby_tour",
       "title": "What's in the lobby",
       "roles": "both",
       "category": "Lobby",
-      "keywords": ["lobby", "waiting room", "before the game", "lobby screen", "what is this screen", "status badge", "gathering", "previously on", "recap", "content notes"],
+      "keywords": [
+        "lobby",
+        "waiting room",
+        "before the game",
+        "lobby screen",
+        "what is this screen",
+        "status badge",
+        "gathering",
+        "previously on",
+        "recap",
+        "content notes"
+      ],
       "summary": "The lobby shows the heroes on the left, your YOU card (or the DM's controls) and who's here on the right, and Tonight, Rules and Safety tabs below.",
       "steps": [
         "Top: the campaign's name, the session and day, and a badge such as \"Gathering · 2 of 4 ready\".",
@@ -423,17 +759,34 @@
         "When the DM starts the session, everyone moves to the table by themselves."
       ],
       "where": "Lobby",
-      "show_me": {"screen": "lobby", "control": "Info"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Info"
+      },
       "tip": "DMs: \"Add a test player\" under AT THE TABLE shows you a player's side.",
       "status": "ready",
-      "see_also": ["setup.lobby_pick_hero", "setup.lobby_start_session"]
+      "see_also": [
+        "setup.lobby_pick_hero",
+        "setup.lobby_start_session"
+      ]
     },
     {
       "id": "setup.lobby_pick_hero",
       "title": "Pick your hero in the lobby",
       "roles": "player",
       "category": "Lobby",
-      "keywords": ["pick hero", "choose character", "select hero", "my character", "free hero", "ask the dm", "which hero", "hero card", "my sheet", "seat"],
+      "keywords": [
+        "pick hero",
+        "choose character",
+        "select hero",
+        "my character",
+        "free hero",
+        "ask the dm",
+        "which hero",
+        "hero card",
+        "my sheet",
+        "seat"
+      ],
       "summary": "Click a hero card marked Free to take them; Free · ask the DM means clicking sends the DM a request instead.",
       "steps": [
         "In the lobby, look at the hero cards under \"Choose your hero\".",
@@ -443,17 +796,31 @@
         "Your card then says \"You\". Click it, or \"Open my sheet\", to see your character sheet."
       ],
       "where": "Lobby ▸ hero cards",
-      "show_me": {"screen": "lobby", "control": "Heroes"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Heroes"
+      },
       "tip": "\"Played by …\" cards are taken. Spectators can't take a hero: ask the DM for a seat.",
       "status": "ready",
-      "see_also": ["setup.lobby_cast_party", "setup.lobby_ready"]
+      "see_also": [
+        "setup.lobby_cast_party",
+        "setup.lobby_ready"
+      ]
     },
     {
       "id": "setup.lobby_ready",
       "title": "Tell the DM you're ready",
       "roles": "player",
       "category": "Lobby",
-      "keywords": ["ready", "i'm ready", "ready up", "ready check", "not ready", "waiting to start", "mark ready"],
+      "keywords": [
+        "ready",
+        "i'm ready",
+        "ready up",
+        "ready check",
+        "not ready",
+        "waiting to start",
+        "mark ready"
+      ],
       "summary": "Press I'm ready on your YOU card; press it again (✓ Ready (press to undo)) if you're not ready after all.",
       "steps": [
         "In the lobby, find your \"YOU\" card on the right.",
@@ -462,16 +829,29 @@
         "If the DM sends a ready check, your mark clears: press \"I'm ready\" again."
       ],
       "where": "Lobby ▸ YOU ▸ I'm ready",
-      "show_me": {"screen": "lobby", "control": "Ready"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Ready"
+      },
       "status": "ready",
-      "see_also": ["setup.lobby_start_session"]
+      "see_also": [
+        "setup.lobby_start_session"
+      ]
     },
     {
       "id": "setup.lobby_raise_hand",
       "title": "Raise your hand to get the DM's attention",
       "roles": "both",
       "category": "Lobby",
-      "keywords": ["raise hand", "hand", "get attention", "question for the dm", "lower hand", "ask the dm", "lower all hands"],
+      "keywords": [
+        "raise hand",
+        "hand",
+        "get attention",
+        "question for the dm",
+        "lower hand",
+        "ask the dm",
+        "lower all hands"
+      ],
       "summary": "Press Raise hand on your YOU card: the DM sees ✋ next to your name. Press Lower hand when you're done.",
       "steps": [
         "Player: on your \"YOU\" card, press \"Raise hand\". It becomes \"Lower hand\".",
@@ -480,17 +860,30 @@
         "DM: \"Lower all hands\" under \"AT THE TABLE\" puts every hand down at once."
       ],
       "where": "Lobby ▸ YOU ▸ Raise hand",
-      "show_me": {"screen": "lobby"},
+      "show_me": {
+        "screen": "lobby"
+      },
       "tip": "Raise hand is in the lobby only; at the table, ask in Discord or the chat.",
       "status": "ready",
-      "see_also": ["setup.lobby_step_away"]
+      "see_also": [
+        "setup.lobby_step_away"
+      ]
     },
     {
       "id": "setup.lobby_step_away",
       "title": "Step away for a moment (AFK)",
       "roles": "player",
       "category": "Lobby",
-      "keywords": ["step away", "afk", "away", "brb", "be right back", "short break", "bathroom", "away from keyboard"],
+      "keywords": [
+        "step away",
+        "afk",
+        "away",
+        "brb",
+        "be right back",
+        "short break",
+        "bathroom",
+        "away from keyboard"
+      ],
       "summary": "Press Step away on your YOU card: you're marked away, and your seat and hero stay yours. Press it again when you're back.",
       "steps": [
         "In the lobby, on your \"YOU\" card, press \"Step away\".",
@@ -499,17 +892,33 @@
         "Back? Press \"Step away\" again."
       ],
       "where": "Lobby ▸ YOU ▸ Step away",
-      "show_me": {"screen": "lobby"},
+      "show_me": {
+        "screen": "lobby"
+      },
       "tip": "If the DM set a stand-in for your hero, they may play it while you're away.",
       "status": "ready",
-      "see_also": ["setup.lobby_stand_in", "setup.lobby_raise_hand"]
+      "see_also": [
+        "setup.lobby_stand_in",
+        "setup.lobby_raise_hand"
+      ]
     },
     {
       "id": "setup.lobby_x_card",
       "title": "Tap the X-card",
       "roles": "player",
       "category": "Lobby",
-      "keywords": ["x-card", "x card", "safety", "uncomfortable", "skip scene", "not ok", "content", "anonymous", "safety tool", "stop this"],
+      "keywords": [
+        "x-card",
+        "x card",
+        "safety",
+        "uncomfortable",
+        "skip scene",
+        "not ok",
+        "content",
+        "anonymous",
+        "safety tool",
+        "stop this"
+      ],
       "summary": "Press X-card on your YOU card and confirm: the DM is told someone tapped it, never who, and no explanation is needed.",
       "steps": [
         "In the lobby, on your \"YOU\" card, press \"X-card\".",
@@ -518,17 +927,34 @@
         "No explanation is needed."
       ],
       "where": "Lobby ▸ YOU ▸ X-card",
-      "show_me": {"screen": "lobby", "control": "XCard"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "XCard"
+      },
       "tip": "For now the X-card is in the lobby only; mid-scene, a private message to the DM works too.",
       "status": "ready",
-      "see_also": ["setup.lobby_tour"]
+      "see_also": [
+        "setup.lobby_tour"
+      ]
     },
     {
       "id": "setup.lobby_cast_party",
       "title": "Give out the heroes (cast the party)",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["cast", "assign hero", "give hero", "who plays", "deal heroes", "drag player", "swap heroes", "picked by players", "given by me", "clear heroes", "start over"],
+      "keywords": [
+        "cast",
+        "assign hero",
+        "give hero",
+        "who plays",
+        "deal heroes",
+        "drag player",
+        "swap heroes",
+        "picked by players",
+        "given by me",
+        "clear heroes",
+        "start over"
+      ],
       "summary": "Under Cast the party, click a hero card and pick who plays them, or drag a player chip onto a card; Heroes are: Picked by players / Given by me decides who chooses.",
       "steps": [
         "In the lobby, under \"Cast the party\", set \"Heroes are\" to \"Picked by players\" or \"Given by me\".",
@@ -538,17 +964,33 @@
         "\"More  ▾\" has \"Clear every hero\" and \"Start everyone over with fresh sheets…\"."
       ],
       "where": "Lobby ▸ Cast the party",
-      "show_me": {"screen": "lobby", "control": "CastTools"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "CastTools"
+      },
       "tip": "A card marked \"wants\" means a player asked for that hero.",
       "status": "ready",
-      "see_also": ["setup.lobby_stand_in", "setup.lobby_person_menu", "setup.reserve_seat"]
+      "see_also": [
+        "setup.lobby_stand_in",
+        "setup.lobby_person_menu",
+        "setup.reserve_seat"
+      ]
     },
     {
       "id": "setup.lobby_stand_in",
       "title": "Who plays a hero whose player can't make it",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["absent player", "missing player", "stand-in", "player can't make it", "dm plays hero", "someone else plays", "away player", "background"],
+      "keywords": [
+        "absent player",
+        "missing player",
+        "stand-in",
+        "player can't make it",
+        "dm plays hero",
+        "someone else plays",
+        "away player",
+        "background"
+      ],
       "summary": "Click the hero's card and use Tonight, if their player isn't here: Nobody, Me, the DM, or another player.",
       "steps": [
         "In the lobby, click the absent player's hero card.",
@@ -557,17 +999,31 @@
         "For the table's usual rule, open \"More  ▾\" ▸ \"When a player can't make it…\"."
       ],
       "where": "Lobby ▸ hero card ▸ Tonight, if their player isn't here",
-      "show_me": {"screen": "lobby", "control": "Heroes"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Heroes"
+      },
       "tip": "If a player drops mid-session, Lantern tells the table who plays their hero until they're back.",
       "status": "ready",
-      "see_also": ["setup.lobby_cast_party"]
+      "see_also": [
+        "setup.lobby_cast_party"
+      ]
     },
     {
       "id": "setup.lobby_start_session",
       "title": "Start the session",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["start session", "start game", "begin", "go to the table", "ready check", "start anyway", "everyone ready", "launch"],
+      "keywords": [
+        "start session",
+        "start game",
+        "begin",
+        "go to the table",
+        "ready check",
+        "start anyway",
+        "everyone ready",
+        "launch"
+      ],
       "summary": "Press Start the session on the RUN THE SESSION card; if some players aren't ready, Lantern asks Start anyway? first.",
       "steps": [
         "In the lobby, check \"N of M players ready\" on the \"RUN THE SESSION\" card.",
@@ -576,17 +1032,32 @@
         "Everyone moves to the table. Later, the same button reads \"Back to the table\"."
       ],
       "where": "Lobby ▸ RUN THE SESSION",
-      "show_me": {"screen": "lobby", "control": "Start"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Start"
+      },
       "tip": "The button glows once every player is ready.",
       "status": "ready",
-      "see_also": ["setup.lobby_start_hidden", "setup.back_to_lobby_end"]
+      "see_also": [
+        "setup.lobby_start_hidden",
+        "setup.back_to_lobby_end"
+      ]
     },
     {
       "id": "setup.lobby_start_hidden",
       "title": "Start with the map hidden while you set up",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["hide map", "map hidden", "setting the scene", "prep", "not ready yet", "veil", "reveal the scene", "start hidden"],
+      "keywords": [
+        "hide map",
+        "map hidden",
+        "setting the scene",
+        "prep",
+        "not ready yet",
+        "veil",
+        "reveal the scene",
+        "start hidden"
+      ],
       "summary": "Start with the map hidden… moves everyone to the table but shows \"The DM is setting the scene…\" until you press Reveal the scene.",
       "steps": [
         "In the lobby, click \"Start with the map hidden…\".",
@@ -595,16 +1066,29 @@
         "Place your tokens, then press \"Reveal the scene\" at the table."
       ],
       "where": "Lobby ▸ RUN THE SESSION",
-      "show_me": {"screen": "lobby", "control": "StartHidden"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "StartHidden"
+      },
       "status": "ready",
-      "see_also": ["setup.lobby_start_session"]
+      "see_also": [
+        "setup.lobby_start_session"
+      ]
     },
     {
       "id": "setup.lobby_announce",
       "title": "Send a message to everyone in the lobby",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["announce", "message everyone", "tell players", "broadcast", "lobby message", "say something", "notice to all"],
+      "keywords": [
+        "announce",
+        "message everyone",
+        "tell players",
+        "broadcast",
+        "lobby message",
+        "say something",
+        "notice to all"
+      ],
       "summary": "Type in Say something to everyone… on the RUN THE SESSION card and press Send (or Enter); every player sees it at once.",
       "steps": [
         "In the lobby, find \"Say something to everyone…\" on the \"RUN THE SESSION\" card.",
@@ -613,16 +1097,30 @@
         "For a note that stays at the top of the lobby, set \"Lobby message\" under \"Edit setup\" ▸ \"Table\"."
       ],
       "where": "Lobby ▸ RUN THE SESSION",
-      "show_me": {"screen": "lobby"},
+      "show_me": {
+        "screen": "lobby"
+      },
       "status": "ready",
-      "see_also": ["setup.lobby_edit_setup"]
+      "see_also": [
+        "setup.lobby_edit_setup"
+      ]
     },
     {
       "id": "setup.lobby_let_in",
       "title": "Let people in yourself (the door)",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["let in", "approve", "door", "waiting list", "turn away", "at the door", "admit player", "approve joins", "who's waiting"],
+      "keywords": [
+        "let in",
+        "approve",
+        "door",
+        "waiting list",
+        "turn away",
+        "at the door",
+        "admit player",
+        "approve joins",
+        "who's waiting"
+      ],
       "summary": "Switch on Let people in myself: newcomers wait AT THE DOOR on the WHO CAN JOIN card until you press Let in or Turn away.",
       "steps": [
         "In the lobby's \"WHO CAN JOIN\" card, switch on \"Let people in myself\".",
@@ -631,17 +1129,33 @@
         "Lantern also tells you \"… is at the door. Let them in from the lobby.\""
       ],
       "where": "Lobby ▸ WHO CAN JOIN",
-      "show_me": {"screen": "lobby", "control": "approve_joins"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "approve_joins"
+      },
       "tip": "The door is only in the lobby: mid-session, use Menu ▸ \"Back to the lobby\" to let someone in.",
       "status": "ready",
-      "see_also": ["setup.lobby_who_can_join", "setup.new_code"]
+      "see_also": [
+        "setup.lobby_who_can_join",
+        "setup.new_code"
+      ]
     },
     {
       "id": "setup.lobby_who_can_join",
       "title": "Latecomers, spectators and the number of seats",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["late join", "latecomers", "spectators", "watch only", "player seats", "more seats", "max players", "how many players", "join after start"],
+      "keywords": [
+        "late join",
+        "latecomers",
+        "spectators",
+        "watch only",
+        "player seats",
+        "more seats",
+        "max players",
+        "how many players",
+        "join after start"
+      ],
       "summary": "The WHO CAN JOIN card has Latecomers can join, Spectators can watch, and Player seats (1 to 12; you don't count).",
       "steps": [
         "In the lobby, find the \"WHO CAN JOIN\" card.",
@@ -650,17 +1164,33 @@
         "\"Player seats\": how many players can sit down (1 to 12). You don't count."
       ],
       "where": "Lobby ▸ WHO CAN JOIN",
-      "show_me": {"screen": "lobby", "control": "PlayerSeats"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "PlayerSeats"
+      },
       "tip": "With \"Latecomers can join\" off, latecomers wait at the door. Reconnecting players always get back in.",
       "status": "ready",
-      "see_also": ["setup.ts_table_full", "setup.lobby_let_in"]
+      "see_also": [
+        "setup.ts_table_full",
+        "setup.lobby_let_in"
+      ]
     },
     {
       "id": "setup.lobby_person_menu",
       "title": "Remove someone, block them, or change their role",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["kick", "remove player", "ban", "block", "co-dm", "make spectator", "change role", "give them a hero", "boot"],
+      "keywords": [
+        "kick",
+        "remove player",
+        "ban",
+        "block",
+        "co-dm",
+        "make spectator",
+        "change role",
+        "give them a hero",
+        "boot"
+      ],
       "summary": "Click ⋯ beside a person under AT THE TABLE to give them a hero, make them player, co-DM or spectator, or remove them.",
       "steps": [
         "In the lobby, find the person under \"AT THE TABLE\" and click \"⋯\" beside them.",
@@ -670,16 +1200,29 @@
         "\"Remove and block for this session\" keeps them out until you host again."
       ],
       "where": "Lobby ▸ AT THE TABLE ▸ ⋯",
-      "show_me": {"screen": "lobby"},
+      "show_me": {
+        "screen": "lobby"
+      },
       "status": "ready",
-      "see_also": ["setup.lobby_cast_party", "setup.new_code"]
+      "see_also": [
+        "setup.lobby_cast_party",
+        "setup.new_code"
+      ]
     },
     {
       "id": "setup.lobby_edit_setup",
       "title": "Change the table setup from the lobby",
       "roles": "dm",
       "category": "Lobby",
-      "keywords": ["edit setup", "change rules", "table setup", "change settings mid game", "house rules", "safety settings", "update setup"],
+      "keywords": [
+        "edit setup",
+        "change rules",
+        "table setup",
+        "change settings mid game",
+        "house rules",
+        "safety settings",
+        "update setup"
+      ],
       "summary": "Edit setup on the RUN THE SESSION card opens every setup tab; changes reach everyone at once and are saved for next time.",
       "steps": [
         "In the lobby, press \"Edit setup\" on the \"RUN THE SESSION\" card.",
@@ -688,17 +1231,32 @@
         "Press \"Done\"."
       ],
       "where": "Lobby ▸ Edit setup",
-      "show_me": {"screen": "lobby", "control": "EditSetup"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "EditSetup"
+      },
       "tip": "Connection changes (port, address) only take effect the next time you host.",
       "status": "ready",
-      "see_also": ["setup.host_setup_tabs", "setup.change_port"]
+      "see_also": [
+        "setup.host_setup_tabs",
+        "setup.change_port"
+      ]
     },
     {
       "id": "setup.reach_status",
       "title": "Can friends reach me? (the line under the code)",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["can friends join", "reach", "internet", "home network only", "connection status", "router opened the door", "tick", "friends anywhere can join"],
+      "keywords": [
+        "can friends join",
+        "reach",
+        "internet",
+        "home network only",
+        "connection status",
+        "router opened the door",
+        "tick",
+        "friends anywhere can join"
+      ],
       "summary": "Under the join code, \"Friends anywhere can join with this code.\" is what you want; other lines say what's in the way, and Connection help explains the fix.",
       "steps": [
         "In the lobby, read the line under the code on the \"INVITE YOUR FRIENDS\" card.",
@@ -708,35 +1266,74 @@
         "A shared provider address, or a router behind a router: see that topic."
       ],
       "where": "Lobby ▸ INVITE YOUR FRIENDS",
-      "show_me": {"screen": "lobby", "control": "Reach"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Reach"
+      },
       "status": "ready",
-      "see_also": ["setup.upnp", "setup.port_forward", "setup.cgnat"]
+      "see_also": [
+        "setup.upnp",
+        "setup.port_forward",
+        "setup.cgnat"
+      ]
     },
     {
       "id": "setup.upnp",
       "title": "Let Lantern open your router (UPnP)",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["upnp", "router", "open port", "automatic port", "nat", "router settings", "open the door", "ask my router"],
+      "keywords": [
+        "upnp",
+        "router",
+        "open port",
+        "automatic port",
+        "nat",
+        "router settings",
+        "open the door",
+        "ask my router"
+      ],
       "summary": "With Ask my router to open the port on (the default), Lantern asks your home router to forward its port while you host; if the router says no, switch UPnP on.",
       "steps": [
         "Keep \"Ask my router to open the port\" on under the \"Connection\" tab (it's on by default).",
         "Host. \"Your router opened the door: friends anywhere can join…\" means it worked.",
         "If not, open your router's page in a browser (often http://192.168.0.1 or http://192.168.1.1).",
-        "Find UPnP (often under Advanced, NAT or WAN), switch it on, save, then host again."
+        "Find UPnP (often under Advanced, NAT or WAN), switch it on, save, then host again.",
+        "Lantern talks only to your home router, and removes the forward when you stop hosting."
       ],
       "where": "Host a game ▸ Connection",
-      "show_me": {"screen": "host", "control": "Tabs"},
-      "tip": "Lantern talks only to the router in your home, and removes the forward when you stop hosting.",
+      "show_me": {
+        "screen": "host",
+        "control": "Tabs"
+      },
+      "tip": "Coming soon: \"Fix it\" will ask your router again, or open the guide if it still says no.",
       "status": "ready",
-      "see_also": ["setup.port_forward", "setup.reach_status"]
+      "see_also": [
+        "setup.port_forward",
+        "setup.reach_status"
+      ],
+      "fix_it": {
+        "cases": [
+          "no_upnp"
+        ],
+        "does": "Asks the router again; if it still says no, opens the forwarding guide with this PC's address filled in.",
+        "status": "coming"
+      }
     },
     {
       "id": "setup.port_forward",
       "title": "Forward port 24850 by hand",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["port forwarding", "forward port", "24850", "udp", "virtual server", "router setup", "open port manually", "dhcp reservation"],
+      "keywords": [
+        "port forwarding",
+        "forward port",
+        "24850",
+        "udp",
+        "virtual server",
+        "router setup",
+        "open port manually",
+        "dhcp reservation"
+      ],
       "summary": "On your router's page add a rule: UDP, outside and inside port 24850, to this PC's address. Then check it with the Connection Doctor.",
       "steps": [
         "Open your router's settings page (often http://192.168.0.1 or http://192.168.1.1).",
@@ -748,32 +1345,73 @@
       "where": "Your router's settings page",
       "tip": "This PC's address is shown in \"Connection help\" and in the Connection Doctor (\"This PC\").",
       "status": "ready",
-      "see_also": ["setup.doctor_dm", "setup.change_port", "setup.upnp"]
+      "see_also": [
+        "setup.doctor_dm",
+        "setup.change_port",
+        "setup.upnp"
+      ],
+      "fix_it": {
+        "cases": [
+          "no_upnp"
+        ],
+        "does": "Explains the one router step only you can do, with this PC's address filled in.",
+        "status": "coming"
+      }
     },
     {
       "id": "setup.firewall",
       "title": "Let Lantern through Windows Firewall",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["firewall", "windows firewall", "allow access", "windows security", "blocked", "private and public", "network access", "lantern_firewall"],
+      "keywords": [
+        "firewall",
+        "windows firewall",
+        "allow access",
+        "windows security",
+        "blocked",
+        "private and public",
+        "network access",
+        "lantern_firewall"
+      ],
       "summary": "Tick Allow Lantern through Windows Firewall when installing, or tick Private and Public and click Allow when Windows asks the first time you host.",
       "steps": [
         "When installing, tick \"Allow Lantern through Windows Firewall\" (Windows asks permission once).",
         "Skipped it? The first time you host, Windows asks: tick Private and Public, then click Allow.",
         "Said no? Open %LOCALAPPDATA%\\Programs\\Lantern, right-click lantern_firewall.cmd, Run as administrator.",
-        "The Connection Doctor's step \"The firewall lets Lantern in\" checks for the rule."
+        "The Connection Doctor's step \"The firewall lets Lantern in\" checks for the rule.",
+        "Only the DM needs this; players can leave it unticked."
       ],
       "where": "Installer ▸ Hosting (or Windows' first prompt)",
-      "tip": "Only the DM needs this; players can leave it unticked.",
+      "tip": "Coming soon: \"Fix it\" will add the firewall rule for you; Windows asks permission once.",
       "status": "ready",
-      "see_also": ["setup.install", "setup.doctor_dm"]
+      "see_also": [
+        "setup.install",
+        "setup.doctor_dm"
+      ],
+      "fix_it": {
+        "cases": [
+          "firewall"
+        ],
+        "does": "Adds Lantern's Windows Firewall rule (Windows asks permission once).",
+        "status": "coming"
+      }
     },
     {
       "id": "setup.cgnat",
       "title": "Shared provider address (CGNAT) or a router behind a router",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["cgnat", "carrier-grade nat", "shared address", "double nat", "router behind router", "bridge mode", "public ipv4", "internet provider", "modem"],
+      "keywords": [
+        "cgnat",
+        "carrier-grade nat",
+        "shared address",
+        "double nat",
+        "router behind router",
+        "bridge mode",
+        "public ipv4",
+        "internet provider",
+        "modem"
+      ],
       "summary": "A shared address (carrier-grade NAT) can't be fixed on the router: ask your provider for a public IPv4 address, use IPv6, or a virtual network. Behind two routers: bridge mode.",
       "steps": [
         "\"Your internet provider shares your address…\": ask your provider for a public IPv4 address.",
@@ -783,16 +1421,44 @@
         "Meanwhile, friends on your home network can still join."
       ],
       "where": "Lobby ▸ INVITE YOUR FRIENDS",
-      "show_me": {"screen": "lobby", "control": "Reach"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Reach"
+      },
       "status": "ready",
-      "see_also": ["setup.change_port", "setup.doctor_dm"]
+      "see_also": [
+        "setup.ts_ipv6",
+        "setup.change_port",
+        "setup.doctor_dm"
+      ],
+      "fix_it": {
+        "cases": [
+          "cgnat",
+          "double_nat",
+          "ipv6_fallback"
+        ],
+        "does": "Switches the join code to IPv6 when both sides have it; otherwise says what to ask your provider.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: \"Fix it\" will switch the join code to IPv6 when you and your friends have it."
     },
     {
       "id": "setup.change_port",
       "title": "Change the port or the address in the join code",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["port", "change port", "address", "custom address", "vpn", "virtual network", "ipv6", "home network only", "address in the join code", "lan"],
+      "keywords": [
+        "port",
+        "change port",
+        "address",
+        "custom address",
+        "vpn",
+        "virtual network",
+        "ipv6",
+        "home network only",
+        "address in the join code",
+        "lan"
+      ],
       "summary": "Under the Connection tab: Port (24850 by default) and Address in the join code (automatic, internet, home network, this PC, or an address you type).",
       "steps": [
         "Open the \"Connection\" tab (Host a game, or \"Edit setup\" in the lobby).",
@@ -802,17 +1468,32 @@
         "Stop hosting and host again: connection changes apply the next time you host."
       ],
       "where": "Host a game ▸ Connection",
-      "show_me": {"screen": "host", "control": "Tabs"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tabs"
+      },
       "tip": "\"This PC only (testing)\" lets nobody else in.",
       "status": "ready",
-      "see_also": ["setup.port_forward", "setup.cgnat"]
+      "see_also": [
+        "setup.port_forward",
+        "setup.cgnat"
+      ]
     },
     {
       "id": "setup.doctor_player",
       "title": "Check your connection with the Connection Doctor",
       "roles": "player",
       "category": "Router and connection",
-      "keywords": ["connection doctor", "can't join", "check connection", "diagnose", "network test", "why can't i connect", "troubleshoot", "doctor"],
+      "keywords": [
+        "connection doctor",
+        "can't join",
+        "check connection",
+        "diagnose",
+        "network test",
+        "why can't i connect",
+        "troubleshoot",
+        "doctor"
+      ],
       "summary": "When joining fails, press Open Connection Doctor on the Join screen: it checks the code, your network and whether the DM's PC answers.",
       "steps": [
         "Try to join. If it fails, press \"Open Connection Doctor\" under the message.",
@@ -822,17 +1503,31 @@
         "Fixed something? Press \"Run checks again\"."
       ],
       "where": "Join a game ▸ Open Connection Doctor",
-      "show_me": {"screen": "join"},
+      "show_me": {
+        "screen": "join"
+      },
       "tip": "It contacts nothing except the DM's PC.",
       "status": "ready",
-      "see_also": ["setup.doctor_results", "setup.ts_couldnt_reach"]
+      "see_also": [
+        "setup.doctor_results",
+        "setup.ts_couldnt_reach"
+      ]
     },
     {
       "id": "setup.doctor_dm",
       "title": "Check that friends can reach you (Connection check)",
       "roles": "dm",
       "category": "Router and connection",
-      "keywords": ["connection check", "connection doctor", "test hosting", "router test", "port test", "can friends connect", "network check", "diagnose"],
+      "keywords": [
+        "connection check",
+        "connection doctor",
+        "test hosting",
+        "router test",
+        "port test",
+        "can friends connect",
+        "network check",
+        "diagnose"
+      ],
       "summary": "Settings ▸ About ▸ Connection check runs seven steps from your network to your router and outside address, each with how to fix it.",
       "steps": [
         "Before you host: main menu ▸ \"Settings\" ▸ \"About\" tab ▸ \"Connection check\".",
@@ -842,17 +1537,34 @@
         "Fix it, then press \"Run checks again\"."
       ],
       "where": "Settings ▸ About ▸ Connection check",
-      "show_me": {"screen": "settings", "control": "ConnectionCheck"},
+      "show_me": {
+        "screen": "settings",
+        "control": "ConnectionCheck"
+      },
       "tip": "Run it before hosting: while you host, step 2 can say the port is in use, because Lantern itself is using it.",
       "status": "ready",
-      "see_also": ["setup.doctor_results", "setup.port_forward", "setup.firewall"]
+      "see_also": [
+        "setup.doctor_results",
+        "setup.port_forward",
+        "setup.firewall"
+      ]
     },
     {
       "id": "setup.doctor_results",
       "title": "What PASSED, WARNING and FAILED mean (and Copy report)",
       "roles": "both",
       "category": "Router and connection",
-      "keywords": ["passed", "warning", "failed", "skipped", "unknown", "doctor results", "copy report", "how to fix", "connection report"],
+      "keywords": [
+        "passed",
+        "warning",
+        "failed",
+        "skipped",
+        "unknown",
+        "doctor results",
+        "copy report",
+        "how to fix",
+        "connection report"
+      ],
       "summary": "Each Connection Doctor step shows PASSED, WARNING, FAILED, SKIPPED or UNKNOWN with a HOW TO FIX note; Copy report copies it all.",
       "steps": [
         "PASSED: that step is fine.",
@@ -863,14 +1575,25 @@
       ],
       "where": "Connection doctor",
       "status": "ready",
-      "see_also": ["setup.doctor_player", "setup.doctor_dm"]
+      "see_also": [
+        "setup.doctor_player",
+        "setup.doctor_dm"
+      ]
     },
     {
       "id": "setup.campaign_create",
       "title": "Create a new campaign",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["new campaign", "create campaign", "start campaign", "first campaign", "make campaign", "campaign", "rules edition"],
+      "keywords": [
+        "new campaign",
+        "create campaign",
+        "start campaign",
+        "first campaign",
+        "make campaign",
+        "campaign",
+        "rules edition"
+      ],
       "summary": "Host a game ▸ New campaign (or Create your first campaign): type a name, pick the Rules, click Create, then Open it.",
       "steps": [
         "On the main menu, click \"Host a game\".",
@@ -879,17 +1602,33 @@
         "Click \"Create\", then \"Open\" on its row to set up tonight's table."
       ],
       "where": "Main menu ▸ Host a game ▸ New campaign",
-      "show_me": {"screen": "campaigns", "control": "New"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "New"
+      },
       "tip": "Everything after that is saved as you play.",
       "status": "ready",
-      "see_also": ["setup.host_game", "setup.campaign_open_save"]
+      "see_also": [
+        "setup.host_game",
+        "setup.campaign_open_save"
+      ]
     },
     {
       "id": "setup.campaign_open_save",
       "title": "Open a campaign (and why there's no Save button)",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["save", "save game", "save button", "load game", "open campaign", "autosave", "is it saved", "recover", "continue campaign"],
+      "keywords": [
+        "save",
+        "save game",
+        "save button",
+        "load game",
+        "open campaign",
+        "autosave",
+        "is it saved",
+        "recover",
+        "continue campaign"
+      ],
       "summary": "Everything is saved the moment it happens, so there's no Save button: click Open on a campaign (or Continue on the main menu) to carry on.",
       "steps": [
         "On the main menu, click \"Continue “…”\", or \"Host a game\" ▸ \"Open\" on the campaign's row.",
@@ -898,17 +1637,34 @@
         "Each row shows when it was last played, its size and how many backups it has."
       ],
       "where": "Host a game ▸ Open",
-      "show_me": {"screen": "campaigns", "control": "Open"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Open"
+      },
       "tip": "\"Open now\" on a row marks the campaign that's in use.",
       "status": "ready",
-      "see_also": ["setup.backups", "setup.time_machine_open"]
+      "see_also": [
+        "setup.backups",
+        "setup.time_machine_open"
+      ]
     },
     {
       "id": "setup.backups",
       "title": "Set up backups and a mirror folder",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["backup", "backups", "mirror folder", "onedrive", "google drive", "dropbox", "cloud backup", "how often", "keep backups", "off-site"],
+      "keywords": [
+        "backup",
+        "backups",
+        "mirror folder",
+        "onedrive",
+        "google drive",
+        "dropbox",
+        "cloud backup",
+        "how often",
+        "keep backups",
+        "off-site"
+      ],
       "summary": "Backups… on the Campaigns screen sets how often backups are made (every 60 minutes by default), how many are kept (30), and an optional mirror folder.",
       "steps": [
         "On the Campaigns screen, click \"Backups…\" in the top bar.",
@@ -917,17 +1673,33 @@
         "Click \"Close\". \"Turn off\" stops the mirror copies."
       ],
       "where": "Host a game ▸ Backups…",
-      "show_me": {"screen": "campaigns", "control": "Backups"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Backups"
+      },
       "tip": "A backup is also made when the campaign closes after play: when you quit Lantern or open another campaign.",
       "status": "ready",
-      "see_also": ["setup.restore_backup", "setup.campaign_export_import"]
+      "see_also": [
+        "setup.restore_backup",
+        "setup.campaign_export_import"
+      ]
     },
     {
       "id": "setup.campaign_export_import",
       "title": "Export or import a campaign (.lantern file)",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["export", "import", ".lantern", "share campaign", "move to new pc", "campaign file", "transfer", "new computer", "send campaign"],
+      "keywords": [
+        "export",
+        "import",
+        ".lantern",
+        "share campaign",
+        "move to new pc",
+        "campaign file",
+        "transfer",
+        "new computer",
+        "send campaign"
+      ],
       "summary": "Export… on a campaign's row saves it as one .lantern file; Import… in the top bar adds a .lantern file as a campaign.",
       "steps": [
         "On the Campaigns screen, click \"Export…\" on the campaign's row.",
@@ -936,17 +1708,30 @@
         "Pick the .lantern file. It joins the list (a name already in use gets \"(imported)\")."
       ],
       "where": "Host a game ▸ Export… / Import…",
-      "show_me": {"screen": "campaigns", "control": "Import"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Import"
+      },
       "tip": "Moving to a new PC? Export each campaign, then import them there.",
       "status": "ready",
-      "see_also": ["setup.restore_backup", "setup.campaign_duplicate"]
+      "see_also": [
+        "setup.restore_backup",
+        "setup.campaign_duplicate"
+      ]
     },
     {
       "id": "setup.campaign_duplicate",
       "title": "Make a copy of a campaign",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["duplicate", "copy campaign", "test copy", "try something", "clone", "experiment"],
+      "keywords": [
+        "duplicate",
+        "copy campaign",
+        "test copy",
+        "try something",
+        "clone",
+        "experiment"
+      ],
       "summary": "Duplicate on a campaign's row makes a full copy named \"… (copy)\", to try things out without touching the real one.",
       "steps": [
         "On the Campaigns screen, click \"Duplicate\" on the campaign's row.",
@@ -954,17 +1739,31 @@
         "Open the copy to experiment; the original isn't touched."
       ],
       "where": "Host a game ▸ Duplicate",
-      "show_me": {"screen": "campaigns", "control": "Duplicate"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Duplicate"
+      },
       "tip": "The copy doesn't include the original's backups.",
       "status": "ready",
-      "see_also": ["setup.campaign_export_import"]
+      "see_also": [
+        "setup.campaign_export_import"
+      ]
     },
     {
       "id": "setup.campaign_delete",
       "title": "Delete a campaign (and get it back)",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["delete campaign", "remove campaign", "trash", "undo delete", "deleted by accident", "restore deleted", "get back campaign", "campaign is open"],
+      "keywords": [
+        "delete campaign",
+        "remove campaign",
+        "trash",
+        "undo delete",
+        "deleted by accident",
+        "restore deleted",
+        "get back campaign",
+        "campaign is open"
+      ],
       "summary": "Delete moves a campaign to Lantern's trash at once; press Undo in the message to bring it back.",
       "steps": [
         "On the Campaigns screen, click \"Delete\" on the campaign's row.",
@@ -973,17 +1772,28 @@
         "\"That campaign is open\"? Open a different campaign first, or restart Lantern, then delete."
       ],
       "where": "Host a game ▸ Delete",
-      "show_me": {"screen": "campaigns", "control": "Delete"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Delete"
+      },
       "tip": "Unsure? Export… it first: once the message is gone there's no button to bring it back.",
       "status": "ready",
-      "see_also": ["setup.campaign_export_import"]
+      "see_also": [
+        "setup.campaign_export_import"
+      ]
     },
     {
       "id": "setup.campaign_rename",
       "title": "Rename a campaign",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["rename campaign", "change campaign name", "campaign title", "wrong name", "typo in name"],
+      "keywords": [
+        "rename campaign",
+        "change campaign name",
+        "campaign title",
+        "wrong name",
+        "typo in name"
+      ],
       "summary": "Renaming a campaign in the Campaigns list isn't built yet. Meanwhile, the name players see comes from Campaign name under the Table tab.",
       "steps": [
         "Open the campaign and go to the \"Table\" tab (Host a game, or \"Edit setup\" in the lobby).",
@@ -991,35 +1801,71 @@
         "The Campaigns list keeps the name it was created with for now."
       ],
       "where": "Host a game ▸ Table ▸ Campaign name",
-      "show_me": {"screen": "host", "control": "Tabs"},
+      "show_me": {
+        "screen": "host",
+        "control": "Tabs"
+      },
       "status": "coming",
-      "see_also": ["setup.host_setup_tabs"]
+      "see_also": [
+        "setup.host_setup_tabs"
+      ]
     },
     {
       "id": "setup.restore_backup",
       "title": "Restore a campaign from a backup",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["restore backup", "load backup", "backup file", "corrupted", "lost campaign", "old version", "recover campaign", "go back to backup"],
+      "keywords": [
+        "restore backup",
+        "load backup",
+        "backup file",
+        "corrupted",
+        "lost campaign",
+        "old version",
+        "recover campaign",
+        "go back to backup"
+      ],
       "summary": "Backups are .lantern files: click Import… and pick one. It's added as a separate campaign, so nothing is overwritten.",
       "steps": [
         "On the Campaigns screen, click \"Import…\".",
         "Go to %APPDATA%\\Lantern\\campaigns: each campaign's folder has a \"backups\" folder, files named by date.",
         "Or pick a copy from your mirror folder (inside its \"Lantern\" folder).",
-        "The backup is added as its own campaign; the current one isn't touched."
+        "The backup is added as its own campaign; the current one isn't touched.",
+        "To go back to a moment in the current campaign, the Time Machine is quicker."
       ],
       "where": "Host a game ▸ Import…",
-      "show_me": {"screen": "campaigns", "control": "Import"},
-      "tip": "To go back to a moment in the current campaign, the Time Machine is quicker.",
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Import"
+      },
+      "tip": "Coming soon: restoring any backup in two clicks, straight from the Campaigns screen.",
       "status": "ready",
-      "see_also": ["setup.backups", "setup.time_machine_restore"]
+      "see_also": [
+        "setup.backups",
+        "setup.time_machine_restore"
+      ],
+      "fix_it": {
+        "cases": [
+          "restore_backup"
+        ],
+        "does": "Restores any backup in two clicks, without overwriting anything.",
+        "status": "coming"
+      }
     },
     {
       "id": "setup.dm_pack",
       "title": "Load the DM campaign pack",
       "roles": "dm",
       "category": "Campaigns and saves",
-      "keywords": ["dm pack", "campaign pack", ".lanterndm", "load dm campaign pack", "private campaign files", "dm files", "world data"],
+      "keywords": [
+        "dm pack",
+        "campaign pack",
+        ".lanterndm",
+        "load dm campaign pack",
+        "private campaign files",
+        "dm files",
+        "world data"
+      ],
       "summary": "Campaigns screen ▸ Load DM campaign pack… and pick the .lanterndm file: Lantern checks it, unpacks it and shows what was loaded.",
       "steps": [
         "On the main menu, click \"Host a game\" to open the Campaigns screen.",
@@ -1028,17 +1874,32 @@
         "A newer pack loads the same way and replaces the old one (the old copy is kept)."
       ],
       "where": "Host a game ▸ Load DM campaign pack…",
-      "show_me": {"screen": "campaigns", "control": "DmPack"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "DmPack"
+      },
       "tip": "Keep the pack to yourself. The button is hidden while this PC is joined to someone else's table.",
       "status": "ready",
-      "see_also": ["setup.campaign_create"]
+      "see_also": [
+        "setup.campaign_create"
+      ]
     },
     {
       "id": "setup.time_machine_open",
       "title": "Open the Time Machine and read the history",
       "roles": "dm",
       "category": "Time machine",
-      "keywords": ["time machine", "history", "past sessions", "what happened", "action log", "go back in time", "log", "sessions", "show actions"],
+      "keywords": [
+        "time machine",
+        "history",
+        "past sessions",
+        "what happened",
+        "action log",
+        "go back in time",
+        "log",
+        "sessions",
+        "show actions"
+      ],
       "summary": "Time Machine on a campaign's row lists every session, checkpoint and action; click any moment to see the table as it was then.",
       "steps": [
         "On the main menu, click \"Host a game\", then \"Time Machine\" on the campaign's row.",
@@ -1047,17 +1908,33 @@
         "Click any moment: the right side shows the table just after it, and what's different from now."
       ],
       "where": "Host a game ▸ Time Machine",
-      "show_me": {"screen": "campaigns", "control": "TimeMachine"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "TimeMachine"
+      },
       "tip": "\"The very start\" at the top is the campaign before anything happened.",
       "status": "ready",
-      "see_also": ["setup.time_machine_restore", "setup.time_machine_checkpoint"]
+      "see_also": [
+        "setup.time_machine_restore",
+        "setup.time_machine_checkpoint"
+      ]
     },
     {
       "id": "setup.time_machine_restore",
       "title": "Restore a past moment",
       "roles": "dm",
       "category": "Time machine",
-      "keywords": ["restore", "rewind", "go back", "roll back", "undo a session", "revert", "restore to this moment", "time travel", "load earlier"],
+      "keywords": [
+        "restore",
+        "rewind",
+        "go back",
+        "roll back",
+        "undo a session",
+        "revert",
+        "restore to this moment",
+        "time travel",
+        "load earlier"
+      ],
       "summary": "Click a moment in the Time Machine and press Restore to this moment: a new timeline starts there and nothing is deleted. Undo in the message switches back.",
       "steps": [
         "Open the Time Machine for your campaign.",
@@ -1066,17 +1943,31 @@
         "Your old timeline is kept in the \"Timeline\" menu; \"Undo\" in the message switches back."
       ],
       "where": "Time Machine ▸ Restore to this moment",
-      "show_me": {"screen": "campaigns", "control": "TimeMachine"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "TimeMachine"
+      },
       "tip": "If the campaign is open at your table, the table moves to that moment too.",
       "status": "ready",
-      "see_also": ["setup.time_machine_timelines", "setup.undo_redo"]
+      "see_also": [
+        "setup.time_machine_timelines",
+        "setup.undo_redo"
+      ]
     },
     {
       "id": "setup.time_machine_checkpoint",
       "title": "Bookmark a moment with a checkpoint",
       "roles": "dm",
       "category": "Time machine",
-      "keywords": ["checkpoint", "bookmark", "save point", "mark a moment", "name checkpoint", "rename checkpoint", "before the boss"],
+      "keywords": [
+        "checkpoint",
+        "bookmark",
+        "save point",
+        "mark a moment",
+        "name checkpoint",
+        "rename checkpoint",
+        "before the boss"
+      ],
       "summary": "In the Time Machine, click a moment and press Name a checkpoint here… to bookmark it; checkpoints show with ◆ and a Rename button.",
       "steps": [
         "Open the Time Machine and click a moment under \"History\".",
@@ -1085,16 +1976,30 @@
         "\"Rename\" beside a checkpoint changes its name."
       ],
       "where": "Time Machine ▸ Name a checkpoint here…",
-      "show_me": {"screen": "campaigns", "control": "TimeMachine"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "TimeMachine"
+      },
       "status": "ready",
-      "see_also": ["setup.time_machine_restore"]
+      "see_also": [
+        "setup.time_machine_restore"
+      ]
     },
     {
       "id": "setup.time_machine_timelines",
       "title": "Switch between timelines",
       "roles": "dm",
       "category": "Time machine",
-      "keywords": ["timeline", "timelines", "branch", "switch timeline", "alternate timeline", "restored timeline", "old timeline", "on a restored timeline"],
+      "keywords": [
+        "timeline",
+        "timelines",
+        "branch",
+        "switch timeline",
+        "alternate timeline",
+        "restored timeline",
+        "old timeline",
+        "on a restored timeline"
+      ],
       "summary": "Every restore adds a timeline and none is ever deleted; pick one from the Timeline menu at the top of the Time Machine to switch.",
       "steps": [
         "Open the Time Machine for your campaign.",
@@ -1103,16 +2008,32 @@
         "The Campaigns list says \"on a restored timeline\" when a campaign isn't on its first one."
       ],
       "where": "Time Machine ▸ Timeline",
-      "show_me": {"screen": "campaigns", "control": "TimeMachine"},
+      "show_me": {
+        "screen": "campaigns",
+        "control": "TimeMachine"
+      },
       "status": "ready",
-      "see_also": ["setup.time_machine_restore"]
+      "see_also": [
+        "setup.time_machine_restore"
+      ]
     },
     {
       "id": "setup.undo_redo",
       "title": "Undo and redo (Ctrl+Z, Ctrl+Y)",
       "roles": "both",
       "category": "Time machine",
-      "keywords": ["undo", "redo", "ctrl+z", "ctrl+y", "take back", "mistake", "oops", "revert", "nothing to undo", "can't undo"],
+      "keywords": [
+        "undo",
+        "redo",
+        "ctrl+z",
+        "ctrl+y",
+        "take back",
+        "mistake",
+        "oops",
+        "revert",
+        "nothing to undo",
+        "can't undo"
+      ],
       "summary": "At a table, Ctrl+Z takes back your last action and Ctrl+Y puts it back; the DM can take back anyone's.",
       "steps": [
         "Press Ctrl+Z to take back your last action. On the table, Ctrl+Shift+Z redoes.",
@@ -1125,14 +2046,27 @@
       "keys": "Ctrl+Z / Ctrl+Y",
       "tip": "For bigger jumps back, the DM has the Time Machine.",
       "status": "ready",
-      "see_also": ["setup.time_machine_restore", "settings.keys_everywhere"]
+      "see_also": [
+        "setup.time_machine_restore",
+        "settings.keys_everywhere"
+      ]
     },
     {
       "id": "setup.ts_friend_cant_connect",
       "title": "A friend can't connect to my game",
       "roles": "dm",
       "category": "Troubleshooting",
-      "keywords": ["friend can't connect", "can't join", "players can't join", "nobody can join", "connection failed", "timeout", "not working", "can't reach me", "hosting problem"],
+      "keywords": [
+        "friend can't connect",
+        "can't join",
+        "players can't join",
+        "nobody can join",
+        "connection failed",
+        "timeout",
+        "not working",
+        "can't reach me",
+        "hosting problem"
+      ],
       "summary": "Make sure they have tonight's code, read the line under your code, then work through Connection help and the Connection Doctor.",
       "steps": [
         "Make sure they pasted tonight's code: each time you host, the code is new.",
@@ -1142,16 +2076,43 @@
         "Still stuck? Run \"Connection check\" (Settings ▸ About) before hosting; fix the first FAILED step."
       ],
       "where": "Lobby ▸ INVITE YOUR FRIENDS ▸ Connection help",
-      "show_me": {"screen": "lobby", "control": "Reach"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "Reach"
+      },
       "status": "ready",
-      "see_also": ["setup.reach_status", "setup.firewall", "setup.doctor_dm", "setup.cgnat"]
+      "see_also": [
+        "setup.reach_status",
+        "setup.firewall",
+        "setup.doctor_dm",
+        "setup.cgnat"
+      ],
+      "fix_it": {
+        "cases": [
+          "friends_cant_reach",
+          "firewall",
+          "no_upnp"
+        ],
+        "does": "Checks the firewall, router and address, and applies what it can: firewall rule, router retry, new port.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: \"Fix it\" in the lobby will run these checks and apply what it can."
     },
     {
       "id": "setup.ts_couldnt_reach",
       "title": "\"Couldn't reach the DM's PC\"",
       "roles": "player",
       "category": "Troubleshooting",
-      "keywords": ["couldn't reach", "can't connect", "timeout", "connection failed", "turned the connection down", "dm not hosting", "join failed", "can't join"],
+      "keywords": [
+        "couldn't reach",
+        "can't connect",
+        "timeout",
+        "connection failed",
+        "turned the connection down",
+        "dm not hosting",
+        "join failed",
+        "can't join"
+      ],
       "summary": "Usually the DM isn't hosting right now, or their router or firewall isn't letting Lantern through yet: check with the DM, then use the Connection Doctor.",
       "steps": [
         "Ask the DM whether they're hosting right now (their lobby is open).",
@@ -1161,34 +2122,79 @@
         "The DM can press \"Connection help\" in their lobby."
       ],
       "where": "Join a game",
-      "show_me": {"screen": "join"},
+      "show_me": {
+        "screen": "join"
+      },
       "status": "ready",
-      "see_also": ["setup.doctor_player", "setup.ts_code_not_current"]
+      "see_also": [
+        "setup.doctor_player",
+        "setup.ts_code_not_current"
+      ],
+      "fix_it": {
+        "cases": [
+          "cant_reach"
+        ],
+        "does": "Tries again, checks this PC's side, and says the one thing to ask the DM.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: a \"Fix it\" button on the Join screen will retry and check this for you."
     },
     {
       "id": "setup.ts_code_not_current",
       "title": "\"That join code isn't current any more\" (the DM pressed New code)",
       "roles": "player",
       "category": "Troubleshooting",
-      "keywords": ["code isn't current", "old code", "new code", "code doesn't work", "expired code", "last week's code", "rejoin failed", "dm made a new code"],
+      "keywords": [
+        "code isn't current",
+        "old code",
+        "new code",
+        "code doesn't work",
+        "expired code",
+        "last week's code",
+        "rejoin failed",
+        "dm made a new code"
+      ],
       "summary": "The DM made a new code (with New code, or by hosting again): ask for the current code and paste that.",
       "steps": [
         "Ask the DM in Discord for the current code (\"Copy code\" in their lobby).",
         "On the Join screen, clear the code box and paste the new code.",
-        "Click \"Join the table\". Within the same session you get your old seat back."
+        "Click \"Join the table\". Within the same session you get your old seat back.",
+        "The code changes every time the DM hosts, so last session's code never works."
       ],
       "where": "Join a game",
-      "show_me": {"screen": "join", "control": "Code"},
-      "tip": "The code changes every time the DM hosts, so last session's code never works.",
+      "show_me": {
+        "screen": "join",
+        "control": "Code"
+      },
+      "tip": "Coming soon: a \"Fix it\" button will join with the new code the moment you copy it.",
       "status": "ready",
-      "see_also": ["setup.join_rejoin", "setup.new_code"]
+      "see_also": [
+        "setup.join_rejoin",
+        "setup.new_code"
+      ],
+      "fix_it": {
+        "cases": [
+          "stale_code"
+        ],
+        "does": "Explains that only the DM can give the current code, and joins as soon as it's pasted.",
+        "status": "coming"
+      }
     },
     {
       "id": "setup.ts_code_typo",
       "title": "\"That code doesn't check out\" (wrong or mistyped code)",
       "roles": "player",
       "category": "Troubleshooting",
-      "keywords": ["wrong code", "invalid code", "code doesn't check out", "typo", "isn't a lantern join code", "code too short", "bad code", "newer version"],
+      "keywords": [
+        "wrong code",
+        "invalid code",
+        "code doesn't check out",
+        "typo",
+        "isn't a lantern join code",
+        "code too short",
+        "bad code",
+        "newer version"
+      ],
       "summary": "A character is missing or mistyped: copy the code again straight from the DM's message and paste it, rather than typing it.",
       "steps": [
         "Go back to the DM's message in Discord and copy the code again.",
@@ -1197,16 +2203,40 @@
         "\"That code comes from a newer version of Lantern\": ask the DM for the installer they use."
       ],
       "where": "Join a game ▸ JOIN CODE",
-      "show_me": {"screen": "join", "control": "Paste"},
+      "show_me": {
+        "screen": "join",
+        "control": "Paste"
+      },
       "status": "ready",
-      "see_also": ["setup.join_code_check"]
+      "see_also": [
+        "setup.join_code_check"
+      ],
+      "fix_it": {
+        "cases": [
+          "wrong_code"
+        ],
+        "does": "Reads the code again from the clipboard and shows which part is wrong.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: a \"Fix it\" button on the Join screen will re-read the code for you."
     },
     {
       "id": "setup.ts_table_full",
       "title": "A sixth (or seventh) player, or \"The table is full\"",
       "roles": "both",
       "category": "Troubleshooting",
-      "keywords": ["table is full", "sixth player", "6th player", "seventh player", "extra player", "more players", "no seats left", "add a seat", "spectator", "hero 6"],
+      "keywords": [
+        "table is full",
+        "sixth player",
+        "6th player",
+        "seventh player",
+        "extra player",
+        "more players",
+        "no seats left",
+        "add a seat",
+        "spectator",
+        "hero 6"
+      ],
       "summary": "A table has 6 player seats by default. The DM raises Player seats (up to 12) or turns on Spectators can watch, and gives the newcomer a hero.",
       "steps": [
         "Player told \"The table is full (6 players)\"? Ask the DM to add a seat, then join again.",
@@ -1216,16 +2246,35 @@
         "Then cast the newcomer from \"Cast the party\", or let them click a free hero."
       ],
       "where": "Lobby ▸ WHO CAN JOIN ▸ Player seats",
-      "show_me": {"screen": "lobby", "control": "PlayerSeats"},
+      "show_me": {
+        "screen": "lobby",
+        "control": "PlayerSeats"
+      },
       "status": "ready",
-      "see_also": ["setup.lobby_who_can_join", "setup.reserve_seat", "setup.lobby_cast_party"]
+      "see_also": [
+        "setup.lobby_who_can_join",
+        "setup.reserve_seat",
+        "setup.lobby_cast_party"
+      ]
     },
     {
       "id": "setup.ts_lag",
       "title": "Lag, delays or things jumping back",
       "roles": "both",
       "category": "Troubleshooting",
-      "keywords": ["lag", "laggy", "delay", "slow connection", "rubber banding", "rubberbanding", "ping", "latency", "jumps back", "high ping", "fix lag"],
+      "keywords": [
+        "lag",
+        "laggy",
+        "delay",
+        "slow connection",
+        "rubber banding",
+        "rubberbanding",
+        "ping",
+        "latency",
+        "jumps back",
+        "high ping",
+        "fix lag"
+      ],
       "summary": "Everything goes through the DM's PC, so a slow line shows as delays: check ping in the lobby, use a cable, pause big downloads, and keep the DM's PC smooth.",
       "steps": [
         "In the lobby, \"AT THE TABLE\" shows each person's ping, e.g. \"45 ms\"; amber means over 250 ms.",
@@ -1235,35 +2284,87 @@
         "Smooth network but choppy picture? That's frame rate: press F3 and lower your graphics."
       ],
       "where": "Lobby ▸ AT THE TABLE",
-      "show_me": {"screen": "lobby"},
+      "show_me": {
+        "screen": "lobby"
+      },
       "status": "ready",
-      "see_also": ["settings.slow_game", "setup.ts_disconnected", "setup.ts_diagnostics"]
+      "see_also": [
+        "settings.slow_game",
+        "setup.ts_disconnected",
+        "setup.ts_diagnostics"
+      ],
+      "fix_it": {
+        "cases": [
+          "slow_upload",
+          "packet_loss"
+        ],
+        "does": "Measures the connection and says which side is slow and what to change.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: \"Fix it\" will measure the connection and tell you which side is slow."
     },
     {
       "id": "setup.ts_disconnected",
       "title": "I got disconnected (or the DM's Lantern closed)",
       "roles": "both",
       "category": "Troubleshooting",
-      "keywords": ["disconnected", "lost connection", "reconnecting", "dropped", "kicked out", "connection lost", "dm crashed", "rejoin", "couldn't get back"],
+      "keywords": [
+        "disconnected",
+        "lost connection",
+        "reconnecting",
+        "dropped",
+        "kicked out",
+        "connection lost",
+        "dm crashed",
+        "rejoin",
+        "couldn't get back"
+      ],
       "summary": "Lantern reconnects by itself (up to 5 tries); if that fails, use Join a game ▸ Rejoin and your seat comes back. If the DM hosted again, you need the new code.",
       "steps": [
         "Wait a moment: Lantern retries by itself (\"Lost the connection to the DM. Trying again…\").",
         "\"Couldn't get back to the DM's table\"? Check your internet connection.",
         "Click \"Join a game\" ▸ \"Rejoin\": your seat and hero are kept.",
         "Did the DM's Lantern close? Once they host again there's a new code: ask for it.",
-        "DM: \"… lost their connection. Their seat is kept until they're back.\" needs no action."
+        "DM: \"… lost their connection. Their seat is kept until they're back.\" needs no action.",
+        "Wi-Fi keeps dropping? Use a cable, and stop the PC sleeping during a session (Windows power settings)."
       ],
       "where": "Join a game ▸ Rejoin",
-      "show_me": {"screen": "join", "control": "Rejoin"},
+      "show_me": {
+        "screen": "join",
+        "control": "Rejoin"
+      },
       "status": "ready",
-      "see_also": ["setup.join_rejoin", "setup.ts_code_not_current", "setup.ts_lag"]
+      "see_also": [
+        "setup.join_rejoin",
+        "setup.ts_code_not_current",
+        "setup.ts_lag"
+      ],
+      "fix_it": {
+        "cases": [
+          "wifi_drop",
+          "rejoin"
+        ],
+        "does": "Reconnects, or rejoins with your seat kept.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: a \"Fix it\" button will reconnect or rejoin for you, seat kept."
     },
     {
       "id": "setup.ts_crash_notice",
       "title": "\"Lantern didn't close properly last time\"",
       "roles": "both",
       "category": "Troubleshooting",
-      "keywords": ["crash", "didn't close properly", "crashed", "froze", "closed unexpectedly", "copy report", "bug report", "recovered", "lost progress"],
+      "keywords": [
+        "crash",
+        "didn't close properly",
+        "crashed",
+        "froze",
+        "closed unexpectedly",
+        "copy report",
+        "bug report",
+        "recovered",
+        "lost progress"
+      ],
       "summary": "Lantern noticed its last run ended unexpectedly. Press Copy report in the message for your bug report; a DM's campaign is recovered when it's opened.",
       "steps": [
         "Press \"Copy report\" in the message (it stays while the mouse is over it).",
@@ -1274,14 +2375,27 @@
       "where": "Message at start-up (bottom right)",
       "tip": "Missed it? F3 ▸ \"Copy diagnostics\" makes a similar report.",
       "status": "ready",
-      "see_also": ["setup.ts_diagnostics", "setup.campaign_open_save"]
+      "see_also": [
+        "setup.ts_diagnostics",
+        "setup.campaign_open_save"
+      ]
     },
     {
       "id": "setup.ts_diagnostics",
       "title": "Show diagnostics (F3) and copy a report",
       "roles": "both",
       "category": "Troubleshooting",
-      "keywords": ["f3", "diagnostics", "copy diagnostics", "bug report", "log", "log folder", "report a bug", "performance overlay", "fps counter"],
+      "keywords": [
+        "f3",
+        "diagnostics",
+        "copy diagnostics",
+        "bug report",
+        "log",
+        "log folder",
+        "report a bug",
+        "performance overlay",
+        "fps counter"
+      ],
       "summary": "F3 shows frame rate, network and errors in a corner, with Copy diagnostics for a bug report and Open log folder; F3 again hides it.",
       "steps": [
         "Press F3 anywhere. The \"Diagnostics\" panel appears in the top left corner.",
@@ -1294,14 +2408,25 @@
       "keys": "F3",
       "tip": "Settings ▸ About has the same \"Copy diagnostics\" and \"Open log folder\" buttons.",
       "status": "ready",
-      "see_also": ["settings.fps_overlay", "setup.ts_crash_notice"]
+      "see_also": [
+        "settings.fps_overlay",
+        "setup.ts_crash_notice"
+      ]
     },
     {
       "id": "setup.ts_port_in_use",
       "title": "\"Couldn't open port 24850 on this PC\"",
       "roles": "dm",
       "category": "Troubleshooting",
-      "keywords": ["port in use", "couldn't open port", "another copy of lantern", "can't host", "host failed", "address in use", "port busy"],
+      "keywords": [
+        "port in use",
+        "couldn't open port",
+        "another copy of lantern",
+        "can't host",
+        "host failed",
+        "address in use",
+        "port busy"
+      ],
       "summary": "Another program, or a second copy of Lantern, is using the port: close it, or pick a different Port under Connection, then host again.",
       "steps": [
         "Close any other copy of Lantern that's running.",
@@ -1310,16 +2435,39 @@
         "If friends join over the internet, forward the new port on your router too."
       ],
       "where": "Host a game ▸ Connection ▸ Port",
-      "show_me": {"screen": "host", "control": "HostButton"},
+      "show_me": {
+        "screen": "host",
+        "control": "HostButton"
+      },
       "status": "ready",
-      "see_also": ["setup.change_port", "setup.port_forward"]
+      "see_also": [
+        "setup.change_port",
+        "setup.port_forward"
+      ],
+      "fix_it": {
+        "cases": [
+          "port_in_use"
+        ],
+        "does": "Picks a free port and hosts again.",
+        "status": "coming"
+      },
+      "tip": "Coming soon: \"Fix it\" will pick a free port and host again for you."
     },
     {
       "id": "setup.ts_removed",
       "title": "\"The DM removed you\" or \"didn't let you in\"",
       "roles": "player",
       "category": "Troubleshooting",
-      "keywords": ["removed", "kicked", "banned", "blocked", "turned away", "didn't let you in", "can't rejoin", "removed from the table"],
+      "keywords": [
+        "removed",
+        "kicked",
+        "banned",
+        "blocked",
+        "turned away",
+        "didn't let you in",
+        "can't rejoin",
+        "removed from the table"
+      ],
       "summary": "The DM turned you away, removed you, or blocked you for this session: talk to the DM in Discord before trying again.",
       "steps": [
         "\"The DM didn't let you in this time.\": they pressed Turn away. Ask them, then join again.",
@@ -1329,7 +2477,372 @@
       ],
       "where": "Join a game",
       "status": "ready",
-      "see_also": ["setup.join_at_door"]
+      "see_also": [
+        "setup.join_at_door"
+      ]
+    },
+    {
+      "id": "setup.ts_cant_join",
+      "title": "I can't join the game (start here)",
+      "roles": "player",
+      "category": "Troubleshooting",
+      "keywords": [
+        "can't join",
+        "cannot join",
+        "join not working",
+        "won't connect",
+        "can't get in",
+        "join problem",
+        "failed to join",
+        "help joining",
+        "connection problem"
+      ],
+      "summary": "The Join screen's message names the problem. Most often the DM isn't hosting yet, the code is old or mistyped, or your Lantern is a different version.",
+      "steps": [
+        "Is the DM hosting right now, and did they send tonight's code? Ask in Discord.",
+        "Copy the code again from the DM's message and press \"Paste\" on the Join screen.",
+        "\"That join code isn't current any more\": ask the DM for the new code.",
+        "\"The DM is on Lantern … and you're on …\": download the newest Lantern from your group's link.",
+        "Anything else: press \"Open Connection Doctor\", then \"Copy report\", and send it to the DM."
+      ],
+      "where": "Main menu ▸ Join a game",
+      "show_me": {
+        "screen": "join",
+        "control": "Paste"
+      },
+      "tip": "Coming soon: a \"Fix it\" button on the Join screen will try the likely fix for you.",
+      "status": "ready",
+      "see_also": [
+        "setup.ts_couldnt_reach",
+        "setup.ts_code_not_current",
+        "setup.ts_version_mismatch",
+        "setup.ts_stuck_waiting",
+        "setup.doctor_player"
+      ],
+      "fix_it": {
+        "cases": [
+          "wrong_code",
+          "stale_code",
+          "cant_reach",
+          "version_mismatch"
+        ],
+        "does": "Works out which problem it is and applies the fix, or says the one step only you can do.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_cant_host",
+      "title": "I can't host (the DM's side)",
+      "roles": "dm",
+      "category": "Troubleshooting",
+      "keywords": [
+        "can't host",
+        "hosting failed",
+        "host not working",
+        "server won't start",
+        "can't start the game",
+        "hosting error",
+        "dm can't host",
+        "host button",
+        "encryption"
+      ],
+      "summary": "Hosting stops with a message that says why: usually the port is taken, the PC isn't on a network, or no campaign is open.",
+      "steps": [
+        "\"Couldn't open port 24850 on this PC\": close any other copy of Lantern, or change \"Port\" under \"Connection\".",
+        "\"This PC isn't on a network.\" under the code: connect Wi-Fi or a cable, then host again.",
+        "\"Which campaign is this?\": click \"Pick a campaign\", open it, then host from there.",
+        "Windows asks about network access: tick Private and Public, then click Allow.",
+        "\"Couldn't turn on encryption\" or anything else: restart Lantern. Repeats? F3 ▸ \"Copy diagnostics\"."
+      ],
+      "where": "Main menu ▸ Host a game",
+      "show_me": {
+        "screen": "host",
+        "control": "HostButton"
+      },
+      "tip": "Coming soon: \"Fix it\" will pick a free port or add the firewall rule for you.",
+      "status": "ready",
+      "see_also": [
+        "setup.ts_port_in_use",
+        "setup.firewall",
+        "setup.host_no_campaign",
+        "setup.doctor_dm"
+      ],
+      "fix_it": {
+        "cases": [
+          "port_in_use",
+          "firewall",
+          "no_network"
+        ],
+        "does": "Picks a free port, adds the firewall rule, or says the one step only you can do.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_ipv6",
+      "title": "Let friends in over IPv6",
+      "roles": "dm",
+      "category": "Router and connection",
+      "keywords": [
+        "ipv6",
+        "ipv6 only",
+        "ipv6 address",
+        "no ipv4",
+        "cgnat workaround",
+        "ipv6 fallback",
+        "public ipv6",
+        "router won't open"
+      ],
+      "summary": "If your router can't be opened but this PC has a public IPv6 address, put that address in the join code: friends with IPv6 connect with no router change.",
+      "steps": [
+        "Before hosting, run \"Connection check\" (Settings ▸ About). Step 7 says whether this PC has public IPv6.",
+        "Copy the address it lists under \"IPv6\".",
+        "Under \"Connection\", set \"Address in the join code\" to \"An address I type\".",
+        "Paste the address into \"Address to use\", host again, and send the new code.",
+        "Friends need IPv6 too: their Connection Doctor checks \"The DM's PC answers over IPv6\"."
+      ],
+      "where": "Host a game ▸ Connection ▸ Address in the join code",
+      "show_me": {
+        "screen": "settings",
+        "control": "ConnectionCheck"
+      },
+      "tip": "Coming soon: \"Fix it\" will switch the join code to IPv6 for you when both sides have it.",
+      "status": "ready",
+      "see_also": [
+        "setup.cgnat",
+        "setup.change_port",
+        "setup.doctor_dm"
+      ],
+      "fix_it": {
+        "cases": [
+          "ipv6_fallback",
+          "ipv6_only"
+        ],
+        "does": "Puts this PC's public IPv6 address in the join code.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_vpn_antivirus",
+      "title": "A VPN or antivirus is blocking Lantern",
+      "roles": "both",
+      "category": "Troubleshooting",
+      "keywords": [
+        "vpn",
+        "antivirus",
+        "security software",
+        "blocked by antivirus",
+        "quarantined",
+        "firewall software",
+        "virus scanner",
+        "internet security",
+        "virtual network"
+      ],
+      "summary": "Turn a VPN off while you play, and let Lantern through your antivirus' own firewall. A virtual network your group uses on purpose goes in the join code instead.",
+      "steps": [
+        "Turn off any VPN on your PC while you host or join, then try again.",
+        "Group uses a virtual network on purpose? DM: put its address under \"Connection\" ▸ \"An address I type\".",
+        "Antivirus with its own firewall: allow Lantern.exe (in %LOCALAPPDATA%\\Programs\\Lantern) on networks.",
+        "Antivirus moved Lantern to quarantine? Restore it there, or reinstall from your group's link.",
+        "Then run the Connection Doctor (players: from the Join screen; DM: \"Connection check\")."
+      ],
+      "where": "Your VPN and antivirus programs",
+      "tip": "Coming soon: \"Fix it\" will spot a VPN and say which program is in the way.",
+      "status": "ready",
+      "see_also": [
+        "setup.firewall",
+        "setup.doctor_player",
+        "setup.doctor_dm",
+        "setup.change_port"
+      ],
+      "fix_it": {
+        "cases": [
+          "vpn",
+          "antivirus"
+        ],
+        "does": "Spots a VPN or a blocking program and explains the one step only you can do.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_out_of_sync",
+      "title": "What I see doesn't match the others (out of sync)",
+      "roles": "both",
+      "category": "Troubleshooting",
+      "keywords": [
+        "out of sync",
+        "desync",
+        "different from others",
+        "token in the wrong place",
+        "not updating",
+        "frozen map",
+        "resync",
+        "refresh",
+        "stale table"
+      ],
+      "summary": "The DM's PC holds the true table. Some differences are on purpose (you see what your hero can see); otherwise leave and Rejoin for a fresh copy, seat kept.",
+      "steps": [
+        "Check it's not on purpose: you only see what your hero can see and what the DM has revealed.",
+        "Wait a few seconds: on a slow connection changes arrive late, then catch up.",
+        "Still wrong? Press Esc ▸ \"Leave the table\", then \"Join a game\" ▸ \"Rejoin\" for a fresh copy.",
+        "Your seat and hero are kept when you rejoin.",
+        "Everyone sees the same mistake? The DM can take back the last action with Ctrl+Z."
+      ],
+      "where": "Table ▸ Menu ▸ Leave the table, then Join a game ▸ Rejoin",
+      "show_me": {
+        "screen": "",
+        "control": "Menu"
+      },
+      "tip": "Coming soon: Lantern will notice a mismatch and refresh your table itself, with a \"Fix it\" to resync.",
+      "status": "ready",
+      "see_also": [
+        "setup.ts_lag",
+        "setup.join_rejoin",
+        "setup.undo_redo"
+      ],
+      "fix_it": {
+        "cases": [
+          "resync"
+        ],
+        "does": "Fetches a fresh copy of the table from the DM's PC, seat kept.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_version_mismatch",
+      "title": "\"The DM is on Lantern … and you're on …\" (different versions)",
+      "roles": "both",
+      "category": "Troubleshooting",
+      "keywords": [
+        "version",
+        "version mismatch",
+        "wrong version",
+        "update lantern",
+        "newer version",
+        "older version",
+        "download newest",
+        "same version",
+        "out of date",
+        "update"
+      ],
+      "summary": "Everyone needs the same Lantern version: download the newest from the group's link, install it, and join again.",
+      "steps": [
+        "Your version is on the main menu, under the table tip. Its first two numbers must match the DM's.",
+        "Download the newest Lantern from the group's link.",
+        "Run the installer. Your characters, campaigns and settings are kept.",
+        "DM: update too, so everyone matches, then host again and send the new code.",
+        "Join again with the code."
+      ],
+      "where": "Main menu (version under the table tip)",
+      "show_me": {
+        "screen": "menu",
+        "control": "Credits"
+      },
+      "tip": "Coming soon: \"Fix it\" will open the group's download link for you.",
+      "status": "ready",
+      "see_also": [
+        "setup.install",
+        "setup.uninstall",
+        "setup.ts_cant_join"
+      ],
+      "fix_it": {
+        "cases": [
+          "version_mismatch"
+        ],
+        "does": "Opens the group's download link and says which version to get.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.ts_stuck_waiting",
+      "title": "Stuck waiting (joining, at the door, or in the lobby)",
+      "roles": "both",
+      "category": "Troubleshooting",
+      "keywords": [
+        "stuck",
+        "spinner",
+        "loading forever",
+        "waiting forever",
+        "nothing happens",
+        "hangs",
+        "stuck joining",
+        "stuck at the door",
+        "frozen lobby",
+        "checking your code"
+      ],
+      "summary": "Every wait has a reason: Lantern gives up reaching the DM's PC after about 25 seconds, the door needs the DM's Let in, and the lobby waits for the DM to start.",
+      "steps": [
+        "\"Reaching the DM's PC at …\": Lantern gives up after about 25 seconds and says why. Or press \"Cancel\".",
+        "\"Checking your code with the DM's table…\" for long: press \"Cancel\", then \"Join the table\" again.",
+        "\"You're at the door…\": the DM must click \"Let in\" in the lobby (from the table: Back to the lobby).",
+        "Lobby says \"Waiting for players\" or \"Gathering\": the DM hasn't started yet. Press \"I'm ready\".",
+        "\"The DM is setting the scene…\" at the table clears when the DM presses \"Reveal the scene\"."
+      ],
+      "where": "Join a game, the lobby, or the table",
+      "show_me": {
+        "screen": "join",
+        "control": "Cancel"
+      },
+      "tip": "Coming soon: a \"Fix it\" button will unstick a stuck join or lobby for you.",
+      "status": "ready",
+      "see_also": [
+        "setup.join_at_door",
+        "setup.lobby_let_in",
+        "setup.ts_couldnt_reach"
+      ],
+      "fix_it": {
+        "cases": [
+          "stuck_join",
+          "stuck_lobby"
+        ],
+        "does": "Cancels and tries again, or tells the DM someone is waiting at the door.",
+        "status": "coming"
+      }
+    },
+    {
+      "id": "setup.where_saves_are",
+      "title": "Where are my saves and backups?",
+      "roles": "both",
+      "category": "Campaigns and saves",
+      "keywords": [
+        "where are my saves",
+        "save location",
+        "save folder",
+        "backups folder",
+        "appdata",
+        "save file",
+        "where is my campaign",
+        "find my files",
+        "my hero saved",
+        "restore"
+      ],
+      "summary": "Everything is in %APPDATA%\\Lantern: campaigns (each with a backups folder), characters, settings and logs. Restore a backup with Import… on the Campaigns screen.",
+      "steps": [
+        "Press Windows+R, type %APPDATA%\\Lantern and press Enter to open Lantern's folder.",
+        "\"campaigns\": one folder per campaign, each with a \"backups\" folder of .lantern files named by date.",
+        "\"characters\": characters kept on this PC. \"settings.json\": your settings. \"logs\": log files.",
+        "Players: your hero at the table is saved in the DM's campaign, on the DM's PC.",
+        "To restore: Campaigns screen ▸ \"Import…\" ▸ pick a backup. It's added as its own campaign."
+      ],
+      "where": "%APPDATA%\\Lantern",
+      "show_me": {
+        "screen": "campaigns",
+        "control": "Import"
+      },
+      "tip": "Coming soon: \"Save\" and \"Back up\" buttons for everyone, and restoring any backup in two clicks.",
+      "status": "ready",
+      "see_also": [
+        "setup.restore_backup",
+        "setup.backups",
+        "setup.campaign_open_save",
+        "setup.time_machine_restore"
+      ],
+      "fix_it": {
+        "cases": [
+          "restore_backup"
+        ],
+        "does": "Lists the backups and restores the one you pick, without overwriting anything.",
+        "status": "coming"
+      }
     }
   ]
 }

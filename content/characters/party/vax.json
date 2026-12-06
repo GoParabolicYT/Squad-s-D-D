@@ -1,13 +1,107 @@
 {
   "kind": "lantern.character.export",
   "format": 1,
-  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "about": "A starter character for one of the party: the player-known facts from assets/characters/party_roster.json, plus a playable level-3 draft (scores, class, skills, spells, starting gear) so the table works before the real sheet is entered. Every guessed value is flagged in meta.unconfirmed. The DM's campaign pack may hold a fuller draft (CharacterIO.load_starter prefers it). Never add backstory here.",
   "record": {
     "sheet": {
       "schema_version": 1,
       "name": "Vax",
       "ruleset": "2014",
-      "details": {}
+      "details": {},
+      "species": "human",
+      "classes": [
+        {
+          "id": "fighter",
+          "level": 3,
+          "subclass": "champion"
+        }
+      ],
+      "abilities": {
+        "str": 15,
+        "dex": 13,
+        "con": 14,
+        "int": 8,
+        "wis": 12,
+        "cha": 10
+      },
+      "choices": {
+        "fighting_style": [
+          "dueling"
+        ]
+      },
+      "proficiencies": {
+        "skills": [
+          "athletics",
+          "intimidation"
+        ],
+        "languages": [
+          "common",
+          "orc"
+        ]
+      },
+      "currency": {
+        "cp": 0,
+        "sp": 0,
+        "ep": 0,
+        "gp": 10,
+        "pp": 0
+      },
+      "xp": 900,
+      "inventory": [
+        {
+          "uid": "itm_chain_mail",
+          "item": "chain_mail",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_shield",
+          "item": "shield",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_battleaxe",
+          "item": "battleaxe",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_handaxe",
+          "item": "handaxe",
+          "qty": 2
+        },
+        {
+          "uid": "itm_backpack",
+          "item": "backpack",
+          "qty": 1
+        },
+        {
+          "uid": "itm_bedroll",
+          "item": "bedroll",
+          "qty": 1
+        },
+        {
+          "uid": "itm_rations",
+          "item": "rations",
+          "qty": 3
+        },
+        {
+          "uid": "itm_waterskin",
+          "item": "waterskin",
+          "qty": 1
+        },
+        {
+          "uid": "itm_tinderbox",
+          "item": "tinderbox",
+          "qty": 1
+        },
+        {
+          "uid": "itm_torch",
+          "item": "torch",
+          "qty": 5
+        }
+      ]
     },
     "meta": {
       "appearance": {
@@ -17,9 +111,20 @@
       },
       "hints": {
         "class": "Class not known yet.",
-        "level": "Level not known yet: set it with the DM.",
+        "level": "Draft at level 3: confirm the level with the DM.",
         "appearance": "Vax has a 3D model now. The 1.8 m height is a placeholder until the player says."
-      }
+      },
+      "unconfirmed": {
+        "sheet/classes": "Level 3 and the subclass are a draft: confirm with the player and the DM.",
+        "sheet/abilities": "Standard array arranged for the class: replace with the player's real scores.",
+        "sheet/proficiencies": "Skills, tools and languages are a draft: check the player's sheet.",
+        "sheet/inventory": "Class starting gear: check the player's sheet.",
+        "sheet/currency": "10 gp is a placeholder.",
+        "sheet/xp": "900 XP is the level-3 minimum; the table may use milestones instead.",
+        "sheet/species": "Race not known yet: a placeholder.",
+        "sheet/choices": "Fighting style is a draft."
+      },
+      "status": "approved"
     }
   }
 }

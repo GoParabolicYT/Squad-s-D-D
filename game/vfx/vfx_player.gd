@@ -2506,10 +2506,10 @@ func _token_node(id: String) -> Node3D:
 		return toks[id] as Node3D
 	var state := _table_state()
 	if state.is_empty():
-		return null
+		return _token_of_owner(toks, id)
 	var c := CombatState.combatant(state, id)
 	if c.is_empty():
-		return null
+		return _token_of_owner(toks, id)
 	var ref := CombatState.token_ref(c)
 	var tid := String(ref.get("id", ""))
 	if not tid.is_empty() and toks.has(tid):
@@ -2529,6 +2529,23 @@ func _token_node(id: String) -> Node3D:
 		if String(c.get("kind", "")) == "pc" and not owner_id.is_empty() and String(td.get("owner", "")) == owner_id:
 			return n
 	return null
+
+
+## A lobby actor's (a player's) token: the hero they own, else any token they own. null when none.
+func _token_of_owner(toks: Dictionary, actor: String) -> Node3D:
+	var any: Node3D = null
+	for v: Variant in toks.values():
+		var n := v as Node3D
+		if n == null or not is_instance_valid(n):
+			continue
+		var tok: Variant = n.get("tok")
+		if not (tok is Dictionary) or String((tok as Dictionary).get("owner", "")) != actor:
+			continue
+		if not String((tok as Dictionary).get("hero", (tok as Dictionary).get("character", ""))).is_empty():
+			return n
+		if any == null:
+			any = n
+	return any
 
 
 func _resolve_point(v: Variant) -> Vector3:
@@ -2733,6 +2750,76 @@ func _condition_in_text(text: String) -> String:
 			at = i
 			best = c
 	return best
+
+
+# ------------------------------------------------------------------------------------------------ roll outcomes
+
+## Roll outcomes on the table (phase 12): colours shared with the dice tray (game/dice/data/dice_feel.json).
+const ROLL_COLOURS := {"nat20": Color("ffcf6b"), "nat1": Color("c8503a"), "success": Color("ffcf6b"), "fail": Color("d0603a"),
+	"neutral": Color("e9dcc0")}
+const ROLL_WORDS := {"nat20": "Natural 20", "nat1": "Natural 1", "success": "Success", "fail": "Fail"}
+const ROLL_TYPE_COLOURS := {"dm_asked": Color("f0a050"), "dm": Color("f0a050"), "combat": Color("c8d0dc")}
+
+## A roll's outcome over the roller's token, for everyone at the table (ui_table calls it as a result reaches
+## the table; the dice tray's own effects and stings are DiceFeel's, so this one is silent):
+##   vfx.play_roll_outcome(&"nat20", "tok_mira", {"roll_type": "dm_asked", "label": "Perception", "total": 21})
+## outcome: nat20 (a golden burst, light from above, "NATURAL 20"), nat1 (a grey fizzle: smoke, sputtering
+## sparks, a crack, "NATURAL 1"), success (a soft gold ring), fail (an ember fade), neutral (the DC is hidden:
+## only the total). roller: a token / combatant id, Node3D or Vector3. params: roll_type "dm_asked" | "combat" |
+## "other" (a thin ring in the DM's amber or combat steel), label, total. Text shows even with effects off.
+func play_roll_outcome(outcome: StringName, roller: Variant, params: Dictionary = {}) -> void:
+	_ensure_built()
+	_ensure_numbers()
+	var r := _resolve_target(roller)
+	if r.is_empty():
+		return
+	var pos: Vector3 = r["pos"]
+	var tgt: Variant = r["node"] if r.get("node") != null else pos
+	var o := String(outcome)
+	var label := String(params.get("label", ""))
+	var sub := label
+	if params.has("total"):
+		sub = ("%s %d" % [label, int(params["total"])]).strip_edges()
+	numbers.plain = not effects_on()
+	if ROLL_WORDS.has(o):
+		numbers.banner(tgt, String(ROLL_WORDS[o]), ROLL_COLOURS[o], o == "nat20" or o == "nat1", sub, 0.05)
+	elif not sub.is_empty():
+		numbers.banner(tgt, sub, ROLL_COLOURS["neutral"], false, "", 0.05)
+	if not effects_on() or not ROLL_WORDS.has(o):
+		return
+	var prm := {"sound": false}
+	if r.get("node") != null:
+		prm["target_node"] = r["node"]
+	play(StringName("roll_" + o), &"", pos, Vector3.INF, prm)
+	var rt := String(params.get("roll_type", ""))
+	if ROLL_TYPE_COLOURS.has(rt) and _effects.has(last_id):
+		var c: Color = ROLL_TYPE_COLOURS[rt]
+		var hex := "#" + c.to_html(false)
+		var g := _geometry(last_recipe, pos, Vector3.INF, prm)
+		_ring(last_id, last_recipe, g, {"layer": "ring", "pattern": "rune" if rt != "combat" else "hex", "r": [0.75, 0.95], "w": 0.05, "life": 1.2,
+			"col": [hex, hex], "glow": 0.9, "alpha": 0.7, "role": "ambient", "drop": true}, 0.0)
+
+
+## The same from the dice tray's outcome dict (DiceTray.outcome_revealed): crit / fumble, result "success" |
+## "failure" | "" (hidden DC), kind, label, total, roller, and the roll type fields DiceFeel reads.
+func play_roll_outcome_from(outcome: Dictionary, roller: Variant = null) -> void:
+	var o := &"neutral"
+	var d20 := String(outcome.get("kind", "check")) in ["attack", "save", "check", "skill", "initiative", "death_save", "custom"]
+	if d20 and bool(outcome.get("crit", false)):
+		o = &"nat20"
+	elif d20 and bool(outcome.get("fumble", false)):
+		o = &"nat1"
+	elif String(outcome.get("result", "")) == "success":
+		o = &"success"
+	elif String(outcome.get("result", "")) == "failure":
+		o = &"fail"
+	var rt := "other"
+	if bool(outcome.get("requested", false)) or String(outcome.get("source", "")) in ["dm", "dm_asked"]:
+		rt = "dm_asked"
+	elif bool(outcome.get("in_combat", false)) or String(outcome.get("source", "")) == "combat" or String(outcome.get("kind", "")) in ["attack", "damage", "initiative", "death_save"]:
+		rt = "combat"
+	var who: Variant = roller if roller != null else outcome.get("roller", "")
+	play_roll_outcome(o, who, {"roll_type": rt, "label": String(outcome.get("label", "")), "total": int(outcome.get("total", 0))})
 
 
 # ------------------------------------------------------------------------------------------------ weather

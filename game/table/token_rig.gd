@@ -42,7 +42,11 @@ const ONE_SHOT := ["attack", "shoot", "cast", "hit", "death", "roar", "kneel"]
 const POSE_WORDS := {"sleep": ["sleeping", "sleep", "lying", "laying"], "sit_idle": ["sitting", "sit", "seated"],
 	"crouch": ["crouch", "crouching", "crouched"], "kneel": ["kneel", "kneeling"]}
 ## A token "pose" with no clip on this PC tries the next one, then plain idle.
-const POSE_FALLBACK := {"throne": "sit_idle", "sit": "sit_idle", "sitting": "sit_idle", "sit_idle": "crouch", "asleep": "sleep", "kneel": "crouch"}
+const POSE_FALLBACK := {"throne": "sit_throne", "sit_throne": "sit_idle", "sit": "sit_idle", "sitting": "sit_idle", "sit_idle": "crouch",
+	"asleep": "sleep", "sleeping": "sleep", "lying": "sleep", "kneel": "crouch", "crouch_idle": "crouch", "crouching": "crouch",
+	"feed": "crouch_idle", "pounce": "crouch_idle", "shoot_bow": "draw_bow"}
+## The poses the DM's picker offers (a model's own clips add theirs): "" stands idle.
+const POSES := ["", "sleep", "sit_idle", "sit_throne", "crouch_idle", "kneel", "feed", "draw_bow", "shoot_bow", "strike_gong", "pounce", "wake"]
 const AIM_CHILD := {"Hips": "", "Spine2": "Neck", "Head": "HeadTop_End", "LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1"}
 const FEET := ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]
 const FPS := 30.0

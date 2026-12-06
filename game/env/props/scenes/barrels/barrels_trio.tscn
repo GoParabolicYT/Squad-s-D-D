@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wine_barrel_01/wine_barrel_01_2k.gltf" id="1_m"]
+
+[node name="barrels_trio" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.748729, 0, 0, 0, 0.748729, 0, 0, 0, 0.748729, -0.335506, -0.000512259, -0.103721)
+
+[node name="Part1" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(-0.573559, 0, 0.481274, 0, 0.748729, 0, -0.481274, 0, -0.573559, 0.215155, -0.000512259, -0.0943786)
+
+[node name="Part2" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(4.58464e-17, 0.748729, 4.58464e-17, 0, 4.58464e-17, -0.748729, -0.748729, 4.58464e-17, 2.80728e-33, -0.37767, 0.288323, 0.216036)

@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/trophy_plaque/trophy_plaque.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ornate_war_hammer/ornate_war_hammer_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ornate_medieval_mace/ornate_medieval_mace_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/antique_estoc/antique_estoc_2k.gltf" id="4_m"]
+
+[node name="wall_trophy_arms_blades" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.754995, -0.435897, 0, 0.435897, 0.754995, 0, 0, 0, 0.871793, 0.0855703, 0.93269, 0.1234)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.824786, 0.47619, 0, -0.47619, 0.824786, 0, 0, 0, 0.952381, -0.100495, 0.93361, 0.123394)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(3.48755e-17, -0.56956, 0, 0.56956, 3.48755e-17, 0, 0, 0, 0.56956, 0.311476, 0.894235, 0.153815)

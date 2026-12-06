@@ -8,6 +8,9 @@
   combat_beasts (+_hi)    wild beasts: the motif as a hunting-horn call over 3+3+2 tribal drums, string howls.
                           144 bpm, 64 bars.
   combat_brawl (+_hi)     a tavern brawl: a D Dorian reel built on the motif, fiddle, cittern, bodhran, chopping bass.
+  combat_goblins (+_hi)   goblins: a skittering xylophone motif, sneaky pizzicato, bassoon, piccolo jeers. 152 bpm.
+  combat_bandits (+_hi)   bandits and soldiers: a field-drum march with the motif as the march tune. 120 bpm.
+  sting_combat_*          2-4 s openers for each combat track (undead, beasts, goblins, bandits, brawl).
   sting_victory_small     a modest win: harp, horn and strings on D major.
   roll_*                  dice-result stings (mono, under 1.5 s, quiet): success chime, fail thud, natural-20
                           fanfare (the motif's head), natural-1 comic slide.
@@ -714,6 +717,340 @@ def roll_nat1(seed: int = 154, v: int = 0):
     return _dice(s, seed, 1.45, 0.9, 0.3), False
 
 
+# ==================================================================================== combat: goblins
+
+def xylo(f: float, dur: float, vel: float, rng: np.random.Generator) -> np.ndarray:
+    """A wooden bar struck hard: the xylophone's tuned overtones (about 1 : 3.9 : 9.2), a short dry ring."""
+    n = n_of(0.5)
+    x = d.modal(n, [f, f * 3.93, f * 9.2], [1.0, 0.35, 0.08], [0.11, 0.05, 0.02])
+    click = d.band(rng.standard_normal(n), 1500, 8000, 1) * d.env_exp(n, 0.002)
+    click = click / (np.std(click[:100]) + 1e-9) * 0.08
+    x[:10] *= np.linspace(0, 1, 10)
+    return d.fade((x + click) * vel, 0.0003, 0.08)
+
+
+def bassoon(f: float, dur: float, vel: float, rng: np.random.Generator, release: float = 0.08) -> np.ndarray:
+    """A reedy low staccato: a narrow pulse through a nasal formant."""
+    n = n_of(dur + release)
+    fv = d.vibrato(n, f, 5.5, 4.0, delay=0.3, rng=rng)
+    src = d.pulse(fv, 0.18, phase0=rng.uniform())
+    x = d.spectral(src, lambda fr: (d.bp(fr, 480, 3.0) + 0.6 * d.bp(fr, 1150, 4.0) + 0.15) * d.lp(fr, 3200, 2))
+    env = d.env_adsr(n, 0.015, 0.06, 0.75, release, hold=dur)
+    return x / (np.std(x) + 1e-9) * env * vel * 0.3
+
+
+GOB_MOTIF = "D5:.5 r:.5 A5:.5 r:.25 G5:.25 F5:.5 E5:.5 F5:.5 G5:.5 | A5:.5 r:.5 Bb5:.5 A5:.5 Ab5:.5 G5:.5 F5:.5 E5:.5"
+GOB_MOTIF2 = "D5:.5 r:.5 A5:.5 r:.25 G5:.25 F5:.5 E5:.5 F5:.5 G5:.5 | C6:.5 Bb5:.5 A5:.5 G5:.5 F5:.5 E5:.5 D5:1"
+GOB_A = "Dm | Dm | Bb | A | Dm | Dm | Eb | A"
+GOB_B = "Gm | Dm | Gm | A | Gm | Dm | Eb | A"
+GOB_PIC = "D6:1 F6:.5 E6:.5 D6:1 r:1 | C#6:.5 D6:.5 E6:.5 F6:.5 E6:2 | D6:1 F6:.5 E6:.5 D6:1 A5:1 | Bb5:.5 A5:.5 G5:.5 Bb5:.5 A5:2"
+GOB_SEC = {"intro": 0, "A": 4, "B": 20, "brk": 36, "A2": 44, "turn": 60}
+GOB_PLAN = [("intro", "Dm | Dm | Dm | A"), ("A", GOB_A + " | " + GOB_A), ("B", GOB_B + " | " + GOB_B), ("brk", "Dm | Dm | Eb | Eb | Dm | Dm | Eb | A"),
+            ("A2", GOB_A + " | " + GOB_A), ("turn", "Gm | A | Eb | A")]
+
+
+def _gob_drums(s: Song, bus: str, start: float, bars: int, vel: float, busy: bool = True) -> None:
+    rng = s.rng
+    for bar in range(bars):
+        st = start + bar * 4
+        for k in range(8):
+            if k in (0, 3, 6):
+                s.add(bus, ins.frame_drum("doum", vel * (1.0 if k == 0 else 0.7), rng), st + k * 0.5, 1, -0.1)
+            elif busy or k in (2, 6):
+                s.add(bus, ins.frame_drum("tak" if k in (2, 5) else "ka", vel * (0.6 if k in (2, 5) else 0.35), rng), st + k * 0.5, 1, 0.25)
+        if bar % 4 == 3:
+            tom_run(s, bus, st + 3, vel * 0.9, 4, 0.25, 260, 150)
+
+
+def combat_goblins(seed: int = 181, v: int = 0):
+    """Goblins: a skittering xylophone motif, a sneaky pizzicato bass, a reedy bassoon, piccolo jeers, busy hand drums."""
+    s = Song(152, 64, 4, seed, humanize=0.004)
+    rng = s.rng
+    s.bus("xylo", -17.5, 0.25, ins.eq_fx(hp=300, lp=9000))
+    s.bus("pizz", -19.5, 0.2, ins.eq_fx(hp=40, lp=2500))
+    s.bus("bassoon", -21, 0.2, ins.eq_fx(hp=60, lp=3000))
+    s.bus("pic", -19.5, 0.3, ins.eq_fx(hp=500, lp=10000))
+    s.bus("brass", -19, 0.25, ins.eq_fx(hp=60, lp=3500))
+    s.bus("strings", -24, 0.35, ins.eq_fx(hp=120, lp=4000))
+    s.bus("tick", -24, 0.25, ins.eq_fx(hp=600, lp=8000))
+    s.bus("drums", -17.5, 0.15, ins.eq_fx(hp=40, lp=9000))
+    for name, txt in GOB_PLAN:
+        prog = P4(txt)
+        st = GOB_SEC[name] * 4
+        bars = int(mu.prog_len(prog) // 4)
+        for b, beats, sym in prog:  # pizzicato: root on 1, fifth on 3, a chromatic step into the next bar
+            r = 38 + ((ins.chord_bass(sym) - 38) % 12)
+            s.note("pizz", ins.pizz, st + b, 1, r, 0.8, -0.1)
+            s.note("pizz", ins.pizz, st + b + 2, 1, r + 7, 0.65, -0.1)
+            if name != "brk":
+                s.note("pizz", ins.pizz, st + b + 3.5, 0.5, r + 6, 0.5, -0.1)
+        if name == "brk":  # tiptoe: col legno and pizzicato only, then the drums creep back
+            for k in range(bars * 8):
+                if k % 2 == 0 or rng.uniform() < 0.3:
+                    s.note("tick", col_legno, st + k * 0.5, 0.2, rng.choice([74, 77, 81]), 0.5 + 0.3 * (k % 4 == 0), rng.uniform(-0.6, 0.6))
+            _gob_drums(s, "drums", st + 16, 4, 0.6, busy=False)
+            s.line("xylo", xylo, "D5:.5 r:1.5 A5:.5 r:1.5 | r:4 | Eb5:.5 r:1.5 Bb5:.5 r:1.5 | r:4", st, vel=0.6, pan_pos=0.3)
+            s.line("xylo", xylo, "D5:.5 r:1.5 A5:.5 r:1.5 | r:4 | Eb5:.5 D5:.5 Eb5:.5 E5:.5 F5:.5 F#5:.5 G5:.5 G#5:.5 | A5:1 r:3", st + 16, vel=0.65)
+            continue
+        _gob_drums(s, "drums", st, bars, 0.65 if name == "intro" else 0.8, busy=(name != "intro"))
+        if name == "intro":
+            s.line("xylo", xylo, "r:4 | D5:.5 r:1.5 A5:.5 r:1.5 | r:4 | C#5:.5 E5:.5 G5:.5 A5:.5 r:2", st, vel=0.6, pan_pos=0.3)
+            continue
+        for b, beats, sym in prog:  # bassoon 'oom' and brass 'pah'
+            r = 38 + ((ins.chord_bass(sym) - 38) % 12)
+            s.note("bassoon", bassoon, st + b, 0.45, r + 12, 0.8, 0.1)
+            s.note("bassoon", bassoon, st + b + 2, 0.45, r + 19, 0.7, 0.1)
+            if name in ("B", "A2"):
+                vl = voice_lead(None, sym, 3, 55, 67)
+                for k in (1, 3):
+                    for i, m in enumerate(vl):
+                        s.note("brass", ins.horn, st + b + k, 0.4, m, 0.7, (i - 1) * 0.3, release=0.12)
+        if name in ("A", "A2"):
+            for k in range(bars // 2):
+                s.line("xylo", xylo, GOB_MOTIF if k % 2 == 0 else GOB_MOTIF2, st + k * 8, vel=0.85, pan_pos=0.25)
+            if name == "A2":
+                for k in range(bars // 2):
+                    s.line("pic", ins.flute, GOB_MOTIF if k % 2 == 0 else GOB_MOTIF2, st + k * 8, vel=0.55, octave=1, legato=0.6, breath=0.06,
+                           vib_depth=6)
+                mu.pad(s, "strings", m2.trem_strings, prog, st, 3, 55, 70, vel=0.45, attack=0.2, release=0.4, rate=12.0)
+        if name == "B":
+            for k in range(2):
+                s.line("pic", ins.flute, GOB_PIC, st + k * 16, vel=0.75, legato=0.7, breath=0.06, vib_depth=6, pan_pos=-0.2)
+                s.line("xylo", xylo, "r:4 | r:2 D6:.5 C#6:.5 D6:.5 r:.5 | r:4 | r:2 A5:.5 G#5:.5 A5:.5 r:.5", st + k * 16, vel=0.6, pan_pos=0.35)
+    tom_run(s, "drums", 64 * 4 - 2, 0.9, 8, 0.25, 260, 110)
+    return s.render(mu.hall(seed, 1.5, predelay=0.012), master_db=-17), True
+
+
+def combat_goblins_hi(seed: int = 182, v: int = 0):
+    s = Song(152, 64, 4, seed, humanize=0.003)
+    rng = s.rng
+    s.bus("xylo", -20, 0.25, ins.eq_fx(hp=400, lp=9500))
+    s.bus("pic", -22, 0.3, ins.eq_fx(hp=700, lp=10000))
+    s.bus("stab", -20.5, 0.25, ins.eq_fx(hp=60, lp=3500))
+    s.bus("hidrums", -17.5, 0.15, ins.eq_fx(hp=35, lp=9000))
+    for name, txt in GOB_PLAN:
+        prog = P4(txt)
+        st = GOB_SEC[name] * 4
+        bars = int(mu.prog_len(prog) // 4)
+        quiet = name in ("intro", "brk")
+        for b, beats, sym in prog:  # 16th-note xylophone runs on the chord, up and down
+            root, ivs = chord(sym)
+            r = 74 + ((root - 74) % 12)
+            run = [r, r + ivs[1], r + ivs[2], r + 12, r + 12 + ivs[1], r + 12, r + ivs[2], r + ivs[1]]
+            for k in range(16 if not quiet else 8):
+                step = 0.25 if not quiet else 0.5
+                s.note("xylo", xylo, st + b + k * step, step, run[k % 8], 0.55 * (1.2 if k % 4 == 0 else 1.0), 0.4 if k % 2 else -0.4)
+        war_drums(s, "hidrums", st, bars, 0.6 if quiet else 0.8, pitch=1.1, roll_every=1 if not quiet else 2)
+        if not quiet:
+            stabs(s, "stab", prog, st, 55, 69, 0.8, rhythm=(0.5, 1.5, 2.5, 3.5), dur=0.3, release=0.1)
+            for bar in range(0, bars, 2):  # piccolo trills, a jeer every other bar
+                root, ivs = chord(prog[min(len(prog) - 1, bar)][2])
+                m = 86 + ((root + ivs[2] - 86) % 12)
+                for k in range(8):
+                    s.note("pic", ins.flute, st + bar * 4 + 2 + k * 0.125, 0.12, m + (1 if k % 2 else 0), 0.5, -0.3, breath=0.05, vib_depth=0)
+        tom_run(s, "hidrums", st + bars * 4 - 1, 0.9, 4, 0.25, 280, 160)
+    return s.render(mu.hall(seed, 1.5, predelay=0.012), master_db=-17), True
+
+
+# ===================================================================================== combat: bandits
+
+BANDIT_MARCH = "D4:1.5 A4:.5 A4:1 G4:.5 F4:.5 | E4:1.5 F4:.5 G4:1 A4:1 | C5:1.5 A4:.5 G4:1 F4:1 | E4:1.5 D4:.5 D4:2"
+BANDIT_A = "Dm | C | F | A:2 Dm:2 | Dm | C | Bb | A"
+BANDIT_B = "Bb | F | Gm | Dm | Bb | F | Gm | A"
+BANDIT_B_MEL = "D5:2 F5:2 | C5:2 A4:2 | Bb4:1.5 C5:.5 D5:1 G5:1 | F5:4 | D5:2 F5:2 | A5:2 F5:2 | G5:1.5 F5:.5 E5:1 D5:1 | C#5:4"
+BANDIT_SEC = {"intro": 0, "A": 4, "B": 20, "brk": 36, "A2": 44, "turn": 52}
+BANDIT_PLAN = [("intro", "Dm | Dm | Dm | A"), ("A", BANDIT_A + " | " + BANDIT_A), ("B", BANDIT_B + " | " + BANDIT_B),
+               ("brk", "Dm | Dm | Bb | Bb | Gm | Gm | A | A"), ("A2", BANDIT_A), ("turn", "Bb | C | A | A")]
+
+
+def _snare(s: Song, bus: str, start: float, bars: int, vel: float, rolls: bool = True) -> None:
+    """A field drum: rim taps on the march rhythm, a press roll into beat 4, the bass drum on 1 and 3."""
+    rng = s.rng
+    for bar in range(bars):
+        st = start + bar * 4
+        s.add(bus, ins.taiko(vel * 0.9, rng, 1.15), st, 1, 0)
+        s.add(bus, ins.taiko(vel * 0.7, rng, 1.15), st + 2, 1, 0)
+        for k, g in ((0, 1.0), (1, 0.6), (1.5, 0.45), (2, 0.9), (3, 0.6)):
+            s.add(bus, ins.frame_drum("tak", vel * g, rng), st + k, 1, 0.2)
+        if rolls:
+            for j in range(8):
+                s.add(bus, ins.frame_drum("tak", vel * (0.25 + 0.06 * j), rng), st + 3 + 0.5 + j * 0.0625, 1, 0.2)
+        else:
+            s.add(bus, ins.frame_drum("tak", vel * 0.5, rng), st + 3.5, 1, 0.2)
+
+
+def combat_bandits(seed: int = 183, v: int = 0):
+    """Bandits and soldiers: a field-drum march, the motif in the brass as a march tune, strings driving underneath."""
+    s = Song(120, 56, 4, seed, humanize=0.004)
+    rng = s.rng
+    s.bus("ost", -20, 0.2, ins.eq_fx(hp=120, lp=5000))
+    s.bus("lowstr", -20.5, 0.15, ins.eq_fx(hp=40, lp=1500))
+    s.bus("brass", -17, 0.3, ins.eq_fx(hp=60, lp=3800, peaks=[(800, 2, 1.0)]))
+    s.bus("strlead", -18.5, 0.32, ins.eq_fx(hp=180, lp=6500))
+    s.bus("drums", -17, 0.18, ins.eq_fx(hp=35, lp=9000))
+    s.bus("cym", -27, 0.4, ins.eq_fx(hp=2500))
+    for name, txt in BANDIT_PLAN:
+        prog = P4(txt)
+        st = BANDIT_SEC[name] * 4
+        bars = int(mu.prog_len(prog) // 4)
+        if name == "intro":
+            _snare(s, "drums", st, bars, 0.75)
+            for k in range(bars * 8):
+                s.note("lowstr", ins.spiccato, st + k * 0.5, 0.45, "D2" if k < 24 else "A1", 0.75 if k % 4 == 0 else 0.5, -0.2)
+            continue
+        _snare(s, "drums", st, bars, 0.85 if name in ("A2", "B") else 0.75, rolls=(name != "brk"))
+        if name == "brk":
+            for b, beats, sym in prog:
+                r = 38 + ((ins.chord_bass(sym) - 38) % 12)
+                for k in range(int(beats * 2)):
+                    s.note("lowstr", ins.spiccato, st + b + k * 0.5, 0.45, r, 0.8 if k % 2 == 0 else 0.5, -0.2)
+            mu.pad(s, "strlead", m2.trem_strings, prog, st, 4, 55, 72, vel=0.5, attack=0.5, release=0.6, rate=10.0)
+            s.line("brass", ins.horn, "D4:3 A3:1 | D4:4 | r:4 | r:4 | Bb3:3 G3:1 | Bb3:4 | A3:4 | C#4:4", st, vel=0.75, pan_pos=-0.3)
+            continue
+        mu._ostinato(s, prog, st, 0.7)
+        s.add("cym", crash(rng), st, 1, 0.3)
+    s.line("brass", ins.horn, BANDIT_MARCH, BANDIT_SEC["A"] * 4, vel=0.9)
+    s.line("brass", ins.horn, BANDIT_MARCH, BANDIT_SEC["A"] * 4, vel=0.6, octave=-1)
+    s.line("brass", ins.horn, "D4:1.5 A4:.5 A4:1 G4:.5 F4:.5 | E4:1.5 F4:.5 G4:1 A4:1 | Bb4:1.5 A4:.5 G4:1 F4:1 | E4:1.5 C#4:.5 A3:2",
+           BANDIT_SEC["A"] * 4 + 16, vel=0.85)
+    s.line("brass", ins.horn, BANDIT_MARCH, BANDIT_SEC["A"] * 4 + 32, vel=0.95)
+    s.line("strlead", ins.strings, BANDIT_MARCH, BANDIT_SEC["A"] * 4 + 32, vel=0.7, octave=1, attack=0.05, release=0.3, voices=4)
+    s.line("brass", ins.horn, "D4:1.5 A4:.5 A4:1 G4:.5 F4:.5 | E4:1.5 F4:.5 G4:1 A4:1 | Bb4:1.5 A4:.5 G4:1 F4:1 | E4:1.5 C#4:.5 A3:2",
+           BANDIT_SEC["A"] * 4 + 48, vel=0.9)
+    b = BANDIT_SEC["B"] * 4
+    for k in range(2):
+        s.line("strlead", ins.strings, BANDIT_B_MEL, b + k * 32, vel=0.75 + 0.05 * k, attack=0.06, release=0.4, voices=4)
+    for pb, beats, sym in P4(BANDIT_B + " | " + BANDIT_B):
+        r = ins.chord_bass(sym)
+        s.note("brass", ins.horn, b + pb, beats * 0.95, 45 + ((r - 45) % 12), 0.7, -0.15)
+        s.note("brass", ins.horn, b + pb, beats * 0.95, 52 + ((r - 45) % 12), 0.55, 0.15)
+    a2 = BANDIT_SEC["A2"] * 4
+    s.line("brass", ins.horn, BANDIT_MARCH + " | D4:1.5 A4:.5 A4:1 G4:.5 F4:.5 | E4:1.5 F4:.5 G4:1 A4:1 | Bb4:1.5 A4:.5 G4:1 F4:1 | "
+           "E4:1.5 C#4:.5 A3:2", a2, vel=1.0)
+    s.line("strlead", ins.strings, BANDIT_MARCH, a2, vel=0.75, octave=1, attack=0.05, release=0.3, voices=4)
+    s.line("brass", ins.horn, "Bb3:2 F3:2 | C4:2 G3:2 | A3:4 | C#4:2 E4:2", BANDIT_SEC["turn"] * 4, vel=0.9)
+    tom_run(s, "drums", 56 * 4 - 2, 0.9)
+    return s.render(mu.hall(seed, 1.9, predelay=0.015), master_db=-17), True
+
+
+def combat_bandits_hi(seed: int = 184, v: int = 0):
+    s = Song(120, 56, 4, seed, humanize=0.003)
+    s.bus("hiost", -21, 0.2, ins.eq_fx(hp=300, lp=7000))
+    s.bus("stab", -20, 0.25, ins.eq_fx(hp=80, lp=4000))
+    s.bus("hidrums", -17.5, 0.15, ins.eq_fx(hp=35, lp=9000))
+    s.bus("cym", -27, 0.4, ins.eq_fx(hp=2500))
+    for name, txt in BANDIT_PLAN:
+        prog = P4(txt)
+        st = BANDIT_SEC[name] * 4
+        bars = int(mu.prog_len(prog) // 4)
+        quiet = name in ("intro", "brk")
+        sixteenths(s, "hiost", prog, st, 74, 0.5 if quiet else 0.68)
+        for bar in range(bars):  # a second field drum: running 16ths, accents on the march rhythm
+            bs = st + bar * 4
+            for k in range(16):
+                acc = 1.0 if k in (0, 6, 8, 12) else 0.45
+                s.add("hidrums", ins.frame_drum("tak", (0.55 if quiet else 0.7) * acc, s.rng), bs + k * 0.25, 1, -0.25)
+            s.add("hidrums", ins.taiko(0.7, s.rng, 0.85), bs + 1, 1, 0)
+            s.add("hidrums", ins.taiko(0.7, s.rng, 0.85), bs + 3, 1, 0)
+        if not quiet:
+            stabs(s, "stab", prog, st, 52, 67, 0.85, rhythm=(0, 0.75, 2, 2.75))
+            for bar in range(0, bars, 4):
+                s.add("cym", crash(s.rng), st + bar * 4, 1, -0.3)
+        tom_run(s, "hidrums", st + bars * 4 - 2, 0.9)
+    return s.render(mu.hall(seed, 1.9, predelay=0.015), master_db=-17), True
+
+
+# ============================================================================================ intro stings
+
+def _intro(s: Song, seed: int, keep: float, rt: float = 2.2, fout: float = 1.0) -> np.ndarray:
+    x = s.render(mu.hall(seed, rt), master_db=-16)
+    return m2._clean_start(d.fade(x[: n_of(keep)], 0.0, fout))
+
+
+def sting_combat_undead(seed: int = 191, v: int = 0):
+    s = Song(132, 2, 4, seed, loop=False, tail=4.0, humanize=0.0)
+    rng = s.rng
+    s.bus("boom", -14, 0.3, ins.eq_fx(hp=25, lp=2500))
+    s.bus("cluster", -18, 0.45, ins.eq_fx(hp=150, lp=7000))
+    s.bus("choir", -19, 0.5, ins.vowel_fx("a", 5000))
+    s.bus("screech", -22, 0.5, ins.eq_fx(hp=900, lp=9000))
+    s.add("boom", ins.taiko(1.0, rng, 0.65), 0, 1, 0)
+    s.add("boom", ins.taiko(0.8, rng, 0.65), 1.5, 1, 0)
+    for i, nm in enumerate(("D4", "Eb4", "Ab4", "A4")):
+        s.note("cluster", m2.trem_strings, 0.0, 3.5, nm, 0.8, (i - 1.5) * 0.3, attack=0.02, release=1.5, rate=14.0, detune=12)
+    for nm in ("D4", "Ab3"):
+        s.note("choir", ins.choir_voice, 0.0, 0.5, nm, 0.9, 0, attack=0.02, release=0.3)
+        s.note("choir", ins.choir_voice, 1.5, 0.5, nm, 0.9, 0, attack=0.02, release=0.3)
+    s.add("screech", m2._screech(2.2, rng, d.note_hz("A5"), d.note_hz("E7"), 2), 1.5, 1, 0.3)
+    return _intro(s, seed, 3.6), False
+
+
+def sting_combat_beasts(seed: int = 192, v: int = 0):
+    s = Song(144, 2, 4, seed, loop=False, tail=4.0, humanize=0.0)
+    rng = s.rng
+    s.bus("drums", -14, 0.2, ins.eq_fx(hp=30, lp=8000))
+    s.bus("horn", -17, 0.35, ins.eq_fx(hp=80, lp=3800))
+    s.bus("howl", -21, 0.55, ins.eq_fx(hp=300, lp=6000))
+    for k, g in ((0, 1.0), (1.5, 0.85), (3, 0.9), (4, 1.0)):
+        s.add("drums", ins.taiko(g, rng, 0.9), k, 1, 0)
+    tom_run(s, "drums", 3.0, 0.8, 4, 0.25, 200, 110)
+    s.line("horn", ins.horn, "D4:1.5 A4:2.5", 0.0, vel=0.95)
+    s.line("horn", ins.horn, "D3:1.5 A3:2.5", 0.0, vel=0.65)
+    s.note("howl", glide_strings, 1.5, 3.0, "A5", 0.7, 0.3, start_ratio=0.72, glide=0.7, attack=0.3, release=1.2)
+    return _intro(s, seed, 3.4), False
+
+
+def sting_combat_goblins(seed: int = 193, v: int = 0):
+    s = Song(152, 2, 4, seed, loop=False, tail=3.0, humanize=0.0)
+    rng = s.rng
+    s.bus("xylo", -16, 0.25, ins.eq_fx(hp=300, lp=9500))
+    s.bus("brass", -17, 0.3, ins.eq_fx(hp=60, lp=3500))
+    s.bus("drums", -16, 0.2, ins.eq_fx(hp=40, lp=9000))
+    s.bus("cym", -22, 0.35, ins.eq_fx(hp=2500))
+    for k, m in enumerate([62, 65, 68, 69, 72, 74, 77, 80, 81, 86]):
+        s.note("xylo", xylo, k * 0.125, 0.12, m, 0.7 + 0.03 * k, -0.4 + 0.08 * k)
+    for nm in ("D3", "Ab3", "D4"):
+        s.note("brass", ins.horn, 1.5, 0.35, nm, 0.9, 0, release=0.1)
+        s.note("brass", ins.horn, 2.0, 0.9, nm, 0.95, 0, release=0.25)
+    s.add("drums", ins.taiko(0.9, rng, 1.1), 1.5, 1, 0)
+    s.add("drums", ins.taiko(1.0, rng, 1.1), 2.0, 1, 0)
+    s.add("cym", crash(rng, 2.0), 2.0, 1, 0)
+    return _intro(s, seed, 2.8, 1.5, 0.8), False
+
+
+def sting_combat_bandits(seed: int = 194, v: int = 0):
+    s = Song(120, 2, 4, seed, loop=False, tail=4.0, humanize=0.0)
+    rng = s.rng
+    s.bus("drums", -14.5, 0.2, ins.eq_fx(hp=35, lp=9000))
+    s.bus("brass", -16, 0.3, ins.eq_fx(hp=60, lp=4000))
+    s.bus("cym", -21, 0.35, ins.eq_fx(hp=2500))
+    for j in range(24):  # a press roll swelling into the hit
+        s.add("drums", ins.frame_drum("tak", 0.25 + 0.03 * j, rng), j * 0.0625, 1, 0.1)
+    s.add("drums", ins.taiko(1.0, rng, 1.0), 1.5, 1, 0)
+    for nm in ("D2", "A2", "D3", "F3", "A3"):
+        s.note("brass", ins.horn, 1.5, 2.0, nm, 1.0, 0, release=0.6)
+    s.add("cym", crash(rng, 2.6), 1.5, 1, 0)
+    return _intro(s, seed, 3.4), False
+
+
+def sting_combat_brawl(seed: int = 195, v: int = 0):
+    s = Song(232, 2, 8, seed, loop=False, tail=3.0, humanize=0.0)
+    rng = s.rng
+    body = [(280, 4.0, 2.5), (470, 3.5, 3.0), (560, 2.5, 3.0), (2600, 5.0, 1.2)]
+    s.bus("fiddle", -15.5, 0.2, ins.eq_fx(hp=190, lp=9000, peaks=body))
+    s.bus("bodhran", -16, 0.12, ins.eq_fx(hp=50, lp=7000))
+    s.bus("brass", -19, 0.25, ins.eq_fx(hp=70, lp=3500))
+    s.line("fiddle", m2.fiddle, "D4:1 E4:1 F4:1 G4:1 A4:1 B4:1 C5:1 D5:1 | A5:4", 0.0, vel=0.85, legato=0.95)
+    for nm in ("D4", "A4"):
+        s.note("fiddle", m2.fiddle, 8, 4, nm, 0.5, 0.05)
+    for k, kind in enumerate(["doum", "tak", "tak", "doum", "tak", "tak", "doum", "doum"]):
+        s.add("bodhran", ins.frame_drum(kind, 0.7 + 0.04 * k, rng), k, 1, 0.1 if kind == "doum" else -0.1)
+    s.add("bodhran", ins.frame_drum("doum", 1.0, rng), 8, 1, 0)
+    for nm in ("D3", "A3", "D4"):
+        s.note("brass", ins.horn, 8, 1.2, nm, 0.9, 0, release=0.2)
+    return _intro(s, seed, 3.0, 1.0, 0.9), False
+
+
 TRACKS = {
     "combat_hi": combat_hi, "boss_hi": boss_hi,
     "combat_undead": combat_undead, "combat_undead_hi": combat_undead_hi,
@@ -721,4 +1058,8 @@ TRACKS = {
     "combat_brawl": combat_brawl, "combat_brawl_hi": combat_brawl_hi,
     "sting_victory_small": sting_victory_small,
     "roll_success": roll_success, "roll_fail": roll_fail, "roll_nat20": roll_nat20, "roll_nat1": roll_nat1,
+    "combat_goblins": combat_goblins, "combat_goblins_hi": combat_goblins_hi,
+    "combat_bandits": combat_bandits, "combat_bandits_hi": combat_bandits_hi,
+    "sting_combat_undead": sting_combat_undead, "sting_combat_beasts": sting_combat_beasts, "sting_combat_goblins": sting_combat_goblins,
+    "sting_combat_bandits": sting_combat_bandits, "sting_combat_brawl": sting_combat_brawl,
 }

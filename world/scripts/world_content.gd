@@ -68,6 +68,7 @@ func setup(s: WorldStreamer) -> void:
 	for kind: String in WorldSites.MESH_KINDS:
 		WorldMeshes.get_mesh(kind)
 	WorldLife.figure_mesh()
+	WorldSites.prepare_env()
 	# compile every shared material now, while loading, not when the first rock or crystal streams in
 	for kind: String in WorldCellBuilder.KINDS:
 		WorldMeshes.material_for(kind)
@@ -353,6 +354,12 @@ func _queue_apply(state: Dictionary, r: Dictionary, node_name: String, kinds: Di
 			if not proxy.is_empty():
 				var sh := _add_multimesh(root, proxy, buf, spec, offset, key + "_shadow")
 				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	if r.has("env"):
+		_apply_labels.append(node_name + " env")
+		_apply_queue.append(func() -> void:
+			if String(state.get("status")) == "dropped":
+				return
+			WorldSites.apply_env(root, r))
 	if r.has("fx") or r.has("life"):
 		# effects a few at a time (particles and lights are slow to create), then flags and life
 		var fx: Array = r.get("fx", [])

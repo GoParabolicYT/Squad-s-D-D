@@ -9,7 +9,8 @@ extends Modal
 ##
 ## Opening screens is done here (Bus.go); the ways out ask first, then emit `chosen` (so the screen can
 ## note it's leaving) and do the standard thing: Net.seat's "back_to_lobby", Net.stop, Net.leave, quit.
-## Every entry explains itself when the mouse rests on it.
+## Every entry explains itself when the mouse rests on it. At an online table, "Connection trouble…" lists
+## the problems Net's Fix-it doctor knows (FixItMenu) and opens the doctor on the one picked.
 
 ## After a way out is confirmed, just before it happens: &"lobby", &"end", &"leave" or &"quit".
 signal chosen(entry: StringName)
@@ -17,8 +18,12 @@ signal chosen(entry: StringName)
 var is_dm := false
 var online := false
 ## Entry id -> its button (&"resume", &"dm", &"journal", &"handouts", &"content", &"settings",
-## &"graphics", &"lobby", &"end", &"leave", &"quit"), for screens and tests.
+## &"graphics", &"fixit", &"lobby", &"end", &"leave", &"quit"), for screens and tests.
 var entries: Dictionary[StringName, MenuItemButton] = {}
+## "Connection trouble…"'s list (online only): the problems, in FixItMenu's words.
+var fix_menu: PopupMenu
+## Called with the problem picked (ActionSeed.doctor unless a test sets its own).
+var open_fix: Callable = func(fix: String) -> void: ActionSeed.doctor(fix)
 
 var _list: VBoxContainer
 
@@ -43,6 +48,13 @@ func _init(dm: bool = false, at_table_online: bool = false) -> void:
 	_entry(&"content", "Compendium", "Look up any rule, spell, monster or item.", _go.bind(&"content"))
 	_entry(&"settings", "Settings", "Display, sound, controls and accessibility.", _go.bind(&"settings"))
 	_entry(&"graphics", "Graphics", "Quality, resolution and effects, with a live summary of what your graphics card will draw.", _go.bind(&"settings", {"tab": "Graphics"}))
+	if online:
+		fix_menu = PopupMenu.new()
+		fix_menu.name = "FixItList"
+		FixItMenu.fill(fix_menu, &"table_dm" if dm else &"table")
+		fix_menu.index_pressed.connect(_on_fix)
+		add_child(fix_menu)
+		_entry(&"fixit", "Connection trouble…", FixItMenu.TIP, _show_fixes)
 	_rule()
 	if online and dm:
 		_entry(&"lobby", "Back to the lobby", "Everyone goes back to the lobby with you. The table stays as it is.", _ask_out.bind(&"lobby"))
@@ -68,6 +80,22 @@ func _rule() -> void:
 	var r := OrnateDivider.new(false, UiTokens.GOLD_DEEP)
 	r.custom_minimum_size.y = UiTokens.SPACE_3
 	_list.add_child(r)
+
+
+## "Connection trouble…": the problems, under the entry.
+func _show_fixes() -> void:
+	var under: Control = entries[&"fixit"]
+	fix_menu.reset_size()
+	fix_menu.popup(Rect2i(Vector2i(under.get_screen_position() + Vector2(0, under.size.y)), Vector2i(int(under.size.x), 0)))
+
+
+## A problem picked: the menu closes and the Connection Doctor opens on it (Back returns to the table).
+func _on_fix(i: int) -> void:
+	var fix := String(fix_menu.get_item_metadata(i))
+	if fix.is_empty():
+		return
+	close(true)
+	open_fix.call(fix)
 
 
 ## Opens a screen over the table; Back on it returns to the table.

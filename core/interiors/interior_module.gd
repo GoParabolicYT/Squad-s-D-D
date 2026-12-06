@@ -245,9 +245,22 @@ static func end_name(state: Dictionary, end: Dictionary) -> String:
 static func portal_hint(state: Dictionary, portal: Dictionary) -> String:
 	var here := String((portal.get(String(portal.get("side", "a")), {}) as Dictionary).get("space", ""))
 	var dest := leads_to(portal)
+	var dest_space := String(dest.get("space", OVERLAND))
+	var locked := " (locked)" if bool(portal.get("locked", false)) else ""
+	# both ends on this map (a gate in a palisade, a door inside a dungeon): say what it is, not where
+	if dest_space == here and not here.is_empty():
+		var what := {"stairs": "Take the stairs", "ladder": "Climb the ladder", "trapdoor": "Through the trapdoor",
+			"path": "Along the path", "cave_mouth": "Through the cave mouth", "gate": "Through the gate",
+			"secret": "Through the hidden door"}
+		return String(what.get(String(portal.get("kind", "door")), "Through the door")) + locked
 	var to_name := end_name(state, dest)
-	var going_out := not is_outside(state, here) and is_outside(state, String(dest.get("space", OVERLAND)))
-	var going_in := is_outside(state, here) and not is_outside(state, String(dest.get("space", OVERLAND)))
+	# out on a village's own street, its road out to the world map at that same place leads away: it's the open
+	# road, not "Meadowbrook" (a building's door onto its town still names the town)
+	var here_place := String((spaces(state).get(here, {}) as Dictionary).get("place", ""))
+	if dest_space == OVERLAND and is_outside(state, here) and not here_place.is_empty() and String(dest.get("place", "")) == here_place:
+		to_name = space_name(state, OVERLAND)
+	var going_out := not is_outside(state, here) and is_outside(state, dest_space)
+	var going_in := is_outside(state, here) and not is_outside(state, dest_space)
 	var text := ""
 	match String(portal.get("kind", "door")):
 		"stairs":
@@ -264,9 +277,7 @@ static func portal_hint(state: Dictionary, portal: Dictionary) -> String:
 			text = ("Out through the gate to %s" if going_out else "Through the gate to %s") % to_name
 		_:
 			text = ("Enter %s" if going_in else ("Out to %s" if going_out else "Through to %s")) % to_name
-	if bool(portal.get("locked", false)):
-		text += " (locked)"
-	return text
+	return text + locked
 
 
 ## The ways out of `space` a player can see: its portals that aren't hidden and lead somewhere else.

@@ -28,6 +28,8 @@ uniform vec2 tray_half = vec2(3.6, 2.3);
 uniform float wear = 0.55;
 uniform float dust = 0.5;
 uniform vec4 landings[8];          // as tray_surface.gdshader: xy where, z strength (faded), w radius
+uniform int landing_count = 0;     // how many of `landings` are live (the loop runs for those only)
+uniform float layer_gap = 0.08;    // pile height between two layers (1 / layers): thin fibres never fall between them
 
 varying vec3 wpos;
 varying float shell;
@@ -42,8 +44,9 @@ void vertex() {
 void fragment() {
 	vec2 p = wpos.xz;
 	float h = shell;
-	// The nap wanders slowly across the cloth (brushed in patches), and the tips lean along it.
-	float wander = (bvn(p * 0.7 + 3.0) - 0.5) * 1.6;
+	// The nap wanders slowly across the cloth (brushed in patches), and the tips lean along it. (Cheap waves, not
+	// noise: this runs once per layer per pixel in the depth prepass.)
+	float wander = sin(p.x * 0.9 + sin(p.y * 0.7) * 1.3) * sin(p.y * 0.8 + 1.7) * 0.8;
 	float cw = cos(wander);
 	float sw = sin(wander);
 	vec2 dir = vec2(cw * nap.x - sw * nap.y, sw * nap.x + cw * nap.y);
@@ -52,7 +55,7 @@ void fragment() {
 	// Pressed nap: a fresh landing (with a little ring pushed up round it), the worn middle, the edges.
 	float dent = 0.0;
 	float lip = 0.0;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < landing_count; i++) {
 		vec4 l = landings[i];
 		if (l.z > 0.001) {
 			float d = length(p - l.xy) / max(l.w, 0.01);
@@ -62,12 +65,15 @@ void fragment() {
 	}
 	vec2 rel = p / max(tray_half, vec2(0.1));
 	float middle = 1.0 - smoothstep(0.15, 0.85, length(rel * vec2(0.9, 1.1)));
-	float worn = middle * smoothstep(0.35, 0.7, bvn(p * 0.9 + 7.0)) * wear;
+	float worn = middle * smoothstep(0.35, 0.7, 0.5 + 0.5 * sin(p.x * 1.1 + 2.0 + sin(p.y * 0.9) * 1.7) * sin(p.y * 1.3 + 0.6)) * wear;
 	float squash = (1.0 - 0.85 * dent) * (1.0 - 0.3 * worn) * (1.0 + 0.15 * lip) * mix(1.0, 0.6, velvet);
 	float hi = f.r * squash;
 	float lo = f.g * squash;
-	// Inside the fibre between its bottom and top: antialiased over about a pixel.
-	float d = min(hi - h, h - lo);
+	float floor_h = f.a * squash;
+	// Inside the top fibre's band (widened to the layer spacing, so no fibre falls between two layers) or down in
+	// the felted floor: antialiased over about a pixel.
+	float pad = max(0.0, layer_gap * 0.5 - (hi - lo) * 0.5);
+	float d = max(min(hi + pad - h, h - lo + pad), floor_h - h);
 	ALPHA = clamp(0.5 + d / max(fwidth(d) * 1.2, 0.004), 0.0, 1.0);
 	// Kept in the opaque pass (depth prepass: each pixel is lit once, for the layer on top); with MSAA the ramp
 	// becomes partial coverage, so fibre edges are smooth.
@@ -75,10 +81,10 @@ void fragment() {
 
 	// Colour: the cloth's colour, fibre by fibre a little lighter or darker, a few paler or warmer strays.
 	float shade = f.b;
-	float idv = f.a;
+	float idv = fract(f.b * 157.31 + 0.37);   // a second random per fibre, from its shade
 	vec3 col = base_color * (0.74 + 0.5 * shade);
-	col = mix(col, col * vec3(1.12, 1.04, 0.86) + 0.012, smoothstep(0.86, 1.0, idv) * 0.7);
-	col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 1.15, smoothstep(0.12, 0.0, idv) * 0.45);
+	col = mix(col, col * vec3(1.3, 1.22, 1.0), smoothstep(0.86, 1.0, idv) * 0.7);
+	col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 1.15, smoothstep(0.06, 0.0, idv) * 0.3);
 	float mottle = bfbm(p * 1.4);
 	col *= 0.86 + 0.32 * (mottle - 0.5);
 	col *= 1.0 - 0.12 * worn;
@@ -108,7 +114,8 @@ void fragment() {
 	vec3 t_world = normalize(vec3(mix(dir, along, 0.6).x, 0.35 + 0.5 * h, mix(dir, along, 0.6).y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_world, 0.0)).xyz);
 	fibre_t = normalize((VIEW_MATRIX * vec4(t_world, 0.0)).xyz);
-	glint = (0.35 + 0.65 * smoothstep(0.55, 0.95, idv)) * depth * (1.0 - dent);
+	// Only some fibres glint (the paler strays most): a broad glint on every fibre would just brighten the cloth.
+	glint = (0.06 + 0.94 * smoothstep(0.7, 0.97, idv)) * depth * (1.0 - dent);
 }
 
 void light() {

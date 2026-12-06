@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/loot_coins/loot_coins.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_goblets/brass_goblets_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_vase_03/brass_vase_03_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/brass_pot_02/brass_pot_02_2k.gltf" id="4_m"]
+
+[node name="loot_pile_hoard" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0969333, 0, -0.138377)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.731588, 0, 0, 0, 0.731588, 0, 0, 0, 0.731588, -0.458794, 0.0061002, -0.409338)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(1.59705, 0, 0, 0, 1.59705, 0, 0, 0, 1.59705, 0.346058, 0.00835213, -0.425454)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(1.65828, 0, 0, 0, 1.65828, 0, 0, 0, 1.65828, -0.203967, 0.0100005, 0.294443)

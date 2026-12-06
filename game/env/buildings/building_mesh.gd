@@ -171,7 +171,8 @@ func cyl(key: String, a: Vector3, b: Vector3, ra: float, rb: float, sides: int =
 		var u0 := circ * float(i) / float(sides) + _uv_off.x
 		var u1 := circ * float(i + 1) / float(sides) + _uv_off.x
 		var dims := Vector2(circ / float(sides), length)
-		# Quad i: ring_a[i] (bottom-left), ring_a[i+1], ring_b[i+1], ring_b[i] as seen from outside.
+		# Quad i seen from outside: ring_a[i] bottom-right, ring_a[i+1] bottom-left, ring_b[i+1] top-left,
+		# ring_b[i] top-right (the ring runs clockwise seen from b). Front faces wind clockwise.
 		var p0 := ring_a[i]
 		var p1 := ring_a[i + 1]
 		var p2 := ring_b[i + 1]
@@ -180,8 +181,8 @@ func cyl(key: String, a: Vector3, b: Vector3, ra: float, rb: float, sides: int =
 		var n1 := norms[i + 1]
 		var v0 := -_uv_off.y
 		var v1 := -length - _uv_off.y
-		_tri(key, p0, p2, p1, n0, n1, n1, Vector2(u0, v0), Vector2(u1, v1), Vector2(u1, v0), Vector2(0, 0), Vector2(dims.x, dims.y), Vector2(dims.x, 0), dims)
-		_tri(key, p0, p3, p2, n0, n0, n1, Vector2(u0, v0), Vector2(u0, v1), Vector2(u1, v1), Vector2(0, 0), Vector2(0, dims.y), Vector2(dims.x, dims.y), dims)
+		_tri(key, p0, p1, p2, n0, n1, n1, Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(0, 0), Vector2(dims.x, 0), Vector2(dims.x, dims.y), dims)
+		_tri(key, p0, p2, p3, n0, n1, n0, Vector2(u0, v0), Vector2(u1, v1), Vector2(u0, v1), Vector2(0, 0), Vector2(dims.x, dims.y), Vector2(0, dims.y), dims)
 	if cap_b and rb > 0.001:
 		var cap := PackedVector3Array()
 		for i in range(sides - 1, -1, -1):

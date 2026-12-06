@@ -17,6 +17,8 @@ extends Node
 ## Options:  --size=2560x1440  --settle=300 (frames)  --frames=900  --orbit (turn the table camera 12 deg/s)
 ##           --out=<absolute folder> (writes <label>.json and, with --shot, <label>.png)  --label=<name>
 ##           --cap=0 (Engine.max_fps while measuring; 0 = uncapped, the cost; 60 = the owner's default cap)
+##           --fx_sweep (after measuring: each environment effect and each kind of shadow turned off in turn,
+##           GPU p50 sampled, turned back on: the effect's cost on this view, same run, same noise)
 ## Prints one line: PERF {json}. Names from the DM's story never appear in it unless --map names one; keep the
 ## raw output out of the public repo when it does (docs/qa/perf/ holds generic labels only).
 
@@ -44,6 +46,13 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# --set=key:value,key:value  settings for this run (e.g. display/window_mode:borderless,display/resolution:1080p)
+	var settings := get_node_or_null("/root/Settings")
+	if _opts.has("set") and settings != null:
+		for pair: String in String(_opts["set"]).split(",", false):
+			var kv := pair.split(":", true, 1)
+			if kv.size() == 2:
+				settings.call("set_value", kv[0], kv[1])
 	_window()
 	for i in 10:
 		await get_tree().process_frame
@@ -118,6 +127,8 @@ func _run() -> void:
 	_result["pipelines_compiled_loading"] = _pipelines() - _pipelines_at_start
 	_result["vram_delta_mb"] = snappedf((Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) - vram0) / 1048576.0, 0.1)
 	await _measure()
+	if _opts.has("fx_sweep"):
+		await _fx_sweep()
 	if _opts.has("out"):
 		var dir := String(_opts["out"])
 		DirAccess.make_dir_recursive_absolute(dir)
@@ -352,6 +363,17 @@ func _measure() -> void:
 			_table_camera(float(i) * 0.2)
 	var win := get_window().size
 	_result["window"] = "%dx%d" % [win.x, win.y]
+	_result["screen"] = "%dx%d" % [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y]
+	# every viewport that draws: its size, 3D scale and the 3D size that results (what Resolution + FSR give)
+	var vps: Array = []
+	for vp: Viewport in [get_viewport() as Viewport] + _subviewports():
+		# pixels: a Window's own size (its visible rect is in canvas units when the UI is scaled), a SubViewport's size
+		var size := Vector2((vp as Window).size) if vp is Window else Vector2((vp as SubViewport).size)
+		vps.append({"name": String(vp.name), "size": "%dx%d" % [int(size.x), int(size.y)],
+			"scale_3d": snappedf(vp.scaling_3d_scale, 0.001), "mode_3d": vp.scaling_3d_mode,
+			"render_3d": "%dx%d" % [roundi(size.x * vp.scaling_3d_scale), roundi(size.y * vp.scaling_3d_scale)],
+			"msaa_3d": vp.msaa_3d, "update": (vp as SubViewport).render_target_update_mode if vp is SubViewport else -1})
+	_result["viewports"] = vps
 	_result["vsync"] = DisplayServer.window_get_vsync_mode()
 	_result["max_fps"] = Engine.max_fps
 	_result["frames"] = frames
@@ -455,6 +477,82 @@ func _window() -> void:
 		if DisplayServer.window_get_size() != want:
 			DisplayServer.window_set_size(want)
 			DisplayServer.window_set_position(Vector2i(0, 0))
+
+
+## --fx_sweep: what each effect costs on this view. Every Environment in the scene has the effect turned off,
+## 30 frames pass, 150 are sampled, then it is turned back on; shadows the same per kind of light. "base" is
+## sampled first and again last, so drift shows.
+func _fx_sweep() -> void:
+	var envs: Array[Environment] = []
+	for n: Node in _all(get_tree().root, "WorldEnvironment"):
+		var e := (n as WorldEnvironment).environment
+		if e != null and not envs.has(e):
+			envs.append(e)
+	for n: Node in _all(get_tree().root, "Camera3D"):
+		var e := (n as Camera3D).environment
+		if e != null and not envs.has(e):
+			envs.append(e)
+	var out := {"environments": envs.size(), "base": await _gpu_sample()}
+	for fx: String in ["ssao", "ssil", "ssr", "sdfgi", "volumetric_fog", "glow", "fog"]:
+		var prop := fx + "_enabled"
+		var was: Array[bool] = []
+		var any := false
+		for e: Environment in envs:
+			var v := bool(e.get(prop))
+			was.append(v)
+			any = any or v
+		if not any:
+			out[fx] = "off already"
+			continue
+		for e: Environment in envs:
+			e.set(prop, false)
+		out[fx] = await _gpu_sample()
+		for k in envs.size():
+			envs[k].set(prop, was[k])
+	for kind: String in ["OmniLight3D", "SpotLight3D", "DirectionalLight3D"]:
+		var lit: Array[Light3D] = []
+		for n: Node in _all(get_tree().root, kind):
+			if (n as Light3D).shadow_enabled and (n as Light3D).is_visible_in_tree():
+				lit.append(n as Light3D)
+		if lit.is_empty():
+			continue
+		for l: Light3D in lit:
+			l.shadow_enabled = false
+		var r := await _gpu_sample()
+		r["lights"] = lit.size()
+		out["shadows_" + kind] = r
+		for l: Light3D in lit:
+			l.shadow_enabled = true
+	out["base_again"] = await _gpu_sample()
+	_result["fx_sweep"] = out
+
+
+func _gpu_sample() -> Dictionary:
+	for i in 30:
+		await get_tree().process_frame
+	var gpu: Array[float] = []
+	var frame: Array[float] = []
+	var draws: Array[float] = []
+	var last := Time.get_ticks_usec()
+	for i in 150:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		frame.append(float(now - last) / 1000.0)
+		last = now
+		var gg := 0.0
+		for rid in _viewports:
+			gg += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		gpu.append(gg)
+		draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	var g := _stats(gpu)
+	return {"gpu_p50": g["p50"], "gpu_p95": g["p95"], "frame_p50": _stats(frame)["p50"], "draws": _stats(draws)["p50"]}
+
+
+func _subviewports() -> Array:
+	var out: Array = []
+	for n: Node in _all(get_tree().root, "SubViewport"):
+		out.append(n)
+	return out
 
 
 static func _all(n: Node, cls: String) -> Array[Node]:

@@ -147,14 +147,14 @@ static func on_table(method: StringName, args: Array = []) -> void:
 
 
 ## Picks a table tool (&"select", &"move", &"ruler", &"template", &"ping", &"draw", &"wall", &"fog", &"prop").
-static func use_tool(tool: StringName) -> void:
+static func use_tool(tool_id: StringName) -> void:
 	var s := table_screen()
 	if s == null:
 		return
 	var view: Variant = s.get("view")
 	var ctrl: Variant = (view as Node).get("controller") if view is Node else null
 	if ctrl is Object and (ctrl as Object).has_method(&"set_tool"):
-		(ctrl as Object).call(&"set_tool", tool)
+		(ctrl as Object).call(&"set_tool", tool_id)
 
 
 ## Opens the DM's World powers drawer on a tab ("Powers", "Sky", "Zones", "Enemies").

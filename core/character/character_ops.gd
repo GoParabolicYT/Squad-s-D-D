@@ -65,6 +65,7 @@ static func damage(record: Dictionary, derived: Dictionary, amount: int, damage_
 	var spell: Variant = CharacterData.read(record, "sheet/spellcasting/concentrating_on")
 	if spell != null and not String(spell).is_empty():
 		extra["concentration_dc"] = RulesAdapter.concentration_dc(dealt)
+	var dropped := false  # down to 0 HP (or dead): concentration simply ends, no save
 	if left > 0:
 		if cur <= 0:
 			# Already down: each hit is a failed death save (a critical hit, two).
@@ -83,14 +84,20 @@ static func damage(record: Dictionary, derived: Dictionary, amount: int, damage_
 			var after := cur - left
 			if after <= 0:
 				ops.append(CharacterData.set_op(record, "sheet/hp/current", 0))
+				dropped = true
 				if -after >= mx:
 					ops.append(CharacterData.set_op(record, "sheet/flags/dead", true))
+					ops.append_array(_end_concentration(record))
 					what += ". Massive damage: instant death"
 				else:
 					ops.append_array(_fall_unconscious(record))
 					what += ". Down to 0 HP: unconscious and making death saves"
 			else:
 				ops.append(CharacterData.set_op(record, "sheet/hp/current", after))
+	if extra.has("concentration_dc") and (dropped or cur <= 0):
+		extra.erase("concentration_dc")
+		if dropped:
+			what += ". Concentration on %s ends" % RulesAdapter.name_of("spell", String(spell))
 	if extra.has("concentration_dc"):
 		what += ". Concentration save DC %d" % int(extra["concentration_dc"])
 	return done(ops, what + ".", extra)
@@ -103,7 +110,21 @@ static func _fall_unconscious(record: Dictionary) -> Array:
 		conds.append({"id": "unconscious", "source": ZERO_HP_SOURCE})
 		ops.append(CharacterData.set_op(record, "sheet/conditions", conds))
 	ops.append(CharacterData.set_op(record, "sheet/death_saves", {"successes": 0, "failures": 0}))
+	ops.append_array(_end_concentration(record))  # unconscious is incapacitated: concentration ends
 	return ops
+
+
+## Conditions that make a creature incapacitated, so its concentration ends (SRD: Concentration).
+const ENDS_CONCENTRATION: Array[String] = ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"]
+
+
+## Ops ending the character's concentration and the spell's effects on the sheet; [] when not concentrating.
+static func _end_concentration(record: Dictionary) -> Array:
+	var spell: Variant = CharacterData.read(record, "sheet/spellcasting/concentrating_on")
+	if spell == null or String(spell).is_empty():
+		return []
+	var r := set_concentration(record, "")
+	return ((r.value as Dictionary)["ops"] as Array) if r.ok else []
 
 
 static func _wake_ops(record: Dictionary) -> Array:
@@ -361,7 +382,14 @@ static func add_condition(record: Dictionary, cid: String, level: int = 0, sourc
 	if not source.is_empty():
 		entry["source"] = source.left(80)
 	conds.append(entry)
-	return done([CharacterData.set_op(record, "sheet/conditions", conds)], "%s is now %s." % [name_of(record), label.to_lower()])
+	var ops: Array = [CharacterData.set_op(record, "sheet/conditions", conds)]
+	var what := "%s is now %s." % [name_of(record), label.to_lower()]
+	if ENDS_CONCENTRATION.has(cid):
+		var ended := _end_concentration(record)
+		if not ended.is_empty():
+			ops.append_array(ended)
+			what += " Concentration on %s ends." % RulesAdapter.name_of("spell", String(CharacterData.read(record, "sheet/spellcasting/concentrating_on")))
+	return done(ops, what)
 
 
 static func remove_condition(record: Dictionary, cid: String) -> Result:

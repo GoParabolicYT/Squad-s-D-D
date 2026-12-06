@@ -5,6 +5,8 @@ extends Node3D
 ##   ... -- --render <absolute folder>                                     (screenshots at 1366x768 on High
 ##                                                                          and Low, contact sheets, frame times)
 ##   ... -- --render <folder> --only explosions                            (one group: explosions, melee, ...)
+##   ... -- --render <folder> --perf-only [--warm] [--no-lazy]             (first plays only: optionally after
+##                                                                          warm_for, or building all at once)
 ## Each shot is taken mid-effect. The perf pass plays a 10-target fireball and three Lightning Bolts at once,
 ## over and over, with vsync off, on High and on Low, and writes perf.json next to the screenshots.
 
@@ -48,6 +50,23 @@ func _ready() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(out)
 	var perf := {}
+	if args.has("--perf-only"):
+		# First plays straight after warm_up (no gallery before), optionally after warm_for, on High then Low.
+		var warm := args.has("--warm")
+		if warm:
+			perf["warm_for"] = await vfx.warm_for(["sphere_burst:fire", "line:lightning"], {"max_targets": 10})
+		vfx.lazy_build = not args.has("--no-lazy")
+		for tier: String in ["high", "low"]:
+			_set_tier(tier)
+			await _settle(0.6)
+			perf[tier] = await _measure(tier)
+		perf["setup"] = {"warm_for": warm, "lazy_build": vfx.lazy_build}
+		var pf := FileAccess.open(out.path_join("perf.json"), FileAccess.WRITE)
+		pf.store_string(JSON.stringify(perf, " "))
+		pf.close()
+		print("[vfx demo] perf: ", JSON.stringify(perf))
+		get_tree().quit()
+		return
 	for tier: String in ["high", "low"]:
 		_set_tier(tier)
 		await _settle(0.6)
@@ -372,6 +391,20 @@ func _gallery() -> Array[Dictionary]:
 		"strike": cell(10, 5), "from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": wx_frame, "label": "lightning_strike with its ground flash", "wait": 0.09})
 	out.append({"group": "weather", "name": "weather_drips_close", "weather": {"kind": "drips", "intensity": 1.0, "height": 3.5}, "from": Vector3.ZERO, "to": Vector3.INF,
 		"params": {}, "frame": [cell(8, 6) + Vector3(0, 1.0, 0), 9.0, 20.0, -20.0], "label": "cave drips, close", "wait": 2.0})
+	# Roll outcomes over the roller (Phase 12, DiceRollCards.roll_shown -> play_roll_outcome).
+	var roll_close := [_p("fighter") + Vector3(0, 0.9, 0), 6.0, 20.0, -22.0]
+	out.append({"group": "rolls", "name": "roll_nat20", "rolls": [["nat20", "fighter", {"roll_type": "combat", "label": "Attack", "total": 27}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": roll_close, "label": "play_roll_outcome: natural 20 (attack)", "wait": 0.45})
+	out.append({"group": "rolls", "name": "roll_nat1", "rolls": [["nat1", "fighter", {"roll_type": "combat", "label": "Attack", "total": 6}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": roll_close, "label": "play_roll_outcome: natural 1 (attack)", "wait": 0.45})
+	out.append({"group": "rolls", "name": "roll_success", "rolls": [["success", "fighter", {"roll_type": "dm_asked", "label": "Athletics", "total": 17}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": roll_close, "label": "play_roll_outcome: success (DM-asked check)", "wait": 0.45})
+	out.append({"group": "rolls", "name": "roll_fail", "rolls": [["fail", "fighter", {"roll_type": "other", "label": "Stealth", "total": 8}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": roll_close, "label": "play_roll_outcome: fail (a player's own check)", "wait": 0.45})
+	out.append({"group": "rolls", "name": "roll_table", "rolls": [["nat20", "fighter", {"roll_type": "combat", "label": "Attack", "total": 25}],
+		["nat1", "orc", {"roll_type": "combat", "label": "Attack", "total": 3}], ["success", "cleric", {"roll_type": "dm_asked", "label": "WIS save", "total": 15}],
+		["fail", "wizard", {"roll_type": "dm_asked", "label": "DEX save", "total": 7}], ["neutral", "archer", {"label": "Perception", "total": 12}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": table_far, "label": "roll outcomes at table distance (nat 20, nat 1, success, fail, hidden DC)", "wait": 0.5})
 	# Table fires (D2-SYS-43): a torch-sized fire, a burning crate, a burning square, a 15 ft blaze, burn marks.
 	out.append({"group": "fire", "name": "fire_sizes", "fires": [[cell(5, 2) + Vector3(0, 0.8, 0), 1.0], [cell(12, 9) + Vector3(0, 0.8, 0), 2.5],
 		[cell(7, 8), 5.0], [cell(11, 3), 15.0]], "marks": [[cell(4, 9), 5.0]], "from": Vector3.ZERO, "to": Vector3.INF, "params": {},
@@ -471,6 +504,10 @@ func _play(s: Dictionary) -> void:
 		lamp.add_child(bead)
 		_temp.append(lamp)
 	if s.has("shimmers"):
+		return
+	for rl: Array in s.get("rolls", []):
+		vfx.play_roll_outcome(StringName(String(rl[0])), _n(String(rl[1])), rl[2])
+	if s.has("rolls"):
 		return
 	if s.has("weather"):
 		vfx.start_weather(Rect2(-3.0, -3.0, COLS * CELL + 6.0, ROWS * CELL + 6.0), s["weather"])

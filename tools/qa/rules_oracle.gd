@@ -440,6 +440,13 @@ func _section_advantage_conditions() -> void:
 							dis += 1
 					if cond == "invisible":
 						dis += 1
+					if cond == "unconscious":
+						# An unconscious creature also falls prone (the engine's condition table says "unconscious includes prone"), so a ranged
+						# attacker gets disadvantage from the prone half; within 5 feet the prone half adds advantage.
+						if within:
+							adv += 1
+						else:
+							dis += 1
 				var want := 0
 				if adv > 0 and dis == 0:
 					want = 1
@@ -454,6 +461,11 @@ func _section_advantage_conditions() -> void:
 					_eq("battle", id, "refused (%s)" % String(plan.code), "state %d" % want, "the attack could not be planned")
 					continue
 				_eq("battle", id, int((plan.value as Dictionary)["advantage"]), want, "advantage state")
+				# SRD: against a paralyzed or unconscious target, an attack that hits from within 5 feet is a critical hit. (Natural 11 + 3 = 14 beats AC 10 either way.)
+				var want_crit := within and ("paralyzed" in tc or "unconscious" in tc)
+				var pv := plan.value as Dictionary
+				if pv.has("crit"):
+					_eq("battle", id + " (auto-crit)", bool(pv["crit"]), want_crit, "a hit on a paralyzed or unconscious target from within 5 feet is a critical hit")
 	_end()
 
 
@@ -545,7 +557,8 @@ func _section_hit_points() -> void:
 # ------------------------------------------------------------------------------------------------ 5. death saves
 
 func _save_roll(f: Dictionary, natural: int) -> Result:
-	return _run(f["s"], CombatModule.DEATH_SAVE, {"target": f["cid"], "roll": _d20(natural, 0, 20, &"death_save")})
+	# "death_save" is not a roll source (SOURCES in core/dice/roll_request.gd); a death save is a plain d20 and the engine reads its natural face.
+	return _run(f["s"], CombatModule.DEATH_SAVE, {"target": f["cid"], "roll": _d20(natural, 0, 20, &"save")})
 
 
 func _dying(who: String = "Oracle Fighter") -> Dictionary:
@@ -686,7 +699,10 @@ func _section_saves() -> void:
 			var before2 := int(_hp(s2, "Target")["cur"])
 			_run(s2, CombatModule.SAVE, {"targets": [t2], "ability": ab, "dc": 5, "on_success": "half", "magical": true, "saves": {t2: _d20(19, 5, 20, &"save")}, "damage": [_dmg("8d6", faces, "fire")]})
 			var want_dealt := 33 if ab != "con" else floori(33 / 2.0)
-			_eq("battle", "%s target, %s save against DC 5 with a total of 24" % [cond, ab], before2 - int(_hp(s2, "Target")["cur"]), want_dealt, "SRD: auto-fails Str and Dex saves only")
+			if cond == "petrified":
+				# SRD: a petrified creature has resistance to all damage, applied after the save's half (rounding down at each step).
+				want_dealt = floori(want_dealt / 2.0)
+			_eq("battle", "%s target, %s save against DC 5 with a total of 24" % [cond, ab], before2 - int(_hp(s2, "Target")["cur"]), want_dealt, "SRD: auto-fails Str and Dex saves only" + ("; petrified also resists all damage" if cond == "petrified" else ""))
 	# Half damage comes before resistance (rounding down each step): a resistant target saving for half takes a quarter.
 	var f := _pc_fight("Oracle Tiefling", "tiefling")
 	var tmx := int(_pcs(f)["max"])
@@ -894,6 +910,46 @@ func _section_monsters() -> void:
 
 # ------------------------------------------------------------------------------------------------ 9. the heroes
 
+var _race_rows: Dictionary = {}
+var _subrace_rows: Dictionary = {}
+
+
+func _content_rows(path: String) -> Dictionary:
+	var out := {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary:
+		for e: Variant in (parsed as Dictionary).get("entries", []):
+			out[String((e as Dictionary).get("id", ""))] = e
+	return out
+
+
+## The scores the sheet really has: base scores + species bonus + subspecies bonus + the species' free choice (half-elf) + ability increases
+## (capped at 20 only when an increase took the score there). This is the SRD sum that core/rules/character_rules.gd builds as a Breakdown;
+## the oracle keeps its own copy, read straight from the species files, so a wrong bonus in the content or the engine shows up as a difference.
+func _final_abilities(sheet: Dictionary) -> Dictionary:
+	if _race_rows.is_empty():
+		_race_rows = _content_rows("res://content/srd51/races.json")
+		_subrace_rows = _content_rows("res://content/srd51/subraces.json")
+	var race: Dictionary = _race_rows.get(String(sheet.get("species", "")), {})
+	var sub: Dictionary = _subrace_rows.get(String(sheet.get("subspecies", "")), {})
+	var base: Dictionary = sheet.get("abilities", {})
+	var picks: Array = (sheet.get("species_choices", {}) as Dictionary).get("abilities", [])
+	var incs: Dictionary = sheet.get("ability_increases", {})
+	var out := {}
+	for ab: String in ABILITIES:
+		var v := int(base.get(ab, 10))
+		v += int((race.get("ability_bonuses", {}) as Dictionary).get(ab, 0))
+		v += int((sub.get("ability_bonuses", {}) as Dictionary).get(ab, 0))
+		if picks.has(ab):
+			v += int((race.get("ability_choices", {}) as Dictionary).get("amount", 1))
+		var inc := int(incs.get(ab, 0))
+		v += inc
+		if v > 20 and inc > 0:
+			v = 20
+		out[ab] = v
+	return out
+
+
 func _hero_expected(classes: Array, abilities: Dictionary, items: Array) -> Dictionary:
 	var level := 0
 	for c: Variant in classes:
@@ -972,7 +1028,7 @@ func _section_heroes() -> void:
 		var sheet := {"name": "Oracle", "species": "human", "background": "acolyte", "abilities": c["abilities"], "classes": c["classes"],
 			"proficiencies": {"skills": ["athletics", "perception"]}, "inventory": inv, "currency": {"gp": 1}}
 		var d := RulesAdapter.derive(sheet)
-		var want := _hero_expected(c["classes"], c["abilities"], inv)
+		var want := _hero_expected(c["classes"], _final_abilities(sheet), inv)
 		var label := String(c["name"])
 		var ac_b: Variant = d.get("ac")
 		_eq("character", label + ": armour class", (ac_b as Breakdown).total() if ac_b is Breakdown else -1, want["ac"], "SRD armour table")
@@ -1036,7 +1092,7 @@ func _check_starter(path: String) -> void:
 		missing.append("weapon")
 	if missing.is_empty():
 		var d := RulesAdapter.derive(sheet)
-		var want := _hero_expected(sheet["classes"], ab, sheet.get("inventory", []))
+		var want := _hero_expected(sheet["classes"], _final_abilities(sheet), sheet.get("inventory", []))
 		var ac_b: Variant = d.get("ac")
 		_eq("character", "%s (on disk): armour class" % who, (ac_b as Breakdown).total() if ac_b is Breakdown else -1, want["ac"], "SRD armour table")
 		var got_attacks := {}

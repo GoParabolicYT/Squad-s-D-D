@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/lumber_stack/lumber_stack.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/handsaw_wood/handsaw_wood_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_hammer_01/wooden_hammer_01_2k.gltf" id="3_m"]
+
+[node name="lumber_stack_worked" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(5.45417e-17, -0.890733, 0.3242, 0.947898, 5.8042e-17, 0, -1.98515e-17, 0.3242, 0.890733, 0.22403, 0.439466, -0.154098)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.930708, -0.537345, -3.29029e-17, 0, 6.58057e-17, -1.07469, 0.537345, 0.930708, 5.69894e-17, -0.343333, 0.432573, -0.115547)

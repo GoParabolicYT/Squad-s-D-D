@@ -71,15 +71,31 @@ func test_light_and_heavy_rain_differ_and_retune_live() -> void:
 	assert_eq(vfx.weather_active(), 1)
 
 
+## The names of the layers a weather drew (a dense layer is split over several emitters).
+func _layers_of(h: int) -> Array:
+	var names: Array = []
+	for e: Dictionary in vfx.weather.state_of(h)["emitters"]:
+		var n := String((e["layer"] as Dictionary).get("name", ""))
+		if not names.has(n):
+			names.append(n)
+	return names
+
+
 func test_rain_splashes_where_it_lands_but_not_on_low() -> void:
 	var h := vfx.start_weather(area, {"kind": "rain", "intensity": 0.8})
-	var high := (vfx.weather.state_of(h)["emitters"] as Array).size()
+	var high := _layers_of(h)
+	var drops := 0
+	for e: Dictionary in vfx.weather.state_of(h)["emitters"]:
+		if String((e["layer"] as Dictionary).get("name", "")) == "drops":
+			drops += 1
+			assert_true((e["node"] as GPUParticles3D).amount <= 1024)
 	vfx.stop_weather(h)
 	vfx.tier_override = "low"
 	var h2 := vfx.start_weather(area, {"kind": "rain", "intensity": 0.8})
-	var low := (vfx.weather.state_of(h2)["emitters"] as Array).size()
-	assert_eq(high, 3, "drops, ripples and spray")
-	assert_eq(low, 1, "Low keeps only the drops")
+	var low := _layers_of(h2)
+	assert_eq(high.size(), 3, "drops, ripples and spray: %s" % [high])
+	assert_true(drops >= 2, "heavy rain on High is split over several emitters (%d)" % drops)
+	assert_eq(low, ["drops"], "Low keeps only the drops")
 
 
 func test_the_window_follows_the_camera_inside_the_area() -> void:

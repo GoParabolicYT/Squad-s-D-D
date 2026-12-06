@@ -62,7 +62,17 @@ creatures. Ambience scenes (`Audio.set_ambience_scene("tavern_rain")`) are in th
 | `set_bus_volume_linear(bus, v)`, `get_bus_volume_linear(bus)` | slider values 0..1 |
 | `mute_all(bool)`, `is_muted()`, `stop_all()` | |
 | `sound_ids(category)`, `moment_names()`, `resolve(name)`, `sound(id)`, `mix()` | look-ups (the Sound Test uses them) |
+| `follow_store(store)` / `unfollow_store()` | follow a table's StateStore: the place picks ambience + music (AudioPlace, mix "places"), fights pick combat music by foe kind ("combat_kinds") with a `_hi` intensity layer, the DM's cues play here. The autoload follows Store's open table by itself |
+| `soundboard(cue)` | the DM soundboard: to every PC at a table (audio.cue / audio.set, AudioTableModule), locally otherwise |
+| `play_cue(cue)` | a sound id, moment or soundboard cue ("amb_<scene>", "music_<state>", mix "cues"), here |
+| `set_music_intensity(on)`, `set_combat_kind(kind)`, `set_region(id)` | intensity layer; combat music by foe kind; the realm's arrangements ("region_music") |
+| `play_reprise(id = "")` | one pass of a main-theme reprise (mix "reprise"), then back to the bed; also every 20-40 min of exploration, new realm, dawn, long rest |
+| `music_follow(player3d)` | the music plays from a 3D speaker (the menu cabin's radio); null gives it back |
+| `play_loop_at(id, node3d)` | a looping 3D sound on a node (amb.grass_rustle on a hidden creature) |
+| `weather_ids(kind, intensity, outdoor)`, `scene_ids(scene)` | look-ups for the mix's "weather" and "ambience_scenes" |
 | signals `music_changed(state)`, `ambience_changed(ids)`, `played(id, path)` | |
+
+Random "spots" (mix "ambience_spots") play over their beds around the camera.
 
 Tunables (bus levels, crossfade and duck times, voice limits, 3D attenuation, the maps) are all in
 `assets/audio/audio_mix.json`. `time_scale` speeds every fade up (tests use 0.01).
@@ -87,11 +97,17 @@ tools/audio/
   lantern_foley.py        brawl (chairs, bottles, mugs, crowds), fire, alarm gong, war horn, bell, traps
   lantern_ambience2.py    night meadow and its hush, grass rustle, burning building, cottage, goblin camp
   lantern_music2.py       tension, the tavern reel (bowed fiddle), horror and dramatic stings
+  lantern_music3.py       combat variety (undead, beasts, brawl, goblins, bandits), the _hi intensity layers,
+                          combat intro stings, the small victory, the dice result stings
+  lantern_music4.py       reprises of the menu theme (one-shot), Greenhaven day / night / town
+  lantern_music5.py       a small arranger (`place`) and the themes for places: Aranthor day / night / town, a quiet
+                          house, a cave, and a day theme for each other kingdom
+  lantern_ambience3.py    more beds (day and night per environment, rain, storm, snow, deep places) and the spots
 assets/audio/
   audio_catalog.json      generated: id, category, files, volume_db, pitch_variation, loop, bus, tags, seconds,
                           source (the function and seed that render it) and licence
   audio_mix.json          hand-edited: buses, fades, ducking, music states, ambience scenes, moments
-  music/ stings/ ambience/ sfx/{ui,dice,table,combat,footsteps,magic,moments,creatures,foley}/
+  music/ stings/ ambience/ sfx/{ui,dice,table,combat,footsteps,magic,moments,creatures,foley,spot}/
 ```
 
 ## Building
@@ -122,6 +138,11 @@ fixes them), and the director also sets `loop` on the stream when it loads it.
 | SFX | max momentary loudness (BS.1770, 400 ms), up to 6 dB look-ahead limiting, -3 dBTP | combat -16, creatures -17 (ghoul screech -16, idle hiss and goblin chatter -19, feeding and grass approach -20), magic -17, dice -18, foley -18 (mugs -20), table -20, footsteps -22 |
 | UI | same as SFX | -22 (hover -30, typing -32: they happen constantly) |
 | Stings | same as SFX | -15 |
+| Music, batch 2 | as music | combat variety -20, the `_hi` layers -22 (boss_hi -21: they sit on top of a full track), place day / night themes -24, towns -21, cave -23 |
+| Reprises | as music (category `reprise`, one-shot) | -22 (night -23, fiddle -21) |
+| Ambience, batch 2 | as ambience | -26 (rain_heavy, wind_storm, tavern_bard -24, rain_roof -25, snow_hush -29) |
+| Spots | as SFX (category `spot`, mono, Ambience bus) | -26: they are sprinkled over a bed, never in front of it |
+| Dice result stings | as SFX | -24 (`dice.roll_success`, `roll_fail`, `roll_nat20`, `roll_nat1`, all under 1.5 s) |
 
 `loudnorm` needs about 3 s of audio to measure anything, so short sounds are normalized in Python to
 a maximum-momentary target instead. Very short, peaky impacts (punches, arrow hits, stone steps) stop
@@ -165,6 +186,16 @@ at the peak ceiling a few dB under their target: they still read as loud because
   crickets in steady rhythms, a far tree cricket's trill and a tawny owl's call (hoot, pause, short hoot,
   quavering hoot); the burning building has a gusting roar, timbers splitting and groaning and the odd
   collapse; the goblin camp is chatter muffled by a tunnel, a cook fire and hens.
+- **Ambience, batch 2** (lantern_ambience3.py): day and night beds per environment (fields, forests, villages,
+  houses, rivers, a graveyard, ruins, a cave, a deep dungeon), heavy rain, rain on a roof, a dry gale and a
+  snowy hush, 70-92 s long and mostly not 64 s, so stacked beds drift against each other. New critters:
+  katydids, toad trills, bullfrogs, the tawny owl's sharp "ke-wick", an eagle owl's deep hoot, sparrows, blackbirds, a cuckoo,
+  larks, chaffinches, crows, rats; plus a smithy, carts, doors, gates and settling timbers. Peaks are softened
+  (`settle`: soft clip, then the top octave rolled off on the loop) so true peaks stay near sample peaks.
+- **Spots** (category `spot`, Ambience bus, mono, 3-4 takes each): short one-shots for the game to scatter
+  over a bed at random times and places (owl, far wolf, bird call, frog, far dog, wood creak, echoing drip,
+  far thunder, chains, rats, a passing cart, the smith's hammer, crow, gate, settling stones, lark, and for
+  the menu cabin a log settling in the fire, a chair creak and a mug set down). They start and end in silence.
 - **Music**: additive harp and lute (plucked partials with frequency-dependent decay), band-limited
   detuned saw strings, breathy flute (near-sine + filtered breath + delayed vibrato), formant choir,
   brass with an opening filter, frame drums, taiko, toms, timpani, bells, all through a synthetic
@@ -191,6 +222,19 @@ back down and climbs again), answered by **C - A . G F | E . D D**.
 | Tavern (2:20) | 64 bars of 4/4 at 110, G Mixolydian | a reel, AABB twice: fiddle lead (cuts and double stops the second time), cittern boom-chick and a low doubling, bodhran; its A part climbs D A G F like the motif |
 | Victory / level up / defeat stings | 6-11 s | major fanfare / harp glissando and bells / minor, slow |
 | Horror / dramatic stings | 5.5-6.5 s | a low boom, a tremolo cluster and a screeching glissando / a D minor hit swelling to an unresolved A |
+| Combat / boss `_hi` layers | exactly the base track's bars, tempo and sample count | no tune of their own: 16th-note strings on the base's chords, brass (and, for the boss, choir) stabs in 3+3+2, war drums, anvils; start them in sync with the base and fade them in |
+| Combat: undead (1:49) | 60 bars at 132 | the motif with a flat fifth (D Ab G F, Eb F G Ab) in the brass over a creeping half-step ostinato; col legno, chant, string screeches |
+| Combat: beasts (1:47) | 64 bars at 144 | a hunting-horn call on the motif over 3+3+2 tribal drums; strings sliding up like howls |
+| Combat: brawl (1:48) | 52 bars of 8/8 at 116 | a D Dorian reel built on the motif: fiddle, cittern, bodhran, chopping bass; `_hi` adds stamping, claps, bones and a second fiddle |
+| Combat: goblins (1:41) | 64 bars at 152 | the motif skittering on a xylophone, sneaky pizzicato, a reedy bassoon, piccolo jeers |
+| Combat: bandits (1:52) | 56 bars at 120 | a field-drum march with the motif as the march tune in the brass |
+| Combat intro stings | 2-4 s | one per combat flavour, each a fragment of its track (screech, horn call, xylophone run, snare roll, fiddle run) |
+| Reprises (one-shot, 65-90 s) | the menu theme's tune and chords | solo harp; slow flute at night; on the road (walking pizzicato); the tavern fiddler |
+| Greenhaven day / night / town | 6/8, 3/4, 3/4 (village dance) | the motif in compound time on a recorder / a celesta music box / the dance tune |
+| Aranthor day / night / town | 4/4 at 80, 6/8 barcarolle, hornpipe | a stately horn tune; harp rocking like the swell with a far horn; fiddle and whistle in D Mixolydian |
+| House, cave | 3/4 at 63; 4/4 at 56 | a lute and a soft recorder; celesta drops echoing over a drone |
+| Kingdom day themes | 100-128 s each | Frosthaven: high strings and celesta in 3/4. Zephyrcliff: a flute lament in D Phrygian. Drakonia: low brass, anvils, big drums. Xanthe: D Lydian harp and celesta. Emberwood: 6/8 whistle. Mirefen: bassoon over a drone. Sunreach: bright strumming and tambourine |
+| Dice result stings | 0.96-1.46 s | success: a chime rising a fifth (the motif's first step); nat 20: the motif's head as a tiny fanfare; fail and nat 1: a soft thud, a muted brass slide down a fifth ("unlucky, not unkind") |
 
 ## Audit
 

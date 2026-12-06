@@ -27,7 +27,7 @@ const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac",
 const LOG_FIELDS: Array[String] = ["id", "kind", "text", "round", "tx", "detail"]  # "detail": the public breakdown (never "dm_detail")
 const LOG_REFS: Array[String] = ["actor", "target"]
 const FX_FIELDS: Array[String] = ["kind", "damage_type", "amount", "condition", "action_id", "ranged", "spell", "vfx", "radius_ft", "length_ft", "width_ft",
-	"crit", "resisted", "immune", "vulnerable", "parts"]
+	"crit", "resisted", "immune", "vulnerable", "parts", "absorbed"]  # "amounts" {id: n} is filtered by who's visible
 const PROMPT_FIELDS: Array[String] = ["id", "kind", "target", "dc", "text", "timer"]
 const TIMER_FIELDS: Array[String] = ["id", "target", "condition", "kind", "rounds", "save", "skip", "source"]
 

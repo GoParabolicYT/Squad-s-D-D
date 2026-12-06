@@ -23,6 +23,7 @@ uniform float fibre_glint = 0.55;     // Kajiya-Kay highlight along the fibres (
 
 varying vec3 wpos;
 varying vec3 fibre_t;
+varying float glint_mask;   // which fibres glint: the stray ones, and a faint sheen streak everywhere
 
 // Matted fibres: short strokes in three directions, as a height value (about 0..1).
 float fibres(vec2 p) {
@@ -49,6 +50,7 @@ void fragment() {
 	vec3 nmap = vec3(0.5, 0.5, 1.0);
 	float ao = 1.0;
 	fibre_t = vec3(0.0, 1.0, 0.0);
+	glint_mask = 0.0;
 	if (surface == 0 || surface == 1) {
 		float fine = mix(0.5, fibres(p * 150.0), fine_vis);
 		float fuzz = mix(0.5, fibres(p * 48.0 + 13.0), mid_vis);
@@ -59,6 +61,7 @@ void fragment() {
 		float stray = smoothstep(0.8, 0.93, fibres(mat2(vec2(0.6, 0.8), vec2(-0.8, 0.6)) * p * 70.0 + 5.0)) * mid_vis * fibre_detail;
 		float pill = smoothstep(0.78, 0.9, bvn(p * 30.0)) * mid_vis;
 		col = mix(col, base_color * 1.7 + 0.025, stray * 0.35);
+		glint_mask = 0.06 + 0.8 * stray;
 		col *= 1.0 - 0.12 * pill;
 		// Worn middle: the nap is flattened where dice land most, a little darker.
 		vec2 rel = wpos.xz / max(tray_half, vec2(0.1));
@@ -152,7 +155,7 @@ void light() {
 		// Kajiya-Kay: the fibres glint where the half vector is square to them (anisotropic, along the nap).
 		float th = dot(fibre_t, h);
 		float kk = pow(max(1.0 - th * th, 0.0), 24.0) * smoothstep(-0.1, 0.3, ndl);
-		SPECULAR_LIGHT += light_in * kk * fibre_glint * 0.4 * (sheen_col * 0.5 + 0.03);
+		SPECULAR_LIGHT += light_in * kk * fibre_glint * glint_mask * (sheen_col * 0.5 + 0.03);
 	} else {
 		DIFFUSE_LIGHT += light_in * nl / PI;
 		// GGX for leather and bare wood.

@@ -15,8 +15,14 @@ extends Screen
 ## Everything shown comes from the host's view for this person (TableLobby.view_for), so a player's screen
 ## can't show what the host never sent. When the DM starts the session, every lobby moves to the table.
 
+## The table setup dialog's tabs (each tab scrolls): with the dialog's title, message and buttons, it stays
+## inside the 1280 x 720 room every screen must fit (SettingsSchema.MIN_ROOM).
+const SETUP_TABS_SIZE := Vector2(980, 480)
+
 var view: Dictionary = {}
 var is_dm := false
+## "Fix it ▾" (Net's Fix-it doctor): on the DM's invite card, on a player's own card.
+var fix_it: FixItMenu
 
 var left: VBoxContainer
 var right: VBoxContainer
@@ -361,10 +367,14 @@ func _invite_card() -> VBoxContainer:
 	c.add_child(reach_label)
 	reach_detail = label("", &"Caption", true)
 	c.add_child(reach_detail)
+	var help_row := HBoxContainer.new()
+	help_row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	var help := button("Connection help", &"FlatButton", show_connection_help)
 	help.tooltip_text = "What to do if friends can't reach this PC: Windows' network prompt, your router, and what to try next."
-	help.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	c.add_child(help)
+	help_row.add_child(help)
+	fix_it = FixItMenu.new(&"lobby_dm")  # phase 14: Net's Fix-it doctor, checks and fixes in one click
+	help_row.add_child(fix_it)
+	c.add_child(help_row)
 	return c
 
 
@@ -510,6 +520,11 @@ func _you_card() -> VBoxContainer:
 	row.add_child(hand_button)
 	row.add_child(_tip(button("Step away", &"FlatButton", func() -> void: _ask("step_away", {"away": String(_you().get("status", "here")) != "away"})),
 		"Marks you as away for a moment. Your seat and your hero stay yours. Press it again when you're back."))
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(gap)
+	fix_it = FixItMenu.new(&"lobby")  # phase 14: Net's Fix-it doctor, checks and fixes in one click
+	row.add_child(fix_it)
 	c.add_child(row)
 	c.add_child(OrnateDivider.new(false, UiTokens.GOLD_DEEP))
 	x_card_button = button("X-card", &"DangerButton", tap_x_card)
@@ -892,7 +907,7 @@ func open_setup(section: String = "") -> void:
 	m.set_title("Table setup")
 	m.set_message("Changes reach everyone at once and are saved for next time.")
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(980, 560)
+	tabs.custom_minimum_size = SETUP_TABS_SIZE
 	var setup: Dictionary = view.get("setup", {})
 	for section_name in TableSetup.sections():
 		var scroll := ScrollContainer.new()

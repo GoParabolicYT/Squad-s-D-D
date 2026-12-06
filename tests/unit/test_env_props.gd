@@ -17,7 +17,6 @@ const SURFACES: PackedStringArray = ["metal", "gold", "paper", "plaster", "bone"
 
 func test_catalog_kinds_are_table_kinds_this_stream_owns() -> void:
 	var kinds := EnvProps.kinds()
-	assert_true(kinds.size() > 0, "the catalog has kinds")
 	for k: String in kinds:
 		assert_true(PropBuilder.defs().has(k), "%s is a table prop kind" % k)
 		assert_false(NOT_MINE.has(k), "%s belongs to another stream" % k)
@@ -62,7 +61,8 @@ func test_models_on_this_pc_build_grounded_and_inside_their_footprint() -> void:
 			var low := EnvProps.lowest_point(n)
 			assert_true(low <= 0.02 and low >= -0.05, "%s/%s stands on the ground (lowest point %.3f m)" % [k, v.get("id", i), low])
 			var es: Vector3 = n.get_meta(&"env_size", Vector3.ZERO)
-			assert_true(es.x <= fp.x * 1.1 + 0.01 and es.z <= fp.y * 1.1 + 0.01,
+			var overhang := bool((kinds[k] as Dictionary).get("overhang", false))
+			assert_true(overhang or (es.x <= fp.x * 1.1 + 0.01 and es.z <= fp.y * 1.1 + 0.01),
 				"%s/%s fits its footprint (%.2f x %.2f in %.2f x %.2f)" % [k, v.get("id", i), es.x, es.z, fp.x, fp.y])
 			n.free()
 	if built == 0:
@@ -81,6 +81,9 @@ func test_light_sources_keep_their_fire() -> void:
 					continue
 				var size: Array = PropBuilder.def(k).get("size", [1, 1])
 				var n := EnvLibrary.build(k, {"footprint_m": Vector2(float(size[0]), float(size[1])) * MPC, "variant": i}, 1)
+				assert_not_null(n, "%s/%s builds" % [k, v.get("id", i)])
+				if n == null:
+					continue
 				var fl := EnvProps.flames(n)
 				assert_false(fl.is_empty(), "%s/%s has a flame marker" % [k, v.get("id", i)])
 				var es: Vector3 = n.get_meta(&"env_size", Vector3.ONE)

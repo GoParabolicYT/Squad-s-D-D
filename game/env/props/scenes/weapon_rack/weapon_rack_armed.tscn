@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/weapon_rack_frame/weapon_rack_frame.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/antique_estoc/antique_estoc_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ornate_war_hammer/ornate_war_hammer_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/ornate_medieval_mace/ornate_medieval_mace_2k.gltf" id="4_m"]
+
+[node name="weapon_rack_armed" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.703574, 0, 0, 0, 0.703574, 0, 0, 0, 0.703574, -0.119955, 0.340235, 0.000513076)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(1.12489, 0, 0, 0, 1.12489, 0, 0, 0, 1.12489, 0.114053, 0.368872, 0)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(1.11111, 0, 0, 0, 1.11111, 0, 0, 0, 1.11111, 0.35996, 0.315581, -6.5503e-06)

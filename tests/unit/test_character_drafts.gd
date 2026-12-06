@@ -56,13 +56,14 @@ func test_each_heros_ac_attacks_and_spell_dc_follow_the_rules() -> void:
 	if not CampaignFiles.exists("characters/brisky.json"):
 		return
 	var s := CharacterSession.new("dm", CommandContext.DM)
-	# hero: [AC, {weapon id: [to-hit, damage]}, spell save DC (0: none)], worked out by hand from the drafted scores
+	# hero: [AC, {weapon id: [to-hit, damage]}, spell save DC (0: none), {proficient save: total}, HP max],
+	# worked out by hand from the drafted scores (level 3: proficiency +2; HP: max die at level 1, then the average)
 	var want := {
-		"brisky": [13, {"rapier": [4, "1d8 + 2"], "shortbow": [4, "1d6 + 2"]}, 0],  # leather 11 + Dex 2; finesse uses Dex
-		"greythorn": [19, {"longsword": [5, "1d8 + 3"]}, 12],  # chain 16 + shield 2 + Defense 1; Str 16; 8 + 2 + Cha 2
-		"itachi": [12, {"quarterstaff": [1, "1d6 - 1"]}, 13],  # 10 + Dex 2; Str 9 + proficiency; 8 + 2 + Int 3
-		"vax": [18, {"battleaxe": [5, "1d8 + 5"]}, 0],  # chain 16 + shield 2; Str 3 + Dueling 2
-		"avander": [17, {"rapier": [5, "1d8 + 3"], "avian_talons": [3, "1d4 + 1"]}, 0],  # leather 11 + Dex 3 + shield 2 + Defense 1
+		"brisky": [13, {"rapier": [4, "1d8 + 2"], "shortbow": [4, "1d6 + 2"]}, 0, {"dex": 4, "int": 4}, 24],  # leather 11 + Dex 2; finesse uses Dex
+		"greythorn": [19, {"longsword": [5, "1d8 + 3"]}, 12, {"wis": 3, "cha": 4}, 28],  # chain 16 + shield 2 + Defense 1; Str 16; 8 + 2 + Cha 2
+		"itachi": [12, {"quarterstaff": [1, "1d6 - 1"]}, 13, {"int": 5, "wis": 3}, 20],  # 10 + Dex 2; Str 9 + proficiency; 8 + 2 + Int 3
+		"vax": [18, {"battleaxe": [5, "1d8 + 5"]}, 0, {"str": 5, "con": 4}, 28],  # chain 16 + shield 2; Str 3 + Dueling 2
+		"avander": [17, {"rapier": [5, "1d8 + 3"], "avian_talons": [3, "1d4 + 1"]}, 0, {"str": 3, "con": 4}, 28],  # leather 11 + Dex 3 + shield 2 + Defense 1
 	}
 	var ids := {}
 	for hero: String in want:
@@ -91,8 +92,17 @@ func test_each_heros_ac_attacks_and_spell_dc_follow_the_rules() -> void:
 		else:
 			assert_eq(((casting[0] as Dictionary)["dc"] as Breakdown).total(), int(row[2]), hero + " spell save DC")
 			assert_eq(((casting[0] as Dictionary)["attack"] as Breakdown).total(), int(row[2]) - 8, hero + " spell attack")
+		for ab: Variant in (row[3] as Dictionary):
+			assert_eq(((d["saves"] as Dictionary)[ab] as Breakdown).total(), int((row[3] as Dictionary)[ab]), "%s %s save" % [hero, ab])
+			assert_true(bool((d["save_proficient"] as Dictionary)[ab]), "%s is proficient in %s saves" % [hero, ab])
+		assert_eq((d["hp_max"] as Breakdown).total(), int(row[4]), hero + " HP max")
 	var vax_attack: Dictionary = (RulesAdapter.derive(s.record(String(ids["vax"]))["sheet"])["attacks"] as Array)[0]
 	assert_eq(int(vax_attack["crit_on"]), 19, "Champion: Improved Critical")
+	var rogue := RulesAdapter.derive(s.record(String(ids["brisky"]))["sheet"])
+	assert_eq(String(((rogue["columns"] as Dictionary)["rogue"] as Dictionary)["sneak_attack"]), "2d6", "rogue 3: Sneak Attack 2d6")
+	var paladin := RulesAdapter.derive(s.record(String(ids["greythorn"]))["sheet"])
+	assert_eq(int((paladin["spell_slots"] as Array)[0]), 3, "paladin 3: three 1st-level slots")
+	assert_true((paladin["features"] as PackedStringArray).has("divine_smite"), "paladin 3 can smite")
 	# Mage Armor on the caster: 13 + Dex, shown by name in the breakdown; it ends when removed.
 	assert_ok(s.send(CharacterModule.EFFECT_ADD, {"id": ids["itachi"], "spell": "mage_armor", "duration": {"unit": "hour", "amount": 8}}))
 	var armored := RulesAdapter.derive(s.record(String(ids["itachi"]))["sheet"])["ac"] as Breakdown

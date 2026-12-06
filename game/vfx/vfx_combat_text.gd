@@ -150,6 +150,14 @@ func tag(target: Variant, text: String, colour: Color = Color("f0e2b8"), delay: 
 	_add(target, {"style": "word", "text": text.to_upper(), "glyph": "", "colour": colour, "tags": []}, delay)
 
 
+## A roll's outcome over the roller ("NATURAL 20", "SUCCESS"): `big` gets the crit's size and punch; `sub`
+## is a small line under it ("PERCEPTION 17").
+func banner(target: Variant, text: String, colour: Color, big: bool = false, sub: String = "", delay: float = 0.0) -> void:
+	var tags: Array = [sub.to_upper()] if not sub.is_empty() else []
+	_add(target, {"style": "crit" if big else "word", "text": text.to_upper(), "glyph": "", "colour": colour, "tags": tags,
+		"font": "tag", "sub_colour": Color("e9dcc0")}, delay)
+
+
 func clear() -> void:
 	_popups.clear()
 	if _canvas != null:
@@ -377,6 +385,8 @@ func _block_size(p: Dictionary, k: float) -> Vector2:
 
 
 func _font_for(p: Dictionary) -> Font:
+	if String(p.get("font", "")) == "tag":
+		return _font_tag
 	match String(p["style"]):
 		"miss", "word":
 			return _font_tag
@@ -468,7 +478,7 @@ func _draw_popup(p: Dictionary, k: float, quiet: bool, hc: bool) -> void:
 		var tow := maxi(int(tpx * 0.3), 3)
 		for tg: Variant in tags:
 			var word := String(tg)
-			var c: Color = TAG_COLOURS.get(word, col)
+			var c: Color = TAG_COLOURS.get(word, p.get("sub_colour", col))
 			c.a = a
 			_canvas.draw_string_outline(_font_tag, Vector2(lx, ly), word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(tpx), tow, outline)
 			_canvas.draw_string(_font_tag, Vector2(lx, ly), word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(tpx), c)

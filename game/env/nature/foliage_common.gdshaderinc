@@ -29,9 +29,16 @@ uniform float flutter = 0.018;     // leaf flutter in metres at a breeze
 uniform float translucency = 0.6;  // light through leaves (backlight)
 uniform float crown_shade = 0.32;  // darker low in the crown / at grass roots
 
+// A143: foliage between the camera and a token fades out in a dither (EnvLibrary.set_reveal), so a
+// tree's crown never hides a hero standing under it
+uniform vec4 reveal[8];
+uniform int reveal_count = 0;
+
 // object-space height band of the mesh (y min, height), for the root-to-tip weight
 instance uniform vec2 sway_range = vec2(0.0, 1.0);
 instance uniform vec4 env_tint = vec4(1.0);
+
+const float BAYER[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 
 varying vec3 v_tint;
 varying float v_h;
@@ -75,6 +82,31 @@ void fragment() {
 	vec4 a = has_albedo ? texture(albedo_tex, UV) : vec4(1.0);
 	vec3 base = a.rgb * albedo_color.rgb * v_tint;
 #ifdef LEAF
+	if (reveal_count > 0) {
+		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 eye = INV_VIEW_MATRIX[3].xyz;
+		float keep = 1.0;
+		for (int i = 0; i < 8; i++) {
+			if (i >= reveal_count) {
+				break;
+			}
+			vec3 target = reveal[i].xyz + vec3(0.0, 0.8, 0.0);
+			vec3 ab = target - eye;
+			float t = clamp(dot(wp - eye, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+			float d = length(wp - eye - ab * t);
+			float r = reveal[i].w;
+			if (t < 0.98 && wp.y > reveal[i].y + 0.5) {
+				keep = min(keep, smoothstep(r * 0.55, r, d));
+			}
+		}
+		// 4x4 ordered dither: the crown thins to a lace instead of vanishing
+		int fx = int(FRAGCOORD.x) % 4;
+		int fy = int(FRAGCOORD.y) % 4;
+		float bayer = BAYER[fy * 4 + fx] / 16.0;
+		if (keep < 0.999 && keep * 0.85 + 0.08 < bayer) {
+			discard;
+		}
+	}
 	base *= mix(1.0 - crown_shade, 1.0, smoothstep(0.0, 0.85, v_h));
 	// keep coverage as the alpha is mipmapped away at distance (no thinning canopy), then let MSAA's
 	// alpha to coverage smooth the cut edge

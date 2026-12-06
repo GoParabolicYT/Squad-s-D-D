@@ -1,7 +1,8 @@
 extends TestCase
 ## The table's chrome and controls: the pause menu (PauseMenu) for each role, the frame around the board
 ## (TableFrame), every keyboard shortcut being a rebindable input action (core/settings/data/controls.json),
-## and the name chips (NamePicks: this PC's list of usual players, from a local file the repo never holds).
+## the name chips (NamePicks: this PC's list of usual players, from a local file the repo never holds), and
+## setup dropdowns kept inside the 1280 x 720 room (HostSetupScreen.fit_choices).
 
 var _made: Array[Node] = []
 
@@ -13,6 +14,13 @@ func after_each() -> void:
 			n.queue_free()
 	_made.clear()
 	await wait_frames(2)
+
+
+## A card a screen built outside the tree comes in its panel: the panel is what to free.
+func _outermost(n: Node) -> Node:
+	while n.get_parent() != null:
+		n = n.get_parent()
+	return n
 
 
 func _menu(dm: bool, online: bool) -> PauseMenu:
@@ -214,3 +222,113 @@ func test_join_offers_the_chips_and_a_pick_fills_the_name() -> void:
 	assert_eq(j.name_field.text, "Player 2", "a chip only fills the field in")
 	j.name_field.text = "Anyone at all"
 	assert_eq(j.name_field.text, "Anyone at all", "the field stays free text")
+
+
+# ------------------------------------------------------------------------------------------------ the room
+
+## Host setup and the lobby's setup must fit the 1280 x 720 room (SettingsSchema.MIN_ROOM): a dropdown's
+## long chosen words ("Continue where we left off (I'll update each hero's sheet…)") are trimmed to the
+## row, not allowed to widen the screen, and the full words stay a hover away.
+func test_long_setup_choices_are_trimmed_not_widening_the_screen() -> void:
+	var form := SetupForm.new("Story", TableSetup.preset(TableSetup.PRESET_ONE_SHOT))
+	tree.root.add_child(form)
+	_made.append(form)
+	await wait_frames(2)
+	var start := form.control_for("story/start") as OptionButton
+	assert_not_null(start, "the story's first setting is a dropdown")
+	if start == null:
+		return
+	var words := start.text
+	var before := form.get_combined_minimum_size().x
+	HostSetupScreen.fit_choices(form)
+	HostSetupScreen.fit_choices(form)  # a second pass (a rebuilt tab) changes nothing
+	await wait_frames(2)
+	var after := form.get_combined_minimum_size().x
+	assert_true(after < before, "trimmed: %.0f -> %.0f" % [before, after])
+	assert_true(after <= 760.0, "fits beside the tables list in a 1280 room: %.0f" % after)
+	assert_eq(start.text, words, "the words are kept, only drawn shorter")
+	assert_true(start.clip_text)
+	start.mouse_entered.emit()
+	assert_true(start.tooltip_text.contains("Choices:") and start.tooltip_text.contains(words), "its own hover text, spelling every option out, is kept: " + start.tooltip_text)
+	var pick := form.find_child("ChapterPick", true, false) as OptionButton
+	if pick != null:
+		pick.mouse_entered.emit()
+		assert_eq(pick.tooltip_text, pick.get_item_text(pick.selected), "a dropdown with no hover text shows its choice in full")
+
+
+## The lobby's table setup opens as a dialog over the lobby, so it must fit the room as well (its tabs scroll).
+func test_the_lobbys_setup_dialog_fits_the_room() -> void:
+	var s := LobbyScreen.new()
+	_made.append(s)
+	s.view = {"setup": TableSetup.preset(TableSetup.PRESET_ONE_SHOT)}
+	s.open_setup("Story")
+	var m := s._setup_modal
+	assert_not_null(m, "the dialog opened")
+	if m == null:
+		return
+	_made.append(m)
+	await wait_frames(3)
+	var need := m._card.get_combined_minimum_size()
+	assert_true(need.x <= 1280.0 and need.y <= 720.0, "the setup dialog needs %s; the room is 1280 x 720" % need)
+	var start := m.find_child("story_start", true, false)
+	assert_not_null(start, "it opened at the Story tab's settings")
+	for n: Node in m.find_children("*", "OptionButton", true, false):
+		assert_true((n as OptionButton).clip_text, "%s trims long words" % n.name)
+
+
+# ------------------------------------------------------------------------------------------------ fix it
+
+## Phase 14: Net's Fix-it doctor is a click away. Each place lists the problems likely there, in the Help
+## bar's words, then "Check everything"; picking one opens the doctor on it.
+func test_fix_it_lists_the_doctors_problems_and_opens_the_one_picked() -> void:
+	var m := FixItMenu.new(&"join")
+	tree.root.add_child(m)
+	_made.append(m)
+	assert_eq(m.fixes[0], "cant_join", "joining: can't join comes first")
+	assert_eq(m.fixes[m.fixes.size() - 1], FixItMenu.ALL, "and everything at once last")
+	var pop := m.get_popup()
+	assert_eq(pop.get_item_text(0), "Can't join", "the Help bar's words, without repeating Fix it")
+	assert_false(m.tooltip_text.is_empty())
+	for i in pop.item_count:
+		if not pop.is_item_separator(i):
+			assert_false(pop.get_item_tooltip(i).is_empty(), "%s explains itself" % pop.get_item_text(i))
+	var picked: Array[String] = []
+	m.open_fix = func(fix: String) -> void: picked.append(fix)
+	pop.index_pressed.emit(1)
+	pop.index_pressed.emit(pop.item_count - 1)
+	assert_eq(picked, ["wrong_version", FixItMenu.ALL] as Array[String])
+	var known := {}
+	for f: Array in ActionSeed.FIXES:
+		known[String(f[0])] = true
+	for place: StringName in FixItMenu.PLACES:
+		for id: Variant in FixItMenu.PLACES[place]:
+			assert_true(known.has(String(id)), "%s offers %s, which the doctor knows" % [place, id])
+	assert_false((FixItMenu.PLACES[&"lobby"] as Array).has("cant_host"), "hosting trouble is only the DM's")
+
+
+func test_fix_it_is_in_the_join_box_the_lobby_and_the_tables_menu() -> void:
+	var j := JoinScreen.new()
+	tree.root.add_child(j)
+	_made.append(j)
+	assert_not_null(j.fix_it, "the join box")
+	if j.fix_it != null:
+		assert_eq(j.fix_it.fixes[0], "cant_join")
+	var lobby := LobbyScreen.new()
+	_made.append(lobby)
+	lobby.is_dm = true
+	_made.append(_outermost(lobby._invite_card()))
+	assert_not_null(lobby.fix_it, "the DM's invite card")
+	if lobby.fix_it != null:
+		assert_eq(lobby.fix_it.fixes[0], "cant_host", "the DM's list starts with hosting")
+	lobby.is_dm = false
+	_made.append(_outermost(lobby._you_card()))
+	assert_not_null(lobby.fix_it, "a player's own card")
+	if lobby.fix_it != null:
+		assert_eq(lobby.fix_it.fixes[0], "lobby_stuck")
+	var menu := _menu(false, true)
+	assert_true(menu.entries.has(&"fixit"), "the table's menu, online")
+	var picked: Array[String] = []
+	menu.open_fix = func(fix: String) -> void: picked.append(fix)
+	menu.fix_menu.index_pressed.emit(0)
+	assert_eq(picked, ["lag"] as Array[String], "the doctor opens on the problem picked")
+	assert_false(_menu(true, false).entries.has(&"fixit"), "a practice table has no connection to fix")

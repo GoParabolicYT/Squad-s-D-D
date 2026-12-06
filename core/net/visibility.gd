@@ -184,6 +184,47 @@ func snapshot_for(store: StateStore, v: Dictionary) -> Dictionary:
 	return {"state": project_state(store.state, v), "last_seq": store.last_seq, "history": history}
 
 
+## A fingerprint of the shared picture as `v` sees it (checksum_roots in the data: the battle map's tokens,
+## facing, HP and conditions, the fight, who is in which room). The host computes it for each player after
+## a batch; the player's PC computes replica_checksum() of its own copy at the same sequence number. Any
+## difference means that copy drifted, and a fresh snapshot fixes it (phase 14: same picture for everyone).
+func checksum(state: Dictionary, v: Dictionary) -> int:
+	var parts := {}
+	for raw: Variant in config.get("checksum_roots", []):
+		var root := str(raw)
+		parts[root] = _projected_root(state, v, root)
+	return _fingerprint(parts)
+
+
+## The same fingerprint of a player's own copy (already their projection, so nothing is removed).
+static func replica_checksum(state: Dictionary, roots: Array = []) -> int:
+	if roots.is_empty():
+		roots = load_data().get("checksum_roots", [])
+	var parts := {}
+	for raw: Variant in roots:
+		var root := str(raw)
+		var sub: Variant = StateStore.read(state, root, {})
+		parts[root] = sub if sub is Dictionary else {}
+	return _fingerprint(parts)
+
+
+## Canonical text (sorted keys, numbers as JSON reads them back) so the DM's ints and a player's floats agree.
+static func _fingerprint(parts: Dictionary) -> int:
+	return JSON.stringify(JSON.parse_string(JSON.stringify(parts)), "", true).hash()
+
+
+func _projected_root(state: Dictionary, v: Dictionary, root: String) -> Dictionary:
+	var raw: Variant = StateStore.read(state, root, {})
+	if is_dm(v):
+		return raw if raw is Dictionary else {}
+	for p in projectors:
+		if String(p["root"]) == root:
+			var sub: Variant = (p["fn"] as Callable).call(state, v)
+			return sub if sub is Dictionary else {}
+	var generic: Variant = _project(raw, v, state)
+	return generic if generic is Dictionary else {}
+
+
 ## State roots that no module projects and that aren't listed as public or DM-only: the DM's copy of
 ## them goes to every player as it is.
 func unprojected_roots(state: Dictionary) -> PackedStringArray:

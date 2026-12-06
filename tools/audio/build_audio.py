@@ -40,13 +40,14 @@ CATALOG = os.path.join(ASSETS, "audio_catalog.json")
 BUILD = os.environ.get("LANTERN_AUDIO_BUILD") or os.path.join(tempfile.gettempdir(), "lantern_audio_build")
 MODULES = {"sfx": "lantern_sfx.py", "moment": "lantern_music.py", "music": "lantern_music.py", "amb": "lantern_ambience.py",
            "crea": "lantern_creatures.py", "foley": "lantern_foley.py", "amb2": "lantern_ambience2.py",
-           "music2": "lantern_music2.py", "music3": "lantern_music3.py", "music4": "lantern_music4.py",
+           "music2": "lantern_music2.py", "music3": "lantern_music3.py", "music4": "lantern_music4.py", "music5": "lantern_music5.py",
            "amb3": "lantern_ambience3.py", "spot": "lantern_ambience3.py"}
 # modules a generator module imports helpers from (their code changes the sound too)
 DEPS = {"amb": ["lantern_sfx.py"], "crea": ["lantern_sfx.py"], "foley": ["lantern_sfx.py", "lantern_creatures.py"],
         "amb2": ["lantern_sfx.py", "lantern_ambience.py", "lantern_creatures.py"], "music2": ["lantern_music.py"],
         "music3": ["lantern_music.py", "lantern_music2.py"], "music4": ["lantern_music.py", "lantern_music2.py"],
-        "amb3": ["lantern_sfx.py", "lantern_ambience.py", "lantern_ambience2.py", "lantern_creatures.py"],
+        "music5": ["lantern_music.py", "lantern_music2.py"],
+        "amb3": ["lantern_sfx.py", "lantern_ambience.py", "lantern_ambience2.py", "lantern_creatures.py", "lantern_music.py"],
         "spot": ["lantern_sfx.py", "lantern_ambience.py", "lantern_ambience2.py", "lantern_creatures.py"]}
 LICENCE = "Lantern original: synthesized in code, no third-party material"
 SHARED = ["lantern_dsp.py", "lantern_instruments.py", "build_audio.py"]
@@ -112,7 +113,7 @@ def render(recipe: dict, v: int) -> tuple[np.ndarray, bool]:
     if mod == "music2":
         import lantern_music2
         return lantern_music2.TRACKS[fn](seed=int(recipe["seed"]))
-    if mod in ("music3", "music4"):
+    if mod in ("music3", "music4", "music5"):
         import importlib
         tracks = importlib.import_module("lantern_" + mod).TRACKS
         return tracks[fn](seed=seed, v=v + int(recipe.get("v_offset", 0)))

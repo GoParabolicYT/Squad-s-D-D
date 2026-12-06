@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/standing_chalkboard_01/standing_chalkboard_01_2k.gltf" id="1_m"]
+
+[node name="notice_board_slate" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.650815, 0, 0, 0, 0.650815, 0, 0, 0, 0.650815, -0.00884822, 9.7992e-08, -1.93958e-08)

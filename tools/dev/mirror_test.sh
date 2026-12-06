@@ -24,7 +24,7 @@
 # files Godot makes inside the copy (the shared folder lacks many) are kept between runs for the same reason.
 #
 # Editing this file while someone runs it can break their run (bash reads scripts as it goes): write the
-# new version to a temp file and move it over this one.
+# new version in %TEMP% (never beside this file: a half-written temp breaks `git add -A`) and mv it over this one.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 NAME="${1:?give your mirror a name}"; shift

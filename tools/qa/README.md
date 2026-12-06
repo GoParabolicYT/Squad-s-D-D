@@ -19,6 +19,9 @@ other sessions are editing. Reports go in `docs/qa/`; the rules the watcher foll
 | `rehearsal_matrix.py` | Dress-rehearsal readiness (plan item D2-SYS-66): joins the private rehearsal steps with the plan's item statuses. Counts only on stdout, detail in the git-ignored `docs/qa/private/`. |
 | `story_conformance.py` | Owner order 2026-12-06: does the game follow the story EXACTLY? Joins the story outline, encounter presets, area briefs, built interior scenes and every enemy model's `meta.json` and lists each mismatch as a flag. Counts only to `docs/qa/story_conformance_counts.json` (committed-safe), detail to the git-ignored `docs/qa/private/`. See the story conformance section and `docs/qa/orders.json`. |
 | `rules_oracle.ps1` (`rules_oracle.tscn`, `rules_oracle.gd`) | Independent combat rules oracle: re-derives the 5e attack, cover, advantage, damage, death-save, saving-throw and monster-stat rules from the SRD tables and compares them with what the engine does. Gate row "combat rules" must show 0 mismatches. See the oracle section. |
+| `godot_import.ps1` | Runs `--headless --import` for a private copy, only 2 at a time on the whole machine (slot files the OS frees). Use it instead of calling Godot `--import` yourself: six imports at once on 2026-12-06 slowed every run and took the disk from 19 GB to 8 GB free in minutes. |
+| `mirror_prune.ps1` | Disk hygiene for the private project copies in `%TEMP%\lantern_mirrors` (each carries a 1 to 12 GB import cache; about 235 GB at 05:30 on 2026-12-06 with 18 GB free on C:). Default is a dry run that lists size, hours idle and whether a process still uses each copy; `-Delete` removes only idle, unused copies. Leave `assets\hq` and `*_8k*` out of any copy you make, and delete your own copy when your task is done. |
+| `pose_check.tscn` (`pose_check.gd`) | Order QO-005: renders each (monster model, pose) pair the built scenes use (three moments of the clip) and reports a pose that resolves to no clip on its model (the table could not play it either), with how low the body reaches in each frame. Needs a private copy that includes `campaign/monsters`; the job list is made from the built scenes and stays in `docs/qa/private/`. Run: `godot --path <copy> res://tools/qa/pose_check.tscn -- <abs out folder> <abs jobs.json>`. |
 
 ## Rule: character models must be double-sided
 
@@ -168,7 +171,11 @@ what they are doing, the themes, the environment), and every enemy has its model
 ## Combat rules oracle
 
 `./tools/qa/rules_oracle.ps1` copies the project to a private folder, imports it and runs `rules_oracle.tscn` headless (`-Counts` for the gate: one line of
-counts). The full output goes to the git-ignored `docs/qa/private/rules_oracle.txt` and the integers to `docs/qa/rules_oracle_counts.json`; gate row `o`
+counts). **Start it once and wait.** Every run shares one private copy, one import cache and one output file, so it takes a machine-wide lock
+(`%TEMP%\lantern_oracle.lock`, an exclusive file the OS frees when the process ends): a second caller waits for the first (`-LockWaitMinutes`, default 15)
+instead of racing it. Without the lock, five runs started within 15 minutes on 2026-12-06 imported into the same folder at once and none finished. The
+first import after other chats changed many files takes minutes under load; after that a run is about 10 seconds. Do not start a second copy because the
+first one is quiet. The full output goes to the git-ignored `docs/qa/private/rules_oracle.txt` and the integers to `docs/qa/rules_oracle_counts.json`; gate row `o`
 reads that file. The oracle is a second, independent
 implementation of the 5e rules the table relies on, written from the SRD tables, not from the engine's code. It builds its own state store, then
 compares what the engine does with what the SRD says for: attack rolls (every armour class, bonus, natural roll and crit range), cover, advantage and

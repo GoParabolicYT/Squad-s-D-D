@@ -17,7 +17,8 @@ extends Node
 ## - the roll's outcome once its dice rest (outcome_revealed): a success glow and chime, a failure's ember dim and
 ##   thud, a natural 20's burst, sparks, flash and fanfare, a natural 1's crack, smoke and groan, a red-gold
 ##   double burst for critical damage, "MAX" over max damage, and an accent for the kind of roll (attack slash,
-##   save shield, initiative sand, death-save heartbeat, damage tinted by its type). A hidden DC shows neither
+##   save shield, initiative sand, death-save heartbeat, damage tinted by its type) and for who it is for (a seal
+##   when the DM asked for it, a steel ring in a fight, nothing extra otherwise). A hidden DC shows neither
 ##   success nor failure;
 ## - dice clatter through the audio director: volume and pitch from impact strength, throttled, with the
 ##   rattle in a cup kept separate. Missing sound ids are skipped silently.
@@ -384,7 +385,7 @@ func _on_flourish(kind: StringName, die: Node3D) -> void:
 ## The roll's verdict once its dice rest (DiceTray.outcome_revealed): see the class notes.
 func _on_outcome(_roller_id: String, outcome: Dictionary, dice: Array) -> void:
 	_flush_hits(true)
-	last_reveal = {"effects": [], "cue": ""}
+	last_reveal = {"effects": [], "cue": "", "context": ""}
 	var kept: Array[Node3D] = []
 	for d: Variant in dice:
 		if d is Node3D and is_instance_valid(d) and (d as Node3D).is_inside_tree() and _kept(d as Node3D):
@@ -429,9 +430,12 @@ func _on_outcome(_roller_id: String, outcome: Dictionary, dice: Array) -> void:
 		_celebrate(&"fumble", main)
 		if not bool(_field(main, "is_model", false)) and not is_clear(main):
 			_reveal(DiceFx.die_crack(fx_root, at, radius), "DieCrack", true)
-		_darken(main, 0.55, 2.0)
+		_darken(main, 0.6, 2.0)
+		_reveal(_ring(main_ground, Color(ember.darkened(0.65), 0.7), radius * 3.4, radius * 2.0, 0.0, 1.6, false, "Nat1Stain"), "Nat1Stain", true)
 		if not reduced:
-			_reveal(DiceFx.burst(fx_root, at + Vector3.UP * radius * 0.6, "smoke", Color(0.25, 0.22, 0.24), 0.45), "Nat1Smoke", true)
+			var wisp := DiceFx.burst(fx_root, at + Vector3.UP * radius * 0.6, "smoke", Color.BLACK, 0.9)
+			(wisp.process_material as ParticleProcessMaterial).color = Color(0.1, 0.09, 0.1, 0.65)
+			_reveal(wisp, "Nat1Smoke", true)
 		_cue("nat1", at)
 	elif result == "success":
 		if spare_light:
@@ -459,7 +463,16 @@ func _on_outcome(_roller_id: String, outcome: Dictionary, dice: Array) -> void:
 			t2.tween_callback(func() -> void: _reveal(DiceFx.burst(fx_root, center + Vector3.UP * radius * 1.4, "sparks", red, 1.0), "CritDamage", true))
 	if bool(outcome.get("max", false)):
 		_max_pop(center, radius)
-	# 3. What kind of roll it was.
+	# 3. Who the roll is for: the DM's call lands a seal, a fight roll a steel ring; other rolls stay clean.
+	var context := roll_context(outcome)
+	last_reveal["context"] = context
+	if context == "dm":
+		var seal := _cfg_color(colors, "dm_seal", Color(0.94, 0.63, 0.31))
+		_reveal(_ring(main_ground, _hdr(seal, 1.3), radius * 4.6, radius * 3.0, 0.0, 0.8, true, "DmSeal"), "DmSeal", false)
+	elif context == "combat":
+		var steel := _cfg_color(colors, "combat", Color(0.78, 0.82, 0.86))
+		_reveal(_ring(main_ground, Color(steel.r, steel.g, steel.b, 0.5), radius * 2.0, radius * 3.4, 0.0, 0.45, true, "CombatRing"), "CombatRing", false)
+	# 4. What kind of roll it was.
 	var tint := gold if result == "success" else (ember.lightened(0.2) if result == "failure" else _cfg_color(colors, "neutral", Color(0.92, 0.9, 0.85)))
 	if reduced and kind in ["attack", "save", "initiative", "death_save", "damage"]:
 		_reveal(DiceFx.soft_fade(fx_root, main_ground, tint, radius * 3.0), "KindFade", false)
@@ -491,11 +504,27 @@ func _on_outcome(_roller_id: String, outcome: Dictionary, dice: Array) -> void:
 			(last_reveal["effects"] as Array).append("damage:" + style)
 
 
-## A ring on the felt, or with reduced motion a soft glow that only fades in and out.
+## A ring on the felt; with reduced motion a light only fades in and out (a soft glow) and a stain stays still.
 func _ring(at: Vector3, color: Color, from_size: float, to_size: float, rise: float, seconds: float, additive: bool, label: String) -> Node:
 	if is_reduced_motion():
-		return DiceFx.soft_fade(fx_root, at, color, to_size, seconds)
+		if additive:
+			return DiceFx.soft_fade(fx_root, at, color, to_size, seconds)
+		return DiceFx.halo_ring(fx_root, at, color, to_size, to_size, 0.0, seconds, false, label)
 	return DiceFx.halo_ring(fx_root, at, color, from_size, to_size, rise, seconds, additive, label)
+
+
+## Who a roll is for, from its outcome: "dm" when the DM asked for it ("requested" true, or "source" "dm" or
+## "dm_asked", VfxPlayer's roll_type name), "combat" for fight rolls ("source" "combat", "in_combat" true, or an
+## attack, damage, initiative or death save), else "other".
+static func roll_context(outcome: Dictionary) -> String:
+	var source := String(outcome.get("source", "")).to_lower()
+	if bool(outcome.get("requested", false)) or source in ["dm", "dm_asked", "dm_request", "asked"]:
+		return "dm"
+	if source == "combat" or bool(outcome.get("in_combat", false)):
+		return "combat"
+	if String(outcome.get("kind", "")) in ["attack", "damage", "initiative", "death_save"]:
+		return "combat"
+	return "other"
 
 
 ## Registers one reveal effect (capped like the other one-shots) and notes it in last_reveal.
@@ -524,7 +553,7 @@ func _max_pop(center: Vector3, radius: float) -> void:
 		cam = tray.get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var world := center + Vector3.UP * radius * 3.2
+	var world := center + Vector3.UP * radius * 2.4
 	if cam.is_position_behind(world):
 		return
 	var p: Dictionary = tunables.get("popup", {})
@@ -540,7 +569,12 @@ func _max_pop(center: Vector3, radius: float) -> void:
 	popup_layer.add_child(l, true)
 	l.reset_size()
 	l.pivot_offset = l.size * 0.5
-	l.position = (cam.unproject_position(world) - l.size * 0.5).round()
+	# On screen even in a close-up: below the results ribbon at the top, inside the edges.
+	var view := cam.get_viewport().get_visible_rect().size
+	var at := cam.unproject_position(world) - l.size * 0.5
+	at.x = clampf(at.x, 0.0, maxf(view.x - l.size.x, 0.0))
+	at.y = clampf(at.y, view.y * 0.14, maxf(view.y - l.size.y, view.y * 0.14))
+	l.position = at.round()
 	(last_reveal["effects"] as Array).append("MaxPop")
 	var t := l.create_tween()
 	if is_reduced_motion():
@@ -717,7 +751,8 @@ func _celebrate(kind: StringName, die: Node3D) -> void:
 		var fk := String(effects.get("fumble", "smoke"))
 		var fc: Color = FUMBLE_COLORS.get(fk, FUMBLE_COLORS["none"])
 		var cfg: Dictionary = tunables.get("fumble", {})
-		if flashes:
+		# With outcome reveals a natural 1 darkens instead (a light would brighten the die it should dim).
+		if flashes and not _has_outcomes:
 			_one_shot(DiceFx.flash_light(fx_root, at + Vector3(0, 0.5, 0), fc, float(cfg.get("light_energy", 2.6)), float(cfg.get("light_seconds", 1.1)), 2.6), true)
 		if not reduced:
 			match fk:

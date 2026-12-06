@@ -154,6 +154,13 @@ static func _tree(o: WorldPropKit.Out, p: Dictionary, rng: RandomNumberGenerator
 	var h := WorldPropKit.f(p, "height", 12.0) * s * rng.randf_range(0.9, 1.1)
 	var leaf := WorldPropKit.col(p, "color", Color(0.3, 0.46, 0.2) if type != "pine" else Color(0.2, 0.34, 0.2))
 	o.place_low(lx, lz, rng.randf() * TAU, 0.6, 0.6)
+	# a detailed library tree where this PC has one, standing in for the stylised tree up to the hand-over
+	# distance; the stylised tree draws beyond it (WorldSites.apply_env)
+	var env_kind := String(WorldSites.ENV_KIND_OF.get(type, ""))
+	if not env_kind.is_empty() and bool(WorldSites.env_have.get(env_kind, false)) and not bool(p.get("stylised", false)):
+		o.env_put(env_kind, o.frame.origin, {"height_m": [h * 0.95, h * 1.05], "seed": rng.randi() % 100000})
+		WorldCellBuilder.push(o.batches, type + "_far", o.frame.basis * Basis.from_scale(Vector3(h, h, h)), o.frame * Vector3(0, -0.4, 0), Color(leaf.r, leaf.g, leaf.b, 0.0))
+		return
 	WorldCellBuilder.push(o.batches, type, o.frame.basis * Basis.from_scale(Vector3(h, h, h)), o.frame * Vector3(0, -0.4, 0), Color(leaf.r, leaf.g, leaf.b, 0.0))
 
 

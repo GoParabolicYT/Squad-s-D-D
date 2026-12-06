@@ -3,6 +3,9 @@
 Story-free. The campaign's own items (which maps, which enemies, the story checks) are in the DM's private
 `campaign/plan/handoff/interiors.md`.
 
+**Status at the 08:00 stop (written 06:05):** all landed work is verified by the tests below; nothing is left only in a
+private copy. Open items for other streams are under each section's "Next step".
+
 What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading/`, `tools/interiors/scene_kit.py`,
 `docs/INTERIORS.md`, and the campaign's private interior pack (`campaign/interiors/`, built by its own script).
 
@@ -32,8 +35,47 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
 - **Next step:**
   1. After the table helper lands it, open a pack map and hover a door: it should read like "Enter …", "Out to …", "Take the stairs to …".
   2. Go through: the loading screen, then the banner.
-- **Test:** `test_interior_pack` prints every door's hover text and every banner of the campaign pack and fails on an empty one, a map id or a DM note.
+- **Hover text rules** (`portal_hint`, 06:00):
+  - both ends on the same map (a gate in a palisade, a door inside a dungeon): says what it is ("Through the gate"), not where it goes
+  - a street map's own road out to the world map at the same place: "On to the open road", not the town's own name
+  - a building's door onto its town names the town: the world map's public name, else the name of the town's own street map
+  - a two-way stair is stored as two one-way links: `exits()` skips the "b" side of a one-way link
+- **Ask for `portals_view.gd`:** skip `portals_in` entries with `one_way` set and side "b", or a two-way stair draws two rings.
+- **Test:** `test_interior_pack` prints every door's hover text and every banner of the campaign pack and fails on an empty one, a map id or a DM note. `test_interiors` covers the rules above.
 - **Don't break:** `portal_hint` and the banner use player-safe names only (the space's loading title, the world map's public place names).
+
+## 1b. Hero minis keep their player; players get interiors events, not snapshots (06:20, orchestrator P0 + net T2)
+
+- **Owner (P0 from ux's audit):** a mini a door, stair, PLACE or teleport makes or moves now always belongs to
+  the hero's player (`InteriorModule.hero_owner`: the mini's owner, else the player who claimed the hero's
+  character, `meta.owner`, else the owner of another mini of that hero). Before, a fresh mini had no owner and
+  that player's fog showed a black map.
+- **`InteriorModule.project_event`** (core/net/visibility.gd calls it): each interiors event goes to a player as
+  an event, by the same rules as `project()`. Spaces, held props and helpers go as they are. A door that is hidden
+  before or after never goes out (that player gets a snapshot). A hero moving into or out of a private place, seen
+  by someone who doesn't play them, means a snapshot. A hidden door's name is erased from a move. The DM's focus
+  point only travels while the cameras are focused.
+- **Test:** `test_interiors`: `test_a_hero_mini_always_belongs_to_its_player_so_their_fog_sees_through_it`,
+  `test_players_get_each_move_without_hidden_doors_or_private_rooms`.
+- **Don't break:** any new interiors event type must be added to `project_event`'s match. An unknown type falls
+  back to a snapshot, which is safe but costly.
+
+## 1d. Heroes arrive inside the door (06:27)
+
+- A door's end on an indoor map now stands half a square inside the door, not on the doorstep: heroes who "Enter"
+  arrive in the room with its people in view, and the "Out to ..." ring sits by the door inside. The campaign build
+  does it for every indoor door that leads to another map (`step_inside()`); same-map doors are left alone.
+- **Don't break:** when you draw a new interior, put the door's end inside the room, or let the build move it.
+
+## 1c. Screenshot tour of the pack (QA area walks)
+
+- `tools/interiors/interior_tour.tscn`: boots the app, loads the campaign pack on the practice table and saves, per
+  map, the DM's whole-map view, a player's fogged view from the way in, and the DM's close look. Prints one
+  line per map (tokens, hidden, lights, props, what the player sees, hidden tokens the player sees: must be 0).
+  Run it windowed in a private copy with the campaign:
+  `bash tools/dev/mirror_test.sh interiors --with=campaign --scene=res://tools/interiors/interior_tour.tscn -- --profile=tour-interiors --out=<folder> --chapters=d2`
+- Without `--with=assets` the surface textures and hero art are missing, so the walk judges layout, enemies,
+  fog, lighting and labels only.
 
 ## 2. Ground and water kinds (for env_nature's renderer)
 
@@ -70,11 +112,30 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
 - **What:** a token's `pose` (a clip name from its model's meta.json `clip_map`) loops instead of idle: asleep, feeding, cooking, on watch, sitting. `wake` plays once on reveal.
   - The table keeps the field (`TokenModule`).
   - `TokenView` plays the pose clip.
-- **Done:** the campaign build sets a pose from the token's name and refuses a clip the model doesn't have.
-- **Next step:** QA's on-screen check of each model's pose clips (MODEL-VISUAL in the story checker).
+- **Done:** the campaign build sets a pose from the token's name and refuses a clip the model doesn't have. Every enemy
+  token the story shows doing something has one (QA order QO-001, interiors part; counts in `docs/qa/orders.json`).
+- **Next step:**
+  - QA's on-screen check of each model's pose clips (MODEL-VISUAL in the story checker).
+  - Table stream: a seated pose shares its square with the seat prop, and one seat stands on a 0.4 m dais. The grounding check
+    must look at a token posed on a seat, not only one standing on the floor.
 
 ## 5. Building shells (env_buildings)
 
 - **What:** footprints, doors (side, position, width, locked/open, which interior they lead into) and windows of every building on the day 1-3 street and yard maps. Walk-in buildings (inside drawn on the street map) are marked: they need a cut-away or hideable roof.
 - **Where:** generated privately by the campaign's tools. The orchestrator has the list.
-- **Next step:** answer env_buildings' follow-ups (roof heights, chimney spots, interior window positions).
+- **Added 05:45 at env_buildings' request:** `env_kind` where a name-based guess would be wrong, `chimney_side` (n/e/s/w,
+  from the wall the fireplace stands on inside, turned by the front door's side), `ground_h` for the tall halls, and
+  per-map `structures`: `bridges` [{a, b, width_cells}], `docks` [{footprint, water_side}], `fences` and `walls` as
+  {lines: [{a, b, kind, label}]} (cells, x east, y south). Bridge parapets are part of the bridge, not fences.
+- **Next step:** env_buildings' follow-ups, if any (interior window positions were not asked for yet).
+
+## 6. Townsfolk bodies (QA order QO-007, step 1)
+
+- **What:** a townsperson may stand on a library model if it carries a townsfolk `variant`
+  (`game/table/data/token_variants.json`) and no enemy ring colour; QA's checker tells foes from townsfolk by that.
+- **Done:** every townsperson keeps the plain mini on purpose: every human body in the library is an enemy's, and QA
+  confirmed on screen (06:15) that even a variant can't make one read as friendly (it changes tint and hand prop,
+  not a hood or a mask). A friendly figure that looks like a foe is a false clue at the table.
+  The campaign's private roster lists every townsfolk token with the model it wants (an own model or one of five base
+  humans), its variant and its pose, for the monsters stream.
+- **Next step:** when the base humans exist, the campaign build's name-to-body table gets one line per base; rebuild.

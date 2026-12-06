@@ -44,6 +44,12 @@ const LAYER_SUFFIX := "_hi"
 ## State roots whose changes can move the table's sound (AudioPlace reads them).
 const WATCHED: Array[String] = ["table", "interiors", "combat", "audio", "powers", "calendar", "overland", "heroes"]
 const CUE_EVENT := "audio.cue.played"
+const AUDIO_SET := &"audio.set"
+const AUDIO_CUE := &"audio.cue"
+## The table helpers are loaded when first needed, never referenced by class name: this autoload must load even
+## when some core script it would depend on is broken mid-edit (it then just doesn't follow the table).
+const PLACE_PATH := "res://game/audio/audio_place.gd"
+const TABLE_PATH := "res://game/audio/audio_table_module.gd"
 
 ## Multiplies every fade and duck time. Tests make it small.
 var time_scale := 1.0
@@ -96,6 +102,7 @@ var _refresh_queued := false
 var _last_region := ""
 var _last_time := ""
 var _last_sting_ms := -1000000
+var _helpers: Dictionary[String, Object] = {}
 
 
 ## One looping player and its fade level (0..1). Volume = base + fade + (music only) the duck.
@@ -359,6 +366,32 @@ func play_sfx(id: String, where: Variant = null, volume_db: float = 0.0) -> bool
 	return true
 
 
+## A looping sound attached to a node in 3D, e.g. "amb.grass_rustle" on a hidden creature creeping through tall
+## grass: it moves with the node and stops when the node goes. Returns the player (free it to stop early), or
+## null for an unknown id.
+func play_loop_at(id: String, node: Node3D, volume_db: float = 0.0) -> AudioStreamPlayer3D:
+	if not _sounds.has(id) or node == null or not is_instance_valid(node):
+		push_warning("Audio: can't loop \"%s\" there" % id)
+		return null
+	var entry: Dictionary = _sounds[id]
+	var stream := _stream(String((entry.get("files", [""]) as Array)[0]), true)
+	if stream == null:
+		return null
+	var sp: Dictionary = _mix.get("spatial", {})
+	var p3 := AudioStreamPlayer3D.new()
+	p3.name = "loop_" + id.replace(".", "_")
+	p3.stream = stream
+	p3.bus = StringName(entry.get("bus", BUS_EFFECTS))
+	p3.volume_db = float(entry.get("volume_db", 0.0)) + volume_db
+	p3.unit_size = float(sp.get("unit_size", 6.0))
+	p3.max_distance = float(sp.get("max_distance", 80.0))
+	p3.attenuation_filter_cutoff_hz = float(sp.get("filter_cutoff_hz", 9000.0))
+	p3.panning_strength = float(sp.get("panning_strength", 0.8))
+	node.add_child(p3)
+	p3.play(_rng.randf_range(0.0, maxf(0.0, stream.get_length() - 1.0)))
+	return p3
+
+
 ## An interface sound (always flat, on the Interface bus as the catalog says).
 func play_ui(id: String) -> bool:
 	return play_sfx(id, null)
@@ -436,19 +469,22 @@ func soundboard(cue: String) -> bool:
 	var st := _state()
 	if store == null or not bool(store.call(&"is_open")) or st.is_empty():
 		return play_cue(cue)
+	var reg: Variant = store.get("registry")
+	if reg is Object and not bool((reg as Object).call(&"has_command", AUDIO_SET)):
+		return play_cue(cue)  # a table without the audio module (core/modules.gd): at least the DM hears it
 	if c.has("music") or c.has("ambience"):
-		var payload := {"space": AudioPlace.space(st)}
+		var payload := {"space": String(_helper_call(PLACE_PATH, &"space", [st], "*"))}
 		if c.has("music"):
 			payload["music"] = String(c["music"])
-			payload["combat"] = CombatState.is_active(st)
+			payload["combat"] = bool(_helper_call(PLACE_PATH, &"in_combat", [st], false))
 		if c.has("ambience"):
 			payload["ambience"] = String(c["ambience"])
-		return _request(store, AudioTableModule.SET, payload)
+		return _request(store, AUDIO_SET, payload)
 	var sound_id := String(c.get("sound", cue))
 	if resolve(sound_id).is_empty():
 		push_warning("Audio: no cue called \"%s\"" % cue)
 		return false
-	return _request(store, AudioTableModule.CUE, {"cue": sound_id})
+	return _request(store, AUDIO_CUE, {"cue": sound_id})
 
 
 # ------------------------------------------------------------------------------------------------- music
@@ -670,7 +706,7 @@ func follow_store(store: Object) -> void:
 	_store = store
 	store.connect(&"changed", _on_store_changed)
 	store.connect(&"events_applied", _on_store_events)
-	_cue_seen = AudioTableModule.cue_n(_state())
+	_cue_seen = int(_helper_call(TABLE_PATH, &"cue_n", [_state()], 0))
 	_last_region = ""
 	_last_time = ""
 	refresh_place()
@@ -700,15 +736,23 @@ func refresh_place() -> void:
 	var st := _state()
 	if st.is_empty():
 		return
-	var p := AudioPlace.resolve(st, _mix)
+	var resolved: Variant = _helper_call(PLACE_PATH, &"resolve", [st, _mix], {})
+	if not (resolved is Dictionary) or (resolved as Dictionary).is_empty():
+		return
+	var p: Dictionary = resolved
 	place = p
-	var pick := AudioTableModule.pick(st, String(p["space"]))
+	var picked: Variant = _helper_call(TABLE_PATH, &"pick", [st, String(p["space"])], {})
+	var pick: Dictionary = picked if picked is Dictionary else {}
+	for part: String in ["ambience", "music", "combat_music"]:
+		if not pick.has(part):
+			pick[part] = ""
 	region = String(p["region"])  # the realm's arrangements; the music moves below
 	var scene := String(pick["ambience"]) if not String(pick["ambience"]).is_empty() else String(p["ambience"])
 	var ids := scene_ids(scene)
-	for w: String in weather_ids(String(p["weather"]), float(p["weather_intensity"]), bool(p["outdoor"])):
-		if not ids.has(w):
-			ids.append(w)
+	if scene != "silence":  # the DM's Silence button means silence, rain or not
+		for w: String in weather_ids(String(p["weather"]), float(p["weather_intensity"]), bool(p["outdoor"])):
+			if not ids.has(w):
+				ids.append(w)
 	set_ambience(ids)
 	var want := ""
 	if bool(p["combat"]):
@@ -814,6 +858,23 @@ func _on_table_opened() -> void:
 
 func _on_table_closed() -> void:
 	unfollow_store()
+
+
+## Calls a static function of a table helper script (AudioPlace, AudioTableModule), or gives `fallback` when
+## the script can't be loaded right now.
+func _helper_call(path: String, method: StringName, args: Array, fallback: Variant) -> Variant:
+	if not _helpers.has(path):
+		var obj: Object = null
+		var script: GDScript = null
+		if ResourceLoader.exists(path):
+			script = load(path) as GDScript
+		if script != null and script.can_instantiate():
+			obj = script.new()
+		_helpers[path] = obj
+	var helper: Object = _helpers[path]
+	if helper == null or not helper.has_method(method):
+		return fallback
+	return helper.callv(method, args)
 
 
 func _store_service() -> Node:

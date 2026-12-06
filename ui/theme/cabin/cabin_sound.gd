@@ -3,7 +3,10 @@ extends Node
 ## What the cabin sounds like (ui/theme/cabin/cabin_scene.gd), all of it placed in the room: the menu music playing
 ## from the old radio on the mantel (through a small speaker's band: its own bus, CabinRadio, sending to Music),
 ## the fire crackling in the corner, crickets out in the dark beyond the glass (muffled, as through a window), a
-## faint wind in the trees, and now and then a tawny owl far off down the slope.
+## faint wind in the trees, and now and then a tawny owl far off down the slope (three takes, never on a loop).
+## Sparse accents between them, each from where it happens: a page turned or a mug set down at the table, a die
+## settling, a chair creaking, the cabin's logs settling in the cold, a log shifting in the fire, and only rarely a
+## wolf far away. The owl, the creaks and the log are made in code (on a worker thread); the rest are the library's.
 ##
 ## The music: Audio.music_follow(radio) plays the director's music from the radio instead of everywhere at once.
 ## Until the director has that call, this node does the same itself: it moves the director's music players to a
@@ -15,12 +18,22 @@ const RADIO_DB := -1.0
 const CATALOG := "res://assets/audio/audio_catalog.json"
 const OWL_WAIT := Vector2(16.0, 42.0)
 const OWL_RATE := 16000
+const SYNTH_RATE := 22050
+const ACCENT_WAIT := Vector2(7.0, 18.0)
+## Accents: [what, weight, where, volume dB] ("table", "hearth", "room" = a wall, "outside").
+const ACCENTS: Array[Array] = [["table.page_turn", 3.0, "table", -17.0], ["foley.mug_clank", 1.5, "table", -24.0],
+	["dice.settle", 1.0, "table", -22.0], ["creak.chair", 2.0, "table", -20.0], ["creak.cabin", 3.0, "room", -19.0],
+	["log.shift", 3.0, "hearth", -9.0], ["creature.wolf_howl", 0.35, "outside", -27.0]]
 
 var radio: AudioStreamPlayer3D
 var fire: AudioStreamPlayer3D
 var crickets: AudioStreamPlayer3D
 var wind: AudioStreamPlayer3D
 var owl: AudioStreamPlayer3D
+var accent_table: AudioStreamPlayer3D
+var accent_hearth: AudioStreamPlayer3D
+var accent_room: AudioStreamPlayer3D
+var accent_outside: AudioStreamPlayer3D
 var active := false
 var follows_director := false   # true when Audio.music_follow did the work
 
@@ -31,6 +44,10 @@ var _made_buses: Array[StringName] = []
 var _catalog: Dictionary = {}
 var _owl_task := -1
 var _owl_made: AudioStreamWAV
+var _owls: Array[AudioStreamWAV] = []
+var _synth: Dictionary = {}   # "creak.cabin" / "creak.chair" / "log.shift" -> Array of takes
+var _accent_wait := 0.0
+var _last_accent := ""
 
 
 func _init() -> void:
@@ -58,7 +75,14 @@ func build(scene: CabinScene) -> void:
 	owl = _player("Owl", Vector3(-14.0, 9.0, -34.0) * u, &"Ambience", 10.0, -9.0)
 	_muffle(owl, 2200.0)
 	_owl_wait = _rng.randf_range(6.0, 14.0)
-	_owl_task = WorkerThreadPool.add_task(_make_owl, false, "Cabin owl")   # made off the main thread: no hitch
+	var table_at := Vector3(CabinTable.CENTRE.x, CabinTable.TOP_Y + 0.1, CabinTable.CENTRE.y) * u
+	accent_table = _player("AccentTable", table_at, &"Ambience", 2.0, -18.0)
+	accent_hearth = _player("AccentHearth", fire.position, &"Ambience", 2.5, -9.0)
+	accent_room = _player("AccentRoom", Vector3(-CabinRoom.W, 2.0, -1.0) * u, &"Ambience", 3.0, -19.0)
+	accent_outside = _player("AccentOutside", Vector3(18.0, 6.0, -60.0) * u, &"Ambience", 12.0, -27.0)
+	_muffle(accent_outside, 1500.0)
+	_accent_wait = _rng.randf_range(5.0, 10.0)
+	_owl_task = WorkerThreadPool.add_task(_make_owl, false, "Cabin owl and accents")   # made off the main thread: no hitch
 
 
 func _player(node_name: String, at: Vector3, bus: StringName, unit_m: float, db: float) -> AudioStreamPlayer3D:
@@ -92,7 +116,7 @@ func set_active(value: bool) -> void:
 				p.play(_rng.randf_range(0.0, maxf(0.0, p.stream.get_length() - 1.0)))
 		_take_music()
 	else:
-		for p: AudioStreamPlayer3D in [fire, crickets, wind, owl]:
+		for p: AudioStreamPlayer3D in [fire, crickets, wind, owl, accent_table, accent_hearth, accent_room, accent_outside]:
 			p.stop()
 		_release_music()
 
@@ -102,18 +126,76 @@ func _process(delta: float) -> void:
 		return
 	if not follows_director:
 		_mirror_music()
+	if _owl_task >= 0 and WorkerThreadPool.is_task_completed(_owl_task):
+		WorkerThreadPool.wait_for_task_completion(_owl_task)
+		_owl_task = -1
 	_owl_wait -= delta
 	if _owl_wait <= 0.0:
 		_owl_wait = _rng.randf_range(OWL_WAIT.x, OWL_WAIT.y)
-		if owl.stream == null:
-			if _owl_task >= 0 and WorkerThreadPool.is_task_completed(_owl_task):
-				WorkerThreadPool.wait_for_task_completion(_owl_task)
-				_owl_task = -1
-				owl.stream = _owl_made
-			if owl.stream == null:
-				return
-		owl.pitch_scale = _rng.randf_range(0.94, 1.05)
-		owl.play()
+		if _owl_task < 0 and not _owls.is_empty():
+			owl.stream = _owls[_rng.randi() % _owls.size()]
+			owl.pitch_scale = _rng.randf_range(0.95, 1.04)
+			owl.volume_db = float(owl.get_meta(&"base_db", -9.0)) + _rng.randf_range(-3.0, 1.0)
+			owl.play()
+	_accent_wait -= delta
+	if _accent_wait <= 0.0:
+		_accent_wait = _rng.randf_range(ACCENT_WAIT.x, ACCENT_WAIT.y)
+		if _owl_task < 0:
+			play_accent(_pick_accent())
+
+
+## Picks an accent by weight (never the same one twice running).
+func _pick_accent() -> String:
+	var total := 0.0
+	for a: Array in ACCENTS:
+		if String(a[0]) != _last_accent:
+			total += float(a[1])
+	var r := _rng.randf() * total
+	for a: Array in ACCENTS:
+		if String(a[0]) == _last_accent:
+			continue
+		r -= float(a[1])
+		if r <= 0.0:
+			return String(a[0])
+	return String(ACCENTS[0][0])
+
+
+## Plays one accent from where it happens. False when its sound is missing.
+func play_accent(id: String) -> bool:
+	var spec: Array = []
+	for a: Array in ACCENTS:
+		if String(a[0]) == id:
+			spec = a
+	if spec.is_empty():
+		return false
+	var stream: AudioStream = null
+	if _synth.has(id):
+		var takes: Array = _synth[id]
+		if not takes.is_empty():
+			stream = takes[_rng.randi() % takes.size()] as AudioStream
+	else:
+		stream = _one_shot(id)
+	if stream == null:
+		return false
+	var p: AudioStreamPlayer3D = accent_table
+	match String(spec[2]):
+		"hearth":
+			p = accent_hearth
+		"room":
+			p = accent_room
+			# Somewhere along the walls (the logs settle all round).
+			var u := CabinScene.UNIT
+			var side := _rng.randi() % 3
+			var along := _rng.randf_range(-0.8, 0.8)
+			p.position = (Vector3(-CabinRoom.W, 1.8, along * CabinRoom.D) if side == 0 else (Vector3(CabinRoom.W, 1.8, along * CabinRoom.D) if side == 1 else Vector3(along * CabinRoom.W, 2.3, -CabinRoom.D))) * u
+		"outside":
+			p = accent_outside
+	p.stream = stream
+	p.volume_db = float(spec[3]) + _rng.randf_range(-2.5, 1.5)
+	p.pitch_scale = _rng.randf_range(0.93, 1.06)
+	p.play()
+	_last_accent = id
+	return true
 
 
 func _exit_tree() -> void:
@@ -207,6 +289,25 @@ func _ensure_bus(bus: StringName, send: StringName, muted: bool) -> void:
 	_made_buses.append(bus)
 
 
+## A one-shot from the catalog, by id: one of its takes at random (left as the library made it, never looped).
+func _one_shot(id: String) -> AudioStream:
+	var entry: Dictionary = {}
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio != null and audio.has_method(&"sound"):
+		entry = audio.call(&"sound", id)
+	if entry.is_empty():
+		if _catalog.is_empty():
+			_catalog = _read_catalog()
+		entry = _catalog.get(id, {})
+	var files: Array = []
+	for f: Variant in entry.get("files", []):
+		if ResourceLoader.exists(String(f)):
+			files.append(String(f))
+	if files.is_empty():
+		return null
+	return load(String(files[_rng.randi() % files.size()])) as AudioStream
+
+
 ## A looping sound from the catalog, by id (through the Audio director's list when it is there).
 func _stream(id: String) -> AudioStream:
 	var entry: Dictionary = {}
@@ -245,19 +346,32 @@ static func _read_catalog() -> Dictionary:
 
 
 func _make_owl() -> void:
-	_owl_made = CabinSound.owl_call()
+	var owls: Array[AudioStreamWAV] = []
+	for k in range(3):
+		owls.append(CabinSound.owl_call(911 + k * 37))
+	_owls = owls
+	_owl_made = owls[0]
+	_synth = {
+		"creak.cabin": [CabinSound.creak(5, 0.9, 210.0), CabinSound.creak(17, 1.2, 170.0), CabinSound.creak(29, 0.7, 260.0)],
+		"creak.chair": [CabinSound.creak(41, 0.45, 420.0), CabinSound.creak(53, 0.6, 360.0)],
+		"log.shift": [CabinSound.log_shift(61), CabinSound.log_shift(73), CabinSound.log_shift(89)],
+	}
 
 
-## A tawny owl's call: a hoot, a pause, then a short "hu" and a long wavering "hoooo".
-static func owl_call() -> AudioStreamWAV:
+## A tawny owl's call: a hoot, a pause, then a short "hu" and a long wavering "hoooo". Each seed is its own take
+## (another bird, another breath: pitch, timing and the long note's waver differ).
+static func owl_call(seed_value: int = 911) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var f0 := rng.randf_range(0.94, 1.06)
+	var gap := rng.randf_range(1.15, 1.5)
 	# [start s, length s, pitch Hz, glide (pitch change over the note), vibrato depth]
-	var notes: Array[Array] = [[0.0, 0.42, 430.0, -30.0, 0.0], [1.35, 0.11, 410.0, 10.0, 0.0], [1.6, 1.05, 450.0, -50.0, 0.018]]
-	var total := 2.9
+	var notes: Array[Array] = [[0.0, rng.randf_range(0.36, 0.46), 430.0 * f0, -30.0, 0.0], [gap, 0.11, 410.0 * f0, 10.0, 0.0],
+		[gap + 0.25, rng.randf_range(0.9, 1.15), 450.0 * f0, rng.randf_range(-60.0, -35.0), rng.randf_range(0.012, 0.024)]]
+	var total := gap + 0.25 + 1.3
 	var n := int(total * OWL_RATE)
 	var data := PackedByteArray()
 	data.resize(n * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 911
 	data.fill(0)
 	var phase := 0.0
 	for note: Array in notes:
@@ -279,6 +393,93 @@ static func owl_call() -> AudioStreamWAV:
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
 	w.mix_rate = OWL_RATE
+	w.stereo = false
+	w.data = data
+	return w
+
+
+## Wood under strain (the cabin's logs settling in the cold, a chair taking someone's weight): stick-slip clicks at
+## a wandering rate, rung through the wood's resonances. `rate` is the clicks per second at the start.
+static func creak(seed_value: int, length: float, rate: float) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var n := int(length * SYNTH_RATE)
+	var excite := PackedFloat32Array()
+	excite.resize(n)
+	var t := 0.0
+	while t < length:
+		var k := t / length
+		var i := int(t * SYNTH_RATE)
+		if i < n:
+			excite[i] = rng.randf_range(0.5, 1.0) * sin(PI * k)
+		var r := rate * (0.7 + 0.6 * sin(k * PI * rng.randf_range(1.0, 2.0) + 0.3)) * rng.randf_range(0.85, 1.15)
+		t += 1.0 / maxf(r, 20.0)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for f: Vector2 in [Vector2(rng.randf_range(380.0, 520.0), 0.9), Vector2(rng.randf_range(900.0, 1250.0), 0.55), Vector2(rng.randf_range(1900.0, 2600.0), 0.3)]:
+		CabinSound._resonate(excite, out, f.x, 0.9965, f.y)
+	return CabinSound._wav(out, SYNTH_RATE, 0.5)
+
+
+## A log slumping in the grate: a soft thud and a spill of crackles.
+static func log_shift(seed_value: int) -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var length := 1.4
+	var n := int(length * SYNTH_RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var lp := 0.0
+	for i in range(n):
+		var t := float(i) / SYNTH_RATE
+		var thud := sin(TAU * 62.0 * t) * exp(-t * 18.0) * 0.8
+		lp += (rng.randf_range(-1.0, 1.0) - lp) * 0.08
+		out[i] = thud + lp * exp(-t * 9.0) * 1.6
+	var excite := PackedFloat32Array()
+	excite.resize(n)
+	for _c in range(rng.randi_range(9, 16)):
+		var at := int(rng.randf_range(0.02, 1.1) * SYNTH_RATE)
+		if at < n:
+			excite[at] = rng.randf_range(0.3, 1.0)
+	CabinSound._resonate(excite, out, rng.randf_range(2200.0, 3400.0), 0.985, 0.6)
+	CabinSound._resonate(excite, out, rng.randf_range(4500.0, 6000.0), 0.97, 0.35)
+	return CabinSound._wav(out, SYNTH_RATE, 0.55)
+
+
+## Adds `input` rung through a two-pole resonator at `hz` (pole radius `r`) to `out`, scaled by `gain`.
+static func _resonate(input: PackedFloat32Array, out: PackedFloat32Array, hz: float, r: float, gain: float) -> void:
+	var w := TAU * hz / SYNTH_RATE
+	var a1 := 2.0 * r * cos(w)
+	var a2 := -r * r
+	var y1 := 0.0
+	var y2 := 0.0
+	var norm := (1.0 - r) * 2.0
+	for i in range(input.size()):
+		var y := input[i] * norm + a1 * y1 + a2 * y2
+		y2 = y1
+		y1 = y
+		out[i] += y * gain * 6.0
+
+
+## 16-bit mono WAV from samples, normalised to `peak` and faded at both ends.
+static func _wav(samples: PackedFloat32Array, rate: int, peak: float) -> AudioStreamWAV:
+	var top := 0.0001
+	for v: float in samples:
+		top = maxf(top, absf(v))
+	var n := samples.size()
+	var fade := maxi(1, mini(n >> 2, int(0.01 * rate)))
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in range(n):
+		var g := peak / top
+		if i < fade:
+			g *= float(i) / fade
+		elif i > n - fade:
+			g *= float(n - i) / fade
+		data.encode_s16(i * 2, clampi(int(samples[i] * g * 32767.0), -32768, 32767))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
 	w.stereo = false
 	w.data = data
 	return w

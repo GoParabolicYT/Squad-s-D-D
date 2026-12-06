@@ -35,6 +35,10 @@ static var soft_flashes := false
 static var _textures: Dictionary = {}
 static var _materials: Dictionary = {}
 static var _hooked := false
+## The last materials made, kept alive: Godot frees a material shader once no material uses it, so without
+## these every batch of effects would compile the same shaders again (a 100 ms hitch, cold or warm).
+static var _held: Array[Material] = []
+const HELD_MAX := 160
 
 
 ## A trail emitter for a die (world space; the caller turns `emitting` on while the die moves fast).
@@ -374,6 +378,7 @@ static func _emitter(amount: int, lifetime: float) -> GPUParticles3D:
 
 static func _make_process(radius: float) -> ParticleProcessMaterial:
 	var m := ParticleProcessMaterial.new()
+	_hold(m)
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = maxf(radius, 0.01)
 	m.scale_min = 0.6
@@ -406,6 +411,7 @@ static func _sprite_material(sprite: int, additive: bool) -> StandardMaterial3D:
 	if _materials.has(key):
 		return _materials[key]
 	var m := StandardMaterial3D.new()
+	_hold(m)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
@@ -426,6 +432,7 @@ static func _flat_quad(sprite: int, color: Color, additive: bool) -> MeshInstanc
 	plane.size = Vector2.ONE
 	mi.mesh = plane
 	var m := StandardMaterial3D.new()
+	_hold(m)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
@@ -559,6 +566,14 @@ static func _texture(which: int) -> Texture2D:
 	return tex
 
 
+## Keeps a new material (and so its shader) alive for a while after its effect is gone.
+static func _hold(m: Material) -> void:
+	_held.append(m)
+	if _held.size() > HELD_MAX:
+		_held.pop_front()
+	_hook_exit()
+
+
 static func _hook_exit() -> void:
 	if _hooked:
 		return
@@ -569,6 +584,7 @@ static func _hook_exit() -> void:
 	tree.root.tree_exiting.connect(func() -> void:
 		_textures.clear()
 		_materials.clear()
+		_held.clear()
 		_hooked = false)
 
 
@@ -688,6 +704,7 @@ static func _hit_d4(h: Hit) -> void:
 	p.one_shot = true
 	p.explosiveness = 1.0
 	var m := ParticleProcessMaterial.new()
+	_hold(m)
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = 0.02 * h.k
 	m.direction = Vector3.UP
@@ -825,6 +842,7 @@ static func _hit_d10(h: Hit, tens: bool) -> void:
 		mist.explosiveness = 0.85
 		mist.rotation.y = ang
 		var m := ParticleProcessMaterial.new()
+		_hold(m)
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 		m.emission_box_extents = Vector3(h.radius * 1.5, 0.005, 0.01)
 		m.direction = Vector3.UP
@@ -871,6 +889,7 @@ static func _hit_d12(h: Hit) -> void:
 		var sparkle := _emitter(_count(36), 0.6)
 		sparkle.name = "RuneSparkle"
 		var m := ParticleProcessMaterial.new()
+		_hold(m)
 		m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 		m.emission_ring_axis = Vector3.UP
 		m.emission_ring_radius = ring_r
@@ -908,22 +927,24 @@ static func _hit_d20(h: Hit) -> void:
 	_glint(h, top, _hdr(h.main.lerp(Color.WHITE, 0.35), 2.0 if h.up else (0.8 if h.down else 1.3)), h.radius * (4.8 if h.up else (1.6 if h.down else 3.0)), 0.42 if h.up else 0.3, BURST)
 	if h.up:
 		_glint(h, top, _hdr(h.second, 1.6), h.radius * 3.6, 0.55, STAR)
-	var p := _emitter(_count(64 if h.up else (14 if h.down else 34)), 0.75)
+	# A plain 20-sider's streaks stay close to the die (the outcome reveal plays right after); a natural 20 flies.
+	var p := _emitter(_count(64 if h.up else (14 if h.down else 24)), 0.75 if h.up else 0.55)
 	p.name = "Streaks"
 	p.one_shot = true
 	p.explosiveness = 1.0
 	var m := ParticleProcessMaterial.new()
+	_hold(m)
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	m.emission_sphere_radius = 0.06 * h.k
 	m.direction = Vector3.UP
 	m.spread = 60.0 if h.down else 180.0
-	var v := (0.6 if h.down else 2.8) * h.k * (1.3 if h.up else 1.0)
+	var v := (0.6 if h.down else (3.6 if h.up else 1.7)) * h.k
 	m.initial_velocity_min = v
 	m.initial_velocity_max = v * 1.8
 	m.damping_min = 0.5 if h.down else 3.0
 	m.damping_max = 1.0 if h.down else 5.0
 	m.gravity = Vector3(0, -9.0 if h.down else -1.2, 0) * h.k
-	m.color = _hdr(h.main, 1.0 if h.down else 2.4)
+	m.color = _hdr(h.main, 1.0 if h.down else (2.4 if h.up else 1.7))
 	m.color_ramp = _ramp([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
 	if h.up:
 		m.hue_variation_min = -0.06
@@ -932,7 +953,7 @@ static func _hit_d20(h: Hit) -> void:
 	p.process_material = m
 	if h.streaks:
 		p.trail_enabled = true
-		p.trail_lifetime = 0.1 if h.down else 0.2
+		p.trail_lifetime = 0.1 if h.down else (0.2 if h.up else 0.12)
 		p.draw_pass_1 = _ribbon(0.022 * h.k)
 	else:
 		p.draw_pass_1 = _quad(0.05 * h.k, SOFT, true)
@@ -950,6 +971,7 @@ static func _dust(h: Hit, strength: float) -> void:
 	p.one_shot = true
 	p.explosiveness = 0.95
 	var m := ParticleProcessMaterial.new()
+	_hold(m)
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	m.emission_ring_axis = Vector3.UP
 	m.emission_ring_radius = h.radius * 0.85
@@ -981,6 +1003,7 @@ static func _floor_sparks(h: Hit) -> void:
 	p.one_shot = true
 	p.explosiveness = 1.0
 	var m := ParticleProcessMaterial.new()
+	_hold(m)
 	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	m.emission_ring_axis = Vector3.UP
 	m.emission_ring_radius = h.radius
@@ -1060,6 +1083,7 @@ static func _shard_mesh(width: float, length: float, color: Color, lit: bool) ->
 	var mesh := PrismMesh.new()
 	mesh.size = Vector3(width, length, width * 0.7)
 	var m := StandardMaterial3D.new()
+	_hold(m)
 	m.vertex_color_use_as_albedo = true
 	m.metallic = 0.1
 	m.metallic_specular = 0.9
@@ -1092,6 +1116,7 @@ static func _ribbon(width: float) -> RibbonTrailMesh:
 	r.curve = c
 	if not _materials.has("ribbon"):
 		var m := StandardMaterial3D.new()
+		_hold(m)
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
@@ -1120,6 +1145,7 @@ static func _sprite(sprite: int, color: Color, size: float) -> MeshInstance3D:
 
 static func _billboard_material(sprite: int, color: Color, additive: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	_hold(m)
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
@@ -1291,12 +1317,13 @@ static func die_crack(parent: Node3D, die_at: Vector3, radius: float, seconds: f
 	dc.texture_albedo = _texture(CRACK)
 	dc.modulate = Color(0.12, 0.03, 0.03, 0.0)
 	dc.albedo_mix = 1.0
-	dc.size = Vector3(radius * 2.3, radius * 1.0, radius * 2.3)
+	dc.size = Vector3(radius * 2.3, radius * 1.6, radius * 2.3)
 	dc.upper_fade = 0.05
 	dc.lower_fade = 0.25
 	dc.normal_fade = 0.35  # the upper faces only: no streaks down the steep sides
 	parent.add_child(dc, true)
-	dc.global_position = die_at + Vector3(0, radius * 0.2, 0)
+	# From just below the middle to above the top: the upper faces, never the felt under the die.
+	dc.global_position = die_at + Vector3(0, radius * 0.3, 0)
 	dc.rotation.y = randf() * TAU
 	var t := dc.create_tween()
 	t.tween_property(dc, "modulate:a", 1.0, 0.12)

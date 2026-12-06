@@ -38,6 +38,7 @@ class H:
 	var m: Dictionary = {}          # role -> material key
 	var openings: Array[Dictionary] = []
 	var chimney_side := ""
+	var torn: Array[Dictionary] = []   # looted doors torn off their hinges: {sf, s, w, h, t}
 	var ridge_x := true
 
 
@@ -76,6 +77,8 @@ static func build(recipe: Dictionary, seed_value: int) -> BuildingParts:
 	if bool(r["porch"]) or (String(r.get("porch_side", "")) != ""):
 		_porch(h)
 	_doors_and_windows(h)
+	if h.state == "looted":
+		_loot_debris(h)
 	if String(r["interior"]) == "dark":
 		_interior(h)
 	_far(h)
@@ -165,9 +168,20 @@ static func _plan_openings(h: H) -> void:
 			"y0": h.E + 0.3, "y1": h.E + 1.7, "floor": -1, "id": "loft"})
 	# Chimney side: a gable end without a door, chosen by seed.
 	if String(r["chimney"]) == "gable" and String(r["roof"]) == "gable":
-		var ends: Array[String] = ["e", "w"] if h.ridge_x else ["n", "s"]
+		var ends: Array[String] = []
+		ends.assign(["e", "w"] if h.ridge_x else ["n", "s"])
 		if p.rng.randf() < 0.5:
 			ends.reverse()
+		# A map's fireplace wall ("chimney_side") wins; else keep the chimney off a gable with a door.
+		var want := String(r.get("chimney_side", ""))
+		if ends.has(want):
+			ends.erase(want)
+			ends.push_front(want)
+		else:
+			for o: Dictionary in h.openings:
+				if o["kind"] == "door" and String(o["side"]) == ends[0]:
+					ends.reverse()
+					break
 		h.chimney_side = ends[0]
 	var wins: Variant = r["windows"]
 	if wins is Array:
@@ -856,6 +870,12 @@ static func _doors_and_windows(h: H) -> void:
 				open = maxf(open, h.p.rng.randf_range(0.55, 1.0))
 			var leaves := 2 if bool(o.get("double", false)) else 1
 			var lw := (s1 - s0 - 0.2) / float(leaves)
+			if broken and leaves == 1 and fl <= 0 and h.p.rng.randf() < 0.55:
+				# Forced off its hinges: the door lies in the yard (it no longer swings).
+				h.torn.append({"sf": sf, "s": float(o["s"]), "w": lw, "h": y1 - 0.16, "t": t})
+				h.p.anchors.append({"id": String(o["id"]), "side": side, "at": sf * Vector3(float(o["s"]), 0.0, t * 0.5 + 0.6), "width": float(o["w"]),
+					"facing": sf.basis.z})
+				continue
 			for li in leaves:
 				var left := li == 0
 				var hinge_s := s0 + 0.1 if left else s1 - 0.1
@@ -903,6 +923,42 @@ static func _doors_and_windows(h: H) -> void:
 			for sy: float in [y0 + 0.15, y1 - 0.15]:
 				_sbox(h.p.detail, "iron", sf, s0 - hw * 0.8, s0 - 0.02, sy - 0.02, sy + 0.02, sd1, sd1 + 0.01)
 				_sbox(h.p.detail, "iron", sf, s1 + 0.02, s1 + hw * 0.8, sy - 0.02, sy + 0.02, sd1, sd1 + 0.01)
+
+
+## Looting (day-one villages): doors torn off and dropped in the yard, boards and shutters scattered under
+## the openings. Everything lies on the ground (lowest corner 1-3 cm into it) and stays inside the yard in
+## front of its wall.
+static func _loot_debris(h: H) -> void:
+	var rng := h.p.rng
+	var dk := String(h.m["door"])
+	var sk := String(h.m["shutter"])
+	for d: Dictionary in h.torn:
+		var sf: Transform3D = d["sf"]
+		var w := float(d["w"])
+		var hh := float(d["h"])
+		var out := float(d["t"]) * 0.5 + 0.35 + hh * 0.5 + rng.randf_range(0.0, 0.5)
+		var yaw := Basis(Vector3.UP, rng.randf_range(-0.5, 0.5))
+		var flat := Basis(Vector3.RIGHT, -PI * 0.5)
+		var b := sf.basis * yaw * flat
+		var c := sf * Vector3(float(d["s"]) + rng.randf_range(-0.4, 0.4), 0.0, out)
+		h.p.body.box(dk, Transform3D(b, c + Vector3(0, 0.028, 0)), Vector3(w, hh, 0.06))
+		for y: float in [0.3, hh * 0.5, hh - 0.32]:
+			h.p.body.box(dk, Transform3D(b, c + b * Vector3(w * 0.0, y - hh * 0.5, 0.05) + Vector3(0, 0.028, 0)), Vector3(w - 0.08, 0.14, 0.04))
+	for o: Dictionary in h.openings:
+		if int(o["floor"]) > 0 or o["kind"] == "loft":
+			continue
+		var sf := side_frame(h, String(o["side"]), 0)
+		var t: float = WALL_T.get(h.style if h.style != "stone_timber" else "stone", 0.34)
+		var count := rng.randi_range(2, 4) if o["kind"] == "door" else rng.randi_range(0, 2)
+		for i in count:
+			var ln := rng.randf_range(0.5, 1.3)
+			var size := Vector3(ln, 0.03, rng.randf_range(0.1, 0.16))
+			var tilt := rng.randf_range(-0.07, 0.07)
+			var b := sf.basis * Basis(Vector3.UP, rng.randf_range(-1.2, 1.2)) * Basis(Vector3.BACK, tilt)
+			var along := float(o["s"]) + rng.randf_range(-1.0, 1.0) * maxf(0.6, float(o["w"]))
+			var lift := absf(sin(tilt)) * ln * 0.5 + absf(cos(tilt)) * size.y * 0.5 - 0.015
+			var c := sf * Vector3(along, 0.0, t * 0.5 + rng.randf_range(0.3, 1.6))
+			h.p.detail.box(sk if i % 2 == 0 else dk, Transform3D(b, c + Vector3(0, lift, 0)), size)
 
 
 ## A plank door leaf hinged at x = 0, running along +x (or -x when mirrored), outside face toward +z.

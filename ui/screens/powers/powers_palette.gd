@@ -662,7 +662,11 @@ func _refresh_sky() -> void:
 	var w: Dictionary = sky.get("weather", {})
 	var wtext := "clear" if w.is_empty() else "%s (%d%%)" % [String(w.get("kind", "")).replace("_", " "), int(float(w.get("intensity", 0.0)) * 100.0)]
 	var src := String(sky.get("source", ""))
-	var from := {"story": "the story" + ((": " + String(sky["label"])) if not String(sky.get("label", "")).is_empty() else ""), "dm": "you"}.get(src, "the map's own look")
+	var from := "the map's own look"
+	if src == "story":
+		from = "the story" + ((": " + String(sky["label"])) if not String(sky.get("label", "")).is_empty() else "")
+	elif src == "dm":
+		from = "you"
 	var pat: Dictionary = sky.get("pattern", {})
 	sky_now.text = "Now: %s, %s, %s%s. Set by %s.%s" % [SkyMath.hour_text(float(sky["hour"])), String(sky["phase"]), wtext,
 		("" if pat.is_empty() else " (" + String(SkyMath.PATTERN_LABELS.get(String(pat.get("kind", "")), "")).to_lower() + ")"),

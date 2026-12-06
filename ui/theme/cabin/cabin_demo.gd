@@ -7,6 +7,9 @@ extends Node
 ##   ... -- --perf [--shot <folder>]        frame times per tier at 1366x768 (written to the folder as JSON too)
 ##   ... -- --menu --shot <folder> [--sizes ...] [--tiers ...]   the real main menu with the cabin behind it (as
 ##       main_menu.gd will have it: CabinBackdrop, cinematic bars and all), shot in the room and at the table
+##   ... -- --listen <folder> [--seconds 60]   the cabin with its sounds and the menu music for a minute, logging
+##       when each sound starts and the mix's level each second to listen.json (run it with Godot's --write-movie
+##       to keep the audio: the listening pass of docs/data/cabin_spec.json)
 ##   ... -- --tier high --size 1366x768     just shows the cabin (move the mouse; G glides, R returns)
 
 const SHOTS: Array[String] = ["room", "glide", "table"]
@@ -40,7 +43,10 @@ func _ready() -> void:
 	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_view)
-	if args.has("--menu"):
+	if args.has("--listen"):
+		out_dir = _arg(args, "--listen", "")
+		_listen.call_deferred(args)
+	elif args.has("--menu"):
 		_render_menu.call_deferred(args)
 	elif args.has("--perf"):
 		_perf.call_deferred(args)
@@ -274,3 +280,62 @@ func _measure() -> Dictionary:
 	var frame_ms := (Time.get_ticks_usec() - start) / 1000.0 / frames
 	return {"gpu_ms": snappedf(gpu / frames, 0.01), "render_cpu_ms": snappedf(cpu / frames, 0.01),
 		"frame_ms": snappedf(frame_ms, 0.01), "fps": snappedf(1000.0 / maxf(frame_ms, 0.01), 0.1), "worst_frame_ms": snappedf(worst, 0.01)}
+
+
+## The listening pass: the cabin as the menu shows it, sounds on, the menu music on the radio. Logs every sound's
+## start (which, where, how loud) and the mix's peak each second.
+func _listen(args: PackedStringArray) -> void:
+	var seconds := float(_arg(args, "--seconds", "60"))
+	viewport.size = Vector2i(640, 360)
+	scene = CabinScene.new()
+	scene.forced_tier = "high"
+	scene.with_sound = true
+	scene.reduce_motion_override = 0
+	viewport.add_child(scene)
+	while not scene.built:
+		await get_tree().process_frame
+	scene.set_active(true)
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio != null and audio.has_method(&"set_music"):
+		audio.call(&"set_music", &"menu")
+	var snd := scene.sound
+	var players: Array[AudioStreamPlayer3D] = [snd.radio, snd.fire, snd.crickets, snd.wind, snd.owl, snd.accent_table, snd.accent_hearth, snd.accent_room, snd.accent_outside]
+	var was: Dictionary = {}
+	var events: Array[Dictionary] = []
+	var levels: Array[float] = []
+	var t := 0.0   # game time (a movie-maker run is not real time)
+	var peak := -80.0
+	var next_second := 1.0
+	var master := AudioServer.get_bus_index(&"Master")
+	while true:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		for p: AudioStreamPlayer3D in players:
+			var on := p.playing
+			if on and not bool(was.get(p.name, false)):
+				var what := "?"
+				if p.stream != null:
+					what = p.stream.resource_path.get_file() if not p.stream.resource_path.is_empty() else "%s (made in code, %.1f s)" % [p.stream.get_class(), p.stream.get_length()]
+				events.append({"t": snappedf(t, 0.01), "player": String(p.name), "sound": what, "db": snappedf(p.volume_db, 0.1),
+					"metres_from_camera": snappedf(p.global_position.distance_to(scene.camera.global_position) / CabinScene.UNIT, 0.01)})
+			was[p.name] = on
+		if master >= 0:
+			peak = maxf(peak, maxf(AudioServer.get_bus_peak_volume_left_db(master, 0), AudioServer.get_bus_peak_volume_right_db(master, 0)))
+		if t >= next_second:
+			levels.append(snappedf(peak, 0.1))
+			peak = -80.0
+			next_second += 1.0
+		if t >= seconds:
+			break
+	var report := {"seconds": seconds, "music_track": String(audio.call(&"music_track")) if audio != null and audio.has_method(&"music_track") else "",
+		"radio_follows_director": snd.follows_director, "events": events, "master_peak_db_per_second": levels}
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var f := FileAccess.open(out_dir.path_join("listen.json"), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(report, "  "))
+		f.close()
+	print("cabin_demo listen: %d sound starts in %.0f s" % [events.size(), seconds])
+	scene.queue_free()
+	scene = null
+	await get_tree().process_frame
+	get_tree().quit()

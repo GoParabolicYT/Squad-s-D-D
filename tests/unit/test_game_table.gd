@@ -159,6 +159,7 @@ func test_the_battle_link_knows_who_is_looking_and_whose_dice_roll() -> void:
 	assert_eq(String(player_link.viewer["id"]), p.actor)
 	assert_false(player_link.dice.host == Net.host.dice, "the table's dice are the DM's")
 	assert_false(player_link.is_dm())
+	assert_true(dm_link.dice.rolled.is_connected(Net.note_combat_roll), "the DM's fight rolls join the table's recent rolls")
 
 
 func test_the_dm_calling_everyone_back_closes_the_table() -> void:
@@ -237,13 +238,50 @@ func test_the_slots_for_the_battle_panel_the_dice_tray_and_the_sheet() -> void:
 func test_the_bottom_docks_keep_clear_of_a_letterbox_band() -> void:
 	var t := enter()
 	t.hud.size = Vector2(1920, 1080)
+	t.letterbox = 60.0 / 1080.0  # 16:9 with the bars in
 	t._fit_bands()
-	var band := roundf(1080 * GameTableScreen.LETTERBOX)
+	var band := 60.0
 	for c: Control in [t.player_hud, t.actions_corner, t.left_column, t.sheet_drawer]:
 		assert_true(-c.offset_bottom > band, "%s sits above the band" % c.name)
 	t.letterbox = 0.0
 	t._fit_bands()
 	assert_eq(t.player_hud.offset_bottom, -float(UiTokens.SPACE_2), "no bands: down to the edge")
+	# The board's CinematicView says how tall its bars are, as they ease in or the window changes.
+	var cine := t.find_child("CinematicView", false, false) as CinematicView
+	assert_not_null(cine, "the board is drawn in a CinematicView")
+	if cine != null:
+		cine.bands_changed.emit(0.1)  # 16:10
+		assert_eq(t.letterbox, 0.1)
+		assert_eq(t.player_hud.offset_bottom, -(108.0 + UiTokens.SPACE_2), "the docks follow the bars")
+		cine.bands_changed.emit(0.0)
+		assert_eq(t.player_hud.offset_bottom, -float(UiTokens.SPACE_2), "bars off: back down")
+
+
+## D2-SYS-10: a hero's sheet opens in the drawer beside the board (SheetPanel), the same hero again or its
+## Close puts it away, and another hero swaps into the same drawer.
+func test_a_heros_sheet_opens_in_the_drawer_beside_the_board() -> void:
+	await host()
+	var ann := Kit.pc(Net.host_store, "Ann's Hero", "p1")
+	var bo := Kit.pc(Net.host_store, "Bo's Hero", "p2")
+	await settle()
+	var t := enter()
+	t.open_sheet(ann)
+	await wait_frames(2)
+	assert_true(t.sheet_drawer.visible, "the drawer opens")
+	var panel := t.sheet_panel as SheetPanel
+	assert_not_null(panel, "with the sheet panel in it")
+	if panel == null:
+		return
+	assert_eq(panel.get_parent(), t.sheet_drawer)
+	assert_eq(panel.id, ann)
+	t.open_sheet(bo)
+	assert_eq(panel.id, bo, "another hero swaps into the same drawer")
+	assert_true(t.sheet_drawer.visible)
+	t.open_sheet(bo)
+	assert_false(t.sheet_drawer.visible, "the same hero again puts it away")
+	t.open_sheet(ann)
+	panel.closed.emit()
+	assert_false(t.sheet_drawer.visible, "Close puts it away")
 
 
 func test_the_dm_docks_the_fight_beside_the_board() -> void:
@@ -261,6 +299,33 @@ func test_the_dm_docks_the_fight_beside_the_board() -> void:
 	t.open_fight()
 	await wait_frames(2)
 	assert_false(t.fight_docked(), "the fight button hides it again; the fight goes on")
+
+
+## D2-AI-01: while the battle dock previews a monster's move, the board draws that path; another map's
+## preview, the preview ending, or the dock closing clears it.
+func test_the_ai_preview_is_drawn_on_the_board() -> void:
+	await host()
+	var t := enter()
+	assert_ok(dm_seat.request(CombatModule.START, {"combatants": [GOBLIN]}))
+	await settle()
+	t.open_fight()
+	await wait_frames(2)
+	var dock := t.combat_dock_node
+	assert_not_null(dock)
+	if dock == null:
+		return
+	dock.ai_preview.emit({"map": t.view.map_id, "cells": [[1, 1], [2, 1], [3, 2]], "label": "Goblin 1: to the door"})
+	assert_not_null(t.view.overlay._path_node, "the planned move is on the board")
+	dock.ai_preview.emit({"map": "some_other_map", "cells": [[0, 0]], "label": "elsewhere"})
+	assert_null(t.view.overlay._path_node, "another map's preview isn't drawn here")
+	dock.ai_preview.emit({"map": t.view.map_id, "cells": [[1, 1]], "label": "again"})
+	dock.closed.emit()
+	assert_null(t.view.overlay._path_node, "closing the dock clears it")
+	var mine: Array[Vector2] = [Vector2(4, 4)]
+	var none: Array[Vector2] = []
+	t.view.overlay.show_path(mine, none, "a move being dragged", true, t.view.mpc)
+	dock.ai_preview.emit({})
+	assert_not_null(t.view.overlay._path_node, "a path the AI didn't draw is left alone")
 
 
 func test_the_player_hud_shows_the_hero_and_their_turn() -> void:

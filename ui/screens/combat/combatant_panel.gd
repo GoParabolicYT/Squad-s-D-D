@@ -272,6 +272,47 @@ func _actions(state: Dictionary, c: Dictionary, dm: bool) -> void:
 			b.name = "Act_" + String(a.get("key", ""))
 			b.disabled = not dm or (a.has("uses_left") and int(a["uses_left"]) <= 0)
 			add_child(b)
+	_spells(state, c, dm)
+
+
+## The hero's spells (D2-SYS-13): one row per spell, with a button per slot level it can be cast at (upcasting
+## is the higher buttons) or "Cast" for a cantrip. Tick the targets first; buffs and healing default to the
+## caster.
+func _spells(state: Dictionary, c: Dictionary, dm: bool) -> void:
+	var list := CombatSpells.spells_for(state, c)
+	if list.is_empty():
+		return
+	add_child(CombatUi.label("Spells", &"H3"))
+	var cost := {"action": "", "bonus_action": " · bonus action", "reaction": " · reaction"}
+	for sp: Dictionary in list:
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
+		add_child(row)
+		var lvl := int(sp["level"])
+		var head := CombatUi.label("%s%s%s" % [sp["name"], " (C)" if bool(sp["concentration"]) else "", cost.get(String(sp["casting"]), "")], &"", false,
+			String(sp["summary"]) + ("\n\nConcentration." if bool(sp["concentration"]) else ""))
+		head.custom_minimum_size.x = 190
+		row.add_child(head)
+		if lvl == 0:
+			var b := CombatUi.button("Cast", &"FlatButton", _cast.bind(sp, 0), "A cantrip: no slot")
+			b.name = "Spell_%s_0" % sp["spell"]
+			b.disabled = not dm
+			row.add_child(b)
+			continue
+		var slots: Array = sp["slots"]
+		if slots.is_empty():
+			row.add_child(CombatUi.label("no slot left", &"Muted"))
+			continue
+		for sl: Variant in slots:
+			var b := CombatUi.button(CombatModule._ordinal(int(sl)), &"FlatButton", _cast.bind(sp, int(sl)),
+				"Cast it with a %s-level slot%s" % [CombatModule._ordinal(int(sl)), " (upcast)" if int(sl) > lvl else ""])
+			b.name = "Spell_%s_%d" % [sp["spell"], int(sl)]
+			b.disabled = not dm
+			row.add_child(b)
+
+
+func _cast(sp: Dictionary, level: int) -> void:
+	action_chosen.emit(id, {"spell": String(sp["spell"]), "level": level, "name": String(sp["name"]), "kind": String(sp["kind"])})
 
 
 ## After a hit: what the hero may add to it (Sneak Attack, Divine Smite with a slot), one click each.

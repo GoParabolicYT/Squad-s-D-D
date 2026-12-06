@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/trophy_plaque/trophy_plaque.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_axe/wooden_axe_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_axe_02/wooden_axe_02_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/kite_shield/kite_shield_2k.gltf" id="4_m"]
+
+[node name="wall_trophy_arms_shield" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(0.834144, -0.521231, 0, 0.521231, 0.834144, 0, 0, 0, 0.983604, 0.0505356, 1.0544, 0.0433047)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.746643, 0.466555, 0, -0.466555, 0.746643, 0, 0, 0, 0.880426, -0.0327029, 1.08258, 0.0494302)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(0.430375, 0, 0, 0, 0.430375, 0, 0, 0, 0.430375, 6.41308e-09, 1.07131, 0.156893)

@@ -144,6 +144,17 @@ func _board_game() -> void:
 		game.add_child(meeple)
 		CabinKit.rest_on(meeple, scene.room, surface)
 		CabinKit.mark_prop(meeple)
+	# The party's painted minis on the road, and something bigger waiting for them in the hills.
+	var minis: Array[Array] = [[Vector2(0.02, -0.05), Color(0.2, 0.32, 0.62), 1.0], [Vector2(0.052, -0.03), Color(0.55, 0.12, 0.1), 1.0],
+		[Vector2(0.036, -0.082), Color(0.25, 0.42, 0.22), 1.0], [Vector2(0.31, 0.03), Color(0.2, 0.18, 0.16), 1.6]]
+	for e: Array in minis:
+		var mini := _mini(e[1] as Color, float(e[2]))
+		var mp: Vector2 = e[0]
+		mini.position = Vector3(mp.x, 0.0, mp.y)
+		mini.rotation.y = _rng.randf_range(-1.0, 1.0)
+		game.add_child(mini)
+		CabinKit.rest_on(mini, scene.room, surface)
+		CabinKit.mark_prop(mini)
 	# A compass and a pocket watch at the map's edge.
 	kit.prop(root, scene.room, "seadogs_compass", Vector3(-0.38, 0.0, -0.36), 25.0, TOP_Y)
 	# Dice rolled onto the map.
@@ -229,8 +240,10 @@ func _places() -> void:
 		CabinKit.mark_prop(mug)
 		var dat: Vector2 = p[3]
 		var dset := DiceSet.player_default(int(p[4]))
-		place_die("d20", dset, _rng.randi_range(8, 19), Vector3(dat.x, TOP_Y, dat.y), _rng.randf() * TAU)
-		place_die("d6", dset, _rng.randi_range(1, 6), Vector3(dat.x + 0.05, TOP_Y, dat.y + 0.03), _rng.randf() * TAU)
+		# Each friend's own leather dice tray, their dice in it.
+		var floor_y := _dice_tray(Vector3(dat.x + 0.025, TOP_Y, dat.y + 0.015), float(p[1]))
+		place_die("d20", dset, _rng.randi_range(8, 19), Vector3(dat.x, floor_y, dat.y), _rng.randf() * TAU)
+		place_die("d6", dset, _rng.randi_range(1, 6), Vector3(dat.x + 0.05, floor_y, dat.y + 0.03), _rng.randf() * TAU)
 		i += 1
 	# The player's dice, resting in the box after a roll.
 	var mine := DiceSet.player_default(0)
@@ -245,6 +258,55 @@ func _places() -> void:
 	root.add_child(own)
 	CabinKit.rest_on(own, scene.room, TOP_Y)
 	CabinKit.mark_prop(own)
+
+
+## A small rolling tray (leather walls, felt floor) on the table at `at`, turned `turn_deg`. Returns its floor's height.
+func _dice_tray(at: Vector3, turn_deg: float) -> float:
+	var t := Node3D.new()
+	t.name = "DiceTrayPersonal"
+	t.position = at
+	t.rotation.y = deg_to_rad(turn_deg + _rng.randf_range(-8.0, 8.0))
+	root.add_child(t)
+	var leather := kit.pbr("brown_leather", {"triplanar": true, "tile": 0.3, "tint": Color(0.6, 0.38, 0.26), "fallback": Color(0.22, 0.12, 0.07)})
+	var felt := kit.plain(Color(0.08, 0.2, 0.14), 1.0, 0.0, {"noise": 8.0, "noise_strength": 0.3, "noise_scale": 30.0})
+	var size := Vector2(0.21, 0.15)
+	var base := 0.006
+	var wall := 0.012
+	var h := 0.028
+	kit.box(t, Vector3(size.x, base, size.y), Vector3(0, base * 0.5, 0), leather, "Base")
+	kit.box(t, Vector3(size.x - wall * 2.0, 0.002, size.y - wall * 2.0), Vector3(0, base + 0.001, 0), felt, "Felt")
+	for sz: float in [-1.0, 1.0]:
+		kit.box(t, Vector3(size.x, h, wall), Vector3(0, h * 0.5, sz * (size.y - wall) * 0.5), leather, "Wall")
+	for sx: float in [-1.0, 1.0]:
+		kit.box(t, Vector3(wall, h, size.y - wall * 2.0), Vector3(sx * (size.x - wall) * 0.5, h * 0.5, 0), leather, "Wall")
+	CabinKit.mark_prop(t)
+	return TOP_Y + base + 0.002
+
+
+## A painted miniature (metres, base on the origin, about 3 cm tall): a round base, a cloaked figure, a head.
+func _mini(paint: Color, big: float) -> Node3D:
+	var m := Node3D.new()
+	m.name = "Mini"
+	var base_mat := kit.plain(Color(0.06, 0.06, 0.07), 0.5)
+	var coat := kit.plain(paint, 0.55, 0.0, {"noise": 0.8, "noise_strength": 0.2, "noise_scale": 80.0})
+	var skin := kit.plain(Color(0.78, 0.6, 0.48), 0.6)
+	var r := 0.0125 * big
+	kit.place(m, kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(r, 0.0), Vector2(r, 0.003 * big), Vector2(0.0, 0.003 * big)]), 24, false), Vector3.ZERO, base_mat, "Base")
+	var body := PackedVector2Array([Vector2(0.0, 0.003), Vector2(0.008, 0.003), Vector2(0.0072, 0.012), Vector2(0.0056, 0.02),
+		Vector2(0.0062, 0.023), Vector2(0.0035, 0.025), Vector2(0.0, 0.025)])
+	for k in range(body.size()):
+		body[k] = body[k] * big
+	kit.place(m, kit.lathe(body, 16), Vector3.ZERO, coat, "Body")
+	var head := SphereMesh.new()
+	head.radius = 0.0034 * big
+	head.height = 0.0068 * big
+	kit.place(m, head, Vector3(0, 0.0283 * big, 0), skin, "Head")
+	for g: Node in m.get_children():
+		var gi := g as GeometryInstance3D
+		if gi != null:
+			gi.layers = CabinScene.TABLE_LAYER
+			gi.set_meta(&"keep_layers", true)
+	return m
 
 
 ## A character sheet (the dice board's parchment look) lying flat.
@@ -498,6 +560,21 @@ static func make_mug(owner_scene: CabinScene, k: CabinKit, style: int, milk: flo
 		band.position.y = h - 0.0016
 		band.scale = Vector3(1.0, 0.9, 1.0)
 		mug.add_child(band)
+		# Enamel chipped off the rim: the black iron shows.
+		var dot := SphereMesh.new()
+		dot.radius = 0.0032
+		dot.height = 0.0045
+		dot.radial_segments = 10
+		dot.rings = 5
+		var chip := MeshInstance3D.new()
+		chip.name = "Chip"
+		chip.mesh = dot
+		chip.material_override = k.plain(Color(0.03, 0.03, 0.035), 0.45, 0.6)
+		var a := 0.9
+		var at := Vector3(cos(a) * (r_out + 0.0004), h - 0.002, sin(a) * (r_out + 0.0004))
+		chip.transform = Transform3D(Basis.looking_at(Vector3(cos(a), 0.0, sin(a)), Vector3.UP) * Basis.from_scale(Vector3(1.0, 1.0, 0.4)), at)
+		CabinKit.not_solid(chip)
+		mug.add_child(chip)
 	var handle := PackedVector3Array()
 	var radii := PackedFloat32Array()
 	for i in range(11):

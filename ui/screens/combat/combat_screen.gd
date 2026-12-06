@@ -158,6 +158,9 @@ func _on_events(events: Array[GameEvent]) -> void:
 	if not link.is_dm() or not CombatState.is_active(link.store.state):
 		return
 	for e: GameEvent in events:
+		if e.type == TableModule.ITEM_ADDED and String(e.payload.get("coll", "")) == "templates" and not e.is_undo() and not e.is_redo():
+			_template_targets(String(e.payload.get("map", "")), e.payload.get("item", {}))
+			continue
 		if e.type != TokenModule.MOVED or e.is_undo() or e.is_redo():
 			continue
 		var mover := CombatState.by_token(link.store.state, String(e.payload.get("map", "")), String(e.payload.get("id", "")))
@@ -171,6 +174,24 @@ func _on_events(events: Array[GameEvent]) -> void:
 			opportunities.append(op)
 			if is_inside_tree():
 				Bus.toast(String(op["text"]), &"warning", "Attack", _opportunity.bind(op))
+
+
+## An area template placed on the board during the fight (D2-SYS-55): the combatants it covers become the
+## ticked targets (hidden ones too: only the DM's screen does this), ready for one save or one spell.
+func _template_targets(map_id: String, item: Variant) -> void:
+	if not (item is Dictionary) or tracker == null:
+		return
+	var ids := CombatRunner.targets_in_template(link.store.state, map_id, item)
+	if ids.is_empty():
+		return
+	tracker.set_targets(ids)
+	_on_targets(ids)
+	_queue_refresh()
+	var names := PackedStringArray()
+	for id: Variant in ids:
+		names.append(CombatState.name_of(link.store.state, String(id)))
+	if is_inside_tree():
+		Bus.toast("In the area: %s. Ticked as targets: press the spell or the save." % ", ".join(names), &"info")
 
 
 func _opportunity(op: Dictionary) -> void:
@@ -463,6 +484,43 @@ func _use_feature(actor_id: String, action: Dictionary) -> void:
 		_queue_refresh()
 
 
+## A spell from the panel (D2-SYS-13): the ticked creatures are its targets (buffs and healing default to the
+## caster; the caster may tick themself for Bless). The preview goes up as a toast.
+func _cast_spell(actor_id: String, action: Dictionary) -> void:
+	var targets: Array = tracker.targets.duplicate() if tracker != null else []
+	if not String(action.get("kind", "")) in ["buff", "heal", "utility"]:
+		targets.erase(actor_id)
+	var r := link.check(link.runner.cast(actor_id, String(action["spell"]), int(action.get("level", 0)), targets))
+	if r.ok:
+		_queue_refresh()
+		if is_inside_tree():
+			Bus.toast(String((r.value as Dictionary).get("preview", "")), &"info")
+
+
+## Before a hit on a hero lands: when Shield (+5 AC, their reaction) would turn it into a miss and they have it
+## ready, the DM asks the player. Yes casts Shield, then the attack resolves against the new AC; No lets it
+## land. True when the question was asked (the attack waits for the answer).
+func _offer_shield(target_id: String, plan: Dictionary) -> bool:
+	var state := link.state()
+	var t := CombatState.combatant(state, target_id)
+	if not link.is_dm() or not bool(plan.get("hit", false)) or t.is_empty() or not CombatSpells.can_shield(state, t):
+		return false
+	var roll: Dictionary = (plan.get("payload", {}) as Dictionary).get("roll", {})
+	var ac := CombatState.ac(state, t)
+	if not CombatSpells.shield_turns(int(roll.get("total", 0)), ac, bool(plan.get("crit", false))):
+		return false
+	var d := Confirm.ask("Shield?", "%s is hit: %d against AC %d. With Shield (a reaction and a 1st-level slot) the AC is %d until the start of their next turn, and this attack misses." % [
+		t.get("name", ""), int(roll.get("total", 0)), ac, ac + 5], "Cast Shield", false, "Take the hit")
+	d.confirmed.connect(func() -> void:
+		if link.check(link.runner.cast(target_id, "shield", CombatSpells.shield_slot(link.state(), t), [target_id])).ok:
+			link.check(link.runner.send_plan(plan))
+		_queue_refresh())
+	d.cancelled.connect(func() -> void:
+		link.check(link.runner.send_plan(plan))
+		_queue_refresh())
+	return true
+
+
 func _ticked() -> Array:
 	return tracker.targets.duplicate() if tracker != null else []
 
@@ -528,6 +586,9 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 	if action.has("feature"):
 		_use_feature(actor_id, action)
 		return
+	if action.has("spell"):
+		_cast_spell(actor_id, action)
+		return
 	var targets: Array = tracker.targets.duplicate() if tracker != null else []
 	targets.erase(actor_id)
 	if targets.is_empty():
@@ -542,10 +603,15 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 		var previews := PackedStringArray()
 		after_hit = {}
 		for t: Variant in targets:
-			var r := link.check(link.runner.attack(actor_id, String(t), action))
-			if not r.ok:
+			# A hit a hero could turn with Shield (+5 AC, a reaction): ask before it lands.
+			var planned := link.check(link.runner.plan_attack(actor_id, String(t), action))
+			if not planned.ok:
 				return
-			var plan: Dictionary = r.value
+			if _offer_shield(String(t), planned.value):
+				continue
+			if not link.check(link.runner.send_plan(planned.value)).ok:
+				return
+			var plan: Dictionary = planned.value
 			previews.append(String(plan.get("preview", "")))
 			if bool(plan.get("hit", false)):
 				# What the hero may add to this hit: offered in the panel until used or the turn moves on.

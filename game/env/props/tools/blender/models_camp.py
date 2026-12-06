@@ -377,13 +377,14 @@ def hide(name, w, h, m, loc, seed=1):
     c = bm.verts.new((0, 0.02, 0))
     for i in range(n):
         bm.faces.new((c, pts[i], pts[(i + 1) % n]))
+    rim = [p.co.copy() for p in pts]
     ob = kit._new_obj(name, bm)
     md = ob.modifiers.new("solid", "SOLIDIFY")
     md.thickness = 0.012
     kit._apply(ob, md)
     kit.uv_box(ob, m, "z")
     kit._place(ob, m, loc, (0, 0, 0), smooth=True)
-    return ob, [p.co.copy() for p in pts]
+    return ob, rim
 
 
 def build_hide_rack():

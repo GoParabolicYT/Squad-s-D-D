@@ -139,6 +139,9 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 		effects.append_array(Effects.tag(feat.get("effects", []), String(feat.get("name", fv)), "feats"))
 	for item: Dictionary in [armor, shield]:
 		effects.append_array(Effects.tag(item.get("effects", []), String(item.get("name", "")), "items"))
+	if bool(armor.get("stealth_disadvantage", false)):  # SRD armor table: "Stealth: Disadvantage"
+		effects.append({"target": "skill.stealth", "op": "disadvantage", "source": String(armor.get("name", "armor")), "layer": "items",
+			"text": "Disadvantage on Dexterity (Stealth) checks in this armor."})
 	for iv: Variant in c.get("inventory", []):
 		var inv: Dictionary = iv
 		if bool(inv.get("equipped", false)) and inv.has("effects"):
@@ -250,6 +253,9 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 	for ab: String in RulesMath.ABILITIES:
 		rolls["save.%s" % ab] = Effects.roll_mode(effects, PackedStringArray(["save.%s" % ab]), flags)
 		rolls["check.%s" % ab] = Effects.roll_mode(effects, PackedStringArray(["check.%s" % ab]), flags)
+	# Each skill check: its ability's check effects plus the skill's own (heavy armor: Stealth at disadvantage).
+	for sk: String in SKILL_ABILITY:
+		rolls["skill.%s" % sk] = Effects.roll_mode(effects, PackedStringArray(["check.%s" % SKILL_ABILITY[sk], "skill.%s" % sk]), flags)
 	out["rolls"] = rolls
 	# --- passive scores: 10 + the check, +5 with advantage, -5 with disadvantage
 	var passive := {}
@@ -574,7 +580,7 @@ static func _weapon_attack(item: Dictionary, inv: Dictionary, held: int, has_shi
 	var notes: Array[String] = []
 	if not ranged and styles.has("dueling") and held == 1 and not props.has("two_handed") and not two_handed:
 		parts.add("Dueling", 2)
-	if not ranged and bool(flags.get("raging", false)) and ab == "str" and columns.has("barbarian"):
+	if not ranged and bool(flags.get("raging", false)) and not bool(flags.get("wearing_heavy_armor", false)) and ab == "str" and columns.has("barbarian"):
 		parts.add("Rage", int((columns["barbarian"] as Dictionary).get("rage_damage", 2)))
 	if styles.has("great_weapon_fighting") and not ranged and (props.has("two_handed") or two_handed):
 		notes.append("Great Weapon Fighting: reroll 1s and 2s on the damage dice once.")

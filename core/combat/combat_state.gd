@@ -190,6 +190,8 @@ static func effects(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Arr
 		out = (dd.get("effects", []) as Array).duplicate()
 	else:
 		out = Conditions.effects_of(conditions(state, c), RulesAdapter.library(), RulesAdapter.ruleset())
+		if c.get("effects") is Array:
+			out.append_array(c["effects"])  # spells on a monster or an NPC (Bless on an ally), from combat.cast
 	for st: String in states(c):
 		out.append_array(Effects.tag(STATE_EFFECTS.get(st, []), String(STATE_LABELS.get(st, st)), "combat"))
 	return out

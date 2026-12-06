@@ -15,6 +15,7 @@
 param(
   [string]$Mirror = "",                 # a private copy to use (default: $env:TEMP\lantern_mirrors\oracle)
   [int]$TimeoutSeconds = 600,
+  [int]$LockWaitMinutes = 15,           # how long to wait for another oracle run to finish before giving up (exit 2)
   [switch]$Counts,
   [string]$Godot = $env:LANTERN_GODOT
 )
@@ -25,6 +26,24 @@ $GodotConsole = $Godot -replace '\.exe$', '_console.exe'
 if ($Godot -like "*_console.exe") { $GodotConsole = $Godot }
 if (-not (Test-Path $GodotConsole)) { Write-Error "Godot console exe not found (set LANTERN_GODOT)"; exit 2 }
 if (-not $Mirror) { $Mirror = Join-Path $env:TEMP "lantern_mirrors\oracle" }
+
+# One run at a time per machine. Several chats run this script (the phase gate row "o", the battle stream, QA), and two runs share one private copy,
+# one import cache and one output file: copying and importing into the same folder at the same moment made every run crawl (05:09-05:25 on 2026-12-06,
+# five runs, none finished). A second caller waits here instead; the lock is a file held open exclusively, so the OS frees it when this process
+# ends for any reason (including being killed by `timeout`).
+$lockPath = Join-Path $env:TEMP "lantern_oracle.lock"
+$lock = $null
+$lockDeadline = (Get-Date).AddMinutes($LockWaitMinutes)
+$told = $false
+while ($null -eq $lock) {
+  try { $lock = [System.IO.File]::Open($lockPath, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None) }
+  catch {
+    if ((Get-Date) -gt $lockDeadline) { Write-Host "Combat rules oracle: another run still holds the lock after $LockWaitMinutes minutes; not started (exit 2)"; exit 2 }
+    if (-not $told) { Write-Host "Combat rules oracle: another run is in progress; waiting for it (up to $LockWaitMinutes min)"; $told = $true }
+    Start-Sleep -Seconds 3
+  }
+}
+
 $outDir = Join-Path $env:TEMP "lantern_oracle"
 New-Item -ItemType Directory -Force $Mirror, $outDir | Out-Null
 $log = Join-Path $outDir "oracle.txt"
@@ -35,7 +54,10 @@ $skipDirs = @("$root\.git", "$root\campaign", "$root\assets\hq", "$Mirror\.godot
 robocopy $root $Mirror /MIR /XD $skipDirs /XF "*.tmp" "*_8k*" /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Write-Error "mirror copy failed (robocopy $LASTEXITCODE)"; exit 2 }
 if (-not (Test-Path (Join-Path $Mirror "tools\qa\rules_oracle.tscn"))) { Write-Error "tools/qa/rules_oracle.tscn is not in the copy"; exit 2 }
-& $GodotConsole --headless --path $Mirror --import 2>&1 | Out-Null
+# The import goes through the machine-wide limiter (tools/qa/godot_import.ps1: two imports at a time), so a run never adds to an import storm.
+$limiter = Join-Path $PSScriptRoot "godot_import.ps1"
+if (Test-Path $limiter) { & $limiter -Project $Mirror -Godot $GodotConsole 2>&1 | Out-Null }
+else { & $GodotConsole --headless --path $Mirror --import 2>&1 | Out-Null }
 
 $err = New-TemporaryFile
 $p = Start-Process -FilePath $GodotConsole -ArgumentList @("--headless", "--path", "`"$Mirror`"", "res://tools/qa/rules_oracle.tscn", "--", "--profile=test-oracle") `

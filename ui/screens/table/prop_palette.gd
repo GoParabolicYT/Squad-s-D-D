@@ -22,9 +22,11 @@ func _init() -> void:
 	search = LineEdit.new()
 	search.placeholder_text = "Search props (barrel, tree, altar…)"
 	search.clear_button_enabled = true
+	search.tooltip_text = "Type part of a prop's name to filter the list."
 	search.text_changed.connect(func(_t: String) -> void: refresh())
 	add_child(search)
 	category = OptionButton.new()
+	category.tooltip_text = "Show only one kind of prop."
 	category.add_item("All categories")
 	category.set_item_metadata(0, "")
 	for c: Variant in PropBuilder.categories():
@@ -34,6 +36,7 @@ func _init() -> void:
 	category.item_selected.connect(func(_i: int) -> void: refresh())
 	add_child(category)
 	list = ItemList.new()
+	list.tooltip_text = "Pick a prop, then click the map to place it. Pick Hand below to stop placing."
 	list.custom_minimum_size = Vector2(0, 300)
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.item_selected.connect(_on_pick)
@@ -41,6 +44,7 @@ func _init() -> void:
 	hand = Button.new()
 	hand.text = "✋ Hand: select and move props"
 	hand.theme_type_variation = &"FlatButton"
+	hand.tooltip_text = "Stop placing: click a prop on the map to select it, drag to move it."
 	hand.pressed.connect(func() -> void:
 		list.deselect_all()
 		if view != null:
@@ -105,6 +109,7 @@ func _on_prop_selected(id: String) -> void:
 	turn.max_value = 345
 	turn.step = 15
 	turn.suffix = "°"
+	turn.tooltip_text = "Turn the prop, 15 degrees a step."
 	turn.value = float(rec.get("rot", 0.0))
 	turn.value_changed.connect(func(v: float) -> void: _patch(id, {"rot": v}))
 	detail.add_child(_row("Turn", turn))
@@ -112,16 +117,19 @@ func _on_prop_selected(id: String) -> void:
 	size.min_value = 0.25
 	size.max_value = 4.0
 	size.step = 0.25
+	size.tooltip_text = "How big the prop is (1 = normal)."
 	size.value = float(rec.get("scale", 1.0))
 	size.value_changed.connect(func(v: float) -> void: _patch(id, {"scale": v}))
 	detail.add_child(_row("Size", size))
 	var move := CheckBox.new()
 	move.text = "Blocks movement"
+	move.tooltip_text = "Tokens can't walk through this prop."
 	move.button_pressed = bool(rec.get("blocks_move", false))
 	move.toggled.connect(func(on: bool) -> void: _patch(id, {"blocks_move": on}))
 	detail.add_child(move)
 	var sight := CheckBox.new()
 	sight.text = "Blocks sight"
+	sight.tooltip_text = "Heroes can't see past this prop."
 	sight.button_pressed = bool(rec.get("blocks_sight", false))
 	sight.toggled.connect(func(on: bool) -> void: _patch(id, {"blocks_sight": on}))
 	detail.add_child(sight)
@@ -134,6 +142,8 @@ func _on_prop_selected(id: String) -> void:
 	row.add_child(Screen.button("Remove", &"DangerButton", func() -> void:
 		view.request(PropModule.DELETE, {"map": view.map_id, "id": id})
 		view.controller.select_prop("")))
+	(row.get_child(0) as Control).tooltip_text = "Make a copy of this prop one square to the right."
+	(row.get_child(1) as Control).tooltip_text = "Delete this prop from the map (Undo brings it back)."
 	detail.add_child(row)
 	if view.state().has(InteriorModule.ROOT) and view.link != null and view.link.is_dm:
 		_add_handling(id, rec)
@@ -148,12 +158,14 @@ func _add_handling(id: String, rec: Dictionary) -> void:
 	lb.max_value = 100000.0
 	lb.step = 1.0
 	lb.suffix = "lb"
+	lb.tooltip_text = "How heavy it is: heroes need enough strength to lift or push it."
 	lb.value = float(w.get("lb", 0.0))
 	lb.value_changed.connect(func(v: float) -> void:
 		view.request(PropHandling.WEIGH, {"map": view.map_id, "prop": id, "lb": v}))
 	detail.add_child(_row("Weight", lb))
 	var fixed := CheckBox.new()
 	fixed.text = "Fixed in place"
+	fixed.tooltip_text = "Bolted down: nobody can lift or push it."
 	fixed.button_pressed = bool(w.get("fixed", false))
 	fixed.toggled.connect(func(on: bool) -> void:
 		view.request(PropHandling.WEIGH, {"map": view.map_id, "prop": id, "fixed": on}))

@@ -18,9 +18,9 @@ const ROLES: Array[String] = ["dm", "player", "both"]
 
 ## The DM tree's top level, in the order it shows (paths whose first part isn't here sort after them).
 const DM_CATEGORIES: Array[String] = ["Scene and maps", "Places and doors", "Party", "Battle", "Story", "Sky",
-	"Sound", "Dice", "Time machine", "Settings", "Help"]
+	"Sound", "Dice", "Time machine", "Connection", "Settings", "Help"]
 ## The players' shorter tree.
-const PLAYER_CATEGORIES: Array[String] = ["My hero", "My turn", "Talk", "Dice", "Look around", "Settings", "Help"]
+const PLAYER_CATEGORIES: Array[String] = ["My hero", "My turn", "Talk", "Dice", "Look around", "Connection", "Settings", "Help"]
 
 var actions: Dictionary[String, Dictionary] = {}
 var _next_order := 0

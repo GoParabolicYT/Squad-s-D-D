@@ -186,7 +186,13 @@
     "core/character/**",
     "game/character/**",
     "content/characters/**",
-    "tests/unit/test_{character,inventory,levelup,rest,appearance}*.gd"
+    "tests/unit/test_{character,inventory,levelup,rest,appearance}*.gd",
+    "tests/unit/test_character_party.gd",
+    "tests/unit/test_character_drafts.gd",
+    "tests/unit/test_character_rules_gaps.gd",
+    "tests/unit/test_content_extras.gd",
+    "campaign/characters/** (private; never public)",
+    "content/lantern_extras/**"
    ],
    "note": "Owns the one character model. Exposes DM 'catch up' (direct edits with audit + undo) and 'start over' (rebuild, old version restorable) for the lobby's hero picker (phase1, core/heroes)."
   },
@@ -406,16 +412,15 @@
  },
  "temporary_claims": [
   {
-   "who": "ui_shell (Secondary Helper session local_b6115184)",
-   "from": "2026-12-06 03:58",
-   "until": "2026-12-06 05:40",
-   "why": "owner request: Delete removes the selected token, prop or trap with an Undo toast; Undo/Redo buttons; 25 steps back and forward",
+   "who": "perf (orchestrator helper a26c79966c0ea4852)",
+   "from": "2026-12-06 06:15",
+   "until": "2026-12-06 09:45",
+   "why": "their owners have stopped (release finished; looks = the dice-board helper, turn limit): PERF-013 campaign models loaded on a worker thread with mipmaps; LooksLibrary caches the global shader parameter list (editor-only call on every apply) and tames the dusk/night village fog",
    "files": [
-    "game/table/table_controller.gd (delete and undo input handling only)",
-    "ui/screens/table/table_toolbar.gd (undo/redo buttons)",
-    "game/table/table_link.gd (undo/redo labels for the practice store, if missing)"
+    "core/release/campaign_assets.gd (PERF-013; public API unchanged)",
+    "game/looks/looks_library.gd (_set_globals cache; dusk/night fog values)"
    ],
-   "rule": "re-read each file right before every edit; small targeted edits; the owner of the file avoids those functions until the claim ends. core/state/state_store.gd (UNDO_DEPTH 25) is applied by phase1, not by the claimant."
+   "rule": "re-read each file right before every edit; small targeted edits; run test_release*, test_dm_pack*, test_vault_service and test_looks* in your own copy before landing; ui_shell's 03:58 undo claim ended 05:36"
   }
  ]
 }

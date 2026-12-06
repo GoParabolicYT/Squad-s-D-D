@@ -29,6 +29,7 @@ param(
   [string]$Mirror = "",                 # a private copy to use (default: $env:TEMP\lantern_soak\mirror)
   [string]$Scene = "",                  # a saved scene (lantern.scene file) to measure instead of the sample dungeon, e.g. the DM's clearing map
   [switch]$NoReport,
+  [switch]$Combat,                      # start a fight a quarter of the way in and send a combat turn every 8 s; reports the host's time and bytes per turn (battle P0: a turn resyncs everyone)
   [switch]$KeepScene,                   # keep the copied scene and its monster models in the private copy between runs, so the next run does not re-import them (a first import under load takes minutes)
   [string]$Godot = $env:LANTERN_GODOT
 )
@@ -100,6 +101,7 @@ foreach ($t in $tiers) {
   $env:SOAK_VIEW = $View; $env:SOAK_OUT = $csv
   $env:SOAK_SCENE = $sceneArg
   $env:SOAK_TARGET = $Target
+  $env:SOAK_COMBAT = if ($Combat) { "1" } else { "0" }
   $env:SOAK_GHOUL_MODEL = if ($Scene) { $ghoulModel } else { "" }   # the extra monsters wear the scene's own monster model
   $noisyBefore = Get-OtherGodot
   Write-Host ("SOAK {0}: {1} s at {2}, {3} extra monsters, {4} other Godot process(es) running" -f $t, $seconds, $winSize, $Ghouls, $noisyBefore)
@@ -133,7 +135,13 @@ foreach ($t in $tiers) {
   $lines = @(Get-Content $log)
   $main = $lines | Where-Object { $_ -like "SOAK target=*" } | Select-Object -First 1
   $verdict = ($lines | Where-Object { $_ -like "SOAK_VERDICT*" } | Select-Object -First 1)
-  $r = [ordered]@{ tier = $t; size = $winSize; exit = $p.ExitCode; noisy = [Math]::Max($noisyBefore, $noisyAfter); verdict = $verdict }
+  # A snapshot of the live folder can catch a half-written file: a parse error at startup (an autoload that did not compile, a script that did not load)
+  # means the run measured a game that is not the real one. Count those lines in the host and bot logs and mark the run INVALID.
+  $startupPattern = "Failed to instantiate an autoload|SCRIPT ERROR: Parse Error|Failed to load script"
+  $startupBad = @($lines | Where-Object { $_ -match $startupPattern }).Count
+  foreach ($bp in $botProcs) { $startupBad += @(@(Get-Content "$out\bot_$($bp.name)_$t.err" -ErrorAction SilentlyContinue) | Where-Object { $_ -match $startupPattern }).Count }
+  if ($startupBad -gt 0) { Write-Host "INVALID RUN: $startupBad parse/load error line(s) at startup: the copy held a half-written file, so these numbers are not the real game's. Run it again." -ForegroundColor Yellow; $anyFail = $true }
+  $r = [ordered]@{ tier = $t; size = $winSize; exit = $p.ExitCode; noisy = [Math]::Max($noisyBefore, $noisyAfter); verdict = $verdict; startup_bad = $startupBad }
   if ($main) {
     $r.main = Read-Kv $main
     $r.mem = Read-Kv ($lines | Where-Object { $_ -like "SOAK_MEMORY*" } | Select-Object -First 1)
@@ -147,6 +155,7 @@ foreach ($t in $tiers) {
     $r.overlay = @($lines | Where-Object { $_ -like "SOAK_OVERLAY*" })
     $r.net = Read-Kv ($lines | Where-Object { $_ -like "SOAK_NET*" } | Select-Object -First 1)
     $r.state = Read-Kv ($lines | Where-Object { $_ -like "SOAK_STATE*" } | Select-Object -First 1)
+    $r.combat = Read-Kv ($lines | Where-Object { $_ -like "SOAK_COMBAT started=*" } | Select-Object -First 1)
     $r.bots = @()
     foreach ($bp in $botProcs) {
       $bl = @(Get-Content "$out\bot_$($bp.name)_$t.txt" -ErrorAction SilentlyContinue) + @(Get-Content "$out\bot_$($bp.name)_$t.err" -ErrorAction SilentlyContinue)
@@ -198,12 +207,15 @@ if (-not $NoReport) {
   [void]$sb.AppendLine("")
   [void]$sb.AppendLine("Machine: $gpu; $cpu; $ram GB RAM. $mapText Seed fixed, so runs do the same work.")
   [void]$sb.AppendLine("")
+  [void]$sb.AppendLine("Binary: the Godot console build (a debug run). Its numbers INCLUDE ``StateStore.strict``, which deep-copies and compares the whole table state on every command (about 90 to 100 ms per command with the interiors pack); a release export does not pay that, so treat command-time hitches here as an upper bound until the strict check is opt-in.")
+  [void]$sb.AppendLine("")
   [void]$sb.AppendLine("| Tier | Window | Seconds | fps | p50 ms | p95 ms | p99 ms | max ms | >33 ms | >50 ms | VRAM MB | Errors | Other Godot procs | Verdict |")
   [void]$sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
   foreach ($r in $results) {
     if ($r.setup_failed) { [void]$sb.AppendLine("| $($r.tier) | $($r.size) | - | - | - | - | - | - | - | - | - | - | $($r.noisy) | SETUP FAILED |"); continue }
     $m = $r.main; $mem = $r.mem; $w = $r.work
     $v = ($r.verdict -replace '^SOAK_VERDICT\s*', '')
+    if ($r.startup_bad -gt 0) { $v = "INVALID (startup parse errors: $($r.startup_bad)); $v" }
     [void]$sb.AppendLine("| $($r.tier) | $($m.window) | $($m.seconds) | $($m.fps) | $($m.p50) | $($m.p95) | $($m.p99) | $($m.max) | $($m.over33ms) | $($m.over50ms) | $($mem.vram_mb) | $($w.errors) | $($r.noisy) | $v |")
   }
   [void]$sb.AppendLine("")
@@ -211,6 +223,7 @@ if (-not $NoReport) {
     if ($r.setup_failed) { continue }
     $mem = $r.mem; $w = $r.work
     [void]$sb.AppendLine("- **$($r.tier)**: nodes $($mem.nodes), objects $($mem.objects), orphan nodes max $($mem.orphans_max), draw calls max $($mem.draw_calls_max), process memory $($mem.static_mb) MB; growth per minute: nodes $($mem.d_nodes), objects $($mem.d_objects) (the host's event log grew by $($mem.d_events) events a minute, one stored object each; beyond the log: $($mem.d_objects_beyond_log)), orphans $($mem.d_orphans), VRAM $($mem.d_vram_mb) MB, process $($mem.d_static_mb) MB (judged: $($mem.judged)). Work done: $($w.moves_ok) moves accepted, $($w.moves_refused) refused, $($w.hp_changes) hit point changes, $($w.reveals) reveals.")
+    if ($r.combat -and $r.combat.turns) { [void]$sb.AppendLine("  - Combat turns ($($r.tier)): $($r.combat.turns) turns, host time per turn avg $($r.combat.host_ms_avg) ms (max $($r.combat.host_ms_max) ms), $($r.combat.events_per_turn_avg) events per turn, bytes the host sent in the 1.5 s after a turn beyond its usual traffic: avg $($r.combat.bytes_per_turn_avg), max $($r.combat.bytes_per_turn_max) (rough).") }
     foreach ($h in ($r.hitches | Select-Object -First 6)) { [void]$sb.AppendLine("  - $h") }
     foreach ($er in ($r.errors | Select-Object -First 6)) { [void]$sb.AppendLine("  - $er") }
   }

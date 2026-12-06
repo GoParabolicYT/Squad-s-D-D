@@ -63,6 +63,13 @@ func _on_played(id: String, _path: String) -> void:
 	heard.append(id)
 
 
+## Lets the (time-scaled) fades finish. Timers fire before tweens step in a frame, so on a busy machine a
+## fade can lag a whole frame behind a timer: wait some frames as well as some time.
+func _settle() -> void:
+	await tree.create_timer(0.06).timeout
+	await wait_frames(4)
+
+
 # ------------------------------------------------------------------------------------------------ module
 
 func test_only_the_dm_picks_the_sound_and_it_is_chatter() -> void:
@@ -110,7 +117,7 @@ func test_the_place_picks_ambience_and_music() -> void:
 	p = AudioPlace.resolve(dm_store.state, mix)
 	assert_eq(String(p["env"]), "field")
 	assert_eq(String(p["time"]), "night", "night_moon is night")
-	assert_eq(String(p["ambience"]), "meadow_night")
+	assert_has(["meadow_night", "field_night"], String(p["ambience"]), "a night meadow bed (SND-01)")
 	assert_eq(String(p["music"]), "explore_night")
 	_map("hut", "Somewhere quiet", "day_clear")
 	assert_ok(run(InteriorModule.SPACE_SET, {"map": "hut", "kind": "cottage", "name": "Elara's"}))
@@ -120,10 +127,11 @@ func test_the_place_picks_ambience_and_music() -> void:
 	for env: Variant in (mix["places"] as Dictionary)["envs"]:
 		var e: Dictionary = (mix["places"] as Dictionary)["envs"][env]
 		for t: String in ["day", "night"]:
-			var scene := AudioPlace._by_time(e.get("ambience", ""), t)
-			var state := AudioPlace._by_time(e.get("music", ""), t)
-			assert_true((mix["ambience_scenes"] as Dictionary).has(scene), "%s/%s: scene %s exists" % [env, t, scene])
-			assert_true((mix["music_states"] as Dictionary).has(state), "%s/%s: music state %s exists" % [env, t, state])
+			for place_id: String in ["a", "b", "c", "d", "e", "f"]:
+				var scene := AudioPlace._by_time(e.get("ambience", ""), t, place_id)
+				var state := AudioPlace._by_time(e.get("music", ""), t, place_id)
+				assert_true((mix["ambience_scenes"] as Dictionary).has(scene), "%s/%s: scene %s exists" % [env, t, scene])
+				assert_true((mix["music_states"] as Dictionary).has(state), "%s/%s: music state %s exists" % [env, t, state])
 
 
 func test_what_the_party_fights_picks_the_combat_music() -> void:
@@ -168,12 +176,14 @@ func test_the_director_follows_the_table() -> void:
 	assert_eq(director.music_state, &"tension")
 	_map("clr", "Tall-grass clearing", "night_moon")
 	await wait_frames(2)
-	assert_eq(director.ambience_ids(), PackedStringArray(["amb.meadow_night"]), "another place, its own bed (SND-01)")
+	var bed := director.ambience_ids()
+	assert_eq(bed.size(), 1)
+	assert_has(["amb.meadow_night", "amb.field_night"], bed[0], "another place, its own bed (SND-01)")
 	assert_eq(director.music_state, &"explore_night")
 	assert_ok(run(PowersModule.WEATHER_SET, {"map": "clr", "weather": {"kind": "rain", "intensity": 0.3}}))
 	await wait_frames(2)
 	assert_has(director.ambience_ids(), "amb.rain_light", "rain on top outdoors")
-	assert_ok(run(TableModule.MAP_ACTIVATE, {"id": "tav"}))
+	assert_ok(run(TableModule.MAP_ACTIVATE, {"map": "tav"}))
 	await wait_frames(2)
 	assert_eq(director.music_state, &"tension", "back at the tavern, the pick made there")
 	director.unfollow_store()
@@ -230,7 +240,7 @@ func test_music_follows_a_speaker_and_comes_back() -> void:
 	radio.volume_db = -4.0
 	tree.root.add_child(radio)
 	director.set_music(&"menu")
-	await tree.create_timer(0.08).timeout
+	await _settle()
 	director.music_follow(radio)
 	var main: AudioStreamPlayer = null
 	for c: Node in director.get_children():
@@ -256,7 +266,7 @@ func test_the_intensity_layer_rides_on_the_combat_track() -> void:
 		print("  (skipped: %s)" % "music.combat_hi isn't built yet")
 		return
 	director.set_music(&"combat")
-	await tree.create_timer(0.06).timeout
+	await _settle()
 	var layer: AudioStreamPlayer = null
 	for c: Node in director.get_children():
 		if String(c.name).begins_with("layer_"):
@@ -264,7 +274,7 @@ func test_the_intensity_layer_rides_on_the_combat_track() -> void:
 	assert_not_null(layer, "the combat track brings its layer")
 	assert_true(layer.volume_db < -60.0, "silent until things go badly")
 	director.set_music_intensity(true)
-	await tree.create_timer(0.06).timeout
+	await _settle()
 	assert_true(layer.volume_db > -3.0, "then it fades in (%.1f dB)" % layer.volume_db)
 
 
@@ -287,3 +297,15 @@ func test_reprises_of_the_main_theme_play_once_and_hand_back() -> void:
 	assert_false(director.in_reprise(), "it ends by itself")
 	assert_eq(director.music_state, &"explore")
 	assert_has(director.tracks_for(&"explore"), director.music_track(), "and the bed comes back")
+
+
+func test_a_hidden_creature_can_rustle_through_the_grass() -> void:
+	var creature := Node3D.new()
+	tree.root.add_child(creature)
+	var loop := director.play_loop_at("amb.grass_rustle", creature)
+	assert_not_null(loop, "a looping 3D player")
+	assert_eq(loop.get_parent(), creature, "that moves with the creature")
+	assert_true((loop.stream as AudioStreamOggVorbis).loop, "and loops")
+	assert_null(director.play_loop_at("no.such.loop", creature), "unknown ids are refused")
+	creature.queue_free()
+	await wait_frames(2)

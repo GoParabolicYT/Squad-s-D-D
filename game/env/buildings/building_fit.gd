@@ -11,6 +11,13 @@ extends RefCounted
 ##                                        interior "none" (the table draws the inside)
 ##   params_for_prop(prop, map, mpc)      the same for a building prop placed on that rectangle
 ##   suggest_kind(rect, params)           a building kind for a rectangle when the map names none
+##   params_for_entry(entry, mpc)         params from a buildings-list entry (footprint [x0, y0, x1, y1], doors
+##                                        and windows by side and "along"), for maps that list their buildings
+##   kind_for_entry(entry)                the building kind for such an entry
+##   building_in(node)                    the BuildingNode inside what EnvLibrary.build returned
+##   structure_pieces(structures, mpc)    bridges, docks, fence and wall lines of a map: pieces as above
+##   palisade_pieces(palisade, mpc, ...)  palisade runs and gates from {lines, gates}: {kind, centre_cells,
+##                                        rot_deg, params} each
 ## The building's local frame is the map's: x east (cells +x), z south (cells +y); place it at the
 ## rectangle's centre with rot 0.
 
@@ -101,18 +108,8 @@ static func params_for_rect(walls: Variant, rect: Rect2i, mpc: float = 1.524) ->
 		var side := _side_of(rect, a, b)
 		if side.is_empty():
 			continue
-		var mid := (a + b) * 0.5
 		var length := a.distance_to(b) * mpc
-		var at := 0.0
-		match side:
-			"s":
-				at = (mid.x - c.x) * mpc
-			"n":
-				at = -(mid.x - c.x) * mpc
-			"e":
-				at = -(mid.y - c.y) * mpc
-			"w":
-				at = (mid.y - c.y) * mpc
+		var at := _at(side, (a + b) * 0.5, c, mpc)
 		if kind == "door":
 			var dd: Dictionary = d.get("door", {}) if d.get("door") is Dictionary else {}
 			doors.append({"side": side, "at": snappedf(at, 0.001), "w": minf(length, 3.2), "id": String(d.get("id", "door")),
@@ -124,6 +121,21 @@ static func params_for_rect(walls: Variant, rect: Rect2i, mpc: float = 1.524) ->
 	if not windows.is_empty():
 		out["windows"] = windows
 	return out
+
+
+## Metres from the middle of a side to a point on it, the way HouseGenerator measures a door's "at":
+## +x along the south side, -x along the north, -z along the east, +z along the west.
+static func _at(side: String, point: Vector2, c: Vector2, mpc: float) -> float:
+	match side:
+		"s":
+			return (point.x - c.x) * mpc
+		"n":
+			return -(point.x - c.x) * mpc
+		"e":
+			return -(point.y - c.y) * mpc
+		"w":
+			return (point.y - c.y) * mpc
+	return 0.0
 
 
 static func _side_of(rect: Rect2i, a: Vector2, b: Vector2) -> String:
@@ -183,3 +195,261 @@ static func suggest_kind(rect: Rect2i, params: Dictionary) -> String:
 	if rect.size.x == rect.size.y and area <= 30 and (params.get("doors", []) as Array).is_empty():
 		return "watchtower"
 	return "cottage"
+
+
+# --- buildings lists (a map's buildings with footprints, doors and windows) -----------------------------------
+
+## A footprint [x0, y0, x1, y1] in cells as a Rect2i (empty when malformed).
+static func rect_of(footprint: Variant) -> Rect2i:
+	if footprint is Array and (footprint as Array).size() >= 4:
+		var f: Array = footprint
+		var x0 := int(f[0])
+		var y0 := int(f[1])
+		return Rect2i(x0, y0, int(f[2]) - x0, int(f[3]) - y0)
+	return Rect2i()
+
+
+## The middle of an entry's footprint in cells (x east, y south): where the building's origin goes, rot 0.
+static func centre_cells(entry: Dictionary) -> Vector2:
+	var r := rect_of(entry.get("footprint"))
+	return Vector2(r.position) + Vector2(r.size) * 0.5
+
+
+## Params for one building of a buildings list: {footprint: [x0, y0, x1, y1], doors and windows: [{side,
+## along (cells from the side's west or north corner to the opening's middle), width_cells, id, open,
+## locked}], interior: {kind, floors} or null, walk_in}. A walk-in shell (no interior map; the table draws the
+## inside on the street map) keeps its doors open and has no inside of its own, and wants set_cutaway when
+## someone is inside; every other shell is closed with a dark inside behind its doors, which swing open when
+## the table opens them (a portal door is a real opening).
+static func params_for_entry(entry: Dictionary, mpc: float = 1.524) -> Dictionary:
+	var rect := rect_of(entry.get("footprint"))
+	var c := Vector2(rect.position) + Vector2(rect.size) * 0.5
+	var walk_in := bool(entry.get("walk_in", false))
+	var doors: Array = []
+	for v: Variant in entry.get("doors", []):
+		if not (v is Dictionary):
+			continue
+		var d: Dictionary = v
+		var side := String(d.get("side", "s"))
+		var cells := maxf(1.0, float(d.get("width_cells", 1)))
+		var open := 1.0 if walk_in or bool(d.get("open", false)) else 0.0
+		var at := _at(side, _along_point(rect, side, float(d.get("along", 0.5))), c, mpc)
+		doors.append({"side": side, "at": snappedf(at, 0.001), "w": minf(cells * mpc * 0.82, 3.2), "id": String(d.get("id", "door")),
+			"open": open, "double": cells >= 2.0, "locked": bool(d.get("locked", false))})
+	var windows: Array = []
+	for v: Variant in entry.get("windows", []):
+		if not (v is Dictionary):
+			continue
+		var w: Dictionary = v
+		var side := String(w.get("side", "s"))
+		var at := _at(side, _along_point(rect, side, float(w.get("along", 0.5))), c, mpc)
+		windows.append({"side": side, "at": snappedf(at, 0.001), "w": minf(maxf(1.0, float(w.get("width_cells", 1))) * mpc * 0.62, 1.1),
+			"h": 1.05, "floor": 0})
+	var out := {"footprint_m": [snappedf(float(rect.size.x) * mpc, 0.001), snappedf(float(rect.size.y) * mpc, 0.001)],
+		"doors": doors, "interior": "none" if walk_in else "dark", "walk_in": walk_in}
+	if not windows.is_empty():
+		out["windows"] = windows
+	for key: String in ["chimney_side", "ground_h", "upper_h", "state", "roof", "roof_mat"]:
+		if entry.has(key):
+			out[key] = entry[key]
+	var interior: Variant = entry.get("interior")
+	if interior is Dictionary and String((interior as Dictionary).get("kind", "")) != "tower":
+		var levels := 0
+		for f: Variant in (interior as Dictionary).get("floors", []):
+			if String(f) != "cellar" and String(f) != "top":
+				levels += 1
+		if levels > 1:
+			out["floors"] = mini(levels, 3)
+	return out
+
+
+static func _along_point(rect: Rect2i, side: String, along: float) -> Vector2:
+	match side:
+		"n":
+			return Vector2(float(rect.position.x) + along, float(rect.position.y))
+		"s":
+			return Vector2(float(rect.position.x) + along, float(rect.end.y))
+		"w":
+			return Vector2(float(rect.position.x), float(rect.position.y) + along)
+		"e":
+			return Vector2(float(rect.end.x), float(rect.position.y) + along)
+	return Vector2(rect.position)
+
+
+## The building kind for an entry of a buildings list: its "env_kind" when the catalogue has it, else its
+## interior's kind (tower, hall, tavern), else what its name and size say.
+static func kind_for_entry(entry: Dictionary) -> String:
+	var named := String(entry.get("env_kind", ""))
+	if not named.is_empty() and BuildingCatalog.has(named):
+		return named
+	var rect := rect_of(entry.get("footprint"))
+	var area := rect.size.x * rect.size.y
+	var name := String(entry.get("name", "")).to_lower()
+	var interior: Variant = entry.get("interior")
+	var ik := String((interior as Dictionary).get("kind", "")) if interior is Dictionary else ""
+	if ik == "tower" or name.contains("tower"):
+		return "watchtower"
+	if ik == "hall" or name.contains("hall") or name.contains("lodge"):
+		return "great_hall"
+	if ik == "tavern" or name.contains("tavern") or name.contains(" inn"):
+		return "tavern"
+	if name.contains("barn"):
+		return "barn"
+	for word: String in ["shed", "tannery", "workshop", "smithy", "forge", "stable", "store"]:
+		if name.contains(word) and area <= 48:
+			return "shed"
+	if area >= 70:
+		return "house"
+	return "cottage"
+
+
+## The pieces of a map's palisade, {lines: [[[x, y], [x, y]], ...], gates: [{id, a, b, open, locked}]} in
+## cells: each line becomes runs of at most `section_m` metres and each gate one `gate_kind`, as
+## {kind, id, centre_cells, rot_deg, params}. Runs stop short of a gate's posts. Fences and low walls use the
+## same lines with `run_kind` "fence" or "stone_wall_low" (and no gates). A gate's outside (its +z)
+## faces away from `inside` (cells) when that is given, else to the right of its a -> b direction.
+static func palisade_pieces(pal: Dictionary, mpc: float = 1.524, gate_kind: String = "palisade_gate",
+		inside: Vector2 = Vector2(INF, INF), section_m: float = 12.0, run_kind: String = "palisade") -> Array:
+	var out: Array = []
+	var gate_ends: Array[Vector2] = []
+	for v: Variant in pal.get("gates", []):
+		if not (v is Dictionary):
+			continue
+		var g: Dictionary = v
+		var a := _pt(g.get("a"))
+		var b := _pt(g.get("b"))
+		if not (is_finite(a.x) and is_finite(b.x)) or a.is_equal_approx(b):
+			continue
+		gate_ends.append(a)
+		gate_ends.append(b)
+		var span := a.distance_to(b) * mpc
+		out.append({"kind": gate_kind, "id": String(g.get("id", "gate")), "centre_cells": (a + b) * 0.5, "rot_deg": _rot_for(a, b, inside),
+			"params": {"opening": snappedf(span, 0.001), "wing": 0.0, "open": 1.0 if bool(g.get("open", false)) else 0.0,
+				"footprint_m": [snappedf(span + 1.3, 0.001), 0.9]}})
+	var li := 0
+	for v: Variant in pal.get("lines", []):
+		if not (v is Array) or (v as Array).size() < 2:
+			continue
+		var a := _pt((v as Array)[0])
+		var b := _pt((v as Array)[1])
+		if not (is_finite(a.x) and is_finite(b.x)) or a.is_equal_approx(b):
+			continue
+		var dir := (b - a).normalized()
+		var trim := 0.62 / mpc
+		for e: Vector2 in gate_ends:
+			if e.is_equal_approx(a):
+				a += dir * trim
+			elif e.is_equal_approx(b):
+				b -= dir * trim
+		var length := a.distance_to(b) * mpc
+		var n := maxi(1, ceili(length / section_m))
+		var rot := _rot_for(a, b, inside)
+		for i in n:
+			var p0 := a.lerp(b, float(i) / n)
+			var p1 := a.lerp(b, float(i + 1) / n)
+			out.append({"kind": run_kind, "id": "%s_%d_%d" % [run_kind, li, i], "centre_cells": (p0 + p1) * 0.5, "rot_deg": rot,
+				"params": {"length": snappedf(length / n, 0.001), "footprint_m": [snappedf(length / n, 0.001), 0.6]}})
+		li += 1
+	return out
+
+
+## Yaw (degrees about +y) that lays local +x along a -> b on a map whose cell y is world +z, turned half
+## round when that would put local +z (the outside) toward `inside`.
+static func _rot_for(a: Vector2, b: Vector2, inside: Vector2) -> float:
+	var d := b - a
+	var yaw := atan2(-d.y, d.x)
+	if is_finite(inside.x):
+		var front := Vector2(sin(yaw), cos(yaw))
+		if front.dot(inside - (a + b) * 0.5) > 0.0:
+			yaw += PI
+	return snappedf(wrapf(rad_to_deg(yaw), -180.0, 180.0), 0.01)
+
+
+## The BuildingNode in what EnvLibrary.build or BuildingCatalog.build returned (EnvLibrary wraps it in a root
+## and a "Model" node), for set_cutaway, set_lit and set_door_open; null when there is none.
+static func building_in(n: Node) -> BuildingNode:
+	if n == null:
+		return null
+	if n is BuildingNode:
+		return n as BuildingNode
+	for c: Node in n.find_children("*", "Node3D", true, false):
+		if c is BuildingNode:
+			return c as BuildingNode
+	return null
+
+
+## The pieces of a map's other structures, {bridges: [{a, b, width_cells}] (a -> b from bank to bank),
+## docks: [{footprint: [x0, y0, x1, y1], water_side}], fences: {lines}, walls: {lines}} with lines
+## [{a, b, kind, label}] in cells, as {kind, id, seed, centre_cells, rot_deg, params} like palisade_pieces.
+## Fence lines inside a bridge's footprint are dropped (the bridge has its own parapets); lines labelled as
+## dry-stone walls use stone_wall_low; every piece of one label shares a seed, so a garden fence is one style.
+static func structure_pieces(structs: Dictionary, mpc: float = 1.524) -> Array:
+	var out: Array = []
+	var decks: Array[Rect2] = []
+	var bi := 0
+	for v: Variant in structs.get("bridges", []):
+		if not (v is Dictionary):
+			continue
+		var d: Dictionary = v
+		var a := _pt(d.get("a"))
+		var b := _pt(d.get("b"))
+		if not (is_finite(a.x) and is_finite(b.x)) or a.is_equal_approx(b):
+			continue
+		var cells := maxf(1.0, float(d.get("width_cells", 3)))
+		var span := a.distance_to(b) * mpc
+		var width := cells * mpc
+		var dir := (b - a).normalized()
+		var side := Vector2(-dir.y, dir.x) * cells * 0.5
+		var box := Rect2(a, Vector2.ZERO).expand(b).expand(a + side).expand(a - side).expand(b + side).expand(b - side)
+		decks.append(box.grow(0.4))
+		var length := span + 1.6
+		out.append({"kind": "bridge_stone" if cells >= 3.0 else "bridge_timber", "id": "bridge_%d" % bi, "seed": bi,
+			"centre_cells": (a + b) * 0.5, "rot_deg": snappedf(rad_to_deg(atan2(dir.x, dir.y)), 0.01),
+			"params": {"length": snappedf(length, 0.001), "span": snappedf(span * 0.82, 0.001), "width": snappedf(width, 0.001),
+				"footprint_m": [snappedf(width, 0.001), snappedf(length, 0.001)]}})
+		bi += 1
+	var di := 0
+	for v: Variant in structs.get("docks", []):
+		if not (v is Dictionary):
+			continue
+		var r := rect_of((v as Dictionary).get("footprint"))
+		if r.size.x <= 0 or r.size.y <= 0:
+			continue
+		var along_x := r.size.x >= r.size.y
+		var length := float(maxi(r.size.x, r.size.y)) * mpc
+		var width := float(mini(r.size.x, r.size.y)) * mpc
+		out.append({"kind": "dock", "id": "dock_%d" % di, "seed": di, "centre_cells": Vector2(r.position) + Vector2(r.size) * 0.5,
+			"rot_deg": 90.0 if along_x else 0.0, "params": {"length": snappedf(length, 0.001), "width": snappedf(width, 0.001),
+				"footprint_m": [snappedf(width, 0.001), snappedf(length, 0.001)], "water_side": String((v as Dictionary).get("water_side", ""))}})
+		di += 1
+	var li := 0
+	for group: String in ["fences", "walls"]:
+		var g: Variant = structs.get(group, {})
+		var lines: Array = (g as Dictionary).get("lines", []) if g is Dictionary else (g as Array) if g is Array else []
+		for v: Variant in lines:
+			if not (v is Dictionary):
+				continue
+			var d: Dictionary = v
+			var a := _pt(d.get("a"))
+			var b := _pt(d.get("b"))
+			if not (is_finite(a.x) and is_finite(b.x)) or a.is_equal_approx(b):
+				continue
+			var mid := (a + b) * 0.5
+			var on_deck := false
+			for deck: Rect2 in decks:
+				if deck.has_point(mid):
+					on_deck = true
+			if on_deck:
+				continue
+			var label := String(d.get("label", ""))
+			var kind := String(d.get("kind", "fence" if group == "fences" else "stone_wall_low"))
+			if label.to_lower().contains("dry-stone") or label.to_lower().contains("dry stone"):
+				kind = "stone_wall_low"
+			if not BuildingCatalog.has(kind):
+				kind = "fence" if group == "fences" else "stone_wall_low"
+			var length := a.distance_to(b) * mpc
+			out.append({"kind": kind, "id": "%s_%d" % [kind, li], "seed": ("%s|%s" % [kind, label]).hash(), "centre_cells": mid,
+				"rot_deg": _rot_for(a, b, Vector2(INF, INF)),
+				"params": {"length": snappedf(length, 0.001), "footprint_m": [snappedf(length, 0.001), 0.5]}})
+			li += 1
+	return out

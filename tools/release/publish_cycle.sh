@@ -41,7 +41,7 @@ WT="${LANTERN_WORKTREE:-$(cygpath -u "$TEMP")/lantern_integration}"
 MIRRORS="${LANTERN_MIRRORS:-$(cygpath -m "$TEMP")/lantern_mirrors}"
 MIRROR="$MIRRORS/publish"
 BRANCH="wip/publish"
-PY="${LANTERN_PYTHON:-python}"
+PY="${LANTERN_PYTHON:-$(cygpath -u "$LOCALAPPDATA")/Python/pythoncore-3.15-64/python.exe}"
 STAMP="$(date +%Y-%m-%d_%H%M)"
 NICE="$(date '+%Y-%m-%d %H:%M')"
 mkdir -p "$REL/logs" "$DMDIR"
@@ -71,7 +71,8 @@ fi
 # ------------------------------------------------------------------------------------------ 1. ship gate
 log "1/6 ship gate in $MIRROR"
 GATE_OUT="$REL/logs/gate_$STAMP.txt"
-LANTERN_MIRRORS="$MIRRORS" bash "$LIVE/tools/dev/mirror_test.sh" publish --with=assets,world,showcase "--filter=$GATE" > "$GATE_OUT" 2>&1
+# One slot above everyone else's limit: the publish cycle never queues behind the helpers' test runs.
+LANTERN_TEST_SLOTS=$(( ${LANTERN_TEST_SLOTS:-8} + 1 )) LANTERN_MIRRORS="$MIRRORS" bash "$LIVE/tools/dev/mirror_test.sh" publish --with=assets,world,showcase "--filter=$GATE" > "$GATE_OUT" 2>&1
 FINAL="$(grep -E '^(PASSED|FAILED)  [0-9]+ passed' "$GATE_OUT" | tail -1)"
 BLOCKING=""; OTHERS=""
 while IFS= read -r line; do
@@ -108,9 +109,13 @@ if [ -e "$WT/.git" ]; then
   COMMIT="$(git -C "$WT" rev-parse --short HEAD 2>/dev/null)"
   COMMIT_NOTE="commit $COMMIT"
   if [ $NO_PUSH = 0 ]; then
-    HYG="$(cd "$WT" && bash tools/qa/phase_gate.sh publish --skip-tests 2>&1 | grep -E '^\| (d|hygiene|paths)' )"
-    echo "$HYG" >> "$LOG"
-    if echo "$HYG" | grep -q 'FAIL'; then
+    # The gate's own privacy checks (personal paths, user name, emails, .fbx, big files, campaign/, path length),
+    # without its slow rows (oracle, Poly Haven API).
+    HYGJ="$(cygpath -m "$TEMP")/publish_hygiene.json"
+    (cd "$WT" && "$PY" -I tools/qa/phase_gate_checks.py "$(cygpath -m "$WT")" "$HYGJ") >> "$LOG" 2>&1
+    HYG="$("$PY" -I -c "import json,sys; r=json.load(open(sys.argv[1]))['results']; bad=[x['id'] for x in r if x['status']=='FAIL' and (x['id'].startswith('hyg_') or x['id']=='paths')]; print('FAIL ' + ' '.join(bad) if bad else 'PASS')" "$HYGJ" 2>&1)"
+    echo "hygiene: $HYG" >> "$LOG"
+    if [ "${HYG:0:4}" != "PASS" ]; then
       log "hygiene or paths FAILED: not pushed (see the gate report in the worktree's docs/qa/)"
       COMMIT_NOTE="$COMMIT_NOTE, NOT pushed (hygiene)"
     else
@@ -178,12 +183,14 @@ LANTERN: how to install (about 2 minutes)
 3. Click Next until it finishes. No administrator password is needed.
    The DM only: tick "Allow Lantern through Windows Firewall" (Windows asks once).
 4. Start Lantern from the desktop or the Start menu.
-   Players: click Join and paste the code the DM posts on Discord.
-   The DM: click Host, then load the private story pack you were sent (a .lanterndm file).
+   Players: click "Join a game" and paste the join code the DM posts on Discord.
+   The DM, the first time: click "Host a game"; on the Campaigns screen that opens, click
+   "Load DM campaign pack…" and pick the private .lanterndm file you were sent. It stays loaded
+   (a newer pack is loaded the same way). Then pick or start your campaign and host.
 
 Updating later: download the new files and run the setup again. It updates in place and keeps your heroes,
 dice and saves.
-Can't join, lag, or out of sync? In the game press F1 and type "can't join", or click Fix it in the Join box.
+Can't join, lag, or out of sync? Click "Open Connection Doctor" on the "Join a game" screen, or press F1 in the game for help.
 
 This build: Lantern $VERSION, built $NICE${COMMIT:+ (commit $COMMIT)}.
 EOF

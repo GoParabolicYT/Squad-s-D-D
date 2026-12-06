@@ -60,6 +60,7 @@ func _init(at: ClientSession) -> void:
 
 	jump_button = Screen.button("", &"FlatButton", jump_to_end)
 	jump_button.name = "Jump"
+	jump_button.tooltip_text = "Jump to the newest messages."
 	jump_button.visible = false
 	jump_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(jump_button)
@@ -74,6 +75,7 @@ func _init(at: ClientSession) -> void:
 	add_child(row)
 	input = LineEdit.new()
 	input.name = "Say"
+	input.tooltip_text = "Type and press Enter. /w name message whispers; /r 1d20+5 rolls; /me waves acts it out."
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input.max_length = int((ChatModule.data().get("limits", {}) as Dictionary).get("max_text", 500)) + 40
 	input.clear_button_enabled = true
@@ -82,6 +84,7 @@ func _init(at: ClientSession) -> void:
 	row.add_child(input)
 	send_button = Screen.button(String(_cfg.get("send", "Send")), &"", func() -> void: submit(input.text))
 	send_button.name = "Send"
+	send_button.tooltip_text = "Send the message (Enter)."
 	row.add_child(send_button)
 
 	var timer := Timer.new()

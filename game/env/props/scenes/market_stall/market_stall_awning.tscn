@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/market_stall/market_stall.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wicker_basket_01/wicker_basket_01_2k.gltf" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/planter_pot_clay/planter_pot_clay_2k.gltf" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wicker_basket_02/wicker_basket_02_2k.gltf" id="4_m"]
+
+[node name="market_stall_awning" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(2.21422, 0, 0, 0, 2.21422, 0, 0, 0, 2.21422, -0.599402, 0.92703, 0.0595642)
+
+[node name="Part2" parent="." instance=ExtResource("3_m")]
+transform = Transform3D(0.99157, 0, 0, 0, 0.99157, 0, 0, 0, 0.99157, 0.0009993, 0.924601, 0.0472478)
+
+[node name="Part3" parent="." instance=ExtResource("4_m")]
+transform = Transform3D(1.37519, 0, 0, 0, 1.37519, 0, 0, 0, 1.37519, 0.510316, 0.926842, 0.0945623)

@@ -161,14 +161,20 @@ func apply_to_camera_attributes(attributes: CameraAttributes, _rebase: bool = fa
 	practical.dof_blur_near_enabled = false
 
 
-## Anti-aliasing, upscaling, LOD and texture sharpness for a viewport. The main window also gets the
-## render scale for the chosen resolution; other viewports (previews, the dice tray) only the upscaler.
+## Anti-aliasing, upscaling, LOD and texture sharpness for a viewport.
 func apply_to_viewport(vp: Viewport) -> void:
 	if vp == null or vp.has_meta(IGNORE_META):
 		return
-	var p := _profile
-	var is_root := vp == get_tree().root
-	var scale := float(p["render_scale"]) if is_root else (GraphicsProfile.FSR_SCALE[String(p["upscaler"])] if bool(p["fsr"]) else 1.0)
+	set_up_viewport(vp, _profile)
+
+
+## Applies profile `p` (GraphicsProfile.compute) to a viewport. Every viewport gets the main window's 3D
+## render scale, the chosen resolution and then the upscaler: the table, the menus' scene and the dice tray
+## all draw their 3D in SubViewports, so a scale that only reached the window left Resolution doing nothing
+## on screen (1080p on a 4K monitor still drew the table at 4K). A texture baker that must keep its own
+## pixel size sets meta "gfx_ignore".
+static func set_up_viewport(vp: Viewport, p: Dictionary) -> void:
+	var scale := float(p["render_scale"])
 	if scale < 1.0 and vp.has_meta(RENDER_GAIN_META):
 		scale = minf(1.0, scale * float(vp.get_meta(RENDER_GAIN_META)))
 	if bool(p["fsr"]):

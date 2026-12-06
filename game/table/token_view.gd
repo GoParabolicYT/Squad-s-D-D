@@ -61,6 +61,9 @@ var _gait_w := 0.0
 var _step := 0.0
 ## The idle the token stands in: "" (idle), or a pose such as "sleep", "sit_idle", "crouch", "throne".
 var pose := ""
+## In a fight that's on: the token stands ready (idle) whatever its pose was (QO-001: a sleeping goblin
+## wakes when the fight starts; the DM's table also clears the pose itself).
+var in_fight := false
 ## Defeated: it lies where it fell (the death clip's last frame, or laid flat when there's no clip).
 var down := false
 var _acting := ""               # the one-off clip playing ("attack", "hit"...), "" when none
@@ -412,7 +415,7 @@ func clip_for(slot: String) -> StringName:
 ## The clip the token stands in: its pose (following TokenRig.POSE_FALLBACK when this PC has no clip for
 ## it), else idle. Value: [clip, lie flat] — "sleep" with no clip lays the figure on its back instead.
 func _rest() -> Array:
-	var p := pose
+	var p := "" if in_fight else pose
 	var tried: Dictionary = {}
 	while not p.is_empty() and not tried.has(p):
 		tried[p] = true
@@ -420,7 +423,7 @@ func _rest() -> Array:
 		if c != &"":
 			return [c, false]
 		p = String(TokenRig.POSE_FALLBACK.get(p, ""))
-	var lie := pose in ["sleep", "asleep", "lying", "prone"]
+	var lie := not in_fight and pose in ["sleep", "asleep", "sleeping", "lying", "prone"]
 	return [clip_for("idle") if animated else &"", lie]
 
 
@@ -439,6 +442,27 @@ func _play_rest(blend: float) -> void:
 	if bool(r[1]):
 		player.seek(0.0, true)
 		player.pause()
+
+
+## Puts the token in or out of an active fight (TableView: a combatant while combat is on).
+func set_in_fight(on: bool) -> void:
+	if on == in_fight:
+		return
+	in_fight = on
+	if _acting.is_empty():
+		_play_rest(0.3)
+
+
+## The poses this token's model can stand in: the standard list plus its own clips (monsters ship theirs).
+func pose_choices() -> Array[String]:
+	var out: Array[String] = []
+	for p: Variant in TokenRig.POSES:
+		out.append(String(p))
+	for slot: Variant in _clip_names:
+		var s := String(slot)
+		if not out.has(s) and not (s in ["idle", "walk", "run", "death", "hit", "attack"]):
+			out.append(s)
+	return out
 
 
 ## The token's variant (TokenVariant: outfit and hair tint, something in the hand) on its model, redone

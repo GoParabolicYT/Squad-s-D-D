@@ -62,7 +62,7 @@ func test_declare_rule_roll_resolve_on_the_game_table() -> void:
 	planner.send()
 	await settle()
 	assert_eq(_status(dm_seat), "pending", "the DM has it")
-	assert_eq(_status(kim), "pending", "and the table sees it coming")
+	assert_eq(_status(kim), "", "the others don't see a plan until the DM rules on it")
 	# The DM rules with one click: Roll for it.
 	await settle()
 	var rule := queue.find_child("RollForIt", true, false) as Button

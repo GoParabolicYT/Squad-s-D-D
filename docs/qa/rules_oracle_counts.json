@@ -1,0 +1,21 @@
+{
+    "generated":  "2026-12-06 05:55",
+    "ran":  1,
+    "checks":  5484,
+    "mismatches":  20,
+    "notes":  7,
+    "harness_failures":  0,
+    "script_errors":  0,
+    "mismatches_by_stream":  {
+                                 "battle":  2,
+                                 "rules":  1,
+                                 "content":  16,
+                                 "character":  1
+                             },
+    "checks_by_stream":  {
+                             "battle":  4085,
+                             "rules":  183,
+                             "content":  1167,
+                             "character":  49
+                         }
+}

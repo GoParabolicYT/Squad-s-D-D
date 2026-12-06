@@ -1,7 +1,8 @@
 # Handoff: stream ui_shell
 
 Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). State as of
-2026-12-06 05:05.
+2026-12-06 06:35. Items 1-9 are this stream's own; the sessions it started today each have a section under
+"Started sessions".
 
 ## Tools (run only in a mirror)
 
@@ -22,18 +23,21 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 
 ### 1. D2-UI-01: every screen on the way to hosting fits 1280 x 720
 
-- **State:** timed, at 20.3 s from launch to a hosted lobby in 3 clicks (2.3 s of it after the menu). The main menu
-  fits since 03:49: it needed 774 px tall with Continue, and now has margins of 16 above and below, tiles 72 tall,
-  and one gap removed. Two screens still don't fit, which clips them at 1366 x 768:
-  - Host setup needs 1420 wide. In `ui/widgets/setup_form.gd` (the "choice" case), the OptionButton sizes itself to
-    the selected option's long text. Fix: `clip_text`, an ellipsis, and the full text in the tooltip. Routed to
-    phase1; not landed at 05:05.
-  - Lobby needs 1353 wide. In `ui/widgets/hero_select.gd` the intro text sits beside the cast tools (553). Its
-    minimum also follows the window (2677 at 4K). Routed to the table/UI helper.
+- **State:** every screen on the path fits 1280 x 720. The probe, run headless at 05:48, reports
+  `problems=0`, with no `TOO_BIG` or `OFFSCREEN` lines. Timed windowed at 20.3 s from launch to a hosted lobby in
+  3 clicks (2.3 s of it after the menu). The fixes:
+  - Main menu (ui_shell, 03:49): it needed 774 px tall with Continue. Now it has margins of 16 above and below,
+    tiles 72 tall, and one gap removed.
+  - Host setup (was 1420 wide) and lobby (was 1353), fixed by the table/UI helper at about 05:30:
+    `HostSetupScreen.fit_choices()` trims the setup dropdowns. The cast tools moved under the title, and the
+    lobby's stage no longer ratchets its minimum width up with the window. The proper fix in
+    `ui/widgets/setup_form.gd` is with phase1.
+  - The probe's `OFFSCREEN` check now skips everything inside a ScrollContainer (scrolling content may reach past
+    the window); only the scroll itself is held to the window.
   - Since 04:21 `main_menu.gd` holds the cabin backdrop, and Host and Join glide to its table before the screen
     changes. The 20.3 s was measured before that.
-- **Next step:** once both fixes land, sync a mirror and run the probe headless (above). Then run it windowed
-  outside the QA quiet window to re-time the path with the cabin glide.
+- **Next step:** run the probe windowed, outside the QA quiet window, to re-time the path with the cabin glide.
+  Expect the glide's length added to the Continue/Host step.
 - **Test:** the probe shows no `TOO_BIG` or `OFFSCREEN` lines; test_ui_chrome and test_app_boot pass (15/15 and 5/5
   after the menu change).
 - **Must not break:** the 1280 x 720 room. With Continue showing, the menu column has about 6 px of height to
@@ -48,17 +52,30 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 ### 3. Cinematic bars: look at each screen
 
 - **State:** `ui/widgets/cinematic_view.gd` (CinematicView) and the setting graphics/cinematic_bars (On by default)
-  are done; test_cinematic_view passes 8/8. Tickets T1-T4 have landed: table_screen.gd, table_camera.gd,
+  are done; test_cinematic_view passes 10/10. Tickets T1-T4 have landed: table_screen.gd, table_camera.gd,
   table_controller.gd, table_view.gd, overland_screen.gd, cabin_backdrop.gd and cabin_scene.gd all use it. No one in
   ui_shell has looked at the screens yet.
+  - Since 04:20 the HUD can follow the bars' live size: the signal `bands_changed(fraction)`, `fraction()`, and the
+    static `CinematicView.current_fraction()` give each bar's height as a share of the view height. That is 0.0556
+    at 16:9, 0.1 at 16:10, and 0 when the bars are off, on 21:9 or wider, or when no CinematicView is open.
+    `ui/screens/game_table/game_table_screen.gd` follows it.
+  - Since 06:29, "native" is native at any interface size. Perf measured a 4K screen at 150 %: the band rendered at
+    2560 x 1280 and was stretched up, because a stretched SubViewportContainer sizes its viewport in interface units.
+    The container is now sized in real pixels and drawn at 1 / scale. Its own size and its input events are in
+    pixels, which are the viewport's. At 150 % the band costs 2.25 times the pixels it did; perf measures it.
 - **Next step:** the check list at the end of `docs/qa/private/tickets/cinematic_bars.md`:
   - screenshots at 1366 x 768 and 1920 x 1080 with the bars On and Off;
   - click near the top and bottom of the band;
   - toggle the setting live.
+  - check that the table HUD's bottom panels sit above the lower bar;
+  - at 150 % interface size, check that the board is sharp and that clicks land on the square under the pointer.
   Do it windowed, outside the QA quiet window.
-- **Must not break:** a camera that keeps writing its fov writes `CinematicView.lens_fov(cam, vertical_degrees)`,
-  and code that turns the fov into pixels uses `CinematicView.fov_span(cam)`. Anything else frames wrong inside
-  the band.
+- **Must not break:**
+  - A camera that keeps writing its fov writes `CinematicView.lens_fov(cam, vertical_degrees)`, and code that
+    turns the fov into pixels uses `CinematicView.fov_span(cam)`. Anything else frames wrong inside the band.
+  - `container.size` is in pixels, not interface units; `container.get_global_rect()` gives its area on screen.
+  - A test that checks sizes pins the interface size through Settings, as test_cinematic_view's `_pin_ui_scale`
+    does. The runner's automatic size is about 0.75, and it puts back any `content_scale_factor` set directly.
 
 ### 4. D2-UI-02: graphics defaults on the weakest PC
 
@@ -82,7 +99,82 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
   - The sidecar copy keeps `/XO`: the first import re-saves some `.import` files unchanged, and copying the older
     ones back would bring the import back.
   - The stamp is written after the import.
-  - Never edit the script in place while it may be running: write a new file and `mv` it over.
+  - Never edit the script in place while it may be running: write the new version in %TEMP% (never beside it in
+    the project, rule 13) and `mv` it over.
+
+### 6. DM Delete and Undo/Redo at the table (the owner's request; Phase 13 P0)
+
+- **State:** landed at 05:36 and verified in a clean mirror: the 7 new tests failed before and pass after, and no
+  other result changed.
+  - `game/table/table_controller.gd`: Delete removes what the DM has selected. That's the selected tokens, or the
+    prop or trap they clicked with the Select tool (picking a prop no longer needs the Props tool). Players can't
+    delete. A message names what went and says that Undo brings it back.
+  - `ui/screens/table/table_toolbar.gd`: Undo and Redo buttons. Each tooltip names the action it would undo or redo
+    and its shortcut. The buttons are disabled when there's nothing to do, and follow `StateStore.history_changed`.
+  - Fixed: one Ctrl+Z at a hosted table undid two steps, and one Ctrl+Y redid two. The table sits in a SubViewport,
+    and App's own Ctrl+Z handler heard the same key. The controller now marks the key handled.
+  - Tests: `tests/unit/test_table_delete_undo.gd` (7).
+  - The 25-step reach: phase1 landed `UNDO_DEPTH := 25` in `core/state/state_store.gd` at 06:18. Undo reaches the
+    newest 25 actions, Redo at most 25, and an older action gets the `undo_limit` refusal, which says the time
+    machine goes further. `tests/unit/test_undo_depth.gd` (8) landed at 06:33.
+- **Open, optional:** `docs/qa/private/shelf/ui_shell/token_module_batch_delete.diff` (gitignored; its `.gdignore`
+  keeps Godot out). It's for the table stream's file: `token.delete` takes `ids`, so a whole selection is one action
+  and one Undo brings it all back. If table takes it, change `delete_selection()` to send one `TokenModule.DELETE`
+  with `{"map", "ids"}`, then update `test_delete_removes_the_selected_monsters`, which expects one Undo per token.
+- **Test:** `--filter=table_delete_undo` gives 7/7, `--filter=undo_depth` gives 8/8.
+- **Must not break:**
+  - The controller's `get_viewport().set_input_as_handled()` after Undo and Redo. Without it, one press undoes two
+    steps again. `test_one_ctrl_z_undoes_exactly_one_step_and_stops_there` guards it.
+  - Delete marks the key handled only when something was picked to remove. Otherwise the key passes on.
+- **Elsewhere:** deleting a monster's token mid-fight leaves its combatant in the initiative order. The orchestrator
+  sent that to battle.
+
+### 7. Build number next to the version on the main menu
+
+- **State:** done. Since 06:20 `AppInfo.summary()` (`core/app_info.gd`) puts `BuildInfo.label()` right after the
+  version, and the main menu's About caption under the table tip (bottom right) shows `summary()`, so no menu change
+  was needed. A published game reads "Lantern 0.1.0 build 2026-12-06 06:47 (a1b2c3d) (Phase 1 · Bedrock) on Godot
+  ...", from the stamp the publish cycle writes (`res://build_info.json`, read by `core/release/build_info.gd`). A
+  copy run from the project shows only the version.
+- **Test:** `tests/unit/test_main_menu_build.gd` (2, landed at 06:33): the build is shown once, right after the
+  version, and not at all in a project copy. It writes a throwaway stamp only when there's none, and never touches
+  a real one.
+- **Must not break:** don't add the build to the menu's text again; `summary()` already carries it. BuildInfo cleans
+  whatever is in the stamp, so show its label, never the raw file.
+
+### 8. Tooltips and the action tree in ui_shell's screens (Phase 13 P0)
+
+- **State:** not started. Phase 13 asks that every control have a tooltip and every action sit in the categorized
+  action tree.
+- **Where:** the main menu (`ui/screens/main_menu.gd`) and the other screens this stream owns. The Host, lobby and
+  pause screens are being restyled by a started session; see its section below. The tree is
+  `ui/widgets/action_tree.gd`, fed by `ui/help/action_catalog.gd` (ux's files).
+- **Next step:** walk each screen's tree after `_ready` and list the Buttons and other controls with an empty
+  `tooltip_text`. Give each a tooltip that says what it does and its shortcut. Then check that each action has a
+  catalog entry; ask ux before adding entries.
+- **Test:** a unit test that builds each screen and fails on any visible control with no tooltip.
+- **Must not break:** the 1280 x 720 fit (item 1).
+
+### 9. Phase 14: room for net's Fix-it button
+
+- **State:** done. The Restyle session (below, stream ui_table) landed `ui/widgets/fix_it_menu.gd` (FixItMenu) in the
+  Join box, the lobby and the pause menu; test_ui_chrome covers it.
+- **Must not break:** the 1280 x 720 fit (item 1).
+
+## Started sessions (2026-12-06)
+
+### Mirror skip proof + D2-UI-01 report
+
+- **State:** finished. Its work is items 1 and 5 above. It deleted its mirrors after the 05:20 disk alert.
+
+### Restyle Host and lobby, key binds, pause menu
+
+- **State:** still working at 06:10. Its section arrives by 07:40.
+
+### Graphics tab example pictures
+
+- **State:** waiting for the owner's answer, in that session, on whether it may open `campaign/`. Its section arrives
+  by 07:40.
 
 ## Parked
 

@@ -22,6 +22,7 @@ const CONFIG_PATH := "res://game/dice/data/dice_board.json"
 const SURFACES: Array[String] = ["felt", "velvet", "leather", "wood"]
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
 const MAX_LANDINGS := 8
+const BAKE_PIECE := 1024   # texels per fibre-map piece drawn each frame
 const TABLE_Y := -0.62
 const COIN_HEIGHT := 0.04
 ## Render layer (bit value) of everything the board draws. The table, props and room are on it alone, so the stage's
@@ -66,8 +67,11 @@ static var _bake_view: SubViewport = null
 static var _bake_frame := 0
 static var _bake_task := -1
 static var _bake_image: Image = null
+static var _bake_mat: ShaderMaterial = null
+static var _bake_size := 0
+static var _bake_piece_index := 0
 static var _bake_start_us := 0
-## How long the last fibre bake took, start to texture (ms), and the main thread's share (the readback).
+## How long the last fibre bake took, start to texture (ms), and the longest single piece's readback (ms).
 static var fibre_bake_ms := 0.0
 static var fibre_readback_ms := 0.0
 
@@ -216,6 +220,7 @@ func _push_landings() -> void:
 	floor_material.set_shader_parameter("landings", arr)
 	if pile_material != null:
 		pile_material.set_shader_parameter("landings", arr)
+		pile_material.set_shader_parameter("landing_count", _landings.size())
 
 
 func _reduced_motion() -> bool:
@@ -504,6 +509,8 @@ func _update_pile() -> void:
 	if n != _pile_shells:
 		_pile_shells = n
 		pile.mesh = _pile_mesh(n) if n > 0 else null
+		if n > 0:
+			pile_material.set_shader_parameter("layer_gap", 0.95 / float(n))
 	pile.visible = n > 0 and _fibres != null
 
 
@@ -548,9 +555,10 @@ func _nap() -> Vector2:
 	return Vector2(0.94, 0.34).normalized()
 
 
-## Starts the one-time bake of the fibre map: the bake shader drawn into a `size` square SubViewport (a child of
-## this board until it's read back), then read back, mipmapped on a worker thread and made a texture. Nothing to
-## draw with on the headless test runner: the pile simply stays off there.
+## Starts the one-time bake of the fibre map: the bake shader drawn one 1024-texel piece a frame into a small
+## SubViewport (a child of this board until the bake is done), each piece read back into one `size` image, which
+## is then mipmapped on a worker thread and made a texture. A piece costs the GPU a few milliseconds, so the bake
+## never stalls a frame. Nothing to draw with on the headless test runner: the pile simply stays off there.
 func _want_fibres(size: int) -> void:
 	if _fibres != null or _bake_state == -1 or _bake_state == 2:
 		return
@@ -559,25 +567,33 @@ func _want_fibres(size: int) -> void:
 	if DisplayServer.get_name() == "headless" or RenderingServer.get_rendering_device() == null:
 		_bake_state = -1
 		return
+	var piece := mini(size, BAKE_PIECE)
 	var vp := SubViewport.new()
 	vp.name = "FibreBake"
-	vp.size = Vector2i(size, size)
+	vp.size = Vector2i(piece, piece)
 	vp.disable_3d = true
 	vp.transparent_bg = true
 	vp.use_debanding = false
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var rect := ColorRect.new()
-	rect.size = Vector2(size, size)
+	rect.size = Vector2(piece, piece)
 	var mat := ShaderMaterial.new()
 	mat.shader = FIBRE_BAKE_SHADER
 	mat.set_shader_parameter("size", float(size))
+	mat.set_shader_parameter("piece", float(piece))
+	mat.set_shader_parameter("offset", Vector2.ZERO)
 	mat.set_shader_parameter("nap", _nap())
 	rect.material = mat
 	vp.add_child(rect)
 	add_child(vp)
 	_bake_view = vp
+	_bake_mat = mat
+	_bake_size = size
+	_bake_piece_index = 0
+	_bake_image = Image.create(size, size, false, Image.FORMAT_RGBA8)
 	_bake_frame = Engine.get_process_frames()
 	_bake_start_us = Time.get_ticks_usec()
+	fibre_readback_ms = 0.0
 	_bake_state = 1
 
 
@@ -585,21 +601,37 @@ static func _poll_bake() -> void:
 	if _bake_state == 1:
 		if not is_instance_valid(_bake_view):
 			_bake_state = 0
+			_bake_image = null
 			return
 		if Engine.get_process_frames() - _bake_frame < 2:
 			return
+		var piece := _bake_view.size.x
+		var per_row := _bake_size / piece
+		var at := Vector2i((_bake_piece_index % per_row) * piece, (_bake_piece_index / per_row) * piece)
 		var read_start := Time.get_ticks_usec()
 		var img := _bake_view.get_texture().get_image()
-		fibre_readback_ms = (Time.get_ticks_usec() - read_start) / 1000.0
-		_bake_view.queue_free()
-		_bake_view = null
+		fibre_readback_ms = maxf(fibre_readback_ms, (Time.get_ticks_usec() - read_start) / 1000.0)
 		if img == null or img.is_empty():
+			_bake_view.queue_free()
+			_bake_view = null
+			_bake_image = null
 			_bake_state = -1
 			return
 		if img.get_format() != Image.FORMAT_RGBA8:
 			img.convert(Image.FORMAT_RGBA8)
-		_bake_image = img
-		_bake_task = WorkerThreadPool.add_task(func() -> void: img.generate_mipmaps(), false, "Felt fibre mipmaps")
+		_bake_image.blit_rect(img, Rect2i(0, 0, piece, piece), at)
+		_bake_piece_index += 1
+		if _bake_piece_index < per_row * per_row:
+			var next := Vector2i((_bake_piece_index % per_row) * piece, (_bake_piece_index / per_row) * piece)
+			_bake_mat.set_shader_parameter("offset", Vector2(next))
+			_bake_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+			_bake_frame = Engine.get_process_frames()
+			return
+		_bake_view.queue_free()
+		_bake_view = null
+		_bake_mat = null
+		var whole := _bake_image
+		_bake_task = WorkerThreadPool.add_task(func() -> void: whole.generate_mipmaps(), false, "Felt fibre mipmaps")
 		_bake_state = 2
 	elif _bake_state == 2:
 		if not WorkerThreadPool.is_task_completed(_bake_task):

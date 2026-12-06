@@ -6,6 +6,13 @@ with six players, release-like: store strict guard off unless stated) and `tools
 2560x1440, FSR 2.2 Quality). Reference machine and method: [baseline.md](baseline.md). The machine had 7-10 other
 Godot processes running during most runs, so single numbers are +-15%; the large effects below are far outside that.
 
+**Status at 06:05** (re-measured, see baseline.md): PERF-001 landed (combat turn fan-out 160 ms -> 1.5 ms, 644 KB ->
+10 KB, 0 resyncs). PERF-002 landed (token move 22-39 ms -> 2.2-2.3 ms; door toggle 24-33 -> 10-12 ms). PERF-003 landed
+(strict guard opt-in). PERF-004 landed (ModelStream: build 9-10 s -> 2.4-2.9 s). PERF-005 partly landed (props merged
+per material, tiny parts shadowless: tavern 5120 -> 3743 draws; walls and identical-prop MultiMeshes still open).
+PERF-008 done. Open: PERF-005 (walls), -006, -007, -009, -010 (now the tavern's biggest cost), -011, -012, -013,
+-014, -015.
+
 | ID | Pri | Stream | What | Measured now | Expected after |
 |---|---|---|---|---|---|
 | PERF-001 | P0 | battle | Every combat turn resyncs all six players | 160 ms (p95 250) host main thread + 644 KB per turn on the sample map; 1.2-2.4 s + ~6 MB per turn with the interiors pack loaded | ~1-3 ms, ~10-30 KB per turn |
@@ -16,11 +23,13 @@ Godot processes running during most runs, so single numbers are +-15%; the large
 | PERF-006 | P2 | world | Overland over the frame budget | frame p95 18.8 ms, GPU p50 13.1 ms, 1002 draws, 5.2 M primitives, 6677 nodes | p95 <= 16.7, GPU <= 12 |
 | PERF-007 | P1 | release + QA | The session must run the release export, never the editor/console binary | see PERF-003: debug binaries pay the strict guard on every command | - |
 | PERF-008 | P1 | heroes + monsters | Textures extracted from hero/monster GLBs exist only in the mirror that imported them; every mirror sync deletes them | models load without textures (or crash TokenView) after a sync; when present they are Lossless: monsters ~2031 MB VRAM | monsters ~274 MB VRAM once extracted files live in the project and `hq_import_policy.py` runs |
-| PERF-009 | P1 | table | `TableView._sync` (fog included) runs in full on every state change on every PC | 22 ms per change (DM view), 48 ms (a player's view with fog) | < 4 ms |
+| PERF-009 | P1 | table | `TableView._sync` (fog included) runs in full on every state change on every PC | 1-2 ms per change in the DM's view, but 22 ms (sample dungeon) to 48 ms (tavern) in a player's view (fog) | < 4 ms |
 | PERF-010 | P2 | table | Shadowed omni lights in interiors (props' flames + carried torches + map lights) | tavern: 12 shadowed omnis, 624 shadow-casting meshes | <= tier `light_shadows` (High 4) in total |
 | PERF-011 | P1 | table + loading | First draw of a map compiles ~50 pipelines inside one frame | 49-53 draw-time compilations, first frame 3.5-5.6 s | <= 50 total and none after the loading screen lifts |
 | PERF-012 | P2 | release | Export without the shader baker | every friend's first launch compiles all shaders | baked: first launch like the second |
 | PERF-013 | P1 | release + table | Campaign models read at run time (GLTFDocument: the DM's exported build, every player's PC via ModelShare) | 212-1238 ms per model on the calling thread; 48 MB GPU per model, no mipmaps (shimmer) | read on a worker; mipmaps on; 64 MB per model (BC impossible at run time in a release build) |
+| PERF-014 | P1 | battle | Every combat command deep-copies the whole `table` root | with the DM's pack (37 maps, 926 KB table root) `combat.turn.next` dispatch 52.7 ms avg / 120 ms p95 (3.1 ms on the sample map) | ~3-5 ms |
+| PERF-015 | P2 | cabin | Main menu cabin: 832 mesh instances, 777 distinct meshes, nothing merged | 2892 draw calls, 594 shadow casters, 110 draw-time pipeline compiles, boot to menu 23.6 s (under load), VRAM 3.3 GB | < 1200 draws |
 
 ---
 
@@ -149,20 +158,23 @@ console binaries are debug builds: every command pays PERF-003. QA's soak number
   grass, fires, tokens, overlay and `fog.redraw` for every change of any root, chat and dice included),
   `game/table/fog_view.gd:76-112` (`redraw`: decodes the explored mask, a per-sample GDScript loop at lines 88-89, a
   new `ImageTexture`, `VisionQuery.view_polygons` for every eye, new `Polygon2D` nodes, a SubViewport render).
-- **Measured** (`perf_probe`, `_sync` called 10x): **22 ms per change in the DM's view, 48 ms in a player's view**
-  (fog). Every chat line, dice roll or sheet edit costs a player's PC 1-3 frames.
+- **Measured** (`perf_probe`, `_sync` called 10x): 1.2-2.0 ms per change in the DM's view, but **22 ms (sample
+  dungeon crowd) and 48 ms (tavern) in a player's view**: the difference is `fog.redraw`. Every chat line, dice
+  roll or sheet edit costs each player's PC 1-3 frames.
 - **Change:** (1) `_on_changed(path)`: return early when `path`'s root is not one the table reads (table, interiors,
   combat, vision/session roots: the helper lists the `state().get(...)` roots the views read). (2) `fog.redraw`:
   return early when `hash([shroud, actor, explored[actor], eyes' x/y/elevation/senses, walls, doors, lights])` equals
   the last one. (3) Drop the loop at `fog_view.gd:88-89` (the shader can treat any non-zero byte as explored) and
   `update()` the existing ImageTexture when the size is unchanged.
-- **Gain:** chat/dice/sheet changes 22-48 ms -> ~0; a token move in a player's view ~48 -> ~10 ms.
+- **Gain:** on a player's PC, chat/dice/sheet changes 22-48 ms -> ~0; a token move 22-48 -> ~5-10 ms.
 - **Risk:** low (the result is identical; the early return must include every input the fog reads).
 
 ## PERF-010 (P2, table): shadowed omni lights in interiors
 
 - **Measured** (tavern ground floor, `perf_probe --target=interior`): 12 omni lights with shadows, 624 shadow-casting
-  meshes; each shadowed omni renders the casters in its range 6 times (cube map).
+  meshes; each shadowed omni renders the casters in its range 6 times (cube map). `--fx_sweep` on the sample dungeon
+  crowd (5 shadowed omnis): turning their shadows off drops the draw calls from 1142 to 560 (half of all draws are
+  omni shadow passes) and the GPU by ~0.6-1.3 ms; the sun's shadow is another ~180 draws.
 - **Files:** `game/table/lights_view.gd:73` (map lights: budget `light_shadows`), `game/table/props_view.gd:28`
   (props' flames: `light_shadows - 2`), `game/table/token_view.gd:797` (`carried.shadow_enabled = true` for every
   carried torch, outside any budget).
@@ -210,3 +222,42 @@ console binaries are debug builds: every command pays PERF-003. QA's soak number
   `Image.create_from_data` at load), if VRAM gets tight.
 - **Gain:** no 0.2-1.2 s freeze when a monster first appears on any PC; no shimmer; 64 MB per model with mipmaps.
 - **Risk:** low-medium (threading: no node may enter the tree from the worker).
+- **Done (perf, temporary claim, 06:40):** `core/release/campaign_assets.gd`. Every image read at run time now gets
+  mipmaps as it is decoded (a `GLTFDocumentExtension` that only acts on CampaignAssets' own reads). New, additive
+  API: `request(rel)` / `is_ready(rel)` read a model on a worker thread ahead of time (`load_glb` then answers at
+  once, or waits for that read instead of starting another), and `scene_from_glb_async(id, bytes)` /
+  `scene_async_ready(id)` / `scene_async_take(id)` do the same for ModelShare's in-memory models. The synchronous
+  API is unchanged. Lesson: `PackedScene.pack()` reads meshes back from the RenderingServer, which from a worker
+  waits for the main thread, so packing stays on the main thread (a worker that packs deadlocks when the main thread
+  waits for it; caught by tests/unit/test_perf_campaign_assets.gd). Still to do (release/table): call `request()`
+  when a map or encounter is prepared, and in ModelShare use `scene_from_glb_async` instead of `open_scene`.
+
+## PERF-014 (P1, battle): combat commands copy the whole table root
+
+- **File:** `core/combat/combat_tx.gd:13` (`SIM_ROOTS := ["combat", "heroes", "table"]`) and `:32-35`: every combat
+  command deep-copies each of these roots into its scratch state. `table` holds every map; with the DM's interiors
+  pack loaded it is 926 KB of JSON (37 maps).
+- **Measured** (`cpu_bench`, 26 combatants, release-like, 06:00): `combat.turn.next` dispatch **3.1 ms** avg on the
+  sample map, **52.7 ms avg / 119.6 ms p95 with the pack loaded**; `combat.start` 68-158 ms. The fan-out after a
+  turn is now 1.5-4.2 ms and 10 KB (PERF-001 landed: 0 resyncs per turn, was 160 ms and 644 KB).
+- **Change:** copy `table` shallowly and its `maps` dictionary shallowly, and deep-copy only the maps the battle's
+  combatants stand on (`combatants[*].ref.map`, usually one), e.g.
+  `var t: Dictionary = state["table"].duplicate(false); var maps: Dictionary = (t.get("maps", {}) as Dictionary).duplicate(false); for m in _combat_maps(state): maps[m] = (maps[m] as Dictionary).duplicate(true); t["maps"] = maps; sim["table"] = t`.
+  Any other `table` key a combat reducer writes must be deep-copied too (check the reducers' paths).
+- **Gain:** ~50 ms -> ~3-5 ms per combat command on the DM's real state (every attack, damage, condition and turn).
+- **Risk:** low-medium: a reducer writing into an uncopied map would mutate the live state (the store's strict
+  guard in tests catches exactly that: run `test_combat*` with strict on).
+- **Still open after PERF-001:** `combat.start` resyncs every player once (6 resyncs, 724 KB on the sample map,
+  5.6 MB and 1.1 s with the pack). Once per fight; worth the same projected-event treatment if fights start often.
+
+## PERF-015 (P2, cabin): the main menu cabin draws 2892 calls
+
+- **Measured** (`perf_probe --target=menu`, 4K borderless, native + FSR Quality, 06:00): 832 MeshInstance3Ds, 777
+  distinct meshes, 276 distinct materials, 594 shadow casters, 18 omni + 3 spot lights; 2892 draw calls, GPU 7.5 ms,
+  VRAM 3.3 GB, 782 pipelines compiled while loading (110 at draw time), boot to "Ready" 23.6 s with ~20 other Godot
+  processes running, worst loading frame 3.6 s.
+- **Change:** the PERF-005 treatment for the cabin's static set dressing: merge static meshes per material
+  (`SurfaceTool.append_from`) at build time, MultiMesh for repeated items (logs, books, bottles, planks), no shadow
+  for parts under ~0.15 m; then warm the cabin's pipelines behind the boot splash (PERF-011).
+- **Gain (estimate):** 2892 -> < 1200 draws; a shorter first frame.
+- **Risk:** low (static dressing only; anything the player touches stays separate).

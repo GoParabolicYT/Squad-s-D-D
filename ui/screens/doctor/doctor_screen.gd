@@ -9,6 +9,8 @@ extends Screen
 ##              "code_text", "v4_address", "v6_address"
 ##   "results": finished results to show instead of running (Copy report, demos)
 ##   "probe":   a NetDoctor.Probe (default: the real one); "autorun": false to wait for the button
+##   "fix":     a Help bar id ("cant_join", "lag", ...) or a Fix it case id ("firewall"): its cases come first,
+##              each with a Fix it button or the one step only the person can do (FixIt, phase 14)
 ##
 ## The checks run on a WorkerThreadPool task, one step at a time, so the window never freezes while the
 ## router or the DM's PC takes seconds to answer. Each row fills in as its step finishes.
@@ -19,6 +21,9 @@ const GUIDE_SHOW := "▸  Show the port-forwarding guide"
 const GUIDE_HIDE := "▾  Hide the guide"
 
 var doctor := NetDoctor.new()
+var fix_it := FixIt.new()
+## The Fix it cases asked for (params "fix"), above the verdict; hidden when none were asked for.
+var fix_box: VBoxContainer
 var side: StringName = NetDoctor.DM
 var results: Array[Dictionary] = []
 var run_button: Button
@@ -66,6 +71,11 @@ func _init() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", UiTokens.SPACE_4)
 	left_scroll.add_child(left)
+	fix_box = VBoxContainer.new()
+	fix_box.name = "FixIt"
+	fix_box.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	fix_box.visible = false
+	left.add_child(fix_box)
 	var verdict := card()
 	left.add_child(_flat(panel_of(verdict)))
 	side_caption = label("", &"Caption")
@@ -112,6 +122,7 @@ func on_enter() -> void:
 	_facts = (params.get("context", {}) as Dictionary).duplicate(true)
 	side_caption.text = doctor.side_title(side).to_upper()
 	intro.text = doctor.side_intro(side)
+	show_fix(str(params.get("fix", "")))
 	var given: Variant = params.get("results")
 	if given is Array and not (given as Array).is_empty():
 		results.clear()
@@ -329,6 +340,11 @@ func _fill_row(index: int) -> void:
 	var fix := String(r.get("fix", ""))
 	if not fix.is_empty() and status in [NetDoctor.FAIL, NetDoctor.WARN, NetDoctor.UNKNOWN]:
 		body.add_child(_fix_box(fix, _status_color(status)))
+	if status in [NetDoctor.FAIL, NetDoctor.WARN, NetDoctor.UNKNOWN]:
+		for c in fix_it.cases_for_step(str(r.get("id", "")), side):
+			var b := _fix_button(c)
+			if b != null:
+				body.add_child(b)
 	var guide := String(r.get("guide", ""))
 	if not guide.is_empty():
 		var guide_panel := _guide_box(guide)
@@ -340,6 +356,60 @@ func _fill_row(index: int) -> void:
 			toggle.text = GUIDE_HIDE if guide_panel.visible else GUIDE_SHOW)
 		body.add_child(toggle)
 		body.add_child(guide_panel)
+
+
+# ------------------------------------------------------------------------------------------------ fix it
+
+## Shows the Fix it cases for `ask` (a Help bar id or a case id) above the verdict; "" hides them.
+func show_fix(ask: String) -> void:
+	for child in fix_box.get_children():
+		fix_box.remove_child(child)
+		child.queue_free()
+	var cases := fix_it.cases_for(ask, side) if not ask.is_empty() else ([] as Array[Dictionary])
+	fix_box.visible = not cases.is_empty()
+	if cases.is_empty():
+		return
+	fix_box.add_child(label("FIX IT", &"Caption"))
+	for c in cases:
+		fix_box.add_child(_flat(panel_of(_case_card(c))))
+
+
+func _case_card(c: Dictionary) -> VBoxContainer:
+	var box := card()
+	box.name = "Case_%s" % str(c.get("id", ""))
+	box.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	box.add_child(label(str(c.get("title", "")), &"H3", true))
+	box.add_child(label(str(c.get("says", "")), &"Muted", true))
+	var b := _fix_button(c)
+	if b != null:
+		box.add_child(b)
+	var only_you := str(c.get("only_you", ""))
+	if not only_you.is_empty():
+		box.add_child(label(("Or, the step only you can do: " if b != null else "The step only you can do: ") + only_you, &"Caption", true))
+	return box
+
+
+## The case's one-press fix, or null when this PC can't do it right now.
+func _fix_button(c: Dictionary) -> Button:
+	var action := str(c.get("action", ""))
+	var text := str(c.get("button", ""))
+	if text.is_empty() or not fix_it.can_run(action):
+		return null
+	var b := button(text, &"PrimaryButton", func() -> void: apply_fix(action))
+	b.name = "Fix_%s" % str(c.get("id", ""))
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return b
+
+
+## Runs a Fix it action and says what happened.
+func apply_fix(action: String) -> void:
+	if action == "run_checks":
+		run_checks()
+		return
+	var r := fix_it.run(action)
+	var said := str(r.value) if r.ok and r.value is String else r.message
+	if not said.is_empty():
+		Bus.toast(said, Bus.SUCCESS if r.ok else Bus.WARNING)
 
 
 func _fix_box(text: String, accent: Color) -> Control:

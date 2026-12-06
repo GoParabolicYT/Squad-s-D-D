@@ -82,12 +82,41 @@ func test_every_srd_spell_has_a_look_that_plays() -> void:
 
 
 func test_every_hand_tuned_action_plays() -> void:
+	var n := 0
 	for id: String in VfxActions.new(vfx.library).curated_ids():
 		vfx.play_action(id, where["wizard"], where["orc"], {"targets": [where["orc"]]})
 		assert_eq(String(vfx.last_recipe["warning"]), "", id)
+		n += 1
+		if n % 24 == 0:
+			_run(0.3)
+			vfx.stop_all()
 	_run(0.5)
 	vfx.stop_all()
 	assert_eq(vfx.pool.in_use(), 0)
+
+
+func test_high_level_spells_and_big_monsters_have_their_own_looks() -> void:
+	var meteor := vfx.look_for("Meteor Swarm")
+	assert_eq(String(meteor["kind"]), "sphere_burst")
+	assert_eq(float((meteor["params"] as Dictionary)["radius_ft"]), 40.0)
+	assert_eq(String(vfx.look_for("Sunbeam")["kind"]), "line")
+	assert_eq(String(vfx.look_for("Finger of Death")["damage_type"]), "necrotic")
+	assert_eq(String(vfx.look_for("Hold Monster")["kind"]), "condition_apply")
+	assert_eq(String(vfx.look_for("Wall of Fire")["at"]), "front")
+	assert_eq(String(vfx.look_for("Power Word Stun")["kind"]), "condition_apply")
+	# Homebrew legendary monsters (Thornmaw, Gorum, Stormwing...) name their attacks plainly: the table has the
+	# ones the SRD files lack, and "Thornmaw's Tail" finds the SRD's "Tail".
+	assert_eq(String(vfx.look_for("Wing Attack (Costs 2 Actions)")["at"]), "caster")
+	assert_eq(String(vfx.look_for("Thunderous Roar")["damage_type"]), "thunder")
+	assert_eq(String(vfx.look_for("Trample")["kind"]), "melee_hit")
+	assert_eq(String(vfx.look_for("Frost Breath")["kind"]), "cone")
+	if not VfxActions.new(vfx.library).srd_loaded():
+		return
+	assert_eq(String(vfx.look_for("Thornmaw's Tail")["kind"]), "melee_hit")
+	assert_eq(String(vfx.look_for("Gore")["weapon"]), "piercing")
+	var breath := vfx.look_for("Lightning Breath (Recharge 5-6)")
+	assert_eq(String(breath["kind"]), "line")
+	assert_eq(String(breath["damage_type"]), "lightning")
 
 
 func test_weapons_monster_actions_and_gear() -> void:

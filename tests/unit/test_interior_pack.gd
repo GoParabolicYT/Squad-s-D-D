@@ -142,6 +142,25 @@ func test_the_campaign_pack_on_this_pc_builds_cleanly() -> void:
 		assert_false(m.is_empty(), "%s was built" % mid)
 	var stuck := InteriorModule.spaces_without_exit(s.state)
 	assert_true(stuck.is_empty(), "every place in the pack has a visible way out: %s" % ", ".join(PackedStringArray(stuck)))
+	# what players read: every door's hover text and every place's "You are now in" banner names a real, player-safe
+	# place (never a map id, never a DM note), printed so a person can read them all
+	for mid: String in v["maps"]:
+		var banner := SpaceDirector.banner_text(s.state, mid)
+		assert_true(_player_safe(banner), "%s's banner reads '%s'" % [mid, banner])
+		var hints: Array[String] = []
+		for p: Dictionary in InteriorModule.portals_in(s.state, mid, false):
+			if bool(p.get("one_way", false)) and String(p.get("side", "a")) == "b":
+				continue  # the arriving end of a one-way link (a stair listed both ways): not a way to use from here
+			var hint := InteriorModule.portal_hint(s.state, p)
+			assert_true(_player_safe(hint) and hint.length() > 8, "%s: door %s reads '%s'" % [mid, String(p.get("id", "")), hint])
+			hints.append(hint)
+		print("  %s | %s" % [banner, " / ".join(PackedStringArray(hints))])
+
+
+## Text players see: not empty, no map ids (a__b), no DM notes or encounter codes.
+static func _player_safe(text: String) -> bool:
+	return not text.strip_edges().is_empty() and not text.contains("__") and not text.contains("DM") \
+		and RegEx.create_from_string("\\bd\\d+c\\d+").search(text) == null
 
 
 func test_each_interior_gets_floor_and_wall_materials_by_kind_and_floor() -> void:

@@ -6301,6 +6301,486 @@
 					"y": 0.1
 				}
 			]
+		},
+		"roll_nat20": {
+			"label": "Roll: natural 20",
+			"geometry": "target",
+			"size_m": 0.7,
+			"roles": [
+				"ambient"
+			],
+			"count_mul": 1.0,
+			"impact_s": 0.0,
+			"duration_s": 2.0,
+			"peak_s": 0.35,
+			"shake": 0.0,
+			"default_style": "radiant",
+			"force_style": true,
+			"light": {
+				"energy_mul": 1.4,
+				"range_mul": 1.2
+			},
+			"sound": [],
+			"layers": [
+				{
+					"layer": "shafts",
+					"n": [
+						1,
+						2,
+						3,
+						3
+					],
+					"life": 1.2,
+					"r": 0.35,
+					"height": 4.5,
+					"width": 0.45,
+					"col": [
+						"#fff4d0",
+						"#ffcf6b"
+					],
+					"glow": 1.0,
+					"alpha": 0.42
+				},
+				{
+					"layer": "flash",
+					"at": "chest",
+					"r": 0.85,
+					"life": 0.45,
+					"col": [
+						"#fff8e6",
+						"#ffcf6b"
+					],
+					"glow": 1.6,
+					"rays": 8
+				},
+				{
+					"layer": "ring",
+					"pattern": "halo",
+					"r": [
+						0.3,
+						1.7
+					],
+					"w": 0.14,
+					"life": 1.3,
+					"col": [
+						"#fff4d0",
+						"#ffcf6b"
+					],
+					"glow": 1.5,
+					"alpha": 0.95,
+					"drop": true
+				},
+				{
+					"layer": "ring",
+					"pattern": "rune",
+					"r": [
+						1.1,
+						0.8
+					],
+					"w": 0.1,
+					"life": 1.6,
+					"col": [
+						"#fff4d0",
+						"#ffcf6b"
+					],
+					"glow": 1.2,
+					"alpha": 0.8,
+					"drop": true,
+					"delay": 0.1
+				},
+				{
+					"layer": "particles",
+					"mat": "add.star.cam",
+					"n": [
+						10,
+						20,
+						32,
+						44
+					],
+					"life": 1.5,
+					"emit": "disc",
+					"er": [
+						0.0,
+						0.8
+					],
+					"vel": "up",
+					"spd": [
+						1.2,
+						3.2
+					],
+					"spread": 0.35,
+					"drag": 0.9,
+					"turb": 0.8,
+					"sz": [
+						0.04,
+						0.08
+					],
+					"col": [
+						"#fff4d0",
+						"#ffcf6b",
+						"#d99a2e"
+					],
+					"mid": 0.3,
+					"glow": 2.4,
+					"fade": [
+						0.05,
+						0.5
+					],
+					"lv": 0.4,
+					"expl": 0.85
+				},
+				{
+					"layer": "particles",
+					"mat": "add.spark.vel",
+					"n": [
+						12,
+						24,
+						36,
+						48
+					],
+					"life": 0.8,
+					"at": "chest",
+					"vel": "out",
+					"spd": [
+						2.0,
+						5.0
+					],
+					"up": 0.6,
+					"grav": -7.0,
+					"drag": 0.8,
+					"sz": [
+						0.012,
+						0.022
+					],
+					"stretch": 0.03,
+					"col": [
+						"#fff4d0",
+						"#ffcf6b",
+						"#d99a2e"
+					],
+					"mid": 0.25,
+					"glow": 2.8,
+					"fade": [
+						0.0,
+						0.4
+					],
+					"lv": 0.4,
+					"expl": 1.0,
+					"bounce": 0.35
+				}
+			]
+		},
+		"roll_nat1": {
+			"label": "Roll: natural 1",
+			"geometry": "target",
+			"size_m": 0.7,
+			"roles": [
+				"ambient"
+			],
+			"count_mul": 1.0,
+			"impact_s": 0.0,
+			"duration_s": 2.6,
+			"peak_s": 0.3,
+			"shake": 0.0,
+			"default_style": "bludgeoning",
+			"force_style": true,
+			"light": {
+				"energy_mul": 0.0,
+				"range_mul": 0.5
+			},
+			"sound": [],
+			"layers": [
+				{
+					"layer": "particles",
+					"mat": "mix.smoke.cam",
+					"n": [
+						5,
+						8,
+						11,
+						14
+					],
+					"life": 1.8,
+					"at": "head",
+					"emit": "sphere",
+					"er": [
+						0.0,
+						0.4
+					],
+					"vel": "up",
+					"spd": [
+						0.25,
+						0.6
+					],
+					"spread": 0.5,
+					"drag": 0.6,
+					"turb": 0.4,
+					"sz": [
+						0.3,
+						0.55
+					],
+					"grow": 0.2,
+					"end": 1.8,
+					"col": [
+						"#6a6460",
+						"#4a4542",
+						"#2e2b29"
+					],
+					"mid": 0.4,
+					"glow": 0.0,
+					"alpha": 0.8,
+					"soft": 0.5,
+					"fade": [
+						0.08,
+						0.55
+					],
+					"lv": 0.3,
+					"expl": 0.8
+				},
+				{
+					"layer": "particles",
+					"mat": "add.spark.vel",
+					"n": [
+						6,
+						10,
+						14,
+						18
+					],
+					"life": 0.45,
+					"at": "head",
+					"vel": "out",
+					"spd": [
+						0.6,
+						1.8
+					],
+					"up": 0.4,
+					"grav": -6.0,
+					"drag": 0.5,
+					"sz": [
+						0.012,
+						0.02
+					],
+					"stretch": 0.02,
+					"col": [
+						"#ffd27a",
+						"#ff7a1e",
+						"#5a1e0a"
+					],
+					"mid": 0.3,
+					"glow": 1.4,
+					"fade": [
+						0.0,
+						0.5
+					],
+					"lv": 0.5,
+					"expl": 0.6,
+					"bounce": 0.2
+				},
+				{
+					"layer": "flash",
+					"at": "head",
+					"r": 0.4,
+					"life": 0.22,
+					"col": [
+						"#ffb070",
+						"#9e2a1a"
+					],
+					"glow": 1.2,
+					"rays": 0
+				},
+				{
+					"layer": "decal",
+					"pattern": "crack",
+					"r": 0.95,
+					"life": 2.6,
+					"col": [
+						"#2a2420",
+						"#8a2a1a"
+					],
+					"glow": 0.5,
+					"fade": [
+						0.02,
+						0.5
+					]
+				},
+				{
+					"layer": "ring",
+					"pattern": "plain",
+					"r": [
+						1.35,
+						0.35
+					],
+					"w": 0.1,
+					"life": 0.8,
+					"col": [
+						"#c8503a",
+						"#9e2a1a"
+					],
+					"glow": 0.9,
+					"alpha": 0.85,
+					"drop": true
+				}
+			]
+		},
+		"roll_success": {
+			"label": "Roll: success",
+			"geometry": "target",
+			"size_m": 0.7,
+			"roles": [
+				"ambient"
+			],
+			"count_mul": 1.0,
+			"impact_s": 0.0,
+			"duration_s": 1.4,
+			"peak_s": 0.3,
+			"shake": 0.0,
+			"default_style": "radiant",
+			"force_style": true,
+			"light": {
+				"energy_mul": 0.5,
+				"range_mul": 0.7
+			},
+			"sound": [],
+			"layers": [
+				{
+					"layer": "ring",
+					"pattern": "halo",
+					"r": [
+						0.45,
+						1.15
+					],
+					"w": 0.1,
+					"life": 1.1,
+					"col": [
+						"#fff4d0",
+						"#ffcf6b"
+					],
+					"glow": 1.1,
+					"alpha": 0.85,
+					"drop": true
+				},
+				{
+					"layer": "particles",
+					"mat": "add.glow.cam",
+					"n": [
+						6,
+						10,
+						14,
+						18
+					],
+					"life": 1.2,
+					"emit": "disc",
+					"er": [
+						0.3,
+						0.9
+					],
+					"vel": "up",
+					"spd": [
+						0.6,
+						1.4
+					],
+					"spread": 0.3,
+					"drag": 0.8,
+					"sz": [
+						0.03,
+						0.05
+					],
+					"col": [
+						"#fff4d0",
+						"#ffcf6b",
+						"#d99a2e"
+					],
+					"mid": 0.4,
+					"glow": 1.5,
+					"fade": [
+						0.1,
+						0.5
+					],
+					"lv": 0.3,
+					"expl": 0.7
+				}
+			]
+		},
+		"roll_fail": {
+			"label": "Roll: failure",
+			"geometry": "target",
+			"size_m": 0.7,
+			"roles": [
+				"ambient"
+			],
+			"count_mul": 1.0,
+			"impact_s": 0.0,
+			"duration_s": 1.3,
+			"peak_s": 0.3,
+			"shake": 0.0,
+			"default_style": "fire",
+			"force_style": true,
+			"light": {
+				"energy_mul": 0.2,
+				"range_mul": 0.5
+			},
+			"sound": [],
+			"layers": [
+				{
+					"layer": "ring",
+					"pattern": "plain",
+					"r": [
+						1.0,
+						0.55
+					],
+					"w": 0.09,
+					"life": 0.9,
+					"col": [
+						"#d0603a",
+						"#9e2a1a"
+					],
+					"glow": 0.9,
+					"alpha": 0.85,
+					"drop": true
+				},
+				{
+					"layer": "particles",
+					"mat": "add.spark.vel",
+					"n": [
+						8,
+						12,
+						18,
+						24
+					],
+					"life": 1.1,
+					"emit": "disc",
+					"er": [
+						0.2,
+						0.8
+					],
+					"vel": "up",
+					"spd": [
+						0.2,
+						0.6
+					],
+					"spread": 0.6,
+					"grav": -0.6,
+					"drag": 0.6,
+					"turb": 0.6,
+					"sz": [
+						0.012,
+						0.02
+					],
+					"stretch": 0.01,
+					"col": [
+						"#ff9a4a",
+						"#c8401a",
+						"#5a1408"
+					],
+					"mid": 0.3,
+					"glow": 1.0,
+					"fade": [
+						0.05,
+						0.6
+					],
+					"lv": 0.4,
+					"expl": 0.5
+				}
+			]
 		}
 	},
 	"items": {
@@ -7295,6 +7775,543 @@
 			"kind": "projectile",
 			"damage_type": "piercing",
 			"ranged": true
+		},
+		"banishment": {
+			"kind": "teleport",
+			"damage_type": "arcane",
+			"colour_override": "#c8b0ff"
+		},
+		"polymorph": {
+			"kind": "condition_apply",
+			"damage_type": "arcane",
+			"colour_override": "#7dffb0"
+		},
+		"greater_invisibility": {
+			"kind": "condition_apply",
+			"damage_type": "arcane",
+			"condition": "invisible"
+		},
+		"stoneskin": {
+			"kind": "shield",
+			"damage_type": "bludgeoning",
+			"colour_override": "#a39c90"
+		},
+		"fire_shield": {
+			"kind": "shield",
+			"damage_type": "fire"
+		},
+		"black_tentacles": {
+			"kind": "cube",
+			"damage_type": "necrotic",
+			"length_ft": 20,
+			"explosion": 0.0,
+			"condition": "restrained"
+		},
+		"evards_black_tentacles": {
+			"kind": "cube",
+			"damage_type": "necrotic",
+			"length_ft": 20,
+			"explosion": 0.0,
+			"condition": "restrained"
+		},
+		"confusion": {
+			"kind": "sphere_burst",
+			"damage_type": "psychic",
+			"radius_ft": 10,
+			"explosion": 0.0
+		},
+		"phantasmal_killer": {
+			"kind": "condition_apply",
+			"damage_type": "psychic",
+			"condition": "frightened"
+		},
+		"death_ward": {
+			"kind": "shield",
+			"damage_type": "radiant"
+		},
+		"guardian_of_faith": {
+			"kind": "summon",
+			"damage_type": "radiant"
+		},
+		"freedom_of_movement": {
+			"kind": "aura",
+			"damage_type": "arcane"
+		},
+		"dominate_beast": {
+			"kind": "condition_apply",
+			"damage_type": "psychic",
+			"condition": "charmed"
+		},
+		"conjure_minor_elementals": {
+			"kind": "summon",
+			"damage_type": "arcane"
+		},
+		"conjure_woodland_beings": {
+			"kind": "summon",
+			"damage_type": "arcane",
+			"colour_override": "#7bd34a"
+		},
+		"giant_insect": {
+			"kind": "summon",
+			"damage_type": "poison"
+		},
+		"grasping_vine": {
+			"kind": "condition_apply",
+			"damage_type": "piercing",
+			"condition": "grappled",
+			"colour_override": "#5fae3a"
+		},
+		"staggering_smite": {
+			"kind": "melee_hit",
+			"damage_type": "psychic",
+			"weapon": "slashing",
+			"ranged": false
+		},
+		"hold_monster": {
+			"kind": "condition_apply",
+			"damage_type": "lightning",
+			"condition": "paralyzed"
+		},
+		"dominate_person": {
+			"kind": "condition_apply",
+			"damage_type": "psychic",
+			"condition": "charmed"
+		},
+		"insect_plague": {
+			"kind": "sphere_burst",
+			"damage_type": "piercing",
+			"radius_ft": 20,
+			"explosion": 0.0,
+			"colour_override": "#8a7a3a"
+		},
+		"wall_of_force": {
+			"kind": "line",
+			"damage_type": "force",
+			"length_ft": 50,
+			"width_ft": 1,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"wall_of_stone": {
+			"kind": "line",
+			"damage_type": "bludgeoning",
+			"length_ft": 50,
+			"width_ft": 1,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"greater_restoration": {
+			"kind": "heal"
+		},
+		"raise_dead": {
+			"kind": "heal",
+			"colour_override": "#ffe7a8"
+		},
+		"destructive_wave": {
+			"kind": "sphere_burst",
+			"damage_type": "thunder",
+			"radius_ft": 30,
+			"at": "caster",
+			"explosion": 1.0
+		},
+		"banishing_smite": {
+			"kind": "melee_hit",
+			"damage_type": "force",
+			"weapon": "slashing",
+			"ranged": false
+		},
+		"geas": {
+			"kind": "condition_apply",
+			"damage_type": "psychic"
+		},
+		"contagion": {
+			"kind": "condition_apply",
+			"damage_type": "poison",
+			"condition": "poisoned"
+		},
+		"conjure_elemental": {
+			"kind": "summon",
+			"damage_type": "arcane"
+		},
+		"telekinesis": {
+			"kind": "condition_apply",
+			"damage_type": "force",
+			"condition": "restrained"
+		},
+		"teleportation_circle": {
+			"kind": "teleport",
+			"damage_type": "arcane",
+			"at": "caster"
+		},
+		"dispel_evil_and_good": {
+			"kind": "shield",
+			"damage_type": "radiant"
+		},
+		"sunbeam": {
+			"kind": "line",
+			"damage_type": "radiant",
+			"length_ft": 60,
+			"width_ft": 5,
+			"at": "front"
+		},
+		"blade_barrier": {
+			"kind": "line",
+			"damage_type": "slashing",
+			"length_ft": 100,
+			"width_ft": 5,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"harm": {
+			"kind": "condition_apply",
+			"damage_type": "necrotic"
+		},
+		"circle_of_death": {
+			"kind": "sphere_burst",
+			"damage_type": "necrotic",
+			"radius_ft": 60,
+			"explosion": 0.8
+		},
+		"globe_of_invulnerability": {
+			"kind": "shield",
+			"damage_type": "force",
+			"at": "caster"
+		},
+		"true_seeing": {
+			"kind": "aura",
+			"damage_type": "arcane"
+		},
+		"mass_suggestion": {
+			"kind": "condition_apply",
+			"damage_type": "psychic"
+		},
+		"freezing_sphere": {
+			"kind": "sphere_burst",
+			"damage_type": "cold",
+			"radius_ft": 60,
+			"explosion": 0.8
+		},
+		"otilukes_freezing_sphere": {
+			"kind": "sphere_burst",
+			"damage_type": "cold",
+			"radius_ft": 60,
+			"explosion": 0.8
+		},
+		"wall_of_ice": {
+			"kind": "line",
+			"damage_type": "cold",
+			"length_ft": 100,
+			"width_ft": 1,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"eyebite": {
+			"kind": "condition_apply",
+			"damage_type": "necrotic"
+		},
+		"flesh_to_stone": {
+			"kind": "condition_apply",
+			"damage_type": "bludgeoning",
+			"condition": "petrified",
+			"colour_override": "#a39c90"
+		},
+		"word_of_recall": {
+			"kind": "teleport",
+			"damage_type": "radiant",
+			"at": "caster"
+		},
+		"planar_ally": {
+			"kind": "summon",
+			"damage_type": "radiant"
+		},
+		"heroes_feast": {
+			"kind": "aura",
+			"damage_type": "radiant",
+			"colour_override": "#ffd36a"
+		},
+		"delayed_blast_fireball": {
+			"kind": "sphere_burst",
+			"damage_type": "fire",
+			"radius_ft": 20,
+			"explosion": 1.3
+		},
+		"finger_of_death": {
+			"kind": "beam",
+			"damage_type": "necrotic"
+		},
+		"fire_storm": {
+			"kind": "cylinder",
+			"damage_type": "fire",
+			"radius_ft": 25,
+			"height_ft": 20,
+			"explosion": 0.8
+		},
+		"prismatic_spray": {
+			"kind": "cone",
+			"damage_type": "psychic",
+			"length_ft": 60,
+			"at": "front",
+			"explosion": 0.4
+		},
+		"plane_shift": {
+			"kind": "teleport",
+			"damage_type": "arcane"
+		},
+		"regenerate": {
+			"kind": "heal"
+		},
+		"resurrection": {
+			"kind": "heal",
+			"colour_override": "#ffe7a8"
+		},
+		"etherealness": {
+			"kind": "teleport",
+			"damage_type": "arcane",
+			"at": "caster"
+		},
+		"forcecage": {
+			"kind": "cube",
+			"damage_type": "force",
+			"length_ft": 10,
+			"explosion": 0.0
+		},
+		"reverse_gravity": {
+			"kind": "cylinder",
+			"damage_type": "force",
+			"radius_ft": 50,
+			"height_ft": 100,
+			"explosion": 0.0
+		},
+		"mordenkainens_sword": {
+			"kind": "melee_hit",
+			"damage_type": "force",
+			"weapon": "slashing",
+			"ranged": false
+		},
+		"divine_word": {
+			"kind": "sphere_burst",
+			"damage_type": "radiant",
+			"radius_ft": 30,
+			"at": "caster",
+			"explosion": 0.6
+		},
+		"teleport": {
+			"kind": "teleport",
+			"damage_type": "arcane",
+			"at": "caster"
+		},
+		"earthquake": {
+			"kind": "sphere_burst",
+			"damage_type": "bludgeoning",
+			"radius_ft": 100,
+			"explosion": 1.2
+		},
+		"sunburst": {
+			"kind": "sphere_burst",
+			"damage_type": "radiant",
+			"radius_ft": 60,
+			"explosion": 1.2
+		},
+		"incendiary_cloud": {
+			"kind": "sphere_burst",
+			"damage_type": "fire",
+			"radius_ft": 20,
+			"explosion": 0.0
+		},
+		"power_word_stun": {
+			"kind": "condition_apply",
+			"damage_type": "psychic",
+			"condition": "stunned"
+		},
+		"dominate_monster": {
+			"kind": "condition_apply",
+			"damage_type": "psychic",
+			"condition": "charmed"
+		},
+		"feeblemind": {
+			"kind": "condition_apply",
+			"damage_type": "psychic"
+		},
+		"holy_aura": {
+			"kind": "aura",
+			"damage_type": "radiant",
+			"at": "caster"
+		},
+		"maze": {
+			"kind": "teleport",
+			"damage_type": "psychic"
+		},
+		"antimagic_field": {
+			"kind": "shield",
+			"damage_type": "force",
+			"at": "caster",
+			"colour_override": "#d0d0d0"
+		},
+		"power_word_kill": {
+			"kind": "condition_apply",
+			"damage_type": "necrotic"
+		},
+		"mass_heal": {
+			"kind": "heal"
+		},
+		"wish": {
+			"kind": "aura",
+			"damage_type": "arcane",
+			"colour_override": "#ffd36a"
+		},
+		"time_stop": {
+			"kind": "aura",
+			"damage_type": "psychic",
+			"at": "caster",
+			"colour_override": "#9fd0ff"
+		},
+		"gate": {
+			"kind": "summon",
+			"damage_type": "arcane"
+		},
+		"true_resurrection": {
+			"kind": "heal",
+			"colour_override": "#ffe7a8"
+		},
+		"storm_of_vengeance": {
+			"kind": "cylinder",
+			"damage_type": "lightning",
+			"radius_ft": 60,
+			"height_ft": 80,
+			"explosion": 0.6
+		},
+		"prismatic_wall": {
+			"kind": "line",
+			"damage_type": "psychic",
+			"length_ft": 90,
+			"width_ft": 1,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"shapechange": {
+			"kind": "condition_apply",
+			"damage_type": "arcane"
+		},
+		"foresight": {
+			"kind": "aura",
+			"damage_type": "arcane"
+		},
+		"weird": {
+			"kind": "sphere_burst",
+			"damage_type": "psychic",
+			"radius_ft": 30,
+			"explosion": 0.0
+		},
+		"tail_swipe": {
+			"kind": "melee_hit",
+			"damage_type": "bludgeoning",
+			"weapon": "bludgeoning",
+			"ranged": false
+		},
+		"stomp": {
+			"kind": "melee_hit",
+			"damage_type": "bludgeoning",
+			"weapon": "bludgeoning",
+			"ranged": false
+		},
+		"vines": {
+			"kind": "melee_hit",
+			"damage_type": "bludgeoning",
+			"weapon": "bludgeoning",
+			"ranged": false,
+			"colour_override": "#5fae3a"
+		},
+		"constrict": {
+			"kind": "condition_apply",
+			"damage_type": "bludgeoning",
+			"condition": "grappled"
+		},
+		"swallow": {
+			"kind": "condition_apply",
+			"damage_type": "acid",
+			"condition": "restrained"
+		},
+		"trample": {
+			"kind": "melee_hit",
+			"damage_type": "bludgeoning",
+			"weapon": "bludgeoning",
+			"ranged": false
+		},
+		"wing_attack": {
+			"kind": "sphere_burst",
+			"damage_type": "bludgeoning",
+			"radius_ft": 10,
+			"at": "caster",
+			"explosion": 0.6
+		},
+		"wing_buffet": {
+			"kind": "sphere_burst",
+			"damage_type": "bludgeoning",
+			"radius_ft": 10,
+			"at": "caster",
+			"explosion": 0.6
+		},
+		"roar": {
+			"kind": "sphere_burst",
+			"damage_type": "thunder",
+			"radius_ft": 30,
+			"at": "caster",
+			"explosion": 0.0
+		},
+		"thunderous_roar": {
+			"kind": "sphere_burst",
+			"damage_type": "thunder",
+			"radius_ft": 30,
+			"at": "caster",
+			"explosion": 0.8
+		},
+		"frost_breath": {
+			"kind": "cone",
+			"damage_type": "cold",
+			"length_ft": 30,
+			"at": "front",
+			"explosion": 0.4
+		},
+		"necrotic_breath": {
+			"kind": "cone",
+			"damage_type": "necrotic",
+			"length_ft": 30,
+			"at": "front",
+			"explosion": 0.0
+		},
+		"acid_spit": {
+			"kind": "spell_bolt",
+			"damage_type": "acid"
+		},
+		"spit": {
+			"kind": "spell_bolt",
+			"damage_type": "acid"
+		},
+		"spore_cloud": {
+			"kind": "sphere_burst",
+			"damage_type": "poison",
+			"radius_ft": 10,
+			"at": "caster",
+			"explosion": 0.0,
+			"colour_override": "#c8ff7a"
+		},
+		"lightning_strike": {
+			"kind": "cylinder",
+			"damage_type": "lightning",
+			"radius_ft": 5,
+			"height_ft": 60,
+			"explosion": 0.5
+		},
+		"shadow_step": {
+			"kind": "teleport",
+			"damage_type": "necrotic",
+			"at": "caster"
+		},
+		"lair_action": {
+			"kind": "sphere_burst",
+			"damage_type": "force",
+			"radius_ft": 10,
+			"explosion": 0.3
 		}
 	},
 	"entries": {
@@ -8158,7 +9175,7 @@
 		}
 	},
 	"weather": {
-		"about": "Weather over a map area (VfxPlayer.start_weather): each kind's layers are emitters over a window that follows the camera's focus inside the area. n: particles at intensity 1 per tier [low, medium, high, ultra] for the whole window; band: emission heights above the ground (m); fall: downward speed (m/s, negative rises); wind_k: how much of the wind carries it; floor: kill | bounce | none; splash: a ground-level layer (ripples, spray). blink: Hz (fireflies).",
+		"about": "Weather over a map area (VfxPlayer.start_weather): each kind's layers are emitters over a window that follows the camera's focus inside the area. n: particles at intensity 1 per tier [low, medium, high, ultra] for the whole window; band: emission heights above the ground (m); fall: downward speed (m/s, negative rises); wind_k: how much of the wind carries it; floor: kill | bounce | none; splash: a ground-level layer (ripples, spray). blink: Hz (fireflies). Speck sizes (sz under 0.5 m) are drawn up to 3x bigger as the camera pulls back past 7 m, so they stay visible at table distance.",
 		"window_m": 40.0,
 		"wind_mps": 7.0,
 		"kinds": {
@@ -8168,15 +9185,15 @@
 						"name": "drops",
 						"mat": "mix.streak.vel",
 						"n": [
-							260,
-							480,
-							760,
-							1000
+							1800,
+							3200,
+							5000,
+							7000
 						],
 						"life": 0.8,
 						"band": [
-							5.5,
-							9.5
+							4.0,
+							8.0
 						],
 						"fall": [
 							11.0,
@@ -8185,16 +9202,16 @@
 						"wind_k": 0.75,
 						"spread": 0.02,
 						"sz": [
-							0.009,
-							0.013
+							0.028,
+							0.036
 						],
-						"stretch": 0.05,
+						"stretch": 0.045,
 						"col": [
 							"#cfdbe9",
 							"#b9c8db",
 							"#a3b4ca"
 						],
-						"alpha": 0.5,
+						"alpha": 0.55,
 						"fade": [
 							0.04,
 							0.08
@@ -8207,9 +9224,9 @@
 						"splash": true,
 						"n": [
 							0,
-							110,
-							200,
-							300
+							500,
+							900,
+							1300
 						],
 						"life": 0.34,
 						"band": [
@@ -8221,8 +9238,8 @@
 							0.0
 						],
 						"sz": [
-							0.05,
-							0.09
+							0.07,
+							0.11
 						],
 						"grow": 0.0,
 						"end": 3.0,
@@ -8245,9 +9262,9 @@
 						"splash": true,
 						"n": [
 							0,
-							70,
-							140,
-							220
+							300,
+							600,
+							900
 						],
 						"life": 0.3,
 						"band": [
@@ -8261,8 +9278,8 @@
 						"spread": 0.55,
 						"grav": -9.8,
 						"sz": [
-							0.008,
-							0.014
+							0.015,
+							0.025
 						],
 						"col": [
 							"#dfe8f4",
@@ -8284,15 +9301,15 @@
 						"name": "drops",
 						"mat": "mix.streak.vel",
 						"n": [
-							320,
-							560,
-							860,
-							1024
+							2400,
+							4000,
+							6000,
+							8000
 						],
 						"life": 0.8,
 						"band": [
-							5.5,
-							9.5
+							4.0,
+							8.0
 						],
 						"fall": [
 							13.0,
@@ -8301,8 +9318,8 @@
 						"wind_k": 0.95,
 						"spread": 0.02,
 						"sz": [
-							0.009,
-							0.013
+							0.03,
+							0.038
 						],
 						"stretch": 0.05,
 						"col": [
@@ -8310,7 +9327,7 @@
 							"#aebdd2",
 							"#98a9c0"
 						],
-						"alpha": 0.55,
+						"alpha": 0.58,
 						"fade": [
 							0.04,
 							0.08
@@ -8323,9 +9340,9 @@
 						"splash": true,
 						"n": [
 							0,
-							140,
-							240,
-							340
+							650,
+							1100,
+							1600
 						],
 						"life": 0.34,
 						"band": [
@@ -8337,8 +9354,8 @@
 							0.0
 						],
 						"sz": [
-							0.05,
-							0.09
+							0.07,
+							0.11
 						],
 						"grow": 0.0,
 						"end": 3.0,
@@ -8361,9 +9378,9 @@
 						"splash": true,
 						"n": [
 							0,
-							90,
-							170,
-							260
+							400,
+							750,
+							1100
 						],
 						"life": 0.3,
 						"band": [
@@ -8377,8 +9394,8 @@
 						"spread": 0.55,
 						"grav": -9.8,
 						"sz": [
-							0.008,
-							0.014
+							0.015,
+							0.025
 						],
 						"col": [
 							"#dfe8f4",
@@ -8401,15 +9418,15 @@
 						"name": "drops",
 						"mat": "mix.streak.vel",
 						"n": [
-							260,
-							480,
-							760,
-							1000
+							1600,
+							2800,
+							4400,
+							6000
 						],
 						"life": 0.8,
 						"band": [
-							5.5,
-							9.5
+							4.0,
+							8.0
 						],
 						"fall": [
 							11.0,
@@ -8418,8 +9435,8 @@
 						"wind_k": 0.75,
 						"spread": 0.02,
 						"sz": [
-							0.009,
-							0.013
+							0.03,
+							0.038
 						],
 						"stretch": 0.05,
 						"col": [
@@ -8427,7 +9444,7 @@
 							"#9e1d22",
 							"#6e1016"
 						],
-						"alpha": 0.6,
+						"alpha": 0.62,
 						"fade": [
 							0.04,
 							0.08
@@ -8440,9 +9457,9 @@
 						"splash": true,
 						"n": [
 							0,
-							110,
-							200,
-							300
+							450,
+							800,
+							1150
 						],
 						"life": 0.34,
 						"band": [
@@ -8454,8 +9471,8 @@
 							0.0
 						],
 						"sz": [
-							0.05,
-							0.09
+							0.07,
+							0.11
 						],
 						"grow": 0.0,
 						"end": 3.0,
@@ -8478,9 +9495,9 @@
 						"splash": true,
 						"n": [
 							0,
-							70,
-							140,
-							220
+							260,
+							520,
+							800
 						],
 						"life": 0.3,
 						"band": [
@@ -8494,8 +9511,8 @@
 						"spread": 0.55,
 						"grav": -9.8,
 						"sz": [
-							0.008,
-							0.014
+							0.015,
+							0.025
 						],
 						"col": [
 							"#c43a3a",
@@ -8517,15 +9534,15 @@
 						"name": "flakes",
 						"mat": "mix.flake.cam",
 						"n": [
-							160,
-							300,
-							460,
-							640
+							900,
+							1600,
+							2400,
+							3200
 						],
 						"life": 7.0,
 						"band": [
 							0.0,
-							9.0
+							7.0
 						],
 						"fall": [
 							0.7,
@@ -8537,8 +9554,8 @@
 						"turb_scale": 0.8,
 						"spin": 0.8,
 						"sz": [
-							0.035,
-							0.06
+							0.06,
+							0.1
 						],
 						"col": [
 							"#ffffff",
@@ -8556,15 +9573,15 @@
 						"name": "fine",
 						"mat": "mix.glow.cam",
 						"n": [
-							80,
-							160,
-							260,
-							360
+							400,
+							800,
+							1200,
+							1600
 						],
 						"life": 6.0,
 						"band": [
 							0.0,
-							9.0
+							7.0
 						],
 						"fall": [
 							0.9,
@@ -8573,8 +9590,8 @@
 						"wind_k": 0.6,
 						"turb": 1.4,
 						"sz": [
-							0.016,
-							0.028
+							0.03,
+							0.05
 						],
 						"col": [
 							"#ffffff",
@@ -8596,10 +9613,10 @@
 						"name": "flakes",
 						"mat": "mix.flake.cam",
 						"n": [
-							300,
-							520,
-							760,
-							1000
+							1400,
+							2400,
+							3600,
+							4800
 						],
 						"life": 3.2,
 						"band": [
@@ -8616,8 +9633,8 @@
 						"turb_scale": 0.6,
 						"spin": 2.0,
 						"sz": [
-							0.03,
-							0.055
+							0.05,
+							0.09
 						],
 						"col": [
 							"#ffffff",
@@ -8635,10 +9652,10 @@
 						"name": "drift",
 						"mat": "mix.smoke.cam",
 						"n": [
-							8,
-							14,
-							22,
-							30
+							12,
+							20,
+							30,
+							40
 						],
 						"life": 9.0,
 						"band": [
@@ -8662,7 +9679,7 @@
 							"#e3e9f1",
 							"#d8e0ea"
 						],
-						"alpha": 0.2,
+						"alpha": 0.24,
 						"soft": 0.8,
 						"fade": [
 							0.25,
@@ -8678,10 +9695,10 @@
 						"name": "bank",
 						"mat": "mix.smoke.cam",
 						"n": [
-							10,
-							18,
-							28,
-							40
+							14,
+							24,
+							36,
+							48
 						],
 						"life": 16.0,
 						"band": [
@@ -8706,7 +9723,7 @@
 							"#bcc3cd",
 							"#aeb6c2"
 						],
-						"alpha": 0.26,
+						"alpha": 0.3,
 						"soft": 0.9,
 						"fade": [
 							0.3,
@@ -8718,10 +9735,10 @@
 						"name": "wisps",
 						"mat": "mix.smoke.cam",
 						"n": [
-							6,
-							10,
-							16,
-							22
+							8,
+							14,
+							22,
+							30
 						],
 						"life": 12.0,
 						"band": [
@@ -8746,7 +9763,7 @@
 							"#c4cad3",
 							"#b6bdc8"
 						],
-						"alpha": 0.16,
+						"alpha": 0.2,
 						"soft": 0.9,
 						"fade": [
 							0.3,
@@ -8762,15 +9779,15 @@
 						"name": "ash",
 						"mat": "mix.flake.cam",
 						"n": [
-							100,
-							200,
-							320,
-							450
+							500,
+							900,
+							1400,
+							2000
 						],
 						"life": 8.0,
 						"band": [
 							0.0,
-							8.0
+							7.0
 						],
 						"fall": [
 							0.4,
@@ -8780,8 +9797,8 @@
 						"turb": 1.2,
 						"spin": 1.2,
 						"sz": [
-							0.025,
-							0.05
+							0.05,
+							0.09
 						],
 						"col": [
 							"#5a5552",
@@ -8803,10 +9820,10 @@
 						"name": "embers",
 						"mat": "add.spark.vel",
 						"n": [
-							40,
-							80,
-							130,
-							180
+							150,
+							300,
+							450,
+							600
 						],
 						"life": 4.5,
 						"band": [
@@ -8820,8 +9837,8 @@
 						"wind_k": 0.5,
 						"turb": 2.4,
 						"sz": [
-							0.012,
-							0.024
+							0.025,
+							0.045
 						],
 						"stretch": 0.03,
 						"col": [
@@ -8845,10 +9862,10 @@
 						"name": "leaves",
 						"mat": "mix.leaf.mesh",
 						"n": [
-							30,
-							60,
 							100,
-							140
+							200,
+							320,
+							450
 						],
 						"life": 8.0,
 						"band": [
@@ -8864,8 +9881,8 @@
 						"turb_scale": 0.7,
 						"spin": 3.0,
 						"sz": [
-							0.07,
-							0.11
+							0.1,
+							0.16
 						],
 						"col": [
 							"#c86f2c",
@@ -8888,10 +9905,10 @@
 						"name": "blades",
 						"mat": "mix.blade.mesh",
 						"n": [
-							40,
-							80,
-							130,
-							180
+							150,
+							300,
+							450,
+							600
 						],
 						"life": 3.5,
 						"band": [
@@ -8907,8 +9924,8 @@
 						"turb_scale": 1.2,
 						"spin": 5.0,
 						"sz": [
-							0.04,
-							0.07
+							0.07,
+							0.12
 						],
 						"col": [
 							"#9fb24a",
@@ -8927,10 +9944,10 @@
 						"name": "seeds",
 						"mat": "add.glow.cam",
 						"n": [
-							20,
-							40,
-							70,
-							100
+							80,
+							160,
+							240,
+							320
 						],
 						"life": 4.0,
 						"band": [
@@ -8944,8 +9961,8 @@
 						"wind_k": 1.2,
 						"turb": 1.6,
 						"sz": [
-							0.008,
-							0.014
+							0.02,
+							0.03
 						],
 						"col": [
 							"#fff6d8",
@@ -8968,10 +9985,10 @@
 						"name": "fireflies",
 						"mat": "add.glow.cam",
 						"n": [
-							24,
-							45,
-							70,
-							100
+							60,
+							110,
+							170,
+							240
 						],
 						"life": 9.0,
 						"band": [
@@ -8987,8 +10004,8 @@
 						"turb": 0.55,
 						"turb_scale": 0.9,
 						"sz": [
-							0.035,
-							0.06
+							0.07,
+							0.11
 						],
 						"col": [
 							"#f4ff9a",
@@ -8996,7 +10013,7 @@
 							"#9ad83a"
 						],
 						"alpha": 1.0,
-						"glow": 2.6,
+						"glow": 3.0,
 						"blink": 0.45,
 						"fade": [
 							0.1,
@@ -9012,10 +10029,10 @@
 						"name": "spores",
 						"mat": "add.glow.cam",
 						"n": [
-							50,
-							100,
-							160,
-							220
+							200,
+							400,
+							600,
+							800
 						],
 						"life": 9.0,
 						"band": [
@@ -9030,8 +10047,8 @@
 						"wind_k": 0.2,
 						"turb": 0.5,
 						"sz": [
-							0.02,
-							0.04
+							0.04,
+							0.07
 						],
 						"col": [
 							"#b8fff0",
@@ -9054,10 +10071,10 @@
 						"name": "motes",
 						"mat": "add.glow.cam",
 						"n": [
-							50,
-							100,
-							170,
-							240
+							300,
+							600,
+							900,
+							1200
 						],
 						"life": 12.0,
 						"band": [
@@ -9073,15 +10090,15 @@
 						"turb": 0.12,
 						"turb_scale": 0.6,
 						"sz": [
-							0.006,
-							0.013
+							0.018,
+							0.03
 						],
 						"col": [
 							"#fff4dc",
 							"#f6e6c4",
 							"#e8d6b0"
 						],
-						"alpha": 0.55,
+						"alpha": 0.6,
 						"glow": 0.9,
 						"fade": [
 							0.25,
@@ -9110,8 +10127,8 @@
 						],
 						"grav": -9.8,
 						"sz": [
-							0.008,
-							0.011
+							0.02,
+							0.026
 						],
 						"stretch": 0.03,
 						"col": [
@@ -9137,11 +10154,11 @@
 						],
 						"life": 2.2,
 						"sz": [
-							0.04,
-							0.06
+							0.07,
+							0.09
 						],
 						"grow": 0.0,
-						"end": 6.0,
+						"end": 10.0,
 						"col": [
 							"#e6eef8",
 							"#cfdbe9",

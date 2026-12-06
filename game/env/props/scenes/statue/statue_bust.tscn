@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/plinth/plinth.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/marble_bust_01/marble_bust_01_2k.gltf" id="2_m"]
+
+[node name="statue_bust" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(1.20402, 0, 0, 0, 1.20402, 0, 0, 0, 1.20402, -0.0156457, 0.859908, -0.00633362)

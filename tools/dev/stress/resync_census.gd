@@ -11,6 +11,7 @@ extends Node
 ##
 ## User args: --campaign=<folder with genesis.json and journal/> (required), --actor=<p_...> (default: every
 ## player who sent a command), --repeat=N snapshot timings (default 5), --check-every=N batches (default 25),
+## --no-replicas (only the snapshot timings: no per-type counts, no desync check),
 ## --coalesce-ms=N (default 250: how many snapshots there would be at one per player per N ms).
 ## Prints "CENSUS RESYNC <count> <type>", "CENSUS COST <ms> <part>" and "CENSUS SUMMARY {json}".
 
@@ -21,6 +22,7 @@ func _ready() -> void:
 	var repeat := 5
 	var check_every := 25
 	var coalesce_ms := 250
+	var replicas_on := not OS.get_cmdline_user_args().has("--no-replicas")
 	for arg: String in OS.get_cmdline_user_args():
 		var kv := arg.trim_prefix("--").split("=", true, 1)
 		if kv.size() != 2:
@@ -85,6 +87,8 @@ func _ready() -> void:
 			totals[String(e.type)] = totals.get(String(e.type), 0) + 1
 			dicts.append(e.to_dict())
 		for a in actors:
+			if not replicas_on:
+				break
 			var v := vis.viewer(store.state, a, "player")
 			var shown := vis.project_events(dicts, v, store.state)
 			var replica := replicas[a]
@@ -112,7 +116,7 @@ func _ready() -> void:
 			if not replica.apply_events(incoming).ok:
 				print("CENSUS %s's PC missed an update at #%d: it asks for a sync" % [a, batch[0].seq])
 				replica.load_snapshot(_wire(vis.snapshot_for(store, v)) as Dictionary)
-		if batches % check_every == 0 or i >= events.size():
+		if replicas_on and (batches % check_every == 0 or i >= events.size()):
 			for a in actors:
 				var v := vis.viewer(store.state, a, "player")
 				var want := vis.project_state(store.state, v)

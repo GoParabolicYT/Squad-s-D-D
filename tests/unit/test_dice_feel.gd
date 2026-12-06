@@ -375,7 +375,8 @@ func test_each_outcome_picks_its_effect_and_cue() -> void:
 	assert_eq(feel.last_reveal["cue"], "roll.nat20")
 	var one := make_die("d20", "ivory_scholar")
 	fx = reveal({"fumble": true, "result": "failure", "kind": "save"}, [one])
-	assert_true("Nat1Smoke" in fx, "a natural 1 smokes: %s" % [fx])
+	assert_true("Nat1Smoke" in fx and "Nat1Stain" in fx, "a natural 1 smokes and stains the felt: %s" % [fx])
+	assert_eq(named("Flash"), 0, "and doesn't light up the die it darkens")
 	if not bool(one.get("is_model")) and not DiceFeel.is_clear(one):
 		assert_true("DieCrack" in fx, "and cracks")
 		await tree.create_timer(0.3).timeout
@@ -388,6 +389,8 @@ func test_each_outcome_picks_its_effect_and_cue() -> void:
 	assert_eq(named("CritDamage") - named("CritDamageRing"), 2, "twice")
 	fx = reveal({"kind": "damage", "max": true, "damage_type": "cold"}, [make_die("d6", "ivory_scholar")])
 	assert_true("MaxPop" in fx and "damage:frost" in fx, "MAX pops over cold damage: %s" % [fx])
+	var pop := feel.popup_layer.get_node_or_null("MaxPop") as Label
+	assert_true(pop != null and pop.position.y >= 0.0 and pop.position.x >= 0.0, "MAX stays on screen")
 	assert_eq(feel.last_reveal["cue"], "", "damage has no verdict sting")
 
 
@@ -482,6 +485,22 @@ func test_reduced_motion_reveals_without_moving() -> void:
 	assert_true("KindFade" in fx, "and a fade for the kind of roll")
 	assert_false("Slash" in fx, "not a moving slash")
 	assert_eq(feel.last_reveal["cue"], "roll.nat20", "the fanfare still plays")
+
+
+func test_dm_asked_and_combat_rolls_are_marked() -> void:
+	var fx := reveal({"result": "success", "kind": "skill", "requested": true}, [make_die("d20", "jade_temple")])
+	assert_true("DmSeal" in fx, "the DM's call lands a seal: %s" % [fx])
+	assert_eq(feel.last_reveal["context"], "dm")
+	fx = reveal({"result": "", "kind": "check", "source": "dm"}, [make_die("d20", "jade_temple")])
+	assert_true("DmSeal" in fx, "also with a hidden DC")
+	fx = reveal({"result": "success", "kind": "attack"}, [make_die("d20", "jade_temple")])
+	assert_true("CombatRing" in fx and "Slash" in fx, "an attack is a fight roll: %s" % [fx])
+	assert_false("DmSeal" in fx)
+	fx = reveal({"result": "failure", "kind": "save", "in_combat": true}, [make_die("d20", "jade_temple")])
+	assert_true("CombatRing" in fx, "a save in a fight too")
+	fx = reveal({"kind": "custom"}, [make_die("d6", "jade_temple")])
+	assert_eq(feel.last_reveal["context"], "other")
+	assert_false("DmSeal" in fx or "CombatRing" in fx, "other rolls stay clean: %s" % [fx])
 
 
 func test_sound_is_throttled_and_missing_ids_are_silent() -> void:

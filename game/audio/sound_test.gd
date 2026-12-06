@@ -5,7 +5,7 @@ extends Control
 
 const CATEGORIES := [
 	["ui", "Interface"], ["dice", "Dice"], ["table", "Table"], ["combat", "Combat"], ["foot", "Footsteps"],
-	["magic", "Magic"], ["moment", "Moments"], ["creature", "Creatures"], ["foley", "Foley"], ["spot", "Spots"],
+	["magic", "Magic"], ["moment", "Moments"], ["creature", "Creatures"], ["foley", "Foley"], ["spot", "Spots"], ["reprise", "Reprises"],
 ]
 const BUSES := ["Master", "Music", "Ambience", "Effects", "Interface", "Dice"]
 

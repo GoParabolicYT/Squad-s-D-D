@@ -237,3 +237,69 @@ func test_the_cabin_uses_capped_library_files() -> void:
 		assert_false(p.contains("_8k"), "%s is capped at 4K" % id)
 	for id: String in CabinScene.model_ids():
 		assert_false(kit.model_path(id).contains("_8k"), "%s is capped at 4K" % id)
+
+
+## Every node under `node` (SubViewports left out) whose name starts with `prefix`.
+func _named(node: Node, prefix: String, out: Array[Node]) -> void:
+	if String(node.name).begins_with(prefix):
+		out.append(node)
+	for c: Node in node.get_children():
+		if not (c is SubViewport):
+			_named(c, prefix, out)
+
+
+func _count(node: Node, prefix: String) -> int:
+	var out: Array[Node] = []
+	_named(node, prefix, out)
+	return out.size()
+
+
+func test_the_spec_details_are_in_the_cabin() -> void:
+	# docs/data/cabin_spec.json, detail lists: the hunter's things, the hearth's pots, the friends' traces.
+	var cabin := _cabin("high")
+	assert_not_null(cabin.life, "the cabin's life is built")
+	for part: String in ["Door", "PegRail", "Bow", "Quiver", "Stump", "Snowshoes", "Crane", "Kettle", "CoffeePot", "RuleBook", "DustMotes", "Soot"]:
+		assert_true(_count(cabin, part) >= 1, part)
+	assert_true(_count(cabin, "Herbs") >= 3, "herbs drying from the beam")
+	assert_true(_count(cabin, "Steam") >= 5, "steam over the cups, the kettle and the pot")
+	assert_true(_count(cabin, "Mini") >= 4, "minis on the board")
+	assert_true(_count(cabin, "DiceTrayPersonal") >= 2, "a dice tray at each friend's place")
+	assert_true(_count(cabin, "CupRing") >= 3, "cup rings on the oak")
+	assert_true(_count(cabin, "WaxDrip") >= 1, "wax run off the candles")
+	assert_true(_count(cabin, "Drape") >= 2, "a fur throw and a jacket over the chairs")
+	assert_true(cabin.life.shimmers.size() >= 4, "heat shimmer over the flames")
+	await _free(cabin)
+	var low := _cabin("low")
+	assert_eq(low.life.shimmers.size(), 0, "no shimmer on Low")
+	assert_eq(_count(low, "DustMotes"), 0, "no dust motes on Low")
+	await _free(low)
+
+
+func test_the_view_is_set_and_only_breathes() -> void:
+	var cabin := _cabin()
+	var rest := cabin.camera.global_transform
+	cabin.set_pointer(Vector2(1.0, -1.0))
+	for i in range(30):
+		await tree.process_frame
+	var moved := cabin.camera.global_position.distance_to(rest.origin) / CabinScene.UNIT
+	assert_true(moved < 0.01, "a sub-centimetre drift, no free look (%.4f m)" % moved)
+	assert_true(rest.basis.z.angle_to(cabin.camera.global_transform.basis.z) < deg_to_rad(0.2), "the view does not turn toward the pointer")
+	await _free(cabin)
+
+
+func test_the_accents_are_several_takes() -> void:
+	var a := CabinSound.owl_call(911)
+	var b := CabinSound.owl_call(948)
+	assert_ne(a.data, b.data, "two owls are two takes")
+	for w: AudioStreamWAV in [CabinSound.creak(5, 0.9, 210.0), CabinSound.creak(41, 0.45, 420.0), CabinSound.log_shift(61)]:
+		assert_true(w.get_length() > 0.3, "a full sound")
+		var loud := 0
+		for i in range(0, w.data.size() - 1, 200):
+			if absi(w.data.decode_s16(i)) > 1500:
+				loud += 1
+		assert_true(loud > 5, "not silent")
+	var ids: Array[String] = []
+	for e: Array in CabinSound.ACCENTS:
+		ids.append(String(e[0]))
+	for id: String in ["table.page_turn", "creak.cabin", "log.shift", "creature.wolf_howl"]:
+		assert_true(ids.has(id), id)

@@ -1,5 +1,1409 @@
 {
- "about": "Nature kinds for EnvLibrary (game/env/env_library.gd, owned by env_nature): trees, bushes, grass, flowers, rocks, logs, stumps, cave growths. Models are Poly Haven CC0 glTFs in assets/hq/polyhaven/<id>/ (asset.json sidecars). A kind whose files aren't on this PC is skipped and the table keeps its primitive prop.",
+ "about": "Nature kinds for EnvLibrary (game/env/env_library.gd, owned by env_nature): trees, bushes, grass, flowers, ferns, rocks, logs, stumps, water pools. Models are Poly Haven CC0 glTFs in assets/hq/polyhaven/<id>/ (asset.json sidecars; leaf alpha merged into PNG base colours). footprint_m is the part of the model that should fill a prop's footprint (a tree's crown is about twice its footprint, so trees stand 4-7 m tall). Kinds marked internal are scatter sources (EnvLibrary.scatter / patches), not scene-builder props. A kind whose files aren't on this PC is skipped and the table keeps its primitive prop.",
  "version": 1,
- "kinds": {}
+ "kinds": {
+  "tree_oak": {
+   "label": "Oak tree",
+   "category": "tree",
+   "wind": true,
+   "yaw": "random",
+   "scale_jitter": 0.12,
+   "tint_jitter": 0.07,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/island_tree_01/island_tree_01_2k.gltf",
+     "node": "island_tree_01_LOD0",
+     "footprint_m": [
+      2.2,
+      2.2
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.55,
+      3.2,
+      0.55
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     },
+     "weight": 1.2
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/island_tree_02/island_tree_02_2k.gltf",
+     "node": "island_tree_02_LOD0",
+     "footprint_m": [
+      1.9,
+      1.9
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.45,
+      2.4,
+      0.45
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/island_tree_03/island_tree_03_2k.gltf",
+     "node": "island_tree_03_LOD0",
+     "footprint_m": [
+      1.35,
+      1.35
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.3,
+      1.8,
+      0.3
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     },
+     "weight": 0.8
+    }
+   ]
+  },
+  "tree_pine": {
+   "label": "Pine tree",
+   "category": "tree",
+   "wind": true,
+   "yaw": "random",
+   "scale_jitter": 0.14,
+   "tint_jitter": 0.06,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+     "node": "fir_sapling_medium_a_LOD0",
+     "footprint_m": [
+      2.3,
+      2.3
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.5,
+      5.0,
+      0.5
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+     "node": "fir_sapling_medium_b_LOD0",
+     "footprint_m": [
+      1.9,
+      1.9
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.45,
+      4.5,
+      0.45
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+     "node": "fir_sapling_medium_c_LOD0",
+     "footprint_m": [
+      1.9,
+      1.9
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.45,
+      3.5,
+      0.45
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
+     "node": "pine_sapling_small_a",
+     "footprint_m": [
+      0.7,
+      0.7
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.12,
+      1.0,
+      0.12
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     },
+     "weight": 0.35
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
+     "node": "fir_sapling_a",
+     "footprint_m": [
+      0.75,
+      0.75
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.12,
+      1.0,
+      0.12
+     ],
+     "lod": {
+      "end": 420,
+      "bias": 0.75,
+      "shadows": true
+     },
+     "weight": 0.35
+    }
+   ]
+  },
+  "bush": {
+   "label": "Bush",
+   "category": "plant",
+   "wind": true,
+   "yaw": "random",
+   "scale_jitter": 0.15,
+   "tint_jitter": 0.08,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_a",
+     "footprint_m": [
+      1.25,
+      1.05
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_b",
+     "footprint_m": [
+      1.1,
+      1.1
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_c",
+     "footprint_m": [
+      1.7,
+      1.2
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/shrub_02/shrub_02_2k.gltf",
+     "node": "shrub_02_d",
+     "footprint_m": [
+      1.0,
+      0.8
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_b",
+     "footprint_m": [
+      0.62,
+      0.56
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     },
+     "weight": 0.35
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_c",
+     "footprint_m": [
+      0.55,
+      0.5
+     ],
+     "lod": {
+      "end": 260,
+      "bias": 0.9
+     },
+     "weight": 0.35
+    }
+   ]
+  },
+  "log": {
+   "label": "Fallen log",
+   "category": "deadwood",
+   "yaw": "flip",
+   "scale_jitter": 0.06,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/dead_tree_trunk/dead_tree_trunk_4k.gltf",
+     "footprint_m": [
+      3.05,
+      0.42
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 300
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/dead_tree_trunk_02/dead_tree_trunk_02_4k.gltf",
+     "footprint_m": [
+      4.05,
+      1.06
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 300
+     }
+    }
+   ]
+  },
+  "stump": {
+   "label": "Stump",
+   "category": "deadwood",
+   "yaw": "random",
+   "scale_jitter": 0.1,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/tree_stump_01/tree_stump_01_2k.gltf",
+     "footprint_m": [
+      0.9,
+      0.95
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.7,
+      0.55,
+      0.7
+     ],
+     "lod": {
+      "end": 260
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/tree_stump_02/tree_stump_02_2k.gltf",
+     "footprint_m": [
+      0.9,
+      0.85
+     ],
+     "collision": "box",
+     "collision_size": [
+      0.7,
+      0.5,
+      0.7
+     ],
+     "lod": {
+      "end": 260
+     }
+    }
+   ]
+  },
+  "boulder": {
+   "label": "Boulder",
+   "category": "rock",
+   "yaw": "random",
+   "scale_jitter": 0.15,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/boulder_01/boulder_01_4k.gltf",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+     "node": "rock_moss_set_02_rock10",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+     "node": "rock_moss_set_02_rock11",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+     "node": "rock_moss_set_02_rock12",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+     "node": "rock_moss_set_02_rock13",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock03",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock06",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    }
+   ]
+  },
+  "rock_pile": {
+   "label": "Rock pile",
+   "category": "rock",
+   "yaw": "random",
+   "scale_jitter": 0.1,
+   "variants": [
+    {
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        -0.32,
+        0,
+        -0.18
+       ],
+       "rot": 20,
+       "scale": 0.42,
+       "node": "rock_moss_set_02_rock08"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        0.34,
+        0,
+        0.1
+       ],
+       "rot": 140,
+       "scale": 0.36,
+       "node": "rock_moss_set_02_rock09"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        -0.02,
+        0,
+        0.36
+       ],
+       "rot": 260,
+       "scale": 0.3,
+       "node": "rock_moss_set_02_rock12"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/stone_01/stone_01_2k.gltf",
+       "at": [
+        0.25,
+        0,
+        -0.38
+       ],
+       "rot": 30,
+       "scale": 2.2
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_07/rock_07_2k.gltf",
+       "at": [
+        -0.45,
+        0,
+        0.3
+       ],
+       "rot": 75,
+       "scale": 1.4
+      }
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        0.1,
+        0,
+        -0.1
+       ],
+       "rot": 10,
+       "scale": 0.36,
+       "node": "rock_moss_set_02_rock10"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        -0.36,
+        0,
+        0.22
+       ],
+       "rot": 200,
+       "scale": 0.3,
+       "node": "rock_moss_set_02_rock11"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        0.42,
+        0,
+        0.32
+       ],
+       "rot": 310,
+       "scale": 0.33,
+       "node": "rock_moss_set_02_rock07"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/stone_01/stone_01_2k.gltf",
+       "at": [
+        -0.3,
+        0,
+        -0.4
+       ],
+       "rot": 80,
+       "scale": 2.6
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/stone_01/stone_01_2k.gltf",
+       "at": [
+        0.5,
+        0,
+        -0.36
+       ],
+       "rot": 200,
+       "scale": 1.8
+      }
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "parts": [
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+       "at": [
+        0.0,
+        0,
+        0.0
+       ],
+       "rot": 0,
+       "scale": 0.3,
+       "node": "rock_moss_set_01_rock03"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        -0.45,
+        0,
+        -0.25
+       ],
+       "rot": 95,
+       "scale": 0.28,
+       "node": "rock_moss_set_02_rock09"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_moss_set_02/rock_moss_set_02_4k.gltf",
+       "at": [
+        0.42,
+        0,
+        0.3
+       ],
+       "rot": 230,
+       "scale": 0.3,
+       "node": "rock_moss_set_02_rock08"
+      },
+      {
+       "scene": "res://assets/hq/polyhaven/rock_07/rock_07_2k.gltf",
+       "at": [
+        0.35,
+        0,
+        -0.4
+       ],
+       "rot": 15,
+       "scale": 1.6
+      }
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    }
+   ]
+  },
+  "grass_clump": {
+   "label": "Grass clump",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": true,
+   "tint_jitter": 0.1,
+   "scatter": {
+    "shadows": false,
+    "chunk_m": 16
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_c",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_d",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_e",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_a_LOD0",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_b_LOD0",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_c_LOD0",
+     "lod": {
+      "end": 160
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_mid_a_LOD0",
+     "lod": {
+      "end": 160
+     }
+    }
+   ]
+  },
+  "tall_grass": {
+   "label": "Tall grass",
+   "category": "plant",
+   "wind": true,
+   "variants": [
+    {
+     "patch": {
+      "kind": "grass_clump",
+      "per_m2": 15,
+      "height_m": [
+       0.95,
+       1.45
+      ],
+      "aspect": 0.6,
+      "margin": 0.02
+     }
+    }
+   ]
+  },
+  "ground_grass": {
+   "label": "Short grass",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": true,
+   "tint_jitter": 0.12,
+   "scatter": {
+    "shadows": false,
+    "chunk_m": 12,
+    "scale": [
+     0.9,
+     1.5
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_medium_a",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_medium_c",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_medium_d",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_medium_e",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_medium_f",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_seedling_a",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_seedling_b",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_seedling_d",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_small_c",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_bermuda_01/grass_bermuda_01_2k.gltf",
+     "node": "grass_bermuda_01_dead_a",
+     "lod": {
+      "end": 90
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_small_a_LOD0",
+     "lod": {
+      "end": 90
+     },
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_small_b_LOD0",
+     "lod": {
+      "end": 90
+     },
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tiny_a_LOD0",
+     "lod": {
+      "end": 90
+     },
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_mid_b_LOD0",
+     "lod": {
+      "end": 90
+     },
+     "weight": 0.6
+    }
+   ]
+  },
+  "flower_clump": {
+   "label": "Wildflowers",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": true,
+   "tint_jitter": 0.06,
+   "scatter": {
+    "shadows": false,
+    "chunk_m": 16,
+    "scale": [
+     1.0,
+     1.6
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/celandine_01/celandine_01_2k.gltf",
+     "node": "celandine_01_a_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/celandine_01/celandine_01_2k.gltf",
+     "node": "celandine_01_b_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/celandine_01/celandine_01_2k.gltf",
+     "node": "celandine_01_c_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/celandine_01/celandine_01_2k.gltf",
+     "node": "celandine_01_d_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/celandine_01/celandine_01_2k.gltf",
+     "node": "celandine_01_e_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/periwinkle_plant/periwinkle_plant_2k.gltf",
+     "node": "periwinkle_plant_01_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/periwinkle_plant/periwinkle_plant_2k.gltf",
+     "node": "periwinkle_plant_02_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/periwinkle_plant/periwinkle_plant_2k.gltf",
+     "node": "periwinkle_plant_03_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/periwinkle_plant/periwinkle_plant_2k.gltf",
+     "node": "periwinkle_plant_04_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/periwinkle_plant/periwinkle_plant_2k.gltf",
+     "node": "periwinkle_plant_05_LOD0",
+     "lod": {
+      "end": 140
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/dandelion_01/dandelion_01_2k.gltf",
+     "node": "dandelion_01_a_LOD0",
+     "lod": {
+      "end": 140
+     },
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/dandelion_01/dandelion_01_2k.gltf",
+     "node": "dandelion_01_b_LOD0",
+     "lod": {
+      "end": 140
+     },
+     "weight": 0.6
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/dandelion_01/dandelion_01_2k.gltf",
+     "node": "dandelion_01_c_LOD0",
+     "lod": {
+      "end": 140
+     },
+     "weight": 0.6
+    }
+   ]
+  },
+  "flowers": {
+   "label": "Flowers",
+   "category": "plant",
+   "wind": true,
+   "variants": [
+    {
+     "patch": {
+      "kind": "flower_clump",
+      "per_m2": 10,
+      "margin": 0.05
+     }
+    },
+    {
+     "patch": {
+      "kind": "flower_clump",
+      "per_m2": 16,
+      "margin": 0.1
+     }
+    }
+   ]
+  },
+  "fern": {
+   "label": "Fern",
+   "category": "plant",
+   "wind": true,
+   "yaw": "random",
+   "scale_jitter": 0.2,
+   "tint_jitter": 0.08,
+   "scatter": {
+    "shadows": false,
+    "scale": [
+     0.8,
+     1.4
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_a",
+     "lod": {
+      "end": 200
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_b",
+     "lod": {
+      "end": 200
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_c",
+     "lod": {
+      "end": 200
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_d",
+     "lod": {
+      "end": 200
+     }
+    }
+   ]
+  },
+  "undergrowth_plant": {
+   "label": "Undergrowth",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": true,
+   "tint_jitter": 0.1,
+   "scatter": {
+    "shadows": false,
+    "scale": [
+     1.2,
+     2.2
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/nettle_plant/nettle_plant_2k.gltf",
+     "node": "nettle_plant_tall_a_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/nettle_plant/nettle_plant_2k.gltf",
+     "node": "nettle_plant_tall_b_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/nettle_plant/nettle_plant_2k.gltf",
+     "node": "nettle_plant_medium_a_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/nettle_plant/nettle_plant_2k.gltf",
+     "node": "nettle_plant_medium_b_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/weed_plant_02/weed_plant_02_2k.gltf",
+     "node": "weed_plant_02_a_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/weed_plant_02/weed_plant_02_2k.gltf",
+     "node": "weed_plant_02_b_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/weed_plant_02/weed_plant_02_2k.gltf",
+     "node": "weed_plant_02_c_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_a",
+     "lod": {
+      "end": 150
+     },
+     "weight": 1.5
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_b",
+     "lod": {
+      "end": 150
+     },
+     "weight": 1.5
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_c",
+     "lod": {
+      "end": 150
+     },
+     "weight": 1.5
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fern_02/fern_02_2k.gltf",
+     "node": "fern_02_d",
+     "lod": {
+      "end": 150
+     },
+     "weight": 1.5
+    }
+   ]
+  },
+  "undergrowth": {
+   "label": "Undergrowth",
+   "category": "plant",
+   "wind": true,
+   "variants": [
+    {
+     "patch": {
+      "kind": "undergrowth_plant",
+      "per_m2": 7,
+      "margin": 0.04
+     }
+    }
+   ]
+  },
+  "sapling": {
+   "label": "Sapling",
+   "category": "plant",
+   "wind": true,
+   "yaw": "random",
+   "scale_jitter": 0.2,
+   "tint_jitter": 0.06,
+   "scatter": {
+    "shadows": true,
+    "scale": [
+     0.8,
+     1.6
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
+     "node": "pine_sapling_small_a",
+     "lod": {
+      "end": 220
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
+     "node": "pine_sapling_small_b",
+     "lod": {
+      "end": 220
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/pine_sapling_small/pine_sapling_small_2k.gltf",
+     "node": "pine_sapling_small_c",
+     "lod": {
+      "end": 220
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
+     "node": "fir_sapling_a",
+     "lod": {
+      "end": 220
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
+     "node": "fir_sapling_b",
+     "lod": {
+      "end": 220
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/fir_sapling/fir_sapling_2k.gltf",
+     "node": "fir_sapling_c",
+     "lod": {
+      "end": 220
+     }
+    }
+   ]
+  },
+  "moss_tuft": {
+   "label": "Moss",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": false,
+   "scatter": {
+    "shadows": false,
+    "scale": [
+     2.5,
+     5.0
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/moss_01/moss_01_2k.gltf",
+     "node": "moss_01_a_LOD0",
+     "lod": {
+      "end": 60
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/moss_01/moss_01_2k.gltf",
+     "node": "moss_01_c_LOD0",
+     "lod": {
+      "end": 60
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/moss_01/moss_01_2k.gltf",
+     "node": "moss_01_d_LOD0",
+     "lod": {
+      "end": 60
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/moss_01/moss_01_2k.gltf",
+     "node": "moss_01_tall_a_LOD0",
+     "lod": {
+      "end": 60
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/moss_01/moss_01_2k.gltf",
+     "node": "moss_01_tall_b_LOD0",
+     "lod": {
+      "end": 60
+     }
+    }
+   ]
+  },
+  "pebble": {
+   "label": "Pebble",
+   "category": "ground_cover",
+   "internal": true,
+   "scatter": {
+    "shadows": false,
+    "scale": [
+     0.6,
+     1.6
+    ]
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/stone_01/stone_01_2k.gltf",
+     "lod": {
+      "end": 70
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_07/rock_07_2k.gltf",
+     "lod": {
+      "end": 70
+     },
+     "weight": 0.6
+    }
+   ]
+  },
+  "mossy_rock": {
+   "label": "Mossy rock",
+   "category": "rock",
+   "yaw": "random",
+   "scale_jitter": 0.15,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock01",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock02",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock04",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/rock_moss_set_01/rock_moss_set_01_4k.gltf",
+     "node": "rock_moss_set_01_rock05",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     },
+     "y_offset": -0.04
+    }
+   ]
+  },
+  "fallen_tree": {
+   "label": "Fallen tree",
+   "category": "deadwood",
+   "yaw": "flip",
+   "scale_jitter": 0.08,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/dead_tree_trunk_02/dead_tree_trunk_02_4k.gltf",
+     "collision": "box",
+     "lod": {
+      "end": 320
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/root_cluster_01/root_cluster_01_2k.gltf",
+     "collision": "box",
+     "lod": {
+      "end": 300
+     },
+     "weight": 0.5
+    }
+   ]
+  },
+  "coast_rocks": {
+   "label": "Shore rocks",
+   "category": "rock",
+   "yaw": "random",
+   "scale_jitter": 0.1,
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/coast_rocks_05/coast_rocks_05_2k.gltf",
+     "collision": "box",
+     "lod": {
+      "end": 320,
+      "bias": 0.7
+     }
+    }
+   ]
+  },
+  "pool": {
+   "label": "Pool",
+   "category": "water",
+   "dress": "water",
+   "water": "pool",
+   "yaw": "random",
+   "variants": [
+    {
+     "scene": "res://game/env/water/pool.tscn",
+     "footprint_m": [
+      1.0,
+      1.0
+     ],
+     "fit": "stretch",
+     "y_offset": 0.02,
+     "collision": "none"
+    }
+   ]
+  },
+  "field_grass": {
+   "label": "Meadow grass",
+   "category": "ground_cover",
+   "internal": true,
+   "wind": true,
+   "tint_jitter": 0.1,
+   "scatter": {
+    "shadows": false,
+    "chunk_m": 12
+   },
+   "variants": [
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_a_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_b_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_01/grass_medium_01_2k.gltf",
+     "node": "grass_medium_01_tall_c_LOD0",
+     "lod": {
+      "end": 150
+     }
+    },
+    {
+     "scene": "res://assets/hq/polyhaven/grass_medium_02/grass_medium_02_2k.gltf",
+     "node": "grass_medium_02_c",
+     "lod": {
+      "end": 150
+     },
+     "weight": 0.5
+    }
+   ]
+  },
+  "stalagmite": {
+   "label": "Stalagmites",
+   "category": "cave",
+   "yaw": "random",
+   "scale_jitter": 0.12,
+   "variants": [
+    {
+     "scene": "res://game/env/nature/cave_stalagmites.tscn",
+     "footprint_m": [
+      0.95,
+      0.95
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 220
+     }
+    }
+   ]
+  },
+  "crystal_cluster": {
+   "label": "Glowing crystals",
+   "category": "cave",
+   "yaw": "random",
+   "scale_jitter": 0.1,
+   "variants": [
+    {
+     "scene": "res://game/env/nature/cave_crystals.tscn",
+     "footprint_m": [
+      0.8,
+      0.8
+     ],
+     "collision": "box",
+     "lod": {
+      "end": 220,
+      "shadows": false
+     }
+    }
+   ]
+  },
+  "glow_mushrooms": {
+   "label": "Glowing mushrooms",
+   "category": "cave",
+   "yaw": "random",
+   "scale_jitter": 0.1,
+   "variants": [
+    {
+     "scene": "res://game/env/nature/cave_mushrooms.tscn",
+     "footprint_m": [
+      0.75,
+      0.75
+     ],
+     "collision": "none",
+     "lod": {
+      "end": 180,
+      "shadows": false
+     }
+    }
+   ]
+  }
+ }
 }

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/gothic_statue/gothic_statue_2k.gltf" id="1_m"]
+
+[node name="statue_figure" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(1.00581, 0, 0, 0, 1.00581, 0, 0, 0, 1.00581, 0.0447237, 0.0160127, 0.409876)

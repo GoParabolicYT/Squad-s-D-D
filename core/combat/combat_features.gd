@@ -173,3 +173,45 @@ static func uses_left(state: Dictionary, c: Dictionary, feature_id: String) -> D
 static func second_wind_formula(state: Dictionary, c: Dictionary) -> String:
 	var lvl := class_level(state, c, "fighter")
 	return "1d10+%d" % lvl if lvl > 0 else ""
+
+
+# ------------------------------------------------------------------------------------------------ monster traits
+# Relentless (a boar), Charge (a boar's tusk after 20 ft straight) and Pounce (a panther's claw after 20 ft).
+
+## Relentless: the most damage it can take and stay up at 1 HP (once per rest), or 0 when it hasn't the trait.
+static func relentless_max(c: Dictionary) -> int:
+	for tv: Variant in _traits(c):
+		var td: Dictionary = tv
+		if String(td.get("name", "")).to_lower().begins_with("relentless"):
+			var m := RegEx.create_from_string("takes (\\d+) damage or less").search(String(td.get("text", "")))
+			return int(m.get_string(1)) if m != null else 0
+	return 0
+
+
+## Charge or Pounce after a hit with the named attack: {"kind": "charge" | "pounce", "attack", "damage"
+## ("1d6 slashing" or ""), "dc", "ability", "condition", "text"}, or {} when it doesn't apply.
+static func charge_for(c: Dictionary, action_name: String) -> Dictionary:
+	for tv: Variant in _traits(c):
+		var td: Dictionary = tv
+		var n := String(td.get("name", "")).to_lower()
+		if not (n == "charge" or n == "pounce"):
+			continue
+		var text := String(td.get("text", ""))
+		var atk := RegEx.create_from_string("hits (?:it|a target|the target|that target)? ?with an? (\\w+) attack").search(text)
+		if atk == null or atk.get_string(1).to_lower() != action_name.to_lower():
+			continue
+		var out := {"kind": n, "attack": atk.get_string(1), "text": text, "damage": "", "dc": 0, "ability": "str", "condition": "prone"}
+		var dm := RegEx.create_from_string("extra \\d+ \\((\\d+d\\d+(?: ?[+-] ?\\d+)?)\\) (\\w+) damage").search(text)
+		if dm != null:
+			out["damage"] = "%s %s" % [dm.get_string(1).replace(" ", ""), dm.get_string(2)]
+		var sv := RegEx.create_from_string("DC (\\d+) (\\w+) saving throw").search(text)
+		if sv != null:
+			out["dc"] = int(sv.get_string(1))
+			out["ability"] = String({"strength": "str", "dexterity": "dex", "constitution": "con"}.get(sv.get_string(2).to_lower(), "str"))
+		return out
+	return {}
+
+
+static func _traits(c: Dictionary) -> Array:
+	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
+	return st.get("traits", []) if st.get("traits") is Array else []

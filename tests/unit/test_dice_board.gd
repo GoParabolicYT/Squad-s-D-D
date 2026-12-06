@@ -176,12 +176,12 @@ func test_quality_tiers_switch_the_costly_parts() -> void:
 	await tree.process_frame
 
 
-## The felt's fur: shell layers on Medium (4) and up (12 on High, 16 on Ultra), none on Low (the flat cloth keeps its
+## The felt's fur: shell layers on Medium (4) and up (8 on High, 16 on Ultra), none on Low (the flat cloth keeps its
 ## sheen and fibre normals), only for felt and velvet linings, never casting shadows, and shown only once the
 ## fibre map is baked (there's nothing to bake with on the headless runner).
 func test_the_felt_has_a_pile_on_medium_and_up() -> void:
 	var board := _board()
-	var want := {"low": 0, "medium": 4, "high": 12, "ultra": 16}
+	var want := {"low": 0, "medium": 4, "high": 8, "ultra": 16}
 	for tier: String in want:
 		board.set_quality(tier)
 		var layers := int(want[tier])

@@ -48,7 +48,7 @@ func start(area: Rect2, w: Dictionary) -> int:
 	var h := _next
 	_next += 1
 	var st := {"area": area, "w": w.duplicate(true), "emitters": [], "drips": [], "pending": [], "window": Rect2(), "floor": 0.0,
-		"next_strike": 0.0}
+		"next_strike": 0.0, "view_k": 1.0}
 	_all[h] = st
 	_build(st)
 	return h
@@ -129,15 +129,21 @@ func _build(st: Dictionary) -> void:
 
 
 func _add_emitter(st: Dictionary, layer: Dictionary, beam: Dictionary) -> void:
-	var count := _count(st, layer, beam)
-	if count <= 0:
+	var most := _count(st, layer, beam, 1.0)
+	if most <= 0 or _count(st, layer, beam) <= 0:
 		return
+	# Room for the heaviest this weather can get (set_weather turns it up without new emitters); a dense
+	# layer (heavy rain) is split over several 1024-particle emitters.
+	var parts := ceili(float(most) / 1024.0)
+	for i in parts:
+		_add_part(st, layer, beam, parts, mini(1024, ceili(float(most) / float(parts))))
+
+
+func _add_part(st: Dictionary, layer: Dictionary, beam: Dictionary, parts: int, room: int) -> void:
 	var mat := String(layer.get("mat", "add.glow.cam"))
-	# Room for the heaviest this weather can get, so set_weather can turn it up without a new emitter.
-	var p := player.pool.particles(_count(st, layer, beam, 1.0), mat)
-	var e := {"layer": layer, "node": p, "beam": beam, "count": count}
+	var p := player.pool.particles(room, mat)
+	var e := {"layer": layer, "node": p, "beam": beam, "parts": parts}
 	(st["emitters"] as Array).append(e)
-	p.amount_ratio = float(count) / float(p.amount)
 	var life := float(layer.get("life", 2.0))
 	p.lifetime = life
 	p.explosiveness = 0.0
@@ -161,7 +167,7 @@ func _tune(st: Dictionary, e: Dictionary) -> void:
 	var beam: Dictionary = e["beam"]
 	var w: Dictionary = st["w"]
 	var k := clampf(float(w.get("intensity", 0.6)), 0.05, 1.0)
-	var count := _count(st, layer, beam)
+	var count := ceili(float(_count(st, layer, beam)) / float(e.get("parts", 1)))
 	p.amount_ratio = clampf(float(count) / float(p.amount), 0.0, 1.0)
 	var win: Rect2 = st["window"]
 	var ground := float(st["floor"])
@@ -195,7 +201,7 @@ func _tune(st: Dictionary, e: Dictionary) -> void:
 		&"speed": Vector2(minf(v_lo.length(), v_hi.length()), maxf(v_lo.length(), v_hi.length())), &"speed_scale": 1.0,
 		&"up_bias": 0.0, &"gravity": float(layer.get("grav", 0.0)), &"drag": float(layer.get("drag", 0.0)),
 		&"turbulence": float(layer.get("turb", 0.0)) * (0.6 + 0.6 * float(w.get("wind", 0.3))), &"turb_scale": float(layer.get("turb_scale", 1.0)),
-		&"swirl": 0.0, &"attract": 0.0, &"size": _vec2(layer, "sz", Vector2(0.02, 0.04)), &"size_in": float(layer.get("grow", 0.04)),
+		&"swirl": 0.0, &"attract": 0.0, &"size": _size(st, layer, Vector2(0.02, 0.04)), &"size_in": float(layer.get("grow", 0.04)),
 		&"size_end": float(layer.get("end", 1.0)), &"stretch": float(layer.get("stretch", 0.0)), &"spin": float(layer.get("spin", 0.0)),
 		&"align": int(info.get("billboard", 0)),
 		&"color_a": _colour(cols, 0), &"color_b": _colour(cols, 1), &"color_c": _colour(cols, 2), &"color_mid": 0.5,
@@ -221,7 +227,7 @@ func _count(st: Dictionary, layer: Dictionary, beam: Dictionary, intensity: floa
 	if not beam.is_empty():
 		share = clampf(float(beam.get("radius", 1.0)) * float(beam.get("radius", 1.0)) * PI * float(beam.get("height", 3.0)) / 60.0, 0.05, 1.0)
 	var curve := pow(k, 1.3) if bool(layer.get("splash", false)) else lerpf(0.18, 1.0, k)
-	return clampi(roundi(n * share * curve), 0, 1024)
+	return clampi(roundi(n * share * curve), 0, 8192)
 
 
 ## Cave drips: a few fixed spots under the ceiling, each a drop that falls and a ripple where it lands.
@@ -319,14 +325,39 @@ func _follow(st: Dictionary, force: bool) -> void:
 		clampf(focus.y, area.position.y + size.y * 0.5, area.end.y - size.y * 0.5))
 	var win := Rect2(c - size * 0.5, size)
 	var old: Rect2 = st["window"]
-	if not force and old.size == win.size and old.get_center().distance_to(win.get_center()) < 2.0:
+	var vk := _view_k(focus)
+	var old_vk := float(st.get("view_k", 1.0))
+	if not force and old.size == win.size and old.get_center().distance_to(win.get_center()) < 2.0 and absf(vk - old_vk) < old_vk * 0.12:
 		return
 	st["window"] = win
+	st["view_k"] = vk
 	st["floor"] = player.ground_at(Vector3(c.x, player.floor_y + 4.0, c.y))
 	if not force:
 		for e: Dictionary in st["emitters"]:
 			if (e["beam"] as Dictionary).is_empty():
 				_tune(st, e)
+
+
+## How much bigger the specks are drawn from far away: 1 up close (VIEW_NEAR_M), up to VIEW_K_MAX at table
+## distance, so rain and snow stay a few pixels wide on screen instead of vanishing when the camera pulls back.
+const VIEW_NEAR_M := 7.0
+const VIEW_K_MAX := 3.0
+
+
+func _view_k(focus: Vector2) -> float:
+	var cam := player._camera()
+	if cam == null or not cam.is_inside_tree():
+		return 1.0
+	var d := cam.global_position.distance_to(Vector3(focus.x, player.floor_y, focus.y))
+	return clampf(d / VIEW_NEAR_M, 1.0, VIEW_K_MAX)
+
+
+## A layer's speck size [min, max] scaled for the view (big things such as fog banks keep their size).
+func _size(st: Dictionary, layer: Dictionary, fallback: Vector2) -> Vector2:
+	var sz := _vec2(layer, "sz", fallback)
+	if sz.y >= 0.5:
+		return sz
+	return sz * float(st.get("view_k", 1.0))
 
 
 func _focus(area: Rect2) -> Vector2:

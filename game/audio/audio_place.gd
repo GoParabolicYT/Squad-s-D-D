@@ -40,9 +40,9 @@ static func resolve(state: Dictionary, mix: Dictionary) -> Dictionary:
 	out["time"] = time_of_day(state, sp, map, cfg)
 	var envs: Dictionary = cfg.get("envs", {})
 	var env: Dictionary = envs.get(String(out["env"]), envs.get(String(cfg.get("default_env", "field")), {}))
-	out["outdoor"] = bool(env.get("outdoor", true))
-	out["ambience"] = _by_time(env.get("ambience", ""), String(out["time"]))
-	out["music"] = _by_time(env.get("music", ""), String(out["time"]))
+	out["outdoor"] = bool(env.get("outdoor", true)) and not SkyMath.indoors(String(PowersModule.sky_entry(state, sp).get("region", "")))
+	out["ambience"] = _by_time(env.get("ambience", ""), String(out["time"]), sp)
+	out["music"] = _by_time(env.get("music", ""), String(out["time"]), sp)
 	if sp != OVERLAND:
 		var w := PowersModule.weather(state, sp)
 		out["weather"] = String(w.get("kind", ""))
@@ -52,6 +52,11 @@ static func resolve(state: Dictionary, mix: Dictionary) -> Dictionary:
 		out["combat_kind"] = combat_kind(state, mix.get("combat_kinds", {}))
 		out["intense"] = is_intense(state, mix.get("combat_kinds", {}))
 	return out
+
+
+## Is a fight on? (for the soundboard: a music pick made during a fight is for fights there)
+static func in_combat(state: Dictionary) -> bool:
+	return CombatState.is_active(state)
 
 
 ## The kind of place a map is ("tavern", "cellar", "field"...), from audio_mix.json "places".
@@ -204,16 +209,20 @@ static func _foe_text(c: Dictionary) -> String:
 	return " ".join([String(c.get("monster", "")), String(c.get("name", "")), String(c.get("group", "")), String(stat.get("name", "")), type_text]).to_lower()
 
 
-## A value that may be one thing or {"day": .., "night": ..}.
-static func _by_time(v: Variant, time: String) -> String:
-	if v is Dictionary:
-		var d: Dictionary = v
-		return String(d.get(time, d.get("day", "")))
-	return String(v) if v != null else ""
+## A value that may be one thing, a list of alternatives, or {"day": .., "night": ..} of those. Of a list, each
+## place gets its own pick (by its id, so every PC picks the same one): two meadows at night needn't sound alike.
+static func _by_time(v: Variant, time: String, place_id: String = "") -> String:
+	var x: Variant = v
+	if x is Dictionary:
+		x = (x as Dictionary).get(time, (x as Dictionary).get("day", ""))
+	if x is Array:
+		var a: Array = x
+		return String(a[absi(place_id.hash()) % a.size()]) if not a.is_empty() else ""
+	return String(x) if x != null else ""
 
 
-## The sky's phase for `space` from PowersModule's state, when the sky cycles exist: "night", "day", "dawn"...
-## Accepts {"sky": {map or "*": {"phase"} | {"hour"}}} or {"time": {"phase"} | {"hour"}}; "" when unknown.
+## The sky's phase for `space` from PowersModule's sky (powers.sky.*: {"sky": {map: {"hour", "region"...}}}):
+## "night", "dawn", "day", "dusk" (SkyMath.phase_of); "" when the DM hasn't set a sky for that map.
 static func _sky_phase(state: Dictionary, space_id: String) -> String:
 	var root := PowersModule.root(state)
 	var entry: Variant = null
@@ -228,6 +237,5 @@ static func _sky_phase(state: Dictionary, space_id: String) -> String:
 	if e.has("phase"):
 		return String(e["phase"]).to_lower()
 	if e.has("hour"):
-		var h := float(e["hour"])
-		return "night" if h < 5.0 or h >= 20.0 else "day"
+		return SkyMath.phase_of(float(e["hour"]))
 	return ""

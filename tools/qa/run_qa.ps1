@@ -13,6 +13,7 @@
 #>
 param(
   [string]$Sizes = "1366x768,3840x2160",
+  [string]$UiScales = "1.0",            # interface sizes for the UI tour, e.g. "1.0,1.5" (phase 12 glitch sweep: 1080p, 1440p and 4K at 100 % and 150 %)
   [string]$Godot = $env:LANTERN_GODOT
 )
 $ErrorActionPreference = "Continue"
@@ -81,7 +82,7 @@ if ($l -match "LOADFAIL" -or $l -notmatch "failures: 0") { $fail = $true }
 if ($quietEnd) {
   $summary.Add("UI TOUR    : SKIPPED (quiet window until $($quietEnd.ToString('HH:mm')), docs/qa/quiet_windows.json): run it again after the window")
 } else {
-  $env:SHOT_DIR = "$out\shots"; $env:SHOT_SIZES = $Sizes
+  $env:SHOT_DIR = "$out\shots"; $env:SHOT_SIZES = $Sizes; $env:SHOT_UI_SCALES = $UiScales
   $rc = Run-Godot @("--path","`"$mirror`"","res://tools/qa/ui_tour.tscn","--","--profile=test-qa") "tour.txt"
   $tour = Get-Content "$out\tour.txt"
   $o = ($tour | Select-String "OFFSCREEN").Count; $x = ($tour | Select-String "TEXT_OVERFLOW|BUTTON_TEXT_CLIPPED").Count

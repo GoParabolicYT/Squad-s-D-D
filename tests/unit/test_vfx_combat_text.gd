@@ -211,3 +211,45 @@ func test_every_damage_type_has_a_glyph_and_colour() -> void:
 		vfx.numbers.damage(Vector3.ZERO, 5, t)
 	vfx.numbers.advance(0.1)
 	assert_eq(vfx.numbers.active(), VfxCombatText.DAMAGE_TYPES.size())
+
+
+func test_roll_outcomes_show_over_the_roller() -> void:
+	vfx.play_roll_outcome(&"nat20", "fighter", {"roll_type": "dm_asked", "label": "Perception", "total": 21})
+	assert_eq(String(vfx.last_recipe["kind"]), "roll_nat20")
+	var snap := vfx.numbers.snapshot()
+	assert_eq(String(snap[0]["text"]), "NATURAL 20")
+	assert_eq(String(snap[0]["style"]), "crit", "a natural 20 gets the big punch")
+	assert_true((snap[0]["tags"] as Array).has("PERCEPTION 21"))
+	for o: StringName in [&"nat1", &"success", &"fail"]:
+		vfx.play_roll_outcome(o, "orc", {"roll_type": "combat"})
+		assert_eq(String(vfx.last_recipe["kind"]), "roll_" + String(o))
+		assert_eq(String(vfx.last_recipe["warning"]), "", String(o))
+	vfx.numbers.clear()
+	vfx.stop_all()
+	var before := vfx.active_effects()
+	vfx.play_roll_outcome(&"neutral", "orc", {"label": "Stealth", "total": 14})
+	assert_eq(_texts(), ["STEALTH 14"] as Array[String], "a hidden DC shows only the total")
+	assert_eq(vfx.active_effects(), before, "and no success or fail look")
+	_run_all()
+	assert_eq(vfx.pool.in_use(), 0)
+
+
+func test_roll_outcome_from_the_dice_tray() -> void:
+	vfx.play_roll_outcome_from({"crit": true, "kind": "attack", "result": "success", "total": 25, "label": "Longsword", "roller": "fighter"})
+	assert_eq(String(vfx.last_recipe["kind"]), "roll_nat20")
+	vfx.play_roll_outcome_from({"crit": true, "kind": "damage", "result": "", "total": 18, "roller": "fighter"})
+	assert_eq(String(vfx.last_recipe["kind"]), "roll_nat20", "critical damage is no natural 20: nothing new played")
+	vfx.play_roll_outcome_from({"fumble": true, "kind": "save", "result": "failure", "roller": "orc"})
+	assert_eq(String(vfx.last_recipe["kind"]), "roll_nat1")
+	vfx.play_roll_outcome_from({"kind": "skill", "result": "failure", "roller": "orc", "requested": true})
+	assert_eq(String(vfx.last_recipe["kind"]), "roll_fail")
+	vfx.enabled = false
+	vfx.numbers.clear()
+	vfx.play_roll_outcome_from({"kind": "check", "result": "success", "roller": "orc", "label": "Athletics", "total": 16})
+	assert_eq(_texts(), ["SUCCESS"] as Array[String], "words still show with effects off")
+
+
+func _run_all() -> void:
+	for i in 200:
+		vfx.advance(0.05)
+		vfx.numbers.advance(0.05)

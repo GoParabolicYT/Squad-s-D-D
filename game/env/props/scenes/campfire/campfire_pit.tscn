@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/stone_fire_pit/stone_fire_pit_2k.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/campfire_logs/campfire_logs.gltf" id="2_m"]
+
+[node name="campfire_pit" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.72489, 0, 0, 0, 0.72489, 0, 0, 0, 0.72489, 0.00874821, 0.14021, -0.00123831)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+
+[node name="Flame0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.1459, 0.0000)
+metadata/flame = true

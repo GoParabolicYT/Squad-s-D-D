@@ -33,7 +33,7 @@ quick-start guides. Updated 2026-12-06 05:10.
 
 | What | Command |
 |---|---|
-| Unit tests (private mirror) | `bash tools/dev/mirror_test.sh release --filter=test_release` (32 tests), then `--filter=test_dm_pack` (10) |
+| Unit tests (private mirror) | `bash tools/dev/mirror_test.sh release --filter=test_release` (24 tests), then `--filter=test_dm_pack` (10) |
 | Full build | `powershell -ExecutionPolicy Bypass -File tools\release\build.ps1` (about 6 min with an imported mirror; output in `Documents\Lantern Builds`) |
 | End-to-end proof | `powershell -ExecutionPolicy Bypass -File tools\release\smoke_install.ps1 -DmPack "<pack>"` (install, boot, DM pack models, minis' clips, uninstall) |
 | DM pack | `python -I tools/release/make_dm_pack.py "<folder outside the repo>"` |

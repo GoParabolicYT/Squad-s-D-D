@@ -28,10 +28,10 @@ const W_REST := 1.0
 const SUGGEST := {
 	"player_fight": ["combat.my_turn", "combat.whats_left", "combat.player_attack", "dice.roll_from_sheet", "combat.end_my_turn", "story.whisper_dm", "heroes.cast_spell"],
 	"player_table": ["heroes.find_my_sheet", "table.move_token", "dice.roll_from_sheet", "story.whisper", "combat.plan_turn", "table.go_to_my_hero", "world.open_door", "heroes.level_up"],
-	"player": ["setup.join_game", "setup.lobby_pick_hero", "setup.join_rejoin", "setup.ts_friend_cant_connect", "settings.slow_game", "heroes.find_my_sheet"],
+	"player": ["setup.join_game", "setup.ts_cant_join", "setup.lobby_pick_hero", "setup.join_rejoin", "setup.ts_friend_cant_connect", "settings.slow_game", "heroes.find_my_sheet"],
 	"dm_fight": ["combat.run_monster", "combat.deal_damage", "combat.next_turn", "combat.rewind", "combat.add_midfight", "combat.end_fight", "combat.xp"],
 	"dm_table": ["table.import_map", "combat.start_fight", "combat.add_monsters", "world.change_weather", "world.change_light", "table.undo", "world.teleport_party", "world.load_interiors", "setup.time_machine_restore"],
-	"dm": ["setup.host_game", "setup.share_code", "setup.lobby_start_session", "setup.lobby_let_in", "setup.ts_friend_cant_connect", "setup.time_machine_open"],
+	"dm": ["setup.host_game", "setup.ts_cant_host", "setup.share_code", "setup.lobby_start_session", "setup.lobby_let_in", "setup.ts_friend_cant_connect", "setup.time_machine_open"],
 }
 
 var topics: Array[Dictionary] = []

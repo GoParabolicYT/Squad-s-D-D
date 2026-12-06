@@ -499,31 +499,128 @@
       "status": "ready"
     },
     {
-      "id": "heroes.export_print",
-      "title": "Export or print my character",
+      "id": "heroes.hero_save_location",
+      "title": "Where is my hero saved?",
       "roles": "both",
       "category": "Your sheet",
       "keywords": [
-        "export",
-        "print",
-        "pdf",
+        "where is my save",
         "save file",
-        "share character",
-        "backup",
-        "download character",
-        "copy character"
+        "saved where",
+        "local copy",
+        "character file",
+        "appdata",
+        "hero saved",
+        "my files",
+        "lost my character"
       ],
-      "summary": "On the sheet's top bar, \"Export\" saves a .lantern.json file anyone can import; \"Print view\" opens a printable page in your browser.",
+      "summary": "Heroes you make away from a table save themselves on your PC in %APPDATA%\\Lantern\\characters; at a table, the DM's PC keeps the table's copy of every hero.",
       "steps": [
-        "Open the sheet.",
-        "Click \"Export\": a message shows where the file was saved (the exports folder).",
-        "Share that file; others add it with \"Import\" on the Characters screen.",
-        "Click \"Print view\" to open the sheet in your browser, then print it from there."
+        "Away from a table (Main menu ▸ \"Characters\"), every change saves by itself on your PC.",
+        "Those copies live in %APPDATA%\\Lantern\\characters, one folder per hero; older versions are kept too.",
+        "At a table, your changes are saved by the DM's PC, which holds the table's copy of every hero.",
+        "Files you make with \"Export\" go to %APPDATA%\\Lantern\\exports.",
+        "To open the folder: press Windows+R, type %APPDATA%\\Lantern and press Enter."
       ],
-      "where": "Character sheet ▸ top bar ▸ Export / Print view",
+      "where": "%APPDATA%\\Lantern\\characters",
+      "tip": "Keep your own backup of a hero you play at a table: \"Export\" on the sheet.",
       "status": "ready",
       "see_also": [
-        "heroes.party_screen"
+        "heroes.backup_hero",
+        "heroes.restore_hero"
+      ]
+    },
+    {
+      "id": "heroes.backup_hero",
+      "title": "Back up my hero (Export or print)",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "backup",
+        "back up",
+        "export",
+        "save a copy",
+        "keep a copy",
+        "print",
+        "pdf",
+        "share character",
+        "download character"
+      ],
+      "summary": "On your sheet's top bar, click \"Export\": a .lantern.json copy of the hero is saved in %APPDATA%\\Lantern\\exports; \"Print view\" makes a paper copy.",
+      "steps": [
+        "Open your sheet (\"Sheet\" on the table's top bar, or Main menu ▸ \"Characters\" ▸ \"Open sheet\").",
+        "Click \"Export\" on the top bar; the message shows where the file went.",
+        "Copy that file somewhere safe: a USB stick, your cloud folder, or a message to yourself.",
+        "Click \"Print view\" for a page you can print from your browser."
+      ],
+      "where": "Character sheet ▸ top bar ▸ Export",
+      "tip": "Export after each session, so a backup is never more than one session old.",
+      "status": "ready",
+      "see_also": [
+        "heroes.restore_hero",
+        "heroes.hero_save_location"
+      ]
+    },
+    {
+      "id": "heroes.restore_hero",
+      "title": "Restore my hero from a backup",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "restore",
+        "import",
+        "load backup",
+        "get my character back",
+        "recover hero",
+        "lost hero",
+        "bring back",
+        "load character"
+      ],
+      "summary": "Main menu ▸ \"Characters\" ▸ \"Import\": paste the contents of your exported .lantern.json file and click \"Import\".",
+      "steps": [
+        "Open your backup file (the .lantern.json) in Notepad, press Ctrl+A, then Ctrl+C.",
+        "On the main menu, click \"Characters\", then \"Import\" on the top bar.",
+        "Paste the text into the box (Ctrl+V) and click \"Import\".",
+        "The hero comes back as a new copy; \"Open sheet\" to check it."
+      ],
+      "where": "Main menu ▸ Characters ▸ Import",
+      "show_me": {
+        "screen": "menu",
+        "control": "Characters"
+      },
+      "tip": "A hero at the DM's table is the DM's to replace: send them the file and ask.",
+      "status": "ready",
+      "see_also": [
+        "heroes.backup_hero",
+        "heroes.save_buttons"
+      ]
+    },
+    {
+      "id": "heroes.save_buttons",
+      "title": "Save, Back up and one-step Restore for my heroes",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "save button",
+        "back up button",
+        "restore backup",
+        "autosave",
+        "save my game",
+        "local backup",
+        "save notes",
+        "never lose"
+      ],
+      "summary": "Automatic copies of your table heroes and notes on your own PC, Save and Back up buttons for everyone, and restoring in two clicks are being built.",
+      "steps": [
+        "Meanwhile, click \"Export\" on your sheet after each session to keep a copy.",
+        "Copy your private notes (sheet ▸ \"Notes\") somewhere safe too.",
+        "To restore, use Main menu ▸ \"Characters\" ▸ \"Import\" with that file."
+      ],
+      "where": "Character sheet ▸ top bar",
+      "status": "coming",
+      "see_also": [
+        "heroes.backup_hero",
+        "heroes.restore_hero"
       ]
     },
     {
@@ -651,34 +748,6 @@
       "status": "ready",
       "see_also": [
         "heroes.finish_draft"
-      ]
-    },
-    {
-      "id": "heroes.waiting_for_dm",
-      "title": "My change is waiting for the DM (approvals)",
-      "roles": "both",
-      "category": "Your sheet",
-      "keywords": [
-        "waiting for the dm",
-        "approval",
-        "approve",
-        "decline",
-        "pending",
-        "request",
-        "needs dm",
-        "not applied"
-      ],
-      "summary": "At tables where the DM approves changes, yours waits in a \"Waiting for the DM\" card until the DM clicks \"Approve\" or \"Decline\".",
-      "steps": [
-        "Make the change as usual; it shows in the \"Waiting for the DM\" card at the top of the sheet.",
-        "DM: open that hero's sheet and click \"Approve\" or \"Decline\" on each request.",
-        "Approved changes apply at once; declined ones are dropped.",
-        "If you see \"That request no longer fits\", decline it and ask again."
-      ],
-      "where": "Character sheet ▸ Waiting for the DM",
-      "status": "ready",
-      "see_also": [
-        "heroes.who_can_edit"
       ]
     },
     {
@@ -1380,8 +1449,7 @@
       "where": "Character sheet ▸ Inventory",
       "status": "ready",
       "see_also": [
-        "heroes.cant_edit_sheet",
-        "heroes.waiting_for_dm"
+        "heroes.cant_edit_sheet"
       ]
     },
     {
@@ -1749,38 +1817,11 @@
       ],
       "where": "Character sheet ▸ Rest… ▸ The whole party rests",
       "keys": "Ctrl+Z",
-      "tip": "Resting doesn't move the world clock: add the time on the Command Center's Calendar.",
+      "tip": "Resting doesn't move the world clock (and the Calendar's rest buttons don't heal): add the time on the Calendar too.",
       "status": "ready",
       "see_also": [
         "heroes.long_rest",
         "heroes.party_screen"
-      ]
-    },
-    {
-      "id": "heroes.rest_and_clock",
-      "title": "Does resting move time, or does moving time rest us?",
-      "roles": "both",
-      "category": "Rests",
-      "keywords": [
-        "rest time",
-        "calendar rest",
-        "clock",
-        "time passes",
-        "advance time",
-        "rest doesn't heal",
-        "world clock"
-      ],
-      "summary": "No: the sheet's rest heals heroes, and the Calendar's \"Short rest\"/\"Long rest\" buttons only move the world clock. Do both.",
-      "steps": [
-        "Heal: each hero (or the DM for everyone) uses \"Rest…\" on the sheet.",
-        "Move time: the DM clicks \"Short rest\" or \"Long rest\" on the Command Center's \"Calendar\" panel.",
-        "Players see the new date in \"Journal\" ▸ \"The world\"."
-      ],
-      "where": "Character sheet ▸ Rest… / Command Center ▸ Calendar",
-      "status": "ready",
-      "see_also": [
-        "heroes.party_rest",
-        "story.advance_time"
       ]
     },
     {
@@ -2301,7 +2342,7 @@
       "tip": "The DM's version adds \"Select all\", \"Rest ▾\", \"Grant a level\" and \"Award XP…\".",
       "status": "ready",
       "see_also": [
-        "heroes.export_print",
+        "heroes.restore_hero",
         "heroes.award_xp"
       ]
     },
@@ -2319,7 +2360,8 @@
         "monster stats",
         "item info",
         "reference",
-        "rulebook"
+        "rulebook",
+        "no results"
       ],
       "summary": "Click \"Compendium\" on the table's top bar (or in the Esc menu or main menu), type in the search box, and click a result.",
       "steps": [
@@ -2336,7 +2378,8 @@
       "see_also": [
         "heroes.compendium_filters",
         "heroes.look_up_rules"
-      ]
+      ],
+      "tip": "\"Nothing matches\"? Click \"All\" and try fewer words."
     },
     {
       "id": "heroes.compendium_filters",
@@ -2399,32 +2442,6 @@
       "status": "ready",
       "see_also": [
         "heroes.conditions"
-      ]
-    },
-    {
-      "id": "heroes.compendium_nothing",
-      "title": "The compendium finds nothing",
-      "roles": "both",
-      "category": "Compendium",
-      "keywords": [
-        "nothing matches",
-        "no results",
-        "can't find spell",
-        "search not working",
-        "missing monster",
-        "empty list"
-      ],
-      "summary": "\"Nothing matches\" usually means a type filter is on or too many words: click \"All\" and try fewer words.",
-      "steps": [
-        "Click \"All\" so every type is searched.",
-        "Use fewer words (\"fire\" instead of \"fire bolt spell\").",
-        "Clear the box with its \"×\" to see everything.",
-        "\"…and N more\": type more to narrow a long list."
-      ],
-      "where": "Compendium ▸ search",
-      "status": "ready",
-      "see_also": [
-        "heroes.open_compendium"
       ]
     },
     {

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/charred_beam/charred_beam.gltf" id="1_m"]
+
+[node name="charred_beam_beam" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.73152, 0, 0, 0, 0.73152, 0, 0, 0, 0.73152, 0, 0, 0)

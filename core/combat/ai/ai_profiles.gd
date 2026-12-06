@@ -30,7 +30,7 @@ static func data() -> Dictionary:
 		_loaded = true
 		var r := JsonUtil.read_file(DATA_FILE)
 		_data = r.value if r.ok and r.value is Dictionary else {}
-		var p := JsonUtil.read_file(PRIVATE_FILE)
+		var p := JsonUtil.read_file(CampaignFiles.path("monsters/behaviour.json"))  # the DM pack's copy, else res://campaign/
 		_private = p.value if p.ok and p.value is Dictionary else {}
 		_presets = {}
 		if DirAccess.dir_exists_absolute(PRESETS_DIR):

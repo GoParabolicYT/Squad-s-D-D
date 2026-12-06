@@ -16,7 +16,7 @@
   "fumble": {"light_energy": 2.6, "light_seconds": 1.1},
   "embers": {"_doc": "DM dice only, also at rest", "amount": 10, "lifetime": 1.8},
   "outcome": {
-    "_doc": "The roll's verdict at rest (DiceTray.outcome_revealed). Cue lists: the first id the Audio director knows plays, else silence. damage_types: style is one of embers, frost, rays, smoke, bubbles, sparks, shock, drops, runes, ripple, dust.",
+    "_doc": "The roll's verdict at rest (DiceTray.outcome_revealed). Optional outcome fields read here: requested (bool, the DM asked for the roll), source (dm, combat, free), in_combat (bool). Cue lists: the first id the Audio director knows plays, else silence. damage_types: style is one of embers, frost, rays, smoke, bubbles, sparks, shock, drops, runes, ripple, dust.",
     "nat20_flash": 6.0,
     "cues": {
       "success": ["roll.success"],
@@ -26,7 +26,8 @@
     },
     "colors": {
       "success": "#ffcf6b", "failure": "#9e2a1a", "critical_damage": "#ff4a2a", "neutral": "#ebe6d9",
-      "shield": "#9cc8ff", "sand": "#ecc27a", "heart_success": "#5fe08a", "heart_failure": "#ff3b3b"
+      "shield": "#9cc8ff", "sand": "#ecc27a", "heart_success": "#5fe08a", "heart_failure": "#ff3b3b",
+      "dm_seal": "#f0a050", "combat": "#c8d0dc"
     },
     "damage_types": {
       "fire":        {"color": "#ff8a3d", "style": "embers"},

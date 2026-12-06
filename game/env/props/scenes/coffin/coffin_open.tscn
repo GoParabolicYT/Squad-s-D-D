@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/coffin_open/coffin_open.gltf" id="1_m"]
+
+[node name="coffin_open" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(4.43961e-17, 0, 0.725043, 0, 0.725043, 0, -0.725043, 0, 4.43961e-17, 0, 0, 0)

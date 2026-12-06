@@ -472,11 +472,37 @@
       "date": "2026-12-06",
       "change": "Owner request: the DM may remove any hero, and a sixth player seat is wanted (six in all) with a generic human-like hero (male or female) that can use every animation and weapon the others use; low priority. Recorded here; routed to the orchestrator."
     },
-    {"date": "2026-12-06", "change": "Owner request: idle chats (not the project updater) are paired with open work, main chat first, and cooperation is audited. Added to part 4_sync (idle pairing, cooperation audit) and to the hourly prompt."},
-    {"date": "2026-12-06", "change": "Owner request: findings worth investigating, concerning or needing a fix are messaged to the owning chat in the run that finds them (High at once, copy the orchestrator). Added routing.message_rule, routing.current_chats and an item in part 6."},
-    {"date": "2026-12-06", "change": "Took plan items D2-SYS-65 and D2-SYS-66 for the orchestrator: added tools/qa/soak.ps1 (+ soak_bot), tools/qa/rehearsal_matrix.py, docs/qa/rehearsal_runbook.md, gate row r and the performance_and_rehearsal section."},
-    {"date": "2026-12-06", "change": "Quiet windows (docs/qa/quiet_windows.json, honoured by run_qa.ps1), UX audits and the combat rules oracle added to performance_and_rehearsal on the orchestrator's request."},
-    {"date": "2026-12-06", "change": "Owner's story-conformance order: added tools/qa/story_conformance.py, docs/qa/orders.json (7 orders), docs/qa/story_conformance_counts.json, gate row s and the story_conformance_and_orders section; soak.ps1 gained -KeepScene and 6-bot runs, soak.gd hitch diagnostics and a watchdog; tools/qa/rules_oracle.tscn added."},
-    {"date": "2026-12-06", "change": "Added phases_11_15_qa (QA's five items and the relayed stop rule), gate row o (combat rules oracle) and the CPUParticles2D hygiene check; soak tool: bot timeout fix, startup-error detection, event-log aware object judgement, facing in the party checksum."}
+    {
+      "date": "2026-12-06",
+      "change": "Owner request: idle chats (not the project updater) are paired with open work, main chat first, and cooperation is audited. Added to part 4_sync (idle pairing, cooperation audit) and to the hourly prompt."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Owner request: findings worth investigating, concerning or needing a fix are messaged to the owning chat in the run that finds them (High at once, copy the orchestrator). Added routing.message_rule, routing.current_chats and an item in part 6."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Took plan items D2-SYS-65 and D2-SYS-66 for the orchestrator: added tools/qa/soak.ps1 (+ soak_bot), tools/qa/rehearsal_matrix.py, docs/qa/rehearsal_runbook.md, gate row r and the performance_and_rehearsal section."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Quiet windows (docs/qa/quiet_windows.json, honoured by run_qa.ps1), UX audits and the combat rules oracle added to performance_and_rehearsal on the orchestrator's request."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Owner's story-conformance order: added tools/qa/story_conformance.py, docs/qa/orders.json (7 orders), docs/qa/story_conformance_counts.json, gate row s and the story_conformance_and_orders section; soak.ps1 gained -KeepScene and 6-bot runs, soak.gd hitch diagnostics and a watchdog; tools/qa/rules_oracle.tscn added."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Added phases_11_15_qa (QA's five items and the relayed stop rule), gate row o (combat rules oracle) and the CPUParticles2D hygiene check; soak tool: bot timeout fix, startup-error detection, event-log aware object judgement, facing in the party checksum."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Machine hygiene and checks added 05:00-06:10: rules_oracle.ps1 takes a machine-wide lock (five concurrent runs on one copy never finished); tools/qa/godot_import.ps1 limits imports to two at a time (six at once plus a full disk, QA-040); tools/qa/mirror_prune.ps1 lists and, only with -Delete, removes idle unused private copies (never delete another chat's copy without the owner's or that chat's say-so); tools/qa/pose_check.tscn renders every (model, pose) pair the scenes use and measures loop pops (order QO-005); story_conformance.py counts prop lights and fires as lights, judges the map closest in size, reports orphaned sign-offs and separates foes (monster model + enemy ring colour) from townsfolk (library model + variant), flagging any unclear role (TOKEN-ROLE); quiet window 06:00-06:50 for the full-party soak; the owner's exact 08:00 words (verified in the orchestrator's transcript): all chats except the orchestrator end work at 08:00, the orchestrator continues alone until 10:00."
+    },
+    {
+      "date": "2026-12-06 06:16",
+      "change": "assets/hq/manifest.json cleaned: tools/qa/asset_quality_check.py merge_manifest now drops a kept manifest entry whose source is not an allowed source when a sidecar claims the same id under another source (a clean checkout with no sidecars drops nothing; tested); the 91 stale 'env_props Blender build' entries are gone (manifest 284 entries). 'envprops' added to hq.sources in tools/qa/asset_quality_rules.json (own Blender-built models from CC0 Poly Haven textures, not downloads; the orchestrator's reading of owner rule 9, QA agreed; the owner confirms it in the morning report). Still no used_in: polyhaven/WoodenChair_01, polyhaven/painted_wooden_shelves. g2 re-run after the full-party soak."
+    }
   ]
 }

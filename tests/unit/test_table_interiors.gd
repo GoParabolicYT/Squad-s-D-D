@@ -175,8 +175,11 @@ func test_interior_floors_and_walls_get_their_pbr_sets_when_present() -> void:
 	assert_true(TableSurfaces.textures({}).is_empty(), "no set: the plain board")
 	assert_null(TableSurfaces.material({}))
 	var info := InteriorSurfaces.set_info("dark_wooden_planks")
-	if not bool(info.get("available", false)) or not ResourceLoader.exists(String((info["files"] as Dictionary)["albedo"])):
+	if not bool(info.get("available", false)):
 		return
+	for role: String in ["albedo", "normal", "arm"]:
+		if not TableSurfaces.loadable(String((info["files"] as Dictionary)[role])):
+			return  # not imported on this PC yet
 	assert_eq(TableSurfaces.textures(info).size(), 3)
 	var m := TableSurfaces.material(info)
 	assert_not_null(m)

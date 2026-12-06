@@ -65,9 +65,9 @@ func test_every_recipe_builds_and_stands_on_the_ground() -> void:
 		if n == null:
 			continue
 		assert_true(n.triangle_count() > 20, "%s built almost nothing" % rid)
-		assert_true(n.height > 0.3, "%s has no height" % rid)
-		var b := _bounds(n)
 		var t := String(r.get("type", ""))
+		assert_true(n.height > 0.3 or t == "stairs_down", "%s has no height" % rid)
+		var b := _bounds(n)
 		if not below_ok.has(t):
 			assert_true(b.position.y <= 0.02, "%s floats: lowest point %.3f" % [rid, b.position.y])
 			assert_true(b.position.y >= -0.05, "%s sinks: lowest point %.3f" % [rid, b.position.y])
@@ -169,15 +169,121 @@ func test_wall_rectangles_and_doors_are_found() -> void:
 	var doors: Array = p["doors"]
 	assert_eq(doors.size(), 1)
 	assert_eq(String((doors[0] as Dictionary)["side"]), "s")
-	assert_almost(float((doors[0] as Dictionary)["at"]), -0.762, 0.001)
+	assert_almost(float((doors[0] as Dictionary)["at"]), 0.0, 0.001)
 	assert_almost(float((doors[0] as Dictionary)["open"]), 1.0, 0.001)
 	var wins: Array = p["windows"]
 	assert_eq(String((wins[0] as Dictionary)["side"]), "e")
-	assert_almost(float((wins[0] as Dictionary)["at"]), 0.0, 0.001)
+	# The window's middle is at y 15.5, one cell north of the middle (16.5): toward -z, so +1.524 along the east side.
+	assert_almost(float((wins[0] as Dictionary)["at"]), 1.524, 0.001)
 	assert_eq(BuildingFit.suggest_kind(rects[0], p), "cottage")
 	var prop := {"def": "cottage", "x": 9.5, "y": 16.5, "size": [7, 7]}
 	var pp := BuildingFit.params_for_prop(prop, {"walls": walls})
 	assert_eq((pp["doors"] as Array).size(), 1)
+
+
+func test_buildings_list_entries_become_params_and_kinds() -> void:
+	var home := {"footprint": [48, 1, 54, 6], "doors": [{"side": "s", "along": 2.5, "width_cells": 1, "id": "d1", "locked": true, "open": false}],
+		"windows": [{"side": "n", "along": 1.5, "width_cells": 1}], "name": "Private home", "interior": null, "walk_in": false}
+	var p := BuildingFit.params_for_entry(home)
+	assert_almost(float((p["footprint_m"] as Array)[0]), 9.144, 0.001)
+	assert_almost(float((p["footprint_m"] as Array)[1]), 7.62, 0.001)
+	var d: Dictionary = (p["doors"] as Array)[0]
+	# Door middle at x 50.5, the footprint's middle at 51: half a cell west on the south side.
+	assert_almost(float(d["at"]), -0.762, 0.001)
+	assert_almost(float(d["open"]), 0.0, 0.001)
+	assert_eq(String(p["interior"]), "dark")
+	var w: Dictionary = (p["windows"] as Array)[0]
+	assert_almost(float(w["at"]), 2.286, 0.001)   # x 49.5 on the north side: 1.5 cells west of the middle, +x from outside
+	assert_eq(BuildingFit.centre_cells(home), Vector2(51, 3.5))
+	assert_eq(BuildingFit.kind_for_entry(home), "cottage")
+	var barn := {"footprint": [50, 42, 60, 50], "doors": [{"side": "w", "along": 4.0, "width_cells": 2, "id": "b", "open": true}],
+		"name": "Barn", "interior": null, "walk_in": true}
+	var bp := BuildingFit.params_for_entry(barn)
+	assert_eq(String(bp["interior"]), "none")
+	assert_true(bool(((bp["doors"] as Array)[0] as Dictionary)["double"]))
+	assert_almost(float(((bp["doors"] as Array)[0] as Dictionary)["open"]), 1.0, 0.001)
+	assert_eq(BuildingFit.kind_for_entry(barn), "barn")
+	assert_eq(BuildingFit.kind_for_entry({"footprint": [0, 0, 5, 5], "interior": {"kind": "tower", "floors": ["ground", "upper", "top"]}}), "watchtower")
+	var tav := {"footprint": [0, 0, 12, 8], "interior": {"kind": "tavern", "floors": ["ground", "cellar", "upstairs"]}, "doors": []}
+	assert_eq(BuildingFit.kind_for_entry(tav), "tavern")
+	assert_eq(int(BuildingFit.params_for_entry(tav).get("floors", 1)), 2)
+	# Every entry builds through its kind with the list's footprint and door.
+	var n := BuildingCatalog.build(BuildingFit.kind_for_entry(home), p, 3) as BuildingNode
+	assert_true(n != null)
+	if n != null:
+		assert_almost(n.footprint.x, 9.144, 0.01)
+		assert_has(n.door_ids(), "d1")
+		n.free()
+	# Through EnvLibrary (the table's path) the building is found again for cutaway, lights and doors.
+	var wrapped := EnvLibrary.build("cottage", p, 3)
+	assert_true(wrapped != null, "EnvLibrary doesn't build the cottage kind")
+	if wrapped != null:
+		var inner := BuildingFit.building_in(wrapped)
+		assert_true(inner != null and inner.door_ids().has("d1"))
+		wrapped.free()
+	var fence := BuildingFit.palisade_pieces({"lines": [[[0, 0], [0, 6]]]}, 1.524, "", Vector2(INF, INF), 6.0, "fence")
+	assert_eq(fence.size(), 2)
+	assert_eq(String((fence[0] as Dictionary)["kind"]), "fence")
+
+
+func test_named_kinds_fireplaces_and_structures() -> void:
+	var e := {"footprint": [0, 0, 7, 7], "env_kind": "cottage_looted", "chimney_side": "w", "ground_h": 3.2, "walk_in": true,
+		"doors": [{"side": "s", "along": 3.5, "width_cells": 1, "id": "d"}]}
+	assert_eq(BuildingFit.kind_for_entry(e), "cottage_looted")
+	assert_eq(BuildingFit.kind_for_entry({"footprint": [0, 0, 7, 7], "env_kind": "no_such_kind"}), "cottage")
+	var p := BuildingFit.params_for_entry(e)
+	assert_eq(String(p["chimney_side"]), "w")
+	assert_almost(float(p["ground_h"]), 3.2, 0.001)
+	var n := BuildingCatalog.build("cottage_looted", p, 4) as BuildingNode
+	assert_true(n != null and n.get_node_or_null("Collision") == null, "a walk-in shell has no solid box")
+	if n != null:
+		n.free()
+	var st := {"bridges": [{"a": [40, 31], "b": [40, 36], "width_cells": 4}],
+		"docks": [{"footprint": [16, 36, 25, 37], "water_side": "n"}],
+		"fences": {"lines": [{"a": [26, 11], "b": [28, 11], "kind": "fence", "label": "Garden fence"},
+			{"a": [38.15, 32], "b": [38.15, 34], "kind": "fence", "label": "Bridge rail"}]},
+		"walls": {"lines": [{"a": [13, 1], "b": [13, 3], "kind": "ruin_wall", "label": "Low dry-stone wall"}]}}
+	var pieces := BuildingFit.structure_pieces(st)
+	var kinds: Array[String] = []
+	for pc: Dictionary in pieces:
+		kinds.append(String(pc["kind"]))
+	var want: Array[String] = ["bridge_stone", "dock", "fence", "stone_wall_low"]
+	assert_eq(kinds, want, "the bridge rail on the deck is dropped")
+	var bridge: Dictionary = pieces[0]
+	assert_almost(float(bridge["rot_deg"]), 0.0, 0.01)   # spans along +z (south)
+	assert_almost(float((bridge["params"] as Dictionary)["width"]), 6.096, 0.001)
+	var dock: Dictionary = pieces[1]
+	assert_almost(float(dock["rot_deg"]), 90.0, 0.01)
+	assert_almost(float((dock["params"] as Dictionary)["length"]), 13.716, 0.001)
+	for pc: Dictionary in pieces:
+		var b := BuildingCatalog.build(String(pc["kind"]), pc["params"], int(pc["seed"]))
+		assert_true(b != null, "%s didn't build" % pc["kind"])
+		if b != null:
+			b.free()
+
+
+func test_palisade_lines_and_gates_become_pieces() -> void:
+	var pal := {"lines": [[[11, 0], [11, 19]], [[11, 23], [11, 31]]], "gates": [{"id": "west_gate", "a": [11, 19], "b": [11, 23], "open": true}]}
+	var pieces := BuildingFit.palisade_pieces(pal, 1.524, "palisade_gate", Vector2(40, 15))
+	var gate: Dictionary = pieces[0]
+	assert_eq(String(gate["kind"]), "palisade_gate")
+	assert_eq(gate["centre_cells"], Vector2(11, 21))
+	assert_almost(float((gate["params"] as Dictionary)["opening"]), 6.096, 0.001)
+	# The gate's outside faces west, away from the village to the east.
+	var yaw := deg_to_rad(float(gate["rot_deg"]))
+	assert_true(sin(yaw) < -0.99, "the gate should face west, faces (%.2f, %.2f)" % [sin(yaw), cos(yaw)])
+	var total := 0.0
+	for pc: Dictionary in pieces.slice(1):
+		assert_eq(String(pc["kind"]), "palisade")
+		total += float((pc["params"] as Dictionary)["length"])
+		assert_true(float((pc["params"] as Dictionary)["length"]) <= 12.0)
+	# 27 cells of wall less the room for the two gate posts.
+	assert_almost(total, 27.0 * 1.524 - 2.0 * 0.62, 0.01)
+	var g := BuildingCatalog.build("palisade_gate", gate["params"], 0) as BuildingNode
+	assert_true(g != null and g.triangle_count() > 100)
+	if g != null:
+		g.free()
+
 
 
 func test_triangle_budgets() -> void:

@@ -43,8 +43,13 @@ func test_library_clips_are_found_under_their_local_names() -> void:
 	assert_eq(TokenRig.local_name("Locomotion Pack", "walking.fbx"), "locomotion_pack_walking")
 	assert_eq(TokenRig.local_name("Pro Melee Axe Pack", "unarmed idle looking ver. 1.fbx"), "pro_melee_axe_pack_unarmed_idle_looking_ver_1",
 		"the same names as the clips already in showcase/mixamo_local")
+	if not FileAccess.file_exists(TokenRig.LIBRARY):
+		return  # the animation library's catalogue lives in assets/ (a mirror without --with=assets has none)
 	var r := rig_in(dir)
 	var walks := r.library_clips("sword_shield", "walk")
+	assert_false(walks.is_empty(), "the library lists walks")
+	if walks.is_empty():
+		return
 	assert_eq(walks[0], "sword_and_shield_pack_sword_and_shield_walk", "the set's own walk first")
 	assert_has(walks, "locomotion_pack_walking")
 	assert_true(walks.find("locomotion_pack_walking") < walks.find("pro_magic_pack_standing_walk_forward"), "then base locomotion before other sets")

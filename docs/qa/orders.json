@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Orders issued by QA to every stream so the game matches the story exactly and every enemy is built, animated and looks right. STORY-FREE: no names, places or plot here. The story specifics (which area, which enemy, how many, what it is doing) are in docs/qa/private/story_conformance.json and docs/qa/private/orders_detail.json, git-ignored, readable by every chat on this PC. Owners: when you finish an order, set its status to 'done', fill 'evidence' (a file, a test, a screenshot path) and run the check; QA verifies and sets 'verified'. Never copy story text into a committed file.",
+  "about": "Orders issued by QA to every stream so the game matches the story exactly and every enemy is built, animated and looks right. STORY-FREE: no names, places or plot here. The story specifics (which area, which enemy, how many, what it is doing) are in docs/qa/private/story_conformance.json and docs/qa/private/orders_detail.json, git-ignored, readable by every chat on this PC. Owners: when you finish an order, set its status to 'done', fill 'evidence' (a file, a test, a screenshot path) and run the check; QA verifies and sets 'verified'. Never copy story text into a committed file. WRITING RULE (2026-12-06 06:25, after two QA sessions edited QO-002 within ten minutes): only QA sets 'verified', whether the QA chat or the hourly QA watcher, and only after running tools/qa/story_conformance.py itself and citing that run in 'evidence'. Owners set 'done' for their own order only and never edit another order. When you add to a status_note, append (keep the earlier text, date each addition); never replace it. Write this file atomically (a temp file outside the tree, then rename). An owner who disagrees with a verdict says so in its handoff file, not by editing the order.",
   "owner_order": {
     "date": "2026-12-06",
     "from": "the owner, directly to QA, before going to bed",
@@ -36,8 +36,8 @@
       "instructions": "Add an optional 'pose' to a token: the name of a clip in the token's model (its meta.json clip_map or clip list). The token view plays that clip on loop instead of idle, plays the model's 'wake' (or 'stand') clip once when the token is revealed or combat starts, then returns to the normal idle. A pose the model does not have falls back to idle and logs a warning once. The pose is part of the token record (saved, synced to players for visible tokens, undoable). The DM can change it from the token panel. The monsters' answers file lists the clips that already exist.",
       "acceptance": "A unit test for the field and the fallback; a screenshot of a posed token (asleep, seated); the grounding rule holds in the pose (nothing floats or sinks); QO-002 can then set poses.",
       "status": "open",
-      "status_note": "",
-      "evidence": ""
+      "status_note": "Interiors part done 2026-12-06 05:40: the day 1-3 scenes set 'pose' on 38 enemy tokens (sleep 4, sit_idle 8, crouch_idle 12, look_out 10, feed 2, cook_stir 1, sit_throne 1). The build picks it from the token's name and refuses a clip the model lacks. A seated pose shares its square with the seat prop (passable); the seat stands on a 0.4 m dais, so the table's grounding check should look at a token posed on a seat. Open for the table stream: screenshot, grounding.",
+      "evidence": "python -I tools/qa/story_conformance.py --counts -> enemy_tokens_without_pose 0; tests/unit/test_interior_pack.gd (campaign pack: 0 refused commands)"
     },
     {
       "id": "QO-002",
@@ -60,14 +60,15 @@
         "MAP-LIGHT",
         "MAP-PROPS",
         "MAP-SIZE",
-        "AREA-MISSING"
+        "AREA-MISSING",
+        "TOKEN-ROLE"
       ],
       "title": "Every built area matches its story scene and area brief",
       "instructions": "Open docs/qa/private/orders_detail.json (section QO-002) and clear every flag, day 2 first, then day 3, then day 1. For each flag either fix the scene (place the missing enemies, set hidden on ambushers, set the SRD hit points, set a pose on each enemy the story shows doing something, place the lights the brief names or note which props light the room) or, when the build differs on purpose (waves, DM options, an estimate in a brief), add a review to docs/qa/private/story_reviews.json with a one-line reason. Re-run build_interiors.py after changing the index. Then run the check.",
       "acceptance": "tools/qa/story_conformance.py shows 0 open P0 flags for this order's codes on day 2 and 0 on day 3 within the next hour after that; every accepted flag has a reason.",
-      "status": "open",
-      "status_note": "",
-      "evidence": ""
+      "status": "verified",
+      "status_note": "QA re-ran the checker 2026-12-06 06:15: 0 open flags for QO-002's codes, 15 signed off, 0 orphans. Earlier note: 0 open flags for this order's codes, 0 P0; 15 flags signed off, each with a one-line reason and each matching a live flag (0 orphans). Checker corrected the same hour (prop lights count as lights; the map closest in size to the brief is judged). TOKEN-ROLE added to this order 05:45: from QO-007 step 1 on, townsfolk may stand on a library model if they carry a townsfolk variant; a monster-model token with neither the enemy ring colour nor a variant is flagged and counted as an enemy.",
+      "evidence": "python -I tools/qa/story_conformance.py --counts at 06:15 (docs/qa/story_conformance_counts.json: QO-002 open 0, signed off 15, orphans 0); interiors chat reports build_interiors.py 36 maps, 0 failing, rebuilt 06:25; tests test_interiors 15/15, test_interior_pack 6/6 at 06:14 (reported by the chat, not re-run by QA)."
     },
     {
       "id": "QO-003",
@@ -167,6 +168,10 @@
     {
       "date": "2026-12-06",
       "change": "Created on the owner's order (story exact, enemies built and animated, idle chats working)."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Writing rule added to 'about' (who sets verified, append not replace, atomic writes), after the QA chat and the hourly watcher both edited QO-002 within ten minutes. The 06:15 verification of QO-002 by the watcher is accepted: it re-ran the checker and kept the earlier note."
     }
   ]
 }

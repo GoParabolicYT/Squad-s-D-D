@@ -23,7 +23,7 @@ extends Node
 ## Prints "STRESS ..." lines, and "STRESS RESULT {json}" then "STRESS OK|FAIL <who>" at the end.
 
 const DATA := "res://tools/dev/stress/data/stress.json"
-const PHASES: Array[String] = ["host", "gather", "build", "explore", "travel", "combat", "late_join", "afternoon", "save_resume", "duplicate", "limits", "finale", "close"]
+const PHASES: Array[String] = ["host", "gather", "build", "explore", "travel", "combat", "late_join", "afternoon", "before_save", "save_resume", "duplicate", "limits", "finale", "close"]
 
 var cfg: Dictionary = {}
 var role := ""
@@ -156,9 +156,16 @@ func _process(delta: float) -> void:
 		_hostile_tick()
 		return
 	var t0 := Time.get_ticks_usec()
+	var seq0 := _seq()
+	var sent0 := Net.host.transport.bytes_sent if role == "dm" and Net.host != null and "bytes_sent" in Net.host.transport else 0
 	Net._process(delta)
 	var spent := int(Time.get_ticks_usec() - t0)
 	_note_frame(spent, gap)
+	if spent > 250000 and int(met.get("slow_frames_printed", 0)) < 25:
+		# What a long frame was doing: how many events it ran and (on the host) how much it sent.
+		_bump("slow_frames_printed")
+		var sent1 := Net.host.transport.bytes_sent if role == "dm" and Net.host != null and "bytes_sent" in Net.host.transport else 0
+		print("STRESS SLOW %s %.0f ms in %s: events #%d..#%d, %d bytes sent" % [who, spent / 1000.0, phase if role == "dm" else _read_phase(), seq0, _seq(), sent1 - sent0])
 	_retap()
 	var now := Time.get_ticks_msec()
 	if now >= _next_mem:
@@ -172,6 +179,8 @@ func _process(delta: float) -> void:
 
 func _note_frame(spent_us: int, gap_ms: int) -> void:
 	var ph := phase if role == "dm" else _read_phase()
+	if ph.is_empty():
+		ph = "start"  # an empty key breaks the launcher's ConvertFrom-Json (PowerShell 5.1)
 	_net_samples.append(spent_us)
 	_net_total_us += spent_us
 	_net_max_us = maxi(_net_max_us, spent_us)
@@ -522,11 +531,12 @@ func _actor_of(player_name: String) -> String:
 	return ""
 
 
-func _players_here(names: Array) -> bool:
+## Here and seated (and ready, before the game starts: someone who joins a live table never marks ready).
+func _players_here(names: Array, need_ready: bool = true) -> bool:
 	for n: Variant in names:
 		var found := false
 		for p in _people():
-			if String(p["name"]) == String(n) and String(p["status"]) == "here" and bool(p["ready"]) and not String(p["seat"]).is_empty():
+			if String(p["name"]) == String(n) and String(p["status"]) == "here" and (bool(p["ready"]) or not need_ready) and not String(p["seat"]).is_empty():
 				found = true
 		if not found:
 			return false
@@ -575,9 +585,13 @@ func _dm_tick(now: int) -> void:
 			if _timed_out():
 				if _interior_inside:
 					_interior(false)
-				_goto("travel" if phase == "explore" else "save_resume")
-				if phase == "save_resume":
-					_save_and_resume()
+				_goto("travel" if phase == "explore" else "before_save")
+		"before_save":
+			# The DM's own last commands land first (run 1 saved #1119 while a whisper of the DM's was still
+			# on its way: it became #1120 on disk, which is right, but the check compared the wrong seq).
+			if _caught_up() or now - phase_at > 10000:
+				_goto("save_resume")
+				_save_and_resume()
 		"travel":
 			_answer_turns(now)
 			if _every("travel_leg", now):
@@ -592,7 +606,7 @@ func _dm_tick(now: int) -> void:
 			_answer_turns(now)
 			_explore_light(now)
 			var late := String(cfg.get("late_joiner", ""))
-			if _players_here([late]):
+			if _players_here([late], false):
 				_check("late_join", true, "%s seated %.1f s after the go" % [late, (now - phase_at) / 1000.0])
 				_goto("afternoon")
 			elif _timed_out():
@@ -745,6 +759,7 @@ func _interior(inside: bool) -> void:
 	else:
 		_q(InteriorModule.PLACE, {"heroes": heroes, "space": "street", "at": [8.5, 10.5]})
 	_bump("interior_changes")
+	_write("interior_change.txt", str(int(met.get("interior_changes", 0))))  # the "drop during an interior change" churn waits for this
 
 
 ## Declarations: roll for it, then resolve; roll calls left open too long are closed.
@@ -982,9 +997,11 @@ func _measure_snapshots(when: String) -> void:
 
 func _save_and_resume() -> void:
 	_resume_started = Time.get_ticks_msec()
-	_seq_before_resume = Net.host_store.last_seq
-	var state_before := _canon(Net.host_store.state)
+	var host_store := Net.host_store
 	Net.stop()
+	# What the host had applied when it stopped: that's what must come back.
+	_seq_before_resume = host_store.last_seq
+	var state_before := _canon(host_store.state)
 	var closed := Vault.close_campaign()
 	var opened := Vault.open_campaign(campaign_id)
 	if not closed.ok or not opened.ok:
@@ -1215,10 +1232,12 @@ func _play(now: int, ph: String) -> void:
 	else:
 		if bool(chance.call("move")) and _spend(now):
 			_move_hero(st, [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][rng.randi_range(0, 3)])
-		if bool(chance.call("declare")) and _spend(now) and ph in ["explore", "afternoon", "finale"]:
+		var churn_when := String(((cfg.get("churn", {}) as Dictionary).get(display, {}) as Dictionary).get("when", ""))
+		var must_declare := churn_when == "after_declaring" and _churn_decl.is_empty() and not _churn_done and now - phase_at > 20000
+		if (bool(chance.call("declare")) or must_declare) and _spend(now) and ph in ["explore", "afternoon", "finale"]:
 			s.turn_request("submit", {"intent": "I search the %s" % ["stalls", "alley", "bar", "cellar door"][rng.randi_range(0, 3)], "steps": [{"kind": "action", "text": "Investigation"}]})
 			_bump("declarations")
-			if display == "Lee" and not _churn_done:
+			if churn_when == "after_declaring" and not _churn_done:
 				_churn_decl = "pending"
 
 
@@ -1249,7 +1268,7 @@ func _answer_rolls(now: int) -> void:
 		var id := String(dd["id"])
 		if String(dd.get("actor", "")) != s.actor:
 			continue
-		if display == "Lee" and _churn_decl == "pending":
+		if _churn_decl == "pending":
 			_churn_decl = id
 		if String(dd["status"]) == "roll" and not _rolls_answered.has(id):
 			_rolls_answered[id] = true
@@ -1275,7 +1294,7 @@ func _churn(now: int, ph: String) -> void:
 		"roll_call_open":
 			go = not _churn_call.is_empty()
 		"interior_change":
-			go = _saw_where_change and ph in ["explore", "afternoon"]
+			go = (_saw_where_change or _has("interior_change.txt")) and ph in ["explore", "afternoon"]
 	if not go:
 		return
 	_churn_done = true
@@ -1359,12 +1378,24 @@ var _h_res: Dictionary = {}
 var _h_kinds: Dictionary = {}
 var _h_types: Array[StringName] = []
 var _h_i := 0
+var _h_next := ""   # the stage to go back to after a reconnect
+var _h_protocol := Envelope.VERSION
 
 
 func _hostile_tick() -> void:
 	var now := Time.get_ticks_msec()
 	if _h_conn != null:
 		_h_service()
+	# The host may hang up on what it just got (that's allowed): note where, come back, carry on.
+	if _h_stage in ["malformed", "fuzz", "oversized", "flood"] and (_h_peer == null or _h_peer.get_state() != ENetPacketPeer.STATE_CONNECTED):
+		_h_res["hung_up_before_" + _h_stage] = true
+		_bump("hostile_reconnects")
+		if int(met.get("hostile_reconnects", 0)) > 6:
+			_h_done("the host kept hanging up: " + JSON.stringify(_h_res))
+			return
+		_h_drop()
+		_h_next = _h_stage
+		_h_stage = "wait"
 	match _h_stage:
 		"wait":
 			if _has("hostile_go.txt") and _has("invite.txt") and _has("dm_port.txt"):
@@ -1378,29 +1409,35 @@ func _hostile_tick() -> void:
 		"connecting":
 			if _h_peer != null and _h_peer.get_state() == ENetPacketPeer.STATE_CONNECTED:
 				var code: InviteCode = InviteCode.read(_read("invite.txt")).value
-				_h_send(Envelope.encode(&"hello", {"name": "Zed", "client_id": "c_hostile_" + str(now), "app": AppInfo.version(), "protocol": Envelope.VERSION, "secret": code.secret.hex_encode()}))
+				_h_send(Envelope.encode(&"hello", {"name": "Zed", "client_id": "c_hostile_" + str(now), "app": AppInfo.version(), "protocol": _h_protocol, "secret": code.secret.hex_encode()}))
 				_h_stage = "hello"
 				_h_at = now
 			elif now - _h_at > 15000:
 				_h_done("never connected")
 		"hello":
-			if _h_kinds.has("welcome"):
+			if _h_protocol != Envelope.VERSION and (_h_kinds.has("join_refused") or _h_peer == null):
+				_h_res["old_protocol_refused"] = _h_kinds.has("join_refused")
+				_h_done("" if _h_kinds.has("join_refused") else "a hello from another protocol was dropped without a reason")
+			elif _h_kinds.has("welcome"):
 				_h_res["welcomed_as"] = "spectator or player"
-				_h_stage = "malformed"
+				_h_stage = _h_next if not _h_next.is_empty() else "malformed"
+				_h_next = ""
 				_h_at = now
 			elif now - _h_at > 15000:
 				_h_done("never welcomed: " + JSON.stringify(_h_kinds))
 		"malformed":
 			for t: String in ["{", "null", "[]", "{\"v\":1}", "{\"v\":1,\"kind\":\"command\",\"body\":[]}", "{\"v\":1,\"kind\":\"command\",\"body\":{}}",
-					"{\"v\":1,\"kind\":\"command\",\"body\":{\"type\":5,\"payload\":\"x\"}}", "{\"v\":1,\"kind\":\"nope\",\"body\":{}}", "{\"v\":99,\"kind\":\"hello\",\"body\":{}}",
+					"{\"v\":1,\"kind\":\"command\",\"body\":{\"type\":5,\"payload\":\"x\"}}", "{\"v\":1,\"kind\":\"nope\",\"body\":{}}", "{\"v\":1,\"kind\":\"hello\",\"body\":{}}",
 					"{\"v\":1,\"kind\":\"lobby\",\"body\":{\"op\":\"set_name\",\"args\":[1,2]}}", "{\"v\":1,\"kind\":\"turn\",\"body\":{\"op\":\"submit\",\"args\":{\"steps\":\"x\"}}}",
 					"{\"v\":1,\"kind\":\"asset\",\"body\":{\"op\":\"want\",\"hash\":{}}}", "{\"v\":1,\"kind\":\"sync\",\"body\":{}}"]:
 				_h_send(t)
 			_h_raw(PackedByteArray([0xff, 0xfe, 0xfd, 0x80, 0x81, 0x00, 0xc3]))
 			_h_raw("{\"v\":1,\"kind\":\"command\",\"body\":{\"type\":\"chat.message.post\",\"payload\":{\"text\":\"".to_utf8_buffer() + PackedByteArray([0xc3, 0x28, 0xa0, 0xa1]) + "\"}}}".to_utf8_buffer())
 			_h_res["malformed_sent"] = 15
-			_h_stage = "oversized"
+			_h_types = Modules.registry().command_types()
+			_h_stage = "fuzz"
 			_h_at = now
+			_h_i = 0
 		"oversized":
 			if now - _h_at < 1000:
 				return
@@ -1410,10 +1447,8 @@ func _hostile_tick() -> void:
 			var depth := int((cfg.get("hostile", {}) as Dictionary).get("deep_nesting", 20000))
 			_h_send("{\"v\":1,\"kind\":\"command\",\"body\":{\"type\":\"chat.message.post\",\"payload\":" + "[".repeat(depth) + "]".repeat(depth) + "}}")
 			_h_res["oversized_sent"] = 3
-			_h_types = Modules.registry().command_types()
-			_h_stage = "fuzz"
+			_h_stage = "flood"
 			_h_at = now
-			_h_i = 0
 		"fuzz":
 			if now - _h_at < 1000:
 				return
@@ -1422,12 +1457,12 @@ func _hostile_tick() -> void:
 			var sent := 0
 			while _h_i < _h_types.size() and sent < 6:
 				var t := _h_types[_h_i]
-				_h_send(Envelope.encode(&"command", {"id": "fz%d" % _h_i, "type": String(t), "payload": garbage[_h_i % garbage.size()]}))
+				_h_send(Envelope.encode(&"command", {"id": Ids.make("cmd_"), "type": String(t), "payload": garbage[_h_i % garbage.size()]}))
 				_h_i += 1
 				sent += 1
 			if _h_i >= _h_types.size():
 				_h_res["fuzzed_types"] = _h_types.size()
-				_h_stage = "flood"
+				_h_stage = "oversized"
 				_h_at = now
 			else:
 				_h_at = now - 750  # 6 every 250 ms: under the host's flood guard (30 a second), so every one is heard
@@ -1436,7 +1471,7 @@ func _hostile_tick() -> void:
 				return
 			var n := int((cfg.get("hostile", {}) as Dictionary).get("flood", 1500))
 			for i in n:
-				_h_send(Envelope.encode(&"command", {"id": "fl%d" % i, "type": "chat.message.post", "payload": {"kind": "ooc", "text": "flood %d" % i}}))
+				_h_send(Envelope.encode(&"command", {"id": Ids.make("cmd_"), "type": "chat.message.post", "payload": {"kind": "ooc", "text": "flood %d" % i}}))
 			_h_res["flood_sent"] = n
 			_h_stage = "after_flood"
 			_h_at = now
@@ -1444,8 +1479,12 @@ func _hostile_tick() -> void:
 			var gone := _h_peer == null or _h_peer.get_state() != ENetPacketPeer.STATE_CONNECTED
 			if gone or now - _h_at > 8000:
 				_h_res["flood_disconnected"] = gone
-				_h_res["kinds_heard"] = _h_kinds
-				_h_done("")
+				_h_res["kinds_heard"] = _h_kinds.duplicate()
+				# Last: a Lantern from another protocol version must be told why, not dropped.
+				_h_drop()
+				_h_kinds.clear()
+				_h_protocol = Envelope.VERSION + 98
+				_h_stage = "wait"
 
 
 func _h_send(text: String) -> void:
@@ -1472,6 +1511,16 @@ func _h_service() -> void:
 		elif kind == ENetConnection.EVENT_DISCONNECT or kind == ENetConnection.EVENT_ERROR:
 			_h_peer = null
 			return
+
+
+func _h_drop() -> void:
+	if _h_conn != null:
+		if _h_peer != null:
+			_h_peer.peer_disconnect_now()
+		_h_conn.flush()
+		_h_conn.destroy()
+	_h_conn = null
+	_h_peer = null
 
 
 func _h_done(problem: String) -> void:

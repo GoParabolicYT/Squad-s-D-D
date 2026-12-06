@@ -6,7 +6,9 @@ extends Node
 ## right-drag orbits, middle-drag pans, the wheel zooms toward the cursor.
 ## Keys: arrows nudge the selected tokens one square (or pan), WASD pans, Q/E turn, T tactical view,
 ## F follow my token, P photo mode, Home frames the map, Space adds a waypoint while dragging,
-## Delete removes selected tokens (DM), Ctrl+Z / Ctrl+Y undo and redo, Esc cancels.
+## Delete removes what the DM has selected (tokens, monsters included; else the clicked prop or trap),
+## Ctrl+Z / Ctrl+Y undo and redo, Esc cancels. Delete, undo and redo are marked handled here, so App's own
+## Ctrl+Z (the table sits in a SubViewport, and the window sees the key too) doesn't undo a second time.
 ##
 ## Every change goes through view.request() as a table command; previews use the same pure functions the
 ## host uses (TableMovement.plan, AreaTemplate), so what you see while dragging is what will happen.
@@ -44,6 +46,8 @@ var prop_rot := 0.0
 var prop_scale := 1.0
 var prop_snap := true
 var selected_prop := ""
+## The trap the DM last clicked with the select tool ("" = none): Delete removes it.
+var selected_trap := ""
 var _prop_drag := false
 var _prop_grab := Vector2.ZERO
 var _prop_seed := 1
@@ -225,6 +229,7 @@ func _press(cell: Vector2, mb: InputEventMouseButton) -> void:
 		SELECT:
 			var hit := view.token_at(mb.position)
 			if not hit.is_empty():
+				_pick_object("", "")  # a token click: Delete acts on tokens, not a prop or trap picked before
 				if mb.shift_pressed:
 					var sel := view.selected.duplicate()
 					if hit in sel:
@@ -243,11 +248,23 @@ func _press(cell: Vector2, mb: InputEventMouseButton) -> void:
 				portal_selected.emit(portal)
 				if not portal.is_empty():
 					return
+				var picked := false
 				if view.link.is_dm and view.link.eyes().is_empty():
 					var trap := TrapModule.at(view.map(), cell)
 					if not trap.is_empty():
+						_pick_object("", trap)
 						trap_selected.emit(trap)
 						return
+					# The DM picks a prop with the select tool too, so Delete can remove it. A drag that starts on
+					# it still draws a box around tokens.
+					var prop := PropsView.prop_at(view.map(), cell)
+					if not prop.is_empty():
+						_pick_object(prop, "")
+						if not mb.shift_pressed:
+							view.select([] as Array[String])
+						picked = true
+				if not picked:
+					_pick_object("", "")
 				_box_start = Vector3(mb.position.x, mb.position.y, 1.0 if mb.shift_pressed else 0.0)
 		MOVE:
 			if view.selected.is_empty():
@@ -430,6 +447,7 @@ func _key(k: InputEventKey) -> void:
 	if k.keycode == KEY_ESCAPE:
 		if _dragging_token.is_empty() and _ruler.is_empty() and _move_waypoints.is_empty() and _wall_start == Vector2.INF:
 			view.select([] as Array[String])
+			_pick_object("", "")
 		cancel()
 		return
 	if _is(k, &"lantern_waypoint"):
@@ -473,13 +491,14 @@ func _key(k: InputEventKey) -> void:
 	elif _is(k, &"lantern_frame_map"):
 		cam.frame_rect(view.board.world_rect)
 	elif _is(k, &"lantern_delete"):
-		if view.link.is_dm:
-			for id: String in view.selected.duplicate():
-				view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})
+		if delete_selection():
+			get_viewport().set_input_as_handled()
 	elif _is(k, &"lantern_undo", false):
-		view.request(StateStore.REDO if k.shift_pressed else StateStore.UNDO, {})  # Ctrl+Shift+Z redoes too
+		undo(k.shift_pressed)  # Ctrl+Shift+Z redoes too
+		get_viewport().set_input_as_handled()  # else App's Ctrl+Z undoes a second step (it sees the key too)
 	elif _is(k, &"lantern_redo"):
-		view.request(StateStore.REDO, {})
+		undo(true)
+		get_viewport().set_input_as_handled()
 	else:
 		for i in range(TOOLS.size()):
 			if _is(k, StringName("lantern_tool_" + String(TOOLS[i]))):
@@ -504,6 +523,58 @@ func select_prop(id: String) -> void:
 	selected_prop = id
 	view.props.mark(TableData.item(view.map(), PropModule.COLL, id) if not id.is_empty() else {})
 	prop_selected.emit(id)
+
+
+## Undo (or Redo) one step, for the keys and the toolbar's buttons. A refusal ("nothing to undo", the
+## 25-step reach) is said on the table; at a hosted table it arrives later, through Store's refusals.
+func undo(redo: bool = false) -> void:
+	var r := view.request(StateStore.REDO if redo else StateStore.UNDO, {})
+	if not r.ok:
+		view.message.emit(r.message, &"info")
+
+
+## Delete (DM): removes what's selected: the selected tokens (heroes and monsters alike, one Undo step
+## each); with no token selected, the picked prop, else the picked trap. Returns false when there was
+## nothing to remove (the key is then left to anyone else who wants it).
+func delete_selection() -> bool:
+	if not view.link.is_dm:
+		return false
+	var what := ""
+	var r: Result
+	if not view.selected.is_empty():
+		var ids: Array[String] = view.selected.duplicate()
+		what = String(TableData.token(view.state(), view.map_id, ids[0]).get("name", "the token")) if ids.size() == 1 else "%d tokens" % ids.size()
+		for id: String in ids:  # one action each, so each Undo brings one back
+			r = view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})
+			if not r.ok:
+				break
+		if r.ok:
+			view.select([] as Array[String])
+	elif not selected_prop.is_empty():
+		var rec := TableData.item(view.map(), PropModule.COLL, selected_prop)
+		what = String(rec.get("label", "")) if not String(rec.get("label", "")).is_empty() else "the prop"
+		r = view.request(PropModule.DELETE, {"map": view.map_id, "id": selected_prop})
+		if r.ok:
+			select_prop("")
+	elif not selected_trap.is_empty():
+		what = "the trap"
+		r = view.request(TrapModule.DELETE, {"map": view.map_id, "id": selected_trap})
+		if r.ok:
+			selected_trap = ""
+	else:
+		return false
+	if r.ok:
+		view.message.emit("Removed %s. Undo (%s) brings it back." % [what, Settings.shortcut_text("input/undo")], &"info")
+	else:
+		view.message.emit(r.message, &"info")
+	return true
+
+
+## What Delete acts on besides tokens: a prop or a trap the DM clicked ("" and "" = neither).
+func _pick_object(prop: String, trap: String) -> void:
+	selected_trap = trap
+	if selected_prop != prop:
+		select_prop(prop)
 
 
 func place_prop(cell: Vector2) -> void:
@@ -762,6 +833,8 @@ func _finish_box(at: Vector2) -> void:
 		if r.has_point(view.camera.cam.unproject_position(tv.global_position)) and not (id in picked):
 			picked.append(id)
 	view.select(picked)
+	if not picked.is_empty():
+		_pick_object("", "")  # a box of tokens: Delete acts on them, not on the prop the drag started on
 
 
 func _double_click(cell: Vector2, screen: Vector2) -> void:

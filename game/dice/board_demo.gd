@@ -13,7 +13,10 @@ extends Node
 ##   ... -- --roll <absolute folder>      six players throw at once; writes a frame sequence there, then quits
 ##   ... -- --roll-view tray|felt         where the camera is for --roll (default tray)
 ##   ... -- --upscaler fsr2               render through FSR 2 at 67 % scale (no MSAA), as players with it on see it
-##   ... -- --no-pile / --no-glow / --no-screen-space   A/B: the flat felt; no bloom; no SSAO, SSIL or SSR
+##   ... -- --no-pile / --no-glow / --no-screen-space / --no-ssil / --no-vignette   A/Bs (flat felt, no bloom, ...)
+##   ... -- --audit <absolute folder>     every dice set's dice under the board's light: at the table's distance,
+##                                        close, and three close frames a hair apart (swimming or flicker shows
+##                                        as a difference between them); for the dice audit
 
 const SHOTS: Array[String] = ["tray", "wide", "corner", "outside", "felt", "macro"]
 
@@ -51,6 +54,10 @@ func _ready() -> void:
 	stage.key_light.directional_shadow_max_distance *= float(profile["shadow_distance"])
 	if args.has("--no-glow"):
 		stage.env.glow_enabled = false
+	if args.has("--no-vignette") and stage.vignette != null:
+		stage.vignette.visible = false
+	if args.has("--no-ssil"):
+		stage.env.ssil_enabled = false
 	if args.has("--no-screen-space"):
 		stage.env.ssao_enabled = false
 		stage.env.ssil_enabled = false
@@ -66,6 +73,8 @@ func _ready() -> void:
 	stage.add_child(_held)
 	if args.has("--perf"):
 		_perf.call_deferred(args.has("--rolling"))
+	elif not _arg(args, "--audit", "").is_empty():
+		_audit.call_deferred(_arg(args, "--audit", ""))
 	elif not _arg(args, "--roll", "").is_empty():
 		_roll_sequence.call_deferred(_arg(args, "--roll", ""), _arg(args, "--roll-view", "tray"))
 	elif not out_dir.is_empty():
@@ -93,6 +102,8 @@ func _apply_renderer() -> Dictionary:
 	RenderingServer.positional_soft_shadow_filter_set_quality(filter)
 	var ssao := int(p["ssao_quality"]) as RenderingServer.EnvironmentSSAOQuality
 	RenderingServer.environment_set_ssao_quality(ssao, true, 0.5, 2, 50.0, 300.0)
+	var ssil := int(p["ssil_quality"]) as RenderingServer.EnvironmentSSILQuality
+	RenderingServer.environment_set_ssil_quality(ssil, true, 0.5, 4, 50.0, 300.0)
 	var fog: Vector2i = p["fog_volume"]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fog.x, fog.y)
 	viewport.msaa_3d = Viewport.MSAA_8X if int(p["msaa"]) == 8 else Viewport.MSAA_4X
@@ -119,7 +130,9 @@ func _clear_dice() -> void:
 ## A die resting on the felt at (x, z), showing `value`, turned by `yaw`.
 func _die(kind: String, dice_set: Dictionary, value: int, x: float, z: float, yaw: float) -> DieVisual:
 	var v := DieVisual.new()
-	v.setup(kind, dice_set, float(stage.tray.tunables.get("mm_to_world", 0.024)))
+	# Only the DM's dice glow (owner's rule), recognised the way DiceTray does it.
+	var is_dm := String(dice_set.get("model", "")) == DicePackLibrary.DM_DEFAULT_SET
+	v.setup(kind, dice_set, float(stage.tray.tunables.get("mm_to_world", 0.024)), is_dm)
 	_held.add_child(v)
 	var up_dir: Vector3 = v.table[0]["dir"]
 	v.set_symmetry(DieGeometry.symmetry_to(v.table, value, up_dir))
@@ -219,7 +232,7 @@ func _wait_for_pile() -> void:
 	var ready := false
 	for i in range(600):
 		if board.pile_layers() > 0:
-			print("board_demo: felt pile ready after %d frames (%d layers); fibre bake %.0f ms, main-thread readback %.0f ms" % [i, board.pile_layers(), DiceBoard.fibre_bake_ms, DiceBoard.fibre_readback_ms])
+			print("board_demo: felt pile ready after %d frames (%d layers); fibre bake %.0f ms over 16 frames, longest piece readback %.0f ms" % [i, board.pile_layers(), DiceBoard.fibre_bake_ms, DiceBoard.fibre_readback_ms])
 			ready = true
 			break
 		await get_tree().process_frame
@@ -241,6 +254,34 @@ func _throw_six(round_index: int) -> void:
 			{"sides": 8, "value": 1 + (p * 3 + round_index) % 8, "kept": true}]
 		var dice_set := DiceSet.dm_default() if p == 0 else DiceSet.player_default(p - 1)
 		stage.tray.throw_for(ids[p], faces, dice_set, {"label": "Player %d" % (p + 1), "glows": p == 0, "seed": 101 + p * 13 + round_index * 977})
+
+
+func _audit(folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_clear_dice()
+	await _wait_for_pile()
+	var n := 0
+	for id: String in DiceSet.preset_ids():
+		var dice_set := DiceSet.preset(id)
+		if dice_set.is_empty():
+			continue
+		stage.tray.show_display(dice_set)
+		var safe := id.replace(":", "_")
+		for view: String in ["table", "close", "orbit0", "orbit1", "orbit2"]:
+			if view == "table":
+				# The live table's dice overlay camera (game/dice/dice_tray_overlay.gd).
+				stage.frame_point(Vector3(0, 0, 0.2), 6.9, 52.0)
+				stage.set_orbit(0.0)
+			else:
+				stage.frame_closeup(2.6, 30.0)
+				stage.set_orbit(0.0 if view == "close" else 0.35 + 0.004 * float(view.right(1).to_int()))
+			for i in range(8):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			viewport.get_texture().get_image().save_jpg(folder.path_join("%s_%s_%s.jpg" % [tier, safe, view]), 0.9)
+			n += 1
+	print("board_demo: audit wrote %d pictures to %s" % [n, folder])
+	get_tree().quit()
 
 
 func _roll_sequence(folder: String, view: String) -> void:

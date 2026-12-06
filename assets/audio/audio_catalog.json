@@ -2838,6 +2838,119 @@
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
+   "id": "sting.combat_undead",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_undead.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "undead",
+    "ambush"
+   ],
+   "seconds": [
+    3.608
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_combat_undead (seed 191)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.combat_beasts",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_beasts.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "beasts"
+   ],
+   "seconds": [
+    3.408
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_combat_beasts (seed 192)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.combat_goblins",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_goblins.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "goblins"
+   ],
+   "seconds": [
+    2.808
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_combat_goblins (seed 193)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.combat_bandits",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_bandits.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "bandits",
+    "soldiers"
+   ],
+   "seconds": [
+    3.408
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_combat_bandits (seed 194)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.combat_brawl",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_combat_brawl.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "combat",
+    "start",
+    "brawl",
+    "tavern"
+   ],
+   "seconds": [
+    3.008
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_combat_brawl (seed 195)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
    "id": "music.menu",
    "category": "music",
    "files": [
@@ -3219,6 +3332,570 @@
     107.586
    ],
    "source": "procedural: tools/audio/lantern_music3.py combat_brawl_hi (seed 146)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_goblins",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_goblins.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "goblins",
+    "mischief",
+    "xylophone"
+   ],
+   "seconds": [
+    101.053
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_goblins (seed 181)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_goblins_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_goblins_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "goblins",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    101.053
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_goblins_hi (seed 182)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_bandits",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_bandits.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "bandits",
+    "soldiers",
+    "march"
+   ],
+   "seconds": [
+    112.0
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_bandits (seed 183)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_bandits_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_bandits_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "bandits",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    112.0
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_bandits_hi (seed 184)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.greenhaven_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_greenhaven_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "greenhaven",
+    "day",
+    "fields",
+    "pastoral"
+   ],
+   "seconds": [
+    102.857
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py greenhaven_day (seed 171)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.greenhaven_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_greenhaven_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "greenhaven",
+    "night",
+    "nocturne",
+    "subtle"
+   ],
+   "seconds": [
+    108.0
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py greenhaven_night (seed 172)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.greenhaven_town",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_greenhaven_town.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "town",
+    "greenhaven",
+    "meadowbrook",
+    "village",
+    "dance"
+   ],
+   "seconds": [
+    103.636
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py greenhaven_town (seed 173)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.aranthor_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_aranthor_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "aranthor",
+    "kingdom",
+    "day",
+    "horn",
+    "harp"
+   ],
+   "seconds": [
+    102.0
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py aranthor_day (seed 201)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.aranthor_night",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_aranthor_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "aranthor",
+    "kingdom",
+    "night",
+    "flute",
+    "6/8"
+   ],
+   "seconds": [
+    103.636
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py aranthor_night (seed 202)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.aranthor_town",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_aranthor_town.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "town",
+    "aranthor",
+    "city",
+    "hornpipe",
+    "fiddle"
+   ],
+   "seconds": [
+    101.538
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py aranthor_town (seed 203)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.house_quiet",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_house_quiet.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "interior",
+    "house",
+    "home",
+    "quiet",
+    "celesta",
+    "waltz"
+   ],
+   "seconds": [
+    102.857
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py house_quiet (seed 204)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.cave",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_cave.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "cave",
+    "underground",
+    "dark",
+    "drone"
+   ],
+   "seconds": [
+    111.429
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py cave (seed 205)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.frosthaven_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_frosthaven_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "frosthaven",
+    "kingdom",
+    "day",
+    "snow",
+    "celesta"
+   ],
+   "seconds": [
+    105.0
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py frosthaven_day (seed 211)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.zephyrcliff_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_zephyrcliff_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "zephyrcliff",
+    "kingdom",
+    "day",
+    "wind",
+    "cliffs",
+    "flute"
+   ],
+   "seconds": [
+    128.0
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py zephyrcliff_day (seed 212)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.drakonia_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_drakonia_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "drakonia",
+    "kingdom",
+    "day",
+    "forge",
+    "brass",
+    "timpani"
+   ],
+   "seconds": [
+    104.348
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py drakonia_day (seed 213)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.xanthe_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_xanthe_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "xanthe",
+    "kingdom",
+    "day",
+    "lute",
+    "waltz"
+   ],
+   "seconds": [
+    108.0
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py xanthe_day (seed 214)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.emberwood_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_emberwood_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "emberwood",
+    "kingdom",
+    "day",
+    "forest",
+    "6/8",
+    "whistle"
+   ],
+   "seconds": [
+    102.0
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py emberwood_day (seed 215)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.mirefen_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_mirefen_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "mirefen",
+    "kingdom",
+    "day",
+    "swamp",
+    "bassoon",
+    "drone"
+   ],
+   "seconds": [
+    116.364
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py mirefen_day (seed 216)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.sunreach_day",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_sunreach_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "explore",
+    "sunreach",
+    "kingdom",
+    "day",
+    "bright",
+    "strum",
+    "tambourine"
+   ],
+   "seconds": [
+    104.348
+   ],
+   "source": "procedural: tools/audio/lantern_music5.py sunreach_day (seed 217)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.reprise_solo",
+   "category": "reprise",
+   "files": [
+    "res://assets/audio/music/music_reprise_solo.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "reprise",
+    "menu theme",
+    "harp",
+    "calm",
+    "one shot"
+   ],
+   "seconds": [
+    85.508
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py reprise_solo (seed 161)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.reprise_night",
+   "category": "reprise",
+   "files": [
+    "res://assets/audio/music/music_reprise_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "reprise",
+    "menu theme",
+    "flute",
+    "night",
+    "calm",
+    "one shot"
+   ],
+   "seconds": [
+    90.008
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py reprise_night (seed 162)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.reprise_travel",
+   "category": "reprise",
+   "files": [
+    "res://assets/audio/music/music_reprise_travel.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "reprise",
+    "menu theme",
+    "travel",
+    "strings",
+    "one shot"
+   ],
+   "seconds": [
+    71.208
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py reprise_travel (seed 163)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.reprise_fiddle",
+   "category": "reprise",
+   "files": [
+    "res://assets/audio/music/music_reprise_fiddle.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "reprise",
+    "menu theme",
+    "fiddle",
+    "tavern",
+    "one shot"
+   ],
+   "seconds": [
+    65.23
+   ],
+   "source": "procedural: tools/audio/lantern_music4.py reprise_fiddle (seed 164)",
    "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
@@ -3752,6 +4429,935 @@
     64.0
    ],
    "source": "procedural: tools/audio/lantern_ambience2.py goblin_camp (seed 9106)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.field_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_field_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "outdoor",
+    "night",
+    "field",
+    "katydids",
+    "frogs"
+   ],
+   "seconds": [
+    76.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py field_night (seed 9201)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.forest_night_2",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_forest_night_2.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "forest",
+    "night",
+    "owls",
+    "crickets",
+    "wolves"
+   ],
+   "seconds": [
+    88.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py forest_night_2 (seed 9202)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.village_day",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_village_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "village",
+    "day",
+    "murmur",
+    "cart",
+    "smithy",
+    "dogs"
+   ],
+   "seconds": [
+    80.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py village_day (seed 9203)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.village_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_village_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "village",
+    "night",
+    "quiet",
+    "dog",
+    "crickets"
+   ],
+   "seconds": [
+    70.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py village_night (seed 9204)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.house_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_house_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "indoor",
+    "house",
+    "night",
+    "hearth",
+    "creaks",
+    "wind"
+   ],
+   "seconds": [
+    74.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py house_night (seed 9205)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.rain_heavy",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_rain_heavy.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "rain",
+    "heavy",
+    "downpour",
+    "weather"
+   ],
+   "seconds": [
+    84.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py rain_heavy (seed 9206)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.rain_roof",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_rain_roof.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "rain",
+    "roof",
+    "indoor",
+    "weather"
+   ],
+   "seconds": [
+    78.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py rain_roof (seed 9207)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.dungeon_deep",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_dungeon_deep.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "dungeon",
+    "deep",
+    "underground",
+    "drips",
+    "chains",
+    "rats"
+   ],
+   "seconds": [
+    92.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py dungeon_deep (seed 9208)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.cave_deep",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_cave_deep.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "cave",
+    "cavern",
+    "underground",
+    "drips"
+   ],
+   "seconds": [
+    86.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py cave_deep (seed 9209)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.forest_day_2",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_forest_day_2.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "forest",
+    "day",
+    "birds",
+    "woodpecker"
+   ],
+   "seconds": [
+    82.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py forest_day_2 (seed 9210)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.field_day",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_field_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "outdoor",
+    "field",
+    "day",
+    "larks",
+    "insects",
+    "wind"
+   ],
+   "seconds": [
+    78.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py field_day (seed 9211)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.river_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_river_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "river",
+    "night",
+    "water",
+    "frogs",
+    "crickets"
+   ],
+   "seconds": [
+    84.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py river_night (seed 9212)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.tavern_bard",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_tavern_bard.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "tavern",
+    "inn",
+    "indoor",
+    "bard",
+    "lute",
+    "crowd"
+   ],
+   "seconds": [
+    90.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py tavern_bard (seed 9213)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.graveyard_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_graveyard_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "graveyard",
+    "night",
+    "wind",
+    "owl",
+    "bell"
+   ],
+   "seconds": [
+    80.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py graveyard_night (seed 9214)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.ruins_day",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_ruins_day.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "ruins",
+    "day",
+    "wind",
+    "cicadas"
+   ],
+   "seconds": [
+    74.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py ruins_day (seed 9215)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.wind_storm",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_wind_storm.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "wind",
+    "storm",
+    "gale",
+    "weather"
+   ],
+   "seconds": [
+    88.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py wind_storm (seed 9216)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.snow_hush",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_snow_hush.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "snow",
+    "winter",
+    "quiet",
+    "weather"
+   ],
+   "seconds": [
+    70.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py snow_hush (seed 9217)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.owl",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_owl_01.ogg",
+    "res://assets/audio/sfx/spot/spot_owl_02.ogg",
+    "res://assets/audio/sfx/spot/spot_owl_03.ogg",
+    "res://assets/audio/sfx/spot/spot_owl_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "owl",
+    "night",
+    "bird"
+   ],
+   "seconds": [
+    7.747,
+    3.984,
+    5.937,
+    3.843
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py owl (seed 12001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.wolf_far",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_wolf_far_01.ogg",
+    "res://assets/audio/sfx/spot/spot_wolf_far_02.ogg",
+    "res://assets/audio/sfx/spot/spot_wolf_far_03.ogg",
+    "res://assets/audio/sfx/spot/spot_wolf_far_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "wolf",
+    "howl",
+    "night",
+    "distant"
+   ],
+   "seconds": [
+    6.859,
+    7.936,
+    8.09,
+    6.902
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py wolf_far (seed 12002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.bird_call",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_bird_call_01.ogg",
+    "res://assets/audio/sfx/spot/spot_bird_call_02.ogg",
+    "res://assets/audio/sfx/spot/spot_bird_call_03.ogg",
+    "res://assets/audio/sfx/spot/spot_bird_call_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "bird",
+    "day",
+    "song"
+   ],
+   "seconds": [
+    1.553,
+    3.033,
+    2.724,
+    2.747
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py bird_call (seed 12003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.frog",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_frog_01.ogg",
+    "res://assets/audio/sfx/spot/spot_frog_02.ogg",
+    "res://assets/audio/sfx/spot/spot_frog_03.ogg",
+    "res://assets/audio/sfx/spot/spot_frog_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "frog",
+    "toad",
+    "water",
+    "night"
+   ],
+   "seconds": [
+    2.504,
+    2.819,
+    2.663,
+    3.887
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py frog (seed 12004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.dog_bark_far",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_dog_bark_far_01.ogg",
+    "res://assets/audio/sfx/spot/spot_dog_bark_far_02.ogg",
+    "res://assets/audio/sfx/spot/spot_dog_bark_far_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "dog",
+    "bark",
+    "village",
+    "distant"
+   ],
+   "seconds": [
+    3.714,
+    3.821,
+    3.88
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py dog_bark_far (seed 12005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.log_shift",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_log_shift_01.ogg",
+    "res://assets/audio/sfx/spot/spot_log_shift_02.ogg",
+    "res://assets/audio/sfx/spot/spot_log_shift_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "fire",
+    "hearth",
+    "log",
+    "indoor",
+    "cabin"
+   ],
+   "seconds": [
+    1.929,
+    2.696,
+    1.762
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py log_shift (seed 12009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.chair_creak",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_chair_creak_01.ogg",
+    "res://assets/audio/sfx/spot/spot_chair_creak_02.ogg",
+    "res://assets/audio/sfx/spot/spot_chair_creak_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "chair",
+    "creak",
+    "wood",
+    "indoor",
+    "cabin"
+   ],
+   "seconds": [
+    0.64,
+    1.58,
+    1.25
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py chair_creak (seed 12010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.mug_set",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_mug_set_01.ogg",
+    "res://assets/audio/sfx/spot/spot_mug_set_02.ogg",
+    "res://assets/audio/sfx/spot/spot_mug_set_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "mug",
+    "table",
+    "indoor",
+    "cabin"
+   ],
+   "seconds": [
+    0.882,
+    1.182,
+    0.75
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py mug_set (seed 12011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.chain_rattle",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_chain_rattle_01.ogg",
+    "res://assets/audio/sfx/spot/spot_chain_rattle_02.ogg",
+    "res://assets/audio/sfx/spot/spot_chain_rattle_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "chains",
+    "dungeon",
+    "metal"
+   ],
+   "seconds": [
+    2.618,
+    2.416,
+    2.306
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py chain_rattle (seed 12012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.rat_squeak",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_rat_squeak_01.ogg",
+    "res://assets/audio/sfx/spot/spot_rat_squeak_02.ogg",
+    "res://assets/audio/sfx/spot/spot_rat_squeak_03.ogg",
+    "res://assets/audio/sfx/spot/spot_rat_squeak_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.06,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "rat",
+    "dungeon",
+    "cellar"
+   ],
+   "seconds": [
+    0.613,
+    1.027,
+    1.286,
+    0.755
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py rat_squeak (seed 12013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.cart_pass",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_cart_pass_01.ogg",
+    "res://assets/audio/sfx/spot/spot_cart_pass_02.ogg",
+    "res://assets/audio/sfx/spot/spot_cart_pass_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "cart",
+    "horse",
+    "village",
+    "road"
+   ],
+   "seconds": [
+    4.927,
+    4.324,
+    5.179
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py cart_pass (seed 12014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.smith_hammer",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_smith_hammer_01.ogg",
+    "res://assets/audio/sfx/spot/spot_smith_hammer_02.ogg",
+    "res://assets/audio/sfx/spot/spot_smith_hammer_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "smith",
+    "anvil",
+    "village",
+    "town"
+   ],
+   "seconds": [
+    4.445,
+    3.034,
+    3.841
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py smith_hammer (seed 12015)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.crow",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_crow_01.ogg",
+    "res://assets/audio/sfx/spot/spot_crow_02.ogg",
+    "res://assets/audio/sfx/spot/spot_crow_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "crow",
+    "bird",
+    "day",
+    "graveyard"
+   ],
+   "seconds": [
+    3.522,
+    2.983,
+    2.477
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py crow (seed 12016)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.gate_creak",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_gate_creak_01.ogg",
+    "res://assets/audio/sfx/spot/spot_gate_creak_02.ogg",
+    "res://assets/audio/sfx/spot/spot_gate_creak_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "gate",
+    "iron",
+    "creak",
+    "graveyard"
+   ],
+   "seconds": [
+    2.265,
+    2.358,
+    2.659
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py gate_creak (seed 12017)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.stone_settle",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_stone_settle_01.ogg",
+    "res://assets/audio/sfx/spot/spot_stone_settle_02.ogg",
+    "res://assets/audio/sfx/spot/spot_stone_settle_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "stone",
+    "pebbles",
+    "ruins",
+    "cave"
+   ],
+   "seconds": [
+    1.955,
+    1.741,
+    2.074
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py stone_settle (seed 12018)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.lark",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_lark_01.ogg",
+    "res://assets/audio/sfx/spot/spot_lark_02.ogg",
+    "res://assets/audio/sfx/spot/spot_lark_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "lark",
+    "bird",
+    "day",
+    "field"
+   ],
+   "seconds": [
+    4.51,
+    5.088,
+    5.684
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py lark (seed 12019)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.wood_creak",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_wood_creak_01.ogg",
+    "res://assets/audio/sfx/spot/spot_wood_creak_02.ogg",
+    "res://assets/audio/sfx/spot/spot_wood_creak_03.ogg",
+    "res://assets/audio/sfx/spot/spot_wood_creak_04.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "creak",
+    "wood",
+    "indoor",
+    "timber"
+   ],
+   "seconds": [
+    1.945,
+    1.116,
+    2.214,
+    1.789
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py wood_creak (seed 12006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.drip_echo",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_drip_echo_01.ogg",
+    "res://assets/audio/sfx/spot/spot_drip_echo_02.ogg",
+    "res://assets/audio/sfx/spot/spot_drip_echo_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "drip",
+    "water",
+    "cave",
+    "echo"
+   ],
+   "seconds": [
+    3.467,
+    4.886,
+    4.973
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py drip_echo (seed 12007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "spot.thunder_far",
+   "category": "spot",
+   "files": [
+    "res://assets/audio/sfx/spot/spot_thunder_far_01.ogg",
+    "res://assets/audio/sfx/spot/spot_thunder_far_02.ogg",
+    "res://assets/audio/sfx/spot/spot_thunder_far_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Ambience",
+   "tags": [
+    "spot",
+    "thunder",
+    "storm",
+    "distant",
+    "weather"
+   ],
+   "seconds": [
+    8.94,
+    9.056,
+    8.554
+   ],
+   "source": "procedural: tools/audio/lantern_ambience3.py thunder_far (seed 12008)",
    "licence": "Lantern original: synthesized in code, no third-party material"
   }
  ]

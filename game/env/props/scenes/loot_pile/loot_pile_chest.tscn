@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/treasure_chest/treasure_chest_4k.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/loot_coins/loot_coins.gltf" id="2_m"]
+
+[node name="loot_pile_chest" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.834171, 0, 0, 0, 0.834171, 0, 0, 0, 0.834171, -0.1, 0.00140362, 0.39384)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.77556e-17, 0, -0.205644)

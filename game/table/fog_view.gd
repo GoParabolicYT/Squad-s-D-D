@@ -18,6 +18,7 @@ var post: ShaderMaterial
 var px_per_cell := 16
 var _bounds := Rect2()
 var _mpc := 1.524
+var redraws := 0   # times the fog was redrawn (perf tests)
 
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func set_enabled(on: bool) -> void:
 ## Redraws the mask for `actor` on `map` (from the current state). Cheap enough to run on every change.
 ## `shroud` hides the whole map (the scene-prep view: nothing explored, nothing visible).
 func redraw(state: Dictionary, map: Dictionary, actor: String, quality: Dictionary, shroud: bool = false) -> void:
+	redraws += 1
 	px_per_cell = int(quality.get("fog_mask_px_per_cell", 16))
 	_mpc = TableGrid.meters_per_cell(map.get("grid", {}))
 	_bounds = TableGrid.bounds(map)

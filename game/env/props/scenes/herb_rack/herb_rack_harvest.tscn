@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/envprops/herb_rack/herb_rack.gltf" id="1_m"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wicker_basket_01/wicker_basket_01_2k.gltf" id="2_m"]
+
+[node name="herb_rack_harvest" type="Node3D"]
+
+[node name="Part0" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.750286, 0, 0, 0, 0.750286, 0, 0, 0, 0.750286, -0.0711059, 0, -0.186394)
+
+[node name="Part1" parent="." instance=ExtResource("2_m")]
+transform = Transform3D(1.91688, 0, 0, 0, 1.91688, 0, 0, 0, 1.91688, 0.342069, 0.00175712, 0.12956)

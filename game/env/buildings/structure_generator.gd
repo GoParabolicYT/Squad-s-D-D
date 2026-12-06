@@ -14,7 +14,11 @@ static func build(r: Dictionary, seed_value: int) -> BuildingParts:
 	p.weather = w if w >= 0.0 else p.rng.randf_range(0.35, 0.85)
 	match String(r.get("type", "")):
 		"palisade":
-			_palisade(p, r, float(r.get("length", 3.05)), Transform3D.IDENTITY, bool(r.get("crude", false)))
+			var run := float(r.get("length", 3.05))
+			var top := float(r.get("h_max", 3.1)) + 0.5
+			_palisade(p, r, run, Transform3D.IDENTITY, bool(r.get("crude", false)))
+			p.meta = {"far_mat": "bark"}
+			_set_box(p, Vector3(-run * 0.5, 0, -0.3), Vector3(run * 0.5, top, 0.3), top)
 		"gate":
 			_gate(p, r)
 		"stronghold_gate":
@@ -183,14 +187,15 @@ static func _stronghold_gate(p: BuildingParts, r: Dictionary) -> void:
 		var x := sx * (G * 0.5 + 0.28)
 		p.body.cyl(bark, Vector3(x, -0.02, 0), Vector3(x + sx * 0.12, 4.6, 0.05), 0.28, 0.24, 9, false, false, 0.08)
 		p.body.cyl(tim, Vector3(x + sx * 0.12, 4.6, 0.05), Vector3(x + sx * 0.14, 5.1, 0.06), 0.24, 0.0, 9, false, false)
-		_palisade(p, {"log_mat": "bark_grey", "h_min": 2.4, "h_max": 3.6}, wing, Transform3D(Basis.IDENTITY, Vector3(sx * (G * 0.5 + 0.55 + wing * 0.5), 0, 0)), true)
+		if wing > 0.1:
+			_palisade(p, {"log_mat": "bark_grey", "h_min": 2.4, "h_max": 3.6}, wing, Transform3D(Basis.IDENTITY, Vector3(sx * (G * 0.5 + 0.55 + wing * 0.5), 0, 0)), true)
 		# A skull on a spike either side of the gate.
 		var top := Vector3(x + sx * 0.14, 5.1, 0.06)
 		_skull(p, top + Vector3(0, 0.12, 0.0))
 		# Stakes angled out in front of the wall.
 		for i in 3:
 			var sxp := sx * (G * 0.5 + 1.0 + float(i) * 1.05)
-			p.body.cyl(tim, Vector3(sxp, 0.0, 0.5), Vector3(sxp + p.rng.randf_range(-0.1, 0.1), 1.25, 1.35), 0.08, 0.0, 6, false, false)
+			p.body.cyl(tim, Vector3(sxp, 0.03, 0.5), Vector3(sxp + p.rng.randf_range(-0.1, 0.1), 1.25, 1.35), 0.08, 0.0, 6, false, false)
 	# A rickety fighting platform over the gate, with a hide awning.
 	var py := 3.4
 	p.body.box_mm(p.tinted("deck"), Vector3(-G * 0.5 - 0.9, py, -1.2), Vector3(G * 0.5 + 0.9, py + 0.1, 0.25))
@@ -512,9 +517,17 @@ static func _ruin_wall(p: BuildingParts, r: Dictionary) -> void:
 	# Fallen blocks at the foot.
 	for i in p.rng.randi_range(4, 7):
 		var s := p.rng.randf_range(0.2, 0.45)
-		var at := Vector3(p.rng.randf_range(-L * 0.5, L * 0.5), s * 0.35, p.rng.randf_range(0.5, 1.1) * (1.0 if p.rng.randf() < 0.6 else -1.0))
+		var at := Vector3(p.rng.randf_range(-L * 0.5, L * 0.5), 0.0, p.rng.randf_range(0.5, 1.1) * (1.0 if p.rng.randf() < 0.6 else -1.0))
 		var basis := Basis.from_euler(Vector3(p.rng.randf_range(-0.3, 0.3), p.rng.randf(), p.rng.randf_range(-0.3, 0.3)))
-		p.body.box(p.tinted(TRIM), Transform3D(basis, at), Vector3(s * 1.4, s * 0.8, s))
+		var size := Vector3(s * 1.4, s * 0.8, s)
+		# Settled into the ground by 3 cm at its lowest corner (grounding rule: never deeper than 5 cm).
+		var low := 0.0
+		for cx: float in [-0.5, 0.5]:
+			for cy: float in [-0.5, 0.5]:
+				for cz: float in [-0.5, 0.5]:
+					low = minf(low, (basis * (size * Vector3(cx, cy, cz))).y)
+		at.y = -low - 0.03
+		p.body.box(p.tinted(TRIM), Transform3D(basis, at), size)
 	var _u := core
 	p.meta = {"far_mat": "cut_stone"}
 	_set_box(p, Vector3(-L * 0.5, 0, -T * 0.5), Vector3(L * 0.5, hmax, T * 0.5), hmax)
@@ -651,6 +664,9 @@ static func _stairs_down(p: BuildingParts, r: Dictionary) -> void:
 	p.body.box_mm("dark", Vector3(-W * 0.5, -drop - 0.4, -D * 0.5), Vector3(-W * 0.5 + 0.02, 0.0, D * 0.5))
 	p.body.box_mm("dark", Vector3(W * 0.5 - 0.02, -drop - 0.4, -D * 0.5), Vector3(W * 0.5, 0.0, D * 0.5))
 	p.body.box_mm("dark", Vector3(-W * 0.5, -drop - 0.4, -D * 0.5), Vector3(W * 0.5, 0.0, -D * 0.5 + 0.02))
+	# Where the ground has no hole cut for it, a dark cover over the opening reads as the way down.
+	if bool(r.get("cover_hole", true)):
+		p.body.quad("dark", Vector3(-W * 0.5, 0.012, D * 0.5), Vector3(W * 0.5, 0.012, D * 0.5), Vector3(W * 0.5, 0.012, -D * 0.5), Vector3(-W * 0.5, 0.012, -D * 0.5))
 	p.meta = {"far_mat": "cut_stone", "below_ground": "stairwell"}
 	_set_box(p, Vector3(-W * 0.5 - 0.24, 0, -D * 0.5 - 0.24), Vector3(W * 0.5 + 0.24, 0.12, D * 0.5), 0.12)
 

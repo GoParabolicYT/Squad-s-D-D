@@ -6,6 +6,12 @@
       "to": "2026-12-06T04:40:00-05:00",
       "why": "the clean 30-minute performance soak (plan item D2-SYS-65), on the owner's GPU",
       "set_by": "orchestrator, 2026-12-06 03:2x; relayed to every Lantern chat by QA"
+    },
+    {
+      "from": "2026-12-06T06:00:00-05:00",
+      "to": "2026-12-06T06:50:00-05:00",
+      "why": "full-party soak (phase 14): DM plus 6 bots over the real network, 30 minutes, with combat turns; checks that every client sees the same positions and facing",
+      "set_by": "orchestrator agreed 06:00-06:40 at 05:5x; QA extended the end to 06:50 because the copy needed an import first; relayed to every Lantern chat by QA"
     }
   ]
 }

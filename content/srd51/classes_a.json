@@ -335,7 +335,57 @@
           "uses": {
             "count": "@barbarian.rages",
             "recharge": "long_rest"
-          }
+          },
+          "effects": [
+            {
+              "target": "check.str",
+              "op": "advantage",
+              "while": [
+                "raging",
+                "!wearing_heavy_armor"
+              ],
+              "text": "Rage: advantage on Strength checks (not in heavy armor)."
+            },
+            {
+              "target": "save.str",
+              "op": "advantage",
+              "while": [
+                "raging",
+                "!wearing_heavy_armor"
+              ],
+              "text": "Rage: advantage on Strength saving throws (not in heavy armor)."
+            },
+            {
+              "target": "damage",
+              "op": "resist",
+              "value": "bludgeoning",
+              "while": [
+                "raging",
+                "!wearing_heavy_armor"
+              ],
+              "text": "Rage: resistance to bludgeoning damage."
+            },
+            {
+              "target": "damage",
+              "op": "resist",
+              "value": "piercing",
+              "while": [
+                "raging",
+                "!wearing_heavy_armor"
+              ],
+              "text": "Rage: resistance to piercing damage."
+            },
+            {
+              "target": "damage",
+              "op": "resist",
+              "value": "slashing",
+              "while": [
+                "raging",
+                "!wearing_heavy_armor"
+              ],
+              "text": "Rage: resistance to slashing damage."
+            }
+          ]
         },
         {
           "id": "unarmored_defense",

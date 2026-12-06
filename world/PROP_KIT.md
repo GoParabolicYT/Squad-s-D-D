@@ -129,3 +129,16 @@ A campaign site may also have a `layout` and `params` (all metres from the site 
 `clear_radius_m` (and `clear_offset_m`) set the ground kept free of trees, if not `radius_m` around the
 centre. `portals` (DM notes for the battle maps' entrances: `map`, `at` cell, `offset_m`, and the computed
 world `x_m` / `z_m`) are not built; the overland screen offers a place's maps to the DM.
+
+### Detailed library models (EnvLibrary)
+
+Where this PC has the shared environment library's models (game/env, `EnvLibrary.has`), a campaign site uses
+them up close and keeps its stylised pieces for the distance and for PCs without them:
+
+- a `tree` prop of type `broadleaf` or `pine` becomes a library `tree_oak` / `tree_pine` of the same height;
+  its stylised tree draws from 400 m (`ENV_TREE_HANDOFF_M`) as the library trees' visibility parent, so the
+  two swap exactly. `"stylised": true` keeps the stylised tree at every distance.
+- a site's params `env`: [{`kind`, `zones`: [[x, z, r]], `count`, `clear`: [[x, z, r]], `height_m`?, `scale`?}]
+  scatter that many library models (`bush`, `fern`, `flower_clump`, `stump`, `log`, `mossy_rock`, `boulder`,
+  `sapling`) at random spots in the zones, each on the lowest ground under it; kinds the PC lacks are
+  skipped. They draw to the library's own distances (grass and flowers about 150 m, bushes 260 m).

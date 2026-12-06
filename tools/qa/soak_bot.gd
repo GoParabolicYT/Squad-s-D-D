@@ -65,7 +65,9 @@ func _process(_d: float) -> void:
 	if _done:
 		return
 	var now := Time.get_ticks_msec()
-	if now - _started > TIMEOUT_MS:
+	# The overall limit grows with --seconds: a fixed 15 minutes once ended a 30-minute run's bots half way, with no state to compare. The slack
+	# after --seconds covers a host that is still loading its map (a first import under load takes minutes) and its settling time.
+	if now - _started > maxi(TIMEOUT_MS, int((seconds + 900.0) * 1000.0)):
 		_finish(false, "timed out while: " + _step)
 		return
 	match _step:
@@ -154,8 +156,9 @@ func _on_refused(message: String) -> void:
 	_refusals[key] = int(_refusals.get(key, 0)) + 1
 
 
-## A checksum of the party as THIS client sees it: every token that stands for a hero (the seat id is the token id), with its place and its
-## hit points. The host prints the same sum of its own copy; hidden monsters are not part of it (players are not meant to see them).
+## A checksum of the table as THIS client sees it: every token that stands for a hero (the seat id is the token id) with its place, facing,
+## height and hit points, and every other token that is not hidden with its place, facing and height. The host prints the same sum of its
+## own copy (hidden tokens are left out: players are not meant to see them).
 func _report_state() -> void:
 	var state: Dictionary = Net.seat.store.state
 	var maps := TableData.maps(state)
@@ -165,9 +168,13 @@ func _report_state() -> void:
 		for id: String in toks:
 			var t: Dictionary = toks[id]
 			if String(t.get("hero", "")).is_empty():
+				# Not a hero: a player sees it only when it is not hidden, and then sees its place, facing and height (hit points stay with the DM).
+				if bool(t.get("hidden", false)):
+					continue
+				lines.append("%s|%s|%.2f|%.2f|%.1f|%.2f" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), float(t.get("facing", 90.0)), float(t.get("elevation", 0.0))])
 				continue
 			var hp: Dictionary = t.get("hp", {}) if t.get("hp") is Dictionary else {}
-			lines.append("%s|%s|%.2f|%.2f|%d" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), int(hp.get("cur", -1))])
+			lines.append("%s|%s|%.2f|%.2f|%.1f|%.2f|%d" % [map_id, id, float(t.get("x", 0.0)), float(t.get("y", 0.0)), float(t.get("facing", 90.0)), float(t.get("elevation", 0.0)), int(hp.get("cur", -1))])
 	lines.sort()
 	_last_hash = "\n".join(lines).md5_text()
 	print("SOAKBOT_STATE name=%s hash=%s party=%d maps=%d moves_sent=%d refused=%d rejoined=%s" % [display_name, _last_hash, lines.size(), maps.size(), _moves_sent, _moves_refused, str(_rejoined)])

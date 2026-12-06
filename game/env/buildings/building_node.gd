@@ -15,7 +15,8 @@ extends Node3D
 ##   set_door_open(id, 0..1)
 ## Params (EnvLibrary.build or env_build): footprint_m [w, d], doors [{side, at, w, h, open, id}],
 ## windows "auto" | "none" | [...], state intact|looted|burned|repair, roof, roof_mat, walls, floors,
-## interior "dark" | "none" (table maps: the table draws the inside), collision "box" | "none", lit, cut.
+## interior "dark" | "none" (a walk-in on a table map: the table draws the inside, so no solid box and no
+## occluder), walk_in, collision "box" | "none", lit, cut, door_open.
 
 const CUT_H := 1.35
 const SINK := 0.01
@@ -146,7 +147,9 @@ func _rebuild() -> void:
 		add_child(mk)
 		ei += 1
 	var solid: AABB = built["solid"]
-	if String(params.get("collision", "box")) != "none" and solid.size.length() > 0.01:
+	# A walk-in shell (the table draws its inside) has neither a solid box nor an occluder: tokens stand in it.
+	var walk_in := bool(params.get("walk_in", false)) or String(params.get("interior", "")) == "none"
+	if String(params.get("collision", "box")) != "none" and not walk_in and solid.size.length() > 0.01:
 		var sb := StaticBody3D.new()
 		sb.name = "Collision"
 		sb.collision_layer = 1 << 4   # EnvLibrary's "environment" layer
@@ -159,7 +162,7 @@ func _rebuild() -> void:
 		sb.add_child(cs)
 		add_child(sb)
 	var occ_box: AABB = built["occluder"]
-	if occ_box.size.x > 0.5 and occ_box.size.z > 0.5:
+	if occ_box.size.x > 0.5 and occ_box.size.z > 0.5 and not walk_in:
 		_occ = OccluderInstance3D.new()
 		_occ.name = "Occluder"
 		var bo := BoxOccluder3D.new()

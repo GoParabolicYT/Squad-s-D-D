@@ -1,13 +1,120 @@
 {
   "kind": "lantern.character.export",
   "format": 1,
-  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "about": "A starter character for one of the party: the player-known facts from assets/characters/party_roster.json, plus a playable level-3 draft (scores, class, skills, spells, starting gear) so the table works before the real sheet is entered. Every guessed value is flagged in meta.unconfirmed. The DM's campaign pack may hold a fuller draft (CharacterIO.load_starter prefers it). Never add backstory here.",
   "record": {
     "sheet": {
       "schema_version": 1,
       "name": "Itachi",
       "ruleset": "2014",
-      "details": {}
+      "details": {},
+      "species": "human",
+      "classes": [
+        {
+          "id": "wizard",
+          "level": 3,
+          "subclass": "evocation"
+        }
+      ],
+      "abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 12,
+        "cha": 10
+      },
+      "proficiencies": {
+        "skills": [
+          "arcana",
+          "insight"
+        ],
+        "languages": [
+          "common",
+          "elvish"
+        ]
+      },
+      "spellcasting": {
+        "known": [
+          "fire_bolt",
+          "mage_hand",
+          "minor_illusion",
+          "magic_missile",
+          "shield",
+          "mage_armor",
+          "sleep",
+          "burning_hands",
+          "detect_magic",
+          "thunderwave",
+          "find_familiar",
+          "misty_step",
+          "scorching_ray"
+        ],
+        "prepared": [
+          "magic_missile",
+          "shield",
+          "mage_armor",
+          "sleep",
+          "misty_step",
+          "scorching_ray"
+        ]
+      },
+      "currency": {
+        "cp": 0,
+        "sp": 0,
+        "ep": 0,
+        "gp": 10,
+        "pp": 0
+      },
+      "xp": 900,
+      "inventory": [
+        {
+          "uid": "itm_quarterstaff",
+          "item": "quarterstaff",
+          "qty": 1,
+          "equipped": true
+        },
+        {
+          "uid": "itm_component_pouch",
+          "item": "component_pouch",
+          "qty": 1
+        },
+        {
+          "uid": "itm_spellbook",
+          "item": "spellbook",
+          "qty": 1
+        },
+        {
+          "uid": "itm_backpack",
+          "item": "backpack",
+          "qty": 1
+        },
+        {
+          "uid": "itm_rations",
+          "item": "rations",
+          "qty": 3
+        },
+        {
+          "uid": "itm_waterskin",
+          "item": "waterskin",
+          "qty": 1
+        },
+        {
+          "uid": "itm_ink",
+          "item": "ink",
+          "qty": 1
+        },
+        {
+          "uid": "itm_ink_pen",
+          "item": "ink_pen",
+          "qty": 1
+        },
+        {
+          "uid": "itm_parchment",
+          "item": "parchment",
+          "qty": 5
+        }
+      ]
     },
     "meta": {
       "appearance": {
@@ -17,8 +124,19 @@
       },
       "hints": {
         "class": "The roster says a mage: confirm the exact spellcasting class.",
-        "level": "Level not known yet: set it with the DM."
-      }
+        "level": "Draft at level 3: confirm the level with the DM."
+      },
+      "unconfirmed": {
+        "sheet/classes": "Level 3 and the subclass are a draft: confirm with the player and the DM.",
+        "sheet/abilities": "Standard array arranged for the class: replace with the player's real scores.",
+        "sheet/proficiencies": "Skills, tools and languages are a draft: check the player's sheet.",
+        "sheet/inventory": "Class starting gear: check the player's sheet.",
+        "sheet/currency": "10 gp is a placeholder.",
+        "sheet/xp": "900 XP is the level-3 minimum; the table may use milestones instead.",
+        "sheet/species": "Race not known yet: a placeholder.",
+        "sheet/spellcasting": "Spells are a draft: replace with the player's list."
+      },
+      "status": "approved"
     }
   }
 }

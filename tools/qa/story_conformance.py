@@ -57,9 +57,50 @@ def look_of(model):
     return m.group(1) if m else ""
 
 
+# Who is a foe and who is townsfolk (agreed with the interiors chat 05:40, QO-007). Every foe() token in the built scenes carries this ring colour and no
+# NPC does (checked 05:40: 81 of 81 monster tokens have it, 0 others). Townsfolk may stand on a library model (a human body in the monster library)
+# if they carry a `variant` from game/table/data/token_variants.json. The rule cannot hide an enemy: a monster-model token WITHOUT the ring colour and
+# without a townsfolk variant, or a ring-coloured token without a monster model, is "unclear": it is counted as an enemy AND flagged (TOKEN-ROLE).
+ENEMY_RING = "c94f3c"      # compared without a leading '#', in lower case: the scenes spell it "c94f3c"
+_VARIANTS = None
+
+
+def townsfolk_variants():
+    global _VARIANTS
+    if _VARIANTS is None:
+        d = jload(os.path.join(ROOT, "game", "table", "data", "token_variants.json"), {})
+        _VARIANTS = set((d.get("variants") or {}).keys()) if isinstance(d, dict) else set()
+    return _VARIANTS
+
+
+def token_role(t):
+    """'enemy', 'npc' (library model + townsfolk variant, no ring), 'unclear' (role cannot be told) or '' (no library model, no ring)."""
+    ring = str(t.get("color") or "").strip().lstrip("#").lower() == ENEMY_RING
+    if look_of(t.get("model")):
+        if ring:
+            return "enemy"
+        return "npc" if str(t.get("variant") or "") in townsfolk_variants() else "unclear"
+    return "unclear" if ring else ""
+
+
 def squares(text):
     m = re.search(r"(\d+)\s*[xX×]\s*(\d+)", str(text or ""))
     return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def _rows(x):
+    """The rows of a scene section, whether the file keeps them as a dict (id -> row) or a list."""
+    if isinstance(x, dict):
+        return [v for v in x.values() if isinstance(v, dict)]
+    return [v for v in (x or []) if isinstance(v, dict)]
+
+
+def lit_sources(sc):
+    """How many things give light on a built map, by the engine's own rule (core/vision/vision_query.gd light_sources):
+    enabled map lights, props whose light reaches (light.dim > 0), and fires."""
+    n = len([l for l in _rows(sc.get("lights")) if l.get("enabled", True)])
+    n += len([p for p in _rows(sc.get("props")) if isinstance(p.get("light"), dict) and float(p["light"].get("dim", 0) or 0) > 0])
+    return n + len(_rows(sc.get("fires")))
 
 
 class Flags:
@@ -171,6 +212,7 @@ def main():
 
     # ---- chapter by chapter (days 1-3 are built; later days are outlines)
     npc_placeholder_total = 0
+    npc_on_model_total = 0
     activity_missing_total = 0
     for day in story.get("days", []):
         dn = day.get("day")
@@ -196,7 +238,7 @@ def main():
                 for m in i["maps"]:
                     for t in (m["scene"] or {}).get("tokens", []):
                         lk = look_of(t.get("model"))
-                        if lk:
+                        if lk and token_role(t) != "npc":      # townsfolk on a library model are not enemies; an unclear role still counts as one
                             row = placed.setdefault(lk, [0, 0])
                             row[0] += 1
                             row[1] += 1 if t.get("hidden") else 0
@@ -239,7 +281,7 @@ def main():
                 for m in i["maps"]:
                     for t in (m["scene"] or {}).get("tokens", []):
                         lk = look_of(t.get("model"))
-                        if not lk:
+                        if not lk or token_role(t) == "npc":
                             continue
                         cands = set()
                         for sid, path in tmodels.items():
@@ -272,8 +314,14 @@ def main():
                 fl.add("MAP-ENV", where + "#env", "P2", "interiors", dn, cid0, where, "no environment (sky/lighting preset) in the scene", "set map.environment")
             pose_missing = 0
             placeholder = 0
+            unclear = 0
             for t in sc.get("tokens", []):
                 lk = look_of(t.get("model"))
+                role = token_role(t)
+                if role == "unclear":
+                    unclear += 1
+                elif role == "npc":
+                    npc_on_model_total += 1
                 if lk:
                     if not os.path.exists(res_path(t.get("model"))):
                         fl.add("ENC-MODEL", "%s:%s" % (where, t.get("name")), sev, "interiors", dn, cid0, where, "token '%s' points at a model file that is not there" % t.get("name"), "fix the token's model path")
@@ -281,6 +329,10 @@ def main():
                         pose_missing += 1
                 elif not t.get("color"):
                     placeholder += 1
+            if unclear:
+                fl.add("TOKEN-ROLE", where, "P1", "interiors", dn, cid0, where,
+                       "%d token(s) cannot be told apart as enemy or townsfolk (a monster model without the enemy ring colour and without a townsfolk variant, or the ring colour without a monster model); they count as enemies until fixed" % unclear,
+                       "give foes the enemy ring colour; give townsfolk on a library model a variant from game/table/data/token_variants.json")
             if pose_missing:
                 fl.add("TOKEN-POSE", where, sev, "table", dn, cid0, where,
                        "%d enemy token(s) are named for what they are doing (asleep, feeding, on watch...) but the token has no pose, so they stand in combat idle" % pose_missing,
@@ -306,10 +358,18 @@ def main():
             if want and (m["cols"], m["rows"]) == want:
                 best = m
                 break
+        closest = None
+        if want and best is None and maps:
+            # No exact size: judge the map whose size is closest to the brief's, not simply the first of the candidates (interiors chat, 05:11).
+            closest_gap = None
+            for m in maps:
+                gap = abs(m["cols"] - want[0]) + abs(m["rows"] - want[1])
+                if closest_gap is None or gap < closest_gap:
+                    closest_gap, closest = gap, m
         if want and best is None and maps and not any(abs(m["cols"] - want[0]) <= 0.25 * want[0] and abs(m["rows"] - want[1]) <= 0.25 * want[1] for m in maps):
             have = ", ".join("%sx%s" % (m["cols"], m["rows"]) for m in maps)
             fl.add("MAP-SIZE", a["id"], "P2", "interiors", dn, a.get("chapter_id"), a["id"], "brief says %dx%d squares, built maps are %s" % (want[0], want[1], have), "resize, or accept if the brief was only an estimate")
-        pick = best or (maps[0] if maps else None)
+        pick = best or closest or (maps[0] if maps else None)
         if pick is None:
             continue
         sc = pick["scene"]
@@ -318,8 +378,9 @@ def main():
         if ("dim" in light_txt or "night" in light_txt or "dark" in light_txt) and ambient == "bright":
             fl.add("MAP-LIGHT", a["id"], "P1", "interiors", dn, a.get("chapter_id"), a["id"], "the brief is dim/night/dark but the map's ambient light is 'bright'", "set ambient to dim or dark")
         srcs = (a.get("lighting") or {}).get("sources") or []
-        if srcs and not sc.get("lights"):
-            fl.add("MAP-LIGHT", a["id"] + "#sources", "P1", "interiors", dn, a.get("chapter_id"), a["id"], "the brief names %d light source(s) but the map has no lights" % len(srcs), "place the lights")
+        n_lit = lit_sources(sc)
+        if srcs and n_lit == 0:
+            fl.add("MAP-LIGHT", a["id"] + "#sources", "P1", "interiors", dn, a.get("chapter_id"), a["id"], "the brief names %d light source(s) but the map has no lights, no props that give light and no fires" % len(srcs), "place the lights")
         if (a.get("props") or []) and not sc.get("props"):
             fl.add("MAP-PROPS", a["id"], "P1", "interiors", dn, a.get("chapter_id"), a["id"], "the brief lists props but the map has none", "place the props")
 
@@ -348,9 +409,15 @@ def main():
         "enemy_groups_exact": sum(1 for c in built_chapters for e in c["enemies"] if e["expected"] == e["placed"] and e["expected"] > 0),
         "enemy_tokens_without_pose": activity_missing_total,
         "npc_tokens_still_placeholder": npc_placeholder_total,
+        "npc_tokens_on_library_model": npc_on_model_total,
         "flags_total": len(fl.items), "flags_signed_off": len(fl.items) - len(open_flags), "flags_open": len(open_flags),
         "open_by_severity": by_sev, "open_by_stream": by_stream, "open_by_code": by_code,
     }
+    # A sign-off whose flag no longer exists is an orphan: delete it, because a later real defect with the same key would be pre-approved by it.
+    live_keys = {f["key"] for f in fl.items}
+    orphans = [r.get("key") for r in reviews if isinstance(r, dict) and r.get("kind") != "visual" and r.get("key") not in live_keys]
+    counts["reviews_orphaned"] = len(orphans)
+    detail["orphaned_reviews"] = orphans
     # ---- orders: which open flags belong to which order (docs/qa/orders.json), written to the private detail file
     orders = (jload(os.path.join(ROOT, "docs", "qa", "orders.json"), {}) or {}).get("orders", [])
     order_rows = {}

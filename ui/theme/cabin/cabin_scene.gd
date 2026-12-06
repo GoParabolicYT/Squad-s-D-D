@@ -6,10 +6,10 @@ extends Node3D
 ## and the menu music plays from an old radio on the wall. Built in code from Poly Haven materials and models
 ## (assets/hq/polyhaven/, CC0) and shaders in ui/theme/cabin/shaders/.
 ##
-## One set camera looks across the room to the window; it breathes and leans toward the pointer (`set_pointer`,
-## held by `still`). `glide_to_table()` carries it to a close-up of the table (the dice box, the candles, the board
-## and the dice) and emits `arrived`; under Reduce motion it cuts with a short fade instead. `return_to_room()` goes
-## back. The close-up is lit like the dice screen (game/dice/data/dice_board.json "lighting", read, never changed).
+## One set camera looks across the room to the window; it breathes (a sub-centimetre drift, held by `still`) and
+## never follows the pointer (a set point of view; `set_pointer` is kept for the backdrop). `glide_to_table()`
+## carries it to a close-up of the table (the dice box, the candles, the board and the dice) over 1.6 s, eased in and
+## out, and emits `arrived`; under Reduce motion it cuts with a short fade instead. `return_to_room()` goes back. The close-up is lit like the dice screen (game/dice/data/dice_board.json "lighting", read, never changed).
 ##
 ## Units: the dice board's (UNIT per metre), so the board instances at scale 1. The room's geometry is authored in
 ## metres under `room`, a node scaled by UNIT; lights, particles and sound live in `fx`, in units.
@@ -25,7 +25,7 @@ const ROOM_LAYER := 4
 const OUTSIDE_LAYER := 8
 const TABLE_LAYER := 2   # DiceBoard.SCENERY_LAYER: what the table's lamp lights
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
-const GLIDE_SECONDS := 1.9
+const GLIDE_SECONDS := 1.6
 const FADE_OUT := 0.2
 const FADE_IN := 0.3
 const LOAD_TIMEOUT := 20.0
@@ -46,9 +46,8 @@ const CHAIR_YAW := 0.0
 ## The rocking chair model's facing offset (it sits by the fire, turned toward it).
 const ROCKER_YAW := 205.0
 
-## Breathing and lean, in metres and degrees.
-const BREATHE := Vector2(0.012, 0.008)
-const LEAN := Vector2(0.075, 0.04)
+## Breathing, in metres: a sub-centimetre drift (docs/data/cabin_spec.json: a set point of view, no free look).
+const BREATHE := Vector2(0.006, 0.004)
 
 var still := false: set = set_still
 var forced_tier := ""
@@ -73,6 +72,7 @@ var table: CabinTable
 var outside: CabinOutside
 var hearth: CabinHearth
 var decor: CabinDecor
+var life: CabinLife
 var sound: CabinSound
 var at_table := false
 var gliding := false
@@ -108,7 +108,7 @@ var _night_task := -1   # the window's night scene, built on a worker thread whi
 var _night_made: MenuScene3D
 var _dice_task := -1   # the dice's meshes and collision hulls, made once (cached by DieVisual) on a worker
 var _stage := -1   # the build, one part a frame (no long stall while the menu is up)
-const STAGES := 6
+const STAGES := 7
 
 
 func _init() -> void:
@@ -184,7 +184,7 @@ func take_night() -> MenuScene3D:
 ## Every Poly Haven texture set the cabin uses.
 static func texture_ids() -> Array[String]:
 	return ["dark_wooden_planks", "rough_wood", "stacked_stone_wall", "wood_table_worn", "slate_floor", "bark_brown_02",
-		"dark_planks"]
+		"dark_planks", "brown_leather"]
 
 
 ## Every Poly Haven model the cabin uses.
@@ -192,7 +192,8 @@ static func model_ids() -> Array[String]:
 	return ["painted_wooden_chair_02", "Rockingchair_01", "Lantern_01", "brass_candleholders", "book_encyclopedia_set_01",
 		"binder_notebook", "bolt_action_rifle_7_62", "hatchet", "mantel_clock_01", "vintage_binocular", "treasure_chest",
 		"stationery_supplies", "rubber_boots", "wooden_crate_01", "seadogs_compass",
-		"pocket_watch", "round_spectacles"]
+		"pocket_watch", "round_spectacles", "carved_wooden_plate", "hamburger_buns", "croissant", "wooden_bowl_01",
+		"food_pears_asian_01"]
 
 
 func _process(delta: float) -> void:
@@ -235,7 +236,7 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------------------------------------ public
 
-## Where the pointer is, -1..1 across the view: the camera leans toward it a little.
+## Where the pointer is, -1..1 across the view (kept for callers; the view no longer follows it).
 func set_pointer(at: Vector2) -> void:
 	_pointer_goal = at.clamp(-Vector2.ONE, Vector2.ONE)
 
@@ -443,9 +444,12 @@ func _build_stage(i: int) -> void:
 			decor = CabinDecor.new(self)
 			decor.build()
 		4:
+			life = CabinLife.new(self)
+			life.build()
+		5:
 			outside = CabinOutside.new(self)
 			outside.build()
-		5:
+		6:
 			sound = CabinSound.new()
 			fx.add_child(sound)
 			sound.build(self)
@@ -637,6 +641,8 @@ func _apply_tier() -> void:
 	_apply_wishes()
 	if tray != null and tray.board != null:
 		tray.board.set_quality(_tier)
+	if life != null:
+		life.apply_tier()
 	for p: GPUParticles3D in _particles:
 		p.amount_ratio = particle_scale()
 
@@ -745,13 +751,12 @@ func _glide_pose(a: Transform3D, b: Transform3D, e: float) -> Transform3D:
 	return Transform3D(Basis(rot), pos)
 
 
-## The resting pose with breath and the pointer's lean on it (nothing when still).
+## The resting pose with its breath (nothing when still).
 func _with_life(pose: Transform3D, amount: float) -> Transform3D:
 	if still:
 		return pose
 	var t := _time
 	var local := Vector3(sin(t * 0.21) * BREATHE.x + sin(t * 0.083) * BREATHE.x * 0.6, sin(t * 0.17) * BREATHE.y, 0.0)
-	local += Vector3(_pointer.x * LEAN.x, -_pointer.y * LEAN.y, 0.0)
 	local *= UNIT * amount
-	var turn := Basis(Vector3.UP, deg_to_rad(-_pointer.x * 1.1 * amount)) * Basis(Vector3.RIGHT, deg_to_rad((-_pointer.y * 0.6 + sin(t * 0.13) * 0.15) * amount))
+	var turn := Basis(Vector3.RIGHT, deg_to_rad(sin(t * 0.13) * 0.06 * amount))
 	return Transform3D(pose.basis * turn, pose.origin + pose.basis * local)

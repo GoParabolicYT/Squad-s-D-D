@@ -56,5 +56,5 @@ foreach ($name in $seats.Keys) {
 }
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if ($failed) { Write-Host "REHEARSAL FAILED" -ForegroundColor Red; exit 1 }
-Write-Host "REHEARSAL PASSED: seven processes (a DM and six friends) played the prototype flow end to end." -ForegroundColor Green
+Write-Host "REHEARSAL PASSED: seven processes (a DM and six friends) played the prototype flow and day 2 end to end." -ForegroundColor Green
 exit 0

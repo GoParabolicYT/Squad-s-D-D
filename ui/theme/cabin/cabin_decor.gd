@@ -255,8 +255,10 @@ func _fireside() -> void:
 	var rock := kit.prop(root, scene.room, "Rockingchair_01", hearth.to_room(Vector3(1.15, 0.0, 2.05)), rad_to_deg(hearth.root.rotation.y) + CabinScene.ROCKER_YAW, 0.0)
 	if rock != null:
 		rock.name = "RockingChair"
-	# Boots drying by the hearth.
-	kit.prop(root, scene.room, "rubber_boots", hearth.to_room(Vector3(-1.25, 0.0, 1.6)), rad_to_deg(hearth.root.rotation.y) + 20.0, 0.0)
+	# Muddy boots kicked off in front of the door (cabin_life.gd); the pair is 0.89 m end to end, so it runs along the wall.
+	var boots := kit.prop(root, scene.room, "rubber_boots", Vector3(-CabinRoom.W + 0.5, 0.0, CabinLife.DOOR_Z + 0.05), 84.0, 0.0)
+	if boots != null:
+		boots.name = "Boots"
 
 
 # ------------------------------------------------------------------------------------------------ the floor

@@ -204,6 +204,27 @@ func test_every_door_says_where_it_leads_and_every_place_has_a_way_out() -> void
 		if String(d["space"]) == "inn":
 			spots = (d["spots"] as Array).size()
 	assert_eq(spots, 2, "the tavern offers its front door and its (hidden) stairs as spots for the DM")
+	# a gate with both ends on one map says what it is, not where it goes
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "yard_gate", "kind": "gate", "locked": true,
+		"a": {"space": "inn", "at": [1.5, 5.5]}, "b": {"space": "inn", "at": [2.5, 5.5]}}}))
+	assert_eq(InteriorModule.portal_hint(s.state, _entry("inn", "yard_gate")), "Through the gate (locked)")
+	# out on a village street, its own road to the world map leads away from it ("the open road", not "Millford");
+	# a building's door onto that town still names the town
+	assert_ok(Kit.run(s, InteriorModule.SPACE_SET, {"map": "m", "name": "Millford", "kind": "village", "place": "millford"}))
+	assert_ok(Kit.run(s, InteriorModule.SPACE_SET, {"map": "inn", "name": "The Copper Kettle", "kind": "tavern", "place": "millford"}))
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "road", "kind": "path",
+		"a": {"space": "m", "at": [0.5, 4.5]}, "b": {"space": InteriorModule.OVERLAND, "place": "millford"}}}))
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "back", "kind": "door",
+		"a": {"space": "inn", "at": [7.5, 4.5]}, "b": {"space": InteriorModule.OVERLAND, "place": "millford"}}}))
+	assert_eq(InteriorModule.portal_hint(s.state, _entry("m", "road")), "On to the open road")
+	assert_false(InteriorModule.portal_hint(s.state, _entry("inn", "back")).contains("open road"), "a building's door names its town")
+
+
+func _entry(space: String, id: String) -> Dictionary:
+	for p in InteriorModule.portals_in(s.state, space, true):
+		if String(p["id"]) == id:
+			return p
+	return {}
 
 
 func test_everything_replays_to_the_same_state() -> void:
