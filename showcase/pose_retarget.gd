@@ -97,16 +97,16 @@ func apply(target: Skeleton3D, clip_path: String, t: float, clip_parent: Node3D)
 		src_index[short_name(src.get_bone_name(i))] = i
 
 	var order: Array = range(target.get_bone_count())
-	order.sort_custom(func(a, b): return _depth(target, a) < _depth(target, b))
+	order.sort_custom(func(a: int, b: int) -> bool: return _depth(target, a) < _depth(target, b))
 
 	target.reset_bone_poses()
 	target.force_update_all_bone_transforms()
 	var rest_w := {}   # bone -> world-space rest rotation (Basis)
 	var pose_w := {}   # bone -> world-space posed rotation (Basis)
-	for b in order:
+	for b: int in order:
 		rest_w[b] = (tgt_basis * target.get_bone_global_rest(b).basis).orthonormalized()
 
-	for b in order:
+	for b: int in order:
 		var parent := target.get_bone_parent(b)
 		var name := short_name(target.get_bone_name(b))
 		var w: Basis

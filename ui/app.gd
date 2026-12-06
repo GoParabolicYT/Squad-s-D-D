@@ -1,0 +1,160 @@
+class_name App
+extends Control
+## The app shell (res://ui/app.tscn, the main scene). It owns:
+## - the theme, rebuilt when high contrast changes;
+## - the screens (Router), the dialog layer, toasts and the F3 overlay;
+## - the global shortcuts (undo, redo, full screen, diagnostics, Esc = back);
+## - start-up: a loading screen with progress, the cold-start time (Log.ready_msec), and notices for a
+##   settings file that couldn't be used or a previous run that didn't close properly.
+
+const MIN_WINDOW := Vector2i(1280, 720)
+
+var router: Router
+var toasts: ToastLayer
+var diagnostics: DiagnosticsOverlay
+var modal_layer: Control
+var loading: LoadingScreen
+var booted := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	apply_theme()
+	if DisplayServer.get_name() != "headless":
+		get_window().min_size = MIN_WINDOW
+	router = Router.new()
+	router.name = "Router"
+	add_child(router)
+	var overlays := _layer("Overlays")
+	add_child(overlays)
+	modal_layer = _layer("Dialogs")
+	modal_layer.add_to_group(Modal.LAYER_GROUP)
+	overlays.add_child(modal_layer)
+	toasts = ToastLayer.new()
+	toasts.name = "Toasts"
+	overlays.add_child(toasts)
+	diagnostics = DiagnosticsOverlay.new()
+	diagnostics.name = "Diagnostics"
+	overlays.add_child(diagnostics)
+	loading = LoadingScreen.new()
+	loading.name = "Loading"
+	add_child(loading)
+
+	_register_screens()
+	Bus.toast_requested.connect(_on_toast_requested)
+	Bus.screen_requested.connect(_on_screen_requested)
+	Bus.back_requested.connect(_on_back_requested)
+	Bus.diagnostics_toggled.connect(diagnostics.toggle)
+	Settings.changed.connect(_on_setting_changed)
+	_boot()
+
+
+func apply_theme() -> void:
+	get_tree().root.theme = ThemeFactory.build(bool(Settings.get_value("access/high_contrast")))
+
+
+func _register_screens() -> void:
+	router.register(&"menu", func() -> Screen: return MainMenu.new())
+	router.register(&"table", func() -> Screen: return TableDemo.new())
+	router.register(&"join", func() -> Screen: return JoinScreen.new())
+	router.register(&"settings", func() -> Screen: return SettingsScreen.new())
+	router.register(&"characters", func() -> Screen: return PlaceholderScreen.new(), {"title": "Characters", "phase": "Phase 5 (The Heroes)",
+		"text": "Build and keep your characters on full 5e sheets, with their 3D looks. Your characters stay on your own PC and come with you to any table."})
+	router.register(&"content", func() -> Screen: return PlaceholderScreen.new(), {"title": "Content", "phase": "Phases 2 and 4",
+		"text": "Campaign files you can back up and move (Phase 2), the 5e rules compendium, and homebrew for any rule, spell, item or creature (Phase 4)."})
+
+
+## Start-up in small steps, one frame each, so the progress bar moves and the window never looks frozen.
+func _boot() -> void:
+	loading.set_progress(0.25, "Reading your settings")
+	await get_tree().process_frame
+	loading.set_progress(0.6, "Setting the table")
+	await get_tree().process_frame
+	router.go(&"menu")
+	loading.set_progress(1.0, "Ready")
+	await get_tree().process_frame
+	Log.ready_msec = Time.get_ticks_msec()
+	Log.info("Ready in %d ms (%s)" % [Log.ready_msec, AppInfo.summary()])
+	booted = true
+	var t := UiTokens.dur(UiTokens.DUR)
+	if t > 0.0:
+		var tw := UiTokens.tween(loading)
+		tw.tween_property(loading, "modulate:a", 0.0, t)
+		tw.tween_callback(loading.queue_free)
+	else:
+		loading.queue_free()
+	_startup_notices()
+
+
+func _startup_notices() -> void:
+	if not Settings.load_problem.is_empty():
+		Bus.toast(Settings.load_problem, Bus.WARNING)
+	if Log.previous_crash:
+		Bus.toast("Lantern didn't close properly last time (%s). If something went wrong, copy a report for your bug report." % Log.previous_crash_info,
+			Bus.WARNING, "Copy report", func() -> void:
+				Clipboard.copy(Log.diagnostics_text({"Started in": "%d ms" % Log.ready_msec}))
+				Bus.toast("Report copied.", Bus.SUCCESS))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not booted or not event.is_pressed() or event.is_echo():
+		return
+	if _pressed(event, &"lantern_diagnostics"):
+		diagnostics.toggle()
+	elif _pressed(event, &"lantern_fullscreen"):
+		var full := String(Settings.get_value("display/window_mode")) == "fullscreen"
+		Settings.set_value("display/window_mode", "maximized" if full else "fullscreen")
+	elif _pressed(event, &"lantern_undo"):
+		if Store.seat != null:
+			var r := Store.undo()
+			if not r.ok:
+				Bus.toast(r.message)
+	elif _pressed(event, &"lantern_redo"):
+		if Store.seat != null:
+			var r := Store.redo()
+			if not r.ok:
+				Bus.toast(r.message)
+	elif event.is_action_pressed(&"ui_cancel"):
+		router.back()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _pressed(event: InputEvent, action: StringName) -> bool:
+	return InputMap.has_action(action) and event.is_action_pressed(action, false, true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		Net.stop()
+
+
+func _on_toast_requested(text: String, kind: StringName, action_label: String, action: Callable) -> void:
+	toasts.show_toast(text, kind, action_label, action)
+	if kind == Bus.ERROR:
+		Log.warn("Shown to the user: " + text)
+
+
+func _on_screen_requested(id: StringName, params: Dictionary) -> void:
+	if not router.has_route(id):
+		Bus.toast("That part of Lantern isn't built yet.", Bus.INFO)
+		return
+	router.go(id, params)
+
+
+func _on_back_requested() -> void:
+	router.back()
+
+
+func _on_setting_changed(key: String, _value: Variant) -> void:
+	if key == "access/high_contrast":
+		apply_theme()
+
+
+static func _layer(layer_name: String) -> Control:
+	var c := Control.new()
+	c.name = layer_name
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c

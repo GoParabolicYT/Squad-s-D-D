@@ -1,5 +1,6 @@
 ; Engine configuration file.
 ; Lantern: a 3D virtual tabletop for D&D 5e. See README.md and docs/MASTER_PLAN.md.
+; Pinned to Godot 4.7.2-stable (docs/adr/0001-pin-godot-4.7.2.md).
 
 config_version=5
 
@@ -7,15 +8,36 @@ config_version=5
 
 config/name="Lantern"
 config/description="A 3D virtual tabletop for D&D 5e."
-run/main_scene="res://showcase/party_showcase.tscn"
+config/version="0.1.0"
+run/main_scene="res://ui/app.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Lantern"
 config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.055, 0.05, 0.07, 1)
+
+[autoload]
+
+Log="*res://services/log_service.gd"
+Bus="*res://services/bus.gd"
+Settings="*res://services/settings_service.gd"
+Store="*res://services/store_service.gd"
+Net="*res://services/net_service.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
+gdscript/warnings/unsafe_cast=1
+gdscript/warnings/unsafe_call_argument=1
 
 [display]
 
-window/size/viewport_width=1920
-window/size/viewport_height=1080
+window/size/viewport_width=1600
+window/size/viewport_height=900
 window/size/mode=2
 window/stretch/mode="disabled"
+window/dpi/allow_hidpi=true
 
 [filesystem]
 

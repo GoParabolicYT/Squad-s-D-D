@@ -10,15 +10,17 @@
 | **Rules** | D&D 5e, 2014 and 2024 rules through a per-campaign Ruleset switch |
 | **Table** | 1 DM (host) + up to 8 players + spectators |
 | **Voice** | Stays in Discord |
+| **Independence** | **Self-hosted.** The DM's PC is the server and friends connect straight to it. No accounts, no relay, no cloud, no store or launcher: Lantern ships as its own installer ([ADR 0007](adr/0007-self-hosted-no-third-party.md)) |
 | **Companion docs** | [FEATURE_BIBLE.md](FEATURE_BIBLE.md) (every mechanic, mapped to phases) · [DM_REQUIREMENTS_BRIEF.md](DM_REQUIREMENTS_BRIEF.md) (spoiler-free questions for the DM) |
 
 ## Phase map
 
 | # | Phase | What you can do when it's done | Status |
 |---|---|---|---|
-| 1 | **Bedrock** | The app launches; the core engine works and is tested | ☐ |
+| 0 | **Pre-production** | Plan, rules map, art direction, party models, animation library, look test | ✅ |
+| 1 | **Bedrock** | The app launches; the core engine works and is tested | ◐ in progress (`phase-1-bedrock`) |
 | 2 | **The Vault** ⭐ | Create a campaign that *cannot* lose data; rewind time | ☐ |
-| 3 | **The Table** | The DM hosts; friends join by code in under 60 s; chat and presence | ☐ |
+| 3 | **The Table** | The DM hosts on their own PC; friends paste the DM's invite code and are in within 60 s; chat and presence | ☐ |
 | 4 | **The Rules** | Full 5e rules engine + compendium + homebrew editor | ☐ |
 | 5 | **The Heroes** | Build and play your real characters on full sheets with 3D looks | ☐ |
 | 6 | **Dice & Declarations** ⭐ | **Run a real theater-of-the-mind session.** First real-use milestone | ☐ |
@@ -47,7 +49,7 @@ Phases 1–3 are the foundation and stay invisible; everything later stands on t
 - **Nothing is final:** every action can be undone (the DM can undo anything; players can undo their own until the DM acts on it).
 - **Every number explains itself:** hover → full breakdown (*AC 17 = 10 base + 3 Dex + 2 shield + 2 Defense style*).
 - **Plain-English errors:** never "Error 0x3F". Say what happened and what to do next.
-- **No networking knowledge needed:** a room code is all a player needs to join.
+- **No networking knowledge needed:** the DM's invite code is all a player needs to join. When the DM's router needs a change, Lantern says exactly which one, in plain words.
 - **Readable on a laptop:** works at 1366×768, UI scale 75–200 %.
 - **Teach in context:** empty screens show what to do; hovering any rules term shows its rules text.
 - **Same place, same thing:** an action lives in the same spot on every screen, so it's learned once.
@@ -57,14 +59,15 @@ Phases 1–3 are the foundation and stay invisible; everything later stands on t
 | Decision | Choice | Why |
 |---|---|---|
 | Engine version | Godot 4.7.2, pinned for each phase | Upgrading mid-phase only adds risk; re-check between phases |
-| Language | Typed GDScript, with untyped-code warnings treated as errors | Fast iteration. C# can't export to Web in Godot 4 yet, and GDScript keeps a browser/Discord Activity client possible |
+| Language | Typed GDScript, with untyped-code warnings treated as errors | Fast iteration, and it's the engine's best-supported language, so every export target stays open |
 | Renderer | Forward+ on desktop (Compatibility for a future web client) | Forward+ provides volumetric fog, SSIL and SDFGI for the HD look |
 | Physics | Jolt (built into Godot) | Stable stacking and contacts for dice and props |
 | Authority | **Host-authoritative**: the DM's machine is the server and owns the save | One source of truth; nothing to cheat; works offline for prep |
 | State model | **Event-sourced**: Command → validate → Event → reducer → state | One mechanism provides saves, undo, rewind, network sync and session recaps |
 | Saved data | JSON (+ zstd-compressed snapshots), schema-versioned | Human-readable, diffable and safe. **Never** load `.tres/.res` files from outside the project: Godot resource files can contain scripts |
-| Network | Transport abstraction: **Relay** (room code) as the default, **Direct** (ENet + UPnP, LAN, Tailscale) as the fallback, **Loopback** for solo prep and tests | Room codes are the friendliest option; Direct needs no infrastructure |
-| Voice | Discord, not rebuilt | It already works, and everyone's already there |
+| Network | **Direct, self-hosted**: the DM's PC runs the server (ENet over UDP). Lantern asks the DM's own router to open the port (UPnP) and turns the address into an invite code. **Loopback** for solo prep and tests. No relay, no cloud, no accounts ([ADR 0007](adr/0007-self-hosted-no-third-party.md)) | The group wants Lantern to depend on nothing but their own PCs. It costs nothing, can't be shut down by anyone else, and the game data never leaves the table |
+| Voice | Discord, not rebuilt, and not integrated: Lantern only puts text on the clipboard ("Copy invite", "Copy recap") for pasting anywhere | It already works, and everyone's already there. No Discord SDK or webhook means no outside dependency |
+| Distribution | **Lantern's own Windows installer** (built offline with Inno Setup from the Godot export). No store, launcher or update server; a new version is a new installer the DM hands out | Fully independent; one file to install, one click to uninstall |
 | Rules content | SRD 5.2.1 + SRD 5.1 (CC-BY-4.0) built in; everything else through homebrew packs | Legal and complete |
 | Ruleset | Per-campaign switch: 2014 / 2024 / custom mix | Groups mix editions, so every rule that differs is a toggle |
 | Dice RNG | Host-side cryptographic RNG with commit-reveal receipts | Fair and verifiable; clients never get seeds |
@@ -137,7 +140,6 @@ lantern/
 | `Rules` | Derived stats, the effect pipeline, validation, automation levels |
 | `Dice` | Parsing, rolling (host only), receipts, roll requests |
 | `Audio` | Music, ambience, SFX, soundboard, per-player mix |
-| `Discord` | Webhooks + Rich Presence (optional, fails silently) |
 
 ### 4.4 Where data lives
 
@@ -173,6 +175,21 @@ Each phase lists:
 - **Done when**: exit criteria; the phase isn't finished until these pass
 - **DM customization added**
 - **Risks** and how they're handled
+
+---
+
+### PHASE 0 — Pre-production ✅
+*Goal: decide what we're building and prove the look before writing the app.*
+
+**Done**
+- **0.1** This plan, the [Feature Bible](FEATURE_BIBLE.md) (every mechanic, mapped to phases) and the spoiler-free [DM requirements brief](DM_REQUIREMENTS_BRIEF.md).
+- **0.2** [Art direction](ART_DIRECTION.md): renderer stack, quality tiers, style presets, VFX rules.
+- **0.3** The party's four models on the Mixamo rig (Itachi's void face, Brisky's hair fix, Brisky at 3 ft), plus the [462-clip animation library](ANIMATION_LIBRARY.md).
+- **0.4** Look test: the party showcase (`showcase/`), a ruined-temple scene with the full graphics stack, rendered at 1080p and native 4K. Pose retargeting with aim alignment.
+- **0.5** Asset tools: animation-library builder, GLB editor, GPU texture upscaler (local 8K copies).
+- **0.6** Public GitHub repo with Git LFS for models; the spoiler rule written into the README.
+
+**Still open (needs the table, not code):** the DM's answers to the requirements brief and the group's open questions (section 10). Everything defaults sensibly until then.
 
 ---
 
@@ -226,28 +243,33 @@ Each phase lists:
 ---
 
 ### PHASE 3 — The Table: networking, lobby, roles, spoiler firewall
-*Goal: the DM clicks Host, friends paste a code, and everyone's in.*
+*Goal: the DM clicks Host on their own PC, friends paste the DM's invite code, and everyone's in. No outside server is involved at any point ([ADR 0007](adr/0007-self-hosted-no-third-party.md)).*
 
 **Steps**
-1. **3.1** `Transport` interface + implementations: **Relay** (WebSocket room codes), **Direct** (ENet that tries UPnP automatically; works over LAN, Tailscale, ZeroTier), **Loopback**.
-2. **3.2** Room-code relay: a tiny, stateless WebSocket forwarder (a free-tier serverless function such as Cloudflare Workers, or any small server). It forwards encrypted `wss://` traffic and stores nothing.
+1. **3.1** `Transport` interface + implementations: **Direct** (ENet over UDP, IPv4 and IPv6, encrypted with DTLS using a key the DM's PC makes itself) and **Loopback**. Direct works the same over the internet, a home LAN, or any virtual LAN a group already uses, but never needs one.
+2. **3.2** **Opening the door, automatically and locally**: on Host, Lantern asks the DM's own router to forward the port through UPnP (Godot's built-in `UPNP`; it talks only to the router in the DM's house) and reads the public address from the router. It removes the forward when the session ends. If the router says no, Lantern explains why in plain words and shows a **port-forwarding guide** (one switch for UPnP on most routers, or the exact port to forward), then lets the DM type the public address from the router page. It also detects **carrier-grade NAT** (the router's own outside address is a shared one), where no router setting can help, and says so honestly, with the options: IPv6, asking the ISP for a public address, or a virtual LAN of the group's choosing.
 3. **3.3** Protocol: versioned message envelopes. The handshake checks the app version, protocol version and content-pack hashes, and **downloads missing packs and assets automatically** for players.
 4. **3.4** Network safety: object decoding stays disabled (`allow_object_decoding = false`), plus message size limits, rate limits, and host-side validation of every command.
-5. **3.5** Host flow: Host → choose campaign → a **big room code + "Copy invite for Discord"** button. Join flow: paste code → pick or create a character → in.
+5. **3.5** **Join by code, the whole flow** (the user's brief: *"make connecting to the DM very easy"*):
+   - **DM:** Host → choose campaign → the lobby shows a **big join code** (`235G-0W87-9H0M-WN10`) with **Copy code** and **Copy invite** (a ready-to-paste message: install Lantern, open it, click Join, paste the code). The code packs the DM's address, port and a per-session join secret, so a stranger who finds the open port still can't get in. **New code** revokes the old one.
+   - **Friend:** install → open Lantern → **Join a game** is one of the two big buttons on the main menu → a large, clearly labelled paste box with a **Paste** button. If the clipboard already holds a Lantern code, the box fills itself. Pasting the DM's whole invite message works too: Lantern finds the code inside it.
+   - The box checks the code as it's typed or pasted: case, spaces and dashes don't matter, look-alike characters (O/0, I/L/1) are accepted, and a built-in check digit catches typos before any connection is tried (*"That code doesn't check out: a character is missing or mistyped. Copy it again from the DM's message."*). Then → pick or create a character → in.
+   - On a version mismatch, both sides see both version numbers and what to do (*"The DM is on 1.3.0 and you're on 1.2.1. Ask the DM for the 1.3.0 installer."*).
+   - *Already built in Phase 1:* the code format (`core/net/invite_code.gd`, tested) and the Join screen with its paste box; Phase 3 connects them to the real transport.
 6. **3.6** Roles: **DM**, **Co-DM**, **Player**, **Spectator**, with a permission matrix the DM can edit (who moves which tokens, who sees whose HP, who can draw, ping or whisper).
 7. **3.7** **Visibility projection** (the spoiler firewall, §4.5) + the automated leak test.
 8. **3.8** Late join & reconnect: filtered snapshot → event stream; resume tokens; auto-reconnect with a countdown. If the DM drops, players see *"Waiting for the DM…"* and nothing is lost.
 9. **3.9** Asset streaming: chunked, hash-addressed and cached on each player's disk, so each map downloads only once. Progress is shown.
 10. **3.10** Chat: in-character / out-of-character / whisper / DM broadcast; roll cards; emoji reactions; `/commands` (`/r 1d20+5`, `/w Name`). In-character lines float above the speaker's token as speech bubbles.
 11. **3.11** Presence: ready, AFK, raised hand, typing, player color, connection-quality badge.
-12. **3.12** Discord: **webhook** posts (roll highlights, session recaps) using a URL kept in DM-only settings. ◆ **Rich Presence** ("In session · Round 3 of combat") through a Discord Social SDK extension.
+12. **3.12** **Connection doctor**: a panel both sides can open that says, step by step, what works and what doesn't (router reached? port open on the router? firewall rule present? DM reachable on IPv4/IPv6?), with the fix for each. All checks run locally; the first friend to join is the outside test, and their join screen names the exact step that failed.
 13. **3.13** Absent players: the DM can pilot their character, or set it to "in the background".
 14. **3.14** Network test bench: simulated 200 ms latency + 5 % packet loss, 8 clients, a 4-hour soak test.
 
 **Ships:** a working multiplayer lobby, chat and presence on top of the Phase 2 campaign.
-**Done when:** the DM + 5 remote friends join within 60 s with no router changes; a player's cable can be pulled and reconnected without disruption; the leak test finds zero hidden IDs.
-**DM customization added:** permission matrix, chat channels, what players can see of each other.
-**Risks:** home routers and firewalls. *Mitigation:* the relay is the default; Direct is for power users.
+**Done when:** the DM + 5 remote friends join within 60 s, with no router changes on a UPnP router; a player's cable can be pulled and reconnected without disruption; the leak test finds zero hidden IDs; a packet capture shows no traffic to anything except the DM's PC and the DM's router.
+**DM customization added:** permission matrix, chat channels, what players can see of each other, the port number.
+**Risks:** home routers and carrier-grade NAT, now that there's no relay to fall back on. *Mitigation:* UPnP by default, IPv6 when both sides have it, the port-forwarding guide and connection doctor, and checking the DM's connection early (open question 4).
 
 ---
 
@@ -400,7 +422,7 @@ Each phase lists:
 10. **9.10** **Economy**: shops and merchants (inventories, regional prices, haggling), buy/sell requests the DM approves, downtime activities, crafting.
 11. **9.11** **Audio director**: playlists per scene, layered ambience with crossfades, soundboard hotkeys, an automatic switch to combat music, a personal mix for each player. Audio streams from the DM and is cached.
 12. **9.12** **Cinematics**: scene-intro camera flyovers with chapter title cards, letterbox bars, narration text, NPC "focus" shots with name cards, dramatic screen effects (reduced-motion safe).
-13. **9.13** **Session lifecycle**: a "Previously on…" intro (generated from the journal and edited by the DM), attendance, break timer, an **end-of-session recap** the DM edits and posts to Discord, XP, Stars & Wishes feedback.
+13. **9.13** **Session lifecycle**: a "Previously on…" intro (generated from the journal and edited by the DM), attendance, break timer, an **end-of-session recap** the DM edits and copies as text to paste into Discord, XP, Stars & Wishes feedback.
 14. **9.14** **Safety tools**: Session Zero wizard, Lines & Veils, **anonymous X-Card** (the DM is notified without names), Open Door.
 15. **9.15** **Customization center**: every rule toggle in one searchable panel; **custom stats and tracks added to every sheet or to the party** (influence, renown, corruption…); custom conditions, resources, roll types and sheet sections; campaign branding (title, colors, fonts, logo, loading screens).
 16. **9.16** **Triggers & automations**, safe and data-only: *"When a token enters this region → play a sound, reveal the door, show a handout, ask for Perception DC 15."* They run on the host in a constrained rule language, so a shared campaign can never run arbitrary code.
@@ -426,9 +448,9 @@ Each phase lists:
 5. **10.5** **Accessibility**: UI scale 75–200 %, colorblind-safe palettes with patterns, a dyslexia-friendly font option, high contrast, reduced motion, captions for audio cues, full keyboard navigation, screen-reader labels (Godot has supported screen readers since 4.5), an audio cue for your turn.
 6. **10.6** **Performance pass**: frame, memory and bandwidth budgets; a stress map (60 tokens, 8 players); a low-spec preset; compressed textures; mesh LODs.
 7. **10.7** **Reliability pass**: an 8-hour soak test, chaos testing (random disconnects and crashes), compatibility tests for every save version.
-8. **10.8** **Packaging**: a Windows installer (macOS/Linux builds if anyone needs them), an update check with a friendly prompt, a clear message on version mismatch, and a local crash-report bundle ("Send to DM").
+8. **10.8** **Packaging**: **Lantern's own Windows installer** (Inno Setup, built offline from the Godot export; macOS/Linux builds if anyone needs them). It installs per-user, adds Start-menu and desktop shortcuts, adds the Windows Firewall rule for hosting (one admin prompt), keeps campaigns and settings on uninstall unless asked, and upgrades in place. No update server: the version handshake (3.5) tells players when the DM has a newer installer. A local crash-report bundle ("Copy for the DM"). Until the installer is code-signed, Windows SmartScreen asks once ("More info → Run anyway"); the Player guide shows that screen.
 9. **10.9** **Guides**: Player guide, DM guide, Homebrew guide, Troubleshooting.
-10. **10.10** ✧ **Stretch**: a Discord Activity web client for players (GDScript + the Compatibility renderer make this possible), a phone/tablet companion (sheet + dice), a streamer/spectator overlay, Hall of Fame stats, dice jail.
+10. **10.10** ✧ **Stretch**: a phone/tablet companion (sheet + dice) that joins the DM's PC the same direct way, a streamer/spectator overlay, Hall of Fame stats, dice jail.
 11. **10.11** **Release gate**: three consecutive real sessions with your group, no blocking bugs, no lost data → **v1.0**.
 
 **Ships:** v1.0.
@@ -515,6 +537,6 @@ You're building the tool **and** playing in the campaign. These rules keep both 
 1. 2014 or 2024 rules, or a mix? *[2014: the DM's documents read that way; to be confirmed]*
 2. Maximum party size? *[up to 8 players supported]*
 3. Does anyone play on a Mac or a low-end laptop? *[Windows first; Low graphics preset]*
-4. Is a free serverless relay fine for room codes? *[yes]*
+4. Can the DM's internet connection host? *[Decided 2026-12-05: no outside servers, the DM's PC hosts (ADR 0007). Still to check, once Phase 3 starts: does the DM's router allow UPnP, and does their ISP give a public address (not carrier-grade NAT)? Lantern's connection doctor answers both in one click.]*
 5. How much automation should the DM get by default? *[Assist everywhere]*
 6. Which style should be the campaign default? *[Diorama scenes + Parchment UI]*

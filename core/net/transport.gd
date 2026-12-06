@@ -1,0 +1,43 @@
+class_name Transport
+extends RefCounted
+## Moves text messages between the host and the people at the table. Sessions only see this interface,
+## so the same host and client code runs over LoopbackTransport (same process, Phase 1) and over the
+## internet (Phase 3). Signals fire from poll(), never from send(), so delivery order is predictable.
+
+signal peer_connected(peer: int)
+signal peer_disconnected(peer: int)
+signal message_received(peer: int, text: String)
+
+const HOST_PEER := 1  # as with ENet, the host is always peer 1
+
+var messages_sent := 0
+var messages_received := 0
+var bytes_sent := 0
+var bytes_received := 0
+
+
+## Queues `text` for `peer`. Returns false if that peer isn't connected.
+func send(_peer: int, _text: String) -> bool:
+	return false
+
+
+func peers() -> PackedInt32Array:
+	return PackedInt32Array()
+
+
+## Delivers what has arrived since the last poll. Call once per frame.
+func poll() -> void:
+	pass
+
+
+func disconnect_peer(_peer: int) -> void:
+	pass
+
+
+func close() -> void:
+	for p in peers():
+		disconnect_peer(p)
+
+
+func stats() -> Dictionary:
+	return {"peers": peers().size(), "messages_sent": messages_sent, "messages_received": messages_received, "bytes_sent": bytes_sent, "bytes_received": bytes_received}

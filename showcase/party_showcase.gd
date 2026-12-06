@@ -47,8 +47,8 @@ var fx_badge: PanelContainer
 var font_title: SystemFont
 var font_body: SystemFont
 var font_italic: SystemFont
-var retarget = Retarget.new()
-var stage
+var retarget := Retarget.new()
+var stage: RuinsSet
 var roster := {}
 var actors: Array = []
 var flickers: Array = []
@@ -80,7 +80,7 @@ func _ready() -> void:
 		await _pose_test()
 		get_tree().quit()
 		return
-	for p in PARTY:
+	for p: Dictionary in PARTY:
 		var spec := _spec(p)
 		var info: Dictionary = roster.get(spec.id, {})
 		actors.append(_spawn_actor(spec, spec.clip, spec.t, info.get("name", spec.id), _class_line(info)))
@@ -97,9 +97,9 @@ func _ready() -> void:
 
 func _load_roster() -> Dictionary:
 	var out := {}
-	var data = JSON.parse_string(FileAccess.get_file_as_string(ROSTER))
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROSTER))
 	if data is Dictionary:
-		for c in data.get("characters", []):
+		for c: Dictionary in (data as Dictionary).get("characters", []):
 			if c.get("model_file"):
 				out[c.id] = c
 	return out
@@ -292,7 +292,7 @@ func _build_lights() -> void:
 
 func _build_set() -> void:
 	stage = RuinsSet.new()
-	for s in SHOTS:
+	for s: Dictionary in SHOTS:
 		stage.clearings.append([Vector2(s.pos.x, s.pos.z), 5.0])
 	stage.build(world)
 	flickers = stage.flickers
@@ -398,7 +398,7 @@ func _spawn_actor(spec: Dictionary, clip: String, t: float, name_text: String, c
 
 func _feet_y(skel: Skeleton3D) -> float:
 	var y := INF
-	for n in ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]:
+	for n: String in ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]:
 		y = minf(y, Retarget.bone_world(skel, n).y)
 	return y
 
@@ -550,7 +550,7 @@ func _build_ui() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	if not rendering:
-		for f in flickers:
+		for f: Array in flickers:
 			var l: OmniLight3D = f[0]
 			l.light_energy = f[1] * (0.86 + 0.1 * sin(_t * 11.0 + f[2]) + 0.06 * sin(_t * 23.7 + f[2] * 2.0))
 		_update_orbit()
@@ -558,7 +558,7 @@ func _process(delta: float) -> void:
 	title_plate.position = Vector2((LAYOUT.x - title_plate.size.x) * 0.5, 26)
 	fx_badge.reset_size()
 	fx_badge.position = Vector2(28, LAYOUT.y - fx_badge.size.y - 26)
-	for a in actors:
+	for a: Dictionary in actors:
 		_place_label(a)
 
 
@@ -632,12 +632,12 @@ func _portrait_shot(a: Dictionary) -> Dictionary:
 func _render_all() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	await _settle_world()
-	for s in SHOTS:
+	for s: Dictionary in SHOTS:
 		var img: Image = await _capture(s)
 		img.save_png(ProjectSettings.globalize_path(out_dir + String(s.name) + ".png"))
 		print("[render] ", s.name, " ", img.get_size())
 	var faces := []
-	for a in actors:
+	for a: Dictionary in actors:
 		faces.append(await _capture(_portrait_shot(a)))
 	var sheet: Image = await _compose_portraits(faces)
 	sheet.save_png(ProjectSettings.globalize_path(out_dir + "05_faces.png"))
@@ -708,9 +708,9 @@ func _compose_portraits(faces: Array) -> Image:
 func _pose_test() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	await _settle_world()
-	for id in POSE_CANDIDATES:
+	for id: String in POSE_CANDIDATES:
 		var spec: Dictionary = {}
-		for p in PARTY:
+		for p: Dictionary in PARTY:
 			if p.id == id:
 				spec = _spec(p)
 		var made := []
@@ -725,12 +725,12 @@ func _pose_test() -> void:
 		var img: Image = await _capture({"name": "pose", "caption": "pose test · " + id, "pos": Vector3(0, 1.3 if spec.head_h > 1.3 else 0.8, 11.0), "target": Vector3(0, 0.9 if spec.head_h > 1.3 else 0.5, 0), "fov": 34.0 if spec.head_h > 1.3 else 24.0, "label_scale": 0.6, "settle": 30})
 		img.save_png(ProjectSettings.globalize_path(out_dir + "posetest_" + id + ".png"))
 		print("[posetest] ", id)
-		for a in made:
+		for a: Dictionary in made:
 			actors.erase(a)
 			(a.holder as Node).queue_free()
 			(a.label as Node).queue_free()
 			(a.line as Node).queue_free()
-			for r in a.rings:
+			for r: Node in a.rings:
 				(r as Node).queue_free()
 
 

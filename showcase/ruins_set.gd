@@ -50,7 +50,7 @@ func build(w: Node3D) -> void:
 	_walls()
 	_obelisks()
 	_rubble()
-	for p in [Vector3(-5.2, 0, 0.9), Vector3(4.7, 0, 2.2), Vector3(-4.0, 0, -3.7), Vector3(4.2, 0, -3.5)]:
+	for p: Vector3 in [Vector3(-5.2, 0, 0.9), Vector3(4.7, 0, 2.2), Vector3(-4.0, 0, -3.7), Vector3(4.2, 0, -3.5)]:
 		_brazier(p)
 	_lantern_posts()
 	_forest()
@@ -126,7 +126,7 @@ static func grad(stops: Array) -> GradientTexture1D:
 	var g := Gradient.new()
 	var offs := PackedFloat32Array()
 	var cols := PackedColorArray()
-	for s in stops:
+	for s: Array in stops:
 		offs.append(s[0])
 		cols.append(s[1])
 	g.offsets = offs
@@ -138,7 +138,7 @@ static func grad(stops: Array) -> GradientTexture1D:
 
 static func curve(points: Array) -> CurveTexture:
 	var c := Curve.new()
-	for p in points:
+	for p: Vector2 in points:
 		c.add_point(p)
 	var t := CurveTexture.new()
 	t.curve = c
@@ -252,7 +252,7 @@ func _stairs_and_terrace() -> void:
 		var d := front - TERRACE_Z0
 		box(Vector3(7.4 - k * 0.04, top - GROUND_Y, d), stone, Vector3(rng.randf_range(-0.03, 0.03), (top + GROUND_Y) * 0.5, (front + TERRACE_Z0) * 0.5))
 	# cheek walls
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		box(Vector3(0.7, TERRACE_Y + 0.55 - GROUND_Y, 2.1), stone, Vector3(s * 4.05, (TERRACE_Y + 0.55 + GROUND_Y) * 0.5, -7.55))
 
 
@@ -273,10 +273,10 @@ func _column(base: Vector3, h: float, broken: bool) -> float:
 func _colonnade() -> void:
 	var z := -9.55
 	var tops := {}
-	for spec in [[-4.3, 4.8, false], [4.3, 4.8, false], [-6.7, 4.8, false], [6.7, 4.8, false], [-9.1, 2.3, true], [9.1, 3.2, true], [-11.5, 4.8, false], [11.5, 1.5, true]]:
+	for spec: Array in [[-4.3, 4.8, false], [4.3, 4.8, false], [-6.7, 4.8, false], [6.7, 4.8, false], [-9.1, 2.3, true], [9.1, 3.2, true], [-11.5, 4.8, false], [11.5, 1.5, true]]:
 		tops[spec[0]] = _column(Vector3(spec[0], TERRACE_Y, z), spec[1], spec[2])
 	# entablature over the intact pairs
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		var y: float = tops[4.3 * s]
 		box(Vector3(3.55, 0.55, 1.15), stone, Vector3(5.5 * s, y + 0.275, z), Vector3(0, 0, rng.randf_range(-0.6, 0.6)))
 		box(Vector3(3.75, 0.2, 1.35), stone, Vector3(5.5 * s, y + 0.65, z))
@@ -288,7 +288,7 @@ func _colonnade() -> void:
 
 func _arch() -> void:
 	var px := ARCH_INNER + 0.65
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		box(Vector3(1.65, 0.42, 1.85), stone, Vector3(s * px, TERRACE_Y + 0.21, ARCH_Z))
 		box(Vector3(1.3, ARCH_PIER_H, 1.5), stone, Vector3(s * px, TERRACE_Y + ARCH_PIER_H * 0.5, ARCH_Z))
 		box(Vector3(1.55, 0.22, 1.72), stone, Vector3(s * px, TERRACE_Y + ARCH_PIER_H + 0.11, ARCH_Z))
@@ -312,7 +312,7 @@ func _arch() -> void:
 	rm2.set_shader_parameter("energy", 2.4)
 	mesh(q, rm2, Vector3(0, spring + rm + 0.06, ARCH_Z + 0.84))
 	# banners on the piers
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		cyl(0.03, 0.03, 1.4, 8, iron, Vector3(s * px, TERRACE_Y + 2.85, ARCH_Z + 0.85), Vector3(0, 0, 90))
 		var bq := QuadMesh.new()
 		bq.size = Vector2(1.1, 2.7)
@@ -382,7 +382,7 @@ func _walls() -> void:
 	_wall(3.4, 13.6, -11.7, 5.0, 23)
 	# return walls toward the front, low and broken
 	var xf := []
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		var z := -11.2
 		while z < -8.9:
 			var ln := rng.randf_range(0.7, 1.2)
@@ -395,7 +395,7 @@ func _walls() -> void:
 
 
 func _obelisks() -> void:
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		var p := Vector3(s * 4.75, GROUND_Y, -7.2)
 		box(Vector3(1.25, 0.55, 1.25), stone, p + Vector3(0, 0.27, 0))
 		cyl(0.33, 0.47, 3.5, 4, stone, p + Vector3(0, 0.55 + 1.75, 0), Vector3(0, 45, 0))
@@ -570,7 +570,7 @@ func _smoke(at: Vector3) -> GPUParticles3D:
 func _lantern_posts() -> void:
 	var spots := [[Vector3(-1.95, GROUND_Y, 13.5), 1.0], [Vector3(1.9, GROUND_Y, 13.5), -1.0], [Vector3(-1.4, GROUND_Y, 17.6), 1.0], [Vector3(2.45, GROUND_Y, 17.6), -1.0],
 		[Vector3(-3.75, TERRACE_Y, -9.0), 1.0], [Vector3(3.75, TERRACE_Y, -9.0), -1.0]]
-	for s in spots:
+	for s: Array in spots:
 		var p: Vector3 = s[0]
 		var side: float = s[1]
 		cyl(0.045, 0.065, 2.4, 8, iron, p + Vector3(0, 1.2, 0))
@@ -657,7 +657,7 @@ func _forest() -> void:
 		if absf(p.x) < 3.2 and p.y > 6.0:
 			continue  # the path
 		var clear := false
-		for c in clearings:
+		for c: Array in clearings:
 			if p.distance_to(c[0]) < c[1]:
 				clear = true
 		if clear:
@@ -718,7 +718,7 @@ func _band(radius: float, y0: float, y1: float, segs: int) -> ArrayMesh:
 		var u1 := float(i + 1) / segs
 		var a0 := Vector3(cos(u0 * TAU) * radius, 0, sin(u0 * TAU) * radius)
 		var a1 := Vector3(cos(u1 * TAU) * radius, 0, sin(u1 * TAU) * radius)
-		for v in [[u0, 1.0, a0, y0], [u1, 1.0, a1, y0], [u1, 0.0, a1, y1], [u0, 1.0, a0, y0], [u1, 0.0, a1, y1], [u0, 0.0, a0, y1]]:
+		for v: Array in [[u0, 1.0, a0, y0], [u1, 1.0, a1, y0], [u1, 0.0, a1, y1], [u0, 1.0, a0, y0], [u1, 0.0, a1, y1], [u0, 0.0, a0, y1]]:
 			st.set_uv(Vector2(v[0], v[1]))
 			st.add_vertex(v[2] + Vector3(0, v[3], 0))
 	return st.commit()
@@ -746,7 +746,7 @@ func _horizon() -> void:
 	trees.set_shader_parameter("haze_color", Color(0.03, 0.035, 0.06))
 	trees.set_shader_parameter("seed", 9.0)
 	var near := mesh(_band(62.0, GROUND_Y - 1.0, 17.0, 512), trees, Vector3.ZERO)
-	for m in [far, near]:
+	for m: MeshInstance3D in [far, near]:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 
@@ -769,7 +769,7 @@ func _mist() -> void:
 	n3.seamless = true
 	n3.noise = n
 	fm.density_texture = n3
-	for spec in [[Vector3(0, 0.3, -21.0), Vector3(46, 2.4, 12)], [Vector3(-21.0, 0.15, 0), Vector3(12, 1.8, 36)], [Vector3(21.0, 0.15, 0), Vector3(12, 1.8, 36)],
+	for spec: Array in [[Vector3(0, 0.3, -21.0), Vector3(46, 2.4, 12)], [Vector3(-21.0, 0.15, 0), Vector3(12, 1.8, 36)], [Vector3(21.0, 0.15, 0), Vector3(12, 1.8, 36)],
 			[Vector3(0, 0.15, 19.0), Vector3(40, 1.8, 12)], [Vector3(0, TERRACE_Y + 0.3, -13.6), Vector3(26, 1.2, 4)]]:
 		var fv := FogVolume.new()
 		fv.size = spec[1]
@@ -780,7 +780,7 @@ func _mist() -> void:
 
 
 func _fireflies() -> void:
-	for spec in [[Vector3(0, 1.1, -17.5), Vector3(17, 1.1, 3.5)], [Vector3(-15.5, 0.9, 1.0), Vector3(3, 0.9, 12)], [Vector3(15.5, 0.9, 1.0), Vector3(3, 0.9, 12)], [Vector3(0, 0.9, 14.5), Vector3(12, 0.9, 3)]]:
+	for spec: Array in [[Vector3(0, 1.1, -17.5), Vector3(17, 1.1, 3.5)], [Vector3(-15.5, 0.9, 1.0), Vector3(3, 0.9, 12)], [Vector3(15.5, 0.9, 1.0), Vector3(3, 0.9, 12)], [Vector3(0, 0.9, 14.5), Vector3(12, 0.9, 3)]]:
 		var p := GPUParticles3D.new()
 		p.amount = 60
 		p.lifetime = 7.0
