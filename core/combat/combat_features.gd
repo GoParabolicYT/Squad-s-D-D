@@ -337,3 +337,56 @@ static func _kind_of(c: Dictionary) -> String:
 	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
 	var sub := String(st.get("subtype", ""))
 	return sub if not sub.is_empty() else String(st.get("id", c.get("monster", "")))
+
+
+## Incorporeal Movement (a specter, a ghost, a wraith): it moves through creatures and objects, and takes 1d10
+## force damage when it ends its turn inside an object (D2-SYS-80).
+static func incorporeal(c: Dictionary) -> bool:
+	for tv: Variant in _traits(c):
+		if String((tv as Dictionary).get("name", "")).to_lower().begins_with("incorporeal movement"):
+			return true
+	return false
+
+
+## The object a creature's token stands inside: a solid prop (one that blocks movement) whose footprint holds the
+## token's centre, by its label or kind; "" when none (or no token).
+static func inside_object(state: Dictionary, c: Dictionary) -> String:
+	var tok := CombatState.token_of(state, c)
+	if tok.is_empty():
+		return ""
+	var m := TableData.map_of(state, String(CombatState.token_ref(c).get("map", "")))
+	var at := Vector2(float(tok.get("x", 0.0)), float(tok.get("y", 0.0)))
+	for pv: Variant in TableData.items(m, "props").values():
+		var p: Dictionary = pv
+		if bool(p.get("blocks_move", false)) and Geometry2D.is_point_in_polygon(at, PropModule.corners(p)):
+			var label := String(p.get("label", ""))
+			return label if not label.is_empty() else String(p.get("def", "object")).replace("_", " ")
+	return ""
+
+
+const DAMAGE_WORDS: Array[String] = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison",
+	"psychic", "radiant", "slashing", "thunder"]
+
+
+## Regeneration (a troll, a vampire spawn, an oni; D5-SYS-90), from its stat block: {"amount" (HP at the start of
+## its turn), "stopped_by" (damage types that switch it off for its next turn: a troll's acid and fire),
+## "needs_hp" (only with at least 1 HP), "dies_only_at_turn" (a troll at 0 HP dies only when its turn starts and
+## it can't regenerate)}, or {} without the trait.
+static func regeneration(c: Dictionary) -> Dictionary:
+	for tv: Variant in _traits(c):
+		var td: Dictionary = tv
+		if not String(td.get("name", "")).to_lower().begins_with("regeneration"):
+			continue
+		var text := String(td.get("text", "")).to_lower()
+		var m := RegEx.create_from_string("regains (\\d+) hit points").search(text)
+		if m == null:
+			return {}
+		var stops: Array[String] = []
+		var s := RegEx.create_from_string("takes ([a-z ,]+?) damage").search(text)
+		if s != null:
+			for w: String in DAMAGE_WORDS:
+				if s.get_string(1).contains(w):
+					stops.append(w)
+		return {"amount": int(m.get_string(1)), "stopped_by": stops, "needs_hp": text.contains("at least 1 hit point"),
+			"dies_only_at_turn": text.contains("dies only if it starts its turn with 0 hit points")}
+	return {}

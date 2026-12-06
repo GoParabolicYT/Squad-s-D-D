@@ -135,6 +135,16 @@ func _row(state: Dictionary, c: Dictionary, is_current: bool) -> Control:
 		info.add_child(CombatUi.chip(String(CombatState.STATE_LABELS.get(st, st)).to_lower(), "", UiTokens.INFO))
 	if bool(c.get("object", false)) and not defeated:
 		info.add_child(CombatUi.chip("object", "It never takes a turn; at 0 HP it breaks.", UiTokens.INFO))
+	if c.get("troop") is Dictionary and not defeated:
+		info.add_child(CombatUi.chip("troop %d/%d" % [CombatState.troop_strength(state, c), int((c["troop"] as Dictionary).get("size", 1))],
+			"Members still fighting: one attack each", UiTokens.INFO))
+	if bool(c.get("ally", false)):
+		info.add_child(CombatUi.chip("ally", "On the heroes' side", UiTokens.SUCCESS))
+	if int(c.get("phase", 1)) > 1 and not defeated:
+		info.add_child(CombatUi.chip("phase %d" % int(c["phase"]), "A boss in a later phase: it has changed", UiTokens.WARNING))
+	var truce: Variant = CombatState.root(state).get("truce_broken")
+	if truce is Dictionary and String((truce as Dictionary).get("id", "")) == String(c.get("id", "")):
+		info.add_child(CombatUi.chip("broke the truce", "Struck first while the truce held (round %d)" % int((truce as Dictionary).get("round", 0)), UiTokens.DANGER))
 	if c.has("out"):
 		info.add_child(CombatUi.chip("yielded" if String(c["out"]) == "yield" else "out of the ring", "Out of this bout: its turns pass it by.", UiTokens.WARNING))
 	if bool(c.get("surprised", false)):

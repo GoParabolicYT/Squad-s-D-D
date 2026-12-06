@@ -16,12 +16,16 @@ extends RefCounted
 ## COMMANDS (DM unless noted; ids are combatant ids)
 ##   combat.start          {combatants: [spec], name?, settings?}   spec: {name?, monster? (SRD id), character?, token?:
 ##                         {map, id}, owner?, hidden?, hp?, init, init_text?, tiebreak?, group?, ac?, lair?}
-##                         lair: true makes the lair's row (initiative 20, losing ties); object: true, threshold?,
+##                         lair: true makes the lair's row (initiative 20, losing ties); troop?: N (a squad of N of the
+##                         monster: pooled HP, attacks by strength, D6-SYS-06); object: true, threshold?,
 ##                         link? {map, coll ("props" | "walls"), id}: a door, prop or wall to break (CombatObjects)
 ##   combat.end            {}
 ##   combat.combatant.add  {combatants: [spec]}             mid-fight
 ##   combat.combatant.remove {id}
-##   combat.combatant.update {id, patch: {name, hidden, ac, ac_hidden, hp_visible, init, knock_out, concentration}}
+##   combat.combatant.update {id, patch: {name, hidden, ac, ac_hidden, hp_visible, init, knock_out, concentration,
+##                         objective_hp (a set piece ends when its HP falls to this: D5-SYS-04; 0 = none),
+##                         phase_hp (a boss changes when its HP falls to this: D7-SYS-08; 0 = none; "phase" counts up),
+##                         ally (a monster or NPC on the heroes' side, D6-SYS-03: sides change mid-fight)}}
 ##   combat.order.move     {id, delta: -1 | 1}
 ##   combat.turn.next      {expect?, rolls?: {recharge: {id: {key: d6}}, saves: {timer: roll}, death_save: {id: roll}}}
 ##                         (the DM, or the owner of whoever's turn it is)
@@ -119,6 +123,10 @@ const CHASE := &"combat.chase"
 ## {op: "restore"} (the DM) puts everyone back as the bout found them ("bout_hp", noted when it went non-lethal):
 ## hit points, no knock-outs, nobody out, ready for the next bout.
 const BOUT := &"combat.bout"
+## Clocks (D5-SYS-10, CombatClocks): {op: "add", name, stages (1-12), every? (rounds per stage, 1), effects?:
+## [what each stage brings], visible?: bool (players read its lines)} | {op: "push", id, by: -1 (disrupted: back a
+## stage) or +1} | {op: "remove", id}. Each new round moves every running clock on.
+const CLOCK := &"combat.clock"
 const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
@@ -131,7 +139,8 @@ const MAX_TARGETS := 40
 const MAX_NAME := 48
 const MAX_LOG := 2000
 const HP_VISIBILITY: Array[String] = ["dm", "owner", "party", "all"]
-const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check", "auto_traits", "nonlethal"]
+const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check", "auto_traits", "nonlethal",
+	"truce"]
 const ECONOMY_KEYS: Array[String] = ["action", "bonus_action", "reaction", "movement", "object_interaction", "attacks_left"]
 
 
@@ -144,7 +153,7 @@ static func register(reg: ActionRegistry) -> void:
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
 		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard, CAST: _h_cast,
-		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award, CHASE: _h_chase, BOUT: _h_bout,
+		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award, CHASE: _h_chase, BOUT: _h_bout, CLOCK: _h_clock,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -453,6 +462,8 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 			name = str(st.get("name", mid))
 	if spec.has("kind") and CombatState.KINDS.has(str(spec["kind"])) and chr.is_empty():
 		rec["kind"] = str(spec["kind"])
+	if bool(spec.get("ally", false)) and chr.is_empty():
+		rec["ally"] = true  # on the heroes' side (D6-SYS-03): Pack Tactics, flanking help and the AI follow it
 	if spec.has("ac") and chr.is_empty():
 		rec["ac"] = clampi(_int(spec, "ac", int(rec["ac"])), 0, 50)
 	if spec.has("owner") and chr.is_empty():
@@ -503,8 +514,13 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 		rec["surprised"] = true
 		(rec["economy"] as Dictionary)["reaction"] = 0
 	# HP for monsters and NPCs: the token's, else the combatant's own.
+	# A troop (D6-SYS-06): N of the monster as one row, their hit points pooled.
+	var troop_n := clampi(_int(spec, "troop"), 0, CombatState.MAX_TROOP) if rec.has("stat") and chr.is_empty() else 0
+	if troop_n > 1:
+		rec["troop"] = {"size": troop_n, "hp_each": maxi(1, MonsterStats.hp_average(rec["stat"]))}
 	if String(rec["kind"]) != "pc":
-		var mx := _int(spec, "hp", MonsterStats.hp_average(rec.get("stat", {})) if rec.has("stat") else 0)
+		var one := MonsterStats.hp_average(rec.get("stat", {})) if rec.has("stat") else 0
+		var mx := _int(spec, "hp", one * troop_n if troop_n > 1 else one)
 		mx = clampi(mx, 0, 99999)
 		if not tok.is_empty():
 			var th: Dictionary = tok.get("hp", {}) if tok.get("hp", {}) is Dictionary else {}
@@ -1020,6 +1036,23 @@ static func _h_update(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 				resort = true
 			"concentration":
 				_cput(tx, id, "concentration", _text(v, 64))
+			"ally":
+				if String(c.get("kind", "")) == "pc":
+					return Result.fail(&"pc_side", "A hero is always on the heroes' side (a charmed one is the DM's call).")
+				if bool(v) != bool(c.get("ally", false)):
+					_cput(tx, id, "ally", true if bool(v) else null)
+					_log(tx, "side", "%s now fights %s." % [c["name"], "beside the heroes" if bool(v) else "against the heroes"], "",
+						bool(c.get("hidden", false)), {"target": id})
+			"objective_hp":
+				if String(c.get("kind", "")) == "pc":
+					return Result.fail(&"pc_objective", "An objective is for a monster or an NPC: the fight ends when it's beaten back.")
+				var o := clampi(int(v) if (v is int or v is float) else 0, 0, 99999)
+				_cput(tx, id, "objective_hp", o if o > 0 else null)
+			"phase_hp":
+				if String(c.get("kind", "")) == "pc":
+					return Result.fail(&"pc_phase", "Phases are for a monster or an NPC: a boss that changes as it's beaten down.")
+				var ph := clampi(int(v) if (v is int or v is float) else 0, 0, 99999)
+				_cput(tx, id, "phase_hp", ph if ph > 0 else null)
 			"hp_max":
 				if CombatState.home(tx.sim, c) != CombatState.HOME_SELF:
 					return Result.fail(&"not_here", "That creature's HP lives on its sheet or token. Change it there.")
@@ -1073,7 +1106,8 @@ static func _skipper(tx: CombatTx) -> Callable:
 	var order := CombatState.order(tx.sim)
 	return func(id: String) -> bool:
 		var c := CombatState.combatant(tx.sim, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.is_defeated(tx.sim, c):
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") \
+				or (CombatState.is_defeated(tx.sim, c) and not bool(c.get("regen_down", false))):  # a troll down at 0 HP still gets its turn
 			return true
 		# A surprised creature's first turn (later in round 1 than whoever acts now) passes it by.
 		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn
@@ -1138,6 +1172,7 @@ static func _h_next(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 	var cur_id := String(cur.get("id", ""))
 	if not cur_id.is_empty():
 		_end_turn(tx, cur_id, rolls)
+		_legendary_reminders(tx, cur_id)
 	var order := CombatState.order(tx.sim)
 	var nxt := CombatRules.next_turn(order, int(CombatState.root(tx.sim).get("turn", -1)), CombatState.round_number(tx.sim), _skipper(tx))
 	if int(nxt["index"]) < 0:
@@ -1154,6 +1189,7 @@ static func _advance_to(tx: CombatTx, index: int, rnd: int, wrapped: bool, rolls
 	_put(tx, "turn", index)
 	if rnd != CombatState.round_number(tx.sim):
 		_put(tx, "round", rnd)
+		_tick_clocks(tx)
 	var next_id := str(CombatState.order(tx.sim)[index])
 	var c := _c(tx, next_id)
 	var hidden := bool(c.get("hidden", false))
@@ -1186,6 +1222,35 @@ static func _end_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 		_log(tx, "save", line, line + " (%s)" % r["text"], bool(target.get("hidden", false)))
 		if success:
 			_expire_timer(tx, str(tid), "is no longer")
+	# Incorporeal Movement (a specter, a ghost): ending its turn inside an object costs 1d10 force (D2-SYS-80).
+	var inside: Dictionary = rolls.get("inside", {}) if rolls.get("inside", {}) is Dictionary else {}
+	var c := _c(tx, id)
+	var what := CombatFeatures.inside_object(tx.sim, c) if inside.has(id) and not c.is_empty() else ""
+	if not what.is_empty() and int(inside[id]) > 0 and not CombatState.is_defeated(tx.sim, c):
+		var res := _apply_damage(tx, id, {"force": int(inside[id])}, true, false)
+		if res.ok:
+			var o: Dictionary = res.value
+			var line := "%s ends its turn inside the %s: %s (Incorporeal Movement).%s" % [c["name"], what.to_lower(), o["public"],
+				(" " + String(o["status"])) if not String(o["status"]).is_empty() else ""]
+			_log(tx, "damage", line, line + " " + String(o.get("status_dm", "")), bool(c.get("hidden", false)), {"target": id})
+
+
+## At the end of each other creature's turn a legendary creature may take a legendary action (D7-SYS-07): a line
+## in the DM's log while it has some left this round and can act.
+static func _legendary_reminders(tx: CombatTx, ended: String) -> void:
+	for v: Variant in CombatState.in_order(tx.sim):
+		var c: Dictionary = v
+		var leg: Dictionary = c.get("legendary", {}) if c.get("legendary") is Dictionary else {}
+		var mx := int(leg.get("max", 0))
+		var left := mx - int(leg.get("used", 0))
+		if mx <= 0 or left <= 0 or String(c["id"]) == ended or CombatState.is_defeated(tx.sim, c):
+			continue
+		var stuck := false
+		for cond: String in ["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"]:
+			stuck = stuck or CombatState.has_condition(tx.sim, c, cond)
+		if not stuck:
+			_log(tx, "legendary_open", "", "%s can take a legendary action now (%d of %d left this round)." % [c["name"], left, mx], true,
+				{"target": String(c["id"])})
 
 
 ## Start-of-turn triggers for `id`: a fresh action economy, legendary actions back, recharge rolls, movement
@@ -1229,6 +1294,7 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 	var ref := CombatState.token_ref(c)
 	if not ref.is_empty() and not CombatState.token_of(tx.sim, c).is_empty():
 		tx.sub(TokenModule.RESET_MOVES, {"map": ref["map"], "id": ref["id"]})  # "nobody has moved" is fine
+	_regenerate(tx, id)
 	_auras(tx, id, rolls)
 	if CombatState.is_dying(tx.sim, c):
 		var ds: Dictionary = rolls.get("death_save", {}) if rolls.get("death_save", {}) is Dictionary else {}
@@ -1237,6 +1303,47 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 			_prompt(tx, "death_save", id, 10, "%s is dying: roll a death save." % c["name"])
 		else:
 			_death_save(tx, id, r)
+
+
+## Regeneration at the start of its turn (D5-SYS-90): its hit points back, unless damage that stops it (a
+## troll's acid or fire) came since its last turn; a troll down at 0 HP that can't regenerate dies now. Behind
+## the DM's "auto_traits" switch.
+static func _regenerate(tx: CombatTx, id: String) -> void:
+	var c := _c(tx, id)
+	if c.is_empty() or bool(c.get("dead", false)) or not bool(CombatState.setting(tx.sim, "auto_traits")):
+		return
+	var regen := CombatFeatures.regeneration(c)
+	if regen.is_empty():
+		return
+	var off := String(c.get("regen_off", ""))
+	var down := bool(c.get("regen_down", false))
+	var hidden := bool(c.get("hidden", false))
+	if not off.is_empty():
+		_cput(tx, id, "regen_off", null)
+		if down:
+			_cput(tx, id, "regen_down", null)
+			_cput(tx, id, "dead", true)
+			_log(tx, "trait", "%s starts its turn at 0 hit points and can't regenerate (it took %s damage): it dies." % [c["name"], off], "", hidden, {"target": id})
+		else:
+			_log(tx, "trait", "%s's Regeneration doesn't work this turn (it took %s damage)." % [c["name"], off], "", hidden, {"target": id})
+		return
+	var hp := CombatState.hp(tx.sim, c)
+	var cur := int(hp.get("cur", 0))
+	if bool(regen.get("needs_hp", false)) and cur < 1:
+		return
+	var to := mini(int(hp.get("max", 0)), cur + int(regen["amount"]))
+	if to <= cur:
+		return
+	var nh := hp.duplicate()
+	nh["cur"] = to
+	if CombatState.home(tx.sim, c) == CombatState.HOME_TOKEN:
+		tx.add(TableModule.changed(String(CombatState.token_ref(c)["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": nh}))
+	else:
+		_cput(tx, id, "hp", nh)
+	if down:
+		_cput(tx, id, "regen_down", null)
+		_remove_condition(tx, id, "unconscious")
+	_log(tx, "trait", "%s regenerates %d hit points%s." % [c["name"], to - cur, " and gets back up" if down else ""], "", hidden, {"target": id})
 
 
 ## Auras `id` starts its turn in (D2-SYS-80: a troglodyte's Stench): the saves the runner rolled; a failure
@@ -1492,6 +1599,38 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		else:
 			_cput(tx, id, "hp", hp_after)
 		out["status_dm"] = "%s: %d/%d HP." % [c["name"], int(hp_after["cur"]), int(hp_after["max"])]
+		# A troop loses members as its pooled HP falls; at half strength the DM may call for a morale check.
+		if c.get("troop") is Dictionary and dealt > 0:
+			var size := int((c["troop"] as Dictionary).get("size", 1))
+			var each := maxi(1, int((c["troop"] as Dictionary).get("hp_each", 1)))
+			var was := CombatState.troop_count(int(before["cur"]), each, size)
+			var now := CombatState.troop_count(int(hp_after["cur"]), each, size)
+			if now < was and now > 0:
+				_log(tx, "troop", "%s lose%s %d: %d of %d still fighting." % [c["name"], "" if String(c["name"]).ends_with("s") else "s", was - now, now, size], "",
+					bool(c.get("hidden", false)), {"target": id})
+			if was * 2 > size and now * 2 <= size and now > 0:
+				_log(tx, "morale", "", "%s %s at half strength (%d of %d): a morale check? (Say a DC 10 Wisdom save, or they fall back.)" % [c["name"],
+					"are" if String(c["name"]).ends_with("s") else "is", now, size], true, {"target": id})
+		# A set piece's objective (D5-SYS-04): the fight ends when it falls to this many HP (the DM's call how).
+		var goal := int(c.get("objective_hp", 0))
+		if goal > 0 and int(before["cur"]) > goal and int(hp_after["cur"]) <= goal:
+			_log(tx, "objective", "", "Objective reached: %s is down to %d HP (the fight ends at %d or less). End the fight when you're ready." % [c["name"], int(hp_after["cur"]), goal], true, {"target": id})
+		# A boss with phases (D7-SYS-08): falling to the DM's threshold moves it on a phase; the DM sets the next one.
+		var turn_at := int(c.get("phase_hp", 0))
+		if turn_at > 0 and int(before["cur"]) > turn_at and int(hp_after["cur"]) <= turn_at:
+			var next_phase := maxi(1, int(c.get("phase", 1))) + 1
+			_cput(tx, id, "phase", next_phase)
+			_cput(tx, id, "phase_hp", null)
+			_log(tx, "phase", "%s changes!" % c["name"], "", bool(c.get("hidden", false)), {"target": id})
+			_log(tx, "objective", "", "Phase %d: %s is down to %d HP (the change came at %d). Switch its tactics or stat block now, and set the next phase's HP on its panel." % [
+				next_phase, c["name"], int(hp_after["cur"]), turn_at], true, {"target": id})
+		# Regeneration (a troll): acid or fire switches it off for its next turn (D5-SYS-90).
+		var regen := CombatFeatures.regeneration(c) if bool(CombatState.setting(tx.sim, "auto_traits")) else {}
+		for row: Variant in (defended["parts"] if not regen.is_empty() and dealt > 0 else []):
+			var rt := String((row as Dictionary).get("type", ""))
+			if int((row as Dictionary).get("dealt", 0)) > 0 and (regen["stopped_by"] as Array).has(rt):
+				_cput(tx, id, "regen_off", rt)
+				break
 		out["absorbed"] = maxi(0, int(before.get("temp", 0)) - int(hp_after.get("temp", 0)))
 		if bool(res["dropped"]):
 			out["dropped"] = true
@@ -1504,6 +1643,10 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 			elif bool(c.get("knock_out", false)) or nonlethal:
 				_add_condition(tx, id, "unconscious", "0 hit points", 0)  # ends its concentration too
 				out["status"] = "%s is knocked out." % c["name"]
+			elif bool(regen.get("dies_only_at_turn", false)):
+				_add_condition(tx, id, "unconscious", "0 hit points", 0)
+				_cput(tx, id, "regen_down", true)
+				out["status"] = "%s drops, but it can still regenerate: %s damage before its turn finishes it." % [c["name"], " or ".join(PackedStringArray(regen["stopped_by"] as Array))]
 			else:
 				_cput(tx, id, "dead", true)
 				out["status"] = "%s drops." % c["name"]
@@ -1850,6 +1993,7 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	var weapon := _text(action.get("name"), 64, "an attack")
 	var within := bool(cmd.payload.get("within_5ft", false))
 	var tx := _begin(state, cmd, ctx, w)
+	_truce_check(tx, a, [String(t["id"])])
 	var td := CombatState.derived(tx.sim, t) if CombatState.home(tx.sim, t) == CombatState.HOME_CHARACTER else {}
 	var ac := CombatState.ac(tx.sim, t, td)
 	var cover := cover_for(tx.sim, a, t, cmd.payload.get("cover"))
@@ -2336,6 +2480,7 @@ static func _h_cast(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 	var name := String(e.get("name", spell))
 	var secret := bool(c.get("hidden", false))
 	var tx := _begin(state, cmd, ctx, w)
+	_truce_check(tx, c, targets)
 	var pc := CombatState.home(state, c) == CombatState.HOME_CHARACTER
 	if base > 0 and pc:
 		var slot := tx.sub(CharacterModule.SLOT_USE, {"id": c["character"], "level": lvl})
@@ -2650,7 +2795,10 @@ static func _spend(tx: CombatTx, a: Dictionary, payload: Dictionary) -> String:
 			eco["attacks_left"] = int(eco["attacks_left"]) - 1
 		elif int(eco.get("action", 0)) > 0:
 			eco["action"] = int(eco["action"]) - 1
-			eco["attacks_left"] = maxi(0, int(payload.get("attacks_per_action", 1)) - 1)
+			var apa := int(payload.get("attacks_per_action", 1))
+			if a.get("troop") is Dictionary:
+				apa = maxi(apa, CombatState.troop_strength(tx.sim, a))  # a troop attacks once per member still standing
+			eco["attacks_left"] = maxi(0, apa - 1)
 	elif what in ["action", "bonus_action", "reaction"]:
 		if int(eco.get(what, 0)) > 0:
 			eco[what] = int(eco[what]) - 1
@@ -3092,6 +3240,103 @@ static func _h_settings(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 	if key == "nonlethal" and bool(cmd.payload.get("value", false)) and not (CombatState.root(tx.sim).get("bout_hp") is Dictionary):
 		_put(tx, "bout_hp", _bout_hp(tx))
 	return tx.done()
+
+
+# ------------------------------------------------------------------------------------------------ truce
+
+## A truce (D6-SYS-02, the "truce" setting): the first attack or spell at someone on the other side breaks it.
+## The aggressor is named for everyone ("truce_broken": {id, name, round}), the truce is off, and the DM's log
+## asks for the consequences.
+static func _truce_check(tx: CombatTx, a: Dictionary, target_ids: Array) -> void:
+	if not bool(CombatState.setting(tx.sim, "truce")):
+		return
+	var hit_other_side := false
+	for tid: Variant in target_ids:
+		var t := _c(tx, String(tid))
+		if not t.is_empty() and CombatReach._hostile(a, t):
+			hit_other_side = true
+	if not hit_other_side:
+		return
+	_put(tx, "settings/truce", false)
+	_put(tx, "truce_broken", {"id": String(a["id"]), "name": String(a["name"]), "round": CombatState.round_number(tx.sim)})
+	_log(tx, "truce", "%s breaks the truce!" % a["name"], "", bool(a.get("hidden", false)), {"actor": String(a["id"])})
+	_log(tx, "objective", "", "The truce is broken by %s: what does it cost them? (The fight goes on; the truce is off.)" % a["name"], true)
+
+
+# ------------------------------------------------------------------------------------------------ clocks
+
+static func _h_clock(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "run the fight's clocks")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var op := str(cmd.payload.get("op", ""))
+	var tx := _begin(state, cmd, ctx, w)
+	if op == "add":
+		var nm := _text(cmd.payload.get("name"), 48)
+		if nm.is_empty():
+			return Result.fail(&"no_name", "Name the clock: a ritual, a flood, help on the way.")
+		var stages := clampi(_int(cmd.payload, "stages", 4), 1, CombatClocks.MAX_STAGES)
+		var every := clampi(_int(cmd.payload, "every", 1), 1, CombatClocks.MAX_EVERY)
+		var effects: Array = []
+		if cmd.payload.get("effects") is Array:
+			for e: Variant in cmd.payload["effects"]:
+				if effects.size() < stages:
+					effects.append(_text(e, 200))
+		var visible := bool(cmd.payload.get("visible", false))
+		var id := tx.new_id("clk_")
+		var clk := {"id": id, "name": nm, "stages": stages, "every": every, "stage": 0, "rounds": 0, "effects": effects, "visible": visible, "done": false}
+		if CombatState.root(tx.sim).get("clocks") is Dictionary:
+			_put(tx, "clocks/%s" % id, clk)
+		else:
+			_put(tx, "clocks", {id: clk})
+		_log(tx, "clock", "A clock starts: %s (%d stage%s, one every %s)." % [nm, stages, "" if stages == 1 else "s", "round" if every == 1 else "%d rounds" % every],
+			"", not visible)
+		return tx.done()
+	var cid := str(cmd.payload.get("id", ""))
+	var clk := CombatClocks.clock(state, cid)
+	if clk.is_empty():
+		return Result.fail(&"no_clock", "That clock isn't running any more.")
+	var secret := not bool(clk.get("visible", false))
+	match op:
+		"push":
+			var by := clampi(_int(cmd.payload, "by", -1), -CombatClocks.MAX_STAGES, CombatClocks.MAX_STAGES)
+			var stages := int(clk["stages"])
+			var to := clampi(int(clk.get("stage", 0)) + by, 0, stages)
+			if by == 0 or to == int(clk.get("stage", 0)):
+				return Result.fail(&"no_change", "%s can't go %s." % [clk["name"], "back further" if by < 0 else "further"])
+			_put(tx, "clocks/%s/stage" % cid, to)
+			_put(tx, "clocks/%s/rounds" % cid, 0)
+			_put(tx, "clocks/%s/done" % cid, to >= stages)
+			var text := ("%s is set back: stage %d of %d." % [clk["name"], to, stages]) if by < 0 else CombatClocks.stage_line(clk, to)
+			_log(tx, "clock", text, "", secret)
+		"remove":
+			_put(tx, "clocks/%s" % cid, null)
+			_log(tx, "clock", "%s stops." % clk["name"], "", secret)
+		_:
+			return Result.fail(&"bad_op", "Pick add, push or remove.")
+	return tx.done()
+
+
+## A new round: every running clock moves on (a stage every `every` rounds).
+static func _tick_clocks(tx: CombatTx) -> void:
+	var all := CombatClocks.clocks(tx.sim)
+	for k: Variant in all.keys():
+		var clk: Dictionary = all[k]
+		if bool(clk.get("done", false)):
+			continue
+		var rounds := int(clk.get("rounds", 0)) + 1
+		if rounds < int(clk.get("every", 1)):
+			_put(tx, "clocks/%s/rounds" % k, rounds)
+			continue
+		var stage := mini(int(clk.get("stage", 0)) + 1, int(clk.get("stages", 1)))
+		_put(tx, "clocks/%s/rounds" % k, 0)
+		_put(tx, "clocks/%s/stage" % k, stage)
+		if stage >= int(clk.get("stages", 1)):
+			_put(tx, "clocks/%s/done" % k, true)
+		_log(tx, "clock", CombatClocks.stage_line(clk, stage), "", not bool(clk.get("visible", false)))
 
 
 # ------------------------------------------------------------------------------------------------ bouts

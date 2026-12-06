@@ -99,6 +99,8 @@ func _line(e: Dictionary, dm: bool, fresh: bool) -> Control:
 			l.add_theme_color_override("font_color", UiTokens.ACCENT)
 		"start", "end":
 			l.add_theme_color_override("font_color", UiTokens.GOLD_BRIGHT)
+		"objective", "morale", "legendary_open", "truce", "phase":
+			l.add_theme_color_override("font_color", UiTokens.WARNING)  # the DM's cues: a call to make now
 	var lines := _detail_of(e, dm)
 	var tip := "\n".join(lines)
 	if secret:

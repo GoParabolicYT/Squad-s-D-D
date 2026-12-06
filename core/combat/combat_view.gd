@@ -21,7 +21,8 @@ const ROOTS: Array[String] = [CombatState.ROOT]
 const ROOT_FIELDS: Array[String] = ["active", "ended", "id", "name", "round", "settings"]
 ## Any visible combatant (the initiative number only when monsters' rolls aren't hidden).
 const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner", "surprised",
-	"object", "out"]  # "object": a door or crate to break (D3-SYS-05); "out": yielded or rung out of a bout (D4-SYS-17)
+	"object", "out", "ally", "phase"]  # "object": a door or crate to break (D3-SYS-05); "out": yielded or rung out of a bout (D4-SYS-17);
+#   "ally": a monster or NPC on the heroes' side (D6-SYS-03); "phase": a boss's phase, announced when it changes (D7-SYS-08)
 ## A PC, or a creature the viewer plays: theirs (or the party's) to know.
 const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac", "ac_text", "speed", "hp", "hp_visible", "economy", "ready",
 	"concentration", "stats", "monster", "stat", "uses", "legendary", "legendary_resist", "knock_out"]
@@ -88,7 +89,28 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 				tt["who"] = String(t["who"])
 			timers[String(tid)] = tt
 	out["timers"] = timers
+	out["chase"] = _chase_for(state, visible, me)
 	return out
+
+
+## The chase (D2-SYS-61) as a player sees it: the rows of the creatures they can see, each with its distance
+## and side; Dashes used only for the heroes and whatever they play. {} when there's no chase.
+static func _chase_for(state: Dictionary, visible: Dictionary, me: String) -> Dictionary:
+	var rows: Variant = CombatChase.chase(state).get("rows")
+	if not (rows is Dictionary) or (rows as Dictionary).is_empty():
+		return {}
+	var out := {}
+	var all := CombatState.combatants(state)
+	for id: Variant in rows:
+		if not visible.has(String(id)) or not ((rows as Dictionary)[id] is Dictionary):
+			continue
+		var r: Dictionary = (rows as Dictionary)[id]
+		var c: Dictionary = all.get(id, {})
+		var row := {"ft": int(r.get("ft", 0)), "side": String(r.get("side", ""))}
+		if String(c.get("kind", "")) == "pc" or (not me.is_empty() and String(c.get("owner", "")) == me):
+			row["dashes"] = int(r.get("dashes", 0))
+		out[String(id)] = row
+	return {"rows": out} if not out.is_empty() else {}
 
 
 ## A state change's rows ([path, before, after], as CombatModule.CHANGED carries them) as `viewer` may receive
@@ -127,7 +149,7 @@ static func project_rows(state: Dictionary, viewer: Dictionary, rows: Array) -> 
 					out.append(["combatants/" + cid, null, _combatant_for(state, all[cid] as Dictionary, me, rolls_hidden)])
 				elif keys.size() == 2 or (keys.size() == 3 and keys[2] == "hidden"):
 					out.append(["combatants/" + cid, null, null])  # it left the fight or went into hiding
-			"prompts", "timers", "log":
+			"prompts", "timers", "log", "chase":
 				seen[head] = true
 	var root := CombatState.root(state)
 	if seen.has("prompts"):
@@ -159,6 +181,8 @@ static func project_rows(state: Dictionary, viewer: Dictionary, rows: Array) -> 
 			if not line.is_empty():
 				log.append(line)
 		out.append(["log", null, log])
+	if seen.has("chase"):
+		out.append(["chase", null, _chase_for(state, visible, me)])
 	# The root's small fields, as project() makes them.
 	for k: String in ROOT_FIELDS:
 		if root.has(k):
@@ -285,7 +309,7 @@ static func summary(state: Dictionary) -> Dictionary:
 		var beaten := CombatState.is_defeated(state, c)
 		if String(c.get("kind", "")) == "pc":
 			party += 1
-		elif beaten and c.get("stat") is Dictionary:
+		elif beaten and c.get("stat") is Dictionary and not bool(c.get("ally", false)):
 			xp += MonsterStats.xp(c["stat"])
 		rows.append({"id": String(c["id"]), "name": String(c.get("name", "")), "kind": String(c.get("kind", "")),
 			"dealt": int(st.get("dealt", 0)), "taken": int(st.get("taken", 0)), "crits": int(st.get("crits", 0)),

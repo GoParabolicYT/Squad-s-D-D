@@ -121,3 +121,19 @@ func test_tactics_hints_for_the_dm() -> void:
 	# Players never get them: they're built from the stat block, which never leaves the DM.
 	var view := CombatView.project(s.state, {"id": "p1", "role": "player"})
 	assert_true(CombatTactics.hints(CombatView.state_for(s.state, {"id": "p1", "role": "player"}), (view["combatants"] as Dictionary)[Kit.id_of(s, "Goblin")]).is_empty())
+
+
+## D7-SYS-07: after each other creature's turn, the DM's log says a legendary creature may act (not after its own
+## turn, not once it has none left or can't act; players never see it).
+func test_the_dm_hears_when_a_legendary_action_is_open() -> void:
+	assert_ok(Kit.start(s, [{"monster": "unicorn", "name": "Unicorn", "init": 20}, {"name": "Hero", "init": 10, "hp": 50},
+		{"name": "Sidekick", "init": 5, "hp": 20}]))
+	var uni := Kit.id_of(s, "Unicorn")
+	assert_ok(Kit.run(s, CombatModule.NEXT))  # the unicorn's own turn ends: no reminder
+	assert_eq(Kit.log_of(s, "legendary_open").size(), 0)
+	assert_ok(Kit.run(s, CombatModule.NEXT))  # the hero's turn ends
+	assert_has(String(Kit.log_of(s, "legendary_open").back()["dm"]), "Unicorn can take a legendary action now (3 of 3 left this round).")
+	assert_true(bool(Kit.log_of(s, "legendary_open").back()["secret"]))
+	assert_ok(Kit.run(s, CombatModule.LEGENDARY, {"id": uni, "kind": "action", "n": 3, "name": "Teleport"}))
+	assert_ok(Kit.run(s, CombatModule.NEXT))  # the sidekick's turn ends, none left
+	assert_eq(Kit.log_of(s, "legendary_open").size(), 1)

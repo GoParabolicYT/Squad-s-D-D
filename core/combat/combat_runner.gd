@@ -247,7 +247,8 @@ func plan_next_turn() -> Result:
 	var first_round := CombatState.round_number(state) <= 1
 	var skip := func(id: String) -> bool:
 		var c := CombatState.combatant(state, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.is_defeated(state, c):
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") \
+				or (CombatState.is_defeated(state, c) and not bool(c.get("regen_down", false))):
 			return true
 		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn  # as CombatModule._skipper
 	var nxt := CombatRules.next_turn(order, int(CombatState.root(state).get("turn", -1)), CombatState.round_number(state), skip)
@@ -266,6 +267,12 @@ func plan_next_turn() -> Result:
 			var r := _save_roll(state, cur, String(s.get("ability", "wis")), int(s.get("dc", 10)), "Save against %s" % t.get("condition", ""))
 			if r.ok:
 				(rolls["saves"] as Dictionary)[tid] = (r.value as RollResult).to_dict()
+	# Incorporeal Movement: ending its turn inside an object, 1d10 force (D2-SYS-80).
+	if not cur.is_empty() and bool(CombatState.setting(state, "auto_traits")) and CombatFeatures.incorporeal(cur) \
+			and not CombatFeatures.inside_object(state, cur).is_empty():
+		var ir := dice.roll(RollRequest.new(&"custom", "Incorporeal Movement: %s inside an object" % cur.get("name", ""), "1d10"), bool(CombatState.setting(state, "hide_monster_rolls")))
+		if ir.ok:
+			rolls["inside"] = {String(cur["id"]): (ir.value as RollResult).total}
 	var nc := CombatState.combatant(state, next_id)
 	var uses: Dictionary = nc.get("uses", {})
 	for k: Variant in uses:
@@ -971,7 +978,11 @@ func standard(combatant_id: String, action: String, opts: Dictionary = {}) -> Re
 	if opts.has("target"):
 		payload["target"] = String(opts["target"])
 	if action == "hide":
-		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % c.get("name", ""), "stealth")
+		var mode := {}  # the DM's Roll pick counts for the Stealth check too (D2-SYS-81)
+		for k: String in ["advantage", "disadvantage"]:
+			if opts.has(k):
+				mode[k] = opts[k]
+		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % c.get("name", ""), "stealth", mode)
 		if not r.ok:
 			return r
 		payload["roll"] = (r.value as RollResult).to_dict()

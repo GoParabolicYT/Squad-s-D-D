@@ -23,6 +23,10 @@ var count_field: NumberField
 var grouped_check: CheckBox
 var hidden_check: CheckBox
 var asleep_check: CheckBox
+var ally_check: CheckBox
+var troop_check: CheckBox
+## Who runs them (D7-SYS-23 summons): the DM, or a hero's player (a familiar, a summoned beast).
+var summon_pick: OptionButton
 var nonlethal_check: CheckBox
 var lair_check: CheckBox
 var object_pick: OptionButton
@@ -130,6 +134,27 @@ func _build() -> void:
 	mid.add_child(flags)
 	flags.add_child(hidden_check)
 	flags.add_child(asleep_check)
+	ally_check = CheckBox.new()
+	ally_check.name = "AllyCheck"
+	ally_check.text = "On the heroes' side"
+	ally_check.tooltip_text = "Allies of the party (D6-SYS-03): they count as the heroes' for Pack Tactics, flanking help and the enemy AI, and give no XP."
+	flags.add_child(ally_check)
+	troop_check = CheckBox.new()
+	troop_check.name = "TroopCheck"
+	troop_check.text = "As one troop"
+	troop_check.tooltip_text = "How many of them as one row and one token (D6-SYS-06): their HP pooled, one attack per member still standing, a morale prompt at half strength."
+	flags.add_child(troop_check)
+	summon_pick = OptionButton.new()
+	summon_pick.name = "SummonOwner"
+	summon_pick.tooltip_text = "A summon or a familiar (D7-SYS-23): the hero's player runs it on its turn, and it fights on the heroes' side."
+	summon_pick.add_item("Run by the DM")
+	summon_pick.set_item_metadata(0, "")
+	for rec: Dictionary in CharacterModule.characters(link.store.state):
+		var owner := String((rec.get("meta", {}) as Dictionary).get("owner", ""))
+		if not owner.is_empty():
+			summon_pick.add_item("Summoned by %s" % String((rec.get("sheet", {}) as Dictionary).get("name", "Hero")))
+			summon_pick.set_item_metadata(summon_pick.item_count - 1, owner)
+	flags.add_child(summon_pick)
 	if compact:
 		opts.remove_child(grouped_check)
 		flags.add_child(grouped_check)
@@ -295,7 +320,8 @@ func _add_pending() -> void:
 		return
 	var mid := String(monster_list.get_item_metadata(sel[0]))
 	pending.append({"monster": mid, "count": count_field.value, "grouped": grouped_check.button_pressed, "hidden": hidden_check.button_pressed,
-		"asleep": asleep_check.button_pressed})
+		"asleep": asleep_check.button_pressed, "ally": ally_check.button_pressed, "troop": troop_check.button_pressed and count_field.value > 1,
+		"owner": str(CombatUi.picked(summon_pick)) if summon_pick.selected > 0 else "", "owner_text": summon_pick.get_item_text(summon_pick.selected) if summon_pick.selected > 0 else ""})
 	_refresh_pending()
 
 
@@ -346,6 +372,12 @@ func _refresh_pending() -> void:
 			what += " · hidden"
 		if bool(p.get("asleep", false)):
 			what += " · asleep"
+		if bool(p.get("ally", false)):
+			what += " · on the heroes' side"
+		if bool(p.get("troop", false)):
+			what += " · as one troop"
+		if not str(p.get("owner", "")).is_empty():
+			what += " · %s" % str(p.get("owner_text", "a hero's summon")).replace("Summoned by", "summoned by")
 		var l := CombatUi.label("☠  " + what)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(l)
@@ -384,6 +416,8 @@ func difficulty() -> Dictionary:
 				party.append(String(c["character"]))
 	var xps: Array = []
 	for p: Dictionary in pending:
+		if bool(p.get("ally", false)) or not str(p.get("owner", "")).is_empty():
+			continue  # allies and summons don't make the fight harder
 		for i in int(p["count"]):
 			xps.append(MonsterStats.xp(MonsterStats.entry(String(p["monster"]))))
 	for cb: Node in token_box.get_children():
@@ -393,7 +427,7 @@ func difficulty() -> Dictionary:
 				xps.append(MonsterStats.xp(MonsterStats.entry(mid)))
 	if adding:
 		for c: Dictionary in CombatState.in_order(state):
-			if c.get("stat") is Dictionary and not CombatState.is_defeated(state, c):
+			if c.get("stat") is Dictionary and not CombatState.is_defeated(state, c) and not bool(c.get("ally", false)):
 				xps.append(MonsterStats.xp(c["stat"]))
 	return EncounterMath.evaluate(EncounterMath.party_levels(state, party), xps)
 
@@ -450,9 +484,22 @@ func specs() -> Array:
 	var k := 0
 	for p: Dictionary in pending:
 		var group := CombatRunner.monster_specs(String(p["monster"]), int(p["count"]), bool(p["grouped"]), seen, bool(p["hidden"]))
+		if bool(p.get("troop", false)) and not group.is_empty():
+			# One row for the lot (D6-SYS-06): pooled HP, attacks by strength.
+			var one: Dictionary = (group[0] as Dictionary).duplicate(true)
+			one["troop"] = int(p["count"])
+			one["name"] = "%s troop" % String(MonsterStats.entry(String(p["monster"])).get("name", p["monster"]))
+			one.erase("group")
+			group = [one]
 		if bool(p.get("asleep", false)):
 			for g: Variant in group:
 				(g as Dictionary)["asleep"] = true
+		if bool(p.get("ally", false)) or not str(p.get("owner", "")).is_empty():
+			for g: Variant in group:
+				(g as Dictionary)["ally"] = true
+		if not str(p.get("owner", "")).is_empty():
+			for g: Variant in group:  # a summon: its hero's player runs it (the turn panel, its attacks)
+				(g as Dictionary)["owner"] = str(p["owner"])
 		if monsters_too:
 			for g: Variant in group:
 				(g as Dictionary)["surprised"] = true

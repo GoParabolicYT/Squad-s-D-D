@@ -106,3 +106,10 @@ func test_unarmed_strikes_and_improvised_weapons_are_always_there() -> void:
 	assert_eq(String(by["Improvised weapon"]["damage"][0]["formula"]), "1d4+3")
 	assert_ok(Kit.runner(s, [15, 2]).attack(_cid(pc), Kit.id_of(s, "Goblin"), by["Improvised weapon"]))
 	assert_eq(int(Kit.hp(s, "Goblin")["cur"]), 7 - 5, "15 + 3 hits AC 15: 1d4 (2) + 3")
+
+
+func test_the_dms_roll_pick_counts_for_a_hide_check() -> void:
+	var gob := Kit.id_of(s, "Goblin")
+	var bonus := CombatState.skill_bonus(s.state, Kit.named(s, "Goblin"), "stealth").total()
+	assert_ok(Kit.runner(s, [3, 17]).standard(gob, "hide", {"advantage": ["the DM's call"]}))
+	assert_eq(int((Kit.named(s, "Goblin")["states"] as Dictionary)["hidden"]["stealth"]), 17 + bonus, "advantage: the higher d20")

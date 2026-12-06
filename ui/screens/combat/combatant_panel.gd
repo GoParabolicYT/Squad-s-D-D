@@ -64,6 +64,9 @@ func refresh() -> void:
 		var hp := CombatState.hp(state, c, d)
 		nums.add_child(_stat("HP", CombatUi.hp_text(c, hp), "Hit points now / maximum (temporary HP in brackets). Temporary HP is lost first."))
 	nums.add_child(_stat("Init", str(int(c.get("init", 0))), String(c.get("init_text", "Initiative"))))
+	if c.get("troop") is Dictionary:
+		nums.add_child(_stat("Strength", "%d/%d" % [CombatState.troop_strength(state, c), int((c["troop"] as Dictionary).get("size", 1))],
+			"A troop: members still fighting (pooled HP, %d each). One attack per member with its action." % int((c["troop"] as Dictionary).get("hp_each", 1))))
 	if dm or pc or mine:
 		nums.add_child(_stat("Speed", "%d ft." % CombatState.speed(state, c, d), "Walking speed"))
 
@@ -83,6 +86,7 @@ func refresh() -> void:
 	if dm or mine:
 		_economy(c, is_current)
 		_prompts(state, c, dm)
+		_chase(state, c)
 	_status(state, c, d, dm or mine)
 	if dm:
 		_dm_tools(c)
@@ -203,6 +207,34 @@ func _status(state: Dictionary, c: Dictionary, d: Dictionary, detail: bool) -> v
 			add_child(CombatUi.label(line, &"Caption", true))
 
 
+## Its row in a chase (D2-SYS-61), for whoever plays it: how far it has run, the gap to the other side, its free
+## Dashes left, and Run / Dash (past the free Dashes, Dash rolls the DC 10 Constitution check).
+func _chase(state: Dictionary, c: Dictionary) -> void:
+	var row := CombatChase.row(state, id)
+	if row.is_empty():
+		return
+	var card := Screen.card("Chase")
+	card.name = "ChaseRow"
+	add_child(Screen.panel_of(card))
+	var g := CombatChase.gap(state, id)
+	var flees := String(row.get("side", "")) == "quarry"
+	var line := "%s · %d ft run · %s%s" % ["Fleeing" if flees else "Giving chase", int(row.get("ft", 0)), CombatChase.band(g),
+		(" (%d ft)" % g) if g >= 0 else ""]
+	if row.has("dashes"):
+		var left := maxi(0, CombatChase.free_dashes(state, c) - int(row.get("dashes", 0)))
+		line += " · %d free Dash%s left" % [left, "" if left == 1 else "es"]
+	card.add_child(CombatUi.label(line, &"", true))
+	var r := CombatUi.row()
+	card.add_child(r)
+	var run := CombatUi.button("Run", &"FlatButton", func() -> void: link.check(link.runner.chase_move(id, false)), "Its speed in feet.")
+	run.name = "ChaseRun"
+	r.add_child(run)
+	var dash := CombatUi.button("Dash", &"FlatButton", func() -> void: link.check(link.runner.chase_move(id, true)),
+		"Twice its speed. Past its free Dashes, a DC 10 Constitution check or a level of exhaustion.")
+	dash.name = "ChaseDash"
+	r.add_child(dash)
+
+
 func _dm_tools(c: Dictionary) -> void:
 	var r := HFlowContainer.new()
 	r.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
@@ -242,6 +274,30 @@ func _dm_tools(c: Dictionary) -> void:
 		ko.tooltip_text = "A melee attacker can choose to knock a creature out instead of killing it."
 		ko.toggled.connect(func(on: bool) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"knock_out": on}}))
 		r.add_child(ko)
+		# Sides (D6-SYS-03): a monster or NPC can fight beside the heroes, and change sides mid-fight.
+		if not bool(c.get("object", false)) and not bool(c.get("lair", false)):
+			var side := CheckBox.new()
+			side.name = "AllySide"
+			side.text = "On the heroes' side"
+			side.button_pressed = bool(c.get("ally", false))
+			side.tooltip_text = "An ally, a turncoat, a charmed foe: it counts as the heroes' for Pack Tactics, flanking help and the enemy AI."
+			side.toggled.connect(func(on: bool) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"ally": on}}))
+			r.add_child(side)
+		# A set piece that ends on an objective, not a death (D5-SYS-04): the log tells the DM when it's reached.
+		if not bool(c.get("object", false)) and not bool(c.get("lair", false)):
+			r.add_child(CombatUi.label("Fight ends at HP", &"Caption"))
+			var goal := NumberField.new(int(c.get("objective_hp", 0)), 0, 99999)
+			goal.name = "ObjectiveHp"
+			goal.tooltip_text = "0: no objective. Otherwise the log tells you when its HP falls this low: it flees, yields, the ritual breaks."
+			goal.submitted.connect(func(v: int) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"objective_hp": v}}))
+			r.add_child(goal)
+			# A boss with phases (D7-SYS-08): it changes when its HP falls this low; then set the next threshold.
+			r.add_child(CombatUi.label("Phase %d · next at HP" % maxi(1, int(c.get("phase", 1))), &"Caption"))
+			var turn := NumberField.new(int(c.get("phase_hp", 0)), 0, 99999)
+			turn.name = "PhaseHp"
+			turn.tooltip_text = "0: no next phase. Otherwise the boss changes when its HP falls this low: everyone sees it change, and the log tells you to switch its tactics or stat block."
+			turn.submitted.connect(func(v: int) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"phase_hp": v}}))
+			r.add_child(turn)
 	# A bout (D4-SYS-17, a non-lethal fight): yielding or a ring-out takes it out; its turns pass it by.
 	if bool(CombatState.setting(link.state(), "nonlethal")) and not bool(c.get("object", false)) and not bool(c.get("lair", false)):
 		if c.has("out"):
@@ -396,6 +452,9 @@ func _standard(action: String, spend: String) -> void:
 			link.check(Result.fail(&"no_target", "Tick the ally to help in the order first."))
 			return
 		opts["target"] = String(picked[0])
+	if action == "hide":
+		var pick: Dictionary = roll_source.call() if roll_source.is_valid() else {}
+		opts.merge(pick)
 	link.check(link.runner.standard(id, action, opts))
 
 

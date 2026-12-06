@@ -454,7 +454,8 @@ func _mine(state: Dictionary) -> String:
 
 const SETTING_LABELS := {"hide_monster_ac": "Hide monsters' AC", "hide_monster_rolls": "Hide monsters' rolls", "hide_monster_hp": "Hide monsters' HP",
 	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)", "auto_traits": "Apply monster traits by themselves (Relentless)",
-	"nonlethal": "Non-lethal fight (a brawl or a bout): 0 HP knocks out"}
+	"nonlethal": "Non-lethal fight (a brawl or a bout): 0 HP knocks out",
+	"truce": "Truce: the first attack or spell at the other side breaks it"}
 const BOUT_RESTORE_ID := 100
 
 
@@ -468,7 +469,7 @@ func _fill_settings(state: Dictionary) -> void:
 	menu.custom_minimum_size.y = UiTokens.TARGET_MIN
 	menu.tooltip_text = "What players don't see (monsters' AC, HP and rolls: each can be shown in its panel), and whether on-hit saves roll with the attack or wait for you."
 	var pop := menu.get_popup()
-	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "auto_traits", "nonlethal"]
+	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "auto_traits", "nonlethal", "truce"]
 	for i in keys.size():
 		pop.add_check_item(String(SETTING_LABELS[keys[i]]), i)
 		pop.set_item_checked(i, bool(CombatState.setting(state, keys[i])))

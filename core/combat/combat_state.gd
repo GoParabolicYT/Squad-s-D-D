@@ -35,8 +35,10 @@ const KINDS: Array[String] = ["pc", "monster", "npc"]
 ## off, the DM applies them by hand.
 ## nonlethal: a brawl or a bout (D2-ENC-10, D4-SYS-17): whoever drops to 0 HP is knocked out, not killed; a hero
 ## is stable at once (no death saves, no blow past 0 HP).
+## truce: a parley in the middle of a fight (D6-SYS-02): the first attack or spell at the other side breaks it;
+## the aggressor is named in the log ("truce_broken") and the truce is off.
 const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false, "auto_traits": true,
-	"nonlethal": false}
+	"nonlethal": false, "truce": false}
 
 
 static func blank() -> Dictionary:
@@ -148,6 +150,25 @@ static func derived(state: Dictionary, c: Dictionary) -> Dictionary:
 
 
 ## {cur, max, temp} from the combatant's HP home. `d` (optional) is derived(), when the caller has it already.
+## Troops (D6-SYS-06): the most members one row stands for.
+const MAX_TROOP := 20
+
+
+## How many of a troop are still fighting with `cur` pooled HP, `each` HP apiece (rounded up), out of `size`.
+static func troop_count(cur: int, each: int, size: int) -> int:
+	if cur <= 0:
+		return 0
+	return clampi(ceili(float(cur) / float(maxi(1, each))), 1, size)
+
+
+## A troop's strength now (0 for anything that isn't a troop).
+static func troop_strength(state: Dictionary, c: Dictionary) -> int:
+	if not (c.get("troop") is Dictionary):
+		return 0
+	var t: Dictionary = c["troop"]
+	return troop_count(int(hp(state, c).get("cur", 0)), int(t.get("hp_each", 1)), int(t.get("size", 1)))
+
+
 static func hp(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Dictionary:
 	match home(state, c):
 		HOME_CHARACTER:

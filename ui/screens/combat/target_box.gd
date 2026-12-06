@@ -22,6 +22,7 @@ var save_half: CheckBox
 var cond_save_ability: OptionButton
 var cond_save_dc: NumberField
 var chase: ChasePanel
+var clocks: ClockPanel
 
 
 func _init(combat_link: CombatLink) -> void:
@@ -124,6 +125,9 @@ func _init(combat_link: CombatLink) -> void:
 	add_child(HSeparator.new())
 	chase = ChasePanel.new(link)
 	add_child(chase)
+	add_child(HSeparator.new())
+	clocks = ClockPanel.new(link)
+	add_child(clocks)
 
 
 static func _ability_labels() -> Array:
@@ -142,6 +146,8 @@ func set_targets(ids: Array) -> void:
 	who.text = ("Targets: " + ", ".join(names)) if not names.is_empty() else "Tick creatures in the order to act on them."
 	if chase != null:
 		chase.refresh(targets)
+	if clocks != null:
+		clocks.refresh()
 
 
 func _need_targets() -> bool:

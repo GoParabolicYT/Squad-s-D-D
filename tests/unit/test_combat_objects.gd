@@ -110,6 +110,7 @@ func test_the_setup_adds_an_object_on_the_map() -> void:
 	var where := setup.find_child("ObjectLink", true, false) as OptionButton
 	assert_not_null(where)
 	assert_true(where.visible)
+	assert_true((where.get_parent() as Control).get_combined_minimum_size().x <= 360.0, "the row wraps on a narrow window")
 	where.select(1)  # the door
 	(setup.find_child("AddObject", true, false) as Button).pressed.emit()
 	var objs := setup.specs().filter(func(sp: Dictionary) -> bool: return bool(sp.get("object", false)))

@@ -119,3 +119,30 @@ func test_the_dms_panel_starts_and_lists_the_chase() -> void:
 	box.set_targets([])
 	assert_not_null(box.find_child("EndChase", true, false), "the rows and End the chase")
 	box.queue_free()
+
+
+func test_players_see_the_rows_they_may_and_their_own_dashes() -> void:
+	_start()
+	assert_ok(Kit.run(s, CombatModule.UPDATE, {"id": Kit.id_of(s, "Wolf"), "patch": {"hidden": true}}))
+	var rows: Dictionary = CombatView.project(s.state, {"id": "p1", "role": "player"})["chase"]["rows"]
+	assert_eq(int((rows[_me()] as Dictionary)["dashes"]), 0, "their hero's Dashes")
+	assert_eq(int((rows[_gob()] as Dictionary)["ft"]), 30)
+	assert_false((rows[_gob()] as Dictionary).has("dashes"), "not a monster's")
+	assert_false(rows.has(Kit.id_of(s, "Wolf")), "a hidden runner stays hidden")
+	assert_ok(Kit.run(s, CombatModule.CHASE, {"op": "end"}))
+	assert_true((CombatView.project(s.state, {"id": "p1", "role": "player"})["chase"] as Dictionary).is_empty())
+
+
+func test_a_player_runs_from_their_heros_panel() -> void:
+	_start()
+	var send := func(type: StringName, payload: Dictionary) -> Result: return Kit.run(s, type, payload, "p1", Kit.PLAYER)
+	var link := CombatLink.new(s, send, {"id": "p1", "role": "player"}, CombatDice.scripted([]))
+	var panel := CombatantPanel.new(link)
+	tree.root.add_child(panel)
+	panel.show_combatant(_me())
+	assert_not_null(panel.find_child("ChaseRow", true, false))
+	(panel.find_child("ChaseDash", true, false) as Button).pressed.emit()
+	assert_eq(int(_row("Test Fighter")["ft"]), 60)
+	panel.show_combatant(_gob())
+	assert_null(panel.find_child("ChaseRow", true, false), "not theirs to run")
+	panel.queue_free()

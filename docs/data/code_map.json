@@ -100,6 +100,7 @@
   "ClientSession": "core/net/client_session.gd",
   "Clipboard": "ui/clipboard.gd",
   "ClockFace": "ui/screens/dm/widgets/clock_face.gd",
+  "ClockPanel": "ui/screens/combat/clock_panel.gd",
   "ClocksPanel": "ui/screens/dm/panels/clocks_panel.gd",
   "Coach": "ui/help/coach.gd",
   "CoachRibbon": "ui/widgets/coach_ribbon.gd",
@@ -109,6 +110,7 @@
   "CodexPanel": "ui/screens/dm/panels/codex_panel.gd",
   "CodexTemplates": "core/story/codex_templates.gd",
   "CombatChase": "core/combat/combat_chase.gd",
+  "CombatClocks": "core/combat/combat_clocks.gd",
   "CombatCover": "core/combat/combat_cover.gd",
   "CombatDeskLink": "core/combat/combat_desk_link.gd",
   "CombatDice": "core/combat/combat_dice.gd",
@@ -2400,6 +2402,35 @@
    "extends": "RefCounted",
    "doc": "Chases (D2-SYS-61), an optional tracker beside the order: the quarry and the pursuers each have a position along the chase (feet run since it began; the quarry starts with a head start). On its turn a runner moves its speed, or twice that with a Dash. Each can Dash freely 3 + its Constitution modifi"
   },
+  "core/combat/combat_clocks.gd": {
+   "consts": [
+    "MAX_STAGES",
+    "MAX_EVERY"
+   ],
+   "funcs": [
+    {
+     "sig": "static clocks(state: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static clock(state: Dictionary, id: String) -> Dictionary"
+    },
+    {
+     "sig": "static effect(clk: Dictionary, stage: int) -> String",
+     "doc": "What a clock brings on reaching `stage`: its effects line for that stage, or \"\"."
+    },
+    {
+     "sig": "static stage_line(clk: Dictionary, stage: int) -> String",
+     "doc": "The log line for a clock reaching `stage`."
+    },
+    {
+     "sig": "static status(clk: Dictionary) -> String",
+     "doc": "How the clock stands, for the DM's panel: \"Stage 2 of 4 · next in 1 round\" (or \"complete\")."
+    }
+   ],
+   "class_name": "CombatClocks",
+   "extends": "RefCounted",
+   "doc": "Clocks in a fight (D5-SYS-10): a ritual being finished, water rising, reinforcements on the way. A clock has stages and moves one stage on every `every` rounds (at the top of each round); reaching a stage logs what it brings (its \"effects\" line for that stage, the DM's words), and the last stage com"
+  },
   "core/combat/combat_cover.gd": {
    "consts": [
     "LEVELS",
@@ -2463,7 +2494,8 @@
   },
   "core/combat/combat_features.gd": {
    "consts": [
-    "SMITE_MAX_DICE"
+    "SMITE_MAX_DICE",
+    "DAMAGE_WORDS"
    ],
    "funcs": [
     {
@@ -2558,6 +2590,18 @@
     {
      "sig": "static redirect_allies(state: Dictionary, t: Dictionary) -> Array[Dictionary]",
      "doc": "Redirect Attack (a goblin boss): when it is targeted, it can use its reaction to swap places with an ally of"
+    },
+    {
+     "sig": "static incorporeal(c: Dictionary) -> bool",
+     "doc": "Incorporeal Movement (a specter, a ghost, a wraith): it moves through creatures and objects, and takes 1d10"
+    },
+    {
+     "sig": "static inside_object(state: Dictionary, c: Dictionary) -> String",
+     "doc": "The object a creature's token stands inside: a solid prop (one that blocks movement) whose footprint holds the"
+    },
+    {
+     "sig": "static regeneration(c: Dictionary) -> Dictionary",
+     "doc": "Regeneration (a troll, a vampire spawn, an oni; D5-SYS-90), from its stat block: {\"amount\" (HP at the start of"
     }
    ],
    "class_name": "CombatFeatures",
@@ -2603,6 +2647,7 @@
     "AWARD",
     "CHASE",
     "BOUT",
+    "CLOCK",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -3131,6 +3176,7 @@
     "HOME_SELF",
     "KINDS",
     "DEFAULT_SETTINGS",
+    "MAX_TROOP",
     "STATES",
     "STATE_LABELS",
     "STATE_EFFECTS",
@@ -3197,8 +3243,15 @@
      "doc": "Every derived number for a PC's sheet (CharacterRules through the heroes' adapter), or {}."
     },
     {
-     "sig": "static hp(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Dictionary",
-     "doc": "{cur, max, temp} from the combatant's HP home. `d` (optional) is derived(), when the caller has it already."
+     "sig": "static troop_count(cur: int, each: int, size: int) -> int",
+     "doc": "How many of a troop are still fighting with `cur` pooled HP, `each` HP apiece (rounded up), out of `size`."
+    },
+    {
+     "sig": "static troop_strength(state: Dictionary, c: Dictionary) -> int",
+     "doc": "A troop's strength now (0 for anything that isn't a troop)."
+    },
+    {
+     "sig": "static hp(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Dictionary"
     },
     {
      "sig": "static conditions(state: Dictionary, c: Dictionary) -> Array",
@@ -16751,6 +16804,23 @@
    "extends": "VBoxContainer",
    "doc": "The DM's chase tracker (D2-SYS-61), at the foot of the Damage & effects box: start a chase with the ticked creatures fleeing; then one row per runner with its distance band to the other side, its free Dashes left, and Run / Dash / Complication / -10 ft / Out buttons. See CombatChase for the rules."
   },
+  "ui/screens/combat/clock_panel.gd": {
+   "vars": [
+    "link: CombatLink",
+    "clock_name: LineEdit",
+    "stages: NumberField",
+    "every: NumberField",
+    "visible_check: CheckBox"
+   ],
+   "funcs": [
+    {
+     "sig": "refresh() -> void"
+    }
+   ],
+   "class_name": "ClockPanel",
+   "extends": "VBoxContainer",
+   "doc": "The DM's clocks (D5-SYS-10), below the chase in the Damage & effects box: a ritual, rising water, help on the way. Add one (a name, its stages, rounds per stage, whether players read its lines); each running clock shows where it stands with Set back (disrupted), Move on and Stop. Each new round move"
+  },
   "ui/screens/combat/combat_demo.gd": {
    "consts": [
     "SIZE",
@@ -16974,6 +17044,9 @@
     "grouped_check: CheckBox",
     "hidden_check: CheckBox",
     "asleep_check: CheckBox",
+    "ally_check: CheckBox",
+    "troop_check: CheckBox",
+    "summon_pick: OptionButton",
     "nonlethal_check: CheckBox",
     "lair_check: CheckBox",
     "object_pick: OptionButton",
@@ -17219,7 +17292,8 @@
     "save_half: CheckBox",
     "cond_save_ability: OptionButton",
     "cond_save_dc: NumberField",
-    "chase: ChasePanel"
+    "chase: ChasePanel",
+    "clocks: ClockPanel"
    ],
    "funcs": [
     {
@@ -25149,40 +25223,49 @@
    "tests/unit/test_combat_award.gd": 3,
    "tests/unit/test_combat_away_turn.gd": 3,
    "tests/unit/test_combat_bouts.gd": 7,
-   "tests/unit/test_combat_chase.gd": 7,
+   "tests/unit/test_combat_chase.gd": 9,
+   "tests/unit/test_combat_clocks.gd": 6,
    "tests/unit/test_combat_conditions.gd": 7,
    "tests/unit/test_combat_cover.gd": 5,
    "tests/unit/test_combat_features.gd": 4,
    "tests/unit/test_combat_grapple_escape.gd": 8,
+   "tests/unit/test_combat_incorporeal.gd": 4,
    "tests/unit/test_combat_intimidate.gd": 5,
    "tests/unit/test_combat_kit.gd": 0,
    "tests/unit/test_combat_log_detail.gd": 7,
    "tests/unit/test_combat_movement.gd": 3,
    "tests/unit/test_combat_net.gd": 2,
    "tests/unit/test_combat_nonlethal.gd": 4,
+   "tests/unit/test_combat_objective.gd": 3,
    "tests/unit/test_combat_objects.gd": 9,
    "tests/unit/test_combat_pack_tactics.gd": 4,
    "tests/unit/test_combat_parry.gd": 2,
+   "tests/unit/test_combat_phases.gd": 5,
    "tests/unit/test_combat_prop_cover.gd": 5,
    "tests/unit/test_combat_reach.gd": 4,
    "tests/unit/test_combat_reactions.gd": 3,
    "tests/unit/test_combat_redirect.gd": 4,
+   "tests/unit/test_combat_regeneration.gd": 7,
    "tests/unit/test_combat_riders.gd": 9,
-   "tests/unit/test_combat_rules_edges.gd": 8,
+   "tests/unit/test_combat_rules_edges.gd": 9,
    "tests/unit/test_combat_rules_matrix.gd": 12,
    "tests/unit/test_combat_rules_matrix_more.gd": 12,
    "tests/unit/test_combat_rules_matrix_sheet.gd": 3,
    "tests/unit/test_combat_rules_matrix_wave3.gd": 6,
    "tests/unit/test_combat_screen.gd": 5,
    "tests/unit/test_combat_sentries.gd": 5,
+   "tests/unit/test_combat_sides.gd": 6,
    "tests/unit/test_combat_sleepers.gd": 6,
    "tests/unit/test_combat_spell_screen.gd": 2,
    "tests/unit/test_combat_spells.gd": 10,
    "tests/unit/test_combat_stand_in.gd": 3,
+   "tests/unit/test_combat_summons.gd": 3,
    "tests/unit/test_combat_surprise.gd": 3,
    "tests/unit/test_combat_token_delete.gd": 4,
    "tests/unit/test_combat_tokens.gd": 7,
    "tests/unit/test_combat_traits.gd": 6,
+   "tests/unit/test_combat_troops.gd": 4,
+   "tests/unit/test_combat_truce.gd": 8,
    "tests/unit/test_combat_tx.gd": 4,
    "tests/unit/test_combat_view.gd": 8,
    "tests/unit/test_concentration.gd": 5,
@@ -25251,7 +25334,7 @@
    "tests/unit/test_monster_ai_panel.gd": 7,
    "tests/unit/test_monster_ai_run.gd": 18,
    "tests/unit/test_monster_ai_shield.gd": 5,
-   "tests/unit/test_monster_panel.gd": 7,
+   "tests/unit/test_monster_panel.gd": 8,
    "tests/unit/test_movement.gd": 10,
    "tests/unit/test_navgrid.gd": 13,
    "tests/unit/test_net_stress.gd": 9,
@@ -25344,6 +25427,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1794
+  "total_test_functions": 1844
  }
 }
