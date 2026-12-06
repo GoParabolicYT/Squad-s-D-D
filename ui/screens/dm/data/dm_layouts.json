@@ -69,7 +69,9 @@
               "height": 1.0,
               "tabs": [
                 "calendar",
-                "soundboard"
+                "soundboard",
+                "dj",
+                "sfx"
               ],
               "current": 0
             }
@@ -148,7 +150,9 @@
                 "initiative",
                 "roll_log",
                 "intent_queue",
-                "soundboard"
+                "soundboard",
+                "dj",
+                "sfx"
               ],
               "current": 0
             }
@@ -204,7 +208,9 @@
                 "tables",
                 "initiative",
                 "roll_log",
-                "soundboard"
+                "soundboard",
+                "dj",
+                "sfx"
               ],
               "current": 0
             }

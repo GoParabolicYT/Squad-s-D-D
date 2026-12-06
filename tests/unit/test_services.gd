@@ -30,6 +30,7 @@ func test_hosting_puts_the_dm_at_the_table() -> void:
 func test_the_dm_screen_goes_through_the_network_path() -> void:
 	Store.open(Net.host_local())
 	pump()
+	var before := int(Net.stats()["events"])  # hosting itself may record events (the overland's reveals)
 	var paths: Array[String] = []
 	var on_change := func(p: String) -> void: paths.append(p)
 	Store.changed.connect(on_change)
@@ -41,8 +42,8 @@ func test_the_dm_screen_goes_through_the_network_path() -> void:
 	assert_has(paths, CounterModule.PATH)
 	var stats := Net.stats()
 	assert_true(bool(stats["hosting"]))
-	assert_eq(stats["events"], 1)
-	assert_eq(stats["events_per_second"], 1)
+	assert_eq(int(stats["events"]) - before, 1, "the DM's one command made one event")
+	assert_true(int(stats["events_per_second"]) >= 1)
 
 
 func test_refusals_reach_the_screen() -> void:

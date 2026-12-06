@@ -22,7 +22,7 @@ const CONNECT_TIMEOUT_MS := 25000
 ## block a PC's main thread for 10 s or more, and nobody may drop because the DM's PC was busy loading. A
 ## peer that has really gone is noticed within PEER_TIMEOUT_MIN_MS..MAX_MS.
 const PEER_TIMEOUT_MIN_MS := 20000
-const PEER_TIMEOUT_MAX_MS := 45000
+const PEER_TIMEOUT_MAX_MS := 30000  # net: a line that comes back after a cut is dropped and rejoined within 30 s, not 45
 ## The name inside the DM's self-made certificate. Friends connect by address, so it's only a label.
 const TLS_NAME := "lantern-host"
 const _MAX_EVENTS_PER_POLL := 512

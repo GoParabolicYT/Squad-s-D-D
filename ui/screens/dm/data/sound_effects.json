@@ -1,0 +1,76 @@
+{
+ "about": "The DM's sound effects panel (SoundEffectsPanel, DJ station's companion): one button per one-shot sound, played once for every PC at the table (Audio.soundboard -> audio.cue). 'cue' is a sound id from assets/audio/audio_catalog.json, a game moment, or a soundboard cue from audio_mix.json 'cues'. tests/unit/test_dj_sfx.gd checks every cue resolves.",
+ "groups": [
+  {"name": "Doors and gates", "cues": [
+   {"label": "Door opens", "cue": "table.door_open"},
+   {"label": "Door closes", "cue": "table.door_close"},
+   {"label": "Locked door", "cue": "table.door_locked"},
+   {"label": "Door slams", "cue": "sting_door"},
+   {"label": "Gate creaks", "cue": "spot.gate_creak"},
+   {"label": "Chest opens", "cue": "table.chest_open"},
+   {"label": "Chains rattle", "cue": "spot.chain_rattle"},
+   {"label": "Wood creaks", "cue": "spot.wood_creak"}
+  ]},
+  {"name": "Swords and weapons", "cues": [
+   {"label": "Swords clang", "cue": "combat.sword_clash"},
+   {"label": "Sword swing", "cue": "combat.sword_swing"},
+   {"label": "Sword hit", "cue": "combat.sword_hit"},
+   {"label": "Shield block", "cue": "combat.shield_block"},
+   {"label": "Axe chop", "cue": "combat.axe_chop"},
+   {"label": "Mace thud", "cue": "combat.mace_thud"},
+   {"label": "Punch", "cue": "combat.punch"},
+   {"label": "Big hit", "cue": "combat.crit_impact"},
+   {"label": "Miss", "cue": "combat.miss"},
+   {"label": "Body falls", "cue": "combat.body_fall"},
+   {"label": "Claws", "cue": "combat.claw_hit"}
+  ]},
+  {"name": "Bows and arrows", "cues": [
+   {"label": "Bow draw", "cue": "combat.bow_draw"},
+   {"label": "Bow release", "cue": "combat.bow_release"},
+   {"label": "Arrow flies", "cue": "combat.arrow_whoosh"},
+   {"label": "Arrow hits wall", "cue": "combat.arrow_hit"}
+  ]},
+  {"name": "Lightning, storm and magic", "cues": [
+   {"label": "Lightning crackle", "cue": "magic.lightning"},
+   {"label": "Thunder clap", "cue": "magic.thunder"},
+   {"label": "Distant thunder", "cue": "spot.thunder_far"},
+   {"label": "Fire whoosh", "cue": "magic.fire"},
+   {"label": "Fire catches", "cue": "foley.fire_ignite"},
+   {"label": "Fire put out", "cue": "foley.fire_extinguish"},
+   {"label": "Ice", "cue": "magic.cold"},
+   {"label": "Acid", "cue": "magic.acid"},
+   {"label": "Force blast", "cue": "magic.force"},
+   {"label": "Holy light", "cue": "magic.radiant"},
+   {"label": "Dark magic", "cue": "magic.necrotic"},
+   {"label": "Healing", "cue": "magic.heal"},
+   {"label": "Spell fizzles", "cue": "magic.fizzle"}
+  ]},
+  {"name": "Around the place", "cues": [
+   {"label": "Bell tolls", "cue": "foley.bell_toll"},
+   {"label": "Alarm gong", "cue": "foley.gong"},
+   {"label": "War horn", "cue": "foley.war_horn"},
+   {"label": "Coins", "cue": "table.coins"},
+   {"label": "Bottle smash", "cue": "foley.bottle_break"},
+   {"label": "Chair smash", "cue": "foley.chair_smash"},
+   {"label": "Crowd cheers", "cue": "foley.crowd_cheer"},
+   {"label": "Crowd panics", "cue": "foley.crowd_panic"},
+   {"label": "Pit trap", "cue": "foley.pit_collapse"},
+   {"label": "Snare snaps", "cue": "foley.snare_snap"},
+   {"label": "Smith's hammer", "cue": "spot.smith_hammer"},
+   {"label": "Dog barks", "cue": "spot.dog_bark_far"},
+   {"label": "Wolf far off", "cue": "spot.wolf_far"},
+   {"label": "Owl", "cue": "spot.owl"},
+   {"label": "Crow", "cue": "spot.crow"},
+   {"label": "Rat squeak", "cue": "spot.rat_squeak"},
+   {"label": "Water drips", "cue": "spot.drip_echo"}
+  ]},
+  {"name": "Big moments", "cues": [
+   {"label": "Dramatic hit", "cue": "sting.dramatic"},
+   {"label": "Horror", "cue": "sting.horror"},
+   {"label": "Victory", "cue": "sting.victory"},
+   {"label": "Defeat", "cue": "sting.defeat"},
+   {"label": "Level up", "cue": "sting.level_up"},
+   {"label": "Roll initiative", "cue": "moment.initiative"}
+  ]}
+ ]
+}

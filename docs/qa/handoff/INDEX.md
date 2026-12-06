@@ -40,7 +40,9 @@ Every stream writes its own `docs/qa/handoff/<stream>.md` (story items: `campaig
 - 07:52: **cycle 5 green, build 07:41 (5a708ef)**, gate 159/0, smoke test clean, DM pack rebuilt.
 - 08:17: **cycle 6 green, build 08:08 (be08de7)**: net batches, PERF-018 (no exit-leak line in the installed game), test_runner fix, story-name scan 0 hits.
 - 08:55: **cycle 7 green, build 08:47 (e8e52c9)**, gate 159/0.
-- 09:13: final save started (battle lands, last cycle, full private backup zip).
+- 09:22: **FINAL: cycle 8 green, build 09:15 (f0740bd)**, gate 159/0, boot 0 errors, story scan 0 hits; wip/publish at f0740bd on GitHub and the PC backup; DM pack rebuilt.
+- 09:23: full private backup Documents/Lantern Backups/campaign-snapshots/full-20261206-0922.zip (5930 files, checksum OK; 396 long-path files appended after the first pass skipped them).
+- All publish timers are deleted. Everything is paused until the owner says resume.
 
 ## Waiting for the owner
 

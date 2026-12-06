@@ -53,6 +53,9 @@ var scene_button: Button
 var turns_button: Button
 var sheet_button: Button
 var world_button: Button
+## The DM's "Music & SFX" button and its window: the DJ station (mood fader) and the sound effects panel.
+var sound_button: Button
+var sound_window: Window
 var turns_drawer: PanelContainer
 var turns_box: VBoxContainer
 var left_column: VBoxContainer
@@ -121,6 +124,8 @@ func _init() -> void:
 		turns_button.name = "TurnsButton"  # "Turns" is the drawer (Help's tour points there): names stay unique
 		sheet_button = _quick("Sheet", "Your hero's character sheet.", open_my_sheet)
 		world_button = _quick("World", "The world map: where the party is and where it's going.", func() -> void: Bus.go(&"overland"))
+		sound_button = _quick("Music & SFX", "The DJ station (calm to battle music) and sound effects: everyone at the table hears them.", toggle_sound)
+		sound_button.name = "MusicSfxButton"
 		break_label = label("", &"Caption")
 		break_label.add_theme_color_override(&"font_color", UiTokens.WARNING)
 		break_label.visible = false
@@ -136,6 +141,8 @@ func on_enter() -> void:
 		sheet_button.visible = online and not dm
 	if world_button != null:
 		world_button.visible = online
+	if sound_button != null:
+		sound_button.visible = dm
 	if turns_button != null:
 		turns_button.visible = online
 	seat_tools.visible = online and not dm
@@ -824,6 +831,42 @@ func _build_turns() -> void:
 
 
 ## A button in the frame's quick row, before the frame's own.
+## Opens or closes the DM's "Music & SFX" window (built once): the DJ station and the sound effects panel. Both
+## play through the Audio autoload's soundboard, so at an open table every PC hears them.
+func toggle_sound() -> void:
+	if sound_window == null:
+		sound_window = Window.new()
+		sound_window.name = "MusicSfxWindow"
+		sound_window.title = "Music & sound effects"
+		sound_window.size = Vector2i(620, 680)
+		sound_window.min_size = Vector2i(420, 360)
+		sound_window.close_requested.connect(func() -> void: sound_window.hide())
+		var bg := PanelContainer.new()
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		sound_window.add_child(bg)
+		var tabs := TabContainer.new()
+		bg.add_child(tabs)
+		var audio: Node = get_node_or_null(^"/root/Audio")
+		var sink := Callable(audio, &"soundboard") if audio != null and audio.has_method(&"soundboard") else Callable()
+		var dj := DjStationPanel.new()
+		dj.name = "DJ station"
+		dj.sink = sink
+		tabs.add_child(dj)
+		var fx := SoundEffectsPanel.new()
+		fx.name = "Sound effects"
+		fx.sink = sink
+		tabs.add_child(fx)
+		dj.setup(null)
+		fx.setup(null)
+		add_child(sound_window)
+		sound_window.popup_centered()
+		return
+	if sound_window.visible:
+		sound_window.hide()
+	else:
+		sound_window.popup_centered()
+
+
 func _quick(text: String, tip: String, action: Callable) -> Button:
 	var b := button(text, &"FlatButton", action)
 	b.name = text.replace(" ", "")

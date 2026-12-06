@@ -7,15 +7,14 @@
     "files_forbidden": [
       "everything in the project (report only)"
     ],
-    "done_so_far": "01:31 started bash tools/dev/mirror_test.sh qa_leak --with=assets,world; mirror build + first suite still running at 01:41 (machine busy). Finished 02:04: 934 passed, 75 failed in 12 min. The failures are missing audio and world-atlas image files in the mirror (not copied with --with=assets,world), so they are a mirror problem, not game bugs; no leak line was captured.",
+    "done_so_far": "01:31 started bash tools/dev/mirror_test.sh qa_leak --with=assets,world; mirror build + first suite still running at 01:41 (machine busy). Finished 02:04: 934 passed, 75 failed in 12 min. The failures are missing audio and world-atlas image files in the mirror (not copied with --with=assets,world), so they are a mirror problem, not game bugs; no leak line was captured. | 10:08 (run 10:00): qa_leak mirror rebuilt with --with=assets,world and one full headless suite started (mirror_test.sh, background). Result pending; read the test log for leak lines. | 10:1x: STOPPED on orchestrator request (owner pause from 10:00). Test run in the private copy was cancelled before it finished; no result recorded. Orchestrator reports the exit leak fixed by PERF-018 (07:47) and no leak line in builds of 08:08, 08:47 and 09:15; QA has not re-verified it.",
     "next_steps": [
-      "Rebuild the mirror so it also holds the audio files and the world-atlas image (check mirror_test.sh --with options) before the leak runs",
-      "Confirm the qa_leak mirror exists and is fresh (re-sync if older than 1 h)",
-      "Run Godot console exe --headless --verbose --path <mirror> res://tests/run_tests.tscn -- --profile=test-qa_leak 3-5 times, one at a time, not in the first 15 min of the hour",
-      "On a leaking run grep the log for 'Leaked instance'/'leaked' to get the class; bisect with --filter on test-file groups",
-      "Report test file + class to the orchestrator; move job to done"
+      "Read the suite result from the mirror run (934+ passed expected; 75 mirror failures were missing audio and atlas files, now copied)",
+      "If clean, run 2 more suites one at a time (not in the first 15 min of an hour)",
+      "On a leak grep for leaked/Leaked instance; report the class and test file to the orchestrator",
+      "Move job to done when reported"
     ],
-    "state": "no project files edited; nothing half-written"
+    "state": "paused by orchestrator (owner pause); no jobs until the owner resumes"
   },
   "checkpoint_format": {
     "job": "short title",

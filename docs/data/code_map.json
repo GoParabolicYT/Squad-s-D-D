@@ -178,6 +178,7 @@
   "DiceWorkshop": "game/dice/workshop/dice_workshop.gd",
   "DieGeometry": "game/dice/die_geometry.gd",
   "DieVisual": "game/dice/die_visual.gd",
+  "DjStationPanel": "ui/screens/dm/panels/dj_station_panel.gd",
   "DmCommandCenter": "ui/screens/dm/dm_command_center.gd",
   "DmDock": "ui/screens/dm/dm_dock.gd",
   "DmLayouts": "ui/screens/dm/dm_layouts.gd",
@@ -398,6 +399,7 @@
   "SkyStory": "core/powers/sky_story.gd",
   "SlotPanel": "ui/screens/dm/panels/slot_panel.gd",
   "SnapshotStore": "core/save/snapshot_store.gd",
+  "SoundEffectsPanel": "ui/screens/dm/panels/sound_effects_panel.gd",
   "SoundboardPanel": "ui/screens/dm/panels/soundboard_panel.gd",
   "SpaceDirector": "game/interiors/space_director.gd",
   "StatButton": "ui/screens/sheet/stat_button.gd",
@@ -17880,6 +17882,34 @@
    "extends": "DmPanel",
    "doc": "The lore codex for the DM (Phase 9.3): instant search, pages from templates, [[links]] between pages, and a reveal control on every section (\"the players know the name and appearance; the rest is secret\"). The players' own codex is the same data through the spoiler firewall (PlayerJournalScreen)."
   },
+  "ui/screens/dm/panels/dj_station_panel.gd": {
+   "consts": [
+    "MOODS",
+    "EXTRAS",
+    "SETTLE_S"
+   ],
+   "vars": [
+    "sink: Callable",
+    "fader: HSlider",
+    "now_label: Label"
+   ],
+   "funcs": [
+    {
+     "sig": "build() -> void"
+    },
+    {
+     "sig": "set_mood(i: int) -> void",
+     "doc": "Jumps the fader to mood `i` (0 = Calm ... 4 = Boss) and switches the music now."
+    },
+    {
+     "sig": "static cue_for(i: int) -> String",
+     "doc": "The soundboard cue for mood `i`."
+    }
+   ],
+   "class_name": "DjStationPanel",
+   "extends": "DmPanel",
+   "doc": "The DM's DJ station: one mood fader from calm to boss, plus one-press extras (tavern, town, dungeon, silence). Moving the fader crossfades the table's music for every PC (3 s, audio_mix.json \"crossfade\") through the soundboard's music cues: Audio.soundboard turns \"music_<state>\" into AudioTableModul"
+  },
   "ui/screens/dm/panels/faction_web_panel.gd": {
    "funcs": [
     {
@@ -18097,6 +18127,31 @@
    "class_name": "SlotPanel",
    "extends": "DmPanel",
    "doc": "A reserved place in the command center for another phase's panel (intent queue, initiative, roll log). It says what will appear here, so a layout can already include it; the real panel replaces it when its phase registers (DmPanelRegistry.register with the same id)."
+  },
+  "ui/screens/dm/panels/sound_effects_panel.gd": {
+   "consts": [
+    "FILE"
+   ],
+   "vars": [
+    "sink: Callable",
+    "last_label: Label"
+   ],
+   "funcs": [
+    {
+     "sig": "static groups() -> Array",
+     "doc": "The panel's groups from the data file ([] when it can't be read)."
+    },
+    {
+     "sig": "build() -> void"
+    },
+    {
+     "sig": "play(cue: String, label_text: String) -> void",
+     "doc": "Plays `cue` once for the table."
+    }
+   ],
+   "class_name": "SoundEffectsPanel",
+   "extends": "DmPanel",
+   "doc": "The DM's sound effects panel: big one-press buttons by kind (doors, swords, arrows, lightning, the place, big moments), from ui/screens/dm/data/sound_effects.json. Each press plays the sound once for every PC at the table (Audio.soundboard -> AudioTableModule's audio.cue). Lives in the DM command ce"
   },
   "ui/screens/dm/panels/soundboard_panel.gd": {
    "consts": [
@@ -18569,6 +18624,8 @@
     "turns_button: Button",
     "sheet_button: Button",
     "world_button: Button",
+    "sound_button: Button",
+    "sound_window: Window",
     "turns_drawer: PanelContainer",
     "turns_box: VBoxContainer",
     "left_column: VBoxContainer",
@@ -18660,6 +18717,10 @@
     {
      "sig": "set_chat_open(open: bool) -> void",
      "doc": "Opens or folds the chat dock. Folded, its title counts the lines that arrived since."
+    },
+    {
+     "sig": "toggle_sound() -> void",
+     "doc": "A button in the frame's quick row, before the frame's own."
     }
    ],
    "class_name": "GameTableScreen",
@@ -25325,6 +25386,7 @@
    "tests/unit/test_dice_table.gd": 10,
    "tests/unit/test_dice_tray.gd": 11,
    "tests/unit/test_dice_workshop.gd": 9,
+   "tests/unit/test_dj_sfx.gd": 5,
    "tests/unit/test_dm_pack.gd": 10,
    "tests/unit/test_doctor.gd": 26,
    "tests/unit/test_doctor_fixit.gd": 8,
@@ -25465,6 +25527,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1868
+  "total_test_functions": 1873
  }
 }

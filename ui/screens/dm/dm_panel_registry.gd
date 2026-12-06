@@ -80,6 +80,8 @@ static func _ensure_builtins() -> void:
 	_put(&"calendar", "Calendar", func() -> DmPanel: return CalendarPanel.new())
 	_put(&"tables", "Random tables", func() -> DmPanel: return TablesPanel.new())
 	_put(&"soundboard", "Soundboard", func() -> DmPanel: return SoundboardPanel.new())
+	_put(&"dj", "DJ station", func() -> DmPanel: return DjStationPanel.new())  # mood fader, calm to boss
+	_put(&"sfx", "Sound effects", func() -> DmPanel: return SoundEffectsPanel.new())  # doors, swords, arrows...
 	_put(&"safety", "Safety", func() -> DmPanel: return SafetyPanel.new())
 	for id: StringName in SLOTS:
 		var info: Array = SLOTS[id]
