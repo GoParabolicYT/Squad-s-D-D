@@ -1,0 +1,89 @@
+{
+  "about": "Tunables for the streamed overland world (world/scripts/world_streamer.gd, world_terrain.gd, world_data.gd). Distances in metres. The detail block is read by BOTH the CPU height query and the terrain shader, so props sit exactly on the ground: change it here, never in one place only.",
+  "world": {
+    "metres_per_px_note": "1 reference px = 1609.344 / px_per_mile (iknoxia.json scale) = 1060.87 m",
+    "height_scale_m": 3600.0,
+    "sea_level_m": 0.0
+  },
+  "detail": {
+    "tile_m": 8192.0,
+    "periods_m": [8192.0, 1024.0, 128.0, 16.0],
+    "offsets": [[0.0, 0.0], [0.371, 0.713], [0.613, 0.237], [0.159, 0.851]],
+    "amp_flat_m": [48.0, 13.0, 1.5, 0.05],
+    "amp_rugged_m": [240.0, 50.0, 7.0, 0.45],
+    "ridge_mix": [0.35, 0.7, 0.5, 0.15],
+    "coast_fade_height": [0.0, 0.02],
+    "gpu_fade_m": [[90000.0, 160000.0], [9000.0, 18000.0], [900.0, 1900.0], [140.0, 280.0]]
+  },
+  "terrain": {
+    "leaf_size_m": 128.0,
+    "levels": 14,
+    "grid_quads": 48,
+    "split_factor": 1.5,
+    "skirt_fraction": 0.08,
+    "update_move_m": 8.0
+  },
+  "origin": {
+    "rebase_distance_m": 2000.0
+  },
+  "content": {
+    "cell_size_m": 512.0,
+    "sub_cell_m": 128.0,
+    "active_radius_m": 2000.0,
+    "keep_radius_m": 2400.0,
+    "apply_budget_ms": 2.0,
+    "max_builds_in_flight": 6,
+    "camera_scout_default": false
+  },
+  "vegetation": {
+    "tree_spacing_m": 8.5,
+    "tree_sink_m": 0.4,
+    "open_tree_chance": 0.045,
+    "grove_period_m": 220.0,
+    "far_tree_keep": 0.55,
+    "far_tree_fill": 1.22,
+    "rock_per_cell": 70,
+    "rock_mountain_per_cell": 320,
+    "bush_per_cell": 260,
+    "grass_radius_m": 90.0,
+    "max_slope": 0.62,
+    "site_clear_margin_m": 25.0,
+    "kinds_note": "Per-kind overrides of WorldCellBuilder.KINDS: range = visibility [begin, end] in metres from the (sub-)cell centre, shadow = casts sun shadows, sub = split into sub_cell_m pieces so near/far LODs switch close to the camera.",
+    "kinds": {
+      "broadleaf": {"range": [0.0, 240.0]},
+      "broadleaf_far": {"range": [220.0, 1600.0]},
+      "pine": {"range": [0.0, 240.0]},
+      "pine_far": {"range": [220.0, 1600.0]},
+      "willow": {"range": [0.0, 700.0]},
+      "dead_tree": {"range": [0.0, 240.0]},
+      "spiky_dead": {"range": [0.0, 240.0]},
+      "dead_far": {"range": [220.0, 1400.0]},
+      "bush": {"range": [0.0, 200.0]},
+      "rock": {"range": [0.0, 260.0]},
+      "boulder": {"range": [0.0, 1600.0]},
+      "basalt": {"range": [0.0, 1200.0]},
+      "crystal": {"range": [0.0, 1600.0]}
+    }
+  },
+  "ocean": {
+    "radius_m": 60000.0,
+    "rings": 48,
+    "segments": 96
+  },
+  "routes": {
+    "about": "Story routes from campaign/iknoxia_secrets.json (DM view; revealed ones for players). From the air they are dashed lines fading in over line_fade_m of altitude; near a party they are path tiles (WorldCellBuilder.lay_paths).",
+    "line_fade_m": [900.0, 3000.0]
+  },
+  "labels": {
+    "region_fade_m": [25000.0, 90000.0],
+    "place_fade_m": [6000.0, 30000.0],
+    "place_hide_m": 700000.0
+  },
+  "camera": {
+    "min_distance_m": 3.0,
+    "max_distance_m": 1500000.0,
+    "overview_distance_m": 860000.0,
+    "walk_speed_mps": 6.0,
+    "fast_multiplier": 12.0
+  }
+}

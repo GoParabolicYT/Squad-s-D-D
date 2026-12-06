@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lantern/world/prop_kit.schema.json",
+  "title": "Overland prop kit (campaign/iknoxia_props.json, and the props arrays of world/data/sites.json)",
+  "description": "See world/PROP_KIT.md. Distances in metres, positions in reference-map pixels (1536 x 1024, y down), colours sRGB hex.",
+  "type": "object",
+  "properties": {
+    "sites": {
+      "type": "array",
+      "items": {"$ref": "#/definitions/site"}
+    }
+  },
+  "required": ["sites"],
+  "definitions": {
+    "colour": {"type": "string", "pattern": "^#?[0-9a-fA-F]{6}$"},
+    "site": {
+      "type": "object",
+      "properties": {
+        "place_id": {"type": "string", "description": "anchor at a place of world/iknoxia.json or a site of world/data/sites.json"},
+        "pos": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "anchor in reference-map pixels"},
+        "radius_m": {"type": "number", "minimum": 1, "default": 120},
+        "props": {"type": "array", "items": {"$ref": "#/definitions/prop"}}
+      },
+      "anyOf": [{"required": ["place_id"]}, {"required": ["pos"]}],
+      "additionalProperties": false
+    },
+    "prop": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["tower", "keep", "house", "hall", "tavern", "wall_segment", "gate", "ruin_wall", "broken_column", "statue", "obelisk",
+          "shrine", "altar", "standing_stones", "monolith", "camp", "bonfire", "well", "cart", "dock", "ship", "ship_wreck", "cave_mouth",
+          "bridge", "crystal_cluster", "portal_ring", "great_tree", "banner_pole", "grave_field", "windmill", "lighthouse"]},
+        "offset_m": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "default": [0, 0]},
+        "rot_deg": {"type": "number", "default": 0},
+        "scale": {"type": "number", "exclusiveMinimum": 0, "default": 1},
+        "seed": {"type": "integer"},
+        "color": {"$ref": "#/definitions/colour"},
+        "accent": {"$ref": "#/definitions/colour"},
+        "glow": {"$ref": "#/definitions/colour"},
+        "banner": {"$ref": "#/definitions/colour"},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "depth": {"type": "number", "exclusiveMinimum": 0},
+        "length": {"type": "number", "exclusiveMinimum": 0},
+        "radius": {"type": "number", "exclusiveMinimum": 0},
+        "thickness": {"type": "number", "exclusiveMinimum": 0},
+        "count": {"type": "number", "minimum": 1},
+        "stories": {"type": "number", "minimum": 1, "maximum": 3},
+        "roof": {"enum": ["gable", "cone", "spire", "flat"]},
+        "sign": {"type": "string", "maxLength": 40},
+        "burned": {"type": "boolean"}
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "about": "Camera shots for world/demo/world_demo.tscn -- --render <folder> (never with --dm). atlas: true shows the 2D atlas instead. Each shot puts the party at a site (plus offset_m) or at pos_px, then orbits the camera: yaw_deg (0 = camera south of the party looking north), pitch_deg (negative looks down), dist_m. File names are <index>_<name>.png.",
+  "shots": [
+    {"name": "overview", "pos_px": [768, 512], "yaw_deg": 0, "pitch_deg": -88, "dist_m": 860000, "overview": true},
+    {"name": "regional_greenhaven", "pos_px": [470, 470], "yaw_deg": 10, "pitch_deg": -42, "dist_m": 90000},
+    {"name": "aranthor_city", "site": "aranthor-city", "offset_m": [0, 1350], "yaw_deg": 8, "pitch_deg": -14, "dist_m": 300},
+    {"name": "greenhaven_meadows", "pos_px": [588, 460], "yaw_deg": 35, "pitch_deg": -7, "dist_m": 22},
+    {"name": "frosthaven_keep", "site": "frostspire-keep", "offset_m": [120, 420], "yaw_deg": -20, "pitch_deg": -10, "dist_m": 140},
+    {"name": "drakonia_citadel", "site": "drakonia-citadel", "offset_m": [150, 480], "yaw_deg": 10, "pitch_deg": -10, "dist_m": 240},
+    {"name": "xanthe_spire", "site": "xanthe-spire", "offset_m": [-200, 1150], "yaw_deg": 15, "pitch_deg": -10, "dist_m": 380},
+    {"name": "emberwood_tower", "site": "ember-tower-north", "offset_m": [30, 110], "yaw_deg": -15, "pitch_deg": -8, "dist_m": 45},
+    {"name": "golden_fields_windmill", "site": "golden-fields", "offset_m": [80, 260], "yaw_deg": 20, "pitch_deg": -14, "dist_m": 160},
+    {"name": "skybridge", "site": "skybridge", "offset_m": [0, 0], "yaw_deg": 150, "pitch_deg": -8, "dist_m": 1500},
+    {"name": "ground_party", "site": "meadowbrook", "offset_m": [260, 330], "yaw_deg": 150, "pitch_deg": -4, "dist_m": 5},
+    {"name": "atlas_2d", "site": "meadowbrook", "offset_m": [260, 330], "yaw_deg": 150, "pitch_deg": -4, "dist_m": 5, "atlas": true}
+  ]
+}

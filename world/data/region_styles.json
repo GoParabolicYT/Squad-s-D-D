@@ -1,0 +1,91 @@
+{
+  "about": "How each region of Iknoxia looks up close: ground accents, vegetation mix and palette, building style. Region ids match world/iknoxia.json. Colours are hex sRGB. tools/world/build_world.py (step 'detail') bakes the accents into world/terrain/iknoxia_style.bin; the Godot side reads the rest at load.",
+  "accent_channels": ["lava", "crystal", "autumn", "wet", "ash", "farm", "frost", "sand"],
+  "accent_blur_px": 3.0,
+  "tint_blur_px": 5.0,
+  "farm_hints": [["Golden Fields", 1.0], ["Aranthor plain", 0.22], ["Greenhaven meadows", 0.18]],
+  "default_region": "greenhaven",
+  "regions": {
+    "aranthor": {
+      "accents": {"sand": 0.15},
+      "grass": "#7d9a3e", "grass_dry": "#b9a253", "flowers": ["#f4e8a0", "#ffffff", "#e9a3c9", "#9fb7ff"], "flower_density": 1.0,
+      "trees": [["broadleaf", 0.55], ["pine", 0.3], ["poplar", 0.15]],
+      "tree_colors": ["#4f7a2c", "#5f8a30", "#3f6a2a", "#76913a"],
+      "bushes": ["#4d6f2a", "#6b8a34"], "hedges": true,
+      "rocks": "#a29a8c",
+      "building": {"wall": "#e2dccd", "stone": "#c9c1b0", "roof": "#3c5f9e", "roof_alt": "#2f4c86", "trim": "#8c7a5a", "roof_shape": "cone", "banner": "#2a4a8c", "accent": "#d9b44a"}
+    },
+    "greenhaven": {
+      "accents": {},
+      "grass": "#6c9a38", "grass_dry": "#a8a24c", "flowers": ["#fff4a8", "#ffffff", "#ff9ab8", "#b9a0ff", "#ffcf6b"], "flower_density": 1.4,
+      "trees": [["broadleaf", 0.6], ["pine", 0.3], ["poplar", 0.1]],
+      "tree_colors": ["#3f7a2a", "#4f8c30", "#2f6426", "#6a9a36"],
+      "bushes": ["#3f6f26", "#5e8a30"], "hedges": true,
+      "rocks": "#9c978a",
+      "building": {"wall": "#efe4c8", "stone": "#a89f8c", "roof": "#9a4a2e", "roof_alt": "#7a5a3a", "trim": "#5a3e26", "roof_shape": "gable", "banner": "#2f6a2a", "accent": "#e8c35a"}
+    },
+    "frosthaven": {
+      "accents": {"frost": 1.0},
+      "grass": "#7f9078", "grass_dry": "#a9a990", "flowers": ["#e8f2ff", "#bcd8ff"], "flower_density": 0.15,
+      "trees": [["snowy_pine", 0.85], ["pine", 0.15]],
+      "tree_colors": ["#2f5a46", "#365f4c", "#284e40"],
+      "bushes": ["#4a6050"], "hedges": false,
+      "rocks": "#8a909c",
+      "building": {"wall": "#cdd8e4", "stone": "#8f9aa8", "roof": "#7fa8d8", "roof_alt": "#5b84b8", "trim": "#4a5868", "roof_shape": "cone", "banner": "#3f6fb0", "accent": "#e8f4ff"}
+    },
+    "zephyrcliff": {
+      "accents": {"ash": 1.0},
+      "grass": "#6e6a52", "grass_dry": "#857a5a", "flowers": [], "flower_density": 0.0,
+      "trees": [["dead_tree", 0.8], ["pine", 0.2]],
+      "tree_colors": ["#2a2622", "#3a332c", "#4a4136"],
+      "bushes": ["#4a4436"], "hedges": false,
+      "rocks": "#6e6862",
+      "building": {"wall": "#6a625a", "stone": "#5a534c", "roof": "#2a2522", "roof_alt": "#3a302a", "trim": "#1e1a18", "roof_shape": "cone", "banner": "#5a2a20", "accent": "#ff7a2a"}
+    },
+    "drakonia": {
+      "accents": {"lava": 1.0},
+      "grass": "#5e4a3a", "grass_dry": "#7a5a40", "flowers": [], "flower_density": 0.0,
+      "trees": [["spiky_dead", 0.75], ["dead_tree", 0.25]],
+      "tree_colors": ["#1a1412", "#241a16", "#2e211a"],
+      "bushes": ["#3a2a22"], "hedges": false,
+      "rocks": "#3a3436", "basalt": true,
+      "building": {"wall": "#3a3436", "stone": "#2c2729", "roof": "#7a1e1a", "roof_alt": "#5a1614", "trim": "#c9a04a", "roof_shape": "spire", "banner": "#a01e1a", "accent": "#ff5a1e"}
+    },
+    "xanthe": {
+      "accents": {"crystal": 1.0},
+      "grass": "#3f9468", "grass_dry": "#7a9a6a", "flowers": ["#d8b8ff", "#b48cff", "#9fd8ff"], "flower_density": 0.6,
+      "trees": [["violet_tree", 0.5], ["pine", 0.3], ["crystal_cluster", 0.2]],
+      "tree_colors": ["#6a4a9a", "#7a5aaa", "#4f3a7a", "#3f6a4a"],
+      "bushes": ["#5a4a8a", "#4a6a4a"], "hedges": false,
+      "rocks": "#8a84a0",
+      "building": {"wall": "#e4dcf0", "stone": "#b8aecb", "roof": "#6a3fb0", "roof_alt": "#4f2f8a", "trim": "#d9c27a", "roof_shape": "spire", "banner": "#6a3fb0", "accent": "#c890ff"}
+    },
+    "emberwood": {
+      "accents": {"autumn": 1.0},
+      "grass": "#8a7a3a", "grass_dry": "#b08a42", "flowers": ["#ffcf6b", "#ff9a4a"], "flower_density": 0.4,
+      "trees": [["autumn_broadleaf", 0.8], ["pine", 0.2]],
+      "tree_colors": ["#c8501e", "#d9782a", "#b8361e", "#e0a030", "#9a3a1a"],
+      "bushes": ["#a04a1e", "#8a6a2a"], "hedges": false,
+      "rocks": "#8a7e70",
+      "building": {"wall": "#a89880", "stone": "#7e7264", "roof": "#6a3a22", "roof_alt": "#4a2a1a", "trim": "#3a2416", "roof_shape": "gable", "banner": "#a04a1e", "accent": "#ffb050"}
+    },
+    "mirefen": {
+      "accents": {"wet": 1.0},
+      "grass": "#4f7444", "grass_dry": "#6f7a4a", "flowers": ["#e8f0c0", "#ffffff"], "flower_density": 0.3,
+      "trees": [["willow", 0.55], ["pine", 0.3], ["broadleaf", 0.15]],
+      "tree_colors": ["#4a6a3a", "#5a7a42", "#3a5a34"],
+      "bushes": ["#3a5a30"], "hedges": false, "reeds": true,
+      "rocks": "#6a7068",
+      "building": {"wall": "#8a8270", "stone": "#6a665a", "roof": "#4a5a3a", "roof_alt": "#3a4a30", "trim": "#2a2a20", "roof_shape": "gable", "banner": "#3a6a5a", "accent": "#a8e0c0"}
+    },
+    "sunreach": {
+      "accents": {"sand": 0.5},
+      "grass": "#7a9a44", "grass_dry": "#b8aa60", "flowers": ["#fff0a0", "#ffffff", "#ffb08a"], "flower_density": 0.8,
+      "trees": [["broadleaf", 0.5], ["pine", 0.5]],
+      "tree_colors": ["#4f7a2c", "#5f8a30", "#3f6a2a"],
+      "bushes": ["#4d6f2a"], "hedges": false,
+      "rocks": "#a8a090",
+      "building": {"wall": "#ece0c4", "stone": "#bfb49c", "roof": "#b0603a", "roof_alt": "#8a4a2e", "trim": "#6a4a2a", "roof_shape": "gable", "banner": "#2a8aa0", "accent": "#ffe08a"}
+    }
+  }
+}

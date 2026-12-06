@@ -1,0 +1,6 @@
+# Check images written by tools/world/build_world.py for eyeballing the tracing and terrain; the game never
+# loads them. Rebuild with the tool.
+previews/
+
+# Screenshot and timing runs of the world demo, if pointed inside the project.
+renders/
