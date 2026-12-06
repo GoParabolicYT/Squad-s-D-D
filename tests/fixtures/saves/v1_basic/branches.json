@@ -1,0 +1,22 @@
+{
+	"branches": [
+		{
+			"created": 1764950000000,
+			"fork_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+			"fork_seq": 0,
+			"id": "main",
+			"name": "Main timeline",
+			"parent": ""
+		},
+		{
+			"created": 1764950200000,
+			"fork_hash": "144add35c62c67e067be86505c88ec4589a4a6405f0f3f1a290e532731a47df0",
+			"fork_seq": 7,
+			"id": "br_01M94QZM0G87MTHFESGJWMCM7S",
+			"name": "Second try",
+			"parent": "main"
+		}
+	],
+	"kind": "lantern.branches",
+	"schema_version": 1
+}

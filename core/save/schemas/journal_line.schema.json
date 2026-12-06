@@ -1,0 +1,85 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/journal_line.schema.json",
+	"title": "Journal line",
+	"description": "Every line after the header of a journal segment: one event, hash-chained (Phase 2.3). hash = SHA-256 of the line without \"hash\", as canonical JSON (sorted keys, compact). \"end\" marks the last event of a command; a command without it was never confirmed.",
+	"type": "object",
+	"required": [
+		"e",
+		"hash",
+		"prev",
+		"seq"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"e": {
+			"$ref": "#/$defs/event"
+		},
+		"end": {
+			"const": true
+		},
+		"hash": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"prev": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"seq": {
+			"type": "integer",
+			"minimum": 1
+		}
+	},
+	"$defs": {
+		"event": {
+			"type": "object",
+			"description": "GameEvent.to_dict() (core/events/game_event.gd).",
+			"required": [
+				"id",
+				"seq",
+				"type",
+				"actor",
+				"role",
+				"at_ms",
+				"tx",
+				"payload"
+			],
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"seq": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"type": {
+					"type": "string",
+					"pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+				},
+				"actor": {
+					"type": "string"
+				},
+				"role": {
+					"type": "string"
+				},
+				"at_ms": {
+					"type": "integer"
+				},
+				"tx": {
+					"type": "string"
+				},
+				"undoes": {
+					"type": "string"
+				},
+				"redoes": {
+					"type": "string"
+				},
+				"payload": {
+					"type": "object"
+				}
+			},
+			"additionalProperties": false
+		}
+	}
+}

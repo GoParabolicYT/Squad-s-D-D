@@ -1,0 +1,74 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/branches.schema.json",
+	"title": "Timelines (branches.json)",
+	"description": "Every timeline of a campaign. Restoring a past point in the Time Machine adds one; nothing is ever deleted (Phase 2.9). A branch's history is its parent's up to fork_seq, then its own journal.",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"branches"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.branches"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"branches": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"parent",
+					"fork_seq",
+					"fork_hash",
+					"created"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60
+					},
+					"parent": {
+						"anyOf": [
+							{
+								"const": ""
+							},
+							{
+								"type": "string",
+								"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+							}
+						]
+					},
+					"fork_seq": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"fork_hash": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{64}$"
+					},
+					"created": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Unix time in milliseconds"
+					}
+				}
+			}
+		}
+	}
+}

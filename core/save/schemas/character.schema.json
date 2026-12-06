@@ -1,0 +1,54 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/character.schema.json",
+	"title": "Local character (character.json)",
+	"description": "A player's own copy of a character, user://characters/<id>/character.json (Phase 2.11). Older versions are kept in history/vN.json.",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"id",
+		"name",
+		"version",
+		"updated",
+		"fingerprint",
+		"data"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.character"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"id": {
+			"type": "string",
+			"pattern": "^chr_[0-9A-HJKMNP-TV-Z]{26}$"
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 60
+		},
+		"version": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"updated": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Unix time in milliseconds"
+		},
+		"fingerprint": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"data": {
+			"type": "object",
+			"description": "The character sheet (Phase 5 defines it)."
+		}
+	}
+}

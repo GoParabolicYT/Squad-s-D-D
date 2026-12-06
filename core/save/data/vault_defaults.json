@@ -1,0 +1,29 @@
+{
+	"$schema": "../schemas/vault_defaults.schema.json",
+	"kind": "lantern.vault_defaults",
+	"schema_version": 1,
+	"journal": {
+		"events_per_segment": 2000,
+		"history_for_undo": 200
+	},
+	"snapshots": {
+		"every_events": 1000,
+		"keep_recent": 10
+	},
+	"backups": {
+		"every_minutes": 60,
+		"keep": 30,
+		"at_session_end": true
+	},
+	"bundle_limits": {
+		"max_archive_bytes": 4294967295,
+		"max_entry_bytes": 536870912,
+		"max_total_bytes": 4294967296,
+		"max_entries": 100000,
+		"max_path_length": 240,
+		"max_depth": 12
+	},
+	"trash": {
+		"keep_days": 30
+	}
+}

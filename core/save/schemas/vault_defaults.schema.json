@@ -1,0 +1,141 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/vault_defaults.schema.json",
+	"title": "Vault defaults",
+	"description": "core/save/data/vault_defaults.json: the Vault's tunable numbers. Missing or mistyped values fall back to VaultDefaults.BUILT_IN.",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"journal",
+		"snapshots",
+		"backups",
+		"bundle_limits",
+		"trash"
+	],
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"kind": {
+			"const": "lantern.vault_defaults"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"journal": {
+			"type": "object",
+			"required": [
+				"events_per_segment",
+				"history_for_undo"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"events_per_segment": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Events per journal file."
+				},
+				"history_for_undo": {
+					"type": "integer",
+					"minimum": 0,
+					"description": "Recent actions loaded back so Undo works across a restart."
+				}
+			}
+		},
+		"snapshots": {
+			"type": "object",
+			"required": [
+				"every_events",
+				"keep_recent"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"every_events": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"keep_recent": {
+					"type": "integer",
+					"minimum": 1
+				}
+			}
+		},
+		"backups": {
+			"type": "object",
+			"required": [
+				"every_minutes",
+				"keep",
+				"at_session_end"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"every_minutes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"keep": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"at_session_end": {
+					"type": "boolean"
+				}
+			}
+		},
+		"bundle_limits": {
+			"type": "object",
+			"required": [
+				"max_archive_bytes",
+				"max_entry_bytes",
+				"max_total_bytes",
+				"max_entries",
+				"max_path_length",
+				"max_depth"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"max_archive_bytes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"max_entry_bytes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"max_total_bytes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"max_entries": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"max_path_length": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"max_depth": {
+					"type": "integer",
+					"minimum": 1
+				}
+			}
+		},
+		"trash": {
+			"type": "object",
+			"required": [
+				"keep_days"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"keep_days": {
+					"type": "integer",
+					"minimum": 1
+				}
+			}
+		}
+	},
+	"additionalProperties": false
+}

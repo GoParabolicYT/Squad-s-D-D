@@ -1,0 +1,10 @@
+{
+	"kind": "lantern.genesis",
+	"schema_version": 1,
+	"state": {
+		"demo": {
+			"counter": 0
+		},
+		"format": 1
+	}
+}

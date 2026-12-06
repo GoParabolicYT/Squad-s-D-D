@@ -1,0 +1,33 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/journal_segment_header.schema.json",
+	"title": "Journal segment header",
+	"description": "Line 1 of every journal/NNNNNNNN.jsonl file (Phase 2.3).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"branch",
+		"first_seq"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.journal"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"branch": {
+			"type": "string",
+			"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+		},
+		"first_seq": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The action number of the first event in this file (also its file name)."
+		}
+	}
+}

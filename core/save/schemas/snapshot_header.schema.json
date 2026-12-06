@@ -1,0 +1,71 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/snapshot_header.schema.json",
+	"title": "Snapshot header",
+	"description": "Line 1 of snapshots/NNNNNNNN.json.zst; the rest of the file is the state as canonical JSON, zstd-compressed (Phase 2.4). \"check\" = SHA-256 of the header without \"check\" (canonical JSON).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"seq",
+		"hash",
+		"branch",
+		"at_ms",
+		"codec",
+		"raw_size",
+		"raw_sha256",
+		"packed_size",
+		"packed_sha256",
+		"check"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.snapshot"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"seq": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The state just after this action."
+		},
+		"hash": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"branch": {
+			"type": "string",
+			"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+		},
+		"at_ms": {
+			"type": "integer"
+		},
+		"codec": {
+			"const": "zstd"
+		},
+		"raw_size": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"raw_sha256": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"packed_size": {
+			"type": "integer",
+			"minimum": 1
+		},
+		"packed_sha256": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"check": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		}
+	}
+}

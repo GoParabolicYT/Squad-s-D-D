@@ -1,0 +1,24 @@
+{
+	"kind": "lantern.sessions",
+	"schema_version": 1,
+	"sessions": [
+		{
+			"branch": "main",
+			"crashed": false,
+			"ended": 1764950100000,
+			"first_seq": 1,
+			"id": "ses_01M94QZKZEP20FRTBH8RSBVEB0",
+			"last_seq": 18,
+			"started": 1764950100000
+		},
+		{
+			"branch": "br_01M94QZM0G87MTHFESGJWMCM7S",
+			"crashed": false,
+			"ended": 1764950100000,
+			"first_seq": 8,
+			"id": "ses_01M94QZM117JETA7WN7GHSNX8E",
+			"last_seq": 11,
+			"started": 1764950100000
+		}
+	]
+}

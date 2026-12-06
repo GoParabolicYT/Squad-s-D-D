@@ -1,0 +1,70 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/sessions.schema.json",
+	"title": "Sessions (sessions.json)",
+	"description": "When each play session started and ended, and which actions it holds. ended = 0 while it runs; crashed = it didn't close cleanly (recovered on the next open).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"sessions"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.sessions"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"sessions": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"id",
+					"branch",
+					"started",
+					"ended",
+					"first_seq",
+					"last_seq",
+					"crashed"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+					},
+					"branch": {
+						"type": "string",
+						"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+					},
+					"started": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Unix time in milliseconds"
+					},
+					"ended": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Unix time in milliseconds"
+					},
+					"first_seq": {
+						"type": "integer",
+						"minimum": 1
+					},
+					"last_seq": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"crashed": {
+						"type": "boolean"
+					}
+				}
+			}
+		}
+	}
+}

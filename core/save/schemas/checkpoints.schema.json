@@ -1,0 +1,66 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/checkpoints.schema.json",
+	"title": "Checkpoints (checkpoints.json)",
+	"description": "Named bookmarks in a campaign's timelines (\"Before the vault door\"). Removing one never removes history (Phase 2.5).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"checkpoints"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.checkpoints"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"checkpoints": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"branch",
+					"seq",
+					"hash",
+					"at"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^chk_[0-9A-HJKMNP-TV-Z]{26}$"
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60
+					},
+					"branch": {
+						"type": "string",
+						"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+					},
+					"seq": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"hash": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{64}$"
+					},
+					"at": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Unix time in milliseconds"
+					}
+				}
+			}
+		}
+	}
+}

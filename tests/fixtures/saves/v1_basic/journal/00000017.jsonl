@@ -1,0 +1,3 @@
+{"branch":"main","first_seq":17,"kind":"lantern.journal","schema_version":1}
+{"e":{"actor":"dm","at_ms":1000,"id":"evt_01M94QZM036680ENBE2RV5HAZ8","payload":{"by":-5},"role":"dm","seq":17,"tx":"cmd_01M94QZM036680ENBE2RV5HAZ7","type":"demo.counter.changed"},"end":true,"hash":"e757fa149dc1c3af7c790295dace7c288517d1e9ecab897daf40e1d9050b5799","prev":"8c0c5221de2557776bffe47f54a790ae6e4981cc928e03d185856d91e9bc2b47","seq":17}
+{"e":{"actor":"dm","at_ms":1000,"id":"evt_01M94QZM036680ENBE2RV5HAZA","payload":{"by":-8},"role":"dm","seq":18,"tx":"cmd_01M94QZM036680ENBE2RV5HAZ9","type":"demo.counter.changed"},"end":true,"hash":"aa063858b783776ee7dbde662394b74d8c6c5a3763fd11958c496cbd682d08aa","prev":"e757fa149dc1c3af7c790295dace7c288517d1e9ecab897daf40e1d9050b5799","seq":18}

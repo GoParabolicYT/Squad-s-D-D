@@ -1,0 +1,45 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/backup_policy.schema.json",
+	"title": "Backup policy (vault.json)",
+	"description": "The DM's backup settings, user://vault.json (Phase 2.7). Defaults come from core/save/data/vault_defaults.json.",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"every_minutes",
+		"keep",
+		"at_session_end",
+		"mirror_dir"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.backup_policy"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"every_minutes": {
+			"type": "integer",
+			"minimum": 5,
+			"maximum": 1440,
+			"description": "Back up this often while something changed."
+		},
+		"keep": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 500,
+			"description": "Backups kept per campaign (and in the mirror folder)."
+		},
+		"at_session_end": {
+			"type": "boolean"
+		},
+		"mirror_dir": {
+			"type": "string",
+			"description": "An absolute folder (OneDrive, Google Drive, Dropbox...) that gets a copy of every backup; empty = off."
+		}
+	}
+}

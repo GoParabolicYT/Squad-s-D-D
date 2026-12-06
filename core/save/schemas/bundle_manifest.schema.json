@@ -1,0 +1,74 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/bundle_manifest.schema.json",
+	"title": "Bundle contents (lantern_bundle.json)",
+	"description": "Inside every .lantern file (a zip): what it holds, each file with its size and SHA-256, checked on import (Phase 2.10).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"campaign_id",
+		"name",
+		"exported",
+		"app_version",
+		"campaign_schema_version",
+		"files"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.bundle"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"campaign_id": {
+			"type": "string",
+			"pattern": "^cmp_[0-9A-HJKMNP-TV-Z]{26}$"
+		},
+		"name": {
+			"type": "string"
+		},
+		"exported": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Unix time in milliseconds"
+		},
+		"app_version": {
+			"type": "string"
+		},
+		"campaign_schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"files": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": [
+					"path",
+					"size",
+					"sha256"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"path": {
+						"type": "string",
+						"pattern": "^(campaign\\.json|genesis\\.json|branches\\.json|checkpoints\\.json|sessions\\.json|(journal|snapshots|branches|packs|assets)/.+)$"
+					},
+					"size": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"sha256": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{64}$"
+					}
+				}
+			}
+		}
+	}
+}

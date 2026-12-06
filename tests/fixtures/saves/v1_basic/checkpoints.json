@@ -1,0 +1,14 @@
+{
+	"checkpoints": [
+		{
+			"at": 1764950100000,
+			"branch": "main",
+			"hash": "521dce6e54fb88fcf64ff3eeff7663bcf5f29549d3692a20fcd0f2fdb81b0b52",
+			"id": "chk_01M94QZKZZ79PNVGMFJXCPAVSC",
+			"name": "Before the bridge",
+			"seq": 10
+		}
+	],
+	"kind": "lantern.checkpoints",
+	"schema_version": 1
+}

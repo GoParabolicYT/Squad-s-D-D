@@ -1,0 +1,42 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/lock.schema.json",
+	"title": "LOCK file",
+	"description": "Present while a campaign is open. Left behind = the last session didn't close cleanly, so the next open recovers it (Phase 2.6).",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"session",
+		"branch",
+		"opened",
+		"pid"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.lock"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"session": {
+			"type": "string",
+			"pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+		},
+		"branch": {
+			"type": "string",
+			"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+		},
+		"opened": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Unix time in milliseconds"
+		},
+		"pid": {
+			"type": "integer"
+		}
+	}
+}

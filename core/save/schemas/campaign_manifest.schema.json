@@ -1,0 +1,71 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/campaign_manifest.schema.json",
+	"title": "Campaign manifest (campaign.json)",
+	"description": "A campaign's identity card, at user://campaigns/<id>/campaign.json (Phase 2.1). Written atomically; upgraded by SaveMigrations kind \"manifest\".",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"id",
+		"name",
+		"ruleset",
+		"packs",
+		"created",
+		"last_played",
+		"current_branch"
+	],
+	"properties": {
+		"kind": {
+			"const": "lantern.campaign"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"id": {
+			"type": "string",
+			"pattern": "^cmp_[0-9A-HJKMNP-TV-Z]{26}$"
+		},
+		"name": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 60
+		},
+		"ruleset": {
+			"enum": [
+				"2014",
+				"2024",
+				"mixed"
+			],
+			"description": "Which 5e rules the campaign uses (per-campaign Ruleset switch)."
+		},
+		"packs": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "Content packs the campaign uses, in load order (Phase 2.12/4)."
+		},
+		"created": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Unix time in milliseconds"
+		},
+		"last_played": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "Unix ms of the last open; 0 = never played"
+		},
+		"current_branch": {
+			"type": "string",
+			"pattern": "^(main|br_[0-9A-HJKMNP-TV-Z]{26})$"
+		},
+		"app_version": {
+			"type": "string",
+			"description": "The Lantern version that created it."
+		}
+	},
+	"additionalProperties": true
+}

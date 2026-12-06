@@ -1,0 +1,26 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "lantern/genesis.schema.json",
+	"title": "Starting state (genesis.json)",
+	"description": "The table's state before the first action: the start of every timeline, used when no snapshot is usable.",
+	"type": "object",
+	"required": [
+		"kind",
+		"schema_version",
+		"state"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"kind": {
+			"const": "lantern.genesis"
+		},
+		"schema_version": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The save format. One number for every file of a campaign; see core/save/save_migrations.gd."
+		},
+		"state": {
+			"type": "object"
+		}
+	}
+}
