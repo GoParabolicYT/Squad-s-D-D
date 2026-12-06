@@ -51,6 +51,7 @@ var _mux: MuxTransport
 var _direct: EnetTransport
 var _ends: Array[Transport] = []
 var _opener: RouterDoor = null  # Phase 3: RouterDoor replaced PortOpener (same start/is_done/finish/close)
+var _router_answered := false  # the current router check's answer has been handled (shown once)
 ## Phase 8: keeps the turn desk's spotlight on whoever's turn it is in combat, for the table's lifetime.
 var _combat_link: CombatDeskLink = null
 ## Phase 6.7 in battle: heroes' opportunity attacks become reaction prompts for their controllers.
@@ -94,7 +95,10 @@ func _process(delta: float) -> void:
 	if host != null:
 		tick_sky(delta)
 	_poll_assets()  # Phase 3 asset transfer
-	if _opener != null and _opener.is_done():
+	# Once per check: RouterDoor stays "done" after it answers (it's kept so stop() can close the forward), so
+	# without the flag the answer, its toast and its sound repeated every frame (owner report, 2026-12-06).
+	if _opener != null and not _router_answered and _opener.is_done():
+		_router_answered = true
 		_on_router_answer(_door_answer(_opener.finish()))  # Phase 3: RouterDoor's report, read as before
 	if _reconnect_at > 0 and Time.get_ticks_msec() >= _reconnect_at:
 		_reconnect_at = 0
@@ -213,6 +217,7 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 	_make_code()
 	if allow_upnp and bool(cleaned["connection/open_router"]) and String(cleaned["connection/address"]) in ["auto", "internet"]:
 		_opener = RouterDoor.new()  # Phase 3
+		_router_answered = false
 		_opener.start(port)
 	var saved := TableProfiles.save(cleaned, profile_id)
 	host.link_heroes(String(cleaned["story/start"]) == "fresh")  # every seat gets its character (core/character)

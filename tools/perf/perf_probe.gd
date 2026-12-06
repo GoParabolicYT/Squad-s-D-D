@@ -167,6 +167,11 @@ func _run() -> void:
 func _is_built() -> bool:
 	if _scene == null:
 		return true
+	if _target == "menu":   # the cabin backdrop (when the settings choose it) builds over a few seconds
+		if _scene.find_child("Banner", true, false) == null:
+			return false   # the menu isn't up yet
+		var cabin := _scene.find_child("CabinScene", true, false)
+		return cabin == null or bool(cabin.get("built"))
 	if _target in ["table", "table_crowd", "interior"]:
 		var v: Variant = _scene.get("view")
 		if v == null:

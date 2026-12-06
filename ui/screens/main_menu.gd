@@ -18,15 +18,31 @@ var _tip: Label
 var _tip_index := 0
 var _tip_timer: Timer
 var _entered := false
-## The cabin main menu (ui/theme/cabin/) is hibernated: it ran at single-digit fps with crackling audio in the
-## installed build (2026-12-06). Its files stay; nothing loads them until it is fixed. The night scene is back.
-var backdrop: MenuBackdrop
+## What stands behind the banner, chosen by Settings ▸ Graphics ▸ Main menu background (display/menu_background):
+## the 3D hunting cabin (CabinBackdrop, ui/theme/cabin/) or the 2D night sky (MenuBackdrop). "auto" is the cabin
+## unless Base quality is Low. Changing either setting swaps it at once (the menu waits under the settings screen).
+var backdrop: Control
+## The cabin when it is the backdrop (Host and Join glide its camera to the table first), else null.
+var cabin: CabinBackdrop
+var _swap_pending := false
+
+
+## "cabin" or "sky" for a menu_background choice and a Base quality.
+static func background_for(choice: String, quality: String) -> String:
+	match choice:
+		"cabin", "sky":
+			return choice
+	return "sky" if quality == "low" else "cabin"
+
+
+## True when the menu shows the 3D cabin with the current settings.
+static func uses_cabin() -> bool:
+	return background_for(String(Settings.get_value("display/menu_background")), String(Settings.get_value("graphics/quality"))) == "cabin"
 
 
 func _init() -> void:
 	super()
-	backdrop = MenuBackdrop.new()  # the night scene: the lantern in the arcane circle over the castle
-	add_child(backdrop)
+	_build_backdrop()
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -112,14 +128,61 @@ func on_enter() -> void:
 
 func on_resume() -> void:
 	_refresh_continue()
+	if cabin != null:
+		cabin.return_to_room()
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio != null and audio.has_method(&"set_music"):
 		audio.call(&"set_music", &"menu")
 
 
-## Host and Join go straight to their screen (the cabin's glide to the table is hibernated with the cabin).
+func _ready() -> void:
+	if not Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.connect(_on_setting_changed)
+
+
+## Host and Join: with the cabin, its camera glides to the table first and the screen changes when it arrives;
+## with the night sky (or a cabin still loading) they go straight there.
 func _go_to_table(target: StringName) -> void:
-	Bus.go(target, {})
+	if cabin == null or not cabin.scene.built or not cabin.is_visible_in_tree():
+		Bus.go(target, {})
+		return
+	if cabin.scene.gliding:
+		return
+	cabin.arrived.connect(Bus.go.bind(target, {}), CONNECT_ONE_SHOT)
+	cabin.glide_to_table()
+
+
+## The cabin or the night sky, from the settings; first in the tree, so the banner draws over it.
+func _build_backdrop() -> void:
+	if uses_cabin():
+		cabin = CabinBackdrop.new()
+		backdrop = cabin
+	else:
+		cabin = null
+		backdrop = MenuBackdrop.new()  # the night scene: the lantern in the arcane circle over the castle
+	add_child(backdrop)
+	move_child(backdrop, 0)
+
+
+func _on_setting_changed(key: String, _value: Variant) -> void:
+	if key != "display/menu_background" and key != "graphics/quality":
+		return
+	if not _swap_pending:
+		_swap_pending = true
+		_swap_backdrop.call_deferred()   # a preset sets several keys at once: one swap for them all
+
+
+## Rebuilds the backdrop when the settings now ask for the other one (or the cabin for a new quality tier).
+func _swap_backdrop() -> void:
+	_swap_pending = false
+	if not is_instance_valid(backdrop):
+		return
+	var want_cabin := uses_cabin()
+	if want_cabin == (cabin != null) and (cabin == null or cabin.scene.tier() == cabin.scene.current_tier()):
+		return
+	backdrop.queue_free()
+	remove_child(backdrop)
+	_build_backdrop()
 
 
 func default_focus() -> Control:

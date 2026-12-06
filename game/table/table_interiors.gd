@@ -15,12 +15,13 @@ static func default_pack_dir() -> String:
 
 
 ## Loads every interior in `dir` as table commands through `send` (func(type, payload) -> Result, e.g.
-## TableLink.request). Maps already on the table are skipped by the pack. Value: {"sent", "refused", "maps"}.
-static func load_pack(state: Dictionary, send: Callable, dir: String = "") -> Result:
+## TableLink.request). Maps already on the table are skipped by the pack. `only` limits it to those interior
+## ids (the "Places by day" dialog); empty loads them all. Value: {"sent", "refused", "maps"}.
+static func load_pack(state: Dictionary, send: Callable, dir: String = "", only: Array = []) -> Result:
 	var where := dir if not dir.is_empty() else default_pack_dir()
 	if where.is_empty():
 		return Result.fail(&"no_pack", "There's no interiors pack on this PC. Choose its folder (the one with index.json).")
-	var r := InteriorPack.load_dir(where, [], TableData.maps(state))
+	var r := InteriorPack.load_dir(where, only, TableData.maps(state))
 	if not r.ok:
 		return r
 	var sent := 0

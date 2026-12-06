@@ -12,6 +12,7 @@ extends RefCounted
 ## Post and base quality also map onto the art-direction tiers (docs/ART_DIRECTION.md section 4) via tier().
 
 const RESOLUTIONS: Dictionary[String, Vector2i] = {
+	"720p": Vector2i(1280, 720), "900p": Vector2i(1600, 900),  # real windows on 1080p and 1440p monitors
 	"1080p": Vector2i(1920, 1080), "1440p": Vector2i(2560, 1440), "2160p": Vector2i(3840, 2160),
 }
 

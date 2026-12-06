@@ -11,6 +11,10 @@ extends Control
 ##
 ## God rays (menu_scene/menu_rays.gdshader) are drawn over the finished picture, streaming from wherever the
 ## circle is on screen; Graphics' post-processing scales them.
+##
+## The picture stays hidden (plain night colour shows) until the viewport has drawn REVEAL_FRAMES frames: a
+## viewport's texture before its first render is whatever was in video memory (black on some GPUs, pink or
+## magenta noise on AMD cards such as the RX 7600), and that flashed as each menu screen opened.
 
 const RAYS := preload("res://ui/theme/menu_scene/menu_rays.gdshader")
 
@@ -18,10 +22,15 @@ enum Mode { LIVE, STILL }
 
 ## Long enough for temporal upscaling (FSR 2) and the depth of field to settle before the picture is held.
 const HOLD_SECONDS := 0.8
+## Frames the viewport draws out of sight before its picture shows.
+const REVEAL_FRAMES := 3
 
 var mode := Mode.LIVE
 var scene: MenuScene3D
 var viewport: SubViewport
+var view: SubViewportContainer
+## The viewport has drawn real frames and its picture is showing.
+var revealed := false
 
 var _hold_left := 0.0
 var _rays: ShaderMaterial
@@ -32,7 +41,13 @@ func _init(start_mode: Mode = Mode.LIVE, dim: float = 0.0) -> void:
 	name = "Backdrop"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var view := SubViewportContainer.new()
+	var base := ColorRect.new()  # under the picture until it has rendered
+	base.name = "Night"
+	base.color = UiTokens.NIGHT
+	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(base)
+	view = SubViewportContainer.new()
 	view.name = "View"
 	view.stretch = true
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,6 +55,7 @@ func _init(start_mode: Mode = Mode.LIVE, dim: float = 0.0) -> void:
 	_rays = ShaderMaterial.new()
 	_rays.shader = RAYS
 	view.material = _rays
+	view.modulate.a = 0.0  # see _reveal
 	add_child(view)
 	viewport = SubViewport.new()
 	viewport.own_world_3d = true
@@ -66,6 +82,24 @@ func _ready() -> void:
 	resized.connect(_draw_for_a_moment)
 	_on_graphics_changed()
 	_apply_motion()
+	_reveal()
+
+
+## Shows the picture once the viewport has drawn REVEAL_FRAMES frames (never its unrendered texture).
+func _reveal() -> void:
+	var drawn := 0
+	while drawn < REVEAL_FRAMES:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		if is_visible_in_tree():
+			drawn += 1
+	revealed = true
+	var t := UiTokens.dur(UiTokens.DUR_FAST)
+	if t > 0.0:
+		UiTokens.tween(view).tween_property(view, "modulate:a", 1.0, t)
+	else:
+		view.modulate.a = 1.0
 
 
 func _process(delta: float) -> void:
@@ -84,9 +118,9 @@ func _aim_rays() -> void:
 	var cam := scene.camera
 	if cam == null or not cam.is_inside_tree() or viewport.size.x <= 0 or viewport.size.y <= 0:
 		return
-	var view := Vector2(viewport.size)
-	_rays.set_shader_parameter(&"center", cam.unproject_position(scene.circle.global_position) / view)
-	_rays.set_shader_parameter(&"aspect", view.x / view.y)
+	var vs := Vector2(viewport.size)
+	_rays.set_shader_parameter(&"center", cam.unproject_position(scene.circle.global_position) / vs)
+	_rays.set_shader_parameter(&"aspect", vs.x / vs.y)
 
 
 func _on_graphics_changed() -> void:

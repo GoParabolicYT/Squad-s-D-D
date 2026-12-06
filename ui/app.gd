@@ -10,6 +10,8 @@ extends Control
 const MIN_WINDOW := Vector2i(1280, 720)
 
 var router: Router
+## The official loading screen for the slow screen changes (campaign, lobby, table): ui/screens/loading/screen_transition.gd.
+var transition: ScreenTransition
 var toasts: ToastLayer
 var diagnostics: DiagnosticsOverlay
 var modal_layer: Control
@@ -25,6 +27,8 @@ func _ready() -> void:
 	router = Router.new()
 	router.name = "Router"
 	add_child(router)
+	transition = ScreenTransition.new(router)
+	add_child(transition)
 	var overlays := _layer("Overlays")
 	add_child(overlays)
 	overlays.add_to_group(SceneLoadingScreen.LAYER_GROUP)  # interiors: the scenic loading screen opens here, under dialogs and toasts
@@ -47,7 +51,7 @@ func _ready() -> void:
 	Bus.toast_requested.connect(_on_toast_requested)
 	Bus.screen_requested.connect(_on_screen_requested)
 	Bus.back_requested.connect(_on_back_requested)
-	Bus.screen_replace_requested.connect(func(id: StringName, params: Dictionary) -> void: router.replace(id, params))
+	Bus.screen_replace_requested.connect(func(id: StringName, params: Dictionary) -> void: transition.request(id, params, true))
 	Bus.home_requested.connect(router.home)
 	router.screen_changed.connect(_on_screen_changed)
 	Bus.diagnostics_toggled.connect(diagnostics.toggle)
@@ -179,7 +183,7 @@ func _on_screen_requested(id: StringName, params: Dictionary) -> void:
 	if not router.has_route(id):
 		Bus.toast("That part of Lantern isn't built yet.", Bus.INFO)
 		return
-	router.go(id, params)
+	transition.request(id, params)
 
 
 func _on_back_requested() -> void:

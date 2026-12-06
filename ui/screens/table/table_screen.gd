@@ -11,6 +11,8 @@ extends Screen
 
 const PREP_TEXT := "The DM is setting the scene…"
 const QuickRoom := preload("res://ui/screens/table/quick_room.gd")
+const Places := preload("res://game/table/table_places.gd")
+const PlacesByDay := preload("res://ui/screens/table/places_by_day.gd")
 
 var view: TableView
 var link: TableLink
@@ -453,9 +455,16 @@ func _refresh_dm_panel() -> void:
 	pick.tooltip_text = "The map everyone sees (unless you put someone on another map)"
 	var ids := maps.keys()
 	ids.sort()
+	# grouped by story day when the pack says (days.json): "D2 · name", day order first
+	var map_day := Places.day_of_maps(Places.days_in(TableInteriors.default_pack_dir()))
+	if not map_day.is_empty():
+		ids.sort_custom(func(a: Variant, b: Variant) -> bool:
+			var da := int(map_day.get(a, 99))
+			var db := int(map_day.get(b, 99))
+			return da < db or (da == db and String(a) < String(b)))
 	var active := String(TableData.root(st).get("active_map", ""))
 	for i in ids.size():
-		pick.add_item(String((maps[ids[i]] as Dictionary).get("name", ids[i])))
+		pick.add_item(Places.picker_text(String((maps[ids[i]] as Dictionary).get("name", ids[i])), int(map_day.get(ids[i], 0))))
 		pick.set_item_metadata(i, String(ids[i]))
 		if String(ids[i]) == active:
 			pick.select(i)
@@ -477,6 +486,15 @@ func _refresh_dm_panel() -> void:
 	qr.tooltip_text = "A room to build on now (blank, a ready-made place or a copy of a built map): players wait, or keep playing while you build privately."
 	qr.focus_mode = Control.FOCUS_ALL
 	quick_row.add_child(qr)
+	if not view.map().is_empty():
+		var room_save := button("Save room…", &"FlatButton", func() -> void:
+			var sd: Modal = QuickRoom.new()
+			sd.call(&"setup_save", view.state(), view.map_id, func(r: Result) -> void:
+				_on_message(("Saved \"%s\" to your rooms." % String((r.value as Dictionary).get("name", ""))) if r.ok else r.message, &"info" if r.ok else &"warning"))
+			sd.open())
+		room_save.name = "SaveRoomButton"
+		room_save.tooltip_text = "Save this map (layout, floor, light, props, creatures) to your room library, to use again from Quick room…"
+		quick_row.add_child(room_save)
 	dm_box.add_child(quick_row)
 	var away := QuickRoom.away_from_party(st, view.map_id)
 	var where := QuickRoom.heroes_where(st)
@@ -521,7 +539,15 @@ func _refresh_dm_panel() -> void:
 	if practice or (Store.registry != null and Store.registry.has_command(InteriorModule.USE)):
 		var int_row := HBoxContainer.new()
 		var pack := TableInteriors.default_pack_dir()
-		var quick := button("Load interiors", &"PrimaryButton", func() -> void: load_interiors(pack))
+		var days := Places.days_in(pack)
+		if not days.is_empty():
+			var by_day := button("Places by day…", &"PrimaryButton", open_places_by_day.bind(pack))
+			by_day.name = "PlacesByDayButton"
+			by_day.focus_mode = Control.FOCUS_ALL
+			by_day.tooltip_text = "Pick a story day, see its places and what happens there, and load just those."
+			int_row.add_child(by_day)
+		var quick := button("Load interiors" if days.is_empty() else "Load all", &"PrimaryButton" if days.is_empty() else &"FlatButton", func() -> void: load_interiors(pack))
+		quick.name = "LoadInteriorsButton"
 		quick.disabled = pack.is_empty()
 		quick.tooltip_text = ("Builds every interior in %s: each floor as a map, with its doors and stairs." % pack) if not pack.is_empty() else "There's no interiors pack on this PC: choose its folder."
 		int_row.add_child(quick)
@@ -608,7 +634,7 @@ func _open_quick_room() -> void:
 	var scene := Callable(self, &"set_scene_for_quick_room") if has_method(&"set_scene_for_quick_room") else Callable()
 	dlg.call(&"setup", link.request, view.state(), link.actor, scene, func(r: Result) -> void:
 		if not r.ok:
-			_on_message(r.message, &"warning"), TableInteriors.default_pack_dir())
+			_on_message(r.message, &"warning"), TableInteriors.default_pack_dir(), view.map_id)
 	dlg.open()
 
 
@@ -1000,9 +1026,9 @@ func ignite_at(cell: Vector2) -> Result:
 
 
 ## Loads an interiors pack (index.json and its scene files) as table maps, doors and stairs. Maps already
-## on the table are skipped, so loading twice is safe.
-func load_interiors(dir: String = "") -> Result:
-	var r := TableInteriors.load_pack(view.state(), view.request, dir)
+## on the table are skipped, so loading twice is safe. `only` limits it to those interior ids.
+func load_interiors(dir: String = "", only: Array = []) -> Result:
+	var r := TableInteriors.load_pack(view.state(), view.request, dir, only)
 	if not r.ok:
 		_on_message(r.message, &"warning")
 		return r
@@ -1010,6 +1036,17 @@ func load_interiors(dir: String = "") -> Result:
 	var refused: Array = v["refused"]
 	_on_message("Interiors loaded: %d maps%s." % [(v["maps"] as Array).size(), (", %d steps refused" % refused.size()) if not refused.is_empty() else ""], &"info")
 	return r
+
+
+## "Places by day…" (ui/screens/table/places_by_day.gd): the pack's days.json, a day at a time.
+func open_places_by_day(dir: String = "") -> Modal:
+	var pack := dir if not dir.is_empty() else TableInteriors.default_pack_dir()
+	var dlg: Modal = PlacesByDay.new()
+	dlg.call(&"setup", Places.days_in(pack), func(ids: Array) -> Result: return load_interiors(pack, ids),
+		func(map_id: String) -> Result: return view.request(TableModule.MAP_ACTIVATE, {"map": map_id}),
+		func(map_id: String) -> bool: return TableData.maps(view.state()).has(map_id))
+	dlg.open()
+	return dlg
 
 
 func _pick_interiors() -> void:

@@ -85,6 +85,7 @@
   "CharacterFigure": "game/character/character_figure.gd",
   "CharacterHud": "ui/screens/sheet/character_hud.gd",
   "CharacterIO": "core/character/character_io.gd",
+  "CharacterImport": "core/character/character_import.gd",
   "CharacterLibrary": "core/campaign/character_library.gd",
   "CharacterModule": "core/character/character_module.gd",
   "CharacterOps": "core/character/character_ops.gd",
@@ -150,6 +151,8 @@
   "ContentService": "services/content_service.gd",
   "CounterModule": "core/demo/counter_module.gd",
   "CreditsView": "ui/widgets/credits_view.gd",
+  "CustomAudio": "game/audio/custom_audio.gd",
+  "CustomSoundsPanel": "ui/screens/dm/panels/custom_sounds_panel.gd",
   "DamageGlyph": "ui/screens/combat/damage_glyph.gd",
   "DiagnosticsOverlay": "ui/widgets/diagnostics_overlay.gd",
   "DiceBoard": "game/dice/dice_board.gd",
@@ -364,6 +367,7 @@
   "SaveMigrations": "core/save/save_migrations.gd",
   "SceneLoadingScreen": "ui/screens/loading/scene_loading_screen.gd",
   "Screen": "ui/screens/screen.gd",
+  "ScreenTransition": "ui/screens/loading/screen_transition.gd",
   "ScriptedDiceSource": "core/dice/scripted_dice_source.gd",
   "SeatTools": "ui/screens/game_table/seat_tools.gd",
   "SeatsEditor": "ui/widgets/seats_editor.gd",
@@ -1222,6 +1226,60 @@
    "class_name": "CharacterData",
    "extends": "RefCounted",
    "doc": "The character record and the small pure helpers everything else in core/character uses (Phase 5).  A record is {\"id\", \"sheet\", \"meta\"} (core/character/data/record_defaults.json): - sheet: the rules data, exactly content/schemas/character.schema.json (CharacterRules computes every derived number from"
+  },
+  "core/character/character_import.gd": {
+   "consts": [
+    "MAX_BYTES",
+    "AB_LONG",
+    "DDB_STAT",
+    "DDB_ALIGN",
+    "SKILLS",
+    "SKILL_AB",
+    "PDF_SKILL",
+    "FORMAT_LABELS",
+    "TEMPLATE"
+   ],
+   "funcs": [
+    {
+     "sig": "static from_bytes(bytes: PackedByteArray, file_name: String = \"\") -> Result",
+     "doc": "A saved file's bytes (format from the content; the file name only helps the error message)."
+    },
+    {
+     "sig": "static from_text(text: String) -> Result",
+     "doc": "JSON text (pasted or read from a file)."
+    },
+    {
+     "sig": "static from_data(raw: Dictionary) -> Result"
+    },
+    {
+     "sig": "static export_data(value: Dictionary) -> Dictionary",
+     "doc": "The import as CharacterIO export data, for character.import {\"data\": ...}."
+    },
+    {
+     "sig": "static preview(rec: Dictionary) -> Dictionary",
+     "doc": "What the preview card shows: {\"name\", \"class_line\", \"level\", \"scores\" {ab: int}, \"hp\", \"ac\"}."
+    },
+    {
+     "sig": "static draft_from_ddb(d: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static draft_from_template(d: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static draft_from_pdf(raw_fields: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static pdf_fields(bytes: PackedByteArray) -> Result",
+     "doc": "The AcroForm field values of a PDF: {field name: text}. Reads plain objects and FlateDecode object"
+    },
+    {
+     "sig": "static build(dr: Dictionary, source_label: String) -> Result",
+     "doc": "A draft (see _empty_draft) as a Lantern sheet and meta: {\"sheet\", \"meta\", \"warnings\"}."
+    }
+   ],
+   "class_name": "CharacterImport",
+   "extends": "RefCounted",
+   "doc": "Characters made outside Lantern, from files the user saved (nothing is ever fetched from the internet): - D&D Beyond character JSON (what a character's public share link gives from D&D Beyond's character service: {\"data\": {...}} or the bare character); - the official 5e fillable PDF sheet (D&D Beyon"
   },
   "core/character/character_io.gd": {
    "consts": [
@@ -10185,7 +10243,10 @@
     "AUDIO_SET",
     "AUDIO_CUE",
     "PLACE_PATH",
-    "TABLE_PATH"
+    "TABLE_PATH",
+    "CUSTOM_PATH",
+    "CUSTOM_EVENT",
+    "CUSTOM"
    ],
    "vars": [
     "time_scale",
@@ -10278,6 +10339,14 @@
     {
      "sig": "set_music(state: StringName) -> bool",
      "doc": "Crossfades to the music for a state: menu, explore, town (also tavern), dungeon, combat, boss or"
+    },
+    {
+     "sig": "play_stream_music(id: String, stream: AudioStream, volume_db: float = 0.0) -> void",
+     "doc": "Crossfades to a stream the DM imported (CustomAudio) as the music: music_state becomes CUSTOM until"
+    },
+    {
+     "sig": "custom_audio() -> Object",
+     "doc": "The DM's imported sounds on this PC (game/audio/custom_audio.gd), made when first needed; null when that"
     },
     {
      "sig": "music_track() -> String",
@@ -10433,7 +10502,14 @@
     "CUE",
     "CHANGED",
     "CUED",
+    "CUSTOM",
+    "CUSTOM_PLAYED",
     "AMBIENT",
+    "CUSTOM_DIR",
+    "CUSTOM_EXTS",
+    "CUSTOM_TYPES",
+    "MAX_RECENT_FX",
+    "MAX_NAME",
     "EVERYWHERE",
     "AUTO",
     "PARTS",
@@ -10463,11 +10539,93 @@
     },
     {
      "sig": "static cue_n(state: Dictionary) -> int"
+    },
+    {
+     "sig": "static custom_music(state: Dictionary) -> Dictionary",
+     "doc": "The DM's own music playing now ({\"name\", \"file\", \"file_hash\", \"ext\", \"volume\", \"n\"}), {} for none."
     }
    ],
    "class_name": "AudioTableModule",
    "extends": "RefCounted",
    "doc": "The table's sound, the same on every PC: the DM's soundboard picks (the music and ambience for a place) and one-shot cues (a ghoul's shriek, a thunder clap). Same shape as the core modules: the host checks the commands, the reducers are pure, and every PC's AudioDirector (game/audio/audio_director.g"
+  },
+  "game/audio/custom_audio.gd": {
+   "signals": [
+    "played(sha: String, type: String)",
+    "skipped(sha: String, why: String)"
+   ],
+   "consts": [
+    "DIR",
+    "LIBRARY",
+    "MAX_BYTES",
+    "MUSIC_OVER_S",
+    "LATE_EFFECT_MS",
+    "THREAD_OVER_BYTES",
+    "DEFAULT_VOLUME",
+    "MAX_CACHED",
+    "BUS_EFFECTS"
+   ],
+   "vars": [
+    "director: Node",
+    "dir",
+    "assets: Object",
+    "clock: Callable",
+    "last_played: Dictionary"
+   ],
+   "funcs": [
+    {
+     "sig": "static import_file(src: String, to_dir: String = DIR, max_bytes: int = MAX_BYTES) -> Result",
+     "doc": "Checks a file the DM picked (kind, size, that it really decodes) and copies it into `to_dir` by its"
+    },
+    {
+     "sig": "static guess_type(length_s: float) -> String",
+     "doc": "Long sounds are music (they loop), short ones effects. The DM can change it."
+    },
+    {
+     "sig": "static load_stream(path: String, loop: bool) -> AudioStream",
+     "doc": "Decodes an .ogg / .mp3 / .wav file (null when it can't)."
+    },
+    {
+     "sig": "static load_library(from_dir: String = DIR) -> Array"
+    },
+    {
+     "sig": "static save_library(entries: Array, to_dir: String = DIR) -> bool"
+    },
+    {
+     "sig": "static delete_file(entry: Dictionary, others: Array, from_dir: String = DIR) -> void",
+     "doc": "Removes an entry's file (when no other entry uses it). The caller saves the library."
+    },
+    {
+     "sig": "static command(entry: Dictionary, type: String) -> Dictionary",
+     "doc": "The audio.custom payload that plays an entry (\"music\" / \"effect\") or stops the DM's music (\"stop\")."
+    },
+    {
+     "sig": "send(payload: Dictionary) -> bool",
+     "doc": "The panel's Play / Stop: at an open table it asks the host (who checks it's the DM), so every PC plays"
+    },
+    {
+     "sig": "stop_music() -> void",
+     "doc": "Away from a table: back to the normal music."
+    },
+    {
+     "sig": "want_music(m: Dictionary) -> void",
+     "doc": "The table's custom music (AudioTableModule.custom_music, or a payload): crossfades to it once it's here."
+    },
+    {
+     "sig": "play_effect(p: Dictionary) -> void",
+     "doc": "One of the DM's effects (an audio.custom.played payload): once, on top of everything."
+    },
+    {
+     "sig": "local_path(sha: String, ext: String) -> String",
+     "doc": "This PC's copy of a sound: the DM's library, else what the asset transfer brought (\"\" while it's not here)."
+    },
+    {
+     "sig": "is_waiting(sha: String) -> bool"
+    }
+   ],
+   "class_name": "CustomAudio",
+   "extends": "RefCounted",
+   "doc": "The DM's own sounds: music and effects imported from their PC (\"My sounds\", CustomSoundsPanel), kept in user://custom_audio/<sha256>.<ext> with a library.json, and played for the whole table.  Library (static, the DM's PC): var r := CustomAudio.import_file(picked)   # r.value: {hash, ext, name, type"
   },
   "game/audio/sound_test.gd": {
    "consts": [
@@ -13752,7 +13910,7 @@
      "doc": "The DM's interiors pack folder on this PC (\"\" when there is none): the user-data copy first, then the"
     },
     {
-     "sig": "static load_pack(state: Dictionary, send: Callable, dir: String = \"\") -> Result",
+     "sig": "static load_pack(state: Dictionary, send: Callable, dir: String = \"\", only: Array = []) -> Result",
      "doc": "Loads every interior in `dir` as table commands through `send` (func(type, payload) -> Result, e.g."
     },
     {
@@ -13856,6 +14014,43 @@
    "class_name": "TableLink",
    "extends": "RefCounted",
    "doc": "How the 3D table reaches the game: where to read the state, who is looking, and how to ask for changes.  The real app links to its seat (Store.seat.store, sending with Store.request). Demos and tests use `local()`: a private StateStore that runs commands straight away. The view never cares which."
+  },
+  "game/table/table_places.gd": {
+   "consts": [
+    "FILE"
+   ],
+   "funcs": [
+    {
+     "sig": "static days_in(dir: String) -> Array",
+     "doc": "The pack's days (sorted, \"Other places\" last), [] when the pack has no days.json or it can't be read."
+    },
+    {
+     "sig": "static clean(data: Variant) -> Array",
+     "doc": "Keeps the well-formed days and areas of a parsed days.json, numbered days first, \"Other places\" (0) last."
+    },
+    {
+     "sig": "static day_name(day: int) -> String",
+     "doc": "\"Day 2\" or \"Other places\"."
+    },
+    {
+     "sig": "static interiors_of(day: Dictionary) -> Array",
+     "doc": "The interior ids of one day entry."
+    },
+    {
+     "sig": "static day_of_maps(days: Array) -> Dictionary",
+     "doc": "Map id -> the first story day it's used on (other places left out), for the map picker."
+    },
+    {
+     "sig": "static picker_text(name: String, day: int) -> String",
+     "doc": "The map picker's text for a map: \"D2 · name\" when the map has a day."
+    },
+    {
+     "sig": "static load_some(state: Dictionary, send: Callable, dir: String, ids: Array) -> Result",
+     "doc": "Loads only these interiors from the pack through `send` (TableInteriors.load_pack with `only`)."
+    }
+   ],
+   "extends": "RefCounted",
+   "doc": "\"Places by day\": the DM's interiors pack grouped by story day, from the pack's days.json ({\"days\": [{\"day\", \"title\", \"areas\": [{\"interior\", \"name\", \"description\", \"maps\"}]}]}, day 0 = other places). Pure helpers for the table screen's dialog (ui/screens/table/places_by_day.gd) and the map picker. An"
   },
   "game/table/table_quality.gd": {
    "consts": [
@@ -16003,6 +16198,23 @@
    "extends": "Node",
    "doc": "A bad line per friend, for the stress campaign (tools/dev/stress/stress_campaign.ps1): one UDP port per friend on this PC, forwarding to the DM's real port with that friend's round trip, jitter, loss and bandwidth cap (tools/dev/stress/data/stress.json \"network\"). It sits under ENet and DTLS, so the"
   },
+  "tools/dev/transition_frames.gd": {
+   "consts": [
+    "PINK_LIMIT"
+   ],
+   "vars": [
+    "out",
+    "app: App"
+   ],
+   "funcs": [
+    {
+     "sig": "static pink_ratio(img: Image) -> float",
+     "doc": "The share of a grid of samples that look magenta or hot pink (red and blue high, green well below both)."
+    }
+   ],
+   "extends": "Node",
+   "doc": "Captures every frame of the slow screen changes (menu > campaigns, host > lobby, lobby > table) and flags any frame with a magenta/pink patch (an unrendered viewport or a material that isn't ready). Run windowed: Godot --path . res://tools/dev/transition_frames.tscn -- --profile=frames --out=<folder"
+  },
   "tools/interiors/interior_tour.gd": {
    "consts": [
     "EYES"
@@ -16230,6 +16442,7 @@
    ],
    "vars": [
     "router: Router",
+    "transition: ScreenTransition",
     "toasts: ToastLayer",
     "diagnostics: DiagnosticsOverlay",
     "modal_layer: Control",
@@ -17918,6 +18131,53 @@
    "extends": "DmPanel",
    "doc": "The lore codex for the DM (Phase 9.3): instant search, pages from templates, [[links]] between pages, and a reveal control on every section (\"the players know the name and appearance; the rest is secret\"). The players' own codex is the same data through the spoiler firewall (PlayerJournalScreen)."
   },
+  "ui/screens/dm/panels/custom_sounds_panel.gd": {
+   "vars": [
+    "sink: Callable",
+    "dir",
+    "entries: Array",
+    "status: Label",
+    "search: LineEdit",
+    "list: VBoxContainer"
+   ],
+   "funcs": [
+    {
+     "sig": "build() -> void"
+    },
+    {
+     "sig": "open_picker() -> void"
+    },
+    {
+     "sig": "import_files(paths: PackedStringArray, threaded: bool = true) -> PackedStringArray",
+     "doc": "Imports files into the library: on a worker thread (decoding a long song takes a moment), or right away"
+    },
+    {
+     "sig": "entry_for(sha: String) -> Dictionary"
+    },
+    {
+     "sig": "play(entry: Dictionary) -> void",
+     "doc": "Plays an entry for the table as what it is (music or effect)."
+    },
+    {
+     "sig": "stop_music() -> void"
+    },
+    {
+     "sig": "rename(entry: Dictionary, new_name: String) -> void"
+    },
+    {
+     "sig": "set_type(entry: Dictionary, type: String) -> void"
+    },
+    {
+     "sig": "set_volume(entry: Dictionary, v: float) -> void"
+    },
+    {
+     "sig": "delete_entry(entry: Dictionary) -> void"
+    }
+   ],
+   "class_name": "CustomSoundsPanel",
+   "extends": "DmPanel",
+   "doc": "\"My sounds\": music and effects the DM imports from their own PC (game/audio/custom_audio.gd). Import sounds… picks .ogg / .mp3 / .wav files (several at once); each becomes an entry with a name, a type (Music loops in place of the table's music, Effect plays once on top; guessed from the length) and "
+  },
   "ui/screens/dm/panels/dj_station_panel.gd": {
    "consts": [
     "MOODS",
@@ -19276,6 +19536,42 @@
    "extends": "Control",
    "doc": "The travelling screen, shown while the view moves to another place (the overland world, a tavern, a dungeon level...), for example when the turn passes to a hero who is somewhere else. It covers the swap with something worth looking at: a picture of the game's own scenery drifting slowly, where you'"
   },
+  "ui/screens/loading/screen_transition.gd": {
+   "signals": [
+    "opened(id: StringName)"
+   ],
+   "consts": [
+    "READY_TIMEOUT",
+    "STEADY_FRAMES",
+    "STEADY_FRAME",
+    "STEADY_TIMEOUT"
+   ],
+   "vars": [
+    "router: Router",
+    "screen: SceneLoadingScreen",
+    "busy",
+    "enabled",
+    "preload_assets",
+    "min_visible"
+   ],
+   "funcs": [
+    {
+     "sig": "static plan(id: StringName, params: Dictionary, from: StringName) -> Dictionary",
+     "doc": "The loading screen's words and what to preload for a change to `id`, or {} when it opens at once."
+    },
+    {
+     "sig": "request(id: StringName, params: Dictionary = {}, replace: bool = false) -> void",
+     "doc": "Opens screen `id` (as Bus.go, or Bus.replace with `replace`), through the loading screen when `plan` has"
+    },
+    {
+     "sig": "wait_until_ready(target: Screen) -> void",
+     "doc": "Waits for `target` to say it has drawn its first real frame (Screen.ready_to_show), at most READY_TIMEOUT."
+    }
+   ],
+   "class_name": "ScreenTransition",
+   "extends": "Node",
+   "doc": "The official loading screen for the slow screen changes: opening a campaign, entering the lobby (hosting or joining) and going from the lobby to the table. The App sends every Bus.go / Bus.replace through `request`; a route in `plan` gets the scenic SceneLoadingScreen (\"Opening the campaign…\", a tip"
+  },
   "ui/screens/loading_screen.gd": {
    "vars": [
     "bar: ProgressBar",
@@ -19332,6 +19628,10 @@
     "seats_spin: SpinBox"
    ],
    "funcs": [
+    {
+     "sig": "is_ready_to_show() -> bool",
+     "doc": "Under the loading screen until the hero stage has drawn its first real frames (no half-made 3D on show)."
+    },
     {
      "sig": "on_enter() -> void"
     },
@@ -19399,9 +19699,18 @@
     "host_tile: Button",
     "join_tile: Button",
     "banner: PanelContainer",
-    "backdrop: MenuBackdrop"
+    "backdrop: Control",
+    "cabin: CabinBackdrop"
    ],
    "funcs": [
+    {
+     "sig": "static background_for(choice: String, quality: String) -> String",
+     "doc": "\"cabin\" or \"sky\" for a menu_background choice and a Base quality."
+    },
+    {
+     "sig": "static uses_cabin() -> bool",
+     "doc": "True when the menu shows the 3D cabin with the current settings."
+    },
     {
      "sig": "on_enter() -> void"
     },
@@ -19776,12 +20085,19 @@
    "doc": "The DM's world powers at the live table: unleash spells, blasts and world events where you click, change the weather and the light, lay lingering zones, and bring enemies in (the story's own encounters with the right creatures and counts, or any compendium monster) or take them away. Everything goes"
   },
   "ui/screens/screen.gd": {
+   "signals": [
+    "ready_to_show"
+   ],
    "vars": [
     "screen_id: StringName",
     "params: Dictionary",
     "bar_row: HBoxContainer"
    ],
    "funcs": [
+    {
+     "sig": "is_ready_to_show() -> bool",
+     "doc": "False while the screen is still putting itself together under the loading screen."
+    },
     {
      "sig": "on_enter() -> void",
      "doc": "Shown for the first time; `params` is set."
@@ -20624,6 +20940,40 @@
    "extends": "AcceptDialog",
    "doc": "\"Import map\" (Phase 7.3): pick a battle-map image, line the grid up with the one painted on it, and create the map. Drag across a run of squares on the preview (say four) and the cell size and offset are worked out (TableGrid.detect_cell_px / offset_for); or type them; or pick a preset. The grid pre"
   },
+  "ui/screens/table/places_by_day.gd": {
+   "vars": [
+    "days: Array",
+    "day_list: ItemList",
+    "area_box: VBoxContainer",
+    "checks",
+    "status: Label"
+   ],
+   "funcs": [
+    {
+     "sig": "setup(p_days: Array, load_ids: Callable, go: Callable, has_map: Callable) -> void"
+    },
+    {
+     "sig": "selected_day() -> int"
+    },
+    {
+     "sig": "show_day(i: int) -> void"
+    },
+    {
+     "sig": "load_day() -> Result"
+    },
+    {
+     "sig": "load_selected() -> Result"
+    },
+    {
+     "sig": "load_all() -> Result"
+    },
+    {
+     "sig": "go_there(area: Dictionary) -> Result"
+    }
+   ],
+   "extends": "Modal",
+   "doc": "\"Places by day…\": the DM picks a story day on the left, sees that day's places on the right (each with what happens there, from the pack's days.json) and loads just that day, the ticked places, or everything. \"Go there\" on a place loads it if needed and makes its first map the table's map.  setup() "
+  },
   "ui/screens/table/prop_palette.gd": {
    "vars": [
     "view: TableView",
@@ -20701,12 +21051,82 @@
      "doc": "True when the DM is looking at a map that isn't the party's (so \"Bring everyone here\" makes sense)."
     },
     {
-     "sig": "setup(request: Callable, state: Dictionary, actor: String, set_scene: Callable, done: Callable = Callable(), pack_dir: String = \"\") -> void",
-     "doc": "`set_scene` may be invalid (a practice table: there's nobody to hide it from). `pack_dir` is the DM's"
+     "sig": "static ask(title: String, message: String, yes: String, on_yes: Callable, text: Variant = null, no: String = \"Cancel\") -> Modal",
+     "doc": "A small question on top of this dialog: a line to type (when `text` isn't null) and two buttons."
+    },
+    {
+     "sig": "static file_dialog(host: Node, save: bool, suggested: String, on_path: Callable) -> void"
+    },
+    {
+     "sig": "setup_save(state: Dictionary, map_id: String, done: Callable = Callable(), rooms_dir: String = RoomLibrary.DIR) -> void",
+     "doc": "The \"Save room…\" dialog for map `map_id`: name, creatures in or out, party in or out, a note and a tag."
+    },
+    {
+     "sig": "static save_room(state: Dictionary, map_id: String, room_name: String, opts: Dictionary, done: Callable, rooms_dir: String = RoomLibrary.DIR) -> void",
+     "doc": "Saves, asking \"Replace\" or \"Save as a copy\" when the name is taken; `done` gets the Result."
     }
    ],
    "extends": "Modal",
    "doc": "The DM's fallback room: one click makes a map ready to build on (walls, doors, props, buildings and trees, monsters, a fight), when the prepared maps won't do or time runs out. It starts from: - a blank, brightly lit room with a real floor (stone, wood, flagstone, dirt, cave, grass: the interiors' f"
+  },
+  "ui/screens/table/room_library.gd": {
+   "consts": [
+    "DIR",
+    "INDEX",
+    "SUFFIX",
+    "EXTRA"
+   ],
+   "funcs": [
+    {
+     "sig": "static slug(name: String) -> String"
+    },
+    {
+     "sig": "static path_of(id: String, dir: String = DIR) -> String"
+    },
+    {
+     "sig": "static list(dir: String = DIR) -> Array[Dictionary]",
+     "doc": "Every saved room, newest first."
+    },
+    {
+     "sig": "static find(name_or_id: String, dir: String = DIR) -> Dictionary"
+    },
+    {
+     "sig": "static free_name(name: String, dir: String = DIR) -> String",
+     "doc": "A name not used yet: \"Name\", else \"Name (2)\", \"Name (3)\"..."
+    },
+    {
+     "sig": "static scene_of(state: Dictionary, map_id: String, name: String, opts: Dictionary = {}) -> Dictionary",
+     "doc": "The scene for `map_id` with its extras. opts: {enemies (true), party (false), note, tag}."
+    },
+    {
+     "sig": "static update(id: String, state: Dictionary, map_id: String, dir: String = DIR) -> Result",
+     "doc": "Overwrites a saved room with the map on the table (its options and note stay)."
+    },
+    {
+     "sig": "static rename(id: String, new_name: String, dir: String = DIR) -> Result"
+    },
+    {
+     "sig": "static remove(id: String, dir: String = DIR) -> Result"
+    },
+    {
+     "sig": "static duplicate_room(id: String, dir: String = DIR) -> Result",
+     "doc": "A copy of a saved room under a free name (\"Name (2)\"). Value: the new entry."
+    },
+    {
+     "sig": "static export_file(id: String, path: String, dir: String = DIR) -> Result",
+     "doc": "Copies a saved room to `path` (any folder), to share or back up."
+    },
+    {
+     "sig": "static import_file(path: String, dir: String = DIR, note: String = \"\") -> Result",
+     "doc": "Adds a scene file from anywhere to the library (under a free name). Value: the new entry."
+    },
+    {
+     "sig": "static start_for(id: String, dir: String = DIR) -> Dictionary",
+     "doc": "A QuickRoom start for a saved room: loads it as a new map, with its floor kind."
+    }
+   ],
+   "extends": "RefCounted",
+   "doc": "The DM's own room library: any map on the table saved as a lantern.scene file (TableSceneIO) in user://rooms/<slug>.scene.json, listed in user://rooms/library.json ({\"rooms\": [entry]}). An entry: {id (the slug), name, note, tag, cols, rows, walls, props, creatures, saved (date), enemies, party}. A s"
   },
   "ui/screens/table/table_screen.gd": {
    "consts": [
@@ -20792,8 +21212,12 @@
      "doc": "Sets fire to the prop on (or nearest within half a square of) `cell`, else to the square itself."
     },
     {
-     "sig": "load_interiors(dir: String = \"\") -> Result",
+     "sig": "load_interiors(dir: String = \"\", only: Array = []) -> Result",
      "doc": "Loads an interiors pack (index.json and its scene files) as table maps, doors and stairs. Maps already"
+    },
+    {
+     "sig": "open_places_by_day(dir: String = \"\") -> Modal",
+     "doc": "\"Places by day…\" (ui/screens/table/places_by_day.gd): the pack's days.json, a day at a time."
     },
     {
      "sig": "load_scene(path: String) -> Result",
@@ -20956,7 +21380,8 @@
      "sig": "refresh() -> void"
     },
     {
-     "sig": "open_campaign(id: String) -> void"
+     "sig": "open_campaign(id: String) -> void",
+     "doc": "Opens the campaign's saves under the \"Opening the campaign…\" loading screen (ScreenTransition), then"
     },
     {
      "sig": "duplicate_campaign(id: String) -> void"
@@ -21112,9 +21537,11 @@
     "returned"
    ],
    "consts": [
-    "FADE_IN"
+    "FADE_IN",
+    "REVEAL_FRAMES"
    ],
    "vars": [
+    "revealed",
     "scene: CabinScene",
     "viewport: SubViewport",
     "night: MenuBackdrop"
@@ -21380,6 +21807,10 @@
     {
      "sig": "step(delta: float) -> void",
      "doc": "Called every frame by the scene (moving or still)."
+    },
+    {
+     "sig": "redraw_every() -> int",
+     "doc": "How often the far picture is redrawn, in frames: every frame on Ultra, every 2nd on High, every 3rd below."
     },
     {
      "sig": "refresh() -> void",
@@ -21753,7 +22184,8 @@
   "ui/theme/menu_backdrop.gd": {
    "consts": [
     "RAYS",
-    "HOLD_SECONDS"
+    "HOLD_SECONDS",
+    "REVEAL_FRAMES"
    ],
    "enums": [
     "Mode"
@@ -21761,7 +22193,9 @@
    "vars": [
     "mode",
     "scene: MenuScene3D",
-    "viewport: SubViewport"
+    "viewport: SubViewport",
+    "view: SubViewportContainer",
+    "revealed"
    ],
    "class_name": "MenuBackdrop",
    "extends": "Control",
@@ -22527,16 +22961,26 @@
    "doc": "The lobby's character select. The live party showcase (HeroStage) on top, and under it a large square-cornered portrait card for every hero at the table (HeroCard). Pointing at a card glides the camera to that hero.  Players click a free hero to take it, or ask the DM for it when the DM gives out th"
   },
   "ui/widgets/hero_stage.gd": {
+   "signals": [
+    "stage_ready"
+   ],
    "consts": [
     "SCENE",
-    "STILL"
+    "STILL",
+    "ROSTER",
+    "SETTLE_FRAMES"
    ],
    "vars": [
     "aspect",
     "viewport: SubViewport",
-    "showcase: Node"
+    "showcase: Node",
+    "is_ready"
    ],
    "funcs": [
+    {
+     "sig": "static preload_paths() -> Array[String]",
+     "doc": "What the stage loads, for the loading screen to fetch on worker threads first: the showcase scene and"
+    },
     {
      "sig": "focus(id: String) -> void",
      "doc": "Frames one hero (\"\" for the whole party)."
@@ -22547,7 +22991,7 @@
    ],
    "class_name": "HeroStage",
    "extends": "SubViewportContainer",
-   "doc": "The lobby's \"Choose your hero\" stage: the party showcase (res://showcase/party_showcase.tscn, the ruined temple with every hero on their ring) running live inside the lobby. Picking a hero glides the camera to them; name plates say who plays whom.  The 3D loads a frame after the stage appears (a \"Se"
+   "doc": "The lobby's \"Choose your hero\" stage: the party showcase (res://showcase/party_showcase.tscn, the ruined temple with every hero on their ring) running live inside the lobby. Picking a hero glides the camera to them; name plates say who plays whom.  The 3D loads on a worker thread after the stage app"
   },
   "ui/widgets/journey_steps.gd": {
    "consts": [
@@ -25273,6 +25717,10 @@
    "root": "UdpProxy (Node)",
    "script": "res://tools/dev/stress/udp_proxy.gd"
   },
+  "tools/dev/transition_frames.tscn": {
+   "root": "TransitionFrames (Node)",
+   "script": "res://tools/dev/transition_frames.gd"
+  },
   "tools/interiors/interior_tour.tscn": {
    "root": "InteriorTour (Node)",
    "script": "res://tools/interiors/interior_tour.gd"
@@ -25411,6 +25859,7 @@
    "tests/unit/test_calendar.gd": 7,
    "tests/unit/test_character.gd": 32,
    "tests/unit/test_character_drafts.gd": 8,
+   "tests/unit/test_character_import.gd": 7,
    "tests/unit/test_character_party.gd": 14,
    "tests/unit/test_character_rules_gaps.gd": 4,
    "tests/unit/test_chat.gd": 16,
@@ -25481,6 +25930,7 @@
    "tests/unit/test_content_srd.gd": 7,
    "tests/unit/test_content_ui.gd": 6,
    "tests/unit/test_conventions.gd": 3,
+   "tests/unit/test_custom_sounds.gd": 8,
    "tests/unit/test_damage.gd": 8,
    "tests/unit/test_death.gd": 8,
    "tests/unit/test_declarations_table.gd": 1,
@@ -25530,9 +25980,11 @@
    "tests/unit/test_leak.gd": 6,
    "tests/unit/test_levelup.gd": 6,
    "tests/unit/test_loading_screen.gd": 20,
+   "tests/unit/test_loading_transitions.gd": 7,
    "tests/unit/test_lobby.gd": 23,
    "tests/unit/test_looks.gd": 17,
    "tests/unit/test_loopback.gd": 11,
+   "tests/unit/test_main_menu_backdrop.gd": 8,
    "tests/unit/test_main_menu_build.gd": 2,
    "tests/unit/test_map.gd": 7,
    "tests/unit/test_map_assets.gd": 3,
@@ -25555,6 +26007,7 @@
    "tests/unit/test_overland_screen.gd": 5,
    "tests/unit/test_overland_travel.gd": 10,
    "tests/unit/test_perf_campaign_assets.gd": 6,
+   "tests/unit/test_places_by_day.gd": 5,
    "tests/unit/test_powers.gd": 9,
    "tests/unit/test_powers_sky.gd": 6,
    "tests/unit/test_presence.gd": 5,
@@ -25570,6 +26023,7 @@
    "tests/unit/test_release_build_info.gd": 3,
    "tests/unit/test_release_models.gd": 5,
    "tests/unit/test_rest.gd": 4,
+   "tests/unit/test_room_library.gd": 6,
    "tests/unit/test_router_door.gd": 19,
    "tests/unit/test_rules.gd": 17,
    "tests/unit/test_safety.gd": 2,
@@ -25577,7 +26031,7 @@
    "tests/unit/test_session.gd": 6,
    "tests/unit/test_session_ui.gd": 8,
    "tests/unit/test_settings.gd": 13,
-   "tests/unit/test_settings_migration.gd": 5,
+   "tests/unit/test_settings_migration.gd": 6,
    "tests/unit/test_sheet.gd": 9,
    "tests/unit/test_sheet_ui.gd": 10,
    "tests/unit/test_sheet_ui_copy.gd": 8,
@@ -25639,6 +26093,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1901
+  "total_test_functions": 1943
  }
 }

@@ -10,9 +10,10 @@ extends RefCounted
 ## input action, grouped as the Settings screen shows them. A new shortcut is one line there, and the code
 ## that listens for it asks for its action ("input/undo" is the action "lantern_undo").
 
-## The settings file's format. 2 (December 2026): the owner's new defaults (FSR 2.2 Quality, 60 fps cap);
+## The settings file's format. 2 (December 2026): FSR 2.2 Quality, 60 fps cap. 3 (2026-12-06 evening): the
+## owner's low defaults for the group's PCs (base quality Low, post-processing Low, FSR Balanced);
 ## SettingsMigration brings older files up to it once.
-const FORMAT := 2
+const FORMAT := 3
 ## display/max_fps values that aren't a number of frames.
 const FPS_MONITOR := -1  # the monitor's own refresh rate (GraphicsService reads it, and again on a screen change)
 const FPS_UNLOCKED := 0
@@ -82,10 +83,14 @@ static func _general() -> Array[Dictionary]:
 			"label": "Display mode",
 			"help": "Windowed full screen fills the screen and still lets you Alt+Tab to Discord instantly. Exclusive full screen can have a little less input lag. F11 switches at any time."},
 		{"key": "display/resolution", "section": "Graphics", "type": "choice", "default": "auto",
-			"options": ["auto", "1080p", "1440p", "2160p"], "option_labels": ["Match my monitor", "1080p", "1440p", "4K"],
+			"options": ["auto", "720p", "900p", "1080p", "1440p", "2160p"], "option_labels": ["Match my monitor", "720p (1280 x 720)", "900p (1600 x 900)", "1080p", "1440p", "4K"],
 			"label": "Resolution",
 			"help": "In a window this is the window's size. In full screen the 3D table renders at this resolution and is scaled to your screen, while text and menus stay sharp."},
-		{"key": "graphics/upscaler", "section": "Graphics", "type": "choice", "default": "quality",
+		{"key": "display/menu_background", "section": "Graphics", "type": "choice", "default": "auto",
+			"options": ["auto", "cabin", "sky"], "option_labels": ["Automatic (3D cabin, 2D sky on Low)", "3D cabin", "2D night sky"],
+			"label": "Main menu background",
+			"help": "What the main menu shows behind it. The 3D cabin is a firelit room your group sits down in, and Host and Join carry you to its table. The 2D night sky is much lighter for slower PCs. Automatic shows the cabin unless Base quality is Low."},
+		{"key": "graphics/upscaler", "section": "Graphics", "type": "choice", "default": "balanced",
 			"options": ["off", "ultra_quality", "quality", "balanced", "performance"],
 			"option_labels": ["Off", "Ultra quality", "Quality", "Medium", "Low"],
 			"label": "AMD FSR 2.2 upscaling",
@@ -94,11 +99,11 @@ static func _general() -> Array[Dictionary]:
 			"options": [8, 4], "option_labels": ["8×", "4×"],
 			"label": "Anti-aliasing (MSAA)",
 			"help": "Smooths jagged edges on tokens and walls. Available when FSR is off. 4× is faster."},
-		{"key": "graphics/post", "section": "Graphics", "type": "choice", "default": "high",
+		{"key": "graphics/post", "section": "Graphics", "type": "choice", "default": "low",
 			"options": ["high", "low", "off"], "option_labels": ["High", "Low", "Off"],
 			"label": "Post-processing",
 			"help": "Glow, ambient shadows in corners, bounce light, reflections, volumetric fog, depth of field, heat shimmer, god rays and the colour grade. Low dials them all back a lot. Off removes them completely."},
-		{"key": "graphics/quality", "section": "Graphics", "type": "choice", "default": "high",
+		{"key": "graphics/quality", "section": "Graphics", "type": "choice", "default": "low",
 			"options": ["high", "medium", "low"], "option_labels": ["High", "Medium", "Low"],
 			"label": "Base quality",
 			"help": "Shadows, texture sharpness, detail at a distance and particles. Each step down cuts about 30 % to help slower PCs."},

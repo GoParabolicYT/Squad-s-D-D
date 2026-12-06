@@ -4,14 +4,26 @@ extends "res://tests/framework/test_case.gd"
 
 func test_the_new_defaults() -> void:
 	var d := SettingsSchema.defaults()
-	assert_eq(d["graphics/upscaler"], "quality")
+	assert_eq(d["graphics/upscaler"], "balanced")
 	assert_eq(d["display/max_fps"], 60)
 	assert_eq(d["display/resolution"], "auto")
-	assert_eq(d["graphics/quality"], "high")
-	assert_eq(d["graphics/post"], "high")
+	assert_eq(d["graphics/quality"], "low")
+	assert_eq(d["graphics/post"], "low")
 	assert_eq(d["display/vsync"], true)
 	assert_eq(d["graphics/vfx"], true)
-	assert_eq(SettingsSchema.FORMAT, 2)
+	assert_eq(SettingsSchema.FORMAT, 3)
+
+
+func test_format_2_defaults_move_to_the_low_defaults_once() -> void:
+	var old := {"graphics/quality": "high", "graphics/post": "high", "graphics/upscaler": "quality"}
+	var now := SettingsMigration.migrate(old, 2)
+	assert_eq(now["graphics/quality"], "low")
+	assert_eq(now["graphics/post"], "low")
+	assert_eq(now["graphics/upscaler"], "balanced")
+	var chosen := SettingsMigration.migrate({"graphics/quality": "medium", "graphics/upscaler": "off"}, 2)
+	assert_eq(chosen["graphics/quality"], "medium", "a choice the player made stays")
+	assert_eq(chosen["graphics/upscaler"], "off")
+	assert_eq(SettingsMigration.migrate(now, 3), now, "a format 3 file is left alone")
 
 
 func test_the_frame_caps_on_offer() -> void:
@@ -26,7 +38,7 @@ func test_old_defaults_move_to_the_new_ones_once() -> void:
 	var old := {"display/max_fps": 0.0, "graphics/upscaler": "off", "graphics/quality": "medium"}
 	var now := SettingsMigration.migrate(old, 1)
 	assert_eq(now["display/max_fps"], 60, "the old No limit default becomes 60")
-	assert_eq(now["graphics/upscaler"], "quality", "the old FSR Off default becomes Quality")
+	assert_eq(now["graphics/upscaler"], "balanced", "the old FSR Off default becomes Quality, then Balanced (format 3)")
 	assert_eq(now["graphics/quality"], "medium", "a value the player chose stays")
 	assert_eq(SettingsMigration.migrate(now, 2), now, "a format 2 file is left alone")
 
@@ -49,7 +61,7 @@ func test_settings_service_migrates_an_old_file_and_marks_it_for_saving() -> voi
 	s.file_path = path
 	assert_ok(s.load_from_disk())
 	assert_eq(s.get_value("display/max_fps"), 60)
-	assert_eq(s.get_value("graphics/upscaler"), "quality")
+	assert_eq(s.get_value("graphics/upscaler"), "balanced")
 	assert_eq(s.get_value("graphics/post"), "low", "the player's own choice stays")
 	assert_eq(s.load_problem, "", "a migration is not a problem to report")
 	s.free()

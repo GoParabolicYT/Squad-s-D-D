@@ -443,7 +443,11 @@
     "bring players",
     "send back",
     "buildings",
-    "teleport players"
+    "teleport players",
+    "save room",
+    "room library",
+    "my rooms",
+    "reuse map"
    ],
    "summary": "Table panel ▸ \"Quick room…\": a blank room, a ready-made place or a copy of a built map, built while players wait or privately; then \"Bring players here…\".",
    "steps": [
@@ -452,7 +456,8 @@
     "Pick \"Players wait while I build\" or \"Build privately, players keep playing\", then click \"Make the room\".",
     "Build: walls and doors, props (the \"Buildings\" and \"Nature\" lists have houses, towers, trees and rocks), monsters, a fight.",
     "Waiting players: press \"Reveal the scene\". Privately: click \"Bring players here…\", tick who comes (all, some or one).",
-    "\"Send players back…\" returns the ones you tick to the party's map; \"Back to the party's map\" moves only your own view."
+    "\"Send players back…\" returns the ones you tick to the party's map; \"Back to the party's map\" moves only your own view.",
+    "\"Save room…\" keeps any map (layout, floor, light, props, creatures) in your library; use it again from \"Start from: one of my saved rooms\", where you can also rename, update, export or import rooms."
    ],
    "where": "Game table ▸ Table panel ▸ Quick room…",
    "status": "ready",

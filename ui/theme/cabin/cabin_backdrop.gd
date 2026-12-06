@@ -13,6 +13,10 @@ signal arrived
 signal returned
 
 const FADE_IN := 0.8
+const REVEAL_FRAMES := 4
+
+## The cabin has drawn real frames and is fading in (or in).
+var revealed := false
 
 var scene: CabinScene
 var viewport: SubViewport
@@ -78,9 +82,23 @@ func return_to_room() -> void:
 	scene.return_to_room()
 
 
-## The cabin is built: fade it in over the night scene, then let the night scene go.
+## The cabin is built: once its viewport (and the window's night view) has drawn REVEAL_FRAMES real frames, fade
+## it in over the night scene, then let the night scene go. Never its unrendered texture: before a viewport's
+## first render it holds whatever was in video memory (black, or pink noise on AMD cards such as the RX 7600),
+## and the first frames of a freshly built scene are the ones that compile shaders.
 func _on_loaded() -> void:
-	if scene.still or not is_inside_tree():
+	if not is_inside_tree():
+		_show_cabin(1.0)
+		return
+	var drawn := 0
+	while drawn < REVEAL_FRAMES:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree():
+			return
+		if is_visible_in_tree():
+			drawn += 1
+	revealed = true
+	if scene.still:
 		_show_cabin(1.0)
 		return
 	var t := create_tween()

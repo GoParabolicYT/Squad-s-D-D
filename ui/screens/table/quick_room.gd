@@ -42,6 +42,7 @@ const NAME_PREFIX := "Quick room "
 const ID_PREFIX := "quick_room_"
 const HERE := "here"
 const PRIVATE := "private"
+const RoomLibrary := preload("res://ui/screens/table/room_library.gd")
 
 var _request: Callable
 var _state: Dictionary
@@ -57,6 +58,9 @@ var _search: LineEdit
 var _list: ItemList
 var _shown: Array[Dictionary] = []
 var _done: Callable
+var _current_map := ""
+var _rooms_dir := RoomLibrary.DIR
+var _manage: HBoxContainer
 
 
 ## The next free number for "Quick room N" (one more than the highest already on the table).
@@ -121,18 +125,19 @@ static func commands(state: Dictionary, start: Dictionary) -> Result:
 	var out: Array[Dictionary] = []
 	var kind := ""
 	var nm := ""
-	if String(start.get("file", "")).is_empty():
+	var from_file := String(start.get("path", "")) if not String(start.get("path", "")).is_empty() else (String(start.get("dir", "")).path_join(String(start["file"])) if not String(start.get("file", "")).is_empty() else "")
+	if from_file.is_empty():
 		var p := payload(state, String(start.get("size", "medium")), String(start.get("floor", "stone")))
 		p["activate"] = false
 		out.append({"type": TableModule.MAP_CREATE, "payload": p})
 		kind = String((FLOORS.get(String(start.get("floor", "stone")), FLOORS["stone"]) as Dictionary)["kind"])
 		nm = String(p["name"])
 	else:
-		var loaded := TableSceneIO.load_file(String(start.get("dir", "")).path_join(String(start["file"])), id)
+		var loaded := TableSceneIO.load_file(from_file, id)
 		if not loaded.ok:
 			return loaded
 		nm = "%s%d: %s" % [NAME_PREFIX, n, String(start.get("name", "copy"))]
-		kind = String(start.get("kind", "interior"))
+		kind = String(start.get("kind", ""))
 		for c: Dictionary in loaded.value["commands"]:
 			var t := StringName(c["type"])
 			if t == TokenModule.CREATE and not bool(start.get("keep_tokens", true)):
@@ -141,7 +146,8 @@ static func commands(state: Dictionary, start: Dictionary) -> Result:
 				(c["payload"] as Dictionary)["activate"] = false
 				(c["payload"] as Dictionary)["name"] = nm
 			out.append(c)
-	out.append({"type": InteriorModule.SPACE_SET, "payload": {"map": id, "name": nm, "kind": kind}})
+	if not kind.is_empty():
+		out.append({"type": InteriorModule.SPACE_SET, "payload": {"map": id, "name": nm, "kind": kind}})
 	return Result.success({"id": id, "commands": out})
 
 
@@ -270,7 +276,9 @@ static func away_from_party(state: Dictionary, shown_map: String) -> bool:
 
 ## `set_scene` may be invalid (a practice table: there's nobody to hide it from). `pack_dir` is the DM's
 ## interiors pack ("" when there's none: only blank rooms). `done` gets the Result of make_from().
-func setup(request: Callable, state: Dictionary, actor: String, set_scene: Callable, done: Callable = Callable(), pack_dir: String = "") -> void:
+func setup(request: Callable, state: Dictionary, actor: String, set_scene: Callable, done: Callable = Callable(), pack_dir: String = "",
+		current_map: String = "") -> void:
+	_current_map = current_map
 	_request = request
 	_state = state
 	_actor = actor
@@ -292,6 +300,9 @@ func setup(request: Callable, state: Dictionary, actor: String, set_scene: Calla
 	if not _pack.is_empty():
 		_start_pick.add_item("Start from: a copy of a built map…")
 		_start_pick.set_item_metadata(_start_pick.item_count - 1, "copy")
+	_start_pick.add_item("Start from: one of my saved rooms…")
+	_start_pick.set_item_metadata(_start_pick.item_count - 1, "mine")
+	_start_pick.item_selected.connect(func(_i: int) -> void: _fill())
 	_start_pick.item_selected.connect(func(_i: int) -> void: _sync())
 	body.add_child(_start_pick)
 	_size_pick = OptionButton.new()
@@ -313,6 +324,19 @@ func setup(request: Callable, state: Dictionary, actor: String, set_scene: Calla
 	_list.custom_minimum_size = Vector2(0, 180)
 	_list.tooltip_text = "A copy is made as a new map: the original stays as it is. Story tokens come too: hide or remove them."
 	body.add_child(_list)
+	_manage = HBoxContainer.new()
+	for spec: Array in [["Rename…", "Give the picked room a new name.", _rename_room], ["Delete…", "Remove the picked room from your library.", _delete_room],
+			["Duplicate", "Save a copy of the picked room under a new name.", _duplicate_room],
+			["Update", "Overwrite the picked room with the map you're looking at now (keep improving a room).", _update_room],
+			["Export…", "Save the picked room as a file anywhere, to share or back up.", _export_room],
+			["Import…", "Add a room file (a .scene.json) to your library.", _import_room]]:
+		var b := Button.new()
+		b.text = String(spec[0])
+		b.tooltip_text = String(spec[1])
+		b.focus_mode = Control.FOCUS_ALL
+		b.pressed.connect(spec[2] as Callable)
+		_manage.add_child(b)
+	body.add_child(_manage)
 	_mode_pick = OptionButton.new()
 	_mode_pick.add_item("Players wait while I build")
 	_mode_pick.set_item_metadata(0, HERE)
@@ -384,14 +408,27 @@ func _sync() -> void:
 	var k := _start_kind()
 	_size_pick.visible = k.is_empty()
 	_floor_pick.visible = k.is_empty()
-	_search.visible = k == "copy"
-	_list.visible = k == "copy"
+	_search.visible = k == "copy" or k == "mine"
+	_list.visible = k == "copy" or k == "mine"
+	_manage.visible = k == "mine"
 
 
 func _fill() -> void:
 	_list.clear()
 	_shown.clear()
 	var q := _search.text.strip_edges().to_lower()
+	if _start_kind() == "mine":
+		for e in RoomLibrary.list(_rooms_dir):
+			var line := "%s%s  (%dx%d: %d walls, %d props, %d creatures)" % [String(e["name"]),
+				(" - " + String(e.get("note", ""))) if not String(e.get("note", "")).is_empty() else "", int(e.get("cols", 0)), int(e.get("rows", 0)),
+				int(e.get("walls", 0)), int(e.get("props", 0)), int(e.get("creatures", 0))]
+			if q.is_empty() or (line + " " + String(e.get("tag", ""))).to_lower().contains(q):
+				_shown.append(e)
+				_list.add_item(line)
+				_list.set_item_tooltip(_list.item_count - 1, "Saved %s%s" % [String(e.get("saved", "")), (", tag: " + String(e["tag"])) if not String(e.get("tag", "")).is_empty() else ""])
+		if _list.item_count > 0:
+			_list.select(0)
+		return
 	for m in _pack:
 		if q.is_empty() or ("%s %s %s" % [m["name"], m["kind"], m["file"]]).to_lower().contains(q):
 			_shown.append(m)
@@ -405,6 +442,13 @@ func _go(mode: String) -> void:
 	var start: Dictionary = {}
 	if k.is_empty():
 		start = {"size": String(SIZE_ORDER[maxi(_size_pick.selected, 0)]), "floor": String(FLOOR_ORDER[maxi(_floor_pick.selected, 0)])}
+	elif k == "mine":
+		var pick := _picked_room()
+		if pick.is_empty():
+			if _done.is_valid():
+				_done.call(Result.fail(&"no_pick", "Pick one of your rooms (or save one first with Save room…)."))
+			return
+		start = RoomLibrary.start_for(String(pick["id"]), _rooms_dir)
 	elif k == "copy":
 		var sel := _list.get_selected_items()
 		if sel.is_empty() or sel[0] >= _shown.size():
@@ -417,7 +461,166 @@ func _go(mode: String) -> void:
 		start = template_map(_pack, k).duplicate()
 		start["name"] = String(TEMPLATE_LABELS[k])
 		start["keep_tokens"] = false
-	start["dir"] = _dir
+	if not start.has("path"):
+		start["dir"] = _dir
 	var r := make_from(_request, _state, start, mode, _actor, _set_scene)
 	if _done.is_valid():
 		_done.call(r)
+
+
+# ------------------------------------------------------------------------------------------------ my rooms
+
+func _picked_room() -> Dictionary:
+	var sel := _list.get_selected_items()
+	if _start_kind() != "mine" or sel.is_empty() or sel[0] >= _shown.size():
+		return {}
+	return _shown[sel[0]]
+
+
+func _say(r: Result) -> void:
+	if not r.ok and _done.is_valid():
+		_done.call(r)
+	_fill()
+
+
+## A small question on top of this dialog: a line to type (when `text` isn't null) and two buttons.
+static func ask(title: String, message: String, yes: String, on_yes: Callable, text: Variant = null, no: String = "Cancel") -> Modal:
+	var m := Modal.new()
+	m.set_title(title)
+	m.set_message(message)
+	var edit: LineEdit = null
+	if text != null:
+		edit = LineEdit.new()
+		edit.text = String(text)
+		edit.max_length = 64
+		edit.tooltip_text = "The room's name."
+		m.body.add_child(edit)
+	var y := m.add_button(yes, true, &"PrimaryButton", true)
+	y.pressed.connect(func() -> void: on_yes.call(edit.text if edit != null else ""))
+	m.add_button(no, false)
+	m.open()
+	if edit != null:
+		edit.grab_focus.call_deferred()
+	return m
+
+
+func _rename_room() -> void:
+	var e := _picked_room()
+	if not e.is_empty():
+		ask("Rename the room", "A new name for \"%s\"." % String(e["name"]), "Rename",
+			func(t: String) -> void: _say(RoomLibrary.rename(String(e["id"]), t, _rooms_dir)), String(e["name"]))
+
+
+func _delete_room() -> void:
+	var e := _picked_room()
+	if not e.is_empty():
+		ask("Delete the room?", "\"%s\" is removed from your library for good (maps already on the table stay)." % String(e["name"]), "Delete",
+			func(_t: String) -> void: _say(RoomLibrary.remove(String(e["id"]), _rooms_dir)))
+
+
+func _duplicate_room() -> void:
+	var e := _picked_room()
+	if not e.is_empty():
+		_say(RoomLibrary.duplicate_room(String(e["id"]), _rooms_dir))
+
+
+func _update_room() -> void:
+	var e := _picked_room()
+	if e.is_empty() or _current_map.is_empty():
+		return
+	ask("Update the room?", "\"%s\" becomes the map you're looking at now (%s)." % [String(e["name"]),
+		String(TableData.map_of(_state, _current_map).get("name", _current_map))], "Update",
+		func(_t: String) -> void: _say(RoomLibrary.update(String(e["id"]), _state, _current_map, _rooms_dir)))
+
+
+static func file_dialog(host: Node, save: bool, suggested: String, on_path: Callable) -> void:
+	var fd := FileDialog.new()
+	fd.file_mode = FileDialog.FILE_MODE_SAVE_FILE if save else FileDialog.FILE_MODE_OPEN_FILE
+	fd.access = FileDialog.ACCESS_FILESYSTEM
+	fd.use_native_dialog = true
+	fd.filters = PackedStringArray(["*.json ; Lantern rooms and scenes"])
+	if save:
+		fd.current_file = suggested
+	fd.file_selected.connect(func(path: String) -> void:
+		on_path.call(path)
+		fd.queue_free())
+	fd.canceled.connect(fd.queue_free)
+	host.add_child(fd)
+	fd.popup_centered(Vector2i(900, 600))
+
+
+func _export_room() -> void:
+	var e := _picked_room()
+	if not e.is_empty():
+		file_dialog(self, true, String(e["id"]) + RoomLibrary.SUFFIX, func(path: String) -> void:
+			_say(RoomLibrary.export_file(String(e["id"]), path, _rooms_dir)))
+
+
+func _import_room() -> void:
+	file_dialog(self, false, "", func(path: String) -> void: _say(RoomLibrary.import_file(path, _rooms_dir)))
+
+
+## The "Save room…" dialog for map `map_id`: name, creatures in or out, party in or out, a note and a tag.
+## A name already used asks "Replace" or "Save as a copy". `done` gets the Result (value: the entry).
+func setup_save(state: Dictionary, map_id: String, done: Callable = Callable(), rooms_dir: String = RoomLibrary.DIR) -> void:
+	name = "SaveRoom"
+	set_title("Save room")
+	set_message("Saves this map (walls, doors, floor, light, props and buildings, and its creatures) to your room library: use it again from Quick room… ▸ one of my saved rooms.")
+	var nm := LineEdit.new()
+	nm.text = String(TableData.map_of(state, map_id).get("name", "Room"))
+	nm.max_length = 64
+	nm.tooltip_text = "The room's name in your library."
+	body.add_child(nm)
+	var foes := CheckBox.new()
+	foes.text = "Include enemies and creatures"
+	foes.button_pressed = true
+	foes.tooltip_text = "Monsters and NPC tokens are saved with their looks and hit points."
+	body.add_child(foes)
+	var party := CheckBox.new()
+	party.text = "Include the party's tokens"
+	party.tooltip_text = "Usually off: the heroes arrive with Bring players here…"
+	body.add_child(party)
+	var note := LineEdit.new()
+	note.placeholder_text = "Note (optional), e.g. \"Cult hideout, 6 cultists\""
+	note.max_length = 140
+	note.tooltip_text = "Shown in the list of your rooms."
+	body.add_child(note)
+	var tag := LineEdit.new()
+	tag.placeholder_text = "Tag or day (optional), e.g. \"day 7\""
+	tag.max_length = 32
+	tag.tooltip_text = "Search your rooms by it."
+	body.add_child(tag)
+	var go := add_button("Save", false, &"PrimaryButton", true)
+	go.tooltip_text = "Saves the room to your library."
+	go.pressed.connect(func() -> void:
+		# read the fields now: this dialog closes as the button is pressed
+		save_room(state, map_id, nm.text, {"enemies": foes.button_pressed, "party": party.button_pressed, "note": note.text, "tag": tag.text},
+			done, rooms_dir))
+	var cancel := add_button("Cancel", false)
+	cancel.tooltip_text = "Close without saving."
+
+
+## Saves, asking "Replace" or "Save as a copy" when the name is taken; `done` gets the Result.
+static func save_room(state: Dictionary, map_id: String, room_name: String, opts: Dictionary, done: Callable, rooms_dir: String = RoomLibrary.DIR) -> void:
+	var r := RoomLibrary.save(state, map_id, room_name, opts, false, false, rooms_dir)
+	if r.ok or r.code != &"exists":
+		if done.is_valid():
+			done.call(r)
+		return
+	var again := Modal.new()
+	again.set_title("That name is taken")
+	again.set_message(r.message + " Replace it, or keep both?")
+	var rep_b := again.add_button("Replace", true, &"PrimaryButton", true)
+	rep_b.tooltip_text = "Overwrite the saved room with this map."
+	rep_b.pressed.connect(func() -> void:
+		var rr := RoomLibrary.save(state, map_id, room_name, opts, true, false, rooms_dir)
+		if done.is_valid():
+			done.call(rr))
+	var cp := again.add_button("Save as a copy", true)
+	cp.tooltip_text = "Keep the old one and save this one as \"name (2)\"."
+	cp.pressed.connect(func() -> void:
+		var rc := RoomLibrary.save(state, map_id, room_name, opts, false, true, rooms_dir)
+		if done.is_valid():
+			done.call(rc))
+	again.add_button("Cancel", false).tooltip_text = "Don't save."
+	again.open()

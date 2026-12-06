@@ -28,6 +28,8 @@ var glints: Array[MeshInstance3D] = []
 var _axis := Vector3.FORWARD
 var _hold := HOLD_SECONDS
 var _active := true
+var _live := true   # the far picture is being redrawn (not hidden, not held)
+var _frame := 0
 
 
 func _init(owner_scene: CabinScene) -> void:
@@ -63,6 +65,12 @@ func step(delta: float) -> void:
 		_hold -= delta
 		if _hold <= 0.0:
 			_update_mode()
+	# The far picture moves slowly (drifting cloud, the circle's turn): below Ultra it is redrawn every
+	# `redraw_every` frames, not every frame (a whole second 3D scene; through the glass nobody sees the step).
+	if view != null and _live and redraw_every() > 1:
+		_frame += 1
+		if _frame % redraw_every() == 0:
+			view.render_target_update_mode = SubViewport.UPDATE_ONCE   # draws one frame, then disables itself
 
 
 ## While the scene is still (Reduce motion) or the camera rests at the table, the picture is drawn for a moment
@@ -71,12 +79,23 @@ func _update_mode() -> void:
 	if view == null:
 		return
 	var held := scene.still or (scene.at_table and not scene.gliding)
-	if not _active:
+	_live = _active and not (held and _hold <= 0.0)
+	if not _live:
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	elif held and _hold <= 0.0:
-		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	elif redraw_every() > 1:
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE   # then every redraw_every() frames (step)
 	else:
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+
+## How often the far picture is redrawn, in frames: every frame on Ultra, every 2nd on High, every 3rd below.
+func redraw_every() -> int:
+	match scene.tier():
+		"ultra":
+			return 1
+		"high":
+			return 2
+	return 3
 
 
 ## Something changed (stillness, the glide, the tier): draw again for a moment.

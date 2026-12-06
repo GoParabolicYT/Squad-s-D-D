@@ -53,6 +53,11 @@ const AUDIO_CUE := &"audio.cue"
 ## when some core script it would depend on is broken mid-edit (it then just doesn't follow the table).
 const PLACE_PATH := "res://game/audio/audio_place.gd"
 const TABLE_PATH := "res://game/audio/audio_table_module.gd"
+## The DM's imported sounds (fetch, decode, play): loaded by path like the helpers above.
+const CUSTOM_PATH := "res://game/audio/custom_audio.gd"
+const CUSTOM_EVENT := "audio.custom.played"
+## music_state while the DM's own music plays (play_stream_music).
+const CUSTOM := &"custom"
 
 ## Multiplies every fade and duck time. Tests make it small.
 var time_scale := 1.0
@@ -110,6 +115,7 @@ var _last_sting_ms := -1000000
 var _last_sting_id := ""
 var _last_voice_ms := -1000000
 var _helpers: Dictionary[String, Object] = {}
+var _custom: Object
 
 
 ## One looping player and its fade level (0..1). Volume = base + fade + (music only) the duck.
@@ -513,6 +519,41 @@ func set_music(state: StringName) -> bool:
 	return true
 
 
+## Crossfades to a stream the DM imported (CustomAudio) as the music: music_state becomes CUSTOM until
+## set_music (or the table's place, once the DM stops it) picks a state again.
+func play_stream_music(id: String, stream: AudioStream, volume_db: float = 0.0) -> void:
+	var fades: Dictionary = _mix.get("crossfade", {})
+	_fade_out_music(float(fades.get("music_out_s", 2.5)) * time_scale)
+	_in_reprise = false
+	music_state = CUSTOM
+	var ch := _Channel.new()
+	ch.id = id
+	ch.is_music = true
+	ch.base_db = volume_db
+	ch.player = AudioStreamPlayer.new()
+	ch.player.stream = stream
+	ch.player.bus = BUS_MUSIC
+	ch.player.name = "music_custom"
+	ch.player.volume_db = SILENT_DB
+	add_child(ch.player)
+	ch.player.play()
+	_music.append(ch)
+	_fade_to(ch, 1.0, float(fades.get("music_s", 3.0)) * time_scale, false)
+	_started_music = true
+	music_changed.emit(music_state)
+
+
+## The DM's imported sounds on this PC (game/audio/custom_audio.gd), made when first needed; null when that
+## script can't load right now.
+func custom_audio() -> Object:
+	if _custom == null and ResourceLoader.exists(CUSTOM_PATH):
+		var script := load(CUSTOM_PATH) as GDScript
+		if script != null and script.can_instantiate():
+			_custom = script.new()
+			_custom.set(&"director", self)
+	return _custom
+
+
 ## The sound id of the music playing now ("" in silence).
 func music_track() -> String:
 	return _music.back().id if not _music.is_empty() else ""
@@ -793,7 +834,10 @@ func refresh_place() -> void:
 		want = String(pick["music"]) if not String(pick["music"]).is_empty() else String(p["music"])
 	if want.is_empty() or not (_mix.get("music_states", {}) as Dictionary).has(want):
 		want = "explore"
-	if _in_reprise and String(music_state) == want:
+	var mine: Variant = _helper_call(TABLE_PATH, &"custom_music", [st], {})
+	if mine is Dictionary and not (mine as Dictionary).is_empty() and custom_audio() != null:
+		_custom.call(&"want_music", mine)  # the DM's own music plays over the place's until they stop it
+	elif _in_reprise and String(music_state) == want:
 		pass  # a reprise of the main theme is playing for this state: let it finish
 	elif want == String(music_state) and not _music.is_empty() and not tracks_for(music_state).has(music_track()):
 		_start_state(music_state)  # same state, but this realm (or fight) has its own music for it
@@ -846,6 +890,10 @@ func _on_store_events(evts: Array) -> void:
 		var t := String(o.get("type"))
 		var raw: Variant = o.get("payload")
 		var payload: Dictionary = raw if raw is Dictionary else {}
+		if t == CUSTOM_EVENT:
+			if custom_audio() != null and String(payload.get("type", "")) == "effect":
+				_custom.call(&"play_effect", payload)
+			continue
 		if t == CUE_EVENT:
 			var n := int(payload.get("n", 0))
 			if n > _cue_seen:

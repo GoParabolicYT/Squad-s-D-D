@@ -97,6 +97,11 @@ func _player(node_name: String, at: Vector3, bus: StringName, unit_m: float, db:
 	p.volume_db = db
 	p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+	# No distance low-pass in the room (Godot's default is -24 dB above 5 kHz): its cutoff is recomputed every physics
+	# tick as the camera breathes, and at a low frame rate those steps came out as crackle on the music and the
+	# fire (2026-12-06). Only the sounds beyond the glass are muffled (_muffle), and they are far enough away that
+	# the camera's movement barely changes them.
+	p.attenuation_filter_db = 0.0
 	p.set_meta(&"base_db", db)
 	add_child(p)
 	return p

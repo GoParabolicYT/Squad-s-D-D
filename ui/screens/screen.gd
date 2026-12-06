@@ -3,8 +3,17 @@ extends Control
 ## Base for every full-window screen the Router shows. A screen asks for other screens and toasts through
 ## Bus, so it never needs to know who shows it.
 
+## The screen has drawn its first real frame (its 3D loaded and rendered): the loading screen over it
+## (ScreenTransition) may fade out. Screens whose content arrives late emit it and override is_ready_to_show.
+signal ready_to_show
+
 var screen_id: StringName = &""
 var params: Dictionary = {}
+
+
+## False while the screen is still putting itself together under the loading screen.
+func is_ready_to_show() -> bool:
+	return true
 
 
 func _init() -> void:

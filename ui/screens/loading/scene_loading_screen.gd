@@ -183,7 +183,8 @@ func open_in(tree: SceneTree) -> void:
 
 
 ## Shows (or updates) the screen for a destination:
-## {"title", "subtitle", "mode": "travel" | "enter" | "turn" | "focus", "who": hero name or "",
+## {"title", "subtitle", "mode": "travel" | "enter" | "turn" | "focus", "who": hero name or "", "caps": small capitals
+##  over the title (default: from the mode),
 ##  "art_tags": [...], "tips_tags": [...], "seed": int, "tips": [{"text", "example"}]}. Everything is optional.
 ## "tips" are the place's own (written for it, player-safe): they show first, before the general ones.
 func show_destination(dest: Dictionary) -> void:
@@ -195,7 +196,8 @@ func show_destination(dest: Dictionary) -> void:
 	var subtitle := str(dest.get("subtitle", "")).strip_edges()
 	var given_seed: Variant = dest.get("seed")
 	_seed = int(given_seed) if (given_seed is int or given_seed is float) else hash("%s|%s|%s" % [title, _mode, who])
-	_caps.text = destination_label(_mode, who)
+	var caps := str(dest.get("caps", "")).strip_edges().to_upper()  # screen changes (ScreenTransition) name their own
+	_caps.text = caps if caps != "" else destination_label(_mode, who)
 	_title.text = title if title != "" else "Somewhere new"
 	_subtitle.text = subtitle
 	_subtitle.visible = subtitle != ""

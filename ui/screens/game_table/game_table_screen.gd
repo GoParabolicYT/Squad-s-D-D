@@ -868,8 +868,12 @@ func toggle_sound() -> void:
 		fx.name = "Sound effects"
 		fx.sink = sink
 		tabs.add_child(fx)
+		var mine := CustomSoundsPanel.new()
+		mine.name = "My sounds"
+		tabs.add_child(mine)
 		dj.setup(null)
 		fx.setup(null)
+		mine.setup(null)
 		add_child(sound_window)
 		sound_window.popup_centered()
 		return

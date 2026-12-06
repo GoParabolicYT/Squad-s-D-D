@@ -91,9 +91,10 @@ func _init() -> void:
 	_confirm = _confirm_bar()
 	left.add_child(_confirm)
 	var display_rows: Array[Control] = [
-		_choice_row("display/resolution", [["auto", "Match monitor"], ["1080p", "1080p"], ["1440p", "1440p"], ["2160p", "4K"]]),
+		_choice_row("display/resolution", [["auto", "Match monitor"], ["720p", "720p"], ["900p", "900p"], ["1080p", "1080p"], ["1440p", "1440p"], ["2160p", "4K"]]),
 		_choice_row("display/window_mode", [["windowed", "Windowed"], ["borderless", "Windowed full screen"], ["exclusive", "Exclusive full screen"]]),
 		_choice_row("graphics/cinematic_bars", [[true, "On"], [false, "Off"]]),
+		_choice_row("display/menu_background", [["auto", "Automatic"], ["cabin", "3D cabin"], ["sky", "2D night sky"]]),
 	]
 	left.add_child(_group("DISPLAY", display_rows))
 	var aa_rows: Array[Control] = [
@@ -551,6 +552,12 @@ func _refresh(animate: bool = true) -> void:
 		var sharper := roundi((minf(CinematicView.render_gain(monitor, band.size), 1.0 / maxf(float(p["render_scale"]), 0.01)) - 1.0) * 100.0)
 		_captions["graphics/cinematic_bars"].text = ("A 2:1 widescreen band; the pixels the bars save make the table %d %% sharper." % sharper) \
 			if sharper > 0 else "A 2:1 widescreen band. The table already draws at full resolution, so it simply costs less."
+	var menu_bg := String(Settings.get_value("display/menu_background"))
+	_captions["display/menu_background"].text = String({
+		"cabin": "The firelit 3D cabin, on every quality setting.",
+		"sky": "The lighter 2D night sky, on every quality setting.",
+	}.get(menu_bg, "Now the 3D cabin; the 2D night sky whenever Base quality is Low." if MainMenu.uses_cabin()
+		else "Now the 2D night sky, because Base quality is Low."))
 	_refresh_effects(p)
 	_refresh_base(p)
 	_refresh_summary(p, monitor)

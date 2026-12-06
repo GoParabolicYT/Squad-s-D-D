@@ -9,15 +9,18 @@ func _values(overrides: Dictionary = {}) -> Dictionary:
 	return SettingsSchema.defaults().merged(overrides, true)
 
 
-func test_defaults_are_the_monitor_with_fsr_quality_and_everything_on() -> void:
+func test_defaults_are_the_monitor_with_fsr_balanced_and_low_settings() -> void:
 	var p := GraphicsProfile.compute(_values(), MONITOR_1440, MONITOR_1440)
 	assert_eq(p["target"], MONITOR_1440, "auto matches the monitor")
 	assert_eq(p["output_size"], MONITOR_1440, "the picture is the monitor's own size")
-	assert_true(bool(p["fsr"]), "FSR 2.2 Quality by default (the owner's choice)")
-	assert_eq(p["upscaler"], "quality")
+	assert_true(bool(p["fsr"]), "FSR 2.2 Balanced by default (the owner's choice, 2026-12-06)")
+	assert_eq(p["upscaler"], "balanced")
 	assert_eq(int(p["msaa"]), 0, "FSR does its own anti-aliasing")
-	assert_almost(float(p["render_scale"]), 1.0 / 1.5)
-	assert_eq(p["tier"], "ultra", "base quality and post-processing both High")
+	assert_almost(float(p["render_scale"]), 1.0 / 1.7)
+	assert_eq(p["tier"], "low", "base quality and post-processing both Low")
+	var hi := GraphicsProfile.compute(_values({"graphics/quality": "high", "graphics/post": "high", "graphics/upscaler": "quality"}), MONITOR_1440, MONITOR_1440)
+	assert_almost(float(hi["render_scale"]), 1.0 / 1.5)
+	assert_eq(hi["tier"], "ultra", "base quality and post-processing both High")
 
 
 func test_match_my_monitor_is_native_in_every_window_mode() -> void:
@@ -85,8 +88,8 @@ func test_post_processing_off_removes_everything_and_low_dials_back() -> void:
 	assert_true(float(low["ssao_scale"]) < 1.0 and float(low["glow_scale"]) < 1.0)
 	# Low keeps the fog (the art direction's "high" tier has volumetric fog "low"), thinner and coarser.
 	assert_true(bool(low["volumetric_fog"]) and float(low["fog_scale"]) < 1.0, "Low keeps thinner fog")
-	var high_p := GraphicsProfile.compute(_values(), MONITOR_4K, MONITOR_4K)
-	var low_p := GraphicsProfile.compute(_values({"graphics/post": "low"}), MONITOR_4K, MONITOR_4K)
+	var high_p := GraphicsProfile.compute(_values({"graphics/post": "high", "graphics/quality": "high"}), MONITOR_4K, MONITOR_4K)
+	var low_p := GraphicsProfile.compute(_values({"graphics/post": "low", "graphics/quality": "high"}), MONITOR_4K, MONITOR_4K)
 	var grid := func(p: Dictionary) -> float:
 		var v: Vector2i = p["fog_volume"]
 		return float(v.x * v.x * v.y)

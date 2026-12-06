@@ -32,7 +32,7 @@ func on_enter() -> void:
 	var title := "The party" if at_table or link.is_dm() else "Characters"
 	var column := layout_with_bar(title)
 	(column.get_child(0) as PanelContainer).add_theme_stylebox_override("panel", _bar_box())
-	bar_row.add_child(Screen.button("Import", &"FlatButton", _import))
+	bar_row.add_child(Screen.button("Import character…", &"FlatButton", _import))
 	bar_row.add_child(Screen.button("New character", &"PrimaryButton", func() -> void: Bus.go(&"builder", {"link": link})))
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -359,7 +359,7 @@ func _adder() -> Control:
 	row.add_child(st)
 	var ib := Button.new()
 	ib.text = "Import"
-	ib.tooltip_text = "Import a hero from a Lantern character file."
+	ib.tooltip_text = "Import a hero: D&D Beyond character data, a 5e PDF sheet, Lantern's template or a Lantern file."
 	SheetStyle.quiet_button(ib)
 	ib.pressed.connect(_import)
 	row.add_child(ib)
@@ -382,20 +382,85 @@ func _add_starter(starter_id: String) -> void:
 		Bus.go(&"sheet", {"id": id, "link": link})
 
 
+## "Import character…": a file (D&D Beyond character data .json, a 5e PDF sheet, Lantern's import template
+## or a Lantern character file) or pasted JSON, a preview card, then character.import like any other import.
 func _import() -> void:
 	var m := Modal.new()
 	m.set_title("Import a character")
-	m.set_message("Paste the contents of a Lantern character file (.lantern.json), or a character sheet in Lantern's JSON.")
+	m.set_message("From D&D Beyond: open the character, make sure its privacy is Public and copy its share link. Save the character data that link gives (from D&D Beyond's character service) as a .json file, or use Export to PDF on the character sheet. Then choose the file here. Lantern reads the file on this PC and never goes online for it.\nFrom anywhere else (Roll20, paper): fill in Lantern's import template and choose it, or paste it below.")
+	var state := {"value": {}}
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	var pick := Button.new()
+	pick.text = "Choose a file…"
+	pick.tooltip_text = "A .json or .pdf character sheet."
+	row.add_child(pick)
+	var tmpl := Button.new()
+	tmpl.text = "Copy the template"
+	tmpl.tooltip_text = "Copies Lantern's import template to the clipboard, to fill in from any sheet."
+	SheetStyle.quiet_button(tmpl)
+	tmpl.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(CharacterImport.TEMPLATE)
+		Bus.toast("The import template is on the clipboard.", Bus.SUCCESS))
+	row.add_child(tmpl)
+	m.body.add_child(row)
 	var te := TextEdit.new()
-	te.tooltip_text = "Paste the character file's text here."
-	te.custom_minimum_size = Vector2(440, 200)
-	te.placeholder_text = "{\"kind\": \"lantern.character.export\", ...}"
+	te.tooltip_text = "Or paste a character file's text here."
+	te.custom_minimum_size = Vector2(480, 110)
+	te.placeholder_text = "…or paste JSON here"
 	m.body.add_child(te)
+	var card := Label.new()
+	card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.custom_minimum_size = Vector2(480, 0)
+	card.text = "No character chosen yet."
+	m.body.add_child(card)
+	var show := func(r: Result) -> void:
+		state["value"] = r.value if r.ok else {}
+		card.text = _import_card(r)
+	te.text_changed.connect(func() -> void:
+		if not te.text.strip_edges().is_empty():
+			show.call(CharacterImport.from_text(te.text)))
+	pick.pressed.connect(func() -> void:
+		var fd := FileDialog.new()
+		fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		fd.access = FileDialog.ACCESS_FILESYSTEM
+		fd.use_native_dialog = true
+		fd.filters = PackedStringArray(["*.json, *.pdf ; Character sheets"])
+		fd.file_selected.connect(func(path: String) -> void:
+			show.call(CharacterImport.from_bytes(FileAccess.get_file_as_bytes(path), path))
+			fd.queue_free())
+		fd.canceled.connect(fd.queue_free)
+		m.add_child(fd)
+		fd.popup_centered_ratio(0.6))
 	m.add_button("Cancel", false)
 	m.add_button("Import", true, &"PrimaryButton")
 	m.closed.connect(func(ok: bool) -> void:
-		if ok:
-			var id := Ids.make("chr_")
-			if link.send(CharacterModule.IMPORT, {"data": te.text, "new_id": id}).ok:
-				Bus.toast("Imported %s." % CharacterOps.name_of(link.record(id)), Bus.SUCCESS))
+		var v: Dictionary = state["value"]
+		if not ok or v.is_empty():
+			if ok:
+				Bus.toast("Choose a character file first.", Bus.WARNING)
+			return
+		var id := Ids.make("chr_")
+		var r := link.send(CharacterModule.IMPORT, {"data": CharacterImport.export_data(v), "new_id": id})
+		if r.ok:
+			Bus.toast("Imported %s. Assign them to a player as usual." % CharacterOps.name_of(link.record(id)), Bus.SUCCESS)
+		else:
+			Bus.toast(r.message, Bus.WARNING))
 	m.open()
+
+
+## The preview card's text for an import result.
+static func _import_card(r: Result) -> String:
+	if not r.ok:
+		return r.message
+	var v: Dictionary = r.value
+	var p: Dictionary = v.get("preview", {})
+	var scores: Array[String] = []
+	for ab: String in CharacterData.ABILITIES:
+		scores.append("%s %d" % [CharacterData.ABILITY_SHORT[ab], int((p.get("scores", {}) as Dictionary).get(ab, 10))])
+	var text := "%s\n%s (level %d)\n%s\nHP %d   AC %d\nFrom %s." % [p.get("name", ""), p.get("class_line", ""), int(p.get("level", 0)),
+		"  ".join(scores), int(p.get("hp", 0)), int(p.get("ac", 10)), CharacterImport.FORMAT_LABELS.get(String(v.get("format", "")), "a file")]
+	var w: Array = v.get("warnings", [])
+	if not w.is_empty():
+		text += "\n\nCouldn't bring over:\n• " + "\n• ".join(PackedStringArray(w))
+	return text

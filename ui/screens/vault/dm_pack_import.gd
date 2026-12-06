@@ -4,14 +4,15 @@ extends Button
 ## .lanterndm file, checks it and unpacks it into <user folder>/campaign/ (DmPack, CampaignFiles), then says
 ## what happened in plain words, with counts only: the file names are the DM's secrets.
 ##
-## Hidden while this PC sits at someone else's table as a player. The unpacking runs on a thread behind a
-## "Loading" dialog, so the window never looks frozen.
+## Hidden while this PC sits at someone else's table as a player. The unpacking runs on a thread behind the
+## app's loading screen (SceneLoadingScreen, the same one as opening a campaign or the lobby), so the window
+## never looks frozen.
 
 const FILTER := "*.lanterndm ; Lantern DM campaign pack"
 
 var _dialog: FileDialog = null
 var _thread: Thread = null
-var _busy: Modal = null
+var _busy: SceneLoadingScreen = null
 
 
 func _init() -> void:
@@ -66,12 +67,13 @@ func pick() -> void:
 func load_pack(path: String) -> void:
 	if _thread != null:
 		return
-	_busy = Modal.new()
+	_busy = SceneLoadingScreen.new()
 	_busy.name = "DmPackBusy"
-	_busy.dismissable = false
-	_busy.set_title("Loading the DM campaign pack")
-	_busy.set_message("Checking the file, then unpacking it. This can take a few seconds.")
-	_busy.open()
+	_busy.open_in(get_tree())
+	_busy.show_destination({"caps": "DM campaign pack", "title": "Loading the DM campaign pack…",
+		"subtitle": "Checking the file, then unpacking it. This can take a few seconds.", "mode": "enter",
+		"art_tags": ["overland", "travel"], "tips_tags": ["dm"]})
+	_busy.set_progress(-1.0, "Unpacking the campaign files")
 	_thread = Thread.new()
 	_thread.start(DmPack.install.bind(path, CampaignFiles.user_dir()))
 	set_process(true)
@@ -84,9 +86,11 @@ func _process(_delta: float) -> void:
 	_thread = null
 	set_process(false)
 	if is_instance_valid(_busy):
-		_busy.close()
+		_busy.finished.connect(show_result.bind(r), CONNECT_ONE_SHOT)
+		_busy.finish()
+	else:
+		show_result(r)
 	_busy = null
-	show_result(r)
 
 
 ## The plain-English outcome in a dialog.

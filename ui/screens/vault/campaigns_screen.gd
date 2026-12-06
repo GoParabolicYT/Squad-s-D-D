@@ -203,17 +203,23 @@ func _empty_state() -> Control:
 
 # ------------------------------------------------------------------------------------------------ actions
 
+## Opens the campaign's saves under the "Opening the campaign…" loading screen (ScreenTransition), then
+## the table setup.
 func open_campaign(id: String) -> void:
+	# Next: table setup (seats, join code). Net.host_* picks up the open campaign from the Vault.
+	Bus.go(&"host", {"campaign_id": id, "load": _open_saves.bind(id)})
+
+
+func _open_saves(id: String) -> bool:
 	var r := vault.open_campaign(id)
 	if not r.ok:
 		Bus.toast(r.message, Bus.ERROR)
-		return
+		return false
 	var report: Dictionary = (r.value as Dictionary)["report"]
 	var message := String(report.get("message", ""))
 	if not message.is_empty():
 		Bus.toast(message, Bus.WARNING if int(report.get("lost", 0)) > 0 else Bus.SUCCESS)
-	# Next: table setup (seats, join code). Net.host_* picks up the open campaign from the Vault.
-	Bus.go(&"host", {"campaign_id": id})
+	return true
 
 
 func duplicate_campaign(id: String) -> void:

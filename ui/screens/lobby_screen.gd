@@ -139,6 +139,11 @@ func _titled(title_text: String) -> VBoxContainer:
 	return c
 
 
+## Under the loading screen until the hero stage has drawn its first real frames (no half-made 3D on show).
+func is_ready_to_show() -> bool:
+	return stage == null or stage.is_ready
+
+
 func on_enter() -> void:
 	Net.lobby_changed.connect(_on_lobby)
 	Net.join_state_changed.connect(_on_join_state)
@@ -259,6 +264,8 @@ func _heroes_card() -> VBoxContainer:
 	hero_select.builder_requested.connect(rebuild_hero)
 	c.add_child(hero_select)
 	stage = hero_select.stage
+	if stage != null and not stage.is_ready:
+		stage.stage_ready.connect(func() -> void: ready_to_show.emit(), CONNECT_ONE_SHOT)
 	return c
 
 

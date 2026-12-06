@@ -71,7 +71,8 @@
                 "calendar",
                 "soundboard",
                 "dj",
-                "sfx"
+                "sfx",
+                "mysounds"
               ],
               "current": 0
             }
@@ -152,7 +153,8 @@
                 "intent_queue",
                 "soundboard",
                 "dj",
-                "sfx"
+                "sfx",
+                "mysounds"
               ],
               "current": 0
             }
@@ -210,7 +212,8 @@
                 "roll_log",
                 "soundboard",
                 "dj",
-                "sfx"
+                "sfx",
+                "mysounds"
               ],
               "current": 0
             }

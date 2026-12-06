@@ -3,16 +3,17 @@ extends "res://tests/framework/test_case.gd"
 ## (core/settings/data/graphics_tiers.json).
 
 
+## A player on the High tier (the ladder's top), with `overrides` on top. The defaults are Low now.
 func _defaults(overrides: Dictionary = {}) -> Dictionary:
-	return SettingsSchema.defaults().merged(overrides, true)
+	return SettingsSchema.defaults().merged(GraphicsTiers.values_for("high"), true).merged(overrides, true)
 
 
-func test_the_defaults_are_the_top_of_the_ladder() -> void:
-	var d := _defaults()
-	assert_eq(GraphicsTiers.current(d), "high")
-	var high := GraphicsTiers.values_for("high")
-	for key: String in high:
-		assert_eq(d[key], high[key], "the default %s is the high tier's" % key)
+func test_the_defaults_are_low_with_fsr_balanced() -> void:
+	var d := SettingsSchema.defaults()
+	assert_eq(GraphicsTiers.current(d), "low", "the owner's defaults sit at the bottom of the ladder")
+	assert_eq(d["graphics/post"], "low")
+	assert_eq(d["graphics/upscaler"], "balanced")
+	assert_eq(GraphicsTiers.current(_defaults()), "high", "a player who picked High is at the top")
 
 
 func test_one_step_down_from_the_defaults_is_medium() -> void:
