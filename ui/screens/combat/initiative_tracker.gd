@@ -114,7 +114,9 @@ func _row(state: Dictionary, c: Dictionary, is_current: bool) -> Control:
 	var show_hp := link.is_dm() or c.has("hp") or String(c.get("kind", "")) == "pc" or vis == "all" or vis == "party"
 	var hp := CombatState.hp(state, c) if show_hp else {}
 	var defeated := bool(c.get("down", false)) or CombatState.is_defeated(state, c)
-	if defeated:
+	if defeated and bool(c.get("object", false)):
+		info.add_child(CombatUi.chip("broken", "", UiTokens.DANGER))
+	elif defeated:
 		info.add_child(CombatUi.chip("dead" if String(c.get("kind", "")) == "pc" or not bool(c.get("knock_out", false)) else "knocked out", "", UiTokens.DANGER))
 	elif CombatState.is_dying(state, c):
 		var ds := CombatState.death_saves(state, c)
@@ -131,6 +133,10 @@ func _row(state: Dictionary, c: Dictionary, is_current: bool) -> Control:
 		info.add_child(CombatUi.label(String((c["look"] as Dictionary).get("size", "")), &"Caption"))
 	for st: String in CombatState.states(c):
 		info.add_child(CombatUi.chip(String(CombatState.STATE_LABELS.get(st, st)).to_lower(), "", UiTokens.INFO))
+	if bool(c.get("object", false)) and not defeated:
+		info.add_child(CombatUi.chip("object", "It never takes a turn; at 0 HP it breaks.", UiTokens.INFO))
+	if c.has("out"):
+		info.add_child(CombatUi.chip("yielded" if String(c["out"]) == "yield" else "out of the ring", "Out of this bout: its turns pass it by.", UiTokens.WARNING))
 	if bool(c.get("surprised", false)):
 		info.add_child(CombatUi.chip("surprised", "Loses its first turn and can't react until that turn has gone by", UiTokens.WARNING))
 	if bool(c.get("delayed", false)):

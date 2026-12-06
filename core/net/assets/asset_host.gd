@@ -199,7 +199,11 @@ func _refuse(peer: int, sha: String, code: StringName) -> void:
 
 
 func _send(peer: int, body: Dictionary) -> void:
-	transport.send(peer, Envelope.encode(&"asset", body))
+	transport.send_on(peer, Envelope.encode(&"asset", body), CHANNEL_ASSETS)  # never ahead of the table's own messages
+
+
+## Table assets travel on their own ENet channel (EnetTransport.CHANNELS is 2), so a model never holds up a move.
+const CHANNEL_ASSETS := 1
 
 
 func _on_peer_gone(peer: int) -> void:

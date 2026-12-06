@@ -86,7 +86,7 @@ trims it between runs).
   new "buildings" collection), then build them in `PropsView._make` like props.
 - **Test:** place each building kind on a 10 x 10 map; the footprint fills its cells; doors face the street.
 
-### 3. Grik seated on a 0.4 m dais
+### 3. A seated boss token on a 0.4 m dais
 
 - **What:** a seated token on a raised prop (a 0.4 m dais) must stand on the dais top, not the board.
 - **Where:** `game/table/token_view.gd` (`position.y` is always 0 + the base), `core/table/token_module.gd`

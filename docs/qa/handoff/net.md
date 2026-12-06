@@ -1,6 +1,6 @@
 # Net stream handoff (stress campaign, phase 14 "Multiplayer that never fails")
 
-Updated 2026-12-06 07:30. Owner: net. Mirrors: `$TEMP/lantern_mirrors/net` (campaign, census), `net3`, `netG` (tests).
+Updated 2026-12-06 08:05. Owner: net. Mirrors: `$TEMP/lantern_mirrors/net` (campaign, census), `net3`, `netG` (tests).
 While the 8 test slots are busy, run Godot straight on a synced mirror (robocopy as mirror_test.sh does, then
 `--import`). Never run it on the live project.
 
@@ -37,6 +37,7 @@ Census: run the scene `res://tools/dev/stress/resync_census.tscn` with `-- --cam
 | 1 (03:52) | 1231 in 585 s | 170 ms/event | 11.1 s | 191-288 | all players mismatched (chat "vis") | PASS |
 | 2 (05:41) | 3163 in 792 s | 79.5 ms/event | 7.1 s | see census | 39 of 79 mismatched (chat trim) | PASS |
 | 3 (06:33) | 4308 in 757 s | 48.0 ms/event | 3.0 s | 4 (census, current code) | 4 of 115 (chat, hidden whisper trim: fixed) | PASS |
+| 4 (07:47) | 4926 in 736 s | 26.7 ms/event | 1.1 s | about 4 | 0 of 145 | PASS |
 
 Run 3 ran on a mirror taken before phase1's T1 (coalesced resyncs), before the T6 fix and before
 sections 3 and 6 below.
@@ -66,7 +67,28 @@ Run 3 FAIL:
   records that, and a new per-player "longest_stall" check reports what a player feels.
 - Engine errors: 11 DTLS -30464 (noise, section 8) + T6.
 
-Next exact step: campaign run 4 on a fresh mirror of the current tree (T1, T6, the fixes below, T9-T11 after 08:00).
+Run 4 used the 07:20 tree plus the 08:00 patches: T1, T4-T8, T9, T11, the player history keep, and the fixes below.
+
+Run 4 PASS:
+- no desync (145 checks);
+- the firewall;
+- hostile packets (0 host engine errors; the worst frame in that phase was 273 ms, was 3 s);
+- every reconnect within 40 s: Sam 7.6, Lee 15.5, Ash 8.8, Ren 8.1, Mo 7.8, and Kim 39.2 s (was 76.7);
+- Ash rode out his cut in 16 s, and the longest stall was Kim's 39 s;
+- the late join (3.5 s after 2306 events);
+- save/resume (all back in 18.1 s, host reopened in 0.6 s);
+- duplicate identity;
+- piloting;
+- memory, leaks and log growth.
+
+Run 4 FAIL:
+- Host CPU of 26.7 ms/event (the limit is 2), and frames of up to 1.1 s in explore. Those frames each send
+  0.5-1.3 MB: one fresh snapshot (about 225 KB) to every player, after an interiors portal or map change. That's T2
+  (InteriorModule.project_event).
+- The DM's "limits_host_survived": one 273 ms frame (the limit is 250).
+- Engine errors: 33 DTLS -30464, the known noise after leaves (section 8). Nothing else.
+
+Next exact step: T2 and T3 (an interiors and a calendar project_event), then run 5.
 
 ## 2. Resync storms (P0 #1)
 
@@ -89,8 +111,9 @@ Done:
 Root events can be heavy when a module's root is big (see "CENSUS WIRE"). T2 (InteriorModule.project_event) and
 T3 (CalendarModule.project_event) would send those events as events.
 
-T9 (08:00, net's temporary claim): ActionRegistry registers net.root itself, and the line in PresenceModule.register
-goes. Patch: scratchpad `apply_0800.py` (it dry-ran clean at 06:48).
+T9 (landed 08:00): ActionRegistry registers net.root itself (`ActionRegistry.ROOT_EVENT`, `_reduce_roots`, ambient),
+and the line in PresenceModule.register is gone. `Visibility.ROOT_EVENT` is the same constant, and
+`Visibility.register` stays as a guarded no-op.
 
 Ticket (sent): `ui/screens/game_table/game_log.gd:36` SKIP_TYPES must include &"net.root" and &"chat.log.trimmed",
 or players' Game Log shows "The table caught up." on every root event.
@@ -185,7 +208,13 @@ past full histories: 0.0 objects and 20.6 KB of static memory per 1000 events (t
 15,200 KB). Flat.
 
 What remains is a ceiling. A GameEvent costs 6-7 KB in memory, so a full history is about 35 MB per store.
-Suggestion for phase1/perf: a smaller keep for player seats (undo uses TX_KEEP 200, and a snapshot carries 200).
+
+Landed 08:03, net's claim on state_store.gd:
+- `StateStore.history_keep` (an instance value, default HISTORY_KEEP 5000).
+- `PLAYER_HISTORY_KEEP` 1000, which ClientSession sets on a player's seat. The DM's seat keeps 5000 for recaps.
+- A player's screens look back at most 80 events, and Undo works from TX_KEEP.
+- `test_net_stress.gd::test_a_players_pc_keeps_a_shorter_history`: after 7000 small events, a player's store is
+  2.8 MB against the DM seat's 8.3 MB.
 
 Flaky under heavy load: with 16 Godot processes running, test_leak's hidden-token test and test_net_stress's
 whole-session test once failed on timing. Both passed on rerun, and on mirrors with T9 or T11 reverted.
@@ -194,7 +223,8 @@ test_leak's resync wait now has 4 s of slack.
 ## 9. Not started / handed on
 
 - Asset throttle (P0 #4): `NetDoctor.asset_budget(upload, players)` is done and tested. The safe defaults and
-  channel 1 are T11 (net's 08:00 claim, `apply_0800.py`). Still to do: feed the measured upload into AssetHost
+  channel 1 are T11 (landed 08:00: assets.json chunk 16384, peer 196608, total 393216, burst 65536, and
+  `Transport.send_on(peer, text, channel)`, which AssetHost uses with CHANNEL_ASSETS 1). Still to do: feed the measured upload into AssetHost
   when hosting starts (phase1, services/net_service.gd).
 - Player-side save copies (P0 #5, with phase1).
 - Build id compare (P0 #6): phase1 landed the notice in HostSession._on_hello. The Fix it case "version_mismatch"

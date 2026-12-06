@@ -328,6 +328,42 @@ func test_memory_stops_growing_past_the_history_the_stores_keep() -> void:
 	print("    past the trim: %.1f objects and %.1f KB of static memory per 1000 events (%d events); the histories hold %s events" % [per_event * 1000.0, kb_per_1000, int(events), str(sizes0)])
 
 
+## A friend's PC keeps PLAYER_HISTORY_KEEP events, the DM's seat HISTORY_KEEP: the same 7000 events, each
+## arriving over the wire (its own copy, as from JSON), cost a player's store a fraction of the DM's memory.
+func test_a_players_pc_keeps_a_shorter_history() -> void:
+	var source := StateStore.new(Modules.registry(), Modules.initial_state())
+	source.strict = false  # 7000 deep copies would only slow the test down
+	var ctx := CommandContext.new("dm", CommandContext.DM, 1_700_000_000_000)
+	var made: Array[Dictionary] = []
+	for i in 7000:
+		var cmd := Command.create(CounterModule.ADD, {"amount": 1 if i % 4 == 1 else -1}, "dm")
+		if i % 2 == 0:
+			cmd = Command.create(ChatModule.POST, {"kind": "say", "text": "Line %d of a long evening at the table." % i}, "dm")
+		var r := source.dispatch(cmd, ctx)
+		assert_true(r.ok)
+		for e: GameEvent in r.value:
+			made.append(e.to_dict())
+	var grow := func(keep: int) -> float:
+		var m0 := Performance.get_monitor(Performance.MEMORY_STATIC)
+		var replica := StateStore.new(Modules.registry(), Modules.initial_state())
+		replica.strict = false
+		replica.history_keep = keep
+		for d: Dictionary in made:
+			var one: Array[GameEvent] = [GameEvent.from_dict(d).value]
+			replica.apply_events(one)
+		var mb := (Performance.get_monitor(Performance.MEMORY_STATIC) - m0) / 1048576.0
+		assert_true(replica.history.size() <= keep + 500, "keeps %d (%d)" % [keep, replica.history.size()])
+		return mb
+	var player_mb: float = grow.call(StateStore.PLAYER_HISTORY_KEEP)
+	var dm_mb: float = grow.call(StateStore.HISTORY_KEEP)
+	assert_true(player_mb < dm_mb * 0.4, "a player's store: %.1f MB, the DM's seat: %.1f MB" % [player_mb, dm_mb])
+	var sam := ClientSession.new(StateStore.new(Modules.registry()), LoopbackTransport.new(), "Sam")
+	var dee := ClientSession.new(StateStore.new(Modules.registry()), LoopbackTransport.new(), "Dee", "key_dm")
+	assert_eq(sam.store.history_keep, StateStore.PLAYER_HISTORY_KEEP, "a player's seat keeps the short history")
+	assert_eq(dee.store.history_keep, StateStore.HISTORY_KEEP, "the DM's seat keeps the long one")
+	print("    after 7000 events: a player's store %.1f MB, the DM's seat %.1f MB (%.1f MB saved on each friend's PC)" % [player_mb, dm_mb, dm_mb - player_mb])
+
+
 func test_malformed_oversized_and_deep_messages_are_ignored_and_the_sender_stays() -> void:
 	open_table("same_pc")
 	var sam := add_friend("Sam", "same_pc")

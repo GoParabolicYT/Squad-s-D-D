@@ -143,8 +143,8 @@ func test_a_story_group_comes_in_numbered_spread_out_and_hidden() -> void:
 
 
 func test_a_creature_missing_from_the_packs_borrows_its_stand_ins_numbers() -> void:
-	var boar := {"monster": "giant_boar", "stand_in": "boar", "name": "Briar boar", "count": 1, "size": "large", "hp": 42}
-	var tok := EnemySpawner.token_for(boar, "Briar boar", Vector2(5, 5), false)
+	var boar := {"monster": "giant_boar", "stand_in": "boar", "name": "Test boar", "count": 1, "size": "large", "hp": 42}
+	var tok := EnemySpawner.token_for(boar, "Test boar", Vector2(5, 5), false)
 	assert_eq(String(tok["size"]), "large")
 	assert_eq(int((tok["hp"] as Dictionary)["max"]), 42, "the story's hit points")
 	assert_true(int(tok["speed"]) > 0, "and the stand-in's speed")

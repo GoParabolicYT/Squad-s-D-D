@@ -99,11 +99,15 @@ func connect_to(address: String, port: int, tls: TLSOptions = null) -> Result:
 
 
 func send(peer: int, text: String) -> bool:
+	return send_on(peer, text, CHANNEL_MAIN)
+
+
+func send_on(peer: int, text: String, channel: int) -> bool:
 	var p: ENetPacketPeer = _peers.get(peer)
 	if p == null:
 		return false
 	var bytes := text.to_utf8_buffer()
-	if p.send(CHANNEL_MAIN, bytes, ENetPacketPeer.FLAG_RELIABLE) != OK:
+	if p.send(clampi(channel, 0, CHANNELS - 1), bytes, ENetPacketPeer.FLAG_RELIABLE) != OK:
 		return false
 	messages_sent += 1
 	bytes_sent += bytes.size()

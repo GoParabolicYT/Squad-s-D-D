@@ -453,7 +453,9 @@ func _mine(state: Dictionary) -> String:
 
 
 const SETTING_LABELS := {"hide_monster_ac": "Hide monsters' AC", "hide_monster_rolls": "Hide monsters' rolls", "hide_monster_hp": "Hide monsters' HP",
-	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)", "auto_traits": "Apply monster traits by themselves (Relentless)"}
+	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)", "auto_traits": "Apply monster traits by themselves (Relentless)",
+	"nonlethal": "Non-lethal fight (a brawl or a bout): 0 HP knocks out"}
+const BOUT_RESTORE_ID := 100
 
 
 func _fill_settings(state: Dictionary) -> void:
@@ -466,11 +468,20 @@ func _fill_settings(state: Dictionary) -> void:
 	menu.custom_minimum_size.y = UiTokens.TARGET_MIN
 	menu.tooltip_text = "What players don't see (monsters' AC, HP and rolls: each can be shown in its panel), and whether on-hit saves roll with the attack or wait for you."
 	var pop := menu.get_popup()
-	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "auto_traits"]
+	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "auto_traits", "nonlethal"]
 	for i in keys.size():
 		pop.add_check_item(String(SETTING_LABELS[keys[i]]), i)
 		pop.set_item_checked(i, bool(CombatState.setting(state, keys[i])))
-	pop.id_pressed.connect(func(i: int) -> void: link.request(CombatModule.SETTINGS, {"key": keys[i], "value": not bool(CombatState.setting(link.state(), keys[i]))}))
+	# A bout (D4-SYS-17): everyone back as the bout found them, in one step.
+	if bool(CombatState.setting(state, "nonlethal")):
+		pop.add_separator()
+		pop.add_item("Next bout: restore everyone (HP as the bout began, knock-outs and yields cleared)", BOUT_RESTORE_ID)
+	pop.id_pressed.connect(func(i: int) -> void:
+		if i == BOUT_RESTORE_ID:
+			link.request(CombatModule.BOUT, {"op": "restore"})
+		elif i >= 0 and i < keys.size():
+			link.request(CombatModule.SETTINGS, {"key": keys[i], "value": not bool(CombatState.setting(link.state(), keys[i]))}))
+	menu.name = "TableRules"
 	settings_row.add_child(menu)
 	# The next attack: advantage or disadvantage and cover by the DM's call (then back to normal).
 	var rp := _picker(ROLL_MODES, ROLL_LABELS, roll_mode, "The next attack rolls with advantage or disadvantage by your call (on top of what the rules give). Back to normal after it.",

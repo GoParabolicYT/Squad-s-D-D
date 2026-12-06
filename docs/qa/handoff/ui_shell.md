@@ -1,8 +1,8 @@
 # Handoff: stream ui_shell
 
-Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). State as of
-2026-12-06 07:37. Items 1-9 are this stream's own; the sessions it started today each have a section under
-"Started sessions".
+Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). Final, as of
+2026-12-06 07:56, at the 08:00 stop. Items 1-9 are this stream's own; the sessions it started today each have a
+section under "Started sessions".
 
 ## Tools (run only in a mirror)
 
@@ -175,6 +175,20 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 - **State:** done. The Restyle session (below, stream ui_table) landed `ui/widgets/fix_it_menu.gd` (FixItMenu) in the
   Join box, the lobby and the pause menu; test_ui_chrome covers it.
 - **Must not break:** the 1280 x 720 fit (item 1).
+
+## Weakest spots
+
+1. **`ui/widgets/cinematic_view.gd:233`: the scale comes from the root window.** A CinematicView inside another
+   SubViewport, like cabin_demo's harness, is sized for the root's interface scale, about 2x too big there. Probably
+   harness-only, but unchecked in a real window at 100 % and 150 % (item 3). The fix is to take
+   `content_scale_factor` from `get_viewport() as Window`, else 1.0, and to add a test with a nested view.
+2. **`ui/screens/main_menu.gd`: 6 px of height to spare.** With Continue showing, the menu column is a few pixels
+   under 720. The Host and Join tiles grow to fit their words, so a longer description (another language, or a
+   wording change) makes the menu `TOO_BIG` (item 1). Only the host probe catches it; the unit tests passed when the
+   menu was 723 px tall.
+3. **`game/table/table_controller.gd` `delete_selection()`: Delete during a fight.** Deleting a monster's token
+   mid-fight leaves its combatant in the initiative order. That's sent to battle and not fixed. Deleting several
+   tokens also takes one Undo per token until table takes `token_module_batch_delete.diff` (item 6).
 
 ## Started sessions (2026-12-06)
 

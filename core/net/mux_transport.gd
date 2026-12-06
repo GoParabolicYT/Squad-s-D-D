@@ -29,6 +29,17 @@ func child_index_of(peer: int) -> int:
 	return _route[peer].x if _route.has(peer) else -1
 
 
+func send_on(peer: int, text: String, channel: int) -> bool:
+	if not _route.has(peer):
+		return false
+	var r := _route[peer]
+	if not _children[r.x].send_on(r.y, text, channel):
+		return false
+	messages_sent += 1
+	bytes_sent += text.length()
+	return true
+
+
 func send(peer: int, text: String) -> bool:
 	if not _route.has(peer):
 		return false

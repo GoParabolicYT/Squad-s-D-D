@@ -30,7 +30,7 @@ const HIDDEN_EVENT := ActionRegistry.HIDDEN_EVENT
 ## A player's fresh copy of one module's part of the table, in place of an event they may not see as it is
 ## (a module with project() but no project_event()). Far smaller than a whole snapshot: the stress campaign
 ## sent 1740 snapshots of 180 KB in ten minutes before this.
-const ROOT_EVENT := &"net.root"
+const ROOT_EVENT := ActionRegistry.ROOT_EVENT
 const DM := "dm"
 const PLAYER := "player"
 const SPECTATOR := "spectator"

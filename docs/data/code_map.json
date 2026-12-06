@@ -92,6 +92,7 @@
   "CharacterSession": "core/character/character_session.gd",
   "CharacterSheetScreen": "ui/screens/sheet/character_sheet_screen.gd",
   "CharactersScreen": "ui/screens/sheet/characters_screen.gd",
+  "ChasePanel": "ui/screens/combat/chase_panel.gd",
   "ChatModule": "core/chat/chat_module.gd",
   "ChatPanel": "ui/widgets/chat_panel.gd",
   "ChatParser": "core/chat/chat_parser.gd",
@@ -107,6 +108,7 @@
   "CodexModule": "core/story/codex_module.gd",
   "CodexPanel": "ui/screens/dm/panels/codex_panel.gd",
   "CodexTemplates": "core/story/codex_templates.gd",
+  "CombatChase": "core/combat/combat_chase.gd",
   "CombatCover": "core/combat/combat_cover.gd",
   "CombatDeskLink": "core/combat/combat_desk_link.gd",
   "CombatDice": "core/combat/combat_dice.gd",
@@ -115,6 +117,7 @@
   "CombatLink": "ui/screens/combat/combat_link.gd",
   "CombatLogView": "ui/screens/combat/combat_log_view.gd",
   "CombatModule": "core/combat/combat_module.gd",
+  "CombatObjects": "core/combat/combat_objects.gd",
   "CombatPlacement": "core/combat/combat_placement.gd",
   "CombatPresenter": "game/combat/combat_presenter.gd",
   "CombatReach": "core/combat/combat_reach.gd",
@@ -2358,6 +2361,45 @@
    "extends": "RefCounted",
    "doc": "Monster and NPC combat AI (D2-AI-01..07): plans one creature's turn as the steps a DM would take, built only from the existing commands (table.token.move, combat.attack, combat.save, combat.economy.set, combat.combatant.update, combat.condition.*, combat.ready, combat.concentration.set), so every st"
   },
+  "core/combat/combat_chase.gd": {
+   "consts": [
+    "FREE_DASHES",
+    "DASH_DC",
+    "COMPLICATION_ON",
+    "BANDS",
+    "FAR_LABEL",
+    "COMPLICATIONS"
+   ],
+   "funcs": [
+    {
+     "sig": "static chase(state: Dictionary) -> Dictionary"
+    },
+    {
+     "sig": "static is_on(state: Dictionary) -> bool"
+    },
+    {
+     "sig": "static row(state: Dictionary, id: String) -> Dictionary"
+    },
+    {
+     "sig": "static free_dashes(state: Dictionary, c: Dictionary) -> int",
+     "doc": "Free Dashes before the Constitution checks start: 3 + its Constitution modifier (at least 0)."
+    },
+    {
+     "sig": "static dash_needs_check(state: Dictionary, c: Dictionary) -> bool",
+     "doc": "Whether its next Dash needs the DC 10 Constitution check."
+    },
+    {
+     "sig": "static gap(state: Dictionary, id: String) -> int",
+     "doc": "The gap in feet to the nearest runner on the other side (-1 when there's none): ahead of a pursuer, behind"
+    },
+    {
+     "sig": "static band(gap_ft: int) -> String"
+    }
+   ],
+   "class_name": "CombatChase",
+   "extends": "RefCounted",
+   "doc": "Chases (D2-SYS-61), an optional tracker beside the order: the quarry and the pursuers each have a position along the chase (feet run since it began; the quarry starts with a head start). On its turn a runner moves its speed, or twice that with a Dash. Each can Dash freely 3 + its Constitution modifi"
+  },
   "core/combat/combat_cover.gd": {
    "consts": [
     "LEVELS",
@@ -2559,6 +2601,8 @@
     "STAND",
     "WAKE",
     "AWARD",
+    "CHASE",
+    "BOUT",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -2614,6 +2658,37 @@
    "class_name": "CombatModule",
    "extends": "RefCounted",
    "doc": "Phase 8, The Battle, as a Lantern module (register(reg) and initial(state), like CounterModule): initiative, the turn engine, attacks, saves for many targets, damage and healing, conditions with durations, monster uses, death and dying, and the combat log that every step writes.  Dice: handlers neve"
+  },
+  "core/combat/combat_objects.gd": {
+   "consts": [
+    "PRESETS",
+    "IMMUNE",
+    "LINK_COLLS"
+   ],
+   "funcs": [
+    {
+     "sig": "static preset(preset_id: String) -> Dictionary"
+    },
+    {
+     "sig": "static breakables(state: Dictionary, map_id: String) -> Array[Dictionary]",
+     "doc": "The doors and props on `map_id` an object can stand for, doors first: [{coll, id, label}]."
+    },
+    {
+     "sig": "static spec(p: Dictionary, link: Dictionary = {}, object_name: String = \"\") -> Dictionary",
+     "doc": "A combatant spec for an object from a preset (or {ac, hp, threshold, name}); `link`: {map, coll, id} of the"
+    },
+    {
+     "sig": "static check_link(state: Dictionary, raw: Variant) -> Result",
+     "doc": "A clean link ({} for none), or a failure when it names something that isn't a door or prop on that map."
+    },
+    {
+     "sig": "static break_specs(state: Dictionary, c: Dictionary) -> Array",
+     "doc": "The events that take a broken object's door or prop off the map, with what the players newly see."
+    }
+   ],
+   "class_name": "CombatObjects",
+   "extends": "RefCounted",
+   "doc": "Objects in a fight (D3-SYS-05): a door, a crate, a statue or a stretch of wall someone means to break. An object joins the order as a combatant that never takes a turn ({\"object\": true} in its spec) with an AC, hit points and an optional damage threshold (a single blow under it does nothing). Object"
   },
   "core/combat/combat_placement.gd": {
    "consts": [
@@ -2945,6 +3020,14 @@
     {
      "sig": "escape(escaper_id: String, grappler_id: String = \"\", opts: Dictionary = {}) -> Result",
      "doc": "Escaping a grapple (D2-SYS-58), the grappled creature's action: its better of Athletics and Acrobatics"
+    },
+    {
+     "sig": "chase_move(id: String, dash: bool) -> Result",
+     "doc": "A runner's turn in a chase (D2-SYS-61): its speed, or twice that with a Dash; past its free Dashes the"
+    },
+    {
+     "sig": "chase_complication(id: String) -> Result",
+     "doc": "The end of a runner's turn in a chase: a d20, and on 1-4 a complication (a d8 picks which)."
     },
     {
      "sig": "redirect(target_id: String, ally_id: String) -> Result",
@@ -4055,7 +4138,8 @@
   },
   "core/events/action_registry.gd": {
    "consts": [
-    "HIDDEN_EVENT"
+    "HIDDEN_EVENT",
+    "ROOT_EVENT"
    ],
    "funcs": [
     {
@@ -4801,6 +4885,9 @@
    "signals": [
     "sent(client_id: String, sha: String)"
    ],
+   "consts": [
+    "CHANNEL_ASSETS"
+   ],
    "vars": [
     "transport: Transport",
     "table: StateStore",
@@ -5077,6 +5164,9 @@
      "sig": "send(peer: int, text: String) -> bool"
     },
     {
+     "sig": "send_on(peer: int, text: String, channel: int) -> bool"
+    },
+    {
      "sig": "peers() -> PackedInt32Array"
     },
     {
@@ -5339,6 +5429,9 @@
      "sig": "average_delay_ms() -> float"
     },
     {
+     "sig": "send_on(peer: int, text: String, channel: int) -> bool"
+    },
+    {
      "sig": "send(peer: int, text: String) -> bool"
     },
     {
@@ -5379,6 +5472,9 @@
     {
      "sig": "child_index_of(peer: int) -> int",
      "doc": "Which child `peer` came through, or -1."
+    },
+    {
+     "sig": "send_on(peer: int, text: String, channel: int) -> bool"
     },
     {
      "sig": "send(peer: int, text: String) -> bool"
@@ -5705,6 +5801,10 @@
     {
      "sig": "send(_peer: int, _text: String) -> bool",
      "doc": "Queues `text` for `peer`. Returns false if that peer isn't connected."
+    },
+    {
+     "sig": "send_on(peer: int, text: String, _channel: int) -> bool",
+     "doc": "send() on a channel: 1 is for bulk data (table assets), which on ENet never holds up the table's own"
     },
     {
      "sig": "peers() -> PackedInt32Array"
@@ -8035,6 +8135,7 @@
     "REDO",
     "UNDO_DEPTH",
     "HISTORY_KEEP",
+    "PLAYER_HISTORY_KEEP",
     "TX_KEEP",
     "MAX_EVENTS_PER_COMMAND"
    ],
@@ -8043,6 +8144,7 @@
     "registry: ActionRegistry",
     "last_seq",
     "history: Array[GameEvent]",
+    "history_keep",
     "journal: Callable",
     "strict"
    ],
@@ -16634,6 +16736,21 @@
    "extends": "VBoxContainer",
    "doc": "The DM's enemy-AI panel in the battle (D2-AI-01, -05, -06): the battle's mode (Auto, Suggest, Manual), the mode of the creature whose turn it is (or the one picked in the order), its plan with reasons, and the buttons: Run, Run group, Hold (take over), Skip, Other target, Another idea, a profile ove"
   },
+  "ui/screens/combat/chase_panel.gd": {
+   "vars": [
+    "link: CombatLink",
+    "lead: NumberField"
+   ],
+   "funcs": [
+    {
+     "sig": "refresh(ticked: Array) -> void",
+     "doc": "Rebuilds from the state; `ticked`: the order's ticked creatures (the quarry when a chase starts)."
+    }
+   ],
+   "class_name": "ChasePanel",
+   "extends": "VBoxContainer",
+   "doc": "The DM's chase tracker (D2-SYS-61), at the foot of the Damage & effects box: start a chase with the ticked creatures fleeing; then one row per runner with its distance band to the other side, its free Dashes left, and Run / Dash / Complication / -10 ft / Out buttons. See CombatChase for the rules."
+  },
   "ui/screens/combat/combat_demo.gd": {
    "consts": [
     "SIZE",
@@ -16788,6 +16905,7 @@
    "consts": [
     "AI_PANEL",
     "SETTING_LABELS",
+    "BOUT_RESTORE_ID",
     "ROLL_MODES",
     "ROLL_LABELS",
     "COVER_MODES",
@@ -16856,7 +16974,11 @@
     "grouped_check: CheckBox",
     "hidden_check: CheckBox",
     "asleep_check: CheckBox",
+    "nonlethal_check: CheckBox",
     "lair_check: CheckBox",
+    "object_pick: OptionButton",
+    "object_link: OptionButton",
+    "objects: Array[Dictionary]",
     "pending_box: VBoxContainer",
     "start_button: Button",
     "difficulty_label: Label",
@@ -17096,7 +17218,8 @@
     "save_type: OptionButton",
     "save_half: CheckBox",
     "cond_save_ability: OptionButton",
-    "cond_save_dc: NumberField"
+    "cond_save_dc: NumberField",
+    "chase: ChasePanel"
    ],
    "funcs": [
     {
@@ -25025,14 +25148,19 @@
    "tests/unit/test_combat_auras.gd": 3,
    "tests/unit/test_combat_award.gd": 3,
    "tests/unit/test_combat_away_turn.gd": 3,
+   "tests/unit/test_combat_bouts.gd": 7,
+   "tests/unit/test_combat_chase.gd": 7,
    "tests/unit/test_combat_conditions.gd": 7,
    "tests/unit/test_combat_cover.gd": 5,
    "tests/unit/test_combat_features.gd": 4,
    "tests/unit/test_combat_grapple_escape.gd": 8,
+   "tests/unit/test_combat_intimidate.gd": 5,
    "tests/unit/test_combat_kit.gd": 0,
    "tests/unit/test_combat_log_detail.gd": 7,
    "tests/unit/test_combat_movement.gd": 3,
    "tests/unit/test_combat_net.gd": 2,
+   "tests/unit/test_combat_nonlethal.gd": 4,
+   "tests/unit/test_combat_objects.gd": 9,
    "tests/unit/test_combat_pack_tactics.gd": 4,
    "tests/unit/test_combat_parry.gd": 2,
    "tests/unit/test_combat_prop_cover.gd": 5,
@@ -25126,7 +25254,7 @@
    "tests/unit/test_monster_panel.gd": 7,
    "tests/unit/test_movement.gd": 10,
    "tests/unit/test_navgrid.gd": 13,
-   "tests/unit/test_net_stress.gd": 8,
+   "tests/unit/test_net_stress.gd": 9,
    "tests/unit/test_net_stress_big.gd": 5,
    "tests/unit/test_netbench.gd": 4,
    "tests/unit/test_npc.gd": 7,
@@ -25216,6 +25344,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1761
+  "total_test_functions": 1794
  }
 }

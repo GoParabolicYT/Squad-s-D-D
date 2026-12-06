@@ -3,23 +3,42 @@
 Story-free. The campaign's own items (which maps, which enemies, the story checks) are in the DM's private
 `campaign/plan/handoff/interiors.md`.
 
-**Status at the 08:00 stop (final pass 07:50):** all landed work is verified (test_interiors 15/15, test_interior_pack
+**Status at the 08:00 stop (final pass 07:48; QA set QO-002 verified at 07:46):** all landed work is verified (test_interiors 15/15, test_interior_pack
 6/6 and test_interior_tour 1/1 at 07:05, 0 failed; after that only the campaign's private build script changed,
 checked by its own validation and the story checker: section 1e); nothing is left only in a private copy, and this stream's test
 mirror is deleted. Open items for other streams are under each section's "Next step".
 
 **Open for the next shift (this stream):**
-- Outdoor path ends sit on a map's outer row, so arriving heroes stand at the board's edge with half the view off
-  the map. Move them 1-2 squares in, the way `step_inside()` does for doors.
 - The day-3 maps haven't been walked yet (QA order QO-006 covered day 2). Run the tour with `--chapters=d3`, in an
   already-imported copy only while disk is short.
-- Re-walk the large hall from its front doors (the tour picked the back door there).
+- Re-walk the large hall from its front doors (the tour picked the back door there). QO-006 finding #3.
+- Look at the inn's common room on screen with its 2 new lanterns (07:39; QA: "warm but dim", the brief says bright
+  indoors). If it still reads dim, raise the lamp energy in the build. QO-006 finding #2. Both walks: the tour with
+  `--maps=<map id>`, in an already-imported copy, after the orchestrator OKs one (disk).
 
 **Open for the table stream (DM-only, cosmetic):** labels of tokens or doors at the same spot draw on top of each
 other (two doors with the same hover text, a patrol of three, two stairs side by side).
 
 What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading/`, `tools/interiors/scene_kit.py`,
 `docs/INTERIORS.md`, and the campaign's private interior pack (`campaign/interiors/`, built by its own script).
+
+## Weakest spots
+
+1. **Players' network view is unit-tested only.** `InteriorModule.project_event()` and `hero_owner()`
+   (`core/interiors/interior_module.gd`) decide what each player receives when someone moves between areas, and
+   whose fog a hero's mini feeds. Their tests (`tests/unit/test_interiors.gd`, 15/15 at 07:05) run in one process.
+   They have never run with a real host and two clients. First check at the table: one player goes through a door
+   while another stays outside, and the one outside must not see the hidden room or door.
+2. **Nothing has been looked at on screen since 07:05.** That covers the four new enemy models in the pack, the inn's
+   two extra lanterns, and the 21 outdoor arrival points moved off the map edge. All are checked only by the build's
+   own validation and the story checker; the disk rule allowed no Godot run. Run
+   `tools/interiors/interior_tour.tscn` (see its header) with `--chapters=d2` in an already-imported copy.
+3. **The build's hidden assumptions** (`campaign/interiors/_tools/build_interiors.py`):
+   - `look_of()` reads the chapters of whichever interior `interior()` last set (`_CHAPTERS`). A builder that places
+     tokens before calling `interior()` would get the previous place's model.
+   - `step_inside()` and `off_the_edge()` move an arrival point onto floor without checking for a prop that blocks
+     movement or a token. At 07:46 this was checked by hand (0 of 21; two sit by rubble, which doesn't block). The
+     build should check it itself.
 
 ## How to test anything here
 
@@ -92,13 +111,21 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
   their own models. The presets were then moved one chapter at a time (07:29-07:32). While that happened, two
   chapters named different models for the same creature; one model per creature would have broken one of them.
 - **State at 07:35:** all four creatures are on their own models; seated tokens keep their seat clip; the story
-  checker shows 0 P0 and 0 `ENC-STATS`. A few count flags (P2) on labelled DM-option tokens are with QA, who accepts
-  them from the story data's encounter ids; the builder adds no reviews, and writes the reason for an extra token
-  into the interior's `dm_notes` instead.
+  checker shows 0 P0 and 0 `ENC-STATS`. `ENC-STATS` is never closed by a review: the HP must match the stat block.
+  Count flags (P2) on labelled DM-option tokens whose model id changed keep their earlier reasons, re-filed under the
+  new id at QA's request; the reason for an extra token is also written into the interior's `dm_notes`.
 - **Groups and extras:** a preset's `groups` are placed (the build can read their counts with `preset_count()`); its
   `extras` (waves, leaders, variants) are spawned by the DM later and are not pre-placed.
 - **Next step:** QA's on-screen look at the four new models (MODEL-VISUAL). One inn's common room got 2 more
   lanterns at 07:40 (QA: "warm but dim"); look at it on the next walk.
+
+## 1f. Outdoor arrivals step in off the edge (07:46)
+
+- **What:** a path or gate end on an outdoor map that sat on the map's outer row now stands one square in. The build
+  step `off_the_edge()` runs after `step_inside()`, and moves an end only onto floor.
+- **Result:** 21 ends moved, none onto a prop that blocks movement or onto a token. The portal floor check passes
+  (36 maps, 0 failing). Found by QA's area walks: half of a player's first view was off the board.
+- **Next step:** see it on the next walk.
 
 ## 1c. Screenshot tour of the pack (QA area walks)
 

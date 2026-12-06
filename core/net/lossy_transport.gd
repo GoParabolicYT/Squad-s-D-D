@@ -82,6 +82,14 @@ func average_delay_ms() -> float:
 
 # ------------------------------------------------------------------------------------------------ Transport
 
+func send_on(peer: int, text: String, channel: int) -> bool:
+	if not inner.send_on(peer, text, channel):
+		return false
+	messages_sent += 1
+	bytes_sent += text.length()
+	return true
+
+
 func send(peer: int, text: String) -> bool:
 	if not inner.send(peer, text):
 		return false

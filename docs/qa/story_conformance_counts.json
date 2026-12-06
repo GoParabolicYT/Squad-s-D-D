@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T07:42:43",
+ "generated": "2026-12-06T07:46:54",
  "days_built": 3,
  "days_outline_only": 3,
  "chapters_checked": 14,
@@ -14,31 +14,28 @@
  "npc_tokens_still_placeholder": 75,
  "npc_tokens_on_library_model": 0,
  "flags_total": 47,
- "flags_signed_off": 13,
- "flags_open": 34,
+ "flags_signed_off": 18,
+ "flags_open": 29,
  "open_by_severity": {
   "P1": 4,
-  "P2": 30
+  "P2": 25
  },
  "open_by_stream": {
   "qa": 4,
-  "story": 7,
-  "interiors": 1,
-  "monsters": 22
+  "monsters": 22,
+  "story": 3
  },
  "open_by_code": {
   "MODEL-VISUAL": 4,
-  "ENC-UNPLANNED": 4,
-  "ENC-MORE": 1,
   "NPC-PLACEHOLDER": 22,
   "DAY-OUTLINE": 3
  },
  "reviews_orphaned": 2,
  "open_by_order": {
   "QO-001": 0,
-  "QO-002": 5,
+  "QO-002": 0,
   "QO-003": 0,
-  "QO-004": 8,
+  "QO-004": 3,
   "QO-005": 4,
   "QO-006": 0,
   "QO-007": 22

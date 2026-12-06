@@ -121,7 +121,14 @@ if [ -e "$WT/.git" ]; then
   log "2/6 backup: snapshot to the worktree, commit on $BRANCH"
   bash "$LIVE/tools/dev/snapshot_to_worktree.sh" "$(cygpath -u "$MIRROR")" "$WT" "$LIVE" >> "$LOG" 2>&1
   rm -f "$WT/build_info.json"
-  (
+  # No campaign name (creature, NPC, hero sheet) in a public file: checked BEFORE the commit, because a
+  # commit kept locally would still go out with the next push (07:58: a boss's name reached the branch).
+  STORY_OK=1
+  if ! "$PY" -I "$LIVE/tools/release/story_name_scan.py" "$(cygpath -w "$LIVE")" "$(cygpath -w "$WT")" >> "$LOG" 2>&1; then
+    STORY_OK=0
+    log "story names found in public files (paths in the log): not committed, not pushed"
+  fi
+  [ $STORY_OK = 1 ] && (
     cd "$WT" || exit 2
     cur="$(git rev-parse --abbrev-ref HEAD)"
     if [ "$cur" != "$BRANCH" ]; then git checkout -q -B "$BRANCH" >> "$LOG" 2>&1; fi
@@ -137,7 +144,8 @@ if [ -e "$WT/.git" ]; then
   )
   COMMIT="$(git -C "$WT" rev-parse --short HEAD 2>/dev/null)"
   COMMIT_NOTE="commit $COMMIT"
-  if [ $NO_PUSH = 0 ]; then
+  [ $STORY_OK = 1 ] || COMMIT_NOTE="NOT committed (story names in public files; last commit $COMMIT)"
+  if [ $NO_PUSH = 0 ] && [ $STORY_OK = 1 ]; then
     # The gate's own privacy checks (personal paths, user name, emails, .fbx, big files, campaign/, path length),
     # without its slow rows (oracle, Poly Haven API).
     HYGJ="$(cygpath -m "$TEMP")/publish_hygiene.json"

@@ -5,7 +5,7 @@ extends SceneTree
 ## Headless, on a private copy (never the live folder):
 ##
 ##   Godot --headless --path <copy> --script res://tools/perf/scene_census.gd -- --cabin [--top=25]
-##   Godot --headless --path <copy> --script res://tools/perf/scene_census.gd -- --scene=res://x.tscn [--top=25]
+##   Godot --headless --path <copy> --script res://tools/perf/scene_census.gd -- --scene=res://x.tscn [--top=25] [--frames=30]
 ##
 ## --cabin builds the main menu's cabin (CabinScene) and waits for it to finish loading (up to 120 s).
 ## Prints CENSUS {json}: totals, the top meshes (node, mesh file, triangles, instances, shadow), the top
@@ -40,7 +40,7 @@ func _run(opts: Dictionary) -> void:
 		if ps != null:
 			root_node = ps.instantiate()
 			root.add_child(root_node)
-			for _i in 30:
+			for _i in int(opts.get("frames", "30")):
 				await process_frame
 	if root_node == null:
 		print("CENSUS {\"error\": \"nothing to count\"}")
@@ -135,6 +135,8 @@ func _textures_of(m: Material, textures: Dictionary) -> void:
 			var v: Variant = sm.get_shader_parameter(StringName(u["name"]))
 			if v is Texture2D:
 				_add_tex(v as Texture2D, textures)
+			elif v is TextureLayered:
+				_add_layered(v as TextureLayered, textures)
 	if m != null and m.next_pass != null:
 		_textures_of(m.next_pass, textures)
 
@@ -147,6 +149,17 @@ func _add_tex(tex: Texture2D, textures: Dictionary) -> void:
 	# estimate: 1 byte a pixel (BC7/BC5/BC3) with mipmaps; files imported lossless or uncompressed cost 4x
 	textures[tex.get_instance_id()] = {"file": tex.resource_path, "size": "%dx%d" % [w, h], "px": w * h,
 		"est_mb": snappedf(w * h * 4.0 / 3.0 / 1048576.0, 0.1)}
+
+
+## Texture arrays and 3D-like layered textures (terrain layers): size x layers.
+func _add_layered(tex: TextureLayered, textures: Dictionary) -> void:
+	if tex == null or textures.has(tex.get_instance_id()):
+		return
+	var w := tex.get_width()
+	var h := tex.get_height()
+	var n := tex.get_layers()
+	textures[tex.get_instance_id()] = {"file": tex.resource_path, "size": "%dx%d x%d layers" % [w, h, n], "px": w * h * n,
+		"est_mb": snappedf(w * h * n * 4.0 / 3.0 / 1048576.0, 0.1)}
 
 
 func _short_path(n: Node) -> String:

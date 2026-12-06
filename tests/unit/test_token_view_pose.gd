@@ -78,9 +78,9 @@ static func seated_model() -> Node3D:
 func _token(pose: String) -> TokenView:
 	var tv := TokenView.new()
 	holder.add_child(tv)
-	tv.setup({"id": "grik", "name": "Grik", "x": 2.5, "y": 2.5, "pose": pose}, TableGrid.default_grid(), null)
+	tv.setup({"id": "boss", "name": "Seated boss", "x": 2.5, "y": 2.5, "pose": pose}, TableGrid.default_grid(), null)
 	var inst := seated_model()
-	tv._replace_model(func() -> void: tv._build_model_node(inst, "res://tests/no_such_dir/grik.glb", null))
+	tv._replace_model(func() -> void: tv._build_model_node(inst, "res://tests/no_such_dir/boss.glb", null))
 	return tv
 
 

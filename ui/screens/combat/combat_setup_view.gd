@@ -23,7 +23,12 @@ var count_field: NumberField
 var grouped_check: CheckBox
 var hidden_check: CheckBox
 var asleep_check: CheckBox
+var nonlethal_check: CheckBox
 var lair_check: CheckBox
+var object_pick: OptionButton
+var object_link: OptionButton
+## Objects to break (D3-SYS-05), as CombatObjects specs.
+var objects: Array[Dictionary] = []
 var pending_box: VBoxContainer
 var start_button: Button
 var difficulty_label: Label
@@ -142,6 +147,43 @@ func _build() -> void:
 	lair_check.toggled.connect(func(_on: bool) -> void: _refresh_pending())
 	lair_check.visible = not adding or CombatState.in_order(link.store.state).filter(func(c: Dictionary) -> bool: return bool(c.get("lair", false))).is_empty()
 	mid.add_child(lair_check)
+	# Something to break (D3-SYS-05): a door, a crate, a wall. One on the map leaves it when broken.
+	var obj_row := HFlowContainer.new()
+	obj_row.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
+	mid.add_child(obj_row)
+	var preset_ids: Array = []
+	var preset_labels: Array = []
+	for p: Dictionary in CombatObjects.PRESETS:
+		preset_ids.append(String(p["id"]))
+		preset_labels.append("%s (AC %d, %d HP%s)" % [p["name"], int(p["ac"]), int(p["hp"]), (", threshold %d" % int(p["threshold"])) if int(p["threshold"]) > 0 else ""])
+	object_pick = CombatUi.option(preset_ids, preset_labels)
+	object_pick.name = "ObjectPreset"
+	object_pick.fit_to_longest_item = false
+	object_pick.clip_text = true
+	object_pick.custom_minimum_size.x = 220
+	object_pick.tooltip_text = "Something to break: a door, a crate, a wall. Its AC and hit points follow the rules for objects (by material and size)."
+	obj_row.add_child(object_pick)
+	var spots: Array = [{}]
+	var spot_labels: Array = ["Not on the map"]
+	for b: Dictionary in CombatObjects.breakables(link.store.state, link.board_map()):
+		spots.append(b)
+		spot_labels.append(String(b["label"]))
+	object_link = CombatUi.option(spots, spot_labels)
+	object_link.name = "ObjectLink"
+	object_link.fit_to_longest_item = false
+	object_link.clip_text = true
+	object_link.custom_minimum_size.x = 180
+	object_link.tooltip_text = "The door or prop on the map it is: when it breaks, that leaves the map and the way is open."
+	object_link.visible = spots.size() > 1
+	obj_row.add_child(object_link)
+	var add_obj := CombatUi.button("Add an object", &"FlatButton", _add_object, "It joins the order but never takes a turn. Tick it in the order to attack it.")
+	add_obj.name = "AddObject"
+	obj_row.add_child(add_obj)
+	if not adding:
+		nonlethal_check = CheckBox.new()
+		nonlethal_check.text = "Non-lethal fight (a brawl or a bout)"
+		nonlethal_check.tooltip_text = "Whoever drops to 0 HP is knocked out, not killed; heroes are stable at once. Also in the Table rules menu during the fight."
+		mid.add_child(nonlethal_check)
 	var add := CombatUi.button("Add to the fight", &"", _add_pending, "Or double-click a monster.")
 	add.name = "AddMonster"
 	mid.add_child(add)
@@ -257,6 +299,28 @@ func _add_pending() -> void:
 	_refresh_pending()
 
 
+func _add_object() -> void:
+	var p := CombatObjects.preset(String(CombatUi.picked(object_pick)))
+	if p.is_empty():
+		return
+	var b: Variant = CombatUi.picked(object_link) if object_link.visible else {}
+	var lk := {}
+	var label := ""
+	if b is Dictionary and not (b as Dictionary).is_empty():
+		lk = {"map": link.board_map(), "coll": String((b as Dictionary)["coll"]), "id": String((b as Dictionary)["id"])}
+		label = String((b as Dictionary)["label"])
+	var spec := CombatObjects.spec(p, lk)
+	spec["where"] = label  # shown in the list only
+	objects.append(spec)
+	_refresh_pending()
+
+
+func _remove_object(idx: int) -> void:
+	if idx >= 0 and idx < objects.size():
+		objects.remove_at(idx)
+	_refresh_pending()
+
+
 func _refresh_pending() -> void:
 	if pending_box == null:
 		return
@@ -291,6 +355,16 @@ func _refresh_pending() -> void:
 		n += c
 	if lair_check != null and lair_check.button_pressed:
 		pending_box.add_child(CombatUi.label("◈  Lair actions (initiative 20)"))
+	for i in objects.size():
+		var o: Dictionary = objects[i]
+		var orow := CombatUi.row()
+		var where := String(o.get("where", ""))
+		var ol := CombatUi.label("Object: %s · AC %d, %d HP%s" % [o["name"], int(o["ac"]), int(o["hp"]), (" · " + where) if not where.is_empty() else ""], &"", true)
+		ol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		orow.add_child(ol)
+		orow.add_child(CombatUi.button("✕", &"FlatButton", _remove_object.bind(i), "Take it out"))
+		pending_box.add_child(orow)
+		n += 1
 	if n == 0:
 		pending_box.add_child(CombatUi.label("Tick the party and add monsters.", &"Muted", true))
 	start_button.disabled = n == 0
@@ -367,6 +441,10 @@ func specs() -> Array:
 			out.append(spec)
 	if lair_check != null and lair_check.button_pressed:
 		out.append(CombatRunner.lair_spec())
+	for o: Dictionary in objects:
+		var spec := o.duplicate(true)
+		spec.erase("where")
+		out.append(spec)
 	# Number monsters of the same kind on from each other ("Goblin 1..3", then "Goblin 4").
 	var seen := {"combat": {"combatants": CombatState.combatants(state).duplicate()}}
 	var k := 0
@@ -490,7 +568,8 @@ func _start() -> void:
 	if adding:
 		r = link.check(link.runner.add(list))
 	else:
-		r = link.check(link.runner.start(list, name_field.text.strip_edges() if name_field != null else ""))
+		var rules := {"nonlethal": true} if nonlethal_check != null and nonlethal_check.button_pressed else {}
+		r = link.check(link.runner.start(list, name_field.text.strip_edges() if name_field != null else "", rules))
 	if r.ok:
 		pending.clear()
 		started.emit()

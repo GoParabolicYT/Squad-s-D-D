@@ -49,8 +49,21 @@ runs move a hero every 30 frames during the 900 measured frames (QA's soak rhyth
 | Dice board | before | 7210 | 2975 | 5.8 / 11.3 / 12.7 / 32.0 | 5.2 / 9.8 | 0.7 / 0.9 | 273 | 1589 (1412) | 0 |
 | | after (07:22-07:25, two runs) | 5968-6321 | 3005-3024 | 6.2 / 6.8-6.9 / 7.1 / 7.3-12.1 | 5.8 / 6.4-6.5 | 0.6 / 0.7 | 275 | 1720 (1535) | **0** |
 | Cabin main menu, 4K borderless, native + FSR Quality | after (05:43) | boot 23.6 s | 3558 | 8.1 / 9.7 / 11.1 / 169.7 | 7.5 / 7.8 | 4.2 / 6.1 | 2892 | 3300 (2639) | 4 |
-| Cabin main menu, 4K, **true native** (cabin 2715x1358 internal) | 07:19 | 9546 | 5947 | 16.3 / 17.3 / 18.3 / 45.7 | **15.7 / 16.2** | 4.0 / 6.1 | 3040 | **5106 (3752)** | 3 |
+| Cabin main menu, 4K, **true native** (cabin 2715x1358 internal), code of ~06:55 with three oaks | 07:19 | 9546 | 5947 | 16.3 / 17.3 / 18.3 / 45.7 | 15.7 / 16.2 | 4.0 / 6.1 | 3040 | 5106 (3752) | 3 |
+| Cabin main menu, 4K, true native, code of 07:29 (oaks off) | 07:30 | 4535-5610 | 3792-4633 | 14.0-14.1 / 14.2-14.5 / 14.4-14.8 / 18.1-32.7 | **13.5 / 13.7-14.0** | 2.9-3.7 / 4.1-4.6 | 3008 | **4407-4663 (3464)** | 0 |
 | Cabin main menu, 4K borderless, Resolution 1080p | after | | 2451 | 6.7 / 9.7 / 10.8 / 12.5 | 5.2 / 5.5 | 3.9 / 6.5 | 2892 | 3558 (2446) | 0 |
+
+**Re-measured 08:05-08:07 with the 07:29 code, on a quiet machine (3 Godot processes, the cleanest runs of the
+night), a hero moved every 30 frames:**
+
+| Scene | Build (ms) | Worst loading frame (ms) | Frame p50 / p95 / p99 / max (ms) | GPU p50 / p95 (ms) | Render CPU p50 / p95 (ms) | Draws | Primitives | VRAM MB (textures) | Move dispatch p50 / p95 (ms) | Frames > 33 ms |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Sample table | 2048 | 1951 | 5.4 / 5.5 / 5.7 / 6.5 | 5.0 / 5.1 | 0.8 / 1.2 | 683 | 2.7 M | 1781 (1285) | 1.5 / 2.2 | 0 |
+| Crowd | 1529 | 1448 | 6.0 / 6.2 / 8.4 / 10.0 | 5.6 / 5.7 | 1.5 / 1.9 | 1170 | 6.8 M | 2259 (1350) | 2.1 / 2.6 | 0 |
+| Tavern ground floor | 2178 (+8.8 s map stage) | 2060 | 8.4 / 8.7 / 10.2 / 19.0 | 8.1 / 8.2 | 2.3 / 3.0 | 3650 | 11.9 M | 2875 (1921) | 3.3 / 3.8 | 0 |
+
+The tavern now draws 11.9 M primitives and holds 2.9 GB (1.9 GB before): new content since 05:50, still in budget
+except its draw calls (PERF-005, PERF-010).
 
 The overland after-runs show the world stream's new map (702 k instanced trees and clumps in 8120 MultiMeshes, 12
 distinct meshes): GPU halved and draws down 45 % while it got far richer; its textures grew 636 -> 2803 MB (still
@@ -61,7 +74,9 @@ started (it encodes a PNG on the main thread); the probe now uses `--png`.
 The true-native menu: between 05:43 and 07:19 the cabin also grew from 1.78 M to 6.03 M primitives drawn a frame
 (shadow passes included), 120 -> 297 MB of mesh buffers and 2639 -> 3752 MB of textures (new cabin content), while
 its 3D went from 1810x905 to 2715x1358 internal pixels (x2.25, the true-native change). GPU 7.5 -> 15.7 ms is both
-together; PERF-016 splits it. Runs that overlapped another program on the GPU (QA's pose check, a second probe)
+together. `scene_census.gd` found the primitives: three library oaks outside the window (1.1-1.6 M triangles
+each, PERF-017), which the cabin turned off at 07:02. With them off (07:30): 2.0 M primitives, GPU 13.5 ms, VRAM
+4.4-4.7 GB; the rest of the rise over 7.5 ms is the 2.25x pixels (effects split in PERF-016). Runs that overlapped another program on the GPU (QA's pose check, a second probe)
 gave 69-141 ms and are not used: a GPU logger (`nvidia-smi pmon`) now runs beside each batch to catch that.
 
 Notes. The tavern's two after-runs differ by ~3 ms p50 (20 vs 21 other Godot processes; the second ran while an
@@ -112,7 +127,12 @@ quality for the heroes' colour and metal/rough, BC5 for normal maps, BC1 for wor
 | Asset-store models and props (assets/hq/polyhaven, new at 05:30) | 157 written | assets/hq + world all resident: 8411 -> 5188 MB (Lossless would be ~28.7 GB for the 600 Poly Haven files) |
 | Campaign monsters | 63 | 1248 -> 208 MB |
 
-Measured in scenes (whole process VRAM, after vs before): crowd 2814 -> 1815-1871 MB, sample table 2443 -> 1649 MB, tavern 2547 -> 1914 MB; textures alone 2550 -> 1348 MB in the crowd. The heaviest scene measured is the cabin menu: 3.3-3.6 GB at 05:43, **5.1 GB at 07:19** after its new content (PERF-016), under the 6 GB target at High but near the 5.5 GB peak budget for 8 GB cards. Overland 3.7-3.9 GB, clearing 1.7 GB, dice 1.7 GB.
+Measured in scenes (whole process VRAM, after vs before): crowd 2814 -> 1815-1871 MB, sample table 2443 -> 1649 MB, tavern 2547 -> 1914 MB; textures alone 2550 -> 1348 MB in the crowd. The heaviest scene measured is the cabin menu: 3.3-3.6 GB at 05:43, 5.1 GB at 07:19 with three library oaks outside the window, **4.4-4.7 GB at 07:30** with them off (PERF-016, -017), under the 6 GB target at High but near the 5.5 GB peak budget for 8 GB cards. Overland 3.7-3.9 GB, clearing 1.7 GB, dice 1.7 GB.
+
+**Close-up check (07:58):** the table demo's hero pose close-ups at 4K (`--render`), before the policy (03:35) and
+after it (07:58), compared at 1:1: faces, hair, armour engraving and feathers are as sharp as before. BC7 colour and
+BC5 normals show no blocking or banding. The fog change was checked the same way on the buildings demo's angles
+sheet (dusk and night read better; dawn is unchanged).
 
 ## Spike source: the 33-41 ms frames QA's soak saw
 

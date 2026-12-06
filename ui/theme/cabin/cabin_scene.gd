@@ -132,7 +132,8 @@ func _ready() -> void:
 		# the night view's and the dice's too, is made here on the main thread, one build step a frame. (A dice
 		# warm-up on a worker thread once hung the boot with the full assets: the main thread waited on it.)
 		for p: String in _loading:
-			ResourceLoader.load_threaded_request(p, "", true)
+			# No sub-threads: with them 4.7.2 leaks a load token per sub-resource (PERF-018, the exit leak).
+			ResourceLoader.load_threaded_request(p, "", false)
 		set_process(true)
 	else:
 		_build()

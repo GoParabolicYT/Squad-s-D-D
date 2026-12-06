@@ -559,6 +559,11 @@ func stats() -> Dictionary:
 ## its scripts are loaded by path and the step is skipped quietly without them. WorldSecrets.read() looks in
 ## the DM's user data first, then res://. The table never leaves the DM's PC: OverlandModule projects per player.
 func _give_overland_reveals() -> void:
+	_give_world_reveals()
+	OverlandSecrets.host_setup(host.store)  # the world's DM-only reveals: its reveal table, and what the party already knows (once)
+
+
+func _give_world_reveals() -> void:
 	const SECRETS := "res://world/scripts/world_secrets.gd"
 	const DATA := "res://world/scripts/world_data.gd"
 	if not ResourceLoader.exists(SECRETS) or not ResourceLoader.exists(DATA):

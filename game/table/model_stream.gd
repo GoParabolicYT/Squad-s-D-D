@@ -24,7 +24,8 @@ static func request(path: String) -> void:
 	if not ResourceLoader.exists(path):
 		_failed[path] = true
 		return
-	if ResourceLoader.load_threaded_request(path, "", true) == OK:
+	# No sub-threads: with them 4.7.2 leaks a load token per sub-resource (PERF-018, the exit leak).
+	if ResourceLoader.load_threaded_request(path, "", false) == OK:
 		_asked[path] = true
 	else:
 		_failed[path] = true

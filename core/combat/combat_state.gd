@@ -33,7 +33,10 @@ const KINDS: Array[String] = ["pc", "monster", "npc"]
 ## instead of rolling with the attack.
 ## auto_traits: monster traits that change the numbers apply by themselves (a boar's Relentless keeps it at 1 HP);
 ## off, the DM applies them by hand.
-const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false, "auto_traits": true}
+## nonlethal: a brawl or a bout (D2-ENC-10, D4-SYS-17): whoever drops to 0 HP is knocked out, not killed; a hero
+## is stable at once (no death saves, no blow past 0 HP).
+const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false, "auto_traits": true,
+	"nonlethal": false}
 
 
 static func blank() -> Dictionary:
@@ -248,7 +251,10 @@ static func defenses(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Di
 	var resist: Array = (st.get("damage_resistances", []) as Array).duplicate()
 	for e: Variant in Effects.values(effects(state, c), "damage", "resist", {}):
 		resist.append(e)
-	return {"resist": resist, "immune": st.get("damage_immunities", []), "vulnerable": st.get("damage_vulnerabilities", [])}
+	var immune: Array = (st.get("damage_immunities", []) as Array).duplicate()
+	if bool(c.get("object", false)):
+		immune.append_array(CombatObjects.IMMUNE)  # a door or a crate shrugs off poison and psychic damage
+	return {"resist": resist, "immune": immune, "vulnerable": st.get("damage_vulnerabilities", [])}
 
 
 ## The spell a creature is concentrating on ("" when none).

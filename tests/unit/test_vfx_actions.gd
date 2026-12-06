@@ -104,15 +104,15 @@ func test_high_level_spells_and_big_monsters_have_their_own_looks() -> void:
 	assert_eq(String(vfx.look_for("Hold Monster")["kind"]), "condition_apply")
 	assert_eq(String(vfx.look_for("Wall of Fire")["at"]), "front")
 	assert_eq(String(vfx.look_for("Power Word Stun")["kind"]), "condition_apply")
-	# Homebrew legendary monsters (Thornmaw, Gorum, Stormwing...) name their attacks plainly: the table has the
-	# ones the SRD files lack, and "Thornmaw's Tail" finds the SRD's "Tail".
+	# Homebrew legendary monsters name their attacks plainly: the table has the
+	# ones the SRD files lack, and "Beast King's Tail" finds the SRD's "Tail".
 	assert_eq(String(vfx.look_for("Wing Attack (Costs 2 Actions)")["at"]), "caster")
 	assert_eq(String(vfx.look_for("Thunderous Roar")["damage_type"]), "thunder")
 	assert_eq(String(vfx.look_for("Trample")["kind"]), "melee_hit")
 	assert_eq(String(vfx.look_for("Frost Breath")["kind"]), "cone")
 	if not VfxActions.new(vfx.library).srd_loaded():
 		return
-	assert_eq(String(vfx.look_for("Thornmaw's Tail")["kind"]), "melee_hit")
+	assert_eq(String(vfx.look_for("Beast King's Tail")["kind"]), "melee_hit")
 	assert_eq(String(vfx.look_for("Gore")["weapon"]), "piercing")
 	var breath := vfx.look_for("Lightning Breath (Recharge 5-6)")
 	assert_eq(String(breath["kind"]), "line")

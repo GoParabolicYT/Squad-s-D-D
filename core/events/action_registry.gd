@@ -28,10 +28,16 @@ var _ambient: Dictionary[StringName, bool] = {}  # Phase 3: chatter that undo an
 ## Phase 3 spoiler firewall: every registry knows the placeholder a player is sent instead of an event
 ## they may not see (core/net/visibility.gd). It changes nothing; it only keeps the sequence numbers.
 const HIDDEN_EVENT := &"net.hidden"
+## ...and the fresh copy of one module's part of the table a player is sent instead of an event that module
+## doesn't project itself (core/net/visibility.gd): it sets those roots, and Undo and Redo step over it.
+const ROOT_EVENT := &"net.root"
 
 
 func _init() -> void:
 	_reducers[HIDDEN_EVENT] = _reduce_nothing
+	_reducers[ROOT_EVENT] = _reduce_roots
+	_describers[ROOT_EVENT] = _describe_roots
+	_ambient[ROOT_EVENT] = true
 
 
 func command(type: StringName, handler: Callable) -> ActionRegistry:
@@ -104,3 +110,31 @@ func event_types() -> Array[StringName]:
 
 static func _reduce_nothing(_state: Dictionary, _e: GameEvent) -> PackedStringArray:
 	return PackedStringArray()
+
+
+## What the table's log says for net.root: nothing about what changed, just that it's current.
+static func _describe_roots(_e: GameEvent) -> String:
+	return "The table caught up."
+
+
+## net.root: payload {"roots": {"story/notes": {...}, ...}} replaces each of those parts of the state.
+static func _reduce_roots(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	var touched := PackedStringArray()
+	var roots: Variant = e.payload.get("roots", {})
+	if not (roots is Dictionary):
+		return touched
+	for path: Variant in roots:
+		var value: Variant = (roots as Dictionary)[path]
+		var parts := str(path).split("/", false)
+		if parts.is_empty():
+			continue
+		var node := state
+		for i in range(parts.size() - 1):
+			var next: Variant = node.get(parts[i])
+			if not (next is Dictionary):
+				next = {}
+				node[parts[i]] = next
+			node = next
+		node[parts[parts.size() - 1]] = (value as Dictionary).duplicate(true) if value is Dictionary else {}
+		touched.append(str(path))
+	return touched

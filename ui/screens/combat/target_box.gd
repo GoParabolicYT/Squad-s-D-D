@@ -21,6 +21,7 @@ var save_type: OptionButton
 var save_half: CheckBox
 var cond_save_ability: OptionButton
 var cond_save_dc: NumberField
+var chase: ChasePanel
 
 
 func _init(combat_link: CombatLink) -> void:
@@ -120,6 +121,9 @@ func _init(combat_link: CombatLink) -> void:
 	var roll := CombatUi.button("Roll saves", &"PrimaryButton", _save, "Every target rolls (shown one by one in the log); the damage is rolled once.")
 	roll.name = "RollSaves"
 	add_child(roll)
+	add_child(HSeparator.new())
+	chase = ChasePanel.new(link)
+	add_child(chase)
 
 
 static func _ability_labels() -> Array:
@@ -136,6 +140,8 @@ func set_targets(ids: Array) -> void:
 	for t: Variant in targets:
 		names.append(CombatState.name_of(state, String(t)))
 	who.text = ("Targets: " + ", ".join(names)) if not names.is_empty() else "Tick creatures in the order to act on them."
+	if chase != null:
+		chase.refresh(targets)
 
 
 func _need_targets() -> bool:

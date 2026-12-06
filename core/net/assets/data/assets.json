@@ -12,10 +12,10 @@
   "max_queue": 64
  },
  "transfer": {
-  "chunk_bytes": 65536,
-  "peer_bytes_per_s": 1048576,
-  "total_bytes_per_s": 4194304,
-  "burst_bytes": 262144,
+  "chunk_bytes": 16384,
+  "peer_bytes_per_s": 196608,
+  "total_bytes_per_s": 393216,
+  "burst_bytes": 65536,
   "stall_ms": 10000,
   "resend_ms": 1000,
   "max_tries": 5,

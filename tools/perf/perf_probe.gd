@@ -128,6 +128,19 @@ func _run() -> void:
 		last = now
 		if i == 60:
 			_window()  # again: scenes and the settings service may resize or re-cap meanwhile
+	# --drop=res://path/script.gd:var  empties a static cache once built (what would the scene cost without it?)
+	if _opts.has("drop"):
+		var spec := String(_opts["drop"]).rsplit(":", true, 1)
+		var holder := load(spec[0]) as Script if spec.size() == 2 else null
+		if holder != null:
+			_result["texture_mb_before_drop"] = snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1)
+			var cache: Variant = holder.get(spec[1])
+			if cache is Dictionary:
+				(cache as Dictionary).clear()
+			elif cache is Array:
+				(cache as Array).clear()
+			for _i in 30:
+				await get_tree().process_frame
 	_result["pipelines_by_kind_loading"] = _pipelines_by_kind()
 	_result["worst_frame_loading_ms"] = snappedf(maxf(worst_load, worst_settle), 0.01)
 	_result["frames_over_50ms_loading"] = long_frames

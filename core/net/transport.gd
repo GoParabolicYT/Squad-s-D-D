@@ -21,6 +21,12 @@ func send(_peer: int, _text: String) -> bool:
 	return false
 
 
+## send() on a channel: 1 is for bulk data (table assets), which on ENet never holds up the table's own
+## messages on channel 0. Transports without channels just send it.
+func send_on(peer: int, text: String, _channel: int) -> bool:
+	return send(peer, text)
+
+
 func peers() -> PackedInt32Array:
 	return PackedInt32Array()
 

@@ -68,3 +68,17 @@ of 'is' is a previously freed instance"), which is logged when the game table op
 07:25: setup_form's dropdown minimum is now 220 px, the same as HostSetupScreen.CHOICE_MIN_WIDTH, so test_ui_chrome is 20/20. My two teleport actions were renamed to the names above, so test_action_catalog is 10/10.
 07:26: help ids set from ux's guides: world.teleport_to_spot, world.send_selected_to_spot, and world.focus_everyone (Focus everyone here and Release the focus). test_action_catalog 10/10.
 07:44: tests/framework/test_runner.gd: _ErrorCounter._log_error skips errors from "rendering/dummy/" (the headless stand-in renderer keeps no materials; the real renderer's errors come from renderer_rd and still count). It compiles; test_app_boot's own 5 tests pass. Verification with --with=assets,world,showcase (test_table_dm_panel, test_token_shared_model, test_app_boot) is running in mirror "dummyfix"; the result is below if it finished before 08:00.
+07:52: verified in mirror "dummyfix" (--with=assets,world,showcase): test_table_dm_panel 2/2, test_token_shared_model 6/6, test_app_boot 5/5.
+
+## Weakest spots
+
+1. **The new network paths are only lightly proven:** coalesced resyncs (T1) and checksums (T8), in `core/net/host_session.gd` (`_resync_due`, `SUM_EVERY`) and `core/net/client_session.gd` (`_check_sum`). They're covered by test_online, test_services and the 7-process rehearsal, but not by a long soak under bots. If the host's projected `checksum()` and a player's `replica_checksum()` ever disagreed for the same state, every 50th batch would trigger a silent full sync (a quiet bandwidth leak, not a crash). First thing to run: QA's net soak (`tools/qa/soak.ps1 -Target net`), watching for "out of sync at #" lines.
+2. **Two kinds of action-tree entries have no automated tests**, in `ui/screens/powers/powers_actions.gd`:
+   - teleport, focus and release (they call interiors' TELEPORT, FOCUS and RELEASE commands);
+   - Back up now and Restore a backup… (they call the Vault).
+
+   They're compile-checked and test_action_catalog-checked only. "Put one hero on a spot…" reads the selected tokens on the shown map, so moving heroes to another map relies on the DM switching maps after selecting them. Next: a loopback test (5 heroes on two maps, then all to one spot) and a click-through on the real table.
+3. **The sky and enemies are story-data driven and match by name:**
+   - `core/powers/sky_story.gd` applies a place's sky only when the map's id or name contains one of `campaign/encounters/sky.json`'s match words; a map named differently keeps its own look until the DM sets one.
+   - Time flow moves map clocks without moving the calendar (they drift until the DM moves the calendar).
+   - In `core/powers/enemy_spawner.gd`, creatures missing from the packs (giant boar, saber-toothed tiger, cult fanatic, one named boss) spawn with stand-in stats. Combat links stat blocks by token name (`CombatRunner.guess_monster`, battle's), so a story-named boar or a named boss need the DM to pick the stat block in combat setup until battle adds a `monster` field on tokens.

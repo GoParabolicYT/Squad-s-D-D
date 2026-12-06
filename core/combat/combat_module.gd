@@ -16,7 +16,8 @@ extends RefCounted
 ## COMMANDS (DM unless noted; ids are combatant ids)
 ##   combat.start          {combatants: [spec], name?, settings?}   spec: {name?, monster? (SRD id), character?, token?:
 ##                         {map, id}, owner?, hidden?, hp?, init, init_text?, tiebreak?, group?, ac?, lair?}
-##                         lair: true makes the lair's row (initiative 20, losing ties)
+##                         lair: true makes the lair's row (initiative 20, losing ties); object: true, threshold?,
+##                         link? {map, coll ("props" | "walls"), id}: a door, prop or wall to break (CombatObjects)
 ##   combat.end            {}
 ##   combat.combatant.add  {combatants: [spec]}             mid-fight
 ##   combat.combatant.remove {id}
@@ -108,6 +109,16 @@ const WAKE := &"combat.wake"
 ## The fight's XP (D3-SYS-13), once it's over: the defeated monsters' XP split over the heroes who fought, through
 ## character.xp.award, in one step with the fight's "xp_awarded" mark (one Undo takes both back). {}
 const AWARD := &"combat.award_xp"
+## Chases (D2-SYS-61, CombatChase): {op: "start", quarry: [ids], pursuers?: [ids] (default: everyone else still
+## up), lead?: ft (30)} | {op: "move", id, dash?: bool, roll?: the DC 10 Constitution check once the free Dashes
+## are spent} | {op: "shift", id, ft} (a complication's gain or loss) | {op: "complication", id, roll: d20, pick:
+## d8} | {op: "drop", id} (caught, or gives up) | {op: "end"}.
+const CHASE := &"combat.chase"
+## Bouts (D4-SYS-17), in a non-lethal fight: {op: "yield", id} (the DM, or whoever plays it) | {op: "ring_out", id}
+## (the DM) take a combatant out of the bout, and the turn engine passes it by; {op: "back", id} brings it back in;
+## {op: "restore"} (the DM) puts everyone back as the bout found them ("bout_hp", noted when it went non-lethal):
+## hit points, no knock-outs, nobody out, ready for the next bout.
+const BOUT := &"combat.bout"
 const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
@@ -120,7 +131,7 @@ const MAX_TARGETS := 40
 const MAX_NAME := 48
 const MAX_LOG := 2000
 const HP_VISIBILITY: Array[String] = ["dm", "owner", "party", "all"]
-const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check", "auto_traits"]
+const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check", "auto_traits", "nonlethal"]
 const ECONOMY_KEYS: Array[String] = ["action", "bonus_action", "reaction", "movement", "object_interaction", "attacks_left"]
 
 
@@ -133,7 +144,7 @@ static func register(reg: ActionRegistry) -> void:
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
 		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard, CAST: _h_cast,
-		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award,
+		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award, CHASE: _h_chase, BOUT: _h_bout,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -458,6 +469,25 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 		rec["init_text"] = "Lair actions happen on initiative 20, after anyone else on 20."
 		if name.is_empty():
 			name = "Lair actions"
+	# An object to break (D3-SYS-05): a door, a crate, a wall. It never takes a turn; at 0 HP it breaks.
+	if bool(spec.get("object", false)) and chr.is_empty() and mid.is_empty():
+		var lk := CombatObjects.check_link(state, spec.get("link"))
+		if not lk.ok:
+			return lk
+		if _int(spec, "hp") <= 0:
+			return Result.fail(&"no_hp", "Give the object its hit points.")
+		rec["object"] = true
+		rec["kind"] = "npc"
+		rec["threshold"] = clampi(_int(spec, "threshold"), 0, 100)
+		if not (lk.value as Dictionary).is_empty():
+			rec["link"] = lk.value
+		rec["init"] = 0
+		rec["init_text"] = "An object: it never takes a turn."
+		rec["tiebreak"] = -2000
+		rec["dex"] = 1
+		rec["speed"] = 0
+		if name.is_empty():
+			name = "Object"
 	rec["name"] = name if not name.is_empty() else "Combatant"
 	if bool(spec.get("asleep", false)) and String(rec["kind"]) != "pc":
 		rec["asleep"] = true  # joins unconscious (START / ADD add the condition): damage, noise or an alarm wakes it
@@ -610,6 +640,8 @@ static func _h_start(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 	_put(tx, "", root, "Started the fight: %s" % root["name"])
 	tx.add_all(extra)
 	_fall_asleep(tx, built.value)
+	if bool(settings.get("nonlethal", false)):
+		_put(tx, "bout_hp", _bout_hp(tx))
 	var first := CombatRules.next_turn(CombatState.order(tx.sim), -1, 1, _skipper(tx))
 	_put(tx, "turn", int(first["index"]))
 	var order := CombatState.order(tx.sim)
@@ -635,6 +667,129 @@ static func _h_end(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 	_put(tx, "turn", -1)
 	_put(tx, "prompts", {})
 	return tx.done()
+
+
+# ------------------------------------------------------------------------------------------------ chases
+
+static func _h_chase(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var op := str(cmd.payload.get("op", ""))
+	var id := str(cmd.payload.get("id", ""))
+	var c := CombatState.combatant(state, id)
+	if op == "move":
+		if c.is_empty():
+			return Result.fail(&"no_combatant", "Who runs?")
+		var mine := _dm_or_owner(state, ctx, c)
+		if not mine.ok:
+			return mine
+	else:
+		var ok := _dm(ctx, "run the chase")
+		if not ok.ok:
+			return ok
+	var tx := _begin(state, cmd, ctx, w)
+	match op:
+		"start":
+			var quarry := _ids(cmd.payload.get("quarry"))
+			if quarry.is_empty():
+				return Result.fail(&"no_quarry", "Tick who flees first.")
+			var chasers := _ids(cmd.payload.get("pursuers"))
+			if chasers.is_empty():
+				for v: Variant in CombatState.in_order(state):
+					var o: Dictionary = v
+					if not quarry.has(String(o["id"])) and not CombatState.is_defeated(state, o) and not bool(o.get("lair", false)):
+						chasers.append(String(o["id"]))
+			if chasers.is_empty():
+				return Result.fail(&"no_pursuers", "Nobody is left to give chase.")
+			var lead := clampi(_int(cmd.payload, "lead", 30), 0, 1000)
+			var rows := {}
+			for q: Variant in quarry:
+				rows[str(q)] = {"ft": lead, "dashes": 0, "side": "quarry"}
+			for p: Variant in chasers:
+				rows[str(p)] = {"ft": 0, "dashes": 0, "side": "pursuer"}
+			_put(tx, "chase", {"rows": rows, "lead": lead})
+			_log(tx, "chase", "A chase! %s flee%s with a %d ft head start; %s give chase." % [", ".join(_public_names(tx, quarry, false)),
+				"s" if quarry.size() == 1 else "", lead, ", ".join(_public_names(tx, chasers, false))])
+		"move":
+			var r := CombatChase.row(state, id)
+			if r.is_empty():
+				return Result.fail(&"not_running", "%s isn't in the chase." % c["name"])
+			var dash := bool(cmd.payload.get("dash", false))
+			var ft := CombatState.speed(state, c) * (2 if dash else 1)
+			var note := ""
+			if dash:
+				var free := CombatChase.free_dashes(state, c)
+				if int(r["dashes"]) >= free:
+					var roll := _roll(cmd.payload.get("roll"))
+					if roll.is_empty():
+						return Result.fail(&"no_roll", "Past its free Dashes: roll the DC %d Constitution check." % CombatChase.DASH_DC)
+					if int(roll["total"]) < CombatChase.DASH_DC:
+						_exhaust(tx, id)
+						note = " Constitution %d: one more level of exhaustion." % int(roll["total"])
+					else:
+						note = " Constitution %d: it keeps going." % int(roll["total"])
+				else:
+					note = " (free Dash %d of %d)" % [int(r["dashes"]) + 1, free]
+				_put(tx, "chase/rows/%s/dashes" % id, int(r["dashes"]) + 1)
+			_put(tx, "chase/rows/%s/ft" % id, int(r["ft"]) + ft)
+			_log(tx, "chase", "%s %s %d ft.%s" % [c["name"], "dashes" if dash else "runs", ft, note], "", bool(c.get("hidden", false)), {"actor": id})
+		"shift":
+			var r := CombatChase.row(state, id)
+			if r.is_empty():
+				return Result.fail(&"not_running", "Pick someone in the chase.")
+			var by := clampi(_int(cmd.payload, "ft", 0), -1000, 1000)
+			if by == 0:
+				return Result.fail(&"no_change", "Enter the feet gained or lost.")
+			_put(tx, "chase/rows/%s/ft" % id, maxi(0, int(r["ft"]) + by))
+			_log(tx, "chase", "%s %s %d ft." % [c.get("name", "Someone"), "gains" if by > 0 else "loses", absi(by)], "", bool(c.get("hidden", false)), {"actor": id})
+		"complication":
+			if CombatChase.row(state, id).is_empty():
+				return Result.fail(&"not_running", "Pick someone in the chase.")
+			var d20 := _roll(cmd.payload.get("roll"))
+			var pick := _roll(cmd.payload.get("pick"))
+			if d20.is_empty():
+				return Result.fail(&"no_roll", "Roll the d20 for a complication.")
+			if int(d20["total"]) > CombatChase.COMPLICATION_ON:
+				_log(tx, "chase", "%s: no complication (%d)." % [c.get("name", "Someone"), int(d20["total"])], "", bool(c.get("hidden", false)), {"actor": id})
+			else:
+				var n := CombatChase.COMPLICATIONS.size()
+				var k := posmod(int(pick.get("total", 1)) - 1, n)
+				_log(tx, "chase", "%s: complication! %s" % [c.get("name", "Someone"), CombatChase.COMPLICATIONS[k]], "", bool(c.get("hidden", false)), {"actor": id})
+		"drop":
+			if CombatChase.row(state, id).is_empty():
+				return Result.fail(&"not_running", "Pick someone in the chase.")
+			_put(tx, "chase/rows/%s" % id, null)
+			_log(tx, "chase", "%s is out of the chase." % c.get("name", "Someone"), "", bool(c.get("hidden", false)), {"actor": id})
+			if CombatChase.chase(tx.sim).get("rows", {}) is Dictionary and (CombatChase.chase(tx.sim)["rows"] as Dictionary).is_empty():
+				_put(tx, "chase", null)
+		"end":
+			if not CombatChase.is_on(state):
+				return Result.fail(&"no_chase", "There's no chase on.")
+			_put(tx, "chase", null)
+			_log(tx, "chase", "The chase is over.")
+		_:
+			return Result.fail(&"bad_op", "Start, move, shift, complication, drop or end.")
+	return tx.done()
+
+
+## One more level of exhaustion (a Dash past the free ones): a hero's sheet counts it; a monster's own record
+## keeps the level on its condition.
+static func _exhaust(tx: CombatTx, id: String) -> void:
+	var c := _c(tx, id)
+	if CombatState.home(tx.sim, c) == CombatState.HOME_CHARACTER or CombatState.home(tx.sim, c) == CombatState.HOME_TOKEN:
+		_add_condition(tx, id, "exhaustion", "Chase", 0)
+		return
+	var list: Array = (c.get("conditions", []) as Array).duplicate(true)
+	var found := false
+	for v: Variant in list:
+		var e: Dictionary = v
+		if String(e.get("id", "")) == "exhaustion":
+			e["level"] = mini(6, int(e.get("level", 1)) + 1)
+			found = true
+	if not found:
+		list.append({"id": "exhaustion", "source": "Chase", "level": 1})
+	_cput(tx, id, "conditions", list)
 
 
 static func _h_award(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -911,14 +1066,14 @@ static func _h_move(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 
 # ------------------------------------------------------------------------------------------------ the turn engine
 
-## Who the turn engine passes over: the dead, monsters out of the fight, and anyone delaying.
+## Who the turn engine passes over: the dead, monsters out of the fight, anyone delaying, and objects.
 static func _skipper(tx: CombatTx) -> Callable:
 	var turn := int(CombatState.root(tx.sim).get("turn", -1))
 	var first_round := CombatState.round_number(tx.sim) <= 1
 	var order := CombatState.order(tx.sim)
 	return func(id: String) -> bool:
 		var c := CombatState.combatant(tx.sim, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(tx.sim, c):
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.is_defeated(tx.sim, c):
 			return true
 		# A surprised creature's first turn (later in round 1 than whoever acts now) passes it by.
 		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn
@@ -1266,14 +1421,19 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		shown.append({"type": String(rd["type"]), "amount": int(rd["dealt"]), "raw": int(rd["raw"]), "tag": tag})
 	out["public"] = " and ".join(bits) if not bits.is_empty() else "no damage"
 	out["parts"] = shown
+	var nonlethal := bool(CombatState.setting(tx.sim, "nonlethal"))
 	if home == CombatState.HOME_CHARACTER:
 		var ds_before := CombatState.death_saves(tx.sim, c)
 		var types: Array = parts.keys()
 		types.sort()
 		var conc_was := CombatState.concentration(tx.sim, c)
+		# A non-lethal fight: only enough of the blow to reach 0 HP lands (no death saves, no massive damage).
+		var cap := _nonlethal_caps(defended["parts"], int(before["cur"]) + int(before.get("temp", 0))) if nonlethal else {}
 		var sent := 0  # one hit, one death-save failure at 0 HP: later parts of the same hit say so
 		for t: Variant in types:
 			var raw := int(parts[t])
+			if nonlethal:
+				raw = mini(raw, int(cap.get(str(t), raw)))
 			if raw <= 0:
 				continue
 			var r := tx.sub(CharacterModule.HP_DAMAGE, {"id": c["character"], "amount": raw, "type": str(t), "magical": magical, "crit": crit, "same_hit": sent > 0})
@@ -1288,6 +1448,12 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		elif int(before["cur"]) > 0 and int(after["cur"]) <= 0:
 			out["status"] = "%s falls unconscious." % c["name"]
 			out["dropped"] = true
+			if nonlethal:
+				var st := tx.sub(CharacterModule.DM_EDIT, {"id": c["character"], "changes": {"sheet/flags/stable": true,
+					"sheet/death_saves": {"successes": 0, "failures": 0}}, "reason": "Knocked out in a non-lethal fight"})
+				if not st.ok and st.code != &"no_change":
+					return st
+				out["status"] = "%s is knocked out." % c["name"]
 		elif int(before["cur"]) <= 0 and dealt > 0:
 			var ds_after := CombatState.death_saves(tx.sim, c)
 			var fails := int(ds_after["failures"]) - int(ds_before["failures"])
@@ -1301,6 +1467,14 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		if dealt > 0 and not CombatState.concentration(tx.sim, c).is_empty() and int(after["cur"]) > 0:
 			out["conc_dc"] = CombatRules.concentration_dc(dealt)
 	else:
+		# An object's damage threshold: a single blow under it does nothing (D3-SYS-05).
+		var th := int(c.get("threshold", 0)) if bool(c.get("object", false)) else 0
+		if th > 0 and dealt > 0 and dealt < th:
+			out["status"] = "%s holds: %d damage is under its damage threshold of %d." % [c["name"], dealt, th]
+			out["public"] = "no damage (under its damage threshold)"
+			out["parts"] = []
+			out["dealt"] = 0
+			dealt = 0
 		var res := CombatRules.take_damage(before, dealt)
 		var hp_after: Dictionary = res["hp"]
 		# Relentless (a boar): a blow of up to N damage that would drop it leaves it at 1 HP instead, once (the
@@ -1322,7 +1496,12 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		if bool(res["dropped"]):
 			out["dropped"] = true
 			_drop_prompts(tx, id, "concentration")
-			if bool(c.get("knock_out", false)):
+			if bool(c.get("object", false)):
+				_cput(tx, id, "dead", true)
+				var gone := CombatObjects.break_specs(tx.sim, c)
+				tx.add_all(gone)
+				out["status"] = ("%s breaks: the way is open." if not gone.is_empty() else "%s breaks.") % c["name"]
+			elif bool(c.get("knock_out", false)) or nonlethal:
 				_add_condition(tx, id, "unconscious", "0 hit points", 0)  # ends its concentration too
 				out["status"] = "%s is knocked out." % c["name"]
 			else:
@@ -1340,6 +1519,28 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		var spell := CombatState.concentration(tx.sim, _c(tx, id))
 		_prompt(tx, "concentration", id, int(out["conc_dc"]), "%s must make a DC %d Constitution save to keep concentrating on %s." % [c["name"], int(out["conc_dc"]), RulesAdapter.name_of("spell", spell, spell)])
 	return Result.success(out)
+
+
+## How much of each damage type (raw, before defenses) may land in a non-lethal fight: enough to bring `room`
+## (HP + temporary HP) to 0 and no more. Rows: CombatRules.defend's parts ({type, raw, dealt}).
+static func _nonlethal_caps(rows: Variant, room: int) -> Dictionary:
+	var cap := {}
+	for rv: Variant in (rows if rows is Array else []):
+		var rd: Dictionary = rv
+		var t := String(rd.get("type", ""))
+		var dl := int(rd.get("dealt", 0))
+		var rw := int(rd.get("raw", 0))
+		if dl <= 0:
+			cap[t] = rw  # immune: it lands as nothing anyway
+		elif room <= 0:
+			cap[t] = 0
+		elif dl <= room:
+			room -= dl
+			cap[t] = rw
+		else:
+			cap[t] = ceili(float(room) * rw / dl)
+			room = 0
+	return cap
 
 
 static func _drop_prompts(tx: CombatTx, id: String, kind: String) -> void:
@@ -2888,13 +3089,119 @@ static func _h_settings(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 	_put(tx, "settings/%s" % key, bool(cmd.payload.get("value", false)), "Battle setting: %s %s" % [key.replace("_", " "), "on" if bool(cmd.payload.get("value", false)) else "off"])
 	if tx.specs.is_empty():
 		return Result.fail(&"no_change", "Nothing to change.")
+	if key == "nonlethal" and bool(cmd.payload.get("value", false)) and not (CombatState.root(tx.sim).get("bout_hp") is Dictionary):
+		_put(tx, "bout_hp", _bout_hp(tx))
+	return tx.done()
+
+
+# ------------------------------------------------------------------------------------------------ bouts
+
+## Everyone's hit points now, for a bout's "restore": {combatant id: current HP}.
+static func _bout_hp(tx: CombatTx) -> Dictionary:
+	var out := {}
+	for v: Variant in CombatState.combatants(tx.sim).values():
+		var c: Dictionary = v
+		if bool(c.get("object", false)) or bool(c.get("lair", false)):
+			continue
+		var d := CombatState.derived(tx.sim, c) if CombatState.home(tx.sim, c) == CombatState.HOME_CHARACTER else {}
+		out[String(c["id"])] = int(CombatState.hp(tx.sim, c, d).get("cur", 0))
+	return out
+
+
+static func _h_bout(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var on := _active(state)
+	if not on.ok:
+		return on
+	if not bool(CombatState.setting(state, "nonlethal")):
+		return Result.fail(&"not_a_bout", "Bouts are for a non-lethal fight: turn it on in the Table rules menu first.")
+	var op := str(cmd.payload.get("op", ""))
+	if op == "restore":
+		return _bout_restore(state, cmd, ctx, w)
+	if not (op in ["yield", "ring_out", "back"]):
+		return Result.fail(&"bad_op", "Pick yield, ring_out, back or restore.")
+	var fc := _combatant_or_fail(state, cmd.payload.get("id"), "Who")
+	if not fc.ok:
+		return fc
+	var c: Dictionary = fc.value
+	var ok := _dm_or_owner(state, ctx, c) if op == "yield" else _dm(ctx, "call a ring-out or bring someone back")
+	if not ok.ok:
+		return ok
+	var id := String(c["id"])
+	var tx := _begin(state, cmd, ctx, w)
+	var text := ""
+	if op == "back":
+		if not c.has("out"):
+			return Result.fail(&"not_out", "%s is still in the bout." % c["name"])
+		_cput(tx, id, "out", null)
+		text = "%s is back in the bout." % c["name"]
+	else:
+		if c.has("out"):
+			return Result.fail(&"already_out", "%s is already out of the bout." % c["name"])
+		_cput(tx, id, "out", op)
+		text = ("%s yields." if op == "yield" else "%s is out of the ring.") % c["name"]
+	_log(tx, "bout", text, "", bool(c.get("hidden", false)), {"target": id})
+	return tx.done()  # out on its own turn: Next turn moves on and passes it by from then on
+
+
+## Everyone back as the bout found them: hit points (a hero's through character.hp.set, which wakes them), no
+## knock-outs, nobody out. Whoever joined later comes back to full.
+static func _bout_restore(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "restore the fighters for the next bout")
+	if not ok.ok:
+		return ok
+	var tx := _begin(state, cmd, ctx, w)
+	var was: Dictionary = CombatState.root(state).get("bout_hp") if CombatState.root(state).get("bout_hp") is Dictionary else {}
+	var names: Array[String] = []
+	for v: Variant in CombatState.combatants(state).values():
+		var c: Dictionary = v
+		var id := String(c["id"])
+		if bool(c.get("object", false)) or bool(c.get("lair", false)) or bool(c.get("dead", false)):
+			continue
+		var home := CombatState.home(tx.sim, c)
+		var d := CombatState.derived(tx.sim, c) if home == CombatState.HOME_CHARACTER else {}
+		var hp := CombatState.hp(tx.sim, c, d)
+		var mx := int(hp.get("max", 0))
+		var want := clampi(int(was.get(id, mx)), 1, maxi(1, mx))
+		var changed := false
+		if mx > 0 and int(hp.get("cur", 0)) != want:
+			changed = true
+			if home == CombatState.HOME_CHARACTER:
+				var r := tx.sub(CharacterModule.HP_SET, {"id": c["character"], "current": want})
+				if not r.ok and r.code != &"no_change":
+					return r
+			else:
+				var nh := hp.duplicate()
+				nh["cur"] = want
+				if home == CombatState.HOME_TOKEN:
+					var ref := CombatState.token_ref(c)
+					tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": nh}))
+				else:
+					_cput(tx, id, "hp", nh)
+		if home != CombatState.HOME_CHARACTER and CombatState.has_condition(tx.sim, _c(tx, id), "unconscious"):
+			changed = true
+			_remove_condition(tx, id, "unconscious")
+			for k: Variant in _timers(tx).keys():
+				var tm: Dictionary = _timers(tx)[k]
+				if String(tm.get("target", "")) == id and String(tm.get("condition", "")) == "unconscious":
+					_put(tx, "timers/%s" % k, null)
+		if c.has("out"):
+			changed = true
+			_cput(tx, id, "out", null)
+		if changed:
+			names.append(String(c["name"]))
+	if names.is_empty():
+		return Result.fail(&"no_change", "Everyone is already as the bout found them.")
+	_log(tx, "bout", "Next bout: %s %s back on their feet." % [", ".join(names), "is" if names.size() == 1 else "are"])
 	return tx.done()
 
 
 # ------------------------------------------------------------------------------------------------ grapple and shove
 
 const SIZES: Array[String] = ["tiny", "small", "medium", "large", "huge", "gargantuan"]
-const CONTEST_KINDS := {"grapple": "grapples", "shove_prone": "shoves %s prone", "shove_away": "shoves %s 5 feet away"}
+const CONTEST_KINDS := {"grapple": "grapples", "shove_prone": "shoves %s prone", "shove_away": "shoves %s 5 feet away",
+	"intimidate": "intimidates"}
+## An Intimidation contest (D3-ENC-01) is the actor's action, its Intimidation against the target's Insight; what
+## the target then does (talks, surrenders, flees) is the DM's call.
 
 
 static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -2916,26 +3223,29 @@ static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 	var t: Dictionary = ft.value
 	var kind := str(cmd.payload.get("kind", ""))
 	if not CONTEST_KINDS.has(kind):
-		return Result.fail(&"bad_kind", "Pick a grapple, or a shove (prone or 5 feet away).")
+		return Result.fail(&"bad_kind", "Pick a grapple, a shove (prone or 5 feet away) or Intimidate.")
 	if String(a["id"]) == String(t["id"]):
 		return Result.fail(&"self", "A creature can't grapple or shove itself.")
 	var sa := SIZES.find(CombatState.size_of(state, a))
 	var st := SIZES.find(CombatState.size_of(state, t))
-	if sa >= 0 and st >= 0 and st > sa + 1:
+	if kind != "intimidate" and sa >= 0 and st >= 0 and st > sa + 1:
 		return Result.fail(&"too_big", "%s is too big: you can grapple or shove a creature at most one size larger than you." % t["name"])
 	var ra := _roll(cmd.payload.get("roll"))
 	var rd := _roll(cmd.payload.get("defend_roll"))
 	if ra.is_empty() or rd.is_empty():
 		return Result.fail(&"no_roll", "Both checks are needed. Roll the contest again.")
 	var skill := str(cmd.payload.get("defend_skill", "athletics"))
-	if not (skill in ["athletics", "acrobatics"]):
+	if kind == "intimidate":
+		skill = "insight"
+	elif not (skill in ["athletics", "acrobatics"]):
 		skill = "athletics"
 	var won := int(ra["total"]) > int(rd["total"])  # a tie leaves things as they were
 	var tx := _begin(state, cmd, ctx, w)
-	var spent := _spend(tx, a, {"spend": "attack", "attacks_per_action": int(cmd.payload.get("attacks_per_action", 1))})
+	var pay := {"spend": "action"} if kind == "intimidate" else {"spend": "attack", "attacks_per_action": int(cmd.payload.get("attacks_per_action", 1))}
+	var spent := _spend(tx, a, pay)
 	var verb := String(CONTEST_KINDS[kind])
 	var did := ("%s %s" % [a["name"], verb % t["name"]]) if verb.contains("%s") else "%s %s %s" % [a["name"], verb, t["name"]]
-	var nums := "Athletics %d vs %s %d" % [int(ra["total"]), skill.capitalize(), int(rd["total"])]
+	var nums := "%s %d vs %s %d" % ["Intimidation" if kind == "intimidate" else "Athletics", int(ra["total"]), skill.capitalize(), int(rd["total"])]
 	var text := ""
 	if won:
 		text = "%s (%s)." % [did, nums]
@@ -2952,7 +3262,7 @@ static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 			"shove_away":
 				text += " Move its token 5 feet."
 	else:
-		var tried := "grapple" if kind == "grapple" else "shove"
+		var tried := "grapple" if kind == "grapple" else ("intimidate" if kind == "intimidate" else "shove")
 		text = "%s tries to %s %s and fails (%s)." % [a["name"], tried, t["name"], nums]
 	var secret := bool(a.get("hidden", false)) or bool(t.get("hidden", false))
 	_log(tx, "contest", text, text + ((" " + spent) if not spent.is_empty() else ""), secret,

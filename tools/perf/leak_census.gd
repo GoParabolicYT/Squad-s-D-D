@@ -9,6 +9,10 @@ extends Node
 ##
 ## Prints LEAKS {json} (per static var: objects reachable, their scripts). With --clear it then sets each of
 ## those statics to an empty value before quitting, so the engine's own leak line shows what is left.
+## Also prints LEAKMAP <id> <script> <where> for every script object reachable from the tree (match the ids of
+## the engine's "Leaked instance: RefCounted:<id>" lines; id >> 24 is the creation order), and OPEN_REQUEST
+## lines for threaded loads asked for and never collected (each leaks one engine load token). The 07:40 finding:
+## sub-threaded loads leak tokens even when collected (docs/qa/perf/tickets.md, PERF-018).
 
 const ROOTS: Array[String] = ["res://core", "res://game", "res://ui", "res://world"]
 const STATIC_RE := "(?m)^static var ([A-Za-z_][A-Za-z0-9_]*)"
@@ -137,7 +141,7 @@ func _map_signals(o: Object, holder: String, where: Dictionary) -> void:
 		for c: Dictionary in o.get_signal_connection_list(StringName(s["name"])):
 			var cb: Callable = c["callable"]
 			var target := cb.get_object()
-			if target != null and target is RefCounted:
+			if is_instance_valid(target) and target is RefCounted:
 				_map_value(target, "%s signal %s -> %s" % [holder, s["name"], cb.get_method()], where, 1)
 
 
@@ -154,9 +158,9 @@ func _map_value(v: Variant, holder: String, where: Dictionary, depth: int) -> vo
 			_map_value(d[k], "%s{%s}" % [holder, str(k).left(24)], where, depth + 1)
 	elif v is Callable:
 		var obj := (v as Callable).get_object()
-		if obj != null and obj is RefCounted:
+		if is_instance_valid(obj) and obj is RefCounted:
 			_map_value(obj, holder + "(callable)", where, depth + 1)
-	elif v is Object:
+	elif typeof(v) == TYPE_OBJECT and is_instance_valid(v):
 		var o := v as Object
 		if not is_instance_valid(o) or not (o is RefCounted):
 			return
@@ -189,7 +193,7 @@ func _reach(v: Variant, found: Dictionary, depth: int) -> void:
 		for k: Variant in d:
 			_reach(k, found, depth + 1)
 			_reach(d[k], found, depth + 1)
-	elif v is Object:
+	elif typeof(v) == TYPE_OBJECT and is_instance_valid(v):
 		var o := v as Object
 		if not is_instance_valid(o) or not (o is RefCounted) or (o is Resource):
 			return

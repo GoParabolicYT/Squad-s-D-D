@@ -72,6 +72,14 @@ func refresh() -> void:
 		if dm:
 			_dm_tools(c)
 		return
+	if bool(c.get("object", false)):
+		var th := int(c.get("threshold", 0))
+		add_child(CombatUi.label("An object: it never takes a turn, and poison and psychic damage do nothing to it%s. Tick it in the order and attack it; at 0 HP it breaks%s." % [
+			(", nor does a blow under %d damage (its damage threshold)" % th) if th > 0 else "",
+			" and its door or prop leaves the map" if c.get("link") is Dictionary else ""], &"", true))
+		if dm:
+			_dm_tools(c)
+		return
 	if dm or mine:
 		_economy(c, is_current)
 		_prompts(state, c, dm)
@@ -234,6 +242,21 @@ func _dm_tools(c: Dictionary) -> void:
 		ko.tooltip_text = "A melee attacker can choose to knock a creature out instead of killing it."
 		ko.toggled.connect(func(on: bool) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"knock_out": on}}))
 		r.add_child(ko)
+	# A bout (D4-SYS-17, a non-lethal fight): yielding or a ring-out takes it out; its turns pass it by.
+	if bool(CombatState.setting(link.state(), "nonlethal")) and not bool(c.get("object", false)) and not bool(c.get("lair", false)):
+		if c.has("out"):
+			var back := CombatUi.button("Back in the bout", &"", func() -> void: link.request(CombatModule.BOUT, {"op": "back", "id": id}))
+			back.name = "BoutBack"
+			r.add_child(back)
+		else:
+			var yl := CombatUi.button("Yields", &"", func() -> void: link.request(CombatModule.BOUT, {"op": "yield", "id": id}),
+				"It gives up the bout: out of it, and its turns pass it by.")
+			yl.name = "BoutYield"
+			r.add_child(yl)
+			var ro := CombatUi.button("Ring-out", &"", func() -> void: link.request(CombatModule.BOUT, {"op": "ring_out", "id": id}),
+				"Forced out of the ring: out of the bout, and its turns pass it by.")
+			ro.name = "BoutRingOut"
+			r.add_child(ro)
 	r.add_child(CombatUi.button("Remove from fight", &"DangerButton", func() -> void: link.request(CombatModule.REMOVE, {"id": id}), "Takes them out of the order (Undo brings them back)."))
 
 
@@ -412,7 +435,8 @@ func _ready_action(trigger: LineEdit) -> void:
 		trigger.text = ""
 
 
-## Grapple and shove: Athletics against the target's Athletics or Acrobatics, in place of one attack. And the
+## Grapple and shove: Athletics against the target's Athletics or Acrobatics, in place of one attack; Intimidate:
+## Intimidation against the target's Insight, as the action (D3-ENC-01). And the
 ## standard actions as one click each: Dodge, Disengage, Dash, Hide, Help (the ticked ally); bonus-action
 ## Disengage / Dash / Hide for Cunning Action or Nimble Escape.
 func _contests() -> void:
@@ -440,9 +464,11 @@ func _contests() -> void:
 	var r := HFlowContainer.new()
 	r.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
 	add_child(r)
-	for k: String in ["grapple", "shove_prone", "shove_away"]:
-		var label_text := String({"grapple": "Grapple", "shove_prone": "Shove prone", "shove_away": "Shove away"}[k])
-		var b := CombatUi.button(label_text, &"FlatButton", func() -> void: action_chosen.emit(id, {"contest": k, "name": label_text}),
-			"Athletics against the target's Athletics or Acrobatics (their better one). Uses one attack.")
+	for k: String in ["grapple", "shove_prone", "shove_away", "intimidate"]:
+		var label_text := String({"grapple": "Grapple", "shove_prone": "Shove prone", "shove_away": "Shove away", "intimidate": "Intimidate"}[k])
+		var tip := "Athletics against the target's Athletics or Acrobatics (their better one). Uses one attack."
+		if k == "intimidate":
+			tip = "Intimidation against the target's Insight, as its action. What the target does then is your call."
+		var b := CombatUi.button(label_text, &"FlatButton", func() -> void: action_chosen.emit(id, {"contest": k, "name": label_text}), tip)
 		b.name = "Contest_" + k
 		r.add_child(b)

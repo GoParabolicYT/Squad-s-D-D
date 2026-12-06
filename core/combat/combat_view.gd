@@ -20,7 +20,8 @@ const ROOTS: Array[String] = [CombatState.ROOT]
 # named. Anything else (a stat block, uses, the initiative roll's breakdown, the DM's intent) never leaves.
 const ROOT_FIELDS: Array[String] = ["active", "ended", "id", "name", "round", "settings"]
 ## Any visible combatant (the initiative number only when monsters' rolls aren't hidden).
-const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner", "surprised"]
+const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner", "surprised",
+	"object", "out"]  # "object": a door or crate to break (D3-SYS-05); "out": yielded or rung out of a bout (D4-SYS-17)
 ## A PC, or a creature the viewer plays: theirs (or the party's) to know.
 const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac", "ac_text", "speed", "hp", "hp_visible", "economy", "ready",
 	"concentration", "stats", "monster", "stat", "uses", "legendary", "legendary_resist", "knock_out"]

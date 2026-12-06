@@ -47,6 +47,8 @@ var _waiting: Dictionary[String, StringName] = {}  # command id -> type, until t
 ## `join` may carry "client_id", "secret" (hex) and "resume"; a missing client id gets a fresh one.
 func _init(replica: StateStore, t: Transport, name_to_show: String, dm_key: String = "", join: Dictionary = {}) -> void:
 	store = replica
+	if dm_key.is_empty():
+		store.history_keep = StateStore.PLAYER_HISTORY_KEEP  # the DM's seat keeps the long history (recaps)
 	transport = t
 	display_name = name_to_show
 	_dm_key = dm_key

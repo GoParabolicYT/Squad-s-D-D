@@ -13,6 +13,13 @@ per material, tiny parts shadowless: tavern 5120 -> 3743 draws; walls and identi
 PERF-008 done. Open: PERF-005 (walls), -006, -007, -009, -010 (now the tavern's biggest cost), -011, -012, -013,
 -014, -015.
 
+**Status at 07:55:**
+- PERF-006 met: overland GPU 13.1 -> 5.9-6.2 ms, frame p95 6.6-6.8 ms.
+- PERF-013 done by perf: worker reads, mipmaps. model_share.gd still calls the synchronous read, see the handoff.
+- PERF-016 step 1: the cabin props at 2K were applied, then undone at 07:53. It waits for the owner's decision.
+- PERF-018 landed by the orchestrator at 07:47: the exit leak, from sub-threaded loads.
+- New: PERF-016 steps 2-3 (cabin) and PERF-017 (env_nature oaks).
+
 | ID | Pri | Stream | What | Measured now | Expected after |
 |---|---|---|---|---|---|
 | PERF-001 | P0 | battle | Every combat turn resyncs all six players | 160 ms (p95 250) host main thread + 644 KB per turn on the sample map; 1.2-2.4 s + ~6 MB per turn with the interiors pack loaded | ~1-3 ms, ~10-30 KB per turn |
@@ -30,8 +37,9 @@ PERF-008 done. Open: PERF-005 (walls), -006, -007, -009, -010 (now the tavern's 
 | PERF-013 | P1 | release + table | Campaign models read at run time (GLTFDocument: the DM's exported build, every player's PC via ModelShare) | 212-1238 ms per model on the calling thread; 48 MB GPU per model, no mipmaps (shimmer) | read on a worker; mipmaps on; 64 MB per model (BC impossible at run time in a release build) |
 | PERF-014 | P1 | battle | Every combat command deep-copies the whole `table` root | with the DM's pack (37 maps, 926 KB table root) `combat.turn.next` dispatch 52.7 ms avg / 120 ms p95 (3.1 ms on the sample map) | ~3-5 ms |
 | PERF-015 | P2 | cabin | Main menu cabin: 832 mesh instances, 777 distinct meshes, nothing merged | 2892 draw calls, 594 shadow casters, 110 draw-time pipeline compiles, boot to menu 23.6 s (under load), VRAM 3.3 GB | < 1200 draws |
-| PERF-016 | P1 | cabin | The cabin menu at true native 4K: its own Environment effects at 2.25x the pixels | GPU 13.5 ms (was 7.5 at 1810x905), VRAM 4.4 GB; with the 06:5x autumn oaks 15.7 ms, 6.0 M primitives, 5.1 GB | GPU <= 10 ms at 4K, VRAM <= 4 GB |
+| PERF-016 | P1 | cabin | The cabin menu at true native 4K: its own Environment effects at 2.25x the pixels | GPU 13.5 ms (was 7.5 at 1810x905), VRAM 4.4-4.7 GB; with the 06:5x autumn oaks 15.7 ms, 6.0 M primitives, 5.1 GB | GPU <= 11 ms at 4K; 2K props only if the owner approves |
 | PERF-017 | P2 | env_nature | The library's oak trees are 1.1-2.1 M triangles each (Poly Haven island trees, LOD0 only in the file) | three oaks in the cabin's window view: +4.2 M primitives a frame, +2.2 ms GPU at 4K; tables, interiors and world sites can place them, with shadows on High/Ultra | <= 100-150 k triangles per tree up close |
+| PERF-018 | P1 | cabin + table | Threaded loads with `use_sub_threads=true` leak the engine's load tokens: "N ObjectDB instances were leaked at exit" | headless boot and quit: 67 (menu loaded) to 133 (quit while loading) leaked RefCounted; the cabin's 46 files alone: 58-71 | 0 leaked; menu built 4.5 s instead of 5.0-5.6 s |
 
 ---
 
@@ -277,15 +285,26 @@ console binaries are debug builds: every command pays PERF-003. QA's soak number
   for small table props (pears, croissant, buns, bowl, plate, pocket watch, compass, leather, ...) plus the 6144x4096
   world atlas on the board. A 4K set is ~43 MB on the GPU; a croissant covers ~150 px of a 4K screen.
 - **Changes (cabin stream):**
-  1. Import the small props' texture sets at `process/size_limit=1024` (food, cutlery, small tools) or 2048 (chairs,
-     chest, books): `python -I tools/perf/hq_import_policy.py . --roots=assets/hq --only=<ids> --size-limit=1024`,
-     dry run first. Estimate: VRAM 4.4 -> ~3.3 GB; no visible change at menu distance. Costs one re-import in every
-     copy, so after the session (disk).
+  1. **Owner decision (not applied).** The owner asked for the highest-quality textures, materials and models in
+     the cabin, so a resolution cut there is his call, even when it looks the same. Perf applied it at 07:52 and
+     undid it at 07:53 on the orchestrator's word; the 4K imports ship.
+     - **Proposal:** a 2K import limit on 8 small cabin prop sets (Rockingchair_01, carved_wooden_plate, croissant,
+       food_pears_asian_01, hamburger_buns, painted_wooden_chair_02, treasure_chest, wooden_bowl_01), 24 `.import`
+       files.
+     - **Measured in the perf copy:** about 256 MB less texture memory (3463 -> 3207 MB), VRAM 4.4-4.7 -> 4.3 GB,
+       and the worst loading frame 3.8 -> 2.8 s. GPU and the dice board were unchanged.
+     - **Visual check:** identical at 1:1 in the table close-up at 4K:
+       [cabin_props_2k_before_after.jpg](cabin_props_2k_before_after.jpg) (left before, right after).
+     - **Command, if approved:** `python -I tools/perf/hq_import_policy.py . --roots=assets/hq
+       --only=Rockingchair_01,carved_wooden_plate,croissant,food_pears_asian_01,hamburger_buns,painted_wooden_chair_02,treasure_chest,wooden_bowl_01
+       --size-limit=2048 --apply`.
+     - **The loading-frame win without a quality cut:** spread the cabin build over more frames (the cabin's
+       handoff, item 2).
   2. Omni shadows: the two shadowed omnis as `OmniLight3D.OMNI_SHADOW_DUAL_PARABOLOID` (2 passes instead of 6), or
      one shadowed omni: ~1 ms.
   3. Optional: SDFGI off when the cabin's internal height is over 1440 px (a 4K screen): 1.1 ms.
-- **Expected:** GPU ~11 ms at 4K Ultra on the reference card, VRAM ~3.3 GB; friends on 8 GB cards stay under the
-  5.5 GB peak with the table loaded after the menu (the router frees the menu screen on leaving: `ui/router.gd:150`).
+- **Expected after 2 and 3:** GPU ~11 ms at 4K Ultra on the reference card. The menu at 4.4-4.7 GB stays under the 5.5 GB peak
+  for 8 GB cards, and the table loads after it (the router frees the menu screen on leaving: `ui/router.gd:150`).
 - **Risk:** low; check the menu shot before and after (`ui/theme/cabin/cabin_demo.tscn -- --shot <folder>`).
 
 ## PERF-017 (P2, env_nature): the library oaks are 1.1-2.1 M triangles each
@@ -301,3 +320,27 @@ console binaries are debug builds: every command pays PERF-003. QA's soak number
   `broadleaf_far` beyond range). Until then, keep `tree_oak` off table maps and the cabin.
 - **Gain:** ~1-2 M triangles per oak per pass; one oak with shadows on a table map is ~5-8 M triangles today.
 - **Risk:** low; compare the env demo's tree sheet before and after.
+
+## PERF-018 (P1, cabin + table): exit leak from sub-threaded loads
+
+- **Measured** (perf copy, `--headless --verbose`, 07:35-07:45): booting the app and quitting leaks 67 plain
+  RefCounted objects with refcount 0 once the menu has loaded (`--quit-after 600`). Quitting while it still loads
+  (`--quit-after 120`) leaks 133, with refcounts 0, 1 and 2: the same as the installed build's 78-127.
+- **Cause:** Godot 4.7.2's threaded loader, when many `load_threaded_request(path, "", true)` run at once, keeps one
+  load token per sub-resource alive even after every request is collected with `load_threaded_get`. A probe requested
+  the cabin's 46 library files that way and collected all of them: 58-71 leaked. With `use_sub_threads=false`, 0 leaked.
+  The leaked ids decode (ObjectDB validator = creation order) to runs of three, interleaved with the cabin's
+  glTF loads. Statics are not the cause: `tools/perf/leak_census.tscn` reads every `static var` under core/, game/,
+  ui/ and world/ at exit and finds only a RegEx and a Crypto (native classes, not in the leak list).
+- **Change:**
+  - `ui/theme/cabin/cabin_scene.gd:135`: `ResourceLoader.load_threaded_request(p, "", true)` ->
+    `ResourceLoader.load_threaded_request(p, "", false)`
+  - `game/table/model_stream.gd:27`: `ResourceLoader.load_threaded_request(path, "", true)` ->
+    `ResourceLoader.load_threaded_request(path, "", false)`
+- **Measured with both changes (copy only):** 0 leaked at `--quit-after 120` and `--quit-after 600`. Windowed menu at
+  4K: built 4.5 s (5.0-5.6 s before), worst loading frame 3.8 s (4.4-4.6 s), GPU the same. The files still load in
+  parallel, one per worker thread: 46 files took 400-408 ms with this change and 354-400 ms without it.
+- **Rule:** any new `load_threaded_request` call uses `use_sub_threads=false` and collects every request with
+  `load_threaded_get`, including failed ones and the ones it gives up on (`kit.give_up()` in the cabin
+  leaves its token open until exit).
+- **Risk:** low. Possibly related to the exit crash (139); re-check it after the change.

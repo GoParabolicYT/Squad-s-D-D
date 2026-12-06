@@ -247,7 +247,7 @@ func plan_next_turn() -> Result:
 	var first_round := CombatState.round_number(state) <= 1
 	var skip := func(id: String) -> bool:
 		var c := CombatState.combatant(state, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(state, c):
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.is_defeated(state, c):
 			return true
 		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn  # as CombatModule._skipper
 	var nxt := CombatRules.next_turn(order, int(CombatState.root(state).get("turn", -1)), CombatState.round_number(state), skip)
@@ -1019,11 +1019,17 @@ func contest(attacker_id: String, target_id: String, kind: String, opts: Diction
 	var ath := CombatState.skill_bonus(state, t, "athletics")
 	var acr := CombatState.skill_bonus(state, t, "acrobatics")
 	var skill := "acrobatics" if acr.total() > ath.total() else "athletics"
-	var mine := CombatState.skill_bonus(state, a, "athletics")
-	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""), "athletics", opts)
+	var mine_skill := "athletics"
+	var theirs := acr if skill == "acrobatics" else ath
+	if kind == "intimidate":
+		mine_skill = "intimidation"
+		skill = "insight"
+		theirs = CombatState.skill_bonus(state, t, "insight")
+	var mine := CombatState.skill_bonus(state, a, mine_skill)
+	var ra := _check_roll(state, a, mine, "%s: %s" % [a.get("name", ""), mine_skill.capitalize()], mine_skill, opts)
 	if not ra.ok:
 		return ra
-	var rd := _check_roll(state, t, acr if skill == "acrobatics" else ath, "%s: %s" % [t.get("name", ""), skill.capitalize()], skill)
+	var rd := _check_roll(state, t, theirs, "%s: %s" % [t.get("name", ""), skill.capitalize()], skill)
 	if not rd.ok:
 		return rd
 	return _send(CombatModule.CONTEST, {"attacker": attacker_id, "target": target_id, "kind": kind, "roll": (ra.value as RollResult).to_dict(),
@@ -1064,6 +1070,35 @@ func escape(escaper_id: String, grappler_id: String = "", opts: Dictionary = {})
 	return _send(CombatModule.CONTEST, p)
 
 
+## A runner's turn in a chase (D2-SYS-61): its speed, or twice that with a Dash; past its free Dashes the
+## DC 10 Constitution check is rolled here (a failure costs a level of exhaustion).
+func chase_move(id: String, dash: bool) -> Result:
+	var state := _state()
+	var c := CombatState.combatant(state, id)
+	if c.is_empty():
+		return Result.fail(&"no_combatant", "Who runs?")
+	var p := {"op": "move", "id": id, "dash": dash}
+	if dash and CombatChase.dash_needs_check(state, c):
+		var b := Breakdown.new()
+		b.add("Constitution", CombatState.ability_mod(state, c, "con"))
+		var r := _check_roll(state, c, b, "%s: Constitution (Dash)" % c.get("name", ""))
+		if not r.ok:
+			return r
+		p["roll"] = (r.value as RollResult).to_dict()
+	return _send(CombatModule.CHASE, p)
+
+
+## The end of a runner's turn in a chase: a d20, and on 1-4 a complication (a d8 picks which).
+func chase_complication(id: String) -> Result:
+	var r := dice.roll(RollRequest.new(&"custom", "Complication", "1d20"), true)
+	if not r.ok:
+		return r
+	var k := dice.roll(RollRequest.new(&"custom", "Which complication", "1d8"), true)
+	if not k.ok:
+		return k
+	return _send(CombatModule.CHASE, {"op": "complication", "id": id, "roll": (r.value as RollResult).to_dict(), "pick": (k.value as RollResult).to_dict()})
+
+
 ## Redirect Attack (a goblin boss, D2-SYS-80), before an attack on `target_id` is rolled: it swaps places with
 ## `ally_id` (an ally of its kind within 5 feet, CombatFeatures.redirect_allies) as its reaction, and the ally
 ## becomes the target. Plan the attack against the ally afterwards.
@@ -1071,7 +1106,7 @@ func redirect(target_id: String, ally_id: String) -> Result:
 	return _send(CombatModule.FEATURE, {"actor": target_id, "target": ally_id, "kind": "redirect"})
 
 
-const SKILL_ABILITY := {"athletics": "str", "acrobatics": "dex", "stealth": "dex", "perception": "wis"}
+const SKILL_ABILITY := {"athletics": "str", "acrobatics": "dex", "stealth": "dex", "perception": "wis", "intimidation": "cha", "insight": "wis"}
 
 
 ## A check through the dice host; a hero's sheet adds its advantage or disadvantage on that skill (Rage on

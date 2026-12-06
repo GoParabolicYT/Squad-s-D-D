@@ -11,7 +11,8 @@ Stream files (all landed in the live folder, tested in the private mirror `ui_ta
 - Tests: `tests/unit/test_game_table.gd`, `test_game_table_log.gd`, `test_ui_chrome.gd`, `test_hero_select.gd`
 - QA's `tools/qa/ui_tour.gd`: MORE_SCREENS (host, keybinds, lobby, table_dm, pause_dm), added at QA's request
 
-Run the gate for this stream in a private copy (never on the shared folder):
+Run the gate for this stream in a private copy (never on the shared folder; the `ui_table` copy was deleted at the
+07:56 stop and is rebuilt by the first run, asset-free):
 
 ```
 bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|test_hero_select|test_lobby|test_tooltips|test_help|test_dice_cards|test_combat_net|test_combat_movement"
@@ -73,6 +74,11 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
 - **Test:** in mirror `ui_table`, `--filter=test_the_ai_preview_is_drawn_on_the_board`.
 - **Do not break:** `_ai_path_shown`: the table clears only a path it drew, so a move the DM is dragging stays.
 
+- **Queued for the resume (QA watcher, not started under the 08:00 stop):** check host and lobby against rulebook
+  part 3_fit: 4, 5 and 6 heroes (seat chips and hero cards fit, no token or portrait left for a removed hero), and
+  the seat picker (default names offered, a picked name auto-seats into its reserved seat, a custom name works,
+  nothing pre-assigned to a hero); report to `docs/qa/handoff/restyle_host_lobby.md`.
+
 ## 2. Waiting on other streams (found while testing ui_table)
 
 - **cabin:** `test_app_boot` was red at about 06:15 (CabinScene connects its `loaded` signal twice); the
@@ -112,6 +118,21 @@ At 07:26 (QA's sweep, 1080p and 1440p) every ui_table screen had 0 real findings
 screen, size and scale is `docs/qa/private/ui_sweep_0717.md`.
 - **Next exact step for QA's tool:** count OFFSCREEN only when no ancestor is a ScrollContainer and the control is
   in the window's own viewport (`ctl.get_viewport() == get_viewport()`); today's raw counts are mostly by design.
+
+## Weakest spots
+
+1. **The table's turn banner is proven only at the signal.** `ui/screens/game_table/game_table_screen.gd`
+   `_watch_turns()` runs its own CombatPresenter on a player seat's state just to raise "Your turn". The test
+   (`test_a_players_turn_is_announced_on_the_table`) emits `your_turn` directly, because the presenter did not detect
+   the turn in the hosted test fight. Next: a two-seat loopback test where the DM ends a turn and the player's table
+   shows the banner once (and stays silent while the battle is docked).
+2. **The toolbar fit is a scale, not a layout.** `ui/widgets/table_frame.gd` `_fit_tools()` shrinks the whole row (to
+   about 87 % at 150 % on 1080p), so its buttons get smaller with it. The proper fix is a compact toolbar (icons
+   with tooltips) in table's `ui/screens/table/table_toolbar.gd`, which the frame could ask for instead of scaling.
+3. **The UI tour's OFFSCREEN count is mostly noise.** `tools/qa/ui_tour.gd` `_walk()` skips only a ScrollContainer's
+   direct child and walks into the 3D board's SubViewport, so a long settings list reads as 100+ problems. The
+   by-design split in item 3 came from a scratch script that matched paths, not from the tool. Next: skip any
+   ScrollContainer ancestor and any control whose `get_viewport()` is not the window's, then re-baseline the counts.
 
 ## Must not break
 

@@ -106,7 +106,7 @@ How to test:
     Finger of Death, Earthquake, Sunburst, Power Word Stun/Kill, Storm of Vengeance and Prismatic Wall;
   - plain monster abilities the SRD files lack: Wing Attack, Roar, Thunderous Roar, Trample, Constrict, Swallow,
     Frost/Necrotic Breath, Spit, Spore Cloud, Shadow Step, Lair Action and more.
-  - "Thornmaw's Tail" finds the SRD's "Tail". Breath weapons the SRD has (young dragons, hell hound) keep their
+  - "Beast King's Tail" (a homebrew boss's attack) finds the SRD's "Tail". Breath weapons the SRD has (young dragons, hell hound) keep their
     SRD-derived look.
 - **Next.** When content/srd51/spells_4..9.json land, VfxActions loads them by itself. test_every_srd_spell
   plays each one. When the campaign's legendary monsters get stat blocks (D5-EN-01..04, D7-EN-04..06), play their

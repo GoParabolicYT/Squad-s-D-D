@@ -23,6 +23,10 @@ const UNDO_DEPTH := 25
 ## The newest events kept in memory (the journal on disk keeps every one): enough for a whole session's recap,
 ## and a bound, so a long table (or a soak with bots) doesn't grow without end.
 const HISTORY_KEEP := 5000
+## ...and on a player's PC (ClientSession sets history_keep): its screens look back 80 events at most, Undo works
+## from TX_KEEP transactions, and each event costs about 6-7 KB in memory (QA's soak), so a full 5000 would be
+## about 30 MB that a friend's weaker PC doesn't need.
+const PLAYER_HISTORY_KEEP := 1000
 ## "Do" transactions kept for Undo and Redo (they reach UNDO_DEPTH); older ones are forgotten here.
 const TX_KEEP := 200
 const MAX_EVENTS_PER_COMMAND := 256
@@ -31,6 +35,7 @@ var state: Dictionary = {}
 var registry: ActionRegistry
 var last_seq := 0
 var history: Array[GameEvent] = []  # in memory for now; Phase 2 keeps it in the journal on disk
+var history_keep := HISTORY_KEEP  # how many of the newest events this store keeps (HISTORY_KEEP, PLAYER_HISTORY_KEEP)
 ## Optional write-ahead sink, run before anything changes: func(events: Array[GameEvent]) -> Result.
 ## If it fails, the command is refused and the state is untouched (Phase 2.3 plugs the journal in here).
 var journal: Callable = Callable()
@@ -210,9 +215,9 @@ func _apply_all(evts: Array[GameEvent]) -> void:
 		last_seq = e.seq
 		history.append(e)
 		_index(e)
-	if history.size() > HISTORY_KEEP + 500:  # trimmed in chunks: one slice per 500 events, not per event
+	if history.size() > history_keep + 500:  # trimmed in chunks: one slice per 500 events, not per event
 		var kept: Array[GameEvent] = []
-		kept.assign(history.slice(history.size() - HISTORY_KEEP))
+		kept.assign(history.slice(history.size() - history_keep))
 		history = kept
 	events_applied.emit(evts)
 	for p: String in touched:

@@ -9,41 +9,69 @@
   "measure": "vsync off and uncapped (Engine.max_fps = 0): the cost, not the cap; the shipped default caps at 60",
   "scaling_note": "Most of the group has 8 GB cards roughly 0.55-0.7x the reference GPU. GPU budgets on the reference machine are set so those cards still hold 60 fps: reference GPU p95 <= 10 ms is ~15-17 ms on the slower cards. CPU budgets assume a 4-core / 8-thread PC is ~0.6x the reference per thread."
  },
- "frame_gate": {"p95_ms": 16.7, "p99_ms": 33.3, "source": "Field Manual pp.58-59 and docs/data/art_direction.json (High at 60 Hz)"},
+ "frame_gate": {
+  "p95_ms": 16.7,
+  "p99_ms": 33.3,
+  "source": "Field Manual pp.58-59 and docs/data/art_direction.json (High at 60 Hz)"
+ },
  "scenes": {
   "table_crowd": {
    "what": "the live 3D table in battle: six heroes, 20 monsters (campaign models), props, torches; angled diorama camera",
    "probe": "--target=table_crowd",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3,
-   "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 4.0,
-   "draw_calls_max": 1500, "primitives_max": 8000000,
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 10.0,
+   "render_cpu_p95_ms": 4.0,
+   "draw_calls_max": 1500,
+   "primitives_max": 8000000,
    "vram_mb_max": 3500
   },
   "table": {
    "what": "the sample dungeon with the five heroes and two monsters (the soak's map)",
    "probe": "--target=table",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 3.0, "draw_calls_max": 1000, "vram_mb_max": 3000
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 10.0,
+   "render_cpu_p95_ms": 3.0,
+   "draw_calls_max": 1000,
+   "vram_mb_max": 3000
   },
   "interior": {
    "what": "an interior from the DM's pack (the day-2 tavern ground floor is the reference) with six heroes and its NPCs",
    "probe": "--target=interior --map=<map id>",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 4.0,
-   "draw_calls_max": 1500, "vram_mb_max": 3500
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 10.0,
+   "render_cpu_p95_ms": 4.0,
+   "draw_calls_max": 1500,
+   "vram_mb_max": 3500
   },
   "overland": {
    "what": "the overland screen (ui/screens/overland) on the practice map",
    "probe": "--target=overland",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 12.0, "render_cpu_p95_ms": 4.0, "draw_calls_max": 1200, "vram_mb_max": 2000
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 12.0,
+   "render_cpu_p95_ms": 4.0,
+   "draw_calls_max": 1200,
+   "vram_mb_max": 2000
   },
   "dice": {
    "what": "the dice board (game/dice/board_demo)",
    "probe": "--target=dice",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 8.0, "physics_p95_ms": 4.0, "vram_mb_max": 2000
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 8.0,
+   "physics_p95_ms": 4.0,
+   "vram_mb_max": 2000
   },
   "menu": {
    "what": "the real app from boot to the cabin main menu (ui/app.tscn)",
    "probe": "--target=menu --settle=600",
-   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 8.0, "vram_mb_max": 2500
+   "frame_p95_ms": 16.7,
+   "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 8.0,
+   "vram_mb_max": 2500
   }
  },
  "loading": {
@@ -75,5 +103,88 @@
   "target": "8 cores / 16 threads; must stay safe on 4 cores / 8 threads",
   "main_thread_script_p95_ms": 6.0,
   "note": "Engine thread settings proposed to the orchestrator are in docs/qa/perf/threading.md with their measurements."
+ },
+ "last_measured": {
+  "when": "2026-12-06 05:40-08:07, perf copy, reference machine; numbers and method in docs/qa/perf/baseline.md (table scenes re-measured 08:05-08:07 on a quiet machine)",
+  "table_crowd": {
+   "frame_p95_ms": 6.2,
+   "gpu_p95_ms": 5.7,
+   "render_cpu_p95_ms": 1.9,
+   "draw_calls": 1170,
+   "primitives": 6800000,
+   "vram_mb": 2259,
+   "frames_over_33ms_with_moves": 0,
+   "within": true
+  },
+  "table": {
+   "frame_p95_ms": 5.5,
+   "gpu_p95_ms": 5.1,
+   "render_cpu_p95_ms": 1.2,
+   "draw_calls": 683,
+   "vram_mb": 1781,
+   "frames_over_33ms_with_moves": 0,
+   "within": true
+  },
+  "interior": {
+   "map": "tavern ground floor",
+   "frame_p95_ms": 8.7,
+   "gpu_p95_ms": 8.2,
+   "render_cpu_p95_ms": 3.0,
+   "draw_calls": 3650,
+   "primitives": 11900000,
+   "vram_mb": 2875,
+   "frames_over_33ms_with_moves": 0,
+   "within": false,
+   "over": "draw_calls 3650 vs 1500: PERF-005 walls, PERF-010 shadowed omnis; everything else in budget"
+  },
+  "interior_clearing": {
+   "frame_p95_ms": 5.5,
+   "gpu_p95_ms": 5.0,
+   "render_cpu_p95_ms": 1.0,
+   "draw_calls": 394,
+   "vram_mb": 1712,
+   "within": true
+  },
+  "overland": {
+   "frame_p95_ms": 6.8,
+   "gpu_p95_ms": 6.4,
+   "render_cpu_p95_ms": 1.4,
+   "draw_calls": 552,
+   "vram_mb": 3855,
+   "within": false,
+   "over": "vram 3.7-3.9 GB vs 2000 MB: the world stream's new map (2.8 GB of textures); still under the 5.5 GB peak"
+  },
+  "dice": {
+   "frame_p95_ms": 6.9,
+   "gpu_p95_ms": 6.5,
+   "physics_p95_ms": 0.2,
+   "vram_mb": 1720,
+   "within": true
+  },
+  "menu": {
+   "display": "4K borderless, true native (cabin 2715x1358 internal)",
+   "frame_p95_ms": 14.5,
+   "gpu_p95_ms": 14.0,
+   "vram_mb": 4663,
+   "within": false,
+   "over": "gpu_p95 14.0 vs 8.0 and vram 4.4-4.7 GB vs 2500 MB at 4K true native (the budget was set at 2560x1440): PERF-016; still under 16.7 ms and the 5.5 GB peak"
+  },
+  "host_per_command": {
+   "token_move_dispatch_p95_ms": 3.9,
+   "combat_turn_fanout_p95_ms": 5.9,
+   "combat_turn_dispatch_p95_ms_with_pack": 119.6,
+   "within": false,
+   "over": "combat commands with the DM's pack: PERF-014"
+  },
+  "client_per_change": {
+   "player_view_table_sync_ms": "23-45",
+   "within": false,
+   "over": "PERF-009 (fog redraw on a player's PC)"
+  },
+  "loading": {
+   "worst_main_thread_frame_ms": "2151-5947 (map build and the menu's cabin)",
+   "within": false,
+   "over": "one long frame on each build (PERF-011 prewarm, the cabin build spread over frames)"
+  }
  }
 }
