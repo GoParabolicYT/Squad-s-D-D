@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/jug_01/jug_01_2k.gltf" id="1"]
+
+[node name="Jug" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]

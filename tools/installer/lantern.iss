@@ -51,7 +51,8 @@ OutputBaseFilename=Lantern_Setup_{#AppVersion}
 ; Over ~2 GB (full-resolution library assets): Setup can't hold it all, so the data goes into 2 GB slices
 ; next to it (Lantern_Setup_<version>-1.bin, -2.bin, ...). Keep them in the same folder as the .exe.
 DiskSpanning=yes
-DiskSliceSize=max
+; 2.0 GB, not "max" (2.1 GB): a GitHub release file must stay under 2 GiB, and the friends' download is one.
+DiskSliceSize=2000000000
 Compression=lzma2/fast
 SolidCompression=no
 #else

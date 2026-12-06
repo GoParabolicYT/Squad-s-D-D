@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## A set is a plain Dictionary (schema: game/dice/data/dice_set.schema.json), small enough to sync to every
 ## player, so everyone sees each player's dice the same way. Presets live in game/dice/data/presets/ and every
-## model-pack set (DicePackLibrary) is a preset too. Players' own sets are saved in user://dice_sets/.
+## model-pack set (DicePackLibrary) is a preset too. Players' own sets are saved in <user folder>/dice_sets/
+## (AppPaths.root(), so test runs and extra profiles keep their own).
 ## Share codes are "LDS1:" + base64 of the JSON, checked against the schema and size-limited on import.
 ##
 ## Who sees which dice: effective() applies the DM's "uniform dice" table rule and each viewer's "show
@@ -15,8 +16,6 @@ const VERSION := 1
 const SCHEMA_PATH := "res://game/dice/data/dice_set.schema.json"
 const SKINS_PATH := "res://game/dice/data/dice_skins.json"
 const PRESET_DIR := "res://game/dice/data/presets"
-const USER_DIR := "user://dice_sets"
-const PREFS_FILE := "user://dice_sets/_prefs.json"
 const CODE_PREFIX := "LDS1:"
 const MAX_JSON_BYTES := 4096
 const MAX_CODE_LENGTH := 6000
@@ -33,6 +32,16 @@ const DEFAULT_STYLE := {
 const DEFAULT_EFFECTS := {"trail": "none", "landing": "dust", "crit": "golden_burst", "fumble": "smoke"}
 
 static var _schema: Dictionary = {}
+
+
+## Where saved sets and dice preferences live.
+static func user_dir() -> String:
+	return AppPaths.root().path_join("dice_sets")
+
+
+static func prefs_file() -> String:
+	return user_dir().path_join("_prefs.json")
+
 static var _skins: Dictionary = {}
 static var _presets: Dictionary = {}  # preset id -> set
 static var _preset_order: PackedStringArray = []
@@ -240,8 +249,8 @@ static func save_user(dice_set: Dictionary) -> Result:
 	if not checked.ok:
 		return checked
 	var data: Dictionary = checked.value
-	DirAccess.make_dir_recursive_absolute(USER_DIR)
-	var path := USER_DIR.path_join(file_name_for(String(data["name"])))
+	DirAccess.make_dir_recursive_absolute(user_dir())
+	var path := user_dir().path_join(file_name_for(String(data["name"])))
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return Result.fail(&"write_failed", "Couldn't save your dice (%s). Check that there's free disk space." % error_string(FileAccess.get_open_error()))
@@ -253,14 +262,14 @@ static func save_user(dice_set: Dictionary) -> Result:
 ## Every saved set, sorted by name.
 static func list_user() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not DirAccess.dir_exists_absolute(USER_DIR):
+	if not DirAccess.dir_exists_absolute(user_dir()):
 		return out
-	var files := DirAccess.get_files_at(USER_DIR)
+	var files := DirAccess.get_files_at(user_dir())
 	files.sort()
 	for f: String in files:
 		if not f.ends_with(".json") or f.begins_with("_"):
 			continue
-		var r := JsonUtil.read_file(USER_DIR.path_join(f))
+		var r := JsonUtil.read_file(user_dir().path_join(f))
 		if r.ok:
 			var checked := validate(r.value)
 			if checked.ok:
@@ -269,7 +278,7 @@ static func list_user() -> Array[Dictionary]:
 
 
 static func delete_user(set_name: String) -> void:
-	var path := USER_DIR.path_join(file_name_for(set_name))
+	var path := user_dir().path_join(file_name_for(set_name))
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 
@@ -286,15 +295,15 @@ static func file_name_for(set_name: String) -> String:
 ## The viewer's dice preferences and (for the DM) table rules, stored beside the saved sets.
 static func load_prefs() -> Dictionary:
 	var base := {"active": "", "show_others_in_my_set": false, "uniform_dice": false, "tray": {"surface": "felt", "color": "#1d3b2c"}}
-	var r := JsonUtil.read_file(PREFS_FILE)
+	var r := JsonUtil.read_file(prefs_file())
 	if r.ok and r.value is Dictionary:
 		base.merge(r.value as Dictionary, true)
 	return base
 
 
 static func save_prefs(prefs: Dictionary) -> void:
-	DirAccess.make_dir_recursive_absolute(USER_DIR)
-	var f := FileAccess.open(PREFS_FILE, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(user_dir())
+	var f := FileAccess.open(prefs_file(), FileAccess.WRITE)
 	if f != null:
 		f.store_string(JsonUtil.stringify(prefs, "\t"))
 		f.close()

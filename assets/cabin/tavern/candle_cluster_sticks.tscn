@@ -1,0 +1,302 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wooden_candlestick/wooden_candlestick_2k.gltf" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.937255, 0.901961, 0.811765, 1)
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="cyli_2"]
+top_radius = 0.014
+bottom_radius = 0.01456
+height = 0.14
+radial_segments = 12
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_3"]
+albedo_color = Color(0.937255, 0.901961, 0.811765, 1)
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="cyli_4"]
+top_radius = 0.01512
+bottom_radius = 0.01428
+height = 0.0168
+radial_segments = 12
+rings = 1
+material = SubResource("stan_3")
+
+[sub_resource type="StandardMaterial3D" id="stan_5"]
+albedo_color = Color(0.101961, 0.078431, 0.062745, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="cyli_6"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="StandardMaterial3D" id="stan_7"]
+shading_mode = 0
+albedo_color = Color(1, 0.85098, 0.627451, 1)
+roughness = 1
+emission_enabled = true
+emission = Color(1, 0.705882, 0.352941, 1)
+emission_energy_multiplier = 6
+
+[sub_resource type="SphereMesh" id="sphe_8"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_7")
+
+[sub_resource type="CylinderMesh" id="cyli_9"]
+top_radius = 0.014
+bottom_radius = 0.01456
+height = 0.09
+radial_segments = 12
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_10"]
+top_radius = 0.01512
+bottom_radius = 0.01428
+height = 0.0108
+radial_segments = 12
+rings = 1
+material = SubResource("stan_3")
+
+[sub_resource type="CylinderMesh" id="cyli_11"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="SphereMesh" id="sphe_12"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_7")
+
+[sub_resource type="CylinderMesh" id="cyli_13"]
+top_radius = 0.02
+bottom_radius = 0.0208
+height = 0.065869
+radial_segments = 12
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_14"]
+top_radius = 0.0216
+bottom_radius = 0.0204
+height = 0.007904
+radial_segments = 12
+rings = 1
+material = SubResource("stan_3")
+
+[sub_resource type="CylinderMesh" id="cyli_15"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="SphereMesh" id="sphe_16"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_7")
+
+[sub_resource type="CylinderMesh" id="cyli_17"]
+top_radius = 0.02
+bottom_radius = 0.0208
+height = 0.117361
+radial_segments = 12
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_18"]
+top_radius = 0.0216
+bottom_radius = 0.0204
+height = 0.014083
+radial_segments = 12
+rings = 1
+material = SubResource("stan_3")
+
+[sub_resource type="CylinderMesh" id="cyli_19"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="SphereMesh" id="sphe_20"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_7")
+
+[sub_resource type="CylinderMesh" id="cyli_21"]
+top_radius = 0.02
+bottom_radius = 0.0208
+height = 0.058843
+radial_segments = 12
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_22"]
+top_radius = 0.0216
+bottom_radius = 0.0204
+height = 0.007061
+radial_segments = 12
+rings = 1
+material = SubResource("stan_3")
+
+[sub_resource type="CylinderMesh" id="cyli_23"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="SphereMesh" id="sphe_24"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_7")
+
+[node name="CandleCluster" type="Node3D"]
+
+[node name="Stick0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, -0.05)
+metadata/support = "down"
+
+[node name="Model" parent="Stick0" instance=ExtResource("1")]
+
+[node name="Candle" type="Node3D" parent="Stick0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1847, 0)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Stick0/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("cyli_2")
+
+[node name="Drip" type="MeshInstance3D" parent="Stick0/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1232, 0)
+mesh = SubResource("cyli_4")
+
+[node name="Wick" type="MeshInstance3D" parent="Stick0/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.146, 0)
+mesh = SubResource("cyli_6")
+
+[node name="Flame" type="MeshInstance3D" parent="Stick0/Candle"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.162, 0)
+mesh = SubResource("sphe_8")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Stick1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0.04)
+metadata/support = "down"
+
+[node name="Model" parent="Stick1" instance=ExtResource("1")]
+
+[node name="Candle" type="Node3D" parent="Stick1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1847, 0)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Stick1/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, 0)
+mesh = SubResource("cyli_9")
+
+[node name="Drip" type="MeshInstance3D" parent="Stick1/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0792, 0)
+mesh = SubResource("cyli_10")
+
+[node name="Wick" type="MeshInstance3D" parent="Stick1/Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.096, 0)
+mesh = SubResource("cyli_11")
+
+[node name="Flame" type="MeshInstance3D" parent="Stick1/Candle"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.112, 0)
+mesh = SubResource("sphe_12")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Loose0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 0, 0.12)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Loose0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032935, 0)
+mesh = SubResource("cyli_13")
+
+[node name="Drip" type="MeshInstance3D" parent="Loose0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.057965, 0)
+mesh = SubResource("cyli_14")
+
+[node name="Wick" type="MeshInstance3D" parent="Loose0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.071869, 0)
+mesh = SubResource("cyli_15")
+
+[node name="Flame" type="MeshInstance3D" parent="Loose0"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.087869, 0)
+mesh = SubResource("sphe_16")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Loose1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0, -0.12)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Loose1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05868, 0)
+mesh = SubResource("cyli_17")
+
+[node name="Drip" type="MeshInstance3D" parent="Loose1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.103277, 0)
+mesh = SubResource("cyli_18")
+
+[node name="Wick" type="MeshInstance3D" parent="Loose1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.123361, 0)
+mesh = SubResource("cyli_19")
+
+[node name="Flame" type="MeshInstance3D" parent="Loose1"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.139361, 0)
+mesh = SubResource("sphe_20")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Loose2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0, 0.1)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Loose2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.029422, 0)
+mesh = SubResource("cyli_21")
+
+[node name="Drip" type="MeshInstance3D" parent="Loose2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.051782, 0)
+mesh = SubResource("cyli_22")
+
+[node name="Wick" type="MeshInstance3D" parent="Loose2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.064843, 0)
+mesh = SubResource("cyli_23")
+
+[node name="Flame" type="MeshInstance3D" parent="Loose2"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.080843, 0)
+mesh = SubResource("sphe_24")
+cast_shadow = 0
+metadata/not_solid = true

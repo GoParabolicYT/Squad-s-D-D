@@ -5,6 +5,8 @@ extends Node
 ##   godot --path <mirror> res://ui/theme/cabin/cabin_demo.tscn -- --shot <absolute folder>
 ##       every tier in --tiers (default high,low) at every size in --sizes (default 1366x768,2560x1440), then quits
 ##   ... -- --perf [--shot <folder>]        frame times per tier at 1366x768 (written to the folder as JSON too)
+##   ... -- --menu --shot <folder> [--sizes ...] [--tiers ...]   the real main menu with the cabin behind it (as
+##       main_menu.gd will have it: CabinBackdrop, cinematic bars and all), shot in the room and at the table
 ##   ... -- --tier high --size 1366x768     just shows the cabin (move the mouse; G glides, R returns)
 
 const SHOTS: Array[String] = ["room", "glide", "table"]
@@ -38,7 +40,9 @@ func _ready() -> void:
 	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_view)
-	if args.has("--perf"):
+	if args.has("--menu"):
+		_render_menu.call_deferred(args)
+	elif args.has("--perf"):
 		_perf.call_deferred(args)
 	elif not out_dir.is_empty():
 		_render.call_deferred(args)
@@ -97,6 +101,12 @@ func _show(t: String, at: Vector2i, still: bool) -> Dictionary:
 		if (now - started) > 60 * 1000000:
 			push_error("cabin_demo: the cabin did not build in 60 s")
 			break
+	# The first frames after the build compile what is new on screen: count them in the stall.
+	for i in range(3):
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
 	return {"load_ms": snappedf((Time.get_ticks_usec() - started) / 1000.0, 1.0), "worst_load_frame_ms": snappedf(worst, 0.1)}
 
 
@@ -143,7 +153,7 @@ func _render(args: PackedStringArray) -> void:
 	for t: String in tiers:
 		for sz: String in sizes:
 			var info: Dictionary = await _show(t, _parse_size(sz), true)
-			print("cabin_demo: built %s %s in %s ms (longest frame %s ms)" % [t, sz, info["load_ms"], info["worst_load_frame_ms"]])
+			print("cabin_demo: built %s %s in %s ms (longest frame %s ms), build steps %s ms" % [t, sz, info["load_ms"], info["worst_load_frame_ms"], scene.stage_ms])
 			for shot: String in SHOTS:
 				_pose(shot)
 				for i in range(50):
@@ -156,6 +166,61 @@ func _render(args: PackedStringArray) -> void:
 	scene.queue_free()
 	scene = null
 	await get_tree().process_frame
+	get_tree().quit()
+
+
+## The main menu as players will see it: MainMenu with its night backdrop swapped for the cabin.
+func _render_menu(args: PackedStringArray) -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var tiers := _arg(args, "--tiers", "high").split(",", false)
+	var sizes := _arg(args, "--sizes", "1366x768,1920x1080").split(",", false)
+	for t: String in tiers:
+		for sz: String in sizes:
+			var at := _parse_size(sz)
+			tier = t
+			size = at
+			var ui := SubViewport.new()
+			ui.set_meta(&"gfx_ignore", true)
+			ui.size = at
+			ui.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			add_child(ui)
+			_view.texture = ui.get_texture()
+			_apply_renderer()
+			var shell := Control.new()
+			shell.theme = ThemeFactory.build(false)
+			shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			shell.size = Vector2(at)
+			ui.add_child(shell)
+			var menu := MainMenu.new()
+			for c: Node in menu.get_children():
+				if c is MenuBackdrop:
+					menu.remove_child(c)
+					c.free()
+			var cabin := CabinBackdrop.new()
+			cabin.scene.forced_tier = t
+			cabin.scene.with_sound = false
+			cabin.scene.reduce_motion_override = 0
+			menu.add_child(cabin)
+			menu.move_child(cabin, 0)
+			shell.add_child(menu)
+			menu.on_enter()
+			var waited := 0
+			while not cabin.scene.built and waited < 3600:
+				await get_tree().process_frame
+				waited += 1
+			cabin.scene.still = true
+			for i in range(90):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			ui.get_texture().get_image().save_png(out_dir.path_join("menu_%s_%dx%d_room.png" % [t, at.x, at.y]))
+			cabin.scene.snap_to(true)
+			for i in range(40):
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			ui.get_texture().get_image().save_png(out_dir.path_join("menu_%s_%dx%d_table.png" % [t, at.x, at.y]))
+			print("cabin_demo: menu shots %s %s" % [t, sz])
+			ui.queue_free()
+			await get_tree().process_frame
 	get_tree().quit()
 
 

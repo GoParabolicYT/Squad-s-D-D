@@ -7,6 +7,10 @@ extends Node3D
 ## walk their paths, doors swing, the fog opens up, pings ring out and the DM's "Look here" glides
 ## everyone's camera (unless `follow_look_here` is off). Input lives in TableController.
 
+## A mini stepped on an armed trap (the DM's table only): the screen springs it and asks for the damage.
+signal trap_triggered(trap_id: String, token_id: String)
+## A hero came close to a hidden trap its player hasn't spotted (the DM's table only): check passive Perception.
+signal trap_noticed(trap_id: String, token_id: String)
 signal selection_changed(ids: Array[String])
 signal message(text: String, kind: StringName)
 signal map_changed(map_id: String)
@@ -16,6 +20,9 @@ var link: TableLink
 var quality_name := ""
 var quality: Dictionary = {}
 var follow_look_here := true
+## Load hero and monster models on background threads, a shimmering pawn standing in meanwhile (on unless
+## headless: tests and tools build at once).
+var stream_models := DisplayServer.get_name() != "headless"
 var env_node: TableEnvironment
 var board: BoardView
 var walls: WallsView
@@ -39,8 +46,15 @@ var _built_sig := ""
 var _textures: Dictionary = {}
 var _declutter_t := 0.0
 var portals: PortalsView
+## Tall grass areas drawn as swaying blades (terrain of kind "tall_grass").
+var grass: GrassView
+## Trap markers (TrapModule): every trap for the DM, spotted or sprung ones for players.
+var traps: TrapsView
 ## The spell and attack effects over the board (VfxPlayer, D2-SYS-42).
 var vfx: VfxPlayer
+## The map's fires drawn through the effects (FireModule state -> VfxPlayer).
+var fires: FiresView
+var _fires_live := false   # false until the first sync after a (re)build: no keg bursts for old fires
 var _last_throw_seen := -1
 ## func() -> String: the map to show (SpaceDirector.shown_map). Unset: the link's map.
 var map_source: Callable = Callable()
@@ -76,6 +90,12 @@ func _ready() -> void:
 	portals = PortalsView.new()
 	portals.name = "Portals"
 	add_child(portals)
+	grass = GrassView.new()
+	grass.name = "Grass"
+	add_child(grass)
+	traps = TrapsView.new()
+	traps.name = "Traps"
+	add_child(traps)
 	tokens_root = Node3D.new()
 	tokens_root.name = "Tokens"
 	add_child(tokens_root)
@@ -95,6 +115,11 @@ func _ready() -> void:
 	vfx.table_view = self
 	vfx.camera = camera.cam
 	add_child(vfx)
+	fires = FiresView.new()
+	fires.name = "Fires"
+	fires.vfx = vfx
+	fires.top_of = props.top_of
+	add_child(fires)
 	controller = TableController.new()
 	controller.name = "Controller"
 	controller.view = self
@@ -233,6 +258,7 @@ func rebuild() -> void:
 	tokens.clear()
 	selected.clear()
 	_built_sig = ""
+	_fires_live = false
 	_last_throw_seen = int((InteriorModule.root(state()).get("last_throw", {}) as Dictionary).get("at_ms", -1)) if state().has(InteriorModule.ROOT) else -1
 	if m.is_empty():
 		board.build({"cols": 20, "rows": 14, "grid": TableGrid.default_grid()}, null)
@@ -251,7 +277,9 @@ func rebuild() -> void:
 
 
 func _build_static(m: Dictionary) -> void:
-	board.build(m, _map_texture(m))
+	var surf := InteriorSurfaces.for_map(state(), map_id) if state().has(InteriorModule.ROOT) else {}
+	board.build(m, _map_texture(m), surf.get("floor", {}) if surf.get("floor") is Dictionary else {})
+	walls.set_surface(surf.get("wall", {}) if surf.get("wall") is Dictionary else {})
 	if _loading != null:
 		var c := board.world_rect.get_center()
 		_loading.position = Vector3(c.x, 0.4, c.y)
@@ -261,7 +289,9 @@ func _build_static(m: Dictionary) -> void:
 
 
 func _static_sig(m: Dictionary) -> String:
-	return JsonUtil.stringify([m.get("image"), m.get("image_hash"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name])
+	var space: Variant = InteriorModule.spaces(state()).get(map_id, {}) if state().has(InteriorModule.ROOT) else {}
+	return JsonUtil.stringify([m.get("image"), m.get("image_hash"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name,
+		(space as Dictionary).get("kind", "") if space is Dictionary else ""])
 
 
 ## The map's image: the DM's own copy where it's on this PC, else the shared copy by its hash, asked for from
@@ -439,6 +469,12 @@ func _sync() -> void:
 	props.visible = not shroud
 	portals.sync(state(), map_id, dm_view and link.is_dm, mpc)
 	portals.visible = not shroud
+	traps.sync(m, eyes if not dm_view else link.actor, dm_view and link.is_dm, mpc)
+	traps.visible = not shroud
+	grass.sync(m, mpc, float(quality.get("grass_density", 1.0)))
+	grass.visible = not shroud
+	fires.sync(m, map_id, mpc, _fires_live)
+	_fires_live = true
 	_animate_throw()
 	_sync_tokens(m, eyes, dm_view)
 	var colors := {}
@@ -470,6 +506,15 @@ func _animate_throw() -> void:
 	props.fly(String(t.get("prop", "")), TableModule.point(t.get("from")), TableModule.point(t.get("to")))
 
 
+## Tokens still standing in as pawns while their models load on background threads (TokenView.stream_model).
+func models_pending() -> int:
+	var n := 0
+	for tv: Variant in tokens.values():
+		if is_instance_valid(tv) and (tv as TokenView).model_pending():
+			n += 1
+	return n
+
+
 func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 	var toks := TableData.items(m, "tokens")
 	visible_tokens.clear()
@@ -479,13 +524,17 @@ func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 	for id: String in toks:
 		var t: Dictionary = toks[id]
 		var tv: TokenView = tokens.get(id, null)
+		var down := TokenView.looks_down(t) or combat_down(id)
 		if tv == null:
 			tv = TokenView.new()
+			tv.stream_model = stream_models
 			tokens_root.add_child(tv)
 			tv.setup(t, m.get("grid", {}), rig)
 			tokens[id] = tv
+			tv.set_down(down, false)
 		else:
 			tv.refresh(t, link.actor if not link.is_dm else "", link.is_dm)
+			tv.set_down(down, true)
 		tv.visible = dm_view or visible_tokens.has(id)
 		if bool(t.get("hidden", false)) and dm_view:
 			tv.name_label.modulate = Color(0.75, 0.7, 1.0, 0.6)
@@ -498,7 +547,9 @@ func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 
 func _on_events(evts: Array[GameEvent]) -> void:
 	for e in evts:
-		if e.type == TokenModule.MOVED and String(e.payload.get("map", "")) == map_id:
+		if e.type == CombatModule.LOGGED and not (e.is_undo() or e.is_redo()):
+			combat_moment(e.payload.get("entry", {}))
+		elif e.type == TokenModule.MOVED and String(e.payload.get("map", "")) == map_id:
 			var tv: TokenView = tokens.get(String(e.payload.get("id", "")), null)
 			if tv == null:
 				continue
@@ -506,6 +557,7 @@ func _on_events(evts: Array[GameEvent]) -> void:
 			for p: Variant in e.payload.get("path", []):
 				var c := TableData.vec(p)
 				pts.append(Vector3(c.x * mpc, 0, c.y * mpc))
+			_check_traps(String(e.payload.get("id", "")), e.payload.get("path", []))
 			var to: Dictionary = e.payload.get("to", {})
 			tv.tok["facing"] = to.get("facing", tv.tok.get("facing", 90.0))
 			tv.tok["x"] = to.get("x", tv.tok.get("x"))
@@ -516,6 +568,102 @@ func _on_events(evts: Array[GameEvent]) -> void:
 			camera.look_at_point(Vector3(float(e.payload.get("x", 0.0)) * mpc, 0, float(e.payload.get("y", 0.0)) * mpc), float(e.payload.get("zoom", 0.0)))
 			if e.actor != link.actor:
 				message.emit("The DM asks you to look here.", &"info")
+
+
+# ------------------------------------------------------------------------------------------------ traps
+
+## On the DM's table: a mini that stepped on an armed trap sets it off (trap_triggered), and a hero passing
+## close to a hidden one prompts a passive Perception check (trap_noticed). Players' tables do nothing here.
+func _check_traps(token_id: String, path: Variant) -> void:
+	if link == null or not link.is_dm or not (path is Array):
+		return
+	var m := map()
+	for tid: String in TrapModule.on_path(m, path as Array):
+		trap_triggered.emit(tid, token_id)
+		return
+	var tok := TableData.item(m, "tokens", token_id)
+	if String(tok.get("owner", "")).is_empty():
+		return
+	for tid: String in TrapModule.near(m, tok):
+		trap_noticed.emit(tid, token_id)
+
+
+# ------------------------------------------------------------------------------------------------ fights
+
+## Is this token's creature defeated in the fight (dead, or dying at 0 hit points)?
+func combat_down(token_id: String) -> bool:
+	var st := state()
+	if not st.has(CombatState.ROOT):
+		return false
+	var c := CombatState.by_token(st, map_id, token_id)
+	return not c.is_empty() and (CombatState.is_defeated(st, c) or CombatState.is_dying(st, c))
+
+
+## The token on this map that a combatant stands for (null when it has none here).
+func token_for_combatant(cid: String) -> TokenView:
+	if cid.is_empty():
+		return null
+	if tokens.has(cid):
+		return tokens[cid]
+	var st := state()
+	var c := CombatState.combatant(st, cid)
+	if c.is_empty():
+		return null
+	var ref := CombatState.token_ref(c)
+	if String(ref.get("map", map_id)) == map_id and tokens.has(String(ref.get("id", ""))):
+		return tokens[String(ref.get("id", ""))]
+	var character := String(c.get("character", ""))
+	if character.is_empty():
+		return null
+	for tv: Variant in tokens.values():
+		var t := tv as TokenView
+		if t != null and is_instance_valid(t) and (TokenModule.hero_of(t.tok) == character or String(t.tok.get("character", "")) == character):
+			return t
+	return null
+
+
+## A blow from the fight's log, shown on the minis (D2-SYS-15): the attacker strikes, shoots or casts facing
+## its target, then each target flinches, or falls if the blow defeated it. Players see nothing of steps the
+## DM keeps secret. Presentation only: it never changes an outcome.
+func combat_moment(raw: Variant) -> void:
+	if not (raw is Dictionary) or link == null:
+		return
+	var entry: Dictionary = raw
+	if bool(entry.get("secret", false)) and not (link.is_dm and link.eyes().is_empty()):
+		return
+	var fx: Dictionary = entry.get("fx", {}) if entry.get("fx") is Dictionary else {}
+	var kind := String(fx.get("kind", ""))
+	var targets: Array = []
+	if fx.get("targets") is Array and not (fx["targets"] as Array).is_empty():
+		targets = fx["targets"]
+	elif not String(fx.get("target", entry.get("target", ""))).is_empty():
+		targets = [String(fx.get("target", entry.get("target", "")))]
+	var a := token_for_combatant(String(entry.get("actor", fx.get("attacker", ""))))
+	var first: TokenView = token_for_combatant(String(targets[0])) if not targets.is_empty() else null
+	var what := String(entry.get("kind", ""))
+	if a != null and what in ["attack", "save", "contest"]:
+		var move := "cast" if what == "save" else "attack"
+		if move == "attack" and first != null and a.position.distance_to(first.position) > VfxPlayer.RANGED_M:
+			move = "shoot"
+		a.act(move, first.position if first != null else Vector3.INF)
+	if not (kind in ["hit", "crit", "save", "down", "death"]):
+		return
+	var st := state()
+	for t: Variant in targets:
+		var tv := token_for_combatant(String(t))
+		if tv == null or tv == a:
+			continue
+		var c := CombatState.combatant(st, String(t))
+		var dead := kind in ["down", "death"] or (not c.is_empty() and (CombatState.is_defeated(st, c) or CombatState.is_dying(st, c)))
+		if kind == "save" and String(fx.get("damage_type", "")).is_empty() and not dead:
+			continue
+		var slot := "death" if dead else "hit"
+		if a == null or not is_inside_tree():
+			tv.act(slot)
+			continue
+		get_tree().create_timer(0.35).timeout.connect(func() -> void:
+			if is_instance_valid(tv):
+				tv.act(slot))
 
 
 # ------------------------------------------------------------------------------------------------ nameplates
@@ -542,8 +690,7 @@ func declutter_names() -> void:
 	if camera == null or camera.cam == null or tokens.is_empty():
 		return
 	var cam := camera.cam
-	var vp_h := get_viewport().get_visible_rect().size.y
-	var k := vp_h / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+	var k := CinematicView.fov_span(cam) / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
 	var order: Array[Dictionary] = []
 	for id: String in tokens:
 		var tv: TokenView = tokens[id]

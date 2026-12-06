@@ -76,6 +76,11 @@ func _on_line(raw: Variant) -> void:
 			_end_music()
 			if _party_won():
 				_cue("encounter.victory")
+			elif _party_lost():
+				_cue("encounter.defeat")
+		"reveal":
+			# Hidden monsters break cover (an ambush wave): the ambush sting, else the initiative moment.
+			_cue_first(["encounter.ambush", "turn.initiative"])
 	var fx: Variant = entry.get("fx")
 	if not (fx is Dictionary):
 		return
@@ -149,7 +154,34 @@ func _party_won() -> bool:
 	return true
 
 
+## Everyone in the party is down (dying, dead or knocked out) and someone else is still up.
+func _party_lost() -> bool:
+	var pcs := 0
+	for c: Dictionary in CombatState.in_order(store.state):
+		if String(c.get("kind", "")) != "pc":
+			continue
+		pcs += 1
+		if not CombatState.is_defeated(store.state, c) and int(CombatState.hp(store.state, c)["cur"]) > 0:
+			return false
+	return pcs > 0
+
+
 # ------------------------------------------------------------------------------------------------ audio
+
+## The first of `whats` the audio set has (tests hear the first one).
+func _cue_first(whats: Array[String]) -> void:
+	if play_cue.is_valid():
+		_cue(whats[0])
+		return
+	var audio := get_node_or_null("/root/Audio")
+	if audio == null or not audio.has_method("resolve"):
+		return
+	for w: String in whats:
+		var ids: Variant = audio.call("resolve", w)
+		if ids is PackedStringArray and not (ids as PackedStringArray).is_empty():
+			_cue(w)
+			return
+
 
 func _cue(what: String) -> void:
 	cues.append(what)

@@ -9,6 +9,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment
 var tune: Dictionary = {}
+var night := 0.0  ## 0 day .. 1 moonlit night (set_night)
 
 
 func build(settings: Dictionary = {}) -> void:
@@ -107,13 +108,54 @@ func _grade() -> GradientTexture1D:
 	return t
 
 
+## Day (0) to a moonlit night (1): the sun becomes a cool, dim moon, the sky darkens and shows stars, the
+## fog turns blue-grey, and the campaign rivers (WorldMeshes "river") catch soft silver light.
+func set_night(f: float) -> void:
+	var n := clampf(f, 0.0, 1.0)
+	if env == null or is_equal_approx(n, night):
+		return
+	night = n
+	sun.light_color = Color(1.0, 0.9, 0.76).lerp(Color(0.62, 0.71, 0.95), n)
+	sun.light_energy = lerpf(1.35, 0.45, n)
+	env.ambient_light_energy = lerpf(0.9, 0.45, n)
+	env.tonemap_exposure = lerpf(1.05, 1.3, n)
+	env.fog_light_color = Color(0.66, 0.75, 0.88).lerp(Color(0.1, 0.13, 0.22), n)
+	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.98).lerp(Color(0.32, 0.38, 0.5), n)
+	var sm := env.sky.sky_material as ShaderMaterial
+	if sm:
+		sm.set_shader_parameter("zenith", Color(0.24, 0.45, 0.78).lerp(Color(0.02, 0.035, 0.09), n))
+		sm.set_shader_parameter("horizon", Color(0.72, 0.82, 0.92).lerp(Color(0.08, 0.11, 0.2), n))
+		sm.set_shader_parameter("haze", Color(0.95, 0.88, 0.78).lerp(Color(0.3, 0.34, 0.45), n))
+		sm.set_shader_parameter("ground_col", Color(0.32, 0.36, 0.42).lerp(Color(0.04, 0.05, 0.07), n))
+		sm.set_shader_parameter("cloud_lit", Color(1.0, 0.97, 0.92).lerp(Color(0.35, 0.4, 0.52), n))
+		sm.set_shader_parameter("cloud_shade", Color(0.62, 0.68, 0.82).lerp(Color(0.08, 0.1, 0.16), n))
+		sm.set_shader_parameter("night", n)
+	(WorldMeshes.material("river") as ShaderMaterial).set_shader_parameter("night", n)
+
+
 ## Follows the camera's height above the ground (metres): fog thins and the shadow reach grows with altitude.
+## The graphics tier still rules: its shadow distance scales the reach, Medium and Low draw 2 shadow cascades
+## instead of 4, and volumetric fog shows only where the tier allows it.
 func follow_altitude(cam: Camera3D, altitude: float) -> void:
 	var alt := maxf(altitude, 1.0)
+	var reach := float(_feature("shadow_distance", 1.0))
+	var fog_ok := bool(_feature("volumetric_fog", true))
 	env.fog_density = clampf(0.03 / (alt + 900.0), 3.0e-8, 3.2e-5)
 	env.fog_aerial_perspective = lerpf(0.55, 0.85, clampf(alt / 200000.0, 0.0, 1.0))
-	env.volumetric_fog_enabled = alt < 600.0
-	sun.directional_shadow_max_distance = clampf(600.0 + alt * 2.2, 600.0, 160000.0)
+	env.volumetric_fog_enabled = fog_ok and alt < 600.0
+	sun.directional_shadow_max_distance = clampf(600.0 + alt * 2.2, 600.0, 160000.0) * clampf(reach, 0.3, 1.0)
+	var mode := DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if reach >= 0.99 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if sun.directional_shadow_mode != mode:
+		sun.directional_shadow_mode = mode
 	env.ssao_radius = clampf(1.6 + alt * 0.02, 1.6, 8.0)
 	cam.near = clampf(alt * 0.004, 0.05, 400.0)
 	cam.far = maxf(alt * 4.0 + 120000.0, 60000.0)
+
+
+## A number or switch from the graphics tier (GraphicsService.feature), or `fallback` where there is none.
+func _feature(name: String, fallback: Variant) -> Variant:
+	var g := get_node_or_null("/root/Graphics")
+	if g == null or not g.has_method("feature"):
+		return fallback
+	var v: Variant = g.call("feature", name)
+	return fallback if v == null else v

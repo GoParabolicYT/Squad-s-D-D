@@ -179,6 +179,35 @@ func test_the_lobby_reaches_players_without_anything_private() -> void:
 	assert_true(wanda != null)
 
 
+func test_a_ten_second_stall_on_either_pc_drops_nobody() -> void:
+	var sam := friend("Sam", "c_sam0000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined()), "Sam joins")
+	var sam_end := ends.back() as EnetTransport
+	var dropped := [0]
+	sam.left.connect(func() -> void: dropped[0] += 1)
+	host_direct.peer_disconnected.connect(func(_p: int) -> void: dropped[0] += 1)
+	# The DM's PC loads a table: its main thread services nothing for 10 s while Sam's PC carries on.
+	var until := Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < until:
+		sam_end.poll()
+		OS.delay_msec(20)
+	pump(1500)
+	assert_eq(dropped[0], 0, "a stalled DM's PC drops nobody")
+	assert_true(sam.is_joined())
+	# Now Sam's PC stalls for 10 s while the DM's carries on.
+	until = Time.get_ticks_msec() + 10000
+	while Time.get_ticks_msec() < until:
+		for t in ends:
+			if t != sam_end:
+				t.poll()
+		host.tick()
+		OS.delay_msec(20)
+	pump(1500)
+	assert_eq(dropped[0], 0, "nor does a stalled player's PC")
+	sam.request(CounterModule.ADD, {"amount": 3})
+	assert_true(pump_until(func() -> bool: return int(StateStore.read(host.store.state, CounterModule.PATH, 0)) == 3), "and the table still answers")
+
+
 func test_an_unreachable_dm_times_out_with_a_reason() -> void:
 	var t := EnetTransport.new()
 	t.connect_timeout_ms = 1200

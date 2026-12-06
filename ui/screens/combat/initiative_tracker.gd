@@ -18,6 +18,7 @@ var list: VBoxContainer
 var next_button: Button
 var delay_button: Button
 var add_button: Button
+var _hp_seen := {}  # combatant id -> the HP fraction this viewer last saw (the bars animate from it)
 
 
 func _init(combat_link: CombatLink) -> void:
@@ -122,8 +123,16 @@ func _row(state: Dictionary, c: Dictionary, is_current: bool) -> Control:
 		var hl := CombatUi.label(CombatUi.hp_text(c, hp) + " HP", &"Caption", false, "Hit points (temporary HP in brackets)")
 		hl.add_theme_color_override("font_color", CombatUi.hp_color(hp))
 		info.add_child(hl)
+		var bar := HpBar.new()
+		bar.show_hp(hp, float(_hp_seen.get(id, -1.0)))
+		_hp_seen[id] = bar.target()
+		mid.add_child(bar)
 	elif c.has("look"):
 		info.add_child(CombatUi.label(String((c["look"] as Dictionary).get("size", "")), &"Caption"))
+	for st: String in CombatState.states(c):
+		info.add_child(CombatUi.chip(String(CombatState.STATE_LABELS.get(st, st)).to_lower(), "", UiTokens.INFO))
+	if bool(c.get("surprised", false)):
+		info.add_child(CombatUi.chip("surprised", "Loses its first turn and can't react until that turn has gone by", UiTokens.WARNING))
 	if bool(c.get("delayed", false)):
 		info.add_child(CombatUi.chip("delaying", "Waiting to act this round"))
 	if not String(c.get("ready", "") if c.get("ready") is String else "").is_empty() or c.get("ready") is Dictionary:

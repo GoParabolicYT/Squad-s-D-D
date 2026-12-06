@@ -429,19 +429,42 @@ func calls_for(actor: String, is_dm: bool) -> Array:
 			continue
 		if bool(call["secret"]):
 			continue
+		var dc_hidden := bool(call["dc_hidden"])
 		var mine: Array = []
+		var others: Array = []
 		for tv: Variant in call["targets"]:
-			if str((tv as Dictionary)["actor"]) == actor:
-				mine.append((tv as Dictionary).duplicate(true))
-		if mine.is_empty():
-			continue
+			var td: Dictionary = tv
+			if str(td["actor"]) == actor:
+				var own := td.duplicate(true)
+				if dc_hidden:
+					own.erase("beats_dc")
+				mine.append(own)
+			else:
+				others.append(_public_target(td, dc_hidden))
 		var copy := call.duplicate(true)
-		copy["targets"] = mine
-		copy.erase("group_success")
-		if bool(call["dc_hidden"]):
+		copy["targets"] = mine  # the viewer's own entry ([] when they aren't asked): the planner's Roll button
+		copy["others"] = others  # everyone else's name and result, so a group roll is seen by the whole table
+		if dc_hidden:
 			copy.erase("dc")
-			(mine[0] as Dictionary).erase("beats_dc")
+			copy.erase("group_success")
 		out.append(copy)
+	return out
+
+
+## Another target of a roll call as any player may see it: who, and their result once rolled; with the DC
+## hidden, nothing that gives it away (outcome, margin, beats_dc).
+static func _public_target(td: Dictionary, dc_hidden: bool) -> Dictionary:
+	var out := {"actor": td.get("actor", ""), "name": td.get("name", ""), "hero": td.get("hero", "")}
+	if td.get("result") is Dictionary:
+		var r := (td["result"] as Dictionary).duplicate(true)
+		if dc_hidden:
+			for k: String in ["outcome", "margin", "beats_dc"]:
+				r.erase(k)
+			if r.get("request") is Dictionary:
+				(r["request"] as Dictionary).erase("dc")
+		out["result"] = r
+	if not dc_hidden and td.has("beats_dc"):
+		out["beats_dc"] = td["beats_dc"]
 	return out
 
 
@@ -571,22 +594,39 @@ func free_roll(actor: String, actor_name: String, request: Dictionary, client_se
 	if not rolled.ok:
 		return rolled
 	var res: RollResult = rolled.value
+	var entry := _log_roll(actor, actor_name, req.label, res.to_dict(), hidden)
+	return Result.success(entry["result"])
+
+
+## A roll made elsewhere on the DM's PC (the battle's dice: attacks, damage, saves) joins the table's recent
+## rolls, so everyone sees every roll on one screen. `result` is RollResult.to_dict(); `hidden` rolls
+## (behind the DM's screen) show players only that something was rolled.
+func note_roll(actor: String, actor_name: String, result: Dictionary, hidden: bool) -> void:
+	var req: Dictionary = result.get("request", {}) if result.get("request") is Dictionary else {}
+	_log_roll(actor, actor_name, String(req.get("label", "a roll")), result.duplicate(true), hidden)
+
+
+func _log_roll(actor: String, actor_name: String, label: String, result: Dictionary, hidden: bool) -> Dictionary:
 	_free_seq += 1
-	var entry := {"id": "fr%d" % _free_seq, "actor": actor, "name": actor_name, "label": req.label, "hidden": hidden, "at": int(clock.call()), "result": res.to_dict()}
+	var entry := {"id": "fr%d" % _free_seq, "actor": actor, "name": actor_name, "label": label, "hidden": hidden, "at": int(clock.call()), "result": result}
 	_free_rolls.append(entry)
 	while _free_rolls.size() > LOG_SIZE:
 		_free_rolls.pop_front()
 	if not hidden:
-		notice.emit("all", "%s rolled %s: %d." % [actor_name, req.label, res.total], &"info")
+		notice.emit("all", "%s rolled %s: %d." % [actor_name, label, int(result.get("total", 0))], &"info")
 	changed.emit()
-	return Result.success(entry["result"])
+	return entry
 
 
+## Every recent roll for one viewer. The DM and the roller see everything; for anyone else a hidden roll is
+## only that it happened ({"id", "actor", "name", "hidden": true}): the dice rattle behind the screen.
 func _rolls_for(actor: String, is_dm: bool) -> Array:
 	var out: Array = []
 	for e in _free_rolls:
 		if is_dm or not bool(e["hidden"]) or String(e["actor"]) == actor:
 			out.append(e.duplicate(true))
+		else:
+			out.append({"id": e["id"], "actor": e["actor"], "name": e["name"], "hidden": true})
 	return out
 
 

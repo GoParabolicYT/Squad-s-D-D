@@ -129,9 +129,11 @@ func test_stings_duck_the_music_and_let_it_back() -> void:
 	director.set_music(&"town")
 	await _wait(0.05)
 	assert_true(director.play_sting("sting.victory"))
-	await _wait(0.03)
+	# Step the duck by hand: on a loaded machine one frame can outlast the whole (time-scaled) duck, so
+	# waiting real time made this flaky in full runs.
+	director._duck_tween.custom_step(0.01)
 	assert_true(director.duck_db() < -6.0, "the music ducks under the sting (%.1f dB)" % director.duck_db())
-	await _wait(0.25)
+	director._duck_tween.custom_step(10.0)
 	assert_almost(director.duck_db(), 0.0, 0.01, "and comes back afterwards")
 	assert_true(director.play(&"character.level_up"), "a moment can be a sting")
 

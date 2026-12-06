@@ -14,7 +14,10 @@ extends RefCounted
 ## opt out of following (their own setting), just like the DM's "Look here".
 ##
 ## State, under ROOT:
-##   spaces:  {map id: {kind, name, place, private, art_tags, subtitle}}   which maps are interiors
+##   spaces:  {map id: {kind, name, place, private, art_tags, subtitle, tips: [{text, example}], ambience, music,
+##            emitters: [{at, sound, radius (ft), label}]}}   which maps are interiors (or street and battle maps
+##            round them); tips are the place's own loading-screen tips; ambience/music name audio_mix.json
+##            ambience scenes and music states; emitters are point sounds (a river, a forge)
 ##   portals: {id: {id, name, kind, a: end, b: end, locked, hidden, one_way}}
 ##            end = {space: "overland" | map id, at: [x, y] (cells; world metres x, z on the overland), place}
 ##   where:   {hero id: {space, at, token?}}      token = the hero's mini, kept while they're out on the overland
@@ -39,6 +42,7 @@ const PORTAL_LOCK := &"interiors.portal.lock"      # DM: {id, locked}
 const PORTAL_REVEAL := &"interiors.portal.reveal"  # DM: {id, hidden?=false}
 const USE := &"interiors.portal.use"               # players (their own heroes) and the DM: {portal, heroes}
 const PLACE := &"interiors.place"                  # DM: put heroes somewhere directly {heroes, space, at}
+const TELEPORT := &"interiors.teleport"            # DM: send heroes (or "all") to a place, a spot or a door {heroes, space, at, portal}
 const TURN := &"interiors.turn"                    # DM / host: whose turn the cameras follow {hero}
 const MODE := &"interiors.camera.mode"             # DM: {mode: "turn" | "own"}
 const FOCUS := &"interiors.focus"                  # DM: every camera to {space, at, zoom}
@@ -57,6 +61,9 @@ const MODE_FOCUS := "focus"
 const SPACE_KINDS: Array[String] = ["interior", "tavern", "inn", "hall", "house", "cottage", "shop", "temple", "tower",
 	"keep", "vault", "cellar", "cave", "lair", "dungeon", "sewer", "ship", "village", "outdoors", "other"]
 const PORTAL_KINDS: Array[String] = ["door", "stairs", "ladder", "trapdoor", "cave_mouth", "gate", "secret", "path", "portal"]
+## Places that count as "outside" for a door's wording ("Out to Silverstream" rather than "Enter").
+const OUTSIDE_KINDS: Array[String] = ["village", "outdoors"]
+const ALL := "all"
 const MAX_ID := 64
 const MAX_HEROES := 12
 ## How close (in squares, beyond the mini's own base) a hero must stand to use a portal on a map.
@@ -71,6 +78,7 @@ static func register(reg: ActionRegistry) -> void:
 	reg.command(PORTAL_REVEAL, _handle_portal_reveal)
 	reg.command(USE, _handle_use)
 	reg.command(PLACE, _handle_place)
+	reg.command(TELEPORT, _handle_teleport)
 	reg.command(TURN, _handle_turn)
 	reg.command(MODE, _handle_mode)
 	reg.command(FOCUS, _handle_focus)
@@ -206,6 +214,186 @@ static func portals_in(state: Dictionary, space: String, is_dm: bool = true) -> 
 	return out
 
 
+## Is `space` outside (the overland, a street or village map, open country) rather than in a building?
+static func is_outside(state: Dictionary, space: String) -> bool:
+	if space == OVERLAND or space.is_empty():
+		return true
+	var sp: Dictionary = spaces(state).get(space, {})
+	return sp.is_empty() or String(sp.get("kind", "")) in OUTSIDE_KINDS
+
+
+## A portals_in() entry's other end: where going through it takes you.
+static func leads_to(portal: Dictionary) -> Dictionary:
+	var other := "b" if String(portal.get("side", "a")) == "a" else "a"
+	return portal.get(other, {}) if portal.get(other) is Dictionary else {}
+
+
+## The name of where a portal end is, for players: an interior's player-safe name, else the world map's name
+## for the place ("Silverstream"), else "the open road".
+static func end_name(state: Dictionary, end: Dictionary) -> String:
+	var space := String(end.get("space", OVERLAND))
+	if space != OVERLAND and not space.is_empty():
+		return space_name(state, space)
+	var place := String(end.get("place", ""))
+	var named := String(OverlandPlaces.place(place).get("name", "")) if not place.is_empty() else ""
+	return named if not named.is_empty() else space_name(state, OVERLAND)
+
+
+## What a door, stair or path says on hover and on its button, for a portals_in() entry on `here` (the map it's
+## drawn on): "Enter The Great Hall", "Out to Silverstream", "Up the ladder to The Western Watchtower: Upper",
+## "On to The Road to Silverstream", plus " (locked)". Player-safe: it only uses names players may see.
+static func portal_hint(state: Dictionary, portal: Dictionary) -> String:
+	var here := String((portal.get(String(portal.get("side", "a")), {}) as Dictionary).get("space", ""))
+	var dest := leads_to(portal)
+	var to_name := end_name(state, dest)
+	var going_out := not is_outside(state, here) and is_outside(state, String(dest.get("space", OVERLAND)))
+	var going_in := is_outside(state, here) and not is_outside(state, String(dest.get("space", OVERLAND)))
+	var text := ""
+	match String(portal.get("kind", "door")):
+		"stairs":
+			text = "Take the stairs to %s" % to_name
+		"ladder":
+			text = "Climb the ladder to %s" % to_name
+		"trapdoor":
+			text = "Through the trapdoor to %s" % to_name
+		"path":
+			text = "On to %s" % to_name
+		"cave_mouth":
+			text = ("Into %s" if going_in else ("Out to %s" if going_out else "Through to %s")) % to_name
+		"gate":
+			text = ("Out through the gate to %s" if going_out else "Through the gate to %s") % to_name
+		_:
+			text = ("Enter %s" if going_in else ("Out to %s" if going_out else "Through to %s")) % to_name
+	if bool(portal.get("locked", false)):
+		text += " (locked)"
+	return text
+
+
+## The ways out of `space` a player can see: its portals that aren't hidden and lead somewhere else.
+static func exits(state: Dictionary, space: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p in portals_in(state, space, false):
+		if bool(p.get("one_way", false)) and String(p.get("side", "a")) == "b":
+			continue
+		if String(leads_to(p).get("space", "")) != space:
+			out.append(p)
+	return out
+
+
+## The interiors with no visible way out (a hidden or missing door): nobody should ever wonder how to leave,
+## so the DM's checks and the pack's tests flag these.
+static func spaces_without_exit(state: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var sp := spaces(state)
+	var ids := sp.keys()
+	ids.sort()
+	for id: Variant in ids:
+		if exits(state, String(id)).is_empty():
+			out.append(String(id))
+	return out
+
+
+## Every hero with a mini on the table (on any map, or waiting on the overland), sorted: who "all" sends.
+static func heroes_in_play(state: Dictionary) -> Array[String]:
+	var seen: Dictionary = {}
+	var maps := TableData.maps(state)
+	for mid: Variant in maps:
+		var toks := TableData.items(maps[mid], "tokens")
+		for id: Variant in toks:
+			var h := TokenModule.hero_of(toks[id])
+			if not h.is_empty():
+				seen[h] = true
+	var where: Dictionary = root(state).get("where", {})
+	for hero: Variant in where:
+		var w: Dictionary = where[hero]
+		if String(w.get("space", "")) == OVERLAND and w.get("token") is Dictionary:
+			seen[String(hero)] = true
+	var out: Array[String] = []
+	for h: Variant in seen:
+		out.append(String(h))
+	out.sort()
+	if out.size() > MAX_HEROES:
+		out.resize(MAX_HEROES)
+	return out
+
+
+## Where the DM can send people, for a menu: [{space, name, kind, spots: [{label, at, portal}]}]: the world map
+## first, then every map on the table by name. A map's spots are its doors, stairs and paths (hidden ones too:
+## it's the DM's menu); sending someone "to" one puts them just inside it, on this map.
+static func destinations(state: Dictionary) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var maps := TableData.maps(state)
+	for mid: Variant in maps:
+		var space := String(mid)
+		var spots: Array[Dictionary] = []
+		for p in portals_in(state, space, true):
+			var end: Dictionary = p[String(p["side"])]
+			spots.append({"label": "By %s (to %s)%s" % [String(p.get("name", "the door")), end_name(state, leads_to(p)),
+				" (hidden)" if bool(p.get("hidden", false)) else ""], "at": end.get("at", []), "portal": String(p["id"])})
+		rows.append({"space": space, "name": space_name(state, space), "kind": String((spaces(state).get(space, {}) as Dictionary).get("kind", "map")),
+			"spots": spots})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["name"]).naturalnocasecmp_to(String(b["name"])) < 0)
+	var out: Array[Dictionary] = [{"space": OVERLAND, "name": "The world map", "kind": OVERLAND, "spots": []}]
+	out.append_array(rows)
+	return out
+
+
+## A teleport command ready for TableLink.request (the DM's "Send heroes" action): `heroes` is a list of hero
+## ids or "all"; `space` a map id (or "overland"), with a spot [x, y] in cells, or a portal id to arrive by
+## that door (then `space` may be "": its end on a map is used). Value: {"type", "payload"}.
+static func teleport_command(heroes: Variant, space: String, at: Array = [], portal: String = "") -> Dictionary:
+	var payload := {"heroes": (heroes as Array).duplicate() if heroes is Array else String(heroes)}
+	if not space.is_empty():
+		payload["space"] = space
+	if at.size() >= 2:
+		payload["at"] = [float(at[0]), float(at[1])]
+	if not portal.is_empty():
+		payload["portal"] = portal
+	return {"type": TELEPORT, "payload": payload}
+
+
+## Where a teleport lands: {space, at, place}. With a portal, its end on `space` (or its end on a map when no
+## space is given), at that end unless `at` says otherwise. A map with no spot given: the first door into it
+## that players can see, else the map's middle (the minis then spread to free squares round it).
+static func teleport_target(state: Dictionary, payload: Dictionary) -> Result:
+	var space := TableModule.text(payload.get("space", payload.get("map", "")), MAX_ID)
+	var at: Variant = payload.get("at")
+	var place := TableModule.text(payload.get("place", ""), MAX_ID)
+	var pid := TableModule.text(payload.get("portal", ""), MAX_ID)
+	if not pid.is_empty():
+		var p: Dictionary = portals(state).get(pid, {})
+		if p.is_empty():
+			return Result.fail(&"no_portal", "That door or stair isn't there any more.")
+		var side := ""
+		for s: String in ["a", "b"]:
+			var sp := String((p.get(s, {}) as Dictionary).get("space", ""))
+			if (not space.is_empty() and sp == space) or (space.is_empty() and sp != OVERLAND and not sp.is_empty()):
+				side = s
+				break
+		if side.is_empty():
+			return Result.fail(&"not_here", "That door doesn't open onto that place.")
+		var end: Dictionary = p[side]
+		space = String(end.get("space", OVERLAND))
+		place = String(end.get("place", place))
+		if not (at is Array and (at as Array).size() >= 2):
+			at = end.get("at", [])
+	if space.is_empty():
+		return Result.fail(&"no_place", "Pick where to send them.")
+	if space == OVERLAND:
+		return _end(state, {"space": OVERLAND, "at": at if at is Array else [], "place": place})
+	var m := TableData.map_of(state, space)
+	if m.is_empty():
+		return Result.fail(&"no_map", "That place isn't on the table. Load it first.")
+	if at is Array and (at as Array).size() >= 2:
+		if not TableModule.on_map(m, TableModule.point(at)):
+			return Result.fail(&"off_map", "Pick a spot on that map.")
+	else:
+		var doors := exits(state, space)
+		at = TableData.arr(TableModule.point((doors[0][String(doors[0]["side"])] as Dictionary).get("at"))) if not doors.is_empty() \
+			else TableData.arr(TableGrid.bounds(m).get_center())
+	return _end(state, {"space": space, "at": at, "place": place})
+
+
 ## What a player may receive (the spoiler firewall): hidden portals are left out, and heroes in a private
 ## place show as "elsewhere" to anyone who doesn't play them.
 static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
@@ -253,6 +441,28 @@ static func _handle_space_set(state: Dictionary, cmd: Command, ctx: CommandConte
 				if not tag.is_empty():
 					tags.append(tag)
 			after["art_tags"] = tags
+		if cmd.payload.get("tips") is Array:
+			var tips: Array[Dictionary] = []
+			for t: Variant in (cmd.payload["tips"] as Array).slice(0, 6):
+				if t is Dictionary:
+					var text := TableModule.text((t as Dictionary).get("text", ""), 240)
+					if not text.is_empty():
+						tips.append({"text": text, "example": TableModule.text((t as Dictionary).get("example", ""), 160)})
+			after["tips"] = tips
+		for k: String in ["ambience", "music"]:
+			if cmd.payload.has(k):
+				after[k] = TableModule.text(cmd.payload[k], 24)
+		if cmd.payload.get("emitters") is Array:
+			var ems: Array[Dictionary] = []
+			for e: Variant in (cmd.payload["emitters"] as Array).slice(0, 16):
+				if not (e is Dictionary):
+					continue
+				var at := TableModule.point((e as Dictionary).get("at"))
+				var sound := TableModule.text((e as Dictionary).get("sound", ""), 48)
+				if is_finite(at.x) and is_finite(at.y) and not sound.is_empty():
+					ems.append({"at": [at.x, at.y], "sound": sound, "radius": TableModule.number((e as Dictionary).get("radius"), 30.0, 5.0, 300.0),
+						"label": TableModule.text((e as Dictionary).get("label", ""), 64)})
+			after["emitters"] = ems
 	if JsonUtil.stringify(before) == JsonUtil.stringify(after):
 		return Result.fail(&"no_change", "Nothing about that place would change.")
 	return Result.success([{"type": SPACE_CHANGED, "payload": {"map": mid, "before": before, "after": after}}])
@@ -374,6 +584,24 @@ static func _handle_place(state: Dictionary, cmd: Command, ctx: CommandContext) 
 	if not dest.ok:
 		return dest
 	return _travel(state, cmd, heroes, dest.value, "")
+
+
+## The DM sends heroes somewhere at once: payload {heroes: [hero ids] | "all", space: map id | "overland",
+## at?: [x, y], portal?: portal id, place?: world-map place id} (see teleport_target). Their minis land on free
+## squares round the spot, never inside a wall; every screen follows by the usual rules (whose turn it is, or
+## each player's own hero), so players get the travelling screen; one undo puts everyone back.
+static func _handle_teleport(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM can send heroes somewhere directly.")
+	var raw: Variant = cmd.payload.get("heroes", cmd.payload.get("hero"))
+	var everyone := (raw is String or raw is StringName) and String(raw) == ALL
+	var heroes := heroes_in_play(state) if everyone else _hero_list(raw)
+	if heroes.is_empty():
+		return Result.fail(&"no_heroes", "There's nobody to send yet: put the party's minis on the table first." if everyone else "Pick who to send.")
+	var target := teleport_target(state, cmd.payload)
+	if not target.ok:
+		return target
+	return _travel(state, cmd, heroes, target.value, "", "teleport")
 
 
 static func _handle_turn(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
@@ -525,7 +753,8 @@ static func _players(state: Dictionary) -> Dictionary:
 
 ## The events that take `heroes` to `dest`: their minis leave the map they're on and appear around the
 ## arrival point (spread out, never behind a wall), the fog opens up around them, and "where" records it.
-static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest: Dictionary, label: String) -> Result:
+## `how` is "" for a portal or the DM's PLACE, "teleport" for the DM's send (it only changes the history line).
+static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest: Dictionary, label: String, how: String = "") -> Result:
 	var dest_space := String(dest.get("space", OVERLAND))
 	var dest_map: Dictionary = {}
 	if dest_space != OVERLAND:
@@ -553,7 +782,7 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 			((copy["tokens"] as Dictionary)[String(here["id"])] as Dictionary).merge({"x": spot0.x, "y": spot0.y}, true)
 			specs.append(moved)
 			specs.append({"type": WHERE_CHANGED, "payload": {"hero": hero, "name": hero_name(state, hero), "before": stored.get(hero, {}),
-				"after": {"space": dest_space, "at": TableData.arr(spot0)}, "via": label, "to_name": space_name(state, dest_space)}})
+				"after": {"space": dest_space, "at": TableData.arr(spot0)}, "via": label, "how": how, "to_name": space_name(state, dest_space)}})
 			continue
 		var tok: Dictionary = {}
 		if src_space != OVERLAND:
@@ -582,7 +811,7 @@ static func _travel(state: Dictionary, cmd: Command, heroes: Array[String], dest
 			specs.append(TableModule.added(dest_space, "tokens", newtok))
 			after["at"] = TableData.arr(spot)
 		specs.append({"type": WHERE_CHANGED, "payload": {"hero": hero, "name": hero_name(state, hero), "before": stored.get(hero, {}),
-			"after": after, "via": label, "to_name": space_name(state, dest_space)}})
+			"after": after, "via": label, "how": how, "to_name": space_name(state, dest_space)}})
 	if specs.is_empty():
 		return Result.fail(&"no_change", "They're already there.")
 	if not copy.is_empty():
@@ -773,6 +1002,8 @@ static func _describe_where(e: GameEvent) -> String:
 	var who := String(e.payload.get("name", e.payload.get("hero", "someone")))
 	var via := String(e.payload.get("via", ""))
 	var to := String(e.payload.get("to_name", "another place"))
+	if String(e.payload.get("how", "")) == "teleport":
+		return "Sent %s to %s" % [who, to]
 	if via.is_empty():
 		return "Moved %s to %s" % [who, to]
 	return "%s went through %s to %s" % [who, via, to]

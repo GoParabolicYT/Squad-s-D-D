@@ -33,6 +33,7 @@ var ready_label: Label
 var ready_button: Button
 var hand_button: Button
 var name_field: LineEdit
+var name_picks: NamePicks  # one-tap names from this PC's list; names at the table are marked in use
 var seat_picker: OptionButton
 var x_card_button: Button
 var announce_field: LineEdit
@@ -472,6 +473,12 @@ func _you_card() -> VBoxContainer:
 		PlayerIdentity.set_display_name(t))
 	nrow.add_child(name_field)
 	c.add_child(nrow)
+	name_picks = NamePicks.new()
+	name_picks.picked.connect(func(n: String) -> void:
+		name_field.text = n
+		_ask("set_name", {"name": n})
+		PlayerIdentity.set_display_name(n))
+	c.add_child(name_picks)
 	var colors := HBoxContainer.new()
 	colors.add_theme_constant_override("separation", UiTokens.SPACE_1)
 	for hex in TableSetup.SEAT_COLORS:
@@ -635,6 +642,14 @@ func _refresh_you() -> void:
 	var you := _you()
 	if not name_field.has_focus():
 		name_field.text = String(you.get("name", ""))
+	if name_picks != null:
+		var mine := String(you.get("name", ""))
+		var taken := PackedStringArray()
+		for p: Variant in view.get("people", []):
+			var who := String((p as Dictionary).get("name", "")) if p is Dictionary else ""
+			if not who.is_empty() and who != mine:
+				taken.append(who)
+		name_picks.mark_in_use(taken)
 	var ready := bool(you.get("ready", false))
 	ready_button.text = "✓  Ready (press to undo)" if ready else "I'm ready"
 	ready_button.theme_type_variation = &"" if ready else &"PrimaryButton"
@@ -888,6 +903,7 @@ func open_setup(section: String = "") -> void:
 		form.value_changed.connect(func(key: String, value: Variant) -> void: _ask("set_setup", {"key": key, "value": value}))
 		scroll.add_child(form)
 		tabs.add_child(scroll)
+	HostSetupScreen.fit_choices(tabs)
 	for i in range(tabs.get_tab_count()):
 		tabs.get_tab_bar().set_tab_tooltip(i, String(HostSetupScreen.TAB_TIPS.get(tabs.get_tab_title(i), "")))
 	var open_at := TableSetup.sections().find(section)

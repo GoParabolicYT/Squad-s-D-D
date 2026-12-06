@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.105882, 0.098039, 0.090196, 1)
+roughness = 0.5
+metallic = 0.85
+
+[sub_resource type="SphereMesh" id="sphe_2"]
+radius = 0.3
+height = 0.6
+radial_segments = 24
+rings = 12
+material = SubResource("stan_1")
+
+[sub_resource type="TorusMesh" id="toru_3"]
+inner_radius = 0.246
+outer_radius = 0.276
+rings = 28
+ring_segments = 6
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_4"]
+top_radius = 0.258
+bottom_radius = 0.258
+height = 0.09
+radial_segments = 24
+rings = 1
+cap_top = false
+cap_bottom = false
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_5"]
+albedo_color = Color(0.290196, 0.227451, 0.117647, 1)
+roughness = 0.15
+
+[sub_resource type="CylinderMesh" id="cyli_6"]
+top_radius = 0.252
+bottom_radius = 0.252
+height = 0.01
+radial_segments = 24
+rings = 1
+material = SubResource("stan_5")
+
+[sub_resource type="CylinderMesh" id="cyli_7"]
+top_radius = 0.025
+bottom_radius = 0.018
+height = 0.22
+radial_segments = 8
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_8"]
+top_radius = 0.025
+bottom_radius = 0.018
+height = 0.22
+radial_segments = 8
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_9"]
+top_radius = 0.025
+bottom_radius = 0.018
+height = 0.22
+radial_segments = 8
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="TorusMesh" id="toru_10"]
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 24
+ring_segments = 4
+material = SubResource("stan_1")
+
+[sub_resource type="TorusMesh" id="toru_11"]
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 24
+ring_segments = 4
+material = SubResource("stan_1")
+
+[node name="Cauldron" type="Node3D"]
+
+[node name="Cauldron" type="Node3D" parent="."]
+
+[node name="Belly" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0, 0, 0, 1, 0, 0.39, 0)
+mesh = SubResource("sphe_2")
+
+[node name="Rim" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.606, 0)
+mesh = SubResource("toru_3")
+
+[node name="Neck" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.564, 0)
+mesh = SubResource("cyli_4")
+
+[node name="Brew" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.57, 0)
+mesh = SubResource("cyli_6")
+metadata/not_solid = true
+
+[node name="Leg0" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.155885, 0.11, 0.09)
+mesh = SubResource("cyli_7")
+
+[node name="Leg1" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.155885, 0.11, 0.09)
+mesh = SubResource("cyli_8")
+
+[node name="Leg2" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, -0.18)
+mesh = SubResource("cyli_9")
+
+[node name="Ear0" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.294, 0.54, 0)
+mesh = SubResource("toru_10")
+
+[node name="Ear1" type="MeshInstance3D" parent="Cauldron"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.294, 0.54, 0)
+mesh = SubResource("toru_11")

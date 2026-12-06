@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.847059, 0.811765, 0.752941, 1)
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="cyli_2"]
+top_radius = 0.042
+bottom_radius = 0.039
+height = 0.1
+radial_segments = 20
+rings = 1
+cap_top = false
+cap_bottom = false
+material = SubResource("stan_1")
+
+[sub_resource type="CylinderMesh" id="cyli_3"]
+top_radius = 0.039
+bottom_radius = 0.039
+height = 0.008
+radial_segments = 20
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="TorusMesh" id="toru_4"]
+inner_radius = 0.039
+outer_radius = 0.044
+rings = 24
+ring_segments = 6
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_5"]
+albedo_color = Color(0.164706, 0.12549, 0.101961, 1)
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="cyli_6"]
+top_radius = 0.039
+bottom_radius = 0.037
+height = 0.096
+radial_segments = 20
+rings = 1
+cap_top = false
+cap_bottom = false
+material = SubResource("stan_5")
+
+[sub_resource type="StandardMaterial3D" id="stan_7"]
+albedo_color = Color(0.419608, 0.290196, 0.164706, 1)
+roughness = 0.15
+
+[sub_resource type="CylinderMesh" id="cyli_8"]
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.004
+radial_segments = 20
+rings = 1
+material = SubResource("stan_7")
+
+[sub_resource type="TorusMesh" id="toru_9"]
+inner_radius = 0.022
+outer_radius = 0.031
+rings = 16
+ring_segments = 6
+material = SubResource("stan_1")
+
+[node name="Mug" type="Node3D"]
+
+[node name="Mug" type="Node3D" parent="."]
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("cyli_2")
+
+[node name="Base" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
+mesh = SubResource("cyli_3")
+
+[node name="Rim" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("toru_4")
+
+[node name="Inner" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.052, 0)
+mesh = SubResource("cyli_6")
+
+[node name="Drink" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.078, 0)
+mesh = SubResource("cyli_8")
+metadata/not_solid = true
+
+[node name="Handle" type="MeshInstance3D" parent="Mug"]
+transform = Transform3D(0.85, 0, 0, 0, 0, -1.15, 0, 1, 0, 0.05, 0.052, 0)
+mesh = SubResource("toru_9")

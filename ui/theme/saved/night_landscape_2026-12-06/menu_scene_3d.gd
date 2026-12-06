@@ -1,4 +1,4 @@
-class_name MenuScene3D
+# class_name MenuScene3D  (left out of this saved copy so it never clashes with the live file: put it back when restoring)
 extends Node3D
 ## The night scene behind the menus, in 3D and built in code (no imported models), laid out as the painted
 ## menu had it: a giant arcane circle hanging in the sky right of centre, turning slowly, a lantern burning

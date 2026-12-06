@@ -1,0 +1,2553 @@
+{
+ "about": "Help topics: the game table (camera, tools, tokens and moving, maps and scenes, fog and vision, light and terrain, traps and fire, the DM's scene builder). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+ "topics": [
+  {
+   "id": "table.at_a_glance",
+   "title": "Find your way around the game table",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "table screen",
+    "game table",
+    "where is everything",
+    "layout",
+    "hud",
+    "interface",
+    "what am i looking at",
+    "overview"
+   ],
+   "summary": "The 3D map fills the screen; tools sit at the top, quick buttons top right, chat and turns on the left, your hero at the bottom.",
+   "steps": [
+    "Top left: the session badge, your role and a coloured dot for each person here.",
+    "Top centre: the tool bar (Select, Move, Ruler, Area, Ping, Draw; the DM also has Walls, Reveal, Props).",
+    "Top right: quick buttons such as \"Turns\", \"Sheet\", \"World\", \"Compendium\" and \"Menu\".",
+    "Left: the turns drawer and the chat (\"▸ Chat\"). Bottom centre: your hero's HP, AC and conditions.",
+    "Click a token to see its panel on the right; Esc closes it, and Esc again opens the menu."
+   ],
+   "where": "Game table",
+   "show_me": {
+    "screen": "",
+    "control": "Toolbar"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.tools_overview",
+    "table.quick_buttons",
+    "table.player_hud"
+   ]
+  },
+  {
+   "id": "table.who_is_here",
+   "title": "See who's at the table",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "who is here",
+    "presence",
+    "dots",
+    "online",
+    "away",
+    "hand up",
+    "ready",
+    "players list",
+    "session badge"
+   ],
+   "summary": "Each coloured dot at the top left is one person; rest the mouse on a dot for their name and whether they're away, ready or have a hand up.",
+   "steps": [
+    "Look at the bar at the top left of the table.",
+    "The small badge says your role: \"DM\", \"Co-DM\", \"Player\" or \"Watching\".",
+    "Next to the session name, each dot is someone at the table. A faded dot means they're away.",
+    "Rest the mouse on a dot to read the name, with \"away\", \"ready\" or \"hand up\" when it applies.",
+    "Notices under the bar say when someone joins or leaves the table."
+   ],
+   "where": "Game table ▸ top left bar",
+   "show_me": {
+    "screen": "",
+    "control": "Presence"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.at_a_glance"
+   ]
+  },
+  {
+   "id": "table.quick_buttons",
+   "title": "Use the quick buttons at the top right",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "quick buttons",
+    "top right",
+    "journal",
+    "handouts",
+    "compendium",
+    "command center",
+    "world button",
+    "sheet button",
+    "turns button"
+   ],
+   "summary": "The top right row opens Turns, your Sheet, the World map, your Journal and Handouts (or the DM's Command Center), the Compendium and the Menu.",
+   "steps": [
+    "\"Turns\" opens the turns drawer on the left; it reads \"Hide turns\" while open.",
+    "\"Sheet\" (players) opens your hero's character sheet beside the board.",
+    "\"World\" opens the world map, where the party travels between places.",
+    "Players get \"Journal\" and \"Handouts\"; the DM gets \"Command Center\". Everyone gets \"Compendium\".",
+    "\"Menu\" opens the table's menu, the same as pressing Esc."
+   ],
+   "where": "Game table ▸ top right",
+   "show_me": {
+    "screen": "",
+    "control": "Quick"
+   },
+   "tip": "Every screen you open from here has Back, which brings you straight to the table.",
+   "status": "ready",
+   "see_also": [
+    "table.menu",
+    "world.open_world_map"
+   ]
+  },
+  {
+   "id": "table.menu",
+   "title": "Open the table's menu (Esc)",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "menu",
+    "escape",
+    "esc",
+    "pause",
+    "settings from table",
+    "options",
+    "graphics",
+    "quit"
+   ],
+   "summary": "Press Esc (with nothing selected) or click \"Menu\" for Settings, Graphics, the Compendium and the ways out. The game doesn't pause.",
+   "steps": [
+    "Press Esc. If a token is selected, the first Esc only deselects it; press Esc again.",
+    "Or click \"Menu\" at the top right.",
+    "Pick \"Settings\", \"Graphics\", \"Compendium\" or (players) \"Journal\" and \"Handouts\"; the DM gets \"Command Center\".",
+    "Click \"Back to the table\" (or press Esc) to close it. The table carries on while it's open."
+   ],
+   "where": "Game table ▸ Menu",
+   "show_me": {
+    "screen": "",
+    "control": "Menu"
+   },
+   "keys": "Esc",
+   "status": "ready",
+   "see_also": [
+    "table.leave",
+    "table.dm_end_session"
+   ]
+  },
+  {
+   "id": "table.leave",
+   "title": "Leave the table (and come back)",
+   "roles": "player",
+   "category": "The table",
+   "keywords": [
+    "leave",
+    "exit table",
+    "disconnect",
+    "go home",
+    "main menu",
+    "rejoin",
+    "quit game",
+    "log off"
+   ],
+   "summary": "Menu ▸ \"Leave the table\" takes you to the main menu; your seat is kept, so the same code brings you back.",
+   "steps": [
+    "Press Esc (or click \"Menu\").",
+    "Click \"Leave the table\" and confirm with \"Leave\".",
+    "To come back, join again with the same code: your seat is kept.",
+    "\"Quit Lantern\" closes the app; you can still come back later with the code."
+   ],
+   "where": "Game table ▸ Menu ▸ Leave the table",
+   "keys": "Esc",
+   "status": "ready",
+   "see_also": [
+    "table.menu"
+   ]
+  },
+  {
+   "id": "table.dm_end_session",
+   "title": "Take everyone back to the lobby or end the session",
+   "roles": "dm",
+   "category": "The table",
+   "keywords": [
+    "back to lobby",
+    "end session",
+    "stop hosting",
+    "close table",
+    "finish game",
+    "wrap up",
+    "end of night"
+   ],
+   "summary": "In the DM's menu, \"Back to the lobby\" brings everyone along; \"End the session\" closes the table for all.",
+   "steps": [
+    "Press Esc (or click \"Menu\") to open \"The DM's menu\".",
+    "\"Back to the lobby\": everyone comes with you and the table stays as it is.",
+    "\"End the session\": the table closes for everyone. Its setup is kept for next time.",
+    "Confirm in the box that asks. \"Stay\" keeps you at the table."
+   ],
+   "where": "Game table ▸ Menu",
+   "keys": "Esc",
+   "tip": "\"Quit Lantern\" as the DM disconnects everyone at your table.",
+   "status": "ready",
+   "see_also": [
+    "table.menu"
+   ]
+  },
+  {
+   "id": "table.chat_dock",
+   "title": "Open the chat at the table",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "chat",
+    "talk",
+    "message",
+    "whisper",
+    "pm",
+    "roll in chat",
+    "new messages",
+    "text"
+   ],
+   "summary": "Click \"▸ Chat\" at the bottom left to open the table's chat; when it's folded it counts new lines (\"· 3 new\").",
+   "steps": [
+    "Find the chat dock at the bottom left of the table.",
+    "Click \"▸ Chat\" to open it (\"▾ Chat\" while open). Click it again to fold it away.",
+    "Type and send. Whisper with /w and a name; roll with /r, for example /r 1d20+5.",
+    "Folded, the title turns gold and shows how many new lines arrived."
+   ],
+   "where": "Game table ▸ bottom left ▸ Chat",
+   "show_me": {
+    "screen": "",
+    "control": "ChatToggle"
+   },
+   "tip": "Players start with the chat open; the DM starts with it folded.",
+   "status": "ready",
+   "see_also": [
+    "table.at_a_glance"
+   ]
+  },
+  {
+   "id": "table.player_hud",
+   "title": "Read your hero's bar at the bottom",
+   "roles": "player",
+   "category": "The table",
+   "keywords": [
+    "hp",
+    "hit points",
+    "health bar",
+    "ac",
+    "armour class",
+    "conditions",
+    "my hero",
+    "bottom bar",
+    "status"
+   ],
+   "summary": "The bar at the bottom shows your hero's name, AC, hit points (temporary HP in brackets) and conditions; in a fight, your turn and what's left of it.",
+   "steps": [
+    "Look at the bottom centre of the table: your hero's name and \"AC\" are on the top line.",
+    "The bar is your hit points, with \"24 / 30 HP\" beside it. It turns amber at half and red at a quarter.",
+    "Conditions show in orange under it. The Compendium has the rules for each.",
+    "During a fight a row adds whose turn it is, ● Action, Bonus and Reaction, and your feet of movement left."
+   ],
+   "where": "Game table ▸ bottom centre",
+   "show_me": {
+    "screen": "",
+    "control": "PlayerHud"
+   },
+   "tip": "It only appears once the DM has given you a hero.",
+   "status": "ready",
+   "see_also": [
+    "table.your_turn",
+    "table.open_sheet"
+   ]
+  },
+  {
+   "id": "table.your_turn",
+   "title": "How do I know it's my turn?",
+   "roles": "player",
+   "category": "The table",
+   "keywords": [
+    "my turn",
+    "whose turn",
+    "turn order",
+    "initiative",
+    "when do i go",
+    "your turn",
+    "waiting",
+    "answer",
+    "death save"
+   ],
+   "summary": "In a fight, your bar at the bottom says \"Your turn!\" in glowing gold; otherwise it names whose turn it is.",
+   "steps": [
+    "Look at your hero's bar at the bottom of the table.",
+    "During a fight, its turn row says \"Your turn!\" (gold, gently pulsing) or \"<name>'s turn\".",
+    "The pips show what you still have: ● is unused, ○ is spent. The feet are your movement left.",
+    "Click \"Join the fight\" for the full initiative order.",
+    "A gold line with \"Answer\" under your bar means a save is waiting: click it to roll."
+   ],
+   "where": "Game table ▸ bottom centre",
+   "show_me": {
+    "screen": "",
+    "control": "PlayerHud"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.start_fight",
+    "table.player_hud"
+   ]
+  },
+  {
+   "id": "table.open_sheet",
+   "title": "Open my character sheet at the table",
+   "roles": "player",
+   "category": "The table",
+   "keywords": [
+    "sheet",
+    "character sheet",
+    "my stats",
+    "inventory",
+    "spells",
+    "where is my sheet",
+    "abilities"
+   ],
+   "summary": "Click \"Sheet\" at the top right; your hero's sheet opens beside the board. Click it again to close it.",
+   "steps": [
+    "Click \"Sheet\" in the quick buttons at the top right.",
+    "Your hero's sheet opens on the right, beside the live board.",
+    "Click \"Sheet\" again to close it."
+   ],
+   "where": "Game table ▸ top right ▸ Sheet",
+   "tip": "\"You haven't got a hero yet\" means the DM still has to give you one in the lobby.",
+   "status": "ready",
+   "see_also": [
+    "table.player_hud"
+   ]
+  },
+  {
+   "id": "table.dm_tracker",
+   "title": "Use the Party and Initiative panel",
+   "roles": "dm",
+   "category": "The table",
+   "keywords": [
+    "party panel",
+    "initiative panel",
+    "tracker",
+    "party vitals",
+    "hp overview",
+    "dm panel top right",
+    "find token"
+   ],
+   "summary": "Top right, the DM's panel lists the party's HP and AC (or the initiative order in a fight); click a row to find that token.",
+   "steps": [
+    "Look at the panel under the quick buttons, headed \"▾ Party\" (or \"▾ Initiative\" in a fight).",
+    "Click a row: its token is selected and the view goes to it.",
+    "Click \"Sheet\" on a hero's row to open that hero's sheet beside the board.",
+    "In a fight, ▶ marks whose turn it is and the defeated are faded. Click the header to fold the panel."
+   ],
+   "where": "Game table ▸ top right panel",
+   "show_me": {
+    "screen": "",
+    "control": "DmTracker"
+   },
+   "tip": "\"That token is on another map\" means the hero stands on a map you aren't showing.",
+   "status": "ready",
+   "see_also": [
+    "table.start_fight"
+   ]
+  },
+  {
+   "id": "table.start_fight",
+   "title": "Start a fight, or join one",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "fight",
+    "combat",
+    "battle",
+    "initiative",
+    "start combat",
+    "join the fight",
+    "encounter",
+    "roll initiative",
+    "battle screen"
+   ],
+   "summary": "The DM clicks \"Start a fight\" at the bottom right; players then get a glowing \"Join the fight\" button in the same place.",
+   "steps": [
+    "DM: click \"Start a fight\" at the bottom right, set up who's in it, then roll initiative.",
+    "Players: a notice says a fight has started, and \"Join the fight\" glows at the bottom right. Click it.",
+    "The battle opens docked beside the live board; the board stays usable.",
+    "Click the button again to hide or show the battle. The DM's reads \"Back to the fight\" while one runs.",
+    "While a fight runs, \"Battle screen\" above it shows the whole fight at once; Back returns here."
+   ],
+   "where": "Game table ▸ bottom right",
+   "show_me": {
+    "screen": "",
+    "control": "Fight"
+   },
+   "tip": "Fights need a hosted table; a practice table can't start one.",
+   "status": "ready",
+   "see_also": [
+    "table.your_turn"
+   ]
+  },
+  {
+   "id": "table.set_scene",
+   "title": "Hide the table while you build (Set the scene)",
+   "roles": "dm",
+   "category": "The table",
+   "keywords": [
+    "set the scene",
+    "hide map",
+    "prep",
+    "reveal the scene",
+    "build in secret",
+    "curtain",
+    "veil"
+   ],
+   "summary": "\"Set the scene\" shows players a waiting message instead of the map; \"Reveal the scene\" shows it again.",
+   "steps": [
+    "Click \"Set the scene\" at the bottom right.",
+    "Optionally type a note for the players, such as \"Two minutes: building the cellar\".",
+    "Click \"Hide the table\". Players see \"The DM is setting the scene…\" and can still chat and read sheets.",
+    "Build as normal. Then click \"Reveal the scene\" (same button) to show everyone the table."
+   ],
+   "where": "Game table ▸ bottom right ▸ Set the scene",
+   "show_me": {
+    "screen": "",
+    "control": "SetScene"
+   },
+   "tip": "\"See as\" a player in the Table panel previews the veiled view.",
+   "status": "ready",
+   "see_also": [
+    "table.map_shrouded",
+    "table.see_as"
+   ]
+  },
+  {
+   "id": "table.break_banner",
+   "title": "What does \"Break · back in N min\" mean?",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "break",
+    "pause",
+    "back in",
+    "intermission",
+    "snack break",
+    "timer"
+   ],
+   "summary": "The DM called a break; the line at the top left counts down the minutes until play starts again.",
+   "steps": [
+    "Look by the presence dots at the top left: \"Break · back in 10 min\" in amber.",
+    "Chat, check your sheet or step away; the table is waiting.",
+    "The line disappears when the break ends."
+   ],
+   "where": "Game table ▸ top left",
+   "status": "ready",
+   "see_also": [
+    "table.who_is_here"
+   ]
+  },
+  {
+   "id": "table.turns_drawer",
+   "title": "Open the turns drawer",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "turns",
+    "turn plan",
+    "declare",
+    "plan my turn",
+    "roll request",
+    "turn queue",
+    "hide turns"
+   ],
+   "summary": "\"Turns\" at the top right opens the drawer on the left where players plan their turn and the DM answers plans and asks for rolls.",
+   "steps": [
+    "Click \"Turns\" at the top right. It changes to \"Hide turns\" while open.",
+    "Players: plan your turn in it and send it to the DM.",
+    "DM: answer plans there, or use \"Play a hero\" to act for an absent player.",
+    "Click \"Hide turns\" to close it."
+   ],
+   "where": "Game table ▸ top right ▸ Turns",
+   "tip": "Players start with it open; the DM opens it when needed.",
+   "status": "ready",
+   "see_also": [
+    "table.dm_panel_missing"
+   ]
+  },
+  {
+   "id": "table.dm_panel_missing",
+   "title": "My Table panel (maps, light, requests) disappeared",
+   "roles": "dm",
+   "category": "The table",
+   "keywords": [
+    "dm panel gone",
+    "map list missing",
+    "where are my tools",
+    "table panel hidden",
+    "requests missing",
+    "left panel"
+   ],
+   "summary": "The turns drawer takes the Table panel's place on the left; click \"Hide turns\" to get it back.",
+   "steps": [
+    "Look at the top right: if a button says \"Hide turns\", the turns drawer is open.",
+    "Click \"Hide turns\".",
+    "The \"Table\" panel comes back on the left with maps, light, rules and \"Requests\"."
+   ],
+   "where": "Game table ▸ top right ▸ Hide turns",
+   "tip": "Players' move and door requests only show in the Table panel, so close the drawer now and then.",
+   "status": "ready",
+   "see_also": [
+    "table.turns_drawer",
+    "table.approve_moves"
+   ]
+  },
+  {
+   "id": "table.practice_table",
+   "title": "Try the table on your own",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "practice",
+    "demo",
+    "try it",
+    "tutorial",
+    "offline",
+    "sample",
+    "learn the table",
+    "sandbox"
+   ],
+   "summary": "Main menu ▸ \"Practice table\" opens a table on your PC with the sample dungeon, with you as the DM.",
+   "steps": [
+    "On the main menu, click \"Practice table\".",
+    "You're the DM of a sample dungeon: try every tool, door, light and prop.",
+    "Nothing you do here reaches anyone else.",
+    "Press Esc and choose \"Leave the table\" to go back to the main menu."
+   ],
+   "where": "Main menu ▸ Practice table",
+   "show_me": {
+    "screen": "menu",
+    "control": "Demo table"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.sample_dungeon"
+   ]
+  },
+  {
+   "id": "table.undo",
+   "title": "Undo a mistake on the map",
+   "roles": "both",
+   "category": "The table",
+   "keywords": [
+    "undo",
+    "take back",
+    "oops",
+    "mistake",
+    "ctrl z",
+    "redo",
+    "revert",
+    "go back"
+   ],
+   "summary": "Ctrl+Z takes back your last action on the table (the DM can take back anyone's); Ctrl+Y or Ctrl+Shift+Z puts it back.",
+   "steps": [
+    "Click on the board so the table has the keyboard.",
+    "Press Ctrl+Z to take back your last action: a move, a drawing, a spell area, a wall.",
+    "Press Ctrl+Y (or Ctrl+Shift+Z) to redo it.",
+    "The DM's undo can also take back a player's action."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Ctrl+Z",
+   "tip": "Undoing a move doesn't hide again what your hero already saw.",
+   "status": "ready",
+   "see_also": [
+    "table.remove_template",
+    "table.remove_wall"
+   ]
+  },
+  {
+   "id": "table.camera_basics",
+   "title": "Move, turn and zoom the view",
+   "roles": "both",
+   "category": "Camera",
+   "keywords": [
+    "camera",
+    "pan",
+    "zoom",
+    "rotate",
+    "orbit",
+    "move view",
+    "scroll",
+    "wasd",
+    "look around",
+    "whole map",
+    "home"
+   ],
+   "summary": "Right-drag turns the view, middle-drag pans, the wheel zooms toward the mouse; W A S D pan and Q / E turn.",
+   "steps": [
+    "Right-drag on the board to orbit around it and tilt the view.",
+    "Middle-drag (hold the wheel) to pan, or use W, A, S and D.",
+    "Scroll the wheel to zoom toward the spot under the mouse.",
+    "Press Q or E to turn the view a step left or right.",
+    "Arrow keys pan too when nothing of yours is selected (Shift+arrows always pan).",
+    "Press Home to fit the whole map in view."
+   ],
+   "where": "Game table ▸ board",
+   "keys": "W A S D, Q / E, Home",
+   "status": "ready",
+   "see_also": [
+    "table.go_to_my_hero",
+    "table.rebind_keys"
+   ]
+  },
+  {
+   "id": "table.go_to_my_hero",
+   "title": "Go to my hero (F)",
+   "roles": "both",
+   "category": "Camera",
+   "keywords": [
+    "find my token",
+    "where am i",
+    "go to my hero",
+    "follow",
+    "center on me",
+    "lost my token",
+    "camera follow",
+    "f key",
+    "double click token"
+   ],
+   "summary": "Press F (or \"⌖ Follow\" on the tool bar) and the camera goes to your token and follows it; press F again to stop.",
+   "steps": [
+    "Press F, or click \"⌖ Follow\" on the tool bar.",
+    "The view glides to your selected token, or to your own hero if nothing is selected, and follows it.",
+    "Press F again (or pan the view) to stop following: \"Stopped following.\"",
+    "\"Select a token to follow\" means you have no token on this map: ask the DM.",
+    "Double-click any token to look at it; \"Follow with the camera\" in its panel follows it."
+   ],
+   "where": "Game table ▸ tool bar ▸ Follow",
+   "keys": "F",
+   "status": "ready",
+   "see_also": [
+    "table.map_black_no_hero"
+   ]
+  },
+  {
+   "id": "table.top_down",
+   "title": "Switch to a top-down view (T)",
+   "roles": "both",
+   "category": "Camera",
+   "keywords": [
+    "top down",
+    "tactical",
+    "flat view",
+    "birds eye",
+    "overhead",
+    "2d view",
+    "battle mat",
+    "t key"
+   ],
+   "summary": "Press T or click \"▦ Top-down\" to look straight down like a battle mat; press it again for the tilted diorama.",
+   "steps": [
+    "Click \"▦ Top-down\" on the tool bar, or press T.",
+    "The camera looks straight down; you can still pan, zoom and turn.",
+    "Press T again to go back to the tilted view."
+   ],
+   "where": "Game table ▸ tool bar ▸ Top-down",
+   "keys": "T",
+   "tip": "Top-down makes measuring and spell areas easier to judge.",
+   "status": "ready",
+   "see_also": [
+    "table.measure_distance",
+    "table.spell_templates"
+   ]
+  },
+  {
+   "id": "table.photo_mode",
+   "title": "Take a picture of the table (Photo mode)",
+   "roles": "both",
+   "category": "Camera",
+   "keywords": [
+    "photo mode",
+    "screenshot",
+    "picture",
+    "cinematic",
+    "depth of field",
+    "p key",
+    "pretty view"
+   ],
+   "summary": "Press P or click \"◐ Photo\" for a low, free camera with soft focus; press P again to go back.",
+   "steps": [
+    "Click \"◐ Photo\" on the tool bar, or press P.",
+    "Drag to frame the shot and use the wheel to get close; the camera can go low and near.",
+    "Take your screenshot as you normally would on your PC.",
+    "Press P again: \"Back to the table.\""
+   ],
+   "where": "Game table ▸ tool bar ▸ Photo",
+   "keys": "P",
+   "tip": "The tool bar's button also hides the paths and marks on the board; the P key leaves them showing.",
+   "status": "ready",
+   "see_also": [
+    "table.camera_basics"
+   ]
+  },
+  {
+   "id": "table.look_here",
+   "title": "Point everyone's camera at a spot (Look here)",
+   "roles": "dm",
+   "category": "Camera",
+   "keywords": [
+    "look here",
+    "show players",
+    "move everyone's camera",
+    "point camera",
+    "focus players",
+    "attention"
+   ],
+   "summary": "Frame the spot on your screen, then click \"☉ Look here\": every player's camera glides there.",
+   "steps": [
+    "Move your own view so the spot you want is in the middle.",
+    "Click \"☉ Look here\" on the tool bar.",
+    "Every player on this map sees their camera glide there, with \"The DM asks you to look here.\""
+   ],
+   "where": "Game table ▸ tool bar ▸ Look here",
+   "status": "ready",
+   "see_also": [
+    "table.camera_moved"
+   ]
+  },
+  {
+   "id": "table.camera_moved",
+   "title": "Why did my camera move by itself?",
+   "roles": "player",
+   "category": "Camera",
+   "keywords": [
+    "camera moved",
+    "view jumped",
+    "camera glides",
+    "screen moved",
+    "lost my place",
+    "look here"
+   ],
+   "summary": "Usually the DM pressed \"Look here\" (you'll see \"The DM asks you to look here.\"), or you're following a token.",
+   "steps": [
+    "Read the message under the board: \"The DM asks you to look here.\" means the DM pointed everyone's view.",
+    "If \"⌖ Follow\" is lit, the camera is following a token; press F to stop.",
+    "If a travelling screen appeared first, the table moved to another place (a door, or someone's turn elsewhere).",
+    "Press F to get back to your hero."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "table.go_to_my_hero",
+    "world.loading_screen"
+   ]
+  },
+  {
+   "id": "table.rebind_keys",
+   "title": "Change the table's keyboard shortcuts",
+   "roles": "both",
+   "category": "Camera",
+   "keywords": [
+    "keys",
+    "shortcuts",
+    "rebind",
+    "controls",
+    "keyboard",
+    "hotkeys",
+    "change keys",
+    "azerty"
+   ],
+   "summary": "Settings ▸ Controls lists every table key (tools 1-9, F, T, P, Home, WASD) and lets you change them; Esc always cancels.",
+   "steps": [
+    "Press Esc at the table and click \"Settings\".",
+    "Open the \"Controls\" tab.",
+    "Find the shortcut (for example \"Top-down view on or off\") and set a new key.",
+    "Back at the table, tool tips still show the default keys in brackets."
+   ],
+   "where": "Menu ▸ Settings ▸ Controls",
+   "show_me": {
+    "screen": "settings"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.tools_overview"
+   ]
+  },
+  {
+   "id": "table.tools_overview",
+   "title": "What each tool on the tool bar does",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "tools",
+    "tool bar",
+    "toolbar",
+    "1 to 9",
+    "select tool",
+    "which tool",
+    "buttons at top",
+    "number keys",
+    "dm only tool"
+   ],
+   "summary": "Keys 1-9 pick the tools: Select, Move, Ruler, Area, Ping, Draw, and for the DM Walls, Reveal and Props.",
+   "steps": [
+    "1 \"Select\": click and drag tokens. 2 \"Move\": click out a path. 3 \"Ruler\": measure.",
+    "4 \"Area\": spell areas. 5 \"Ping\": point everyone to a spot. 6 \"Draw\": sketch on the map.",
+    "DM only: 7 \"Walls\", 8 \"Reveal\" (fog) and 9 \"Props\" (the scene builder).",
+    "The tool in use has a gold edge; its options appear in a second row, with distances at the right end."
+   ],
+   "where": "Game table ▸ tool bar (top centre)",
+   "show_me": {
+    "screen": "",
+    "control": "Toolbar"
+   },
+   "keys": "1-9",
+   "status": "ready",
+   "see_also": [
+    "table.select_tool",
+    "table.measure_distance"
+   ],
+   "tip": "Players pressing 7, 8 or 9 get \"Only the DM can use that tool.\""
+  },
+  {
+   "id": "table.select_tool",
+   "title": "Select one or several tokens",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "select",
+    "click token",
+    "box select",
+    "multi select",
+    "shift click",
+    "deselect",
+    "pick token",
+    "move several",
+    "group move"
+   ],
+   "summary": "With \"Select\" (1), click a token; Shift+click adds or removes; drag on empty floor to box-select; Esc deselects.",
+   "steps": [
+    "Press 1 or click \"◇ Select\".",
+    "Click a token to select it; its panel opens on the right.",
+    "Shift+click to add or remove tokens; drag a box on empty floor to grab several (Shift+drag adds).",
+    "Click empty floor or press Esc to deselect.",
+    "Drag one of several selected tokens and the others you control move by the same amount."
+   ],
+   "where": "Game table ▸ tool bar ▸ Select",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_select"
+   },
+   "keys": "1",
+   "status": "ready",
+   "see_also": [
+    "table.move_token",
+    "table.token_panel"
+   ]
+  },
+  {
+   "id": "table.measure_distance",
+   "title": "Measure a distance (Ruler)",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "measure",
+    "ruler",
+    "distance",
+    "how far",
+    "feet",
+    "range",
+    "squares",
+    "tape measure"
+   ],
+   "summary": "With \"Ruler\" (3), press and drag from one spot to another; the feet show on the board and at the right of the tool bar.",
+   "steps": [
+    "Press 3 or click \"⟷ Ruler\".",
+    "Press on the start square and drag to the end; the line snaps to the grid.",
+    "While still holding the button, press Space to add a corner and keep dragging for another leg.",
+    "Read the total in feet on the line and at the right end of the tool bar. Esc clears it."
+   ],
+   "where": "Game table ▸ tool bar ▸ Ruler",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_ruler"
+   },
+   "keys": "3",
+   "tip": "A new click starts a new measurement, so keep the button held while you add legs.",
+   "status": "ready",
+   "see_also": [
+    "table.spell_templates",
+    "table.move_tool"
+   ]
+  },
+  {
+   "id": "table.spell_templates",
+   "title": "Show a spell's area (cones, spheres, lines)",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "spell area",
+    "template",
+    "aoe",
+    "cone",
+    "sphere",
+    "fireball area",
+    "line",
+    "cube",
+    "who is hit",
+    "radius"
+   ],
+   "summary": "With \"Area\" (4), pick a shape and size, press at the origin and drag to aim; tokens inside light up red and are named.",
+   "steps": [
+    "Press 4 or click \"◎ Area\".",
+    "In the second row, pick the shape (Sphere, Cone, Cube, Cylinder, Line) and the size in feet.",
+    "Press at the origin and drag to aim; dragging further also sets the size.",
+    "Tokens caught in it glow red and are listed at the right of the tool bar.",
+    "Let go to leave the area on the map for everyone."
+   ],
+   "where": "Game table ▸ tool bar ▸ Area",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_template"
+   },
+   "keys": "4",
+   "tip": "Spheres and cylinders centre on a grid corner, as in the rules.",
+   "status": "ready",
+   "see_also": [
+    "table.remove_template",
+    "table.token_rings"
+   ]
+  },
+  {
+   "id": "table.remove_template",
+   "title": "Get rid of a spell area I placed",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "remove template",
+    "delete area",
+    "clear spell area",
+    "get rid of cone",
+    "erase template"
+   ],
+   "summary": "Press Ctrl+Z right away to take it back; there's no button to remove an area later yet.",
+   "steps": [
+    "Straight after placing it, press Ctrl+Z.",
+    "If other actions came after it, ask the DM: their undo can step back further.",
+    "To check an area without leaving it, press Esc before you let go of the mouse."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Ctrl+Z",
+   "status": "coming",
+   "see_also": [
+    "table.undo",
+    "table.spell_templates"
+   ]
+  },
+  {
+   "id": "table.ping",
+   "title": "Ping a spot for everyone",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "ping",
+    "point",
+    "look at this",
+    "mark spot",
+    "alt click",
+    "signal",
+    "here"
+   ],
+   "summary": "Alt+click anywhere (with any tool), or pick \"Ping\" (5) and click: a ring of light in your colour shows everyone the spot.",
+   "steps": [
+    "Hold Alt and click the spot, whatever tool you're using.",
+    "Or press 5 (\"✦ Ping\") and click the spot.",
+    "Everyone on this map sees an expanding ring in your token's colour."
+   ],
+   "where": "Game table ▸ tool bar ▸ Ping",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_ping"
+   },
+   "keys": "Alt+click, 5",
+   "status": "ready",
+   "see_also": [
+    "table.draw",
+    "table.look_here"
+   ]
+  },
+  {
+   "id": "table.draw",
+   "title": "Draw on the map",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "draw",
+    "sketch",
+    "pen",
+    "doodle",
+    "annotate",
+    "arrow",
+    "colour",
+    "keep drawing"
+   ],
+   "summary": "With \"Draw\" (6), pick an ink and drag on the board; strokes fade after a few seconds unless \"Keep\" is ticked.",
+   "steps": [
+    "Press 6 or click \"✎ Draw\".",
+    "Pick an ink from the round swatches in the second row.",
+    "Drag on the board to draw. Everyone sees it.",
+    "Tick \"Keep\" first if the drawing should stay instead of fading."
+   ],
+   "where": "Game table ▸ tool bar ▸ Draw",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_draw"
+   },
+   "keys": "6",
+   "status": "ready",
+   "see_also": [
+    "table.erase_drawing",
+    "table.ping"
+   ]
+  },
+  {
+   "id": "table.erase_drawing",
+   "title": "Erase a drawing",
+   "roles": "both",
+   "category": "Tools",
+   "keywords": [
+    "erase",
+    "eraser",
+    "delete drawing",
+    "clear drawings",
+    "remove sketch",
+    "rubber"
+   ],
+   "summary": "There's no eraser yet: Ctrl+Z takes back your last stroke, and strokes without \"Keep\" fade on their own.",
+   "steps": [
+    "Press Ctrl+Z straight away to take back the stroke you just drew.",
+    "Leave \"Keep\" unticked for quick sketches: they fade after about 12 seconds.",
+    "Kept drawings stay until undone, so keep them for things that matter."
+   ],
+   "where": "Game table ▸ tool bar ▸ Draw",
+   "keys": "Ctrl+Z",
+   "status": "coming",
+   "see_also": [
+    "table.draw",
+    "table.undo"
+   ]
+  },
+  {
+   "id": "table.move_token",
+   "title": "Move my token",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "move",
+    "move my token",
+    "walk",
+    "drag token",
+    "move character",
+    "go there",
+    "move mini",
+    "move piece"
+   ],
+   "summary": "With \"Select\" (1), drag your token to the square you want; the path, its feet and what's left show as you drag.",
+   "steps": [
+    "Press 1 or click \"◇ Select\".",
+    "Press on your token and drag it to where it should go.",
+    "Watch the dashed path: \"30 ft · 0 ft left\". Red means it's more than your movement.",
+    "Let go. The mini walks there, finding its way round walls and opening unlocked doors on the way."
+   ],
+   "where": "Game table ▸ tool bar ▸ Select",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_select"
+   },
+   "keys": "1",
+   "tip": "Hold Space while dragging to add a turn in the path.",
+   "status": "ready",
+   "see_also": [
+    "table.move_tool",
+    "table.cant_move",
+    "table.waypoints"
+   ]
+  },
+  {
+   "id": "table.move_tool",
+   "title": "Plan a path square by square (Move tool)",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "move tool",
+    "path",
+    "click path",
+    "plan route",
+    "waypoints",
+    "enter to move",
+    "route"
+   ],
+   "summary": "Select your token, press 2 (\"Move\"), click the squares to pass through, then press Enter or right-click to go.",
+   "steps": [
+    "Select your token first, then press 2 or click \"➜ Move\".",
+    "Click each square you want to pass through; the path and its feet follow the mouse.",
+    "Press Enter (or right-click) to send the move.",
+    "Press Esc to cancel the path."
+   ],
+   "where": "Game table ▸ tool bar ▸ Move",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_move"
+   },
+   "keys": "2, Enter",
+   "tip": "\"Select a token first, then click where it should go\" means nothing was selected.",
+   "status": "ready",
+   "see_also": [
+    "table.move_token",
+    "table.waypoints"
+   ]
+  },
+  {
+   "id": "table.waypoints",
+   "title": "Add a turn in the path (Space)",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "waypoint",
+    "corner",
+    "around",
+    "path turn",
+    "space bar",
+    "bend path",
+    "go around"
+   ],
+   "summary": "While dragging a token, press Space to pin a turn in its path where the mouse is, then keep dragging.",
+   "steps": [
+    "Start dragging your token with \"Select\".",
+    "Move the mouse to the corner you want to pass and press Space: a dot marks it.",
+    "Keep dragging to the end and let go."
+   ],
+   "where": "Game table ▸ while dragging a token",
+   "keys": "Space",
+   "status": "ready",
+   "see_also": [
+    "table.move_token"
+   ]
+  },
+  {
+   "id": "table.nudge",
+   "title": "Nudge a token one square",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "nudge",
+    "arrow keys",
+    "one square",
+    "step",
+    "keyboard move",
+    "small move"
+   ],
+   "summary": "Select your token and press an arrow key to move it one square; with nothing selected, the arrows pan the view.",
+   "steps": [
+    "Click your token to select it.",
+    "Press an arrow key: it steps one square that way (as seen on screen).",
+    "Hold Shift to pan the view with the arrows instead."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Arrow keys",
+   "status": "ready",
+   "see_also": [
+    "table.move_token"
+   ]
+  },
+  {
+   "id": "table.cant_move",
+   "title": "Why can't I move my token?",
+   "roles": "player",
+   "category": "Tokens and moving",
+   "keywords": [
+    "can't move",
+    "cannot move",
+    "token stuck",
+    "won't move",
+    "not moving",
+    "move refused",
+    "drag doesn't work",
+    "frozen"
+   ],
+   "summary": "Read the message under the board: it's not yours, the DM approves moves, your speed is used up, a wall is in the way, or the scene is hidden.",
+   "steps": [
+    "\"That token isn't yours to move right now\": you can only move the heroes you play. Ask the DM.",
+    "\"Move sent to the DM for approval\": the DM approves moves; wait for their answer.",
+    "\"That's 35 ft, and … has 30 ft of movement left this turn\": the DM enforces speed.",
+    "\"A wall or closed door is in the way\": open the door first, or go round.",
+    "Nothing happens at all: the map may be hidden (\"The DM is setting the scene…\") or you're a spectator."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "table.move_needs_approval",
+    "table.speed_used_up",
+    "table.wall_in_way",
+    "table.not_your_turn"
+   ]
+  },
+  {
+   "id": "table.move_needs_approval",
+   "title": "\"Move sent to the DM for approval\"",
+   "roles": "player",
+   "category": "Tokens and moving",
+   "keywords": [
+    "approval",
+    "pending move",
+    "waiting for dm",
+    "move request",
+    "dm approves",
+    "move not happening"
+   ],
+   "summary": "The DM has \"Approve player moves\" on: your move waits until the DM clicks Allow (it happens) or No.",
+   "steps": [
+    "Drag your token as usual; the message says the move was sent.",
+    "Your mini stays put until the DM answers.",
+    "If they allow it, the mini walks the path you drew. If not, ask them at the table."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "table.approve_moves"
+   ]
+  },
+  {
+   "id": "table.speed_used_up",
+   "title": "\"… has N ft of movement left this turn\"",
+   "roles": "player",
+   "category": "Tokens and moving",
+   "keywords": [
+    "speed",
+    "movement left",
+    "out of movement",
+    "too far",
+    "used my movement",
+    "feet left",
+    "dash"
+   ],
+   "summary": "The DM enforces speed and the move is longer than what you have left; move less, or the DM resets movement.",
+   "steps": [
+    "Click your token: its panel shows \"Speed 30 ft · moved 20 ft this turn\".",
+    "Try a shorter move; the path turns red when it's over.",
+    "In a fight your movement resets when your turn starts; outside one the DM presses \"New round\".",
+    "Dashing or other extra movement: ask the DM, who can move your token for you."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "table.enforce_speed",
+    "table.cant_move"
+   ]
+  },
+  {
+   "id": "table.not_your_turn",
+   "title": "Can I move when it isn't my turn in a fight?",
+   "roles": "player",
+   "category": "Tokens and moving",
+   "keywords": [
+    "not my turn",
+    "move out of turn",
+    "turn order",
+    "fight movement",
+    "combat move",
+    "wait my turn"
+   ],
+   "summary": "The map doesn't stop you, but the DM runs the turn order: move only on your turn unless the DM says so.",
+   "steps": [
+    "Check your bar at the bottom: wait for \"Your turn!\".",
+    "On your turn your movement starts fresh; the feet left show in your bar.",
+    "If the DM approves moves, a move made out of turn just waits for their answer."
+   ],
+   "where": "Game table ▸ bottom bar",
+   "status": "ready",
+   "see_also": [
+    "table.your_turn",
+    "table.cant_move"
+   ]
+  },
+  {
+   "id": "table.wall_in_way",
+   "title": "\"A wall or closed door is in the way\"",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "wall in the way",
+    "blocked",
+    "can't get through",
+    "path blocked",
+    "door closed",
+    "no path"
+   ],
+   "summary": "The path crosses a wall or a closed door. Open the door first (double-click it), or drag a path round the wall.",
+   "steps": [
+    "Double-click the door, or use \"Open the door\" in your token's panel when you stand next to it.",
+    "If it's locked, ask the DM to open it.",
+    "Or drag again with a path that goes round (Space adds turns)."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "world.open_door",
+    "world.locked_door",
+    "table.waypoints"
+   ]
+  },
+  {
+   "id": "table.whose_token",
+   "title": "How do I know whose token is whose?",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "whose token",
+    "which is mine",
+    "my token",
+    "token colour",
+    "ring colour",
+    "name tag",
+    "identify",
+    "player colours"
+   ],
+   "summary": "Every mini stands on a glowing coloured ring (its player's colour) with its name above it; your own name tags are kept in front.",
+   "steps": [
+    "Look at the ring round each mini's base: a hero's ring is in its player's colour, and your pings match it.",
+    "Read the name floating above the mini. In a crowd, your own names stay visible first.",
+    "Click a token: its name is at the top of the panel on the right.",
+    "Press F to jump to your own hero."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.token_rings",
+    "table.go_to_my_hero"
+   ]
+  },
+  {
+   "id": "table.token_rings",
+   "title": "What the glowing rings and outlines mean",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "ring",
+    "glow",
+    "red ring",
+    "outline",
+    "pulsing",
+    "selected",
+    "highlight",
+    "targeted"
+   ],
+   "summary": "A pulsing ring and a light outline mean selected; a brighter ring means the mouse is over it; red means caught in a spell area.",
+   "steps": [
+    "Selected tokens get an outline and a pulsing ring.",
+    "Resting the mouse on a token brightens its ring.",
+    "While you aim a spell area, tokens inside it turn red and are named at the end of the tool bar.",
+    "A clear stand with \"15 ft\" beside it means the creature is flying that high."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.whose_token",
+    "table.spell_templates"
+   ]
+  },
+  {
+   "id": "table.token_panel",
+   "title": "Use a token's panel",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "token panel",
+    "token menu",
+    "token options",
+    "right panel",
+    "token actions",
+    "click token",
+    "turn token",
+    "face"
+   ],
+   "summary": "Click a token (Select tool) and its panel opens on the right with its speed and what you can do with it.",
+   "steps": [
+    "Click a token with \"Select\".",
+    "Read \"Speed 30 ft · moved 0 ft this turn\" under its name.",
+    "Your own: \"Light a torch\", nearby doors, \"⟲ Turn\" / \"Turn ⟳\" to face another way, ways to other places.",
+    "\"Follow with the camera\" keeps the view on it. Esc closes the panel."
+   ],
+   "where": "Game table ▸ right side",
+   "show_me": {
+    "screen": "",
+    "control": "TokenActions"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.light_torch",
+    "table.dm_hp_conditions"
+   ]
+  },
+  {
+   "id": "table.light_torch",
+   "title": "Light a torch on my hero",
+   "roles": "both",
+   "category": "Tokens and moving",
+   "keywords": [
+    "torch",
+    "light",
+    "carry light",
+    "can't see",
+    "darkness",
+    "lantern",
+    "put out light"
+   ],
+   "summary": "Click your token and press \"Light a torch\": your hero carries light (bright 20 ft, dim 40 ft). \"Put out the light\" ends it.",
+   "steps": [
+    "Click your token with \"Select\".",
+    "Press \"Light a torch\" in its panel.",
+    "The fog opens up around you as far as the light reaches.",
+    "Press \"Put out the light\" to sneak in the dark."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "table.darkness_darkvision",
+    "table.fog_of_war"
+   ]
+  },
+  {
+   "id": "table.dm_hp_conditions",
+   "title": "Change a token's HP or conditions",
+   "roles": "dm",
+   "category": "Tokens and moving",
+   "keywords": [
+    "hp",
+    "damage token",
+    "heal token",
+    "conditions",
+    "prone",
+    "poisoned",
+    "hit points",
+    "status"
+   ],
+   "summary": "Click the token: the DM's panel shows \"HP cur / max\" with -5 -1 +1 +5, and \"Add or remove a condition…\".",
+   "steps": [
+    "Click the token with \"Select\".",
+    "Press \"-5\", \"-1\", \"+1\" or \"+5\" beside its HP.",
+    "Open \"Add or remove a condition…\" and pick one; ✓ marks those it already has (pick again to remove).",
+    "In a fight, use the battle panel instead, so resistances and the log are kept."
+   ],
+   "where": "Game table ▸ token panel",
+   "show_me": {
+    "screen": "",
+    "control": "TokenActions"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.hp_bars",
+    "table.start_fight"
+   ]
+  },
+  {
+   "id": "table.hp_bars",
+   "title": "Why can't I see a monster's (or a friend's) HP?",
+   "roles": "player",
+   "category": "Tokens and moving",
+   "keywords": [
+    "hp bar",
+    "health bar",
+    "monster hp",
+    "can't see hp",
+    "enemy health",
+    "hidden hp"
+   ],
+   "summary": "Each token's HP bar is shown only to those the DM allows; by default you see your own hero's, and monsters' stay hidden.",
+   "steps": [
+    "Look above your own mini: its HP bar is yours to see.",
+    "Other tokens show a bar only if the DM shares it.",
+    "Your exact HP is always in your bar at the bottom of the screen."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.player_hud"
+   ]
+  },
+  {
+   "id": "table.remove_token",
+   "title": "Remove a token from the map",
+   "roles": "dm",
+   "category": "Tokens and moving",
+   "keywords": [
+    "remove token",
+    "delete token",
+    "take off map",
+    "kill token",
+    "delete monster"
+   ],
+   "summary": "Click the token and press \"Remove from the map\", or select tokens and press Delete.",
+   "steps": [
+    "Click the token with \"Select\" (Shift+click or box-select for several).",
+    "Press \"Remove from the map\" in its panel, or press Delete (or Backspace).",
+    "Ctrl+Z puts it back."
+   ],
+   "where": "Game table ▸ token panel",
+   "keys": "Delete",
+   "status": "ready",
+   "see_also": [
+    "world.clear_enemies"
+   ]
+  },
+  {
+   "id": "table.approve_moves",
+   "title": "Approve players' moves and door requests",
+   "roles": "dm",
+   "category": "Tokens and moving",
+   "keywords": [
+    "approve moves",
+    "requests",
+    "allow",
+    "deny",
+    "move requests",
+    "door request",
+    "dm approval"
+   ],
+   "summary": "Tick \"Approve player moves\" in the Table panel; each move then waits under \"Requests\" for \"Allow\" or \"No\".",
+   "steps": [
+    "In the \"Table\" panel on the left, tick \"Approve player moves\".",
+    "When a player moves, a line appears under \"Requests\": who, which token, how many feet.",
+    "Click \"Allow\" (the token walks the path) or \"No\".",
+    "Door requests (\"… asks to open a door\") appear in the same list; Allow unlocks and opens it."
+   ],
+   "where": "Game table ▸ Table panel (left) ▸ Requests",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "The turns drawer hides this panel: close it to see new requests.",
+   "status": "ready",
+   "see_also": [
+    "table.dm_panel_missing",
+    "world.dm_door_requests"
+   ]
+  },
+  {
+   "id": "table.enforce_speed",
+   "title": "Enforce speed and start a new round",
+   "roles": "dm",
+   "category": "Tokens and moving",
+   "keywords": [
+    "enforce speed",
+    "movement limit",
+    "new round",
+    "reset movement",
+    "speed rules",
+    "movement used"
+   ],
+   "summary": "Tick \"Enforce speed\" so players can't move past their speed; \"New round (reset movement)\" gives everyone their full movement again.",
+   "steps": [
+    "In the \"Table\" panel, tick \"Enforce speed\".",
+    "Players' moves longer than their movement left are refused with a message.",
+    "Press \"New round (reset movement)\" to set everyone's used movement back to 0.",
+    "In a fight, each creature's movement resets by itself when its turn starts."
+   ],
+   "where": "Game table ▸ Table panel (left)",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "Your own moves as the DM are never limited.",
+   "status": "ready",
+   "see_also": [
+    "table.speed_used_up"
+   ]
+  },
+  {
+   "id": "table.switch_map",
+   "title": "Show everyone another map",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "change map",
+    "switch map",
+    "next map",
+    "map list",
+    "show map",
+    "active map",
+    "pick map"
+   ],
+   "summary": "Pick a map in the drop-down at the top of the Table panel: everyone's screen travels to it.",
+   "steps": [
+    "Open the drop-down under \"Table\" in the left panel (it lists every map on this table).",
+    "Pick the map. Everyone sees a travelling screen, then the new map.",
+    "Tokens stay where they are: heroes on the old map don't come along by themselves.",
+    "Use \"Set the scene\" first if you don't want players to watch you prepare it."
+   ],
+   "where": "Game table ▸ Table panel (left) ▸ map list",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.loading_screen",
+    "world.teleport_party",
+    "table.set_scene"
+   ]
+  },
+  {
+   "id": "table.import_map",
+   "title": "Import a battle map picture",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "import map",
+    "add map",
+    "upload map",
+    "battle map",
+    "map image",
+    "new map",
+    "png",
+    "jpg"
+   ],
+   "summary": "Table panel ▸ \"Import map…\", choose a PNG, JPG or WEBP, line up the grid, then \"Create map\".",
+   "steps": [
+    "In the \"Table\" panel, click \"Import map…\".",
+    "Click \"Choose an image…\" and pick the picture.",
+    "Check the name, the grid type and the square size (see \"Line the grid up\").",
+    "Pick its \"Light\" (Bright, Dim, Dark) and \"Mood\", then click \"Create map\".",
+    "The new map is shown to everyone at once; players' PCs receive the picture over the connection."
+   ],
+   "where": "Game table ▸ Table panel ▸ Import map…",
+   "status": "ready",
+   "see_also": [
+    "table.fit_grid",
+    "table.set_scene",
+    "table.map_plain"
+   ]
+  },
+  {
+   "id": "table.fit_grid",
+   "title": "Line the grid up with the map picture",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "grid",
+    "align grid",
+    "square size",
+    "grid offset",
+    "hex grid",
+    "gridless",
+    "calibrate",
+    "pixels per square"
+   ],
+   "summary": "In \"Import a map\", drag on the picture across a run of squares (say 4) and the grid snaps to it; or type the size and offsets.",
+   "steps": [
+    "Set \"Squares in a drag\" to how many squares you'll drag across (4 is fine).",
+    "On the picture, drag from one grid line across that many squares to the matching line.",
+    "Check the gold grid over the picture; fine-tune \"Square size (px)\", \"Offset x (px)\" and \"Offset y (px)\".",
+    "Or use \"Grid presets…\" and \"Common square sizes…\". \"Feet per square\" is usually 5."
+   ],
+   "where": "Table panel ▸ Import map… ▸ Import a map",
+   "tip": "The line under the settings shows the map's size in squares and feet.",
+   "status": "ready",
+   "see_also": [
+    "table.import_map"
+   ]
+  },
+  {
+   "id": "table.sample_dungeon",
+   "title": "Load the sample dungeon",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "sample dungeon",
+    "example map",
+    "demo map",
+    "test map",
+    "starter map"
+   ],
+   "summary": "\"Sample dungeon\" in the Table panel adds a small three-room dungeon with doors, a secret door, lights and a few creatures.",
+   "steps": [
+    "In the \"Table\" panel, click \"Sample dungeon\".",
+    "It's built and shown to everyone; if it's already there, Lantern just switches to it.",
+    "Explore it to see how walls, doors, lights and terrain are made."
+   ],
+   "where": "Game table ▸ Table panel ▸ Sample dungeon",
+   "status": "ready",
+   "see_also": [
+    "table.practice_table"
+   ]
+  },
+  {
+   "id": "table.save_scene",
+   "title": "Save a scene to a file",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "save scene",
+    "export map",
+    "save map",
+    "backup map",
+    "scene file",
+    "reuse map"
+   ],
+   "summary": "\"Save scene…\" writes this map with its walls, doors, lights, terrain, props and creatures to a .json file.",
+   "steps": [
+    "Show the map you want to keep.",
+    "In the \"Table\" panel, click \"Save scene…\".",
+    "Pick a folder and a name and save. \"Scene saved.\" confirms it.",
+    "Party heroes are left out, so the scene fits any session."
+   ],
+   "where": "Game table ▸ Table panel ▸ Save scene…",
+   "status": "ready",
+   "see_also": [
+    "table.load_scene"
+   ]
+  },
+  {
+   "id": "table.load_scene",
+   "title": "Load a saved scene",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "load scene",
+    "open scene",
+    "import scene",
+    "scene file",
+    "json",
+    "reuse map"
+   ],
+   "summary": "\"Load scene…\" builds a scene file as a new map and shows it: \"Scene loaded: <name>.\"",
+   "steps": [
+    "In the \"Table\" panel, click \"Load scene…\".",
+    "Pick the .json scene file.",
+    "Lantern builds it as a new map (walls, doors, lights, props, creatures) and switches to it.",
+    "\"That file isn't a Lantern scene\" means it's some other kind of file."
+   ],
+   "where": "Game table ▸ Table panel ▸ Load scene…",
+   "status": "ready",
+   "see_also": [
+    "table.save_scene",
+    "world.load_interiors"
+   ]
+  },
+  {
+   "id": "table.map_plain",
+   "title": "The map looks plain, or says \"Loading map…\"",
+   "roles": "player",
+   "category": "Maps and scenes",
+   "keywords": [
+    "loading map",
+    "plain board",
+    "map not showing",
+    "no map picture",
+    "blank board",
+    "map missing",
+    "grey board"
+   ],
+   "summary": "The DM's map picture is still on its way to your PC; \"Loading map… N%\" counts up and the board fills in when it arrives.",
+   "steps": [
+    "Wait for \"Loading map…\" over the board to reach 100%.",
+    "You can still move, measure and chat on the plain board meanwhile.",
+    "If it never arrives, tell the DM: the picture may be missing on their PC, or the connection dropped."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.map_shrouded"
+   ]
+  },
+  {
+   "id": "table.delete_map",
+   "title": "Delete a map from the table",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "delete map",
+    "remove map",
+    "clean up maps",
+    "too many maps",
+    "get rid of map"
+   ],
+   "summary": "There's no button to delete a map yet; switch to the map you want, and unused maps simply stay in the list.",
+   "steps": [
+    "Straight after importing by mistake, Ctrl+Z takes the new map back.",
+    "Otherwise pick another map in the list; the old one stays but nobody sees it.",
+    "Name maps clearly when you import them so the list stays readable."
+   ],
+   "where": "Game table ▸ Table panel ▸ map list",
+   "keys": "Ctrl+Z",
+   "status": "coming",
+   "see_also": [
+    "table.switch_map"
+   ]
+  },
+  {
+   "id": "table.add_tokens",
+   "title": "Put tokens on the map",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "add token",
+    "place token",
+    "new token",
+    "spawn",
+    "add monster",
+    "add npc",
+    "put on map"
+   ],
+   "summary": "Monsters come in through World powers ▸ Enemies or a fight's setup; scene files bring their own creatures; heroes arrive through doors.",
+   "steps": [
+    "Monsters: \"✦  World powers\" ▸ \"Enemies\", pick one, set \"How many\", click \"Place…\" and click the map.",
+    "Or \"Start a fight\" with \"Put their tokens on the map\" ticked.",
+    "A saved scene (\"Load scene…\") brings the creatures saved in it.",
+    "Heroes appear on a map when they go through a door or stairs into it."
+   ],
+   "where": "Game table ▸ World powers ▸ Enemies",
+   "status": "ready",
+   "see_also": [
+    "world.place_monsters",
+    "world.put_heroes_on_map"
+   ]
+  },
+  {
+   "id": "table.fog_of_war",
+   "title": "Why is part of the map dark? (fog of war)",
+   "roles": "player",
+   "category": "Fog and vision",
+   "keywords": [
+    "fog",
+    "fog of war",
+    "dark map",
+    "can't see",
+    "hidden area",
+    "black areas",
+    "grey areas",
+    "line of sight",
+    "vision"
+   ],
+   "summary": "You see what your hero can see right now; places you've seen before stay dimmed, and places you've never seen are black.",
+   "steps": [
+    "Clear areas: your hero sees them now (line of sight, cut by walls, closed doors and darkness).",
+    "Dimmed areas: you've been there or seen them; creatures there are hidden until you look again.",
+    "Black areas: not seen yet. Walk there, open doors, or bring light.",
+    "The DM can also uncover areas for you with the Reveal tool."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.darkness_darkvision",
+    "table.map_black_no_hero",
+    "table.reveal_fog"
+   ]
+  },
+  {
+   "id": "table.map_shrouded",
+   "title": "The map is hidden: \"The DM is setting the scene…\"",
+   "roles": "player",
+   "category": "Fog and vision",
+   "keywords": [
+    "map is black",
+    "shrouded",
+    "setting the scene",
+    "map hidden",
+    "nothing on screen",
+    "waiting",
+    "can't see anything",
+    "blank map"
+   ],
+   "summary": "The DM is building the next area and has hidden the table; it comes back by itself when they reveal the scene.",
+   "steps": [
+    "Read the note under \"The DM is setting the scene…\": the DM may say how long.",
+    "You can still chat, read your sheet and sort your inventory.",
+    "The camera still moves, but tools and tokens wait until the scene is revealed.",
+    "When the DM presses \"Reveal the scene\", the map appears."
+   ],
+   "where": "Game table",
+   "show_me": {
+    "screen": "",
+    "control": "PrepVeil"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.set_scene",
+    "table.map_black_no_hero"
+   ]
+  },
+  {
+   "id": "table.map_black_no_hero",
+   "title": "The map is black and I can't see my hero",
+   "roles": "player",
+   "category": "Fog and vision",
+   "keywords": [
+    "black screen",
+    "map black",
+    "no token",
+    "can't find my hero",
+    "everything dark",
+    "not on map",
+    "where is my token"
+   ],
+   "summary": "You only see through tokens you own on this map. If yours isn't here (or isn't yet marked as yours), the whole map stays dark.",
+   "steps": [
+    "Press F. \"Select a token to follow\" means you have no token of your own on this map.",
+    "If there's a note \"The DM is setting the scene…\", wait for the reveal.",
+    "Check the place name: the table may be showing another hero's place on their turn.",
+    "Ask the DM to bring your hero to this map, or to make your token yours."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "table.map_shrouded",
+    "world.players_different_places",
+    "table.fog_of_war"
+   ]
+  },
+  {
+   "id": "table.reveal_fog",
+   "title": "Reveal part of the map to the players",
+   "roles": "dm",
+   "category": "Fog and vision",
+   "keywords": [
+    "reveal fog",
+    "uncover",
+    "show area",
+    "remove fog",
+    "fog tool",
+    "explored",
+    "show room"
+   ],
+   "summary": "Pick \"Reveal\" (8) and drag a box over the area: every player on the map has it marked as explored.",
+   "steps": [
+    "Press 8 or click \"☀ Reveal\".",
+    "Drag a box over the area to uncover.",
+    "Players now see that area's layout as explored; creatures there still need line of sight.",
+    "Ctrl+Z hides it again straight away."
+   ],
+   "where": "Game table ▸ tool bar ▸ Reveal",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_fog"
+   },
+   "keys": "8",
+   "status": "ready",
+   "see_also": [
+    "table.hide_fog",
+    "table.see_as"
+   ]
+  },
+  {
+   "id": "table.hide_fog",
+   "title": "Hide an area again (re-fog the map)",
+   "roles": "dm",
+   "category": "Fog and vision",
+   "keywords": [
+    "hide fog",
+    "refog",
+    "reset fog",
+    "cover again",
+    "forget map",
+    "shift reveal"
+   ],
+   "summary": "Hiding areas again isn't built yet (the Reveal tip mentions Shift, but it still reveals). Ctrl+Z undoes a reveal you just made.",
+   "steps": [
+    "Straight after a reveal you regret, press Ctrl+Z.",
+    "For a whole new area, \"Set the scene\" hides the table while you prepare it.",
+    "For a fresh start, load the area as a new map (\"Load scene…\")."
+   ],
+   "where": "Game table ▸ tool bar ▸ Reveal",
+   "keys": "Ctrl+Z",
+   "status": "coming",
+   "see_also": [
+    "table.reveal_fog",
+    "table.set_scene"
+   ]
+  },
+  {
+   "id": "table.see_as",
+   "title": "See what a player sees",
+   "roles": "dm",
+   "category": "Fog and vision",
+   "keywords": [
+    "see as",
+    "player view",
+    "preview",
+    "view as",
+    "what do they see",
+    "check fog",
+    "dm no fog"
+   ],
+   "summary": "The DM sees everything with no fog; pick \"See as: <hero>\" in the Table panel to preview that player's fog.",
+   "steps": [
+    "In the \"Table\" panel, open the drop-down \"See as: DM (everything)\".",
+    "Pick \"See as:\" and a hero's name: the board shows exactly their fog and what they can see.",
+    "Pick \"See as: DM (everything)\" to go back."
+   ],
+   "where": "Game table ▸ Table panel ▸ See as",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "Only tokens that belong to a player appear in the list.",
+   "status": "ready",
+   "see_also": [
+    "table.shared_vision",
+    "table.reveal_fog"
+   ]
+  },
+  {
+   "id": "table.shared_vision",
+   "title": "Let the party share what they see",
+   "roles": "dm",
+   "category": "Fog and vision",
+   "keywords": [
+    "shared vision",
+    "party vision",
+    "see what others see",
+    "group fog",
+    "share sight"
+   ],
+   "summary": "Tick \"Party shares vision\" in the Table panel: each player then sees whatever any hero on the map can see.",
+   "steps": [
+    "In the \"Table\" panel, tick \"Party shares vision\".",
+    "Every player's fog now opens wherever any hero on the map can see.",
+    "Untick it for each player to see only through their own hero."
+   ],
+   "where": "Game table ▸ Table panel",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.see_as",
+    "table.fog_of_war"
+   ]
+  },
+  {
+   "id": "table.darkness_darkvision",
+   "title": "Darkness, light and darkvision",
+   "roles": "both",
+   "category": "Fog and vision",
+   "keywords": [
+    "darkvision",
+    "dark",
+    "dim light",
+    "bright light",
+    "can't see in the dark",
+    "night vision",
+    "torchlight"
+   ],
+   "summary": "How far you see depends on the map's light (bright, dim or dark), nearby lights and your hero's senses; darkvision is counted for you.",
+   "steps": [
+    "In a dark place you see only what light reaches: carry a torch (\"Light a torch\") or stay near lit ones.",
+    "Darkvision turns darkness to dim within its range, as in the rules; Lantern counts it automatically.",
+    "Magical darkness blocks light and darkvision alike.",
+    "The DM sets how dark each map is."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "table.light_torch",
+    "table.time_of_day_light"
+   ]
+  },
+  {
+   "id": "table.hidden_in_cover",
+   "title": "Creatures hidden in tall grass or fog",
+   "roles": "dm",
+   "category": "Fog and vision",
+   "keywords": [
+    "hidden monsters",
+    "ambush",
+    "tall grass",
+    "spotted",
+    "stealth",
+    "cover",
+    "hiding",
+    "reveal creature"
+   ],
+   "summary": "Your creatures standing in tall grass or fog stay hidden from players; tick \"Spotted\" in the creature's panel when the heroes find it.",
+   "steps": [
+    "Place tall grass, undergrowth or fog with the terrain row in the Table panel.",
+    "Your creatures in it stay unseen by players until spotted (or right next to a hero).",
+    "When a hero notices one, click it and tick \"Spotted (players see it in the cover)\"."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "table.terrain_area",
+    "world.hidden_enemies"
+   ]
+  },
+  {
+   "id": "table.time_of_day_light",
+   "title": "Change the light and time of day on a map",
+   "roles": "dm",
+   "category": "Light and terrain",
+   "keywords": [
+    "time of day",
+    "night",
+    "day",
+    "lighting",
+    "dark map",
+    "bright",
+    "dim",
+    "mood",
+    "torchlight",
+    "dusk"
+   ],
+   "summary": "Under \"Light and time of day\" in the Table panel, pick the look (Day Clear, Night Moon…) and how much light there is (Bright, Dim, Dark).",
+   "steps": [
+    "In the \"Table\" panel, find \"Light and time of day\".",
+    "The first drop-down sets the look: Day Clear, Golden Hour, Night Moon, Storm Rain, Dungeon Torchlight and more.",
+    "The second sets the light everywhere: Bright, Dim or Dark. It decides who can see what.",
+    "Every screen changes at once; Ctrl+Z puts it back."
+   ],
+   "where": "Game table ▸ Table panel ▸ Light and time of day",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "The look doesn't change sight; the Bright/Dim/Dark choice does. Set both for a night scene.",
+   "status": "ready",
+   "see_also": [
+    "world.find_time_of_day",
+    "table.place_light"
+   ]
+  },
+  {
+   "id": "table.place_light",
+   "title": "Place a torch, lantern, campfire, candle or brazier",
+   "roles": "dm",
+   "category": "Light and terrain",
+   "keywords": [
+    "place light",
+    "add torch",
+    "campfire",
+    "lantern",
+    "brazier",
+    "candle",
+    "light source",
+    "lamp",
+    "put out light",
+    "remove light"
+   ],
+   "summary": "Pick the kind under \"Light and time of day\", click \"Place light…\", then click the square.",
+   "steps": [
+    "In the \"Table\" panel, pick Torch, Lantern, Campfire, Candle or Brazier.",
+    "Click \"Place light…\": \"Click where the torch goes (Esc to cancel)\".",
+    "Click the square. The light and its fixture appear for everyone and light up the fog.",
+    "Each light is listed below it with \"Put out\" (or \"Light\") and ✕ to remove it."
+   ],
+   "where": "Game table ▸ Table panel ▸ Place light…",
+   "status": "ready"
+  },
+  {
+   "id": "table.terrain_area",
+   "title": "Add tall grass, fog or difficult terrain",
+   "roles": "dm",
+   "category": "Light and terrain",
+   "keywords": [
+    "difficult terrain",
+    "tall grass",
+    "undergrowth",
+    "fog area",
+    "terrain",
+    "rough ground",
+    "slow ground",
+    "remove terrain"
+   ],
+   "summary": "Pick a kind in the terrain row of the Table panel, click \"Area…\", then click two opposite corners.",
+   "steps": [
+    "In the \"Table\" panel, pick Tall grass, Undergrowth, Fog or Difficult terrain.",
+    "Click \"Area…\", then click one corner and the opposite corner on the map.",
+    "Grass, undergrowth and difficult terrain cost double to cross. Grass hides lightly, fog heavily.",
+    "Tall grass hides your creatures from players until they're spotted.",
+    "To remove one, click \"Remove…\" and then click inside the area."
+   ],
+   "where": "Game table ▸ Table panel ▸ Area…",
+   "status": "ready",
+   "see_also": [
+    "table.hidden_in_cover"
+   ]
+  },
+  {
+   "id": "table.hide_trap",
+   "title": "Hide a trap",
+   "roles": "dm",
+   "category": "Traps and fire",
+   "keywords": [
+    "trap",
+    "hide trap",
+    "pit",
+    "snare",
+    "poison darts",
+    "spiked pit",
+    "set trap"
+   ],
+   "summary": "Pick a trap kind in the Table panel, click \"Hide a trap…\", then click its square. Players can't see it until spotted.",
+   "steps": [
+    "In the \"Table\" panel, pick Pit trap, Spiked pit, Snare or Poison darts.",
+    "Click \"Hide a trap…\", then click the square it's on.",
+    "You see it; players don't, until it's spotted, revealed or sprung.",
+    "When a hero comes near, Lantern reminds you of the passive Perception DC."
+   ],
+   "where": "Game table ▸ Table panel ▸ Hide a trap…",
+   "status": "ready",
+   "see_also": [
+    "table.trap_panel",
+    "table.trap_went_off"
+   ]
+  },
+  {
+   "id": "table.trap_panel",
+   "title": "Spot, disarm, set off or remove a trap",
+   "roles": "dm",
+   "category": "Traps and fire",
+   "keywords": [
+    "trap panel",
+    "disarm",
+    "spot trap",
+    "spring trap",
+    "remove trap",
+    "show trap",
+    "perception"
+   ],
+   "summary": "With \"Select\", click the trap's square: its panel gives \"Spotted by <hero>\", \"Show everyone\", \"Disarmed\", \"Set it off\" and \"Remove\".",
+   "steps": [
+    "Press 1 (\"Select\") and click the trap's square (on your own view, not \"See as\").",
+    "Read its spot DC, disarm DC and effect.",
+    "\"Spotted by <hero>\" shows it to that player; \"Show everyone\" to all.",
+    "\"Disarmed\" makes it safe; \"Set it off\" springs it; \"Remove\" takes it away."
+   ],
+   "where": "Game table ▸ trap panel (right)",
+   "status": "ready",
+   "see_also": [
+    "table.hide_trap",
+    "table.trap_went_off"
+   ]
+  },
+  {
+   "id": "table.trap_went_off",
+   "title": "A trap went off: apply its damage",
+   "roles": "dm",
+   "category": "Traps and fire",
+   "keywords": [
+    "trap damage",
+    "trap sprung",
+    "fell in pit",
+    "apply damage",
+    "trap triggered"
+   ],
+   "summary": "When a mini steps on an armed trap, you get \"<who> set off the pit trap…\"; roll the damage, type it in the trap's panel and click \"Apply damage\".",
+   "steps": [
+    "Read the message: who set it off and what it does (fall, damage, prone).",
+    "Roll the damage shown in the box's tip (for example 1d6).",
+    "Type the total in the trap's panel and click \"Apply damage\".",
+    "In a fight it goes through the battle; otherwise straight off the token's HP."
+   ],
+   "where": "Game table ▸ trap panel (right)",
+   "status": "ready",
+   "see_also": [
+    "table.trap_panel"
+   ]
+  },
+  {
+   "id": "table.set_fire",
+   "title": "Set something alight",
+   "roles": "dm",
+   "category": "Traps and fire",
+   "keywords": [
+    "fire",
+    "set alight",
+    "burn",
+    "ignite",
+    "flames",
+    "burning",
+    "arson"
+   ],
+   "summary": "Click \"Set alight…\" under \"Fire\" in the Table panel, then click a prop or a bare square.",
+   "steps": [
+    "In the \"Table\" panel, find \"Fire\" and click \"Set alight…\".",
+    "Click the prop that catches (a barrel, a table) or a bare square.",
+    "Flames, smoke and light appear for everyone; the caption counts what's burning.",
+    "\"Put out…\" then a click puts one fire out."
+   ],
+   "where": "Game table ▸ Table panel ▸ Fire",
+   "status": "ready",
+   "see_also": [
+    "table.spread_fire",
+    "world.place_zone"
+   ]
+  },
+  {
+   "id": "table.spread_fire",
+   "title": "Spread a fire, burn creatures in it, or put it all out",
+   "roles": "dm",
+   "category": "Traps and fire",
+   "keywords": [
+    "spread fire",
+    "fire damage",
+    "put out fire",
+    "extinguish all",
+    "burning creatures",
+    "wildfire"
+   ],
+   "summary": "Once something burns, \"Spread (N)\" sets nearby flammable things alight, \"Burn N in the flames\" deals fire damage, \"Put all out\" ends it.",
+   "steps": [
+    "Press \"Spread (N)\" once a round: rest the mouse on it to see what will catch.",
+    "Set the damage box (the rules suggest 1d10) and press \"Burn N in the flames\".",
+    "Press \"Put all out\" to end every fire on the map.",
+    "Lantern never burns anyone by itself: you decide when."
+   ],
+   "where": "Game table ▸ Table panel ▸ Fire",
+   "status": "ready",
+   "see_also": [
+    "table.set_fire"
+   ]
+  },
+  {
+   "id": "table.walls_tool",
+   "title": "Draw walls, doors and windows",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "walls",
+    "draw walls",
+    "add door",
+    "window",
+    "wall tool",
+    "build room",
+    "blocking"
+   ],
+   "summary": "Pick \"Walls\" (7) and the kind, click a corner, then click the next corners; right-click ends the chain.",
+   "steps": [
+    "Press 7 or click \"▥ Walls\".",
+    "Pick what the next piece is in the second row (Wall, Door, Window, Secret…).",
+    "Click where it starts, then click each next corner; the length shows as you go.",
+    "Right-click to stop the chain. Change the kind between clicks for a door in a wall."
+   ],
+   "where": "Game table ▸ tool bar ▸ Walls",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_wall"
+   },
+   "keys": "7",
+   "tip": "Ends snap to grid corners, so walls meet neatly.",
+   "status": "ready",
+   "see_also": [
+    "table.wall_kinds",
+    "table.remove_wall"
+   ]
+  },
+  {
+   "id": "table.wall_kinds",
+   "title": "Which wall kind to use",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "wall kinds",
+    "window",
+    "secret door",
+    "one way",
+    "curtain",
+    "invisible wall",
+    "door type"
+   ],
+   "summary": "Wall blocks everything; Door blocks while closed; Window blocks movement only; Curtain blocks sight only; Secret looks like a wall to players.",
+   "steps": [
+    "Wall: blocks movement, sight and light. Door: the same while closed; double-click opens it.",
+    "Window and Invisible: block movement but not sight.",
+    "Curtain: blocks sight and light, but you can walk through.",
+    "One-way: blocks movement, and sight and light from one side only. Secret: a door players see as a wall."
+   ],
+   "where": "Game table ▸ tool bar ▸ Walls ▸ kind",
+   "status": "ready",
+   "see_also": [
+    "table.walls_tool",
+    "table.secret_door"
+   ]
+  },
+  {
+   "id": "table.remove_wall",
+   "title": "Remove a wall I drew",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "remove wall",
+    "delete wall",
+    "erase wall",
+    "wrong wall",
+    "undo wall"
+   ],
+   "summary": "Press Ctrl+Z to take back the walls you just drew; a tool to pick and delete any wall isn't built yet.",
+   "steps": [
+    "Straight after the mistake, press Ctrl+Z (once per wall piece).",
+    "Ctrl+Y puts it back if you went too far.",
+    "For bigger changes, save the scene, then rebuild it."
+   ],
+   "where": "Game table ▸ keyboard",
+   "keys": "Ctrl+Z",
+   "status": "coming",
+   "see_also": [
+    "table.undo",
+    "table.walls_tool"
+   ]
+  },
+  {
+   "id": "table.lock_door_dm",
+   "title": "Lock or unlock a door you drew",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "lock door",
+    "unlock door",
+    "locked",
+    "key",
+    "door lock",
+    "make door locked"
+   ],
+   "summary": "There's no lock button for drawn doors yet; doors from scene files and interiors can come locked, and Allow on a request unlocks and opens one.",
+   "steps": [
+    "Doors loaded from a scene or an interiors pack keep the locks they were made with.",
+    "When a player asks to open a locked door, \"Allow\" under \"Requests\" unlocks and opens it.",
+    "Ways through to other places (rings with signs) have \"Lock\" and \"Unlock\" in their panel."
+   ],
+   "where": "Game table ▸ Table panel ▸ Requests",
+   "status": "coming",
+   "see_also": [
+    "world.dm_door_requests",
+    "world.dm_lock_portal"
+   ]
+  },
+  {
+   "id": "table.secret_door",
+   "title": "Make and reveal a secret door",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "secret door",
+    "hidden door",
+    "reveal secret",
+    "fake wall",
+    "concealed door"
+   ],
+   "summary": "Draw it with Walls and the \"Secret\" kind: players see a plain wall. A button to reveal it to them isn't built yet.",
+   "steps": [
+    "Press 7 (\"Walls\"), pick \"Secret\" and draw the door's segment.",
+    "To players it looks and acts like a wall; you can open it with a double-click.",
+    "Meanwhile, to let the heroes through, open it for them or move their tokens past it."
+   ],
+   "where": "Game table ▸ tool bar ▸ Walls",
+   "keys": "7",
+   "status": "coming",
+   "see_also": [
+    "table.wall_kinds"
+   ]
+  },
+  {
+   "id": "table.props_place",
+   "title": "Furnish the scene with props",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "props",
+    "furniture",
+    "scenery",
+    "place prop",
+    "barrel",
+    "tree",
+    "altar",
+    "decorate",
+    "scene builder"
+   ],
+   "summary": "Pick \"Props\" (9): the palette opens on the right. Search or pick a category, click a prop, then click the map to place it.",
+   "steps": [
+    "Press 9 or click \"♜ Props\"; the \"Props\" palette appears on the right.",
+    "Search (\"barrel, tree, altar…\") or choose a category such as Dungeon or Tavern & interior.",
+    "Click a prop in the list, then click the map; keep clicking to place more.",
+    "▮ blocks sight and movement, ▯ blocks movement, ☀ gives light. Esc puts the prop down."
+   ],
+   "where": "Game table ▸ tool bar ▸ Props",
+   "show_me": {
+    "screen": "",
+    "control": "Tool_prop"
+   },
+   "keys": "9",
+   "status": "ready",
+   "see_also": [
+    "table.props_edit",
+    "table.prop_weight"
+   ]
+  },
+  {
+   "id": "table.props_edit",
+   "title": "Move, turn, resize, copy or remove a prop",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "move prop",
+    "rotate prop",
+    "resize prop",
+    "copy prop",
+    "delete prop",
+    "snap",
+    "prop settings"
+   ],
+   "summary": "Click \"✋ Hand\" in the palette, then click a prop: drag to move it, R turns, [ and ] resize, Ctrl+D copies, Delete removes.",
+   "steps": [
+    "In the \"Props\" palette, click \"✋ Hand: select and move props\".",
+    "Click a prop and drag it. G turns grid snapping on or off.",
+    "R turns it 45° (Shift+R: 15°); [ and ] make it smaller or bigger.",
+    "Ctrl+D copies it; Delete removes it. Its \"Turn\", \"Size\", \"Blocks movement\" and \"Blocks sight\" are in the palette."
+   ],
+   "where": "Game table ▸ Props palette ▸ Hand",
+   "show_me": {
+    "screen": "",
+    "control": "PropPalette"
+   },
+   "keys": "R, [ ], Ctrl+D, G",
+   "status": "ready",
+   "see_also": [
+    "table.props_place"
+   ]
+  },
+  {
+   "id": "table.prop_weight",
+   "title": "Set how heavy a prop is, fix it, or fling it",
+   "roles": "dm",
+   "category": "Scene builder",
+   "keywords": [
+    "prop weight",
+    "heavy",
+    "fixed in place",
+    "fling",
+    "throw prop",
+    "bolted",
+    "lift"
+   ],
+   "summary": "Select a prop with the Hand: set its \"Weight\" in pounds, tick \"Fixed in place\", or press \"Fling…\" and click where it lands.",
+   "steps": [
+    "With \"Props\" and \"✋ Hand\", click the prop.",
+    "Set \"Weight\" (lb): heroes need enough Strength to lift or drag it.",
+    "Tick \"Fixed in place\" so players can never move it.",
+    "\"Fling…\" then a click throws it there, with no limits."
+   ],
+   "where": "Game table ▸ Props palette",
+   "status": "ready",
+   "see_also": [
+    "world.lift_carry"
+   ]
+  }
+ ]
+}

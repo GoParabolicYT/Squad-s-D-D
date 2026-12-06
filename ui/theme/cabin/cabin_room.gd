@@ -11,11 +11,11 @@ const RIDGE := 4.0
 const LOG_R := 0.14
 const LOG_STEP := 0.285
 ## The window: centre x, width, sill and head heights, and the two side panes' width.
-const WIN_X := 0.55
-const WIN_W := 2.7
-const WIN_SILL := 0.82
-const WIN_HEAD := 2.27
-const WIN_SIDE := 0.5
+const WIN_X := 0.3
+const WIN_W := 3.2
+const WIN_SILL := 0.75
+const WIN_HEAD := 2.3
+const WIN_SIDE := 0.55
 const MULLION := 0.075
 ## Beams the hanging lamp and others hang from (z of each tie beam).
 const TIE_BEAMS: Array[float] = [-1.85, -0.2, 1.55]

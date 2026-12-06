@@ -1,0 +1,68 @@
+{
+ "about": "The main menu cabin, specified line by line from the owner's own description (2026-12-06 ~00:50, re-confirmed ~04:00: 'make a json that it matches my description to a T with crazy detailed atmosphere and ambiance and ensure the highest quality lighting, textures, materials and models'). Every 'must' below comes from the owner's words; 'detail' entries are the atmosphere built around them. The cabin stream audits every line against a render and a listening pass; QA's hourly audit checks it too. Code: ui/theme/cabin/ (stream: cabin).",
+ "owner_words": "(lightly tidied for spelling) Lets test run the main theme of the game being a cozy hunting shack in the middle of the woods. It's a cold autumn night. There are lit candles on the table (like the ones in the dice box screen: the table the box is on and the candles are on ARE the table in the cabin you and your friends are at, playing this virtual game of DnD). So lets test trial a set POV camera in the cabin, with the icon we currently have viewable outside the great big cabin window, with the mountains in the distance, foreshadowing below the symbol, and its hue of flickering campfire-like light, and the castle in the distance still shining its light. Clicking join lobby or make lobby brings the camera over to the table (with the dice box, candles, and a board game resembling this game's entire map, with dice visible, simulating everyone at the table getting ready to play). Ambiance and lighting are the name of the game for the important atmosphere we have to build: the sound of crickets outside, a distant faint owl hooting, the majestic background music we currently have playing on a radio in the cabin (location based and IN the game world), a fireplace's fire light reflecting a warm hue of welcoming, glowing, flicking light in the cabin, alongside the localized effect of the candles on the table. One static scene that moves to a table: all the detail, atmosphere, sound effects and life to build the cozy and enchanting mood of a good old game of D&D in the middle of the night with your friends. Cups of delicious-looking coffee seen in the cabin and at the table when you get a close-up, with amazing liquid shaders to simulate a creamy coffee.",
+ "quality_bar": {
+  "rule": "Highest quality lighting, textures, materials and models obtainable from our sources (Poly Haven, Sketchfab, Poly Pizza, Meshy), up to the 4K world cap (docs/data/asset_quality.json). Subpar when better was available fails the audit.",
+  "nothing_floats": "Every object rests on its support by its measured base (docs/data/grounding_rules.json): cups on the table, candles in holders, logs on the grate, rugs on the floor.",
+  "performance": "The menu holds 60 fps at High on an 8 GB GPU at 1440p with FSR 2.2 Quality; the glide to the table never hitches (shaders warmed while the menu is idle)."
+ },
+ "must": [
+  {"id": "C01", "what": "Setting", "spec": "A cozy hunting shack (a log cabin) in the middle of the woods, on a cold autumn night. One static scene: the camera holds a set point of view (no free look) until Join or Host."},
+  {"id": "C02", "what": "The table is THE table", "spec": "The table with the lit candles is the same table the dice box sits on in the dice screen: same table model, same candles, same dice box. The friends' game table in the cabin and the dice screen's table are one object."},
+  {"id": "C03", "what": "Candles on the table", "spec": "Lit candles like the dice-box screen's, each with its own small, warm, flickering local light and soft shadows; wax drips, a slight flame sway, a heat shimmer above each flame."},
+  {"id": "C04", "what": "The great big window", "spec": "A great big cabin window in the POV camera's view, showing the night outside."},
+  {"id": "C05", "what": "The icon outside", "spec": "The game's current icon (the Lantern emblem) is visible outside the window, glowing with a flickering, campfire-like hue of light."},
+  {"id": "C06", "what": "Mountains", "spec": "Mountains in the distance outside the window, below the symbol, foreshadowing the adventure."},
+  {"id": "C07", "what": "The castle", "spec": "A castle in the distance still shining its light (lit windows, a beacon)."},
+  {"id": "C08", "what": "Join or Host glides to the table", "spec": "Clicking Join lobby or Make lobby moves the camera smoothly over to the table; Bus.go(&\"host\") / Bus.go(&\"join\") fire when the glide ends (or as it settles)."},
+  {"id": "C09", "what": "On the table", "spec": "The dice box, the candles, and a board game resembling the game's entire map (the public world map, no secrets), with dice visible, set up as if everyone at the table is getting ready to play: character sheets, pencils, minis on the board, a rule book, snacks."},
+  {"id": "C10", "what": "Crickets", "spec": "The sound of crickets outside, coming from the window side."},
+  {"id": "C11", "what": "Owl", "spec": "A distant, faint owl hooting, now and then, never on a fixed loop."},
+  {"id": "C12", "what": "Radio music", "spec": "The game's majestic background music plays from a radio in the cabin: a real object in the room, positional (louder and clearer near it, warmer and muffled across the room), with a faint radio-speaker colour."},
+  {"id": "C13", "what": "Fireplace", "spec": "A fireplace whose firelight casts a warm, welcoming, glowing, flickering hue across the cabin, alongside the candles' localized light on the table."},
+  {"id": "C14", "what": "Coffee", "spec": "Cups of delicious-looking coffee in the cabin and at the table; in a close-up the coffee has a creamy liquid shader (crema swirl, a soft meniscus, tiny bubbles at the rim, gentle steam)."},
+  {"id": "C15", "what": "Life", "spec": "All the detail, atmosphere, sound effects and life that build the cozy, enchanting mood of a good old game of D&D in the middle of the night with your friends."}
+ ],
+ "detail": {
+  "lighting": [
+   "Key light is the fireplace: 1800-2000 K, flicker from layered noise (slow breathing plus fast licks), shadows on, warm bounce onto the log walls and ceiling beams (SDFGI or baked GI).",
+   "Candles: 1900 K, small range, soft shadows, each flickering out of step with the others; the table reads as the brightest, warmest pool in the room.",
+   "Moonlight through the big window: cool blue (7000-8000 K), low intensity, crisp window-frame shadows across the floorboards, faint volumetric shafts with dust motes.",
+   "The emblem outside: its own campfire-like flicker, reflected softly in the window glass.",
+   "Volumetric fog: a thin warm haze near the fire and the ceiling; a cold mist outside the window.",
+   "AgX tonemapping, gentle bloom on flames only, SSAO and SSIL for contact shadows in the log seams, corners and under the table."
+  ],
+  "materials": [
+   "Log walls and beams: rough bark-stripped pine with cracks and chinking, 4K PBR, normal and AO.",
+   "Wide, worn floorboards with scuffs, nail heads and a braided rug or a hide rug in front of the hearth.",
+   "Stone fireplace with soot on the lintel, a mantel, an iron grate, glowing embers and ash.",
+   "Window: old wavy glass with slight distortion, a little frost in the corners, condensation near the bottom.",
+   "Table: heavy oak, worn edges, ring stains from cups, wax drips by the candles.",
+   "Coffee mugs: glazed stoneware or enamel tin (a hunting cabin), a chip on one rim."
+  ],
+  "dressing": [
+   "Hunting-shack details: antlers or a mounted trophy over the hearth, a hunting bow and quiver on pegs, snowshoes, a lantern hanging from a beam, a fur throw on a chair, stacked firewood, an axe in a stump by the door, coats and scarves on hooks, a muddy pair of boots by the door.",
+   "Cozy life: a sleeping dog or cat by the fire (breathing), a kettle on a hook, a coffee pot on the hearth stones, a shelf of old books and jars, dried herbs and autumn leaves.",
+   "Players' traces: chairs pulled out around the table, a few jackets over chair backs, half-finished snacks, a dice tray per seat, the DM screen at one end."
+  ],
+  "outside": [
+   "Autumn forest: dark trunks with orange and red leaves catching the emblem's glow; leaves drifting past the window now and then.",
+   "Night sky: stars, a moon, thin moving clouds; the mountains as layered silhouettes with snow caps; the castle's lights twinkling far away."
+  ],
+  "sound": [
+   "Bed: fire crackle and pops (positional at the hearth), crickets (outside, window side), wind against the logs, an occasional creak of the cabin settling.",
+   "Accents (random, sparse): the distant owl, a log shifting in the fire, a mug set down, a page turning, a chair creak, a distant wolf only rarely.",
+   "Radio: the main theme from the radio's position, with a subtle speaker colour; the volume follows the menu's music slider.",
+   "Mix: never overbearing; ambience sits under the music; nothing loops audibly (each layer randomizes its start and has several takes)."
+  ],
+  "motion": [
+   "The POV camera breathes very slightly (sub-centimetre drift) unless reduce motion is on.",
+   "Steam from the coffee and the kettle, candle flames swaying, embers rising up the chimney, dust motes in the moonbeam, the pet's breathing.",
+   "The glide to the table eases in and out over about 1.5 s and ends looking down at the board game, dice box and candles."
+  ]
+ },
+ "audit": {
+  "how": "Render the POV view and the table view at High and Low, 1440p, and listen to 60 s of the menu. Tick every must (C01-C15) and every detail line; anything missing, flat, placeholder or lower quality than the sources allow fails.",
+  "where": "Renders and the ticked list go to docs/qa/cabin/ (dated)."
+ }
+}

@@ -50,6 +50,9 @@ var _bucket: Dictionary[int, Vector2] = {}    # peer -> (tokens, ticks at last r
 var _flood: Dictionary[int, int] = {}
 var _said_bye: Dictionary[int, bool] = {}
 var _last_ping := 0
+var _last_tick := 0
+## A gap between ticks longer than this is a stalled main thread (a table loading), not people being slow.
+const STALL_MS := 1500
 var _syncing := false
 
 
@@ -101,6 +104,10 @@ func peer_of(client_id: String) -> int:
 func tick() -> void:
 	turns.tick()  # Phase 6.7: reaction prompts pass when their timer runs out
 	var now := Time.get_ticks_msec()
+	if _last_tick > 0 and now - _last_tick > STALL_MS:
+		for peer: int in _pending.keys():
+			_pending[peer] += now - _last_tick  # a stall on this PC doesn't count against a newcomer's hello
+	_last_tick = now
 	for peer: int in _pending.keys():
 		if now - _pending[peer] > HELLO_TIMEOUT_MS:
 			_pending.erase(peer)

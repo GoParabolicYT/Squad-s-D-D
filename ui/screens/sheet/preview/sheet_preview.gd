@@ -1,15 +1,21 @@
 extends Node
-## Design check for the character screens (Phase 5): boots the real app at 1366x768, fills a local table with
-## the sample character and two party starters, and saves a PNG of every builder step, every sheet tab (DM and
-## player), the HUD, the "my stats" panel, the party list and the level-up and rest dialogs.
-##   tools/dev/mirror_test.sh <name> --scene=res://ui/screens/sheet/preview/sheet_preview.tscn -- --shot=<absolute dir> [--only=<prefix>]
+## Design check for the character screens: boots the real app, fills a local table with the generic level-3
+## sample heroes (ui/screens/sheet/data/samples, not real PCs) and saves a PNG of the party screen, every tab
+## of a full sheet, the XP award dialog, the level-up state and dialog, the side panel, and (with --legacy)
+## the builder steps, the HUD and the rest dialog.
+##   tools/dev/mirror_test.sh <name> --scene=res://ui/screens/sheet/preview/sheet_preview.tscn -- --shot=<absolute dir> [--size=2560x1440] [--only=<prefix>] [--legacy]
+## Shots go in <dir>/<width>x<height>/.
+
+const SAMPLES := "res://ui/screens/sheet/data/samples/"
 
 var app: App
 var out := ""
 var only := ""
+var legacy := false
+var size := Vector2i(1366, 768)
 var link: SheetLink
 var s: CharacterSession
-var sample := ""
+var ids: Dictionary = {}  # sample name -> character id
 
 
 func _ready() -> void:
@@ -18,16 +24,29 @@ func _ready() -> void:
 			out = a.trim_prefix("--shot=")
 		elif a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
+		elif a.begins_with("--size="):
+			var parts := a.trim_prefix("--size=").split("x")
+			if parts.size() == 2:
+				size = Vector2i(int(parts[0]), int(parts[1]))
+		elif a == "--legacy":
+			legacy = true
 	if out.is_empty():
 		out = OS.get_user_data_dir() + "/sheet_preview"
+	out = "%s/%dx%d" % [out, size.x, size.y]
 	DirAccess.make_dir_recursive_absolute(out)
-	get_window().mode = Window.MODE_WINDOWED
-	get_window().size = Vector2i(1366, 768)
+	var w := get_window()
+	w.mode = Window.MODE_WINDOWED
+	if size.x > 1920:
+		w.borderless = true
+		w.position = Vector2i.ZERO
+	w.size = size
 	# the app goes straight under the root window, as in the real game: a plain Node in between would stop
 	# the theme from reaching the screens
 	app = load("res://ui/app.tscn").instantiate() as App
 	get_tree().root.add_child.call_deferred(app)
 	await _frames(30)
+	if Vector2i(get_viewport().get_visible_rect().size) != size:
+		print("[preview] note: the window is %s, not %s (the screen may be smaller)" % [get_viewport().get_visible_rect().size, size])
 	_hide_toasts()
 	app.router.register(&"characters", func() -> Screen: return CharactersScreen.new())
 	app.router.register(&"sheet", func() -> Screen: return CharacterSheetScreen.new())
@@ -37,67 +56,68 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+func _load(name: String) -> Dictionary:
+	var f := FileAccess.open(SAMPLES + name + ".json", FileAccess.READ)
+	if f == null:
+		push_error("missing sample " + name)
+		return {}
+	var data: Variant = JSON.parse_string(f.get_as_text())
+	return ((data as Dictionary).get("record", {}) as Dictionary) if data is Dictionary else {}
+
+
 func _fill_table() -> void:
 	s = CharacterSession.new("dm", CommandContext.DM)
 	link = SheetLink.new()
 	link.use_session(s)
-	var r := CharacterIO.load_sample("sera_vale")
-	sample = Ids.make("chr_")
-	s.send(CharacterModule.CREATE, {"record": r.value, "new_id": sample, "owner": "ana"})
-	for st: String in ["brisky", "greythorn"]:
-		var sr := CharacterIO.load_starter(st)
-		s.send(CharacterModule.CREATE, {"record": sr.value, "new_id": Ids.make("chr_"), "owner": "ben" if st == "brisky" else ""})
-	s.send(CharacterModule.HP_DAMAGE, {"id": sample, "amount": 9, "type": "slashing"})
-	s.send(CharacterModule.CONDITION_ADD, {"id": sample, "condition": "poisoned", "source": "spider bite"})
-	s.send(CharacterModule.LOCK, {"id": sample, "group": "inventory", "locked": true, "reason": "Shopping waits until you reach town."})
+	var owners := {"wren_ashdown": "ana", "dorn_ironmantle": "ben", "mira_quill": "cy", "tamsin_reed": "dee", "brother_aldric": "eli"}
+	for n: String in ["wren_ashdown", "dorn_ironmantle", "mira_quill", "tamsin_reed", "brother_aldric"]:
+		var id := Ids.make("chr_")
+		ids[n] = id
+		var r := s.send(CharacterModule.CREATE, {"record": _load(n), "new_id": id, "owner": String(owners[n])})
+		if not r.ok:
+			push_error("couldn't add %s: %s" % [n, r.message])
 
 
 func _tour() -> void:
-	await _shot("characters", &"characters", {"link": link})
-	var tabs: Array = SheetKit.layout().get("tabs", [])
-	for t: Variant in tabs:
+	var wren := String(ids["wren_ashdown"])
+	var dorn := String(ids["dorn_ironmantle"])
+	await _shot("party", &"characters", {"link": link})
+	await _award_shot([wren, dorn])
+	for t: Variant in SheetKit.layout().get("tabs", []):
 		var tid := String((t as Dictionary)["id"])
-		await _shot("sheet_dm_" + tid, &"sheet", {"id": sample, "link": link, "tab": tid})
-	var ana := SheetLink.new()
-	ana.use_session(s)
-	ana.actor = "ana"
-	ana.role = CommandContext.PLAYER
-	ana.sender = func(type: StringName, payload: Dictionary) -> Result: return s.send_as("ana", CommandContext.PLAYER, type, payload)
-	for tid: String in ["main", "inventory", "spells"]:
-		await _shot("sheet_player_" + tid, &"sheet", {"id": sample, "link": ana, "tab": tid})
-	await _hud_shot(ana)
-	for step: String in ["species", "class", "abilities", "skills", "equipment", "details", "appearance", "review"]:
-		var draft := {"species": "dwarf", "subspecies": "hill_dwarf", "class": "fighter", "background": "acolyte", "name": "Dorn Ashbeard",
-			"ability_method": "point_buy" if step == "abilities" else "standard_array"}
-		if step != "abilities":
-			draft["abilities"] = CharacterBuilder.suggested_scores("fighter")
-		await _shot("builder_" + step, &"builder", {"link": link, "mode": "guided", "step": step, "draft": draft})
-	await _shot("builder_quick_species", &"builder", {"link": link, "mode": "quick"})
-	await _dialog_shots()
+		await _shot("sheet_%s" % tid, &"sheet", {"id": wren, "link": link, "tab": tid})
+	await _shot("sheet_level_up_ready", &"sheet", {"id": dorn, "link": link, "tab": "overview"})
+	await _shot("sheet_xp_ready", &"sheet", {"id": dorn, "link": link, "tab": "xp"})
+	await _shot("sheet_downed", &"sheet", {"id": String(ids["tamsin_reed"]), "link": link, "tab": "overview"})
+	var ana := _player_link("ana")
+	await _shot("player_party", &"characters", {"link": ana})
+	await _shot("player_sheet_own", &"sheet", {"id": wren, "link": ana, "tab": "overview"})
+	await _shot("player_sheet_other", &"sheet", {"id": dorn, "link": ana, "tab": "overview"})
+	await _panel_shot(ana, wren)
+	await _level_up_shot(dorn)
+	if legacy:
+		await _legacy(ana, wren)
+
+
+func _player_link(actor: String) -> SheetLink:
+	var l := SheetLink.new()
+	l.use_session(s)
+	l.actor = actor
+	l.role = CommandContext.PLAYER
+	l.sender = func(type: StringName, payload: Dictionary) -> Result: return s.send_as(actor, CommandContext.PLAYER, type, payload)
+	return l
+
+
+func _wanted(name: String) -> bool:
+	return only.is_empty() or name.begins_with(only)
 
 
 func _shot(name: String, route: StringName, params: Dictionary) -> void:
-	if not only.is_empty() and not name.begins_with(only):
+	if not _wanted(name):
 		return
 	Bus.replace(route, params)
-	await _frames(24)
+	await _frames(50)
 	_save(name)
-	if OS.get_cmdline_user_args().has("--widths"):
-		_widths(get_tree().root, 0)
-		for n: Node in get_tree().root.find_children("*", "Label", true, false):
-			var l := n as Label
-			if l.theme_type_variation in [&"H2", &"H3", &"Banner"]:
-				print("  label '", l.text.left(20), "' var=", l.theme_type_variation, " size=", l.get_theme_font_size(&"font_size"), " theme=", get_tree().root.theme != null)
-
-
-## Prints every control wider than the window (debugging layout overflow).
-func _widths(n: Node, depth: int) -> void:
-	for c in n.get_children():
-		if c is Control and (c as Control).is_visible_in_tree():
-			var w := (c as Control).get_combined_minimum_size().x
-			if w > 1300.0 or (depth < 14 and w > 420.0 and c is Container):
-				print("  ".repeat(mini(depth, 20)), c.name, " ", c.get_class(), " min=", int(w))
-		_widths(c, depth + 1)
 
 
 func _save(name: String) -> void:
@@ -106,60 +126,106 @@ func _save(name: String) -> void:
 	print("[preview] ", name)
 
 
-func _hud_shot(ana: SheetLink) -> void:
-	if not only.is_empty() and not "hud".begins_with(only) and not only.begins_with("hud"):
+func _award_shot(pre: Array[String]) -> void:
+	if not _wanted("dialog_award_xp"):
 		return
-	Bus.go(&"characters", {"link": ana})
+	Bus.replace(&"characters", {"link": link})
+	await _frames(30)
+	var dlg := XpAwardDialog.new()
+	dlg.setup(link, pre)
+	dlg.open()
+	dlg.amount.text = "450"
+	dlg.reason.text = "Cleared the flooded crypt"
+	dlg.amount.text_changed.emit("450")
+	await _frames(30)
+	_save("dialog_award_xp")
+	dlg.close()
 	await _frames(10)
-	var layer := Control.new()
+
+
+func _level_up_shot(id: String) -> void:
+	if not _wanted("dialog_level_up"):
+		return
+	Bus.replace(&"sheet", {"id": id, "link": link})
+	await _frames(20)
+	var lv := LevelUpDialog.new()
+	lv.setup(link, id)
+	lv.open()
+	await _frames(30)
+	_save("dialog_level_up")
+	lv.close()
+	await _frames(10)
+
+
+## The sheet as the table's side panel, over a stand-in board.
+func _panel_shot(l: SheetLink, id: String) -> void:
+	if not _wanted("panel"):
+		return
+	Bus.replace(&"characters", {"link": l})
+	await _frames(10)
+	var layer := ColorRect.new()
+	layer.color = Color("0d1210")
 	layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	app.add_child(layer)
-	var hud := CharacterHud.new()
-	hud.setup(ana, sample)
-	hud.anchor_top = 1.0
-	hud.anchor_bottom = 1.0
-	hud.offset_left = 16
-	hud.offset_bottom = -16
-	hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	layer.add_child(hud)
-	var panel := MyStatsPanel.new()
-	panel.setup(ana, sample)
+	var board := Label.new()
+	board.text = "(the table's board)"
+	board.set_anchors_preset(Control.PRESET_CENTER)
+	board.modulate = Color(1, 1, 1, 0.3)
+	layer.add_child(board)
+	var panel := SheetPanel.new()
+	panel.setup(l, id)
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -620
-	panel.offset_top = 64
+	panel.offset_left = -SheetPanel.PREFERRED_WIDTH - 12
+	panel.offset_top = 12
 	panel.offset_right = -12
 	panel.offset_bottom = -12
 	layer.add_child(panel)
-	await _frames(24)
-	_save("hud_and_my_stats")
-	if OS.get_cmdline_user_args().has("--widths"):
-		_widths(panel, 0)
+	await _frames(40)
+	_save("panel_overview")
+	panel.show_tab("combat")
+	await _frames(40)
+	_save("panel_combat")
 	layer.queue_free()
 	await _frames(2)
 
 
-func _dialog_shots() -> void:
-	if not only.is_empty() and not only.begins_with("dialog"):
-		return
-	Bus.go(&"sheet", {"id": sample, "link": link})
-	await _frames(20)
-	var lv := LevelUpDialog.new()
-	lv.setup(link, sample)
-	lv.open()
-	await _frames(20)
-	_save("dialog_level_up")
-	lv.close()
-	await _frames(10)
-	var rest := RestDialog.new()
-	rest.setup(link, sample, "short_rest")
-	rest.open()
-	await _frames(20)
-	_save("dialog_rest")
-	rest.close()
-	await _frames(5)
+func _legacy(ana: SheetLink, id: String) -> void:
+	for step: String in ["species", "class", "abilities", "skills", "equipment", "details", "appearance", "review"]:
+		var draft := {"species": "dwarf", "subspecies": "hill_dwarf", "class": "fighter", "background": "acolyte", "name": "Dorn Ironmantle",
+			"ability_method": "point_buy" if step == "abilities" else "standard_array"}
+		if step != "abilities":
+			draft["abilities"] = CharacterBuilder.suggested_scores("fighter")
+		await _shot("builder_" + step, &"builder", {"link": link, "mode": "guided", "step": step, "draft": draft})
+	await _shot("builder_quick_species", &"builder", {"link": link, "mode": "quick"})
+	if _wanted("hud"):
+		Bus.replace(&"characters", {"link": ana})
+		await _frames(10)
+		var layer := Control.new()
+		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		app.add_child(layer)
+		var hud := CharacterHud.new()
+		hud.setup(ana, id)
+		hud.anchor_top = 1.0
+		hud.anchor_bottom = 1.0
+		hud.offset_left = 16
+		hud.offset_bottom = -16
+		hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		layer.add_child(hud)
+		await _frames(24)
+		_save("hud")
+		layer.queue_free()
+		await _frames(2)
+	if _wanted("dialog_rest"):
+		var rest := RestDialog.new()
+		rest.setup(link, id, "short_rest")
+		rest.open()
+		await _frames(20)
+		_save("dialog_rest")
+		rest.close()
+		await _frames(5)
 
 
 ## The app's own startup notices (e.g. "didn't close properly" after an earlier killed run) aren't ours.

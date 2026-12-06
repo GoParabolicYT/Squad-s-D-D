@@ -16,6 +16,8 @@ signal measured(text: String)
 signal prop_selected(id: String)
 ## A portal marker (door, stairs, ladder…) was clicked ("" when the click hit nothing).
 signal portal_selected(id: String)
+## The DM clicked a trap's square (select tool, nothing else under the pointer).
+signal trap_selected(id: String)
 
 const SELECT := &"select"
 const MOVE := &"move"
@@ -241,6 +243,11 @@ func _press(cell: Vector2, mb: InputEventMouseButton) -> void:
 				portal_selected.emit(portal)
 				if not portal.is_empty():
 					return
+				if view.link.is_dm and view.link.eyes().is_empty():
+					var trap := TrapModule.at(view.map(), cell)
+					if not trap.is_empty():
+						trap_selected.emit(trap)
+						return
 				_box_start = Vector3(mb.position.x, mb.position.y, 1.0 if mb.shift_pressed else 0.0)
 		MOVE:
 			if view.selected.is_empty():
@@ -333,7 +340,7 @@ func _mouse_motion(mm: InputEventMouseMotion) -> void:
 		cam.orbit_by(mm.relative.x, mm.relative.y)
 		return
 	if _panning:
-		cam.pan_by(mm.relative.x, mm.relative.y, view.get_viewport().get_visible_rect().size.y)
+		cam.pan_by(mm.relative.x, mm.relative.y, CinematicView.fov_span(cam.cam))
 		return
 	var cell := _cell_at(mm.position)
 	# hover
@@ -346,6 +353,12 @@ func _mouse_motion(mm: InputEventMouseMotion) -> void:
 			(view.tokens[_hover] as TokenView).set_hovered(true)
 	if not is_finite(cell.x):
 		return
+	# a door or stairway under the pointer lights up and says where it leads
+	if view.portals != null:
+		var over := TableInteriors.portal_at(view.state(), view.map_id, cell, view.link.is_dm and view.link.eyes().is_empty()) if hit.is_empty() and view.link != null else ""
+		view.portals.hover(over)
+		var door := WallsView.door_near(view.map(), cell, view.link.actor, view.link.is_dm) if hit.is_empty() and over.is_empty() and view.link != null else ""
+		view.walls.hover_door(door, view.map(), view.link != null and view.link.is_dm)
 	match tool:
 		SELECT:
 			if not _dragging_token.is_empty() and mm.position.distance_to(_press_pos) > 6.0:

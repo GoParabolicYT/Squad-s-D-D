@@ -11,6 +11,8 @@ const KIND := "lantern.character.export"
 const FORMAT := 1
 const STARTER_DIR := "res://content/characters/party/"
 const SAMPLE_DIR := "res://content/characters/samples/"
+## Inside the DM's campaign folder (CampaignFiles): fuller drafts of the party's heroes.
+const CAMPAIGN_DIR := "characters/"
 const MAX_BYTES := 512 * 1024
 const TABLE_ONLY := ["owner", "audit", "pending", "locks", "review_note"]
 
@@ -95,7 +97,36 @@ static func _list(dir: String) -> Array[Dictionary]:
 
 
 ## A starter character as a record to create ({"sheet", "meta"}), with "source": "starter:<id>".
+## The DM's campaign may hold a fuller draft of the same hero (campaign/characters/<id>.json: the DM's PC only,
+## never in the public repo or the players' installs, CampaignFiles); it wins over the public starter, so the
+## lobby gives each seat the best sheet the DM has. Values the DM guessed carry meta "unconfirmed" marks.
 static func load_starter(starter_id: String) -> Result:
+	var draft := load_campaign_draft(starter_id)
+	if draft.ok:
+		return draft
+	return _load(STARTER_DIR, starter_id, "starter")
+
+
+## The campaign's draft of a hero (campaign/characters/<id>.json), with "source": "campaign:<id>"; fails when
+## there's none.
+static func load_campaign_draft(hero_id: String) -> Result:
+	if not hero_id.is_valid_filename() or hero_id.contains("/") or hero_id.contains(".."):
+		return Result.fail(&"bad_id", "There's no starter character '%s'." % hero_id)
+	var path := CampaignFiles.find(CAMPAIGN_DIR + hero_id + ".json")
+	if path.is_empty():
+		return Result.fail(&"missing", "The campaign has no draft of '%s'." % hero_id)
+	var r := JsonUtil.read_file(path)
+	if not r.ok:
+		return Result.fail(&"missing", "The campaign's draft of '%s' couldn't be read." % hero_id)
+	var rec := from_export(r.value)
+	if not rec.ok:
+		return rec
+	((rec.value as Dictionary)["meta"] as Dictionary)["source"] = "campaign:%s" % hero_id
+	return rec
+
+
+## The public starter only (content/characters/party), never the campaign's draft.
+static func load_public_starter(starter_id: String) -> Result:
 	return _load(STARTER_DIR, starter_id, "starter")
 
 

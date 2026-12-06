@@ -83,10 +83,15 @@ tools/audio/
   lantern_music.py        the score (all tracks, stings and musical moments)
   lantern_sfx.py          the sound effects
   lantern_ambience.py     the ambience loops
+  lantern_creatures.py    creature voices: ghouls, wolves, boar, big cat, goblins, specters (+ claw hits, rustling)
+  lantern_foley.py        brawl (chairs, bottles, mugs, crowds), fire, alarm gong, war horn, bell, traps
+  lantern_ambience2.py    night meadow and its hush, grass rustle, burning building, cottage, goblin camp
+  lantern_music2.py       tension, the tavern reel (bowed fiddle), horror and dramatic stings
 assets/audio/
-  audio_catalog.json      generated: id, category, files, volume_db, pitch_variation, loop, bus, tags
+  audio_catalog.json      generated: id, category, files, volume_db, pitch_variation, loop, bus, tags, seconds,
+                          source (the function and seed that render it) and licence
   audio_mix.json          hand-edited: buses, fades, ducking, music states, ambience scenes, moments
-  music/ stings/ ambience/ sfx/{ui,dice,table,combat,footsteps,magic,moments,creatures}/
+  music/ stings/ ambience/ sfx/{ui,dice,table,combat,footsteps,magic,moments,creatures,foley}/
 ```
 
 ## Building
@@ -112,9 +117,9 @@ fixes them), and the director also sets `loop` on the stream when it loads it.
 
 | What | Method | Target |
 |---|---|---|
-| Music | ffmpeg `loudnorm`, two passes, linear gain, -1.5 dBTP | -20 LUFS integrated (explore beds -24, dungeon -23, town -21, boss -19) |
-| Ambience | same | -26 LUFS (storm -20, blizzard -21, tavern -24) |
-| SFX | max momentary loudness (BS.1770, 400 ms), up to 6 dB look-ahead limiting, -3 dBTP | combat -16, magic -17, dice -18, table -20, footsteps -22 |
+| Music | ffmpeg `loudnorm`, two passes, linear gain, -1.5 dBTP | -20 LUFS integrated (explore beds -24, dungeon and tension -23, town and tavern -21, boss -19) |
+| Ambience | same | -26 LUFS (storm -20, blizzard -21, tavern and fire_large -24, cottage and goblin_camp -27, meadow_hush -29: the hush is meant to feel like the night went quiet; grass_rustle -22, a positional loop on the Effects bus) |
+| SFX | max momentary loudness (BS.1770, 400 ms), up to 6 dB look-ahead limiting, -3 dBTP | combat -16, creatures -17 (ghoul screech -16, idle hiss and goblin chatter -19, feeding and grass approach -20), magic -17, dice -18, foley -18 (mugs -20), table -20, footsteps -22 |
 | UI | same as SFX | -22 (hover -30, typing -32: they happen constantly) |
 | Stings | same as SFX | -15 |
 
@@ -137,18 +142,36 @@ at the peak ceiling a few dB under their target: they still read as loud because
   swell with breath through drifting vowel formants, a radiant choir and bells, a force "thoom",
   a psychic ring-modulated warble) plus heal, buff, debuff, fizzle and concentration break.
 - **Creatures**: a glottal pulse source with jitter, sub-harmonics and roughness through
-  vowel-like formants scaled by size. Deliberately not any real animal.
+  vowel-like formants scaled by size. The generic growls are deliberately not any real animal.
+- **Creature voices** (lantern_creatures.py): the same source with formants that move over time (an STFT
+  filter interpolating vowel tables), consonant noises and a little gibberish sequencer (syllables with
+  pitch contours, no words). Ghouls are human throats pushed past breaking: a split second pitch
+  (biphonation), period doubling, vocal fry, distortion, a death rattle and wet gurgles; feeding is
+  chewing cycles of squelch, bone crunch and sinew tearing (stick-slip). Wolves howl in near-pure tones
+  that glide up a fifth or so and hold, as real howls do; snarls are rough low voices with a bared-teeth
+  hiss. The boar squeals high and harsh and gallops in on soft ground; the big cat hisses, then growls up
+  into a snarl. Goblins are small throats (formants about 1.4x an adult's), nasal and raspy. Specters
+  are thin detuned voices with a reverse-reverb swell and a long tail.
+- **Foley** (lantern_foley.py): breakage is modal (wood, glass, pewter) plus fracture crackle and
+  debris that bounces with shrinking gaps; crowds are a few dozen short shouted voices from the creature
+  voice model, with claps, thumps and whistles; fire is a low-pass sweep ("whoomph") into crackle, and
+  steam is a hiss that brightens and dies; the gong and bell are modal metal.
 - **Ambience**: band-limited noise beds with slow gusts, resonant whistles that ride the wind,
   scattered events (birds as FM chirps and trills, crickets, owls, frogs, drips as rising-pitch
   bubbles, rain droplets, fire pops, mug clinks), a crowd murmur made of glottal sources through
   drifting vowel formants (syllable rhythm, no words), waves, thunder rolls. Everything is circular,
   so the loops have no seam: noise is filtered on the loop-length buffer, oscillators fit a whole
-  number of cycles, and events that run past the end wrap onto the start.
+  number of cycles, and events that run past the end wrap onto the start. The night meadow adds field
+  crickets in steady rhythms, a far tree cricket's trill and a tawny owl's call (hoot, pause, short hoot,
+  quavering hoot); the burning building has a gusting roar, timbers splitting and groaning and the odd
+  collapse; the goblin camp is chatter muffled by a tunnel, a cook fire and hens.
 - **Music**: additive harp and lute (plucked partials with frequency-dependent decay), band-limited
   detuned saw strings, breathy flute (near-sine + filtered breath + delayed vibrato), formant choir,
   brass with an opening filter, frame drums, taiko, toms, timpani, bells, all through a synthetic
   stereo hall (convolution with a generated impulse response whose decay shortens with frequency).
-  Loops are folded: notes and reverb that ring past the end are added onto the start.
+  Loops are folded: notes and reverb that ring past the end are added onto the start. The tavern reel
+  adds a bowed fiddle (a saw whose brightness follows the bow, a scoop into the pitch, vibrato on held
+  notes, bow-hair noise and a rosin scratch, and a violin body on its bus).
 
 ### The motif
 
@@ -164,7 +187,10 @@ back down and climbs again), answered by **C - A . G F | E . D D**.
 | Dungeon (2:32) | 38 bars at 60, A Phrygian | celesta fragments over a drone, cluster swells, heartbeat drum |
 | Combat (1:58) | 68 bars at 138, D minor | augmented in the low brass, then high strings; string ostinato, frame drums, taiko, tom fills |
 | Boss (2:02) | 64 bars at 126, C Phrygian | lowest brass, doubled; chanting choir stabs, heavier taiko |
+| Tension (2:00) | 28 bars at 56, D Phrygian | the motif slowed to a crawl in the low harp, then bent (A flat); Phrygian string swells over a D drone, a distant heartbeat, glassy harmonics |
+| Tavern (2:20) | 64 bars of 4/4 at 110, G Mixolydian | a reel, AABB twice: fiddle lead (cuts and double stops the second time), cittern boom-chick and a low doubling, bodhran; its A part climbs D A G F like the motif |
 | Victory / level up / defeat stings | 6-11 s | major fanfare / harp glissando and bells / minor, slow |
+| Horror / dramatic stings | 5.5-6.5 s | a low boom, a tremolo cluster and a screeching glissando / a D minor hit swelling to an unresolved A |
 
 ## Audit
 
@@ -182,11 +208,17 @@ the seam by design while the waveform itself is continuous.
 | ambience/amb_blizzard.ogg | 72.0 s | yes | -21.1 | -16.5 | -6.7 | 0 | 0.18x, +2.4 dB |
 | ambience/amb_campfire.ogg | 64.0 s | yes | -28.3 | -23.9 | -1.0 | 0 | 0.13x, -1.8 dB |
 | ambience/amb_cave_drips.ogg | 64.0 s | yes | -26.2 | -19.8 | -6.0 | 0 | 0.52x, -3.8 dB |
+| ambience/amb_cottage.ogg | 64.0 s | yes | -27.2 | -20.3 | -8.5 | 0 | 0.01x, +3.5 dB |
 | ambience/amb_dungeon.ogg | 72.0 s | yes | -26.0 | -15.7 | -4.9 | 0 | 0.07x, +0.7 dB |
+| ambience/amb_fire_large.ogg | 64.0 s | yes | -24.3 | -18.4 | -5.7 | 0 | 0.18x, +1.3 dB |
 | ambience/amb_forest_day.ogg | 64.0 s | yes | -26.1 | -16.3 | -8.8 | 0 | 0.11x, -0.3 dB |
 | ambience/amb_forest_night.ogg | 64.0 s | yes | -26.0 | -19.5 | -5.1 | 0 | 0.05x, +1.3 dB |
+| ambience/amb_goblin_camp.ogg | 64.0 s | yes | -27.2 | -18.7 | -7.8 | 0 | 0.23x, -1.6 dB |
+| ambience/amb_grass_rustle.ogg | 64.0 s | yes | -22.6 | -15.3 | -1.9 | 0 | 0.03x, +0.6 dB |
 | ambience/amb_lava.ogg | 64.0 s | yes | -25.0 | -19.0 | -7.8 | 0 | 0.04x, -3.8 dB |
 | ambience/amb_meadow_day.ogg | 64.0 s | yes | -26.0 | -17.8 | -9.0 | 0 | 0.06x, -0.4 dB |
+| ambience/amb_meadow_hush.ogg | 64.0 s | yes | -29.2 | -25.8 | -15.1 | 0 | 0.66x, +0.2 dB |
+| ambience/amb_meadow_night.ogg | 64.0 s | yes | -26.1 | -18.3 | -8.2 | 0 | 0.25x, -1.9 dB |
 | ambience/amb_mountain_wind.ogg | 72.0 s | yes | -25.1 | -19.5 | -9.5 | 0 | 0.24x, +1.0 dB |
 | ambience/amb_rain_light.ogg | 64.0 s | yes | -26.1 | -23.9 | -14.4 | 0 | 0.35x, -1.5 dB |
 | ambience/amb_river.ogg | 64.0 s | yes | -26.1 | -24.8 | -13.6 | 0 | 0.25x, -0.9 dB |
@@ -202,6 +234,8 @@ the seam by design while the waveform itself is continuous.
 | music/music_explore_1.ogg | 160.0 s | yes | -23.9 | -20.0 | -11.5 | 0 | 0.25x, +0.1 dB |
 | music/music_explore_2.ogg | 160.0 s | yes | -24.0 | -20.1 | -10.2 | 0 | 0.39x, +3.5 dB |
 | music/music_menu.ogg | 176.8 s | yes | -19.9 | -15.6 | -4.9 | 0 | 0.18x, +1.6 dB |
+| music/music_tavern.ogg | 139.6 s | yes | -21.0 | -17.4 | -7.2 | 0 | 0.04x, +4.2 dB |
+| music/music_tension.ogg | 120.0 s | yes | -23.0 | -18.4 | -10.1 | 0 | 0.17x, -1.6 dB |
 | music/music_town.ogg | 120.0 s | yes | -20.9 | -17.9 | -6.7 | 0 | 0.02x, +6.9 dB |
 | sfx/combat/combat_arrow_hit_01.ogg | 0.5 s |  | -21.3 | -21.3 | -3.7 | 0 |  |
 | sfx/combat/combat_arrow_hit_02.ogg | 0.5 s |  | -20.8 | -20.8 | -3.4 | 0 |  |
@@ -220,6 +254,9 @@ the seam by design while the waveform itself is continuous.
 | sfx/combat/combat_bow_release_01.ogg | 0.5 s |  | -18.0 | -18.0 | -3.5 | 0 |  |
 | sfx/combat/combat_bow_release_02.ogg | 0.5 s |  | -18.0 | -18.0 | -3.4 | 0 |  |
 | sfx/combat/combat_bow_release_03.ogg | 0.5 s |  | -18.0 | -18.0 | -3.5 | 0 |  |
+| sfx/combat/combat_claw_hit_01.ogg | 0.8 s |  | -20.5 | -19.5 | -2.8 | 0 |  |
+| sfx/combat/combat_claw_hit_02.ogg | 0.5 s |  | -20.1 | -20.1 | -3.2 | 0 |  |
+| sfx/combat/combat_claw_hit_03.ogg | 0.8 s |  | -21.9 | -20.9 | -3.4 | 0 |  |
 | sfx/combat/combat_crit_impact_01.ogg | 1.8 s |  | -17.5 | -14.3 | -3.2 | 0 |  |
 | sfx/combat/combat_crit_impact_02.ogg | 1.7 s |  | -17.5 | -14.1 | -3.3 | 0 |  |
 | sfx/combat/combat_mace_thud_01.ogg | 1.1 s |  | -20.4 | -19.1 | -3.6 | 0 |  |
@@ -246,6 +283,38 @@ the seam by design while the waveform itself is continuous.
 | sfx/combat/combat_sword_swing_02.ogg | 0.4 s |  | -19.3 | -19.3 | -4.3 | 0 |  |
 | sfx/combat/combat_sword_swing_03.ogg | 0.3 s |  | -19.4 | -19.4 | -4.0 | 0 |  |
 | sfx/combat/combat_sword_swing_04.ogg | 0.4 s |  | -19.3 | -19.3 | -3.4 | 0 |  |
+| sfx/creatures/creature_boar_charge_01.ogg | 4.8 s |  | -23.5 | -17.2 | -7.1 | 0 |  |
+| sfx/creatures/creature_boar_charge_02.ogg | 5.0 s |  | -22.6 | -17.2 | -3.3 | 0 |  |
+| sfx/creatures/creature_boar_squeal_01.ogg | 1.3 s |  | -18.7 | -17.2 | -10.0 | 0 |  |
+| sfx/creatures/creature_boar_squeal_02.ogg | 1.4 s |  | -19.4 | -17.0 | -11.5 | 0 |  |
+| sfx/creatures/creature_cat_snarl_01.ogg | 2.1 s |  | -19.8 | -17.0 | -7.3 | 0 |  |
+| sfx/creatures/creature_cat_snarl_02.ogg | 1.8 s |  | -20.2 | -17.0 | -7.9 | 0 |  |
+| sfx/creatures/creature_ghoul_death_01.ogg | 2.6 s |  | -22.3 | -17.0 | -8.3 | 0 |  |
+| sfx/creatures/creature_ghoul_death_02.ogg | 2.4 s |  | -22.2 | -17.0 | -10.5 | 0 |  |
+| sfx/creatures/creature_ghoul_feed_01.ogg | 3.4 s |  | -22.8 | -20.1 | -4.5 | 0 |  |
+| sfx/creatures/creature_ghoul_feed_02.ogg | 3.1 s |  | -22.6 | -20.1 | -3.5 | 0 |  |
+| sfx/creatures/creature_ghoul_hiss_01.ogg | 1.7 s |  | -20.9 | -19.3 | -9.5 | 0 |  |
+| sfx/creatures/creature_ghoul_hiss_02.ogg | 1.8 s |  | -20.9 | -19.2 | -10.0 | 0 |  |
+| sfx/creatures/creature_ghoul_hiss_03.ogg | 1.8 s |  | -21.0 | -19.2 | -8.7 | 0 |  |
+| sfx/creatures/creature_ghoul_hurt_01.ogg | 1.1 s |  | -20.3 | -17.0 | -6.4 | 0 |  |
+| sfx/creatures/creature_ghoul_hurt_02.ogg | 0.9 s |  | -20.2 | -17.0 | -6.8 | 0 |  |
+| sfx/creatures/creature_ghoul_screech_01.ogg | 2.3 s |  | -17.7 | -16.0 | -9.9 | 0 |  |
+| sfx/creatures/creature_ghoul_screech_02.ogg | 1.7 s |  | -18.6 | -16.1 | -9.6 | 0 |  |
+| sfx/creatures/creature_ghoul_screech_03.ogg | 1.9 s |  | -18.5 | -16.3 | -9.9 | 0 |  |
+| sfx/creatures/creature_goblin_cackle_01.ogg | 1.4 s |  | -19.5 | -17.0 | -6.1 | 0 |  |
+| sfx/creatures/creature_goblin_cackle_02.ogg | 1.7 s |  | -19.4 | -17.0 | -7.5 | 0 |  |
+| sfx/creatures/creature_goblin_cackle_03.ogg | 1.7 s |  | -18.9 | -17.0 | -4.7 | 0 |  |
+| sfx/creatures/creature_goblin_chatter_01.ogg | 2.9 s |  | -21.5 | -19.0 | -6.1 | 0 |  |
+| sfx/creatures/creature_goblin_chatter_02.ogg | 2.8 s |  | -21.6 | -19.0 | -7.0 | 0 |  |
+| sfx/creatures/creature_goblin_chatter_03.ogg | 3.9 s |  | -22.4 | -18.9 | -8.7 | 0 |  |
+| sfx/creatures/creature_goblin_death_01.ogg | 1.7 s |  | -19.2 | -17.0 | -10.3 | 0 |  |
+| sfx/creatures/creature_goblin_death_02.ogg | 1.7 s |  | -19.6 | -17.0 | -8.1 | 0 |  |
+| sfx/creatures/creature_goblin_hurt_01.ogg | 0.9 s |  | -18.0 | -17.0 | -7.2 | 0 |  |
+| sfx/creatures/creature_goblin_hurt_02.ogg | 0.6 s |  | -18.7 | -17.2 | -8.3 | 0 |  |
+| sfx/creatures/creature_goblin_hurt_03.ogg | 0.8 s |  | -19.2 | -17.0 | -5.4 | 0 |  |
+| sfx/creatures/creature_goblin_warcry_01.ogg | 2.5 s |  | -18.7 | -17.0 | -8.7 | 0 |  |
+| sfx/creatures/creature_goblin_warcry_02.ogg | 2.5 s |  | -20.0 | -17.0 | -11.1 | 0 |  |
+| sfx/creatures/creature_goblin_warcry_03.ogg | 1.9 s |  | -19.2 | -17.1 | -6.2 | 0 |  |
 | sfx/creatures/creature_growl_huge_01.ogg | 2.8 s |  | -17.6 | -15.1 | -3.6 | 0 |  |
 | sfx/creatures/creature_growl_huge_02.ogg | 2.8 s |  | -17.0 | -15.1 | -3.4 | 0 |  |
 | sfx/creatures/creature_growl_huge_03.ogg | 3.0 s |  | -17.6 | -15.1 | -3.4 | 0 |  |
@@ -255,9 +324,23 @@ the seam by design while the waveform itself is continuous.
 | sfx/creatures/creature_growl_small_01.ogg | 0.9 s |  | -19.4 | -17.0 | -6.5 | 0 |  |
 | sfx/creatures/creature_growl_small_02.ogg | 0.8 s |  | -19.0 | -17.0 | -5.4 | 0 |  |
 | sfx/creatures/creature_growl_small_03.ogg | 0.8 s |  | -19.0 | -17.0 | -6.5 | 0 |  |
+| sfx/creatures/creature_rustle_approach_01.ogg | 5.8 s |  | -24.9 | -20.2 | -9.3 | 0 |  |
+| sfx/creatures/creature_rustle_approach_02.ogg | 5.6 s |  | -25.3 | -20.2 | -7.9 | 0 |  |
+| sfx/creatures/creature_specter_moan_01.ogg | 6.3 s |  | -23.0 | -18.9 | -9.6 | 0 |  |
+| sfx/creatures/creature_specter_moan_02.ogg | 6.1 s |  | -21.3 | -19.0 | -8.3 | 0 |  |
+| sfx/creatures/creature_specter_shriek_01.ogg | 6.5 s |  | -20.7 | -17.0 | -7.2 | 0 |  |
+| sfx/creatures/creature_specter_shriek_02.ogg | 6.8 s |  | -19.8 | -17.1 | -6.5 | 0 |  |
 | sfx/creatures/creature_wings_01.ogg | 0.9 s |  | -19.3 | -17.5 | -3.0 | 0 |  |
 | sfx/creatures/creature_wings_02.ogg | 1.2 s |  | -19.4 | -17.1 | -3.3 | 0 |  |
 | sfx/creatures/creature_wings_03.ogg | 1.5 s |  | -18.1 | -17.6 | -3.2 | 0 |  |
+| sfx/creatures/creature_wolf_howl_01.ogg | 5.3 s |  | -20.6 | -16.9 | -8.7 | 0 |  |
+| sfx/creatures/creature_wolf_howl_02.ogg | 5.7 s |  | -18.6 | -17.0 | -6.8 | 0 |  |
+| sfx/creatures/creature_wolf_howl_03.ogg | 6.0 s |  | -20.1 | -17.0 | -7.2 | 0 |  |
+| sfx/creatures/creature_wolf_snarl_01.ogg | 1.8 s |  | -18.7 | -17.1 | -7.3 | 0 |  |
+| sfx/creatures/creature_wolf_snarl_02.ogg | 2.0 s |  | -19.2 | -17.1 | -7.2 | 0 |  |
+| sfx/creatures/creature_wolf_snarl_03.ogg | 1.8 s |  | -18.9 | -17.1 | -6.9 | 0 |  |
+| sfx/creatures/creature_wolf_yelp_01.ogg | 2.1 s |  | -21.9 | -17.0 | -4.6 | 0 |  |
+| sfx/creatures/creature_wolf_yelp_02.ogg | 2.1 s |  | -20.4 | -17.1 | -2.9 | 0 |  |
 | sfx/dice/dice_crit.ogg | 2.5 s |  | -19.6 | -16.0 | -5.6 | 0 |  |
 | sfx/dice/dice_fumble.ogg | 2.4 s |  | -22.6 | -18.9 | -3.5 | 0 |  |
 | sfx/dice/dice_roll_01.ogg | 1.2 s |  | -26.8 | -20.7 | -3.0 | 0 |  |
@@ -271,6 +354,33 @@ the seam by design while the waveform itself is continuous.
 | sfx/dice/dice_settle_01.ogg | 0.5 s |  | -24.9 | -22.8 | -3.6 | 0 |  |
 | sfx/dice/dice_settle_02.ogg | 0.5 s |  | -25.3 | -22.9 | -3.4 | 0 |  |
 | sfx/dice/dice_settle_03.ogg | 0.5 s |  | -26.1 | -24.2 | -2.9 | 0 |  |
+| sfx/foley/foley_bell_toll.ogg | 9.8 s |  | -24.3 | -18.0 | -8.1 | 0 |  |
+| sfx/foley/foley_bottle_break_01.ogg | 1.1 s |  | -22.5 | -18.0 | -4.4 | 0 |  |
+| sfx/foley/foley_bottle_break_02.ogg | 1.1 s |  | -22.0 | -18.0 | -4.4 | 0 |  |
+| sfx/foley/foley_bottle_break_03.ogg | 1.1 s |  | -21.9 | -18.1 | -6.0 | 0 |  |
+| sfx/foley/foley_chair_smash_01.ogg | 1.9 s |  | -22.9 | -18.2 | -3.4 | 0 |  |
+| sfx/foley/foley_chair_smash_02.ogg | 1.9 s |  | -21.9 | -18.1 | -3.3 | 0 |  |
+| sfx/foley/foley_crowd_cheer_01.ogg | 3.0 s |  | -20.5 | -18.1 | -6.9 | 0 |  |
+| sfx/foley/foley_crowd_cheer_02.ogg | 3.0 s |  | -19.8 | -18.1 | -6.4 | 0 |  |
+| sfx/foley/foley_crowd_jeer_01.ogg | 2.8 s |  | -19.8 | -18.0 | -5.9 | 0 |  |
+| sfx/foley/foley_crowd_jeer_02.ogg | 2.8 s |  | -20.4 | -18.0 | -7.8 | 0 |  |
+| sfx/foley/foley_crowd_panic_01.ogg | 3.6 s |  | -19.7 | -18.0 | -7.2 | 0 |  |
+| sfx/foley/foley_crowd_panic_02.ogg | 4.9 s |  | -22.2 | -18.1 | -8.0 | 0 |  |
+| sfx/foley/foley_fire_extinguish_01.ogg | 3.0 s |  | -23.5 | -18.2 | -6.9 | 0 |  |
+| sfx/foley/foley_fire_extinguish_02.ogg | 2.6 s |  | -23.6 | -18.2 | -6.5 | 0 |  |
+| sfx/foley/foley_fire_ignite_01.ogg | 2.3 s |  | -22.8 | -18.1 | -5.4 | 0 |  |
+| sfx/foley/foley_fire_ignite_02.ogg | 2.7 s |  | -23.2 | -18.1 | -4.7 | 0 |  |
+| sfx/foley/foley_gong_01.ogg | 5.7 s |  | -21.7 | -18.0 | -8.1 | 0 |  |
+| sfx/foley/foley_gong_02.ogg | 5.6 s |  | -21.9 | -17.9 | -8.7 | 0 |  |
+| sfx/foley/foley_mug_clank_01.ogg | 0.9 s |  | -24.4 | -20.0 | -5.0 | 0 |  |
+| sfx/foley/foley_mug_clank_02.ogg | 0.8 s |  | -24.1 | -21.3 | -3.3 | 0 |  |
+| sfx/foley/foley_mug_clank_03.ogg | 1.0 s |  | -24.3 | -20.1 | -6.2 | 0 |  |
+| sfx/foley/foley_pit_collapse_01.ogg | 2.0 s |  | -21.7 | -18.1 | -3.3 | 0 |  |
+| sfx/foley/foley_pit_collapse_02.ogg | 2.0 s |  | -21.4 | -18.1 | -3.2 | 0 |  |
+| sfx/foley/foley_snare_snap_01.ogg | 0.7 s |  | -21.0 | -19.3 | -3.9 | 0 |  |
+| sfx/foley/foley_snare_snap_02.ogg | 0.7 s |  | -20.8 | -18.9 | -3.4 | 0 |  |
+| sfx/foley/foley_war_horn_01.ogg | 4.9 s |  | -21.0 | -18.0 | -8.7 | 0 |  |
+| sfx/foley/foley_war_horn_02.ogg | 5.2 s |  | -20.9 | -18.0 | -7.0 | 0 |  |
 | sfx/footsteps/foot_grass_01.ogg | 0.2 s |  | -23.0 | -23.0 | -3.9 | 0 |  |
 | sfx/footsteps/foot_grass_02.ogg | 0.2 s |  | -22.6 | -22.6 | -4.0 | 0 |  |
 | sfx/footsteps/foot_grass_03.ogg | 0.2 s |  | -22.2 | -22.2 | -4.2 | 0 |  |
@@ -385,6 +495,8 @@ the seam by design while the waveform itself is continuous.
 | sfx/ui/ui_type_03.ogg | 0.0 s |  | -32.2 | -32.2 | -6.6 | 0 |  |
 | sfx/ui/ui_type_04.ogg | 0.0 s |  | -32.6 | -32.6 | -5.5 | 0 |  |
 | stings/sting_defeat.ogg | 11.0 s |  | -20.1 | -17.0 | -8.7 | 0 |  |
+| stings/sting_dramatic.ogg | 6.5 s |  | -18.9 | -15.1 | -4.5 | 0 |  |
+| stings/sting_horror.ogg | 5.5 s |  | -17.4 | -15.2 | -4.5 | 0 |  |
 | stings/sting_level_up.ogg | 6.5 s |  | -18.2 | -15.0 | -6.4 | 0 |  |
 | stings/sting_victory.ogg | 8.0 s |  | -18.7 | -15.0 | -5.5 | 0 |  |
 <!-- AUDIT:END -->

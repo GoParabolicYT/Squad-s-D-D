@@ -1,13 +1,25 @@
 class_name NpcPanel
 extends DmPanel
-## The NPC manager (Phase 9.4): find someone fast, see how they sound and what they think of each PC, reveal
-## them (or their true name) to the table, and drop them on the map as a token in one click.
+## The NPC manager (Phase 9.4, D2-SYS-34): find someone fast, see how they sound and what they think of each
+## PC, edit every field (known as and true name, role, where they are, voice, talking points, DM notes and a
+## DM-only secret, stat block), reveal them (or their true name) to the table, and drop them on the active
+## map as a hidden token in one click.
+
+const FORM := [["true_name", "True name", false], ["known_as", "Known as (what the table calls them)", false], ["role", "Role", false],
+	["location", "Where they are", false], ["faction", "Faction", false], ["voice", "Voice & manner", true],
+	["talking_points", "Talking points", true], ["notes", "DM notes", true], ["secret", "Secret (never shown to players)", true],
+	["stat_block", "Stat block (compendium id, e.g. veteran)", false], ["stat_note", "Stat notes", true], ["model", "Model (for the token)", false],
+	["portrait", "Portrait", false], ["codex", "Codex page id", false]]
 
 var _search: LineEdit
 var _list: VBoxContainer
 var _detail: VBoxContainer
 var _selected := ""
 var _new_name: LineEdit
+## The open editor and its fields by key (tests fill them and call save_editor()).
+var editor: ConfirmationDialog
+var editor_fields: Dictionary = {}
+var _editing := ""
 
 
 func watches() -> PackedStringArray:
@@ -107,6 +119,7 @@ func _fill_detail() -> void:
 	actions.add_theme_constant_override("h_separation", 6)
 	actions.add_theme_constant_override("v_separation", 6)
 	_detail.add_child(actions)
+	actions.add_child(DmUi.button("Edit", func() -> void: open_editor(_selected), &"", "Change any of their details"))
 	actions.add_child(DmUi.button("Spawn token", _spawn, &"PrimaryButton", "Put them on the map (hidden until revealed)"))
 	actions.add_child(DmUi.audience_menu("Reveal ▾", s, func(v: Dictionary) -> void: request(NpcModule.REVEAL, {"id": _selected, "what": "exists", "to": v}), "Who knows this person exists"))
 	if String(n.get("known_as", "")) != String(n.get("true_name", "")):
@@ -135,12 +148,16 @@ func _fill_detail() -> void:
 		grid.add_child(ob)
 	if roster.is_empty():
 		_detail.add_child(DmUi.small("Characters appear here once the roster is filled in.", UiTokens.SIZE_CAPTION, &"Caption"))
-	for pair: Array in [["voice", "Voice & manner"], ["stat_note", "Stat notes"], ["notes", "DM notes"]]:
+	for pair: Array in [["voice", "Voice & manner"], ["talking_points", "Talking points"], ["stat_note", "Stat notes"], ["notes", "DM notes"],
+			["secret", "Secret (DM only)"]]:
 		var text := String(n.get(pair[0], ""))
 		if text.is_empty():
 			continue
 		_detail.add_child(DmUi.header(String(pair[1])))
-		_detail.add_child(DmUi.label(text, &"", true))
+		var body := DmUi.label(text, &"", true)
+		if pair[0] == "secret":
+			body.add_theme_color_override("font_color", UiTokens.WARNING)
+		_detail.add_child(body)
 	if not String(n.get("stat_block", "")).is_empty():
 		_detail.add_child(DmUi.header("Stat block"))
 		_detail.add_child(DmUi.small(String(n["stat_block"]), UiTokens.SIZE_SMALL, &"Mono"))
@@ -164,11 +181,103 @@ func _create() -> void:
 
 
 func _spawn() -> void:
-	var n := NpcModule.npc(state(), _selected)
+	spawn(_selected)
+
+
+## Puts the NPC on the map: through the tabletop's own spawner when it gave one, else as a hidden token in the
+## middle of the map the DM is showing (drag it into place on the board).
+func spawn(id: String) -> Result:
+	var n := NpcModule.npc(state(), id)
 	if n.is_empty():
-		return
+		return Result.fail(&"not_found", "That NPC doesn't exist any more.")
 	if link != null and link.spawn_token.is_valid():
 		link.spawn_token.call(NpcModule.token_spec(n))
 		DmUi.toast(self, "%s is on the map." % NpcModule.display_name(n), &"success")
-	else:
-		DmUi.toast(self, "Open the tabletop to place %s as a token." % NpcModule.display_name(n))
+		return Result.success()
+	var s := state()
+	var map_id := TableData.map_for(s, "dm")
+	var m := TableData.map_of(s, map_id)
+	if m.is_empty():
+		var none := Result.fail(&"no_map", "Show a map on the table first, then spawn %s." % NpcModule.display_name(n))
+		DmUi.toast(self, none.message)
+		return none
+	var tok := {"name": NpcModule.display_name(n), "hidden": true, "size": "medium",
+		"at": [floori(float(m.get("cols", 10)) / 2.0) + 0.5, floori(float(m.get("rows", 10)) / 2.0) + 0.5]}
+	if not String(n.get("model", "")).is_empty():
+		tok["model"] = String(n["model"])
+	var r := request(TokenModule.CREATE, {"map": map_id, "token": tok})
+	if r.ok:
+		DmUi.toast(self, "%s is on the map, hidden: drag them into place and reveal them on the board." % NpcModule.display_name(n), &"success")
+	return r
+
+
+# ------------------------------------------------------------------------------------------------ editor
+
+## Opens the editor for an NPC (every field in FORM).
+func open_editor(id: String) -> void:
+	var n := NpcModule.npc(state(), id)
+	if n.is_empty():
+		return
+	_editing = id
+	if editor != null:
+		editor.queue_free()
+	editor = ConfirmationDialog.new()
+	editor.title = "Edit %s" % NpcModule.display_name(n)
+	editor.ok_button_text = "Save"
+	editor.dialog_hide_on_ok = false
+	var box := DmUi.column(UiTokens.SPACE_2)
+	editor_fields = {}
+	for f: Array in FORM:
+		var key: String = f[0]
+		box.add_child(DmUi.small(String(f[1]), UiTokens.SIZE_CAPTION, &"Caption"))
+		if bool(f[2]):
+			var t := TextEdit.new()
+			t.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+			t.custom_minimum_size = Vector2(520, 70 if key != "notes" else 120)
+			t.text = String(n.get(key, ""))
+			box.add_child(t)
+			editor_fields[key] = t
+		else:
+			var l := LineEdit.new()
+			l.text = String(n.get(key, ""))
+			l.custom_minimum_size.x = 520
+			box.add_child(l)
+			editor_fields[key] = l
+	var alive := CheckBox.new()
+	alive.text = "Alive"
+	alive.button_pressed = bool(n.get("alive", true))
+	box.add_child(alive)
+	editor_fields["alive"] = alive
+	var sc := DmUi.scroll(box)
+	sc.custom_minimum_size = Vector2(560, 520)
+	editor.add_child(sc)
+	editor.get_ok_button().pressed.connect(func() -> void: save_editor())
+	editor.canceled.connect(func() -> void:
+		editor.queue_free()
+		editor = null)
+	add_child(editor)
+	if is_inside_tree():
+		editor.popup_centered()
+
+
+## Saves the editor's fields (only what changed). Closes it when the table took it.
+func save_editor() -> Result:
+	if editor == null:
+		return Result.fail(&"no_editor", "Open the editor first.")
+	var payload := {"id": _editing}
+	for key: String in editor_fields:
+		var c: Variant = editor_fields[key]
+		if c is LineEdit:
+			payload[key] = (c as LineEdit).text
+		elif c is TextEdit:
+			payload[key] = (c as TextEdit).text
+		elif c is CheckBox:
+			payload[key] = (c as CheckBox).button_pressed
+	var r := request(NpcModule.EDIT, payload)
+	if not r.ok and r.code == &"no_change":
+		r = Result.success([])
+	if r.ok:
+		editor.queue_free()
+		editor = null
+		mark_dirty()
+	return r

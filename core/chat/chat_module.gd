@@ -81,7 +81,12 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 	var out: Array = []
 	for m: Variant in log_of(state):
 		if m is Dictionary and Vis.can_see((m as Dictionary).get("vis"), viewer, state):
-			out.append((m as Dictionary).duplicate(true))
+			var line := (m as Dictionary).duplicate(true)
+			# Like the firewall's copy of a chat event (Visibility drops "vis" from what it sends), so a
+			# player's chat is the same whether it came as events or in a snapshot (the stress census).
+			if not Vis.is_dm(viewer):
+				line.erase("vis")
+			out.append(line)
 	return {"log": out}
 
 
@@ -122,6 +127,12 @@ static func line_bbcode(m: Dictionary, names: Dictionary = {}) -> String:
 	return "[b]%s[/b]: %s" % [who, text]
 
 
+## A payload value as text: strings as they are, anything else a client might send (null, numbers, lists)
+## as "", so a malformed command is refused with a plain reason instead of a script error on the host.
+static func text_of(v: Variant) -> String:
+	return String(v) if v is String or v is StringName else ""
+
+
 ## Text someone typed can't smuggle formatting into the chat box.
 static func _esc(s: String) -> String:
 	return s.replace("[", "[lb]")
@@ -131,7 +142,7 @@ static func _esc(s: String) -> String:
 
 static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, roller: Callable) -> Result:
 	var p := cmd.payload
-	var kind := String(p.get("kind", "say"))
+	var kind := text_of(p.get("kind", "say"))  # stress campaign: whatever a client sends, never a script error
 	if not KINDS.has(kind):
 		return Result.fail(&"bad_kind", say("bad_kind"))
 	if ctx.role == CommandContext.SPECTATOR and not (data().get("spectator_kinds", ["ooc"]) as Array).has(kind):
@@ -140,7 +151,7 @@ static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, r
 		return Result.fail(&"dm_only", say("dm_only"))
 	var message := {"id": cmd.id, "at_ms": ctx.now_ms, "from": ctx.actor, "role": String(ctx.role), "kind": kind, "reactions": {}}
 	if kind == "roll":
-		var expr := _clean(String(p.get("expr", ""))).left(80)
+		var expr := _clean(text_of(p.get("expr", ""))).left(80)
 		if expr.is_empty():
 			return Result.fail(&"bad_dice", say("bad_dice", {"expr": expr}))
 		if not roller.is_valid():
@@ -154,9 +165,9 @@ static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, r
 		var v: Dictionary = r.value
 		message["roll"] = {"expr": expr, "total": int(v.get("total", 0)), "detail": String(v.get("detail", ""))}
 		message["text"] = ""
-		message["hidden"] = bool(p.get("hidden", false))
+		message["hidden"] = p.get("hidden", false) is bool and bool(p.get("hidden", false))
 	else:
-		var text := _clean(String(p.get("text", "")))
+		var text := _clean(text_of(p.get("text", "")))
 		if text.is_empty():
 			return Result.fail(&"empty", say("empty"))
 		if text.length() > limit("max_text"):
@@ -165,7 +176,7 @@ static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, r
 	if kind == "whisper":
 		var to: Array = []
 		for a: Variant in (p.get("to", []) as Array if p.get("to") is Array else []):
-			var actor := String(a).strip_edges().left(64)
+			var actor := text_of(a).strip_edges().left(64)
 			if not actor.is_empty() and actor != ctx.actor and not to.has(actor):
 				to.append(actor)
 		if to.is_empty():
@@ -176,7 +187,7 @@ static func _handle_post(state: Dictionary, cmd: Command, ctx: CommandContext, r
 
 
 static func _handle_remove(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
-	var id := String(cmd.payload.get("id", ""))
+	var id := text_of(cmd.payload.get("id", ""))
 	var at := _index_of(state, id)
 	if at < 0:
 		return Result.fail(&"no_message", say("no_message"))
@@ -187,8 +198,8 @@ static func _handle_remove(state: Dictionary, cmd: Command, ctx: CommandContext)
 
 
 static func _handle_react(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
-	var id := String(cmd.payload.get("id", ""))
-	var emoji := String(cmd.payload.get("emoji", ""))
+	var id := text_of(cmd.payload.get("id", ""))
+	var emoji := text_of(cmd.payload.get("emoji", ""))
 	if not (data().get("reactions", []) as Array).has(emoji):
 		return Result.fail(&"bad_reaction", say("bad_reaction"))
 	var at := _index_of(state, id)

@@ -153,7 +153,7 @@ func _show_error(message: String) -> void:
 	card_note.text = ""
 
 
-func _on_impact(strength: float, _pos: Vector3, sound: String) -> void:
+func _on_impact(strength: float, _pos: Vector3, sound: String, _in_cup: bool = false) -> void:
 	_impacts += 1
 	sound_label.text = "Clatter: %d hits, last %.2f (%s)" % [_impacts, strength, sound]
 

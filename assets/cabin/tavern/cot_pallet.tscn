@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(0.69809, 0.489813, 0.367791, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.111111, 1.111111, 1.111111)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_2"]
+size = Vector3(0.8, 0.14, 1.9)
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_3"]
+albedo_color = Color(0.784314, 0.705882, 0.541176, 1)
+roughness = 0.95
+roughness_texture = ExtResource("4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("5")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("4")
+ao_texture_channel = 0
+uv1_scale = Vector3(2.857143, 2.857143, 2.857143)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_4"]
+size = Vector3(0.74, 0.1, 1.84)
+material = SubResource("stan_3")
+
+[sub_resource type="StandardMaterial3D" id="stan_5"]
+albedo_color = Color(0.352941, 0.290196, 0.227451, 1)
+roughness = 0.95
+roughness_texture = ExtResource("4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("5")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("4")
+ao_texture_channel = 0
+uv1_scale = Vector3(2.857143, 2.857143, 2.857143)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_6"]
+size = Vector3(0.7548, 0.03, 1.1408)
+material = SubResource("stan_5")
+
+[sub_resource type="StandardMaterial3D" id="stan_7"]
+albedo_color = Color(0.92549, 0.890196, 0.815686, 1)
+roughness = 0.95
+roughness_texture = ExtResource("4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("5")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("4")
+ao_texture_channel = 0
+uv1_scale = Vector3(2.857143, 2.857143, 2.857143)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_8"]
+size = Vector3(0.592, 0.09, 0.34)
+material = SubResource("stan_7")
+
+[node name="Cot" type="Node3D"]
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("boxm_2")
+
+[node name="Bedding" type="Node3D" parent="."]
+
+[node name="Mattress" type="MeshInstance3D" parent="Bedding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("boxm_4")
+metadata/support = "down"
+
+[node name="Blanket" type="MeshInstance3D" parent="Bedding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.255, 0.3312)
+mesh = SubResource("boxm_6")
+metadata/support = "down"
+
+[node name="Pillow0" type="MeshInstance3D" parent="Bedding"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, -0.67)
+mesh = SubResource("boxm_8")
+metadata/support = "down"

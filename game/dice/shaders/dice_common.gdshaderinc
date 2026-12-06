@@ -102,12 +102,15 @@ vec3 body_color(vec3 q, vec3 view_dir, vec3 nrm, out vec3 extra) {
 		extra.y = -flake * 0.3;
 		extra.z = flake * glint * 3.0;
 	} else if (pattern == 4) {
-		vec3 big = voronoi(p * 2.2);
-		float blob = smoothstep(0.42, 0.18, big.x) * step(0.5, big.z);
-		vec3 small = voronoi(p * 7.0);
-		float bubble = smoothstep(0.16, 0.08, small.x) * step(0.8, small.z);
-		col = mix(primary, secondary, blob * 0.8 + bubble * 0.5);
-		col *= 0.9 + 0.2 * fbm(p * 3.0);
+		// Suspended flecks and fine bubbles, soft-edged, so they read as inside the material, not holes in it.
+		vec3 big = voronoi(p * 3.0 + fbm(p * 2.0) * 0.8);
+		float fleck = smoothstep(0.3, 0.1, big.x) * step(0.72, big.z);
+		vec3 small = voronoi(p * 9.0);
+		float bubble = smoothstep(0.12, 0.04, small.x) * step(0.86, small.z);
+		float cloud = fbm(p * 1.6);
+		col = mix(primary, mix(primary, secondary, 0.5), smoothstep(0.45, 0.75, cloud) * 0.5);
+		col = mix(col, mix(primary, secondary, 0.6), fleck * 0.55);
+		col = mix(col, primary * 1.35 + 0.08, bubble * 0.35);
 	} else if (pattern == 5) {
 		vec3 w = p * vec3(1.0, 1.0, 0.25);
 		float r = length(w.xy + vec2(fbm(p * 1.5) * 0.9, fbm(p * 1.3 + 3.0) * 0.9)) * 5.5;
@@ -129,8 +132,8 @@ vec3 body_color(vec3 q, vec3 view_dir, vec3 nrm, out vec3 extra) {
 	return col;
 }
 
-// Glyph coverage (0..1) at glyph coordinates uv in atlas cell `cell`; -1 cell means no number here.
-float glyph_at(vec2 uv, float cell) {
+// The glyph's smooth field (0.5 on the edge) at glyph coordinates uv in atlas cell `cell`; -1 cell: no number.
+float glyph_field(vec2 uv, float cell) {
 	if (cell < -0.5 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
 		return 0.0;
 	}
@@ -139,10 +142,19 @@ float glyph_at(vec2 uv, float cell) {
 	return texture(glyph_atlas, a).a;
 }
 
-// Height-field normal of the glyph for engraved / embossed numbers, in tangent space.
+// Glyph coverage with a razor-sharp edge at any distance: the field thresholded at 0.5, anti-aliased over
+// one screen pixel (the SDF-font trick).
+float glyph_at(vec2 uv, float cell) {
+	float d = glyph_field(uv, cell);
+	float w = clamp(fwidth(d) * 0.7, 0.004, 0.25);
+	return smoothstep(0.5 - w, 0.5 + w, d);
+}
+
+// Height-field normal of the glyph for engraved / embossed numbers, in tangent space (from the smooth field,
+// so the bevel is soft while the ink edge stays sharp).
 vec3 glyph_normal(vec2 uv, float cell, float depth) {
-	float e = 0.012;
-	float hx = glyph_at(uv + vec2(e, 0.0), cell) - glyph_at(uv - vec2(e, 0.0), cell);
-	float hy = glyph_at(uv + vec2(0.0, e), cell) - glyph_at(uv - vec2(0.0, e), cell);
+	float e = 0.01;
+	float hx = glyph_field(uv + vec2(e, 0.0), cell) - glyph_field(uv - vec2(e, 0.0), cell);
+	float hy = glyph_field(uv + vec2(0.0, e), cell) - glyph_field(uv - vec2(0.0, e), cell);
 	return normalize(vec3(-hx * depth, hy * depth, 1.0));
 }

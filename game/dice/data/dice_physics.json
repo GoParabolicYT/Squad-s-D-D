@@ -16,7 +16,7 @@
     "spread": 0.9
   },
   "settle": {"linear": 0.03, "angular": 0.12, "ticks": 14, "max_seconds": 7.0, "cocked_dot": 0.985, "max_nudges": 4},
-  "presim": {"speedup": 16, "max_steps_per_frame": 20},
+  "stream": {"_doc": "The throw is simulated in real time, hidden, and shown `delay` seconds later (the dice rattle in the roller's hand meanwhile). Once the hidden run is at rest, each die's numbers are turned by a symmetry of its shape at the replay frame where it spins fastest (spin >= swap_spin rad/s if it can), so the change can't be seen. If the replay catches up with the last fast-spinning frame before the hidden run is at rest, it slows to slow_rate.", "delay": 1.1, "swap_spin": 7.0, "slow_rate": 0.35, "rattle_ms": [70, 150]},
   "impact": {"min_delta_v": 0.9, "full_delta_v": 7.0, "min_gap_ticks": 4},
   "display": {"spacing": 0.95, "row_tilt_deg": 8.0}
 }

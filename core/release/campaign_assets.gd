@@ -42,6 +42,13 @@ static func exists(path: String) -> bool:
 	return not path.is_empty() and ResourceLoader.exists(path)
 
 
+## The file the campaign model `path` is read from on this PC (the DM pack's copy first, else the project's
+## raw file), or "" when there's none to read (ModelShare seals it from here).
+static func source_file(path: String) -> String:
+	var src := _source(_rel(path), CampaignFiles.user_dir(), CampaignFiles.dev_dir())
+	return src if not src.is_empty() and FileAccess.file_exists(src) else ""
+
+
 ## A new instance of any model path: campaign paths through load_glb(), others with load(). Null when it
 ## can't be loaded.
 static func instantiate(path: String) -> Node3D:
@@ -115,6 +122,26 @@ static func _read(path: String) -> PackedScene:
 	state.handle_binary_image = GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED
 	if doc.append_from_file(path, state, 0, path.get_base_dir()) != OK:
 		return null
+	return _pack(doc, state)
+
+
+## A binary glTF held in memory (a model ModelShare opened: it never touches the disk) as a PackedScene, or
+## null when it can't be read.
+static func scene_from_glb(bytes: PackedByteArray) -> PackedScene:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	state.handle_binary_image = GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED
+	if bytes.is_empty() or doc.append_from_buffer(bytes, "", state) != OK:
+		return null
+	return _pack(doc, state)
+
+
+## A fresh Node3D instance of `scene` (wrapped when its root isn't a Node3D), or null.
+static func node_of(scene: PackedScene) -> Node3D:
+	return _as_node3d(scene.instantiate()) if scene != null else null
+
+
+static func _pack(doc: GLTFDocument, state: GLTFState) -> PackedScene:
 	var root := doc.generate_scene(state)
 	if root == null:
 		return null

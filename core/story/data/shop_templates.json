@@ -1,0 +1,82 @@
+{
+  "about": "Starting stock for a new shop in the DM command center (Shops panel). An item line names a compendium item id and takes its SRD price unless it gives its own; a service line (rooms, meals, treatment) has a name and a price and gives no item. Prices are SRD 5.1 (lifestyle, food, drink and lodging; adventuring gear). Edit freely.",
+  "version": 1,
+  "templates": {
+    "inn": {
+      "name": "Inn or tavern",
+      "kind": "inn",
+      "buy_rate": 0.5,
+      "buys": ["trophy"],
+      "stock": [
+        {"name": "Room, poor (per night)", "price": {"sp": 1}, "service": true},
+        {"name": "Room, modest (per night)", "price": {"sp": 5}, "service": true},
+        {"name": "Room, comfortable (per night)", "price": {"sp": 8}, "service": true},
+        {"name": "Meals, poor (per day)", "price": {"cp": 6}, "service": true},
+        {"name": "Meals, modest (per day)", "price": {"sp": 3}, "service": true},
+        {"name": "Meals, comfortable (per day)", "price": {"sp": 5}, "service": true},
+        {"name": "Ale (mug)", "price": {"cp": 4}, "service": true},
+        {"name": "Ale (gallon)", "price": {"sp": 2}, "service": true},
+        {"name": "Wine, common (pitcher)", "price": {"sp": 2}, "service": true},
+        {"name": "Stabling (per day)", "price": {"sp": 5}, "service": true},
+        {"item": "rations", "qty": 20},
+        {"item": "waterskin", "qty": 6}
+      ]
+    },
+    "herbalist": {
+      "name": "Herbalist or healer",
+      "kind": "herbalist",
+      "buy_rate": 0.5,
+      "buys": ["gear", "trophy"],
+      "stock": [
+        {"item": "healers_kit", "qty": 4},
+        {"item": "herbalism_kit", "qty": 1},
+        {"item": "antitoxin", "qty": 3},
+        {"item": "potion_of_healing", "qty": 2},
+        {"item": "vial", "qty": 10},
+        {"name": "Wounds dressed and treated (per patient)", "price": {"sp": 5}, "service": true}
+      ]
+    },
+    "general": {
+      "name": "General store",
+      "kind": "general",
+      "buy_rate": 0.5,
+      "buys": ["weapon", "armor", "gear", "trophy"],
+      "stock": [
+        {"item": "rations", "qty": -1},
+        {"item": "torch", "qty": -1},
+        {"item": "hempen_rope", "qty": 6},
+        {"item": "bedroll", "qty": 4},
+        {"item": "blanket", "qty": 6},
+        {"item": "tinderbox", "qty": 6},
+        {"item": "waterskin", "qty": 6},
+        {"item": "backpack", "qty": 4},
+        {"item": "oil", "qty": 10},
+        {"item": "lamp", "qty": 2},
+        {"item": "hooded_lantern", "qty": 2},
+        {"item": "crowbar", "qty": 2},
+        {"item": "two_person_tent", "qty": 2},
+        {"item": "explorers_pack", "qty": 2},
+        {"item": "arrow", "qty": 10},
+        {"item": "crossbow_bolt", "qty": 10}
+      ]
+    },
+    "smith": {
+      "name": "Smith or armourer",
+      "kind": "smith",
+      "buy_rate": 0.5,
+      "buys": ["weapon", "armor"],
+      "stock": [
+        {"item": "dagger", "qty": 6},
+        {"item": "handaxe", "qty": 4},
+        {"item": "spear", "qty": 4},
+        {"item": "shortsword", "qty": 2},
+        {"item": "longsword", "qty": 2},
+        {"item": "shield", "qty": 2},
+        {"item": "leather_armor", "qty": 2},
+        {"item": "chain_shirt", "qty": 1},
+        {"item": "iron_spikes", "qty": 6},
+        {"item": "whetstone", "qty": -1}
+      ]
+    }
+  }
+}

@@ -7,8 +7,19 @@ extends Screen
 ##
 ##   Bus.go(&"combat", {"link": CombatLink.new(store, send, viewer, dice, undo)})
 ##   (params "play_cue": func(what: String) -> void replaces the Audio autoload, for tests)
+## On the live table it runs docked beside the board instead (CombatDock, params "docked": true): one column,
+## the order above tabs for the turn, the damage box and the log, and the board stays live underneath.
 ##
 ## Common steps take two clicks: tick a target, press an attack. Next turn is one.
+
+## The enemy AI's panel (the monster_ai helper's, optional: a battle never needs it). Loaded by path, so the
+## battle works when it isn't there.
+const AI_PANEL := "res://ui/screens/combat/ai_turn_panel.gd"
+
+## The AI's suggested move ({map, cells, label}), for the board to draw; {} clears it.
+signal ai_preview(preview: Dictionary)
+
+var ai_panel: Control = null
 
 var link: CombatLink
 var presenter: CombatPresenter
@@ -26,6 +37,12 @@ var log_view: CombatLogView
 var setup: CombatSetupView
 
 var selected_id := ""
+## Docked beside the board (CombatDock) rather than a full screen.
+var docked := false
+## The docked frame: the panel, its header's second row (DM tools) and the body's tabs.
+var dock_panel: PanelContainer
+var dock_tools: HFlowContainer
+var tabs: TabContainer
 var _last_current := "(none)"
 var _mode := ""
 var _adding := false
@@ -35,21 +52,36 @@ var _dirty := false
 
 func on_enter() -> void:
 	link = params.get("link") as CombatLink
-	var column := layout_with_bar("Battle")
+	docked = bool(params.get("docked", false))
+	var column: VBoxContainer
+	var tools_row: Container
+	if docked:
+		column = _dock_frame()
+		tools_row = dock_tools
+	else:
+		column = layout_with_bar("Battle")
+		tools_row = bar_row
 	status_label = CombatUi.label("", &"Muted")
-	bar_row.add_child(status_label)
+	if docked:
+		status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		status_label.clip_text = true
+		bar_row.add_child(status_label)
+		bar_row.move_child(status_label, 1)
+	else:
+		bar_row.add_child(status_label)
 	settings_row = CombatUi.row()
-	bar_row.add_child(settings_row)
+	tools_row.add_child(settings_row)
 	if link != null and link.can_rewind():
 		undo_button = CombatUi.button("Undo", &"FlatButton", _undo, "Undo the last step (Redo stays possible).")
-		bar_row.add_child(undo_button)
+		tools_row.add_child(undo_button)
 	end_button = CombatUi.button("End fight", &"DangerButton", _end, "Ends the fight and shows the summary (Undo brings it back).")
 	end_button.name = "EndFight"
-	bar_row.add_child(end_button)
+	tools_row.add_child(end_button)
 	body = MarginContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var margin := UiTokens.SPACE_2 if docked else UiTokens.SPACE_4
 	for side: String in ["left", "right", "top", "bottom"]:
-		body.add_theme_constant_override("margin_" + side, UiTokens.SPACE_4)
+		body.add_theme_constant_override("margin_" + side, margin)
 	column.add_child(body)
 	banner = YourTurnBanner.new()
 	add_child(banner)
@@ -67,6 +99,28 @@ func on_enter() -> void:
 	link.refused.connect(_on_refused)
 	link.applied.connect(_on_events)
 	_refresh()
+
+
+## The docked frame: a tray panel filling this control, with a header (title, status, collapse, close) and
+## a row of the DM's tools. Returns the column the body goes in. CombatDock adds the collapse and close.
+func _dock_frame() -> VBoxContainer:
+	dock_panel = PanelContainer.new()
+	dock_panel.name = "Dock"
+	dock_panel.theme_type_variation = &"HudTray"
+	dock_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dock_panel)
+	var column := CombatUi.column(UiTokens.SPACE_1)
+	dock_panel.add_child(column)
+	bar_row = CombatUi.row(UiTokens.SPACE_2)
+	column.add_child(bar_row)
+	var title := CombatUi.label("Battle", &"H3")
+	bar_row.add_child(title)
+	dock_tools = HFlowContainer.new()
+	dock_tools.name = "Tools"
+	dock_tools.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
+	dock_tools.add_theme_constant_override("v_separation", UiTokens.SPACE_1)
+	column.add_child(dock_tools)
+	return column
 
 
 func on_exit() -> void:
@@ -106,6 +160,9 @@ func _on_events(events: Array[GameEvent]) -> void:
 	for e: GameEvent in events:
 		if e.type != TokenModule.MOVED or e.is_undo() or e.is_redo():
 			continue
+		var mover := CombatState.by_token(link.store.state, String(e.payload.get("map", "")), String(e.payload.get("id", "")))
+		if CombatState.has_state(mover, "disengaged"):
+			continue  # Disengage: no opportunity attacks for its moves this turn (D2-SYS-52)
 		for op: Dictionary in CombatReach.for_move_event(link.store.state, e.payload):
 			# Phase 6.7 (Phase 1 session): a hero's opportunity attack is offered to whoever controls the hero
 			# as a reaction prompt (core/combat/combat_reactions.gd); the DM's toast is for monsters and NPCs.
@@ -169,14 +226,19 @@ func _build(mode: String) -> void:
 	target_box = null
 	log_view = null
 	setup = null
+	tabs = null
+	ai_panel = null
 	match mode:
 		"setup":
-			setup = CombatSetupView.new(link)
+			setup = CombatSetupView.new(link, false, docked)
 			setup.started.connect(_queue_refresh)
-			body.add_child(setup)
+			body.add_child(CombatUi.scroll(setup) if docked else setup)
 		"after":
 			body.add_child(_summary())
 		_:
+			if docked:
+				_build_docked_fight(mode)
+				return
 			var row := CombatUi.row(UiTokens.SPACE_4)
 			body.add_child(row)
 			var left := Screen.card()
@@ -204,12 +266,18 @@ func _build(mode: String) -> void:
 			else:
 				panel = CombatantPanel.new(link)
 				panel.action_chosen.connect(_on_action)
+				panel.target_source = _ticked
 				mid.add_child(CombatUi.scroll(panel))
 			var right := CombatUi.column(UiTokens.SPACE_4)
 			right.custom_minimum_size.x = 360
 			right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			row.add_child(right)
 			if link.is_dm():
+				ai_panel = _make_ai_panel()
+				if ai_panel != null:
+					var aic := Screen.card()
+					right.add_child(Screen.panel_of(aic))
+					aic.add_child(CombatUi.scroll(ai_panel))
 				var tb := Screen.card()
 				var tbp := Screen.panel_of(tb)
 				tbp.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -224,10 +292,65 @@ func _build(mode: String) -> void:
 			lg.add_child(log_view)
 
 
+## The fight in one column beside the board: the order on top, then tabs (the turn's panel, the DM's damage
+## and effects box, the log). Adding combatants swaps the tabs for the setup.
+func _build_docked_fight(mode: String) -> void:
+	var col := CombatUi.column(UiTokens.SPACE_2)
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(col)
+	tracker = InitiativeTracker.new(link)
+	tracker.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tracker.size_flags_stretch_ratio = 0.75
+	tracker.custom_minimum_size.y = 200
+	col.add_child(tracker)
+	tracker.selected.connect(_select)
+	tracker.next_pressed.connect(_next_turn)
+	tracker.add_pressed.connect(_start_adding)
+	tracker.targets_changed.connect(_on_targets)
+	if mode == "adding":
+		setup = CombatSetupView.new(link, true, true)
+		setup.started.connect(_stop_adding)
+		setup.cancelled.connect(_stop_adding)
+		var sc := CombatUi.scroll(setup)
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(sc)
+		return
+	tabs = TabContainer.new()
+	tabs.name = "Tabs"
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.custom_minimum_size.y = 240
+	col.add_child(tabs)
+	panel = CombatantPanel.new(link)
+	panel.action_chosen.connect(_on_action)
+	panel.target_source = _ticked
+	var turn := CombatUi.scroll(panel)
+	turn.name = "Turn"
+	tabs.add_child(turn)
+	if link.is_dm():
+		target_box = TargetBox.new(link)
+		var tb := CombatUi.scroll(target_box)
+		tb.name = "Damage & effects"
+		tabs.add_child(tb)
+		ai_panel = _make_ai_panel()
+		if ai_panel != null:
+			var ait := CombatUi.scroll(ai_panel)
+			ait.name = "Enemy AI"
+			tabs.add_child(ait)
+	log_view = CombatLogView.new(link)
+	log_view.name = "Log"
+	tabs.add_child(log_view)
+
+
 func _refresh_fight(state: Dictionary) -> void:
 	var cur := CombatState.current_id(state)
+	if not after_hit.is_empty() and String(after_hit.get("turn", "")) != CombatFeatures.turn_key(link.store.state):
+		after_hit = {}  # the turn moved on
+	if panel != null:
+		panel.after_hit = after_hit
 	if cur != _last_current:
 		_last_current = cur
+		if ai_panel != null:
+			ai_panel.call(&"on_turn_started", cur)
 		var mine := _mine(state)
 		selected_id = cur if link.is_dm() or mine.is_empty() else mine
 	if CombatState.combatant(state, selected_id).is_empty():
@@ -252,7 +375,8 @@ func _mine(state: Dictionary) -> String:
 	return ""
 
 
-const SETTING_LABELS := {"hide_monster_ac": "Hide monsters' AC", "hide_monster_rolls": "Hide monsters' rolls", "hide_monster_hp": "Hide monsters' HP"}
+const SETTING_LABELS := {"hide_monster_ac": "Hide monsters' AC", "hide_monster_rolls": "Hide monsters' rolls", "hide_monster_hp": "Hide monsters' HP",
+	"prompt_riders": "Prompt me for on-hit saves (don't roll them with the attack)"}
 
 
 func _fill_settings(state: Dictionary) -> void:
@@ -260,12 +384,12 @@ func _fill_settings(state: Dictionary) -> void:
 	if not link.is_dm() or not CombatState.is_active(state):
 		return
 	var menu := MenuButton.new()
-	menu.text = "Hidden from players ▾"
+	menu.text = "Table rules ▾"
 	menu.flat = false
 	menu.custom_minimum_size.y = UiTokens.TARGET_MIN
-	menu.tooltip_text = "What players don't see: monsters' AC and HP (each can be shown in its panel) and their rolls (players see the outcome, not the number)."
+	menu.tooltip_text = "What players don't see (monsters' AC, HP and rolls: each can be shown in its panel), and whether on-hit saves roll with the attack or wait for you."
 	var pop := menu.get_popup()
-	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp"]
+	var keys: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders"]
 	for i in keys.size():
 		pop.add_check_item(String(SETTING_LABELS[keys[i]]), i)
 		pop.set_item_checked(i, bool(CombatState.setting(state, keys[i])))
@@ -308,9 +432,55 @@ func _summary() -> Control:
 
 # ------------------------------------------------------------------------------------------------ actions
 
+## The hit a hero may still add to ({actor, target, crit, type, extras, turn}); {} when none.
+var after_hit: Dictionary = {}
+
+
+func _use_feature(actor_id: String, action: Dictionary) -> void:
+	var kind := String(action["feature"])
+	if kind in ["second_wind", "action_surge"]:
+		if link.check(link.runner.feature(kind, actor_id, actor_id)).ok:
+			_queue_refresh()
+		return
+	if kind == "lay_on_hands":
+		var targets: Array = tracker.targets.duplicate() if tracker != null else []
+		if targets.is_empty():
+			targets = [actor_id]  # on themselves
+		for t: Variant in targets:
+			if not link.check(link.runner.feature(kind, actor_id, String(t))).ok:
+				return
+		return
+	var opts := {"crit": bool(after_hit.get("crit", false)), "type": String(after_hit.get("type", "piercing")), "level": int(action.get("level", 1))}
+	var r := link.check(link.runner.feature(kind, actor_id, String(action.get("target", after_hit.get("target", ""))), opts))
+	if r.ok:
+		var left: Array = []
+		for e: Variant in after_hit.get("extras", []):
+			if String((e as Dictionary)["feature"]) != kind:
+				left.append(e)
+		after_hit["extras"] = left
+		if panel != null:
+			panel.after_hit = after_hit
+		_queue_refresh()
+
+
+func _ticked() -> Array:
+	return tracker.targets.duplicate() if tracker != null else []
+
+
 func _select(id: String) -> void:
 	selected_id = id
+	if ai_panel != null:
+		ai_panel.call(&"select", id)
 	_queue_refresh()
+
+
+## The monster AI helper's panel for the DM, or null (players, or no AI module in this build).
+func _make_ai_panel() -> Control:
+	if not link.is_dm() or not ResourceLoader.exists(AI_PANEL):
+		return null
+	var p: Control = (load(AI_PANEL) as GDScript).new(link)
+	p.connect(&"preview_changed", func(pv: Dictionary) -> void: ai_preview.emit(pv))
+	return p
 
 
 func _on_targets(ids: Array) -> void:
@@ -352,8 +522,12 @@ func _undo() -> void:
 			_on_refused((r as Result).message)
 
 
-## An action from the panel: an attack against each ticked target, or one save for all of them.
+## An action from the panel: an attack against each ticked target, or one save for all of them; a class
+## feature after a hit (Sneak Attack, Divine Smite) or Lay on Hands.
 func _on_action(actor_id: String, action: Dictionary) -> void:
+	if action.has("feature"):
+		_use_feature(actor_id, action)
+		return
 	var targets: Array = tracker.targets.duplicate() if tracker != null else []
 	targets.erase(actor_id)
 	if targets.is_empty():
@@ -366,11 +540,24 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 		return
 	if action.has("attack"):
 		var previews := PackedStringArray()
+		after_hit = {}
 		for t: Variant in targets:
 			var r := link.check(link.runner.attack(actor_id, String(t), action))
 			if not r.ok:
 				return
-			previews.append(String((r.value as Dictionary).get("preview", "")))
+			var plan: Dictionary = r.value
+			previews.append(String(plan.get("preview", "")))
+			if bool(plan.get("hit", false)):
+				# What the hero may add to this hit: offered in the panel until used or the turn moves on.
+				var extras := link.runner.extras_after_hit(actor_id, String(t), plan, action)
+				if not extras.is_empty():
+					var dmg: Array = action.get("damage", [])
+					after_hit = {"actor": actor_id, "target": String(t), "crit": bool(plan.get("crit", false)), "extras": extras,
+						"type": String((dmg[0] as Dictionary).get("type", "piercing")) if not dmg.is_empty() else "piercing",
+						"turn": CombatFeatures.turn_key(link.store.state)}
+		if panel != null:
+			panel.after_hit = after_hit
+			_queue_refresh()
 		if is_inside_tree() and not previews.is_empty():
 			Bus.toast("\n".join(previews), &"info")
 		return

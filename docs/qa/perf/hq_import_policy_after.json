@@ -1,0 +1,1946 @@
+{
+ "summary": {
+  "roots": [
+   "assets/hq",
+   "world",
+   "assets/characters"
+  ],
+  "applied": false,
+  "counts": {
+   "ok": 189,
+   "skip_data": 3,
+   "skip_preview": 6
+  },
+  "gpu_mb_before": 3703.4,
+  "gpu_mb_after": 3703.4,
+  "note": "estimates for every texture under the roots if all were resident at once; scenes load a subset"
+ },
+ "rows": [
+  {
+   "file": "assets/hq/polyhaven/bark_brown_02/bark_brown_02_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bark_brown_02/bark_brown_02_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bark_brown_02/bark_brown_02_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bark_brown_02/bark_brown_02_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_flame_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_leather/brown_leather_albedo_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_leather/brown_leather_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_leather/brown_leather_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_leather/brown_leather_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_planks_03/brown_planks_03_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_planks_03/brown_planks_03_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_planks_03/brown_planks_03_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/brown_planks_03/brown_planks_03_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/cobblestone_floor_04/cobblestone_floor_04_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/cobblestone_floor_04/cobblestone_floor_04_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/cobblestone_floor_04/cobblestone_floor_04_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/cobblestone_floor_04/cobblestone_floor_04_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_planks/dark_planks_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_planks/dark_planks_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_planks/dark_planks_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_planks/dark_planks_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wood/dark_wood_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wood/dark_wood_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wood/dark_wood_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/dirt_floor/dirt_floor_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dirt_floor/dirt_floor_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dirt_floor/dirt_floor_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/dirt_floor/dirt_floor_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_ground_04/forest_ground_04_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_ground_04/forest_ground_04_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_ground_04/forest_ground_04_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_ground_04/forest_ground_04_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_diffuse_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/hatchet/textures/hatchet_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/hatchet/textures/hatchet_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/hatchet/textures/hatchet_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/monastery_stone_floor/msfloor_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/monastery_stone_floor/msfloor_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/monastery_stone_floor/msfloor_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/monastery_stone_floor/msfloor_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/plastered_stone_wall/plastered_stone_wall_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/plastered_stone_wall/plastered_stone_wall_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/plastered_stone_wall/plastered_stone_wall_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/plastered_stone_wall/plastered_stone_wall_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_glass_rough_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/rock_wall_10/rock_wall_10_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rock_wall_10/rock_wall_10_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rock_wall_10/rock_wall_10_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rock_wall_10/rock_wall_10_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rough_wood/rough_wood_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/rustic_stone_wall_02/rustic_stone_wall_02_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rustic_stone_wall_02/rustic_stone_wall_02_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rustic_stone_wall_02/rustic_stone_wall_02_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/rustic_stone_wall_02/rustic_stone_wall_02_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/slate_floor/slate_floor_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/slate_floor/slate_floor_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/slate_floor/slate_floor_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/slate_floor/slate_floor_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/stone_wall/stone_wall_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stone_wall/stone_wall_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stone_wall/stone_wall_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/stone_wall/stone_wall_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/weathered_planks/weathered_planks_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/weathered_planks/weathered_planks_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/weathered_planks/weathered_planks_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/weathered_planks/weathered_planks_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 10.7,
+   "gpu_mb_after": 10.7
+  },
+  {
+   "file": "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wood_table_worn/wood_table_worn_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wood_table_worn/wood_table_worn_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wood_table_worn/wood_table_worn_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wood_table_worn/wood_table_worn_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x5076",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 13.2,
+   "gpu_mb_after": 13.2
+  },
+  {
+   "file": "assets/hq/polyhaven/wool_boucle/wool_boucle_diff_4k.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "4096x5076",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 13.2,
+   "gpu_mb_after": 13.2
+  },
+  {
+   "file": "assets/hq/polyhaven/wool_boucle/wool_boucle_disp_4k.jpg",
+   "role": "data",
+   "kind": "world",
+   "size": "4096x5076",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 13.2,
+   "gpu_mb_after": 13.2
+  },
+  {
+   "file": "assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg",
+   "role": "normal",
+   "kind": "world",
+   "size": "4096x5076",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 26.4,
+   "gpu_mb_after": 26.4
+  },
+  {
+   "file": "world/atlas/iknoxia_atlas.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "6144x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 16.0,
+   "gpu_mb_after": 16.0
+  },
+  {
+   "file": "world/atlas/iknoxia_regions.png",
+   "action": "skip_data"
+  },
+  {
+   "file": "world/terrain/iknoxia_albedo.jpg",
+   "role": "albedo",
+   "kind": "world",
+   "size": "6144x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 16.0,
+   "gpu_mb_after": 16.0
+  },
+  {
+   "file": "world/terrain/iknoxia_biomes.png",
+   "action": "skip_data"
+  },
+  {
+   "file": "world/terrain/iknoxia_masks.png",
+   "action": "skip_data"
+  },
+  {
+   "file": "assets/characters/avander/avander_8k.glb.preview.jpg",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/avander/avander_8k_avian_warrior_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/avander/avander_8k_avian_warrior_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/avander/avander_8k_avian_warrior_3d_model_rm.jpg",
+   "role": "data",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/avander/avander_avian_warrior_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/avander/avander_avian_warrior_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/avander/avander_avian_warrior_3d_model_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair.glb.preview.png",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_8k.glb.preview.jpg",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_8k_Chang_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_8k_Chang_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_8k_Chang_rm.jpg",
+   "role": "data",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_Chang_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_Chang_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_nohair_Chang_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_original_Chang_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_original_Chang_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/brisky/brisky_original_Chang_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_8k.glb.preview.jpg",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_8k_knight_armor_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_8k_knight_armor_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_8k_knight_armor_3d_model_rm.jpg",
+   "role": "data",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_knight_armor_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_knight_armor_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/greythorn/greythorn_knight_armor_3d_model_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_original_dark_mage_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_original_dark_mage_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_original_dark_mage_3d_model_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void.glb.preview.png",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_8k.glb.preview.jpg",
+   "action": "skip_preview"
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_8k_dark_mage_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_8k_dark_mage_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_8k_dark_mage_3d_model_rm.jpg",
+   "role": "data",
+   "kind": "hero",
+   "size": "8192x8192",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 85.3,
+   "gpu_mb_after": 85.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_dark_mage_3d_model_basecolor.jpg",
+   "role": "albedo",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_dark_mage_3d_model_normal.jpg",
+   "role": "normal",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  },
+  {
+   "file": "assets/characters/itachi/itachi_void_dark_mage_3d_model_rm.png",
+   "role": "data",
+   "kind": "hero",
+   "size": "4096x4096",
+   "action": "ok",
+   "changes": {},
+   "gpu_mb_before": 21.3,
+   "gpu_mb_after": 21.3
+  }
+ ]
+}

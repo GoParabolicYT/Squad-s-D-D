@@ -70,6 +70,20 @@ func test_a_test_player_sees_the_same_table() -> void:
 	assert_eq(Net.host.people().size(), 2)
 
 
+func test_a_local_tables_lobby_reaches_the_screens() -> void:
+	var views: Array = []
+	var heard := func(view: Dictionary) -> void: views.append(view)
+	Net.lobby_changed.connect(heard)
+	Store.open(Net.host_local("Dee"))
+	pump()
+	Net.add_test_player("Sam")
+	pump()
+	Net.lobby_changed.disconnect(heard)
+	assert_false(views.is_empty(), "the DM's own seat drives Net.lobby_changed on a local table too")
+	var people: Array = (views.back() as Dictionary).get("people", [])
+	assert_eq(people.size(), 2, "and it shows who sat down")
+
+
 func test_stopping_closes_the_table() -> void:
 	Store.open(Net.host_local())
 	pump()

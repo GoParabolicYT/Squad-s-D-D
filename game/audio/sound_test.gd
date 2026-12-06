@@ -5,9 +5,8 @@ extends Control
 
 const CATEGORIES := [
 	["ui", "Interface"], ["dice", "Dice"], ["table", "Table"], ["combat", "Combat"], ["foot", "Footsteps"],
-	["magic", "Magic"], ["moment", "Moments"], ["creature", "Creatures"],
+	["magic", "Magic"], ["moment", "Moments"], ["creature", "Creatures"], ["foley", "Foley"], ["spot", "Spots"],
 ]
-const MUSIC_STATES := ["menu", "explore", "town", "dungeon", "combat", "boss", "silence"]
 const BUSES := ["Master", "Music", "Ambience", "Effects", "Interface", "Dice"]
 
 var director: AudioDirector
@@ -103,7 +102,8 @@ func _build() -> void:
 	music_flow.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
 	music_flow.add_theme_constant_override("v_separation", UiTokens.SPACE_2)
 	music_card.add_child(music_flow)
-	for state: String in MUSIC_STATES:
+	for st: Variant in director.mix().get("music_states", {}):
+		var state := String(st)
 		var b := Button.new()
 		b.text = state.capitalize()
 		b.toggle_mode = true
@@ -121,6 +121,30 @@ func _build() -> void:
 		b.text = id.get_slice(".", 1).capitalize()
 		b.pressed.connect(func() -> void: director.play_sting(id))
 		sting_flow.add_child(b)
+	var reprise := Button.new()
+	reprise.text = "Main theme reprise"
+	reprise.tooltip_text = "Plays a reprise of the main theme once (from an exploration state)"
+	reprise.pressed.connect(func() -> void: director.play_reprise())
+	sting_flow.add_child(reprise)
+	var hi := Button.new()
+	hi.text = "Intensity layer"
+	hi.toggle_mode = true
+	hi.tooltip_text = "Fades the combat track's intensity layer in or out"
+	hi.toggled.connect(func(on: bool) -> void: director.set_music_intensity(on))
+	sting_flow.add_child(hi)
+
+	var scene_card := _card(side, "Ambience scenes")
+	var scene_flow := HFlowContainer.new()
+	scene_flow.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
+	scene_flow.add_theme_constant_override("v_separation", UiTokens.SPACE_2)
+	scene_card.add_child(scene_flow)
+	for sc: Variant in director.mix().get("ambience_scenes", {}):
+		var scene := String(sc)
+		var b := Button.new()
+		b.text = scene.capitalize()
+		b.tooltip_text = ", ".join(PackedStringArray(director.scene_ids(scene)))
+		b.pressed.connect(func() -> void: _play_scene(scene))
+		scene_flow.add_child(b)
 
 	var amb_card := _card(side, "Ambience layers")
 	amb_card.add_child(_label("Tick several to layer them; each fades in and out.", &"Caption"))
@@ -233,6 +257,14 @@ func _apply_ambience() -> void:
 	for id: String in _amb_boxes:
 		if _amb_boxes[id].button_pressed:
 			ids.append(id)
+	director.set_ambience(ids)
+
+
+## Plays an ambience scene and ticks its layers.
+func _play_scene(scene: String) -> void:
+	var ids := director.scene_ids(scene)
+	for id: String in _amb_boxes:
+		_amb_boxes[id].set_pressed_no_signal(ids.has(id))
 	director.set_ambience(ids)
 
 

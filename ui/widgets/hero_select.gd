@@ -33,7 +33,9 @@ var stage: HeroStage
 var view: Dictionary = {}
 var is_dm := false
 
-var _header: HBoxContainer
+var _header: VBoxContainer
+## Holds the stage at its 16:9 in the room _fit offers (a height only, so it never widens the column).
+var _stage_box: AspectRatioContainer
 var _title: Label
 var _hint: Label
 var _tools: HBoxContainer
@@ -60,14 +62,21 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", UiTokens.SPACE_4)
 	_build_header()
-	# The live stage, centred in a thin square gilt frame; _fit sizes it to the room the cards leave.
+	# The live stage in a thin square gilt frame, centred at its 16:9 in the room the cards leave. _fit sets
+	# only the height on offer: a width set from the column's own width could never shrink again, and held
+	# the lobby wider than a small window.
+	stage = HeroStage.new()
+	_stage_box = AspectRatioContainer.new()
+	_stage_box.name = "StageBox"
+	_stage_box.ratio = stage.aspect
+	_stage_box.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	_stage_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stage_box.custom_minimum_size.y = MIN_STAGE
+	add_child(_stage_box)
 	var stage_frame := PanelContainer.new()
 	stage_frame.name = "StageFrame"
-	stage_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stage_frame.add_theme_stylebox_override(&"panel", ThemeFactory.box(UiTokens.NIGHT, UiTokens.GOLD_DEEP, 0, 1, 1, 1))
-	add_child(stage_frame)
-	stage = HeroStage.new()
-	stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_stage_box.add_child(stage_frame)
 	stage_frame.add_child(stage)
 	_cards_box = HFlowContainer.new()
 	_cards_box.name = "Heroes"
@@ -88,9 +97,11 @@ func _init() -> void:
 	resized.connect(_queue_fit)
 
 
+## The title and hint, with the DM's casting tools on their own line under them (side by side they needed
+## more width than the lobby has in a 1280-wide window).
 func _build_header() -> void:
-	_header = HBoxContainer.new()
-	_header.add_theme_constant_override(&"separation", UiTokens.SPACE_4)
+	_header = VBoxContainer.new()
+	_header.add_theme_constant_override(&"separation", UiTokens.SPACE_3)
 	add_child(_header)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -104,7 +115,7 @@ func _build_header() -> void:
 	_tools = HBoxContainer.new()
 	_tools.name = "CastTools"
 	_tools.add_theme_constant_override(&"separation", UiTokens.SPACE_2)
-	_tools.size_flags_vertical = Control.SIZE_SHRINK_END
+	_tools.size_flags_horizontal = Control.SIZE_SHRINK_END
 	var picks_col := VBoxContainer.new()
 	picks_col.add_theme_constant_override(&"separation", 2)
 	picks_col.add_child(Screen.label("Heroes are", &"Caption"))
@@ -531,6 +542,8 @@ func _queue_fit() -> void:
 
 ## Cards share the width (up to six a row, at most MAX_CARD wide). The stage takes whatever height the
 ## window has left, at the showcase's own 16:9 (it letterboxes anything wider), centred in a gilt frame.
+## Only heights come from the current width here: a minimum width taken from it would hold the column
+## at its widest when the window shrinks (it never gets a smaller size to refit to).
 func _fit() -> void:
 	_fit_queued = false
 	if not is_inside_tree() or size.x <= 0.0:
@@ -553,10 +566,9 @@ func _fit() -> void:
 		if extra.visible:
 			below += extra.get_combined_minimum_size().y + UiTokens.SPACE_4
 	var used := _header.get_combined_minimum_size().y + cards_h + below + UiTokens.SPACE_4 * 2 + 2.0
-	var stage_h := clampf(_room_below_top() - used, MIN_STAGE, size.x * 9.0 / 16.0)
-	var stage_w := floorf(minf(size.x - 2.0, stage_h * 16.0 / 9.0))
-	if absf(stage.custom_minimum_size.x - stage_w) > 1.0:
-		stage.custom_minimum_size.x = stage_w
+	var stage_h := floorf(clampf(_room_below_top() - used, MIN_STAGE, size.x / maxf(stage.aspect, 0.1)))
+	if absf(_stage_box.custom_minimum_size.y - stage_h) > 1.0:
+		_stage_box.custom_minimum_size.y = stage_h
 
 
 ## How tall this select can be without its column scrolling: from its top to the bottom of the scroll

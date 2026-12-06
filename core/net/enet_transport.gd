@@ -17,7 +17,12 @@ signal connection_failed(reason: StringName)
 const CHANNELS := 2
 const CHANNEL_MAIN := 0
 const MAX_GUESTS := 16
-const CONNECT_TIMEOUT_MS := 10000
+const CONNECT_TIMEOUT_MS := 25000
+## How long a silent peer is kept (ENet's minimum and maximum, ms). Generous on purpose: loading a table can
+## block a PC's main thread for 10 s or more, and nobody may drop because the DM's PC was busy loading. A
+## peer that has really gone is noticed within PEER_TIMEOUT_MIN_MS..MAX_MS.
+const PEER_TIMEOUT_MIN_MS := 20000
+const PEER_TIMEOUT_MAX_MS := 45000
 ## The name inside the DM's self-made certificate. Friends connect by address, so it's only a label.
 const TLS_NAME := "lantern-host"
 const _MAX_EVENTS_PER_POLL := 512
@@ -217,7 +222,7 @@ func _on_connect(p: ENetPacketPeer) -> void:
 		_next_peer += 1
 	else:
 		_connecting = null
-	p.set_timeout(32, 4000, 15000)  # drop a silent peer after 4-15 s instead of ENet's 30
+	p.set_timeout(32, PEER_TIMEOUT_MIN_MS, PEER_TIMEOUT_MAX_MS)  # survives a long frame on either PC
 	_peers[id] = p
 	_ids[p] = id
 	peer_connected.emit(id)

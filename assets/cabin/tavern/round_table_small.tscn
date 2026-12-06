@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/round_wooden_table_02/round_wooden_table_02_2k.gltf" id="1"]
+
+[node name="RoundTable" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]

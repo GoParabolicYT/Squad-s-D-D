@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.541176, 0.541176, 0.52549, 1)
+roughness = 0.4
+metallic = 0.85
+
+[sub_resource type="CylinderMesh" id="cyli_2"]
+top_radius = 0.12
+bottom_radius = 0.085
+height = 0.012
+radial_segments = 28
+rings = 1
+material = SubResource("stan_1")
+
+[sub_resource type="TorusMesh" id="toru_3"]
+inner_radius = 0.105
+outer_radius = 0.125
+rings = 32
+ring_segments = 4
+material = SubResource("stan_1")
+
+[node name="Plate" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("cyli_2")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1, 0, 0.012, 0)
+mesh = SubResource("toru_3")

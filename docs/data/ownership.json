@@ -6,7 +6,9 @@
   "ui/router.gd",
   ".gitignore",
   "docs/MASTER_PLAN.md",
-  "docs/data/*.json (except code_map.json, which is generated)"
+  "docs/data/*.json (except code_map.json, which is generated)",
+  "tools/release/publish_cycle.sh",
+  "tests/framework/test_runner.gd (filter syntax only; \"a|b\" matches either)"
  ],
  "never_edit": [
   "tests/framework/** (unless you own Phase 1)",
@@ -109,6 +111,8 @@
    "what": "Phase 3 extras: router door (UPnP/CGNAT/guide), connection doctor, lossy test bench + soak, chat, presence, leak test",
    "owns": [
     "core/net/{router_door,net_doctor,lossy_transport}.gd",
+    "tools/dev/stress/** (full-party stress campaign, 2026-12-06)",
+    "tests/unit/test_net_stress*.gd",
     "core/net/schemas/**",
     "core/net/data/**",
     "core/chat/**",
@@ -161,9 +165,17 @@
     "ui/theme/fx/** (light haze)",
     "ui/theme/saved/** (frozen backdrop, .gdignore)",
     "services/graphics_service.gd",
+    "core/settings/graphics_tiers.gd",
+    "core/settings/data/graphics_tiers.json",
+    "core/settings/settings_migration.gd",
+    "ui/widgets/cinematic_view.gd",
+    "tools/dev/import_fingerprint.py",
+    "tests/unit/test_{graphics_tiers,settings_migration,cinematic_view}.gd",
     "services/ui_sound_service.gd (thin layer over the Audio director; no own sound assets)",
     "ui/widgets/credits_view.gd",
-    "ui/theme/credits.json"
+    "ui/theme/credits.json",
+    "tools/dev/host_path_probe.gd",
+    "tools/dev/host_path_probe.tscn"
    ],
    "note": "Shares ui/theme and settings with phase1 until Phase 1 reports done. Menu entries for new screens are routed through this stream. 2026-12-06 01:40: split. Secondary Helper session (local_b6115184) keeps the main menu, its 3D night backdrop (also shown through the cabin window), Graphics and the light haze; Host/Join/lobby/frame/pause/settings moved to stream ui_table."
   },
@@ -249,6 +261,7 @@
    "id": "cabin",
    "what": "The main menu as a cozy hunting cabin on an autumn night: the window view of the current night scene, fireplace and candle light, coffee cups, the game table with the dice box and a board-game map, positional radio music and night ambience; Join/Host glides the camera to the table",
    "owns": [
+    "game/env/data/props_tavern.json (tavern, inn and home prop models for EnvLibrary, 2026-12-06)",
     "ui/theme/cabin/**",
     "assets/cabin/**",
     "tests/unit/test_cabin*.gd"
@@ -270,7 +283,7 @@
    "owns": [
     "ui/screens/game_table/**",
     "ui/screens/{host_setup_screen,join_screen,lobby_screen}.gd",
-    "ui/widgets/{pause_menu,table_frame,table_tile,code_seal,journey_steps,hero_select,hero_card,cast_chip}.gd",
+    "ui/widgets/{pause_menu,table_frame,table_tile,code_seal,journey_steps,hero_select,hero_card,cast_chip,name_picks}.gd",
     "ui/theme/** except what ui_shell and cabin own (tokens, theme factory, ui_motion)",
     "ui/screens/settings_screen.gd",
     "core/settings/settings_schema.gd",
@@ -294,6 +307,85 @@
    "note": "Helper of the orchestrator. Calls into combat through a hook the battle stream adds; never edits other core/combat files."
   },
   {
+   "id": "qa",
+   "what": "Audits, gates and play tests: the phase gate, the hourly watch, grounding and asset audits, soak and dress rehearsal (D2-SYS-65/66)",
+   "owns": [
+    "tools/qa/** (QA auditor session local_df1ba7e3)",
+    "docs/qa/** except docs/qa/perf/** (the auditor owns the gate files and audit_rules.json; the hourly watch session local_1fa65e4f owns its docs/qa/<date>_<time>_*.md reports and docs/qa/helper_queue.json)"
+   ],
+   "note": "Separate sessions. Both read everything. They report findings to the owning stream through the orchestrator, push only wip/* branches, and never move main or phase-1-bedrock."
+  },
+  {
+   "id": "looks",
+   "what": "Regional looks and sky presets (Phase 10 \"The Shine\" regional lighting identities): one environment preset per region x time of day (dawn, day, dusk, night) x weather (sky, sun and moon light, ambient, fog and volumetrics, colour grade, exposure), within the Graphics tiers and the owner's performance budget",
+   "owns": [
+    "game/looks/**",
+    "tests/unit/test_looks*.gd"
+   ],
+   "note": "Helper of the orchestrator (the dice board helper, 2026-12-06 ~03:25). The table (table_environment.gd) and the overland apply the presets from phase1's sky state; the lines for them are tickets through the orchestrator."
+  },
+  {
+   "id": "env_nature",
+   "what": "Beautiful outdoor environments (owner, 2026-12-06 ~03:40): realistic ground materials per terrain, high-definition foliage (trees, bushes, grass, flowers, ferns, rocks, logs, stumps, mushrooms, crystals) with many variants, wind, MultiMesh scatters and LODs; water with waves, depth colour, refraction, foam and caustics; the Graphics Field Manual's environment entries",
+   "owns": [
+    "game/env/env_library.gd",
+    "game/env/nature/**",
+    "game/env/water/**",
+    "game/env/ground/**",
+    "game/env/data/nature.json",
+    "game/env/demo/**",
+    "tests/unit/test_env_{library,nature,water,ground}*.gd"
+   ],
+   "note": "Helper of the orchestrator. Disk budget 3 GB of new downloads. Shared contract: game/env/env_library.gd (class EnvLibrary, owned by env_nature) loads every game/env/data/*.json catalog: {\"kinds\": {kind: {\"category\", \"variants\": [{\"scene\": res path, \"scale\", \"footprint_m\": [x, z], \"y_offset\", \"collision\": box|none, \"lod\"}], \"wind\": bool}}}. API: EnvLibrary.has(kind), EnvLibrary.build(kind, params, seed) -> Node3D (grounded, sized to the prop's footprint, variant picked by seed), EnvLibrary.scatter(kind, points, params) -> MultiMeshInstance3D. PropBuilder (table) delegates to it for any kind it has, with one line through the orchestrator. Downloads go in assets/hq/<source>/<id>/ with an asset.json sidecar, inside the stream's disk budget, and only while C: has 25 GB or more free."
+  },
+  {
+   "id": "env_buildings",
+   "what": "Building exteriors and architecture for every map and the overland (owner, 2026-12-06 ~03:40): cottages, barns, halls, towers, palisades and gates, bridges, docks, wells, walls, ruins (pillars, arches, broken columns, rubble), with many variants and high-quality materials",
+   "owns": [
+    "game/env/buildings/**",
+    "game/env/data/buildings.json",
+    "tests/unit/test_env_buildings*.gd"
+   ],
+   "note": "Helper of the orchestrator. Disk budget 1.5 GB of new downloads. Shared contract: game/env/env_library.gd (class EnvLibrary, owned by env_nature) loads every game/env/data/*.json catalog: {\"kinds\": {kind: {\"category\", \"variants\": [{\"scene\": res path, \"scale\", \"footprint_m\": [x, z], \"y_offset\", \"collision\": box|none, \"lod\"}], \"wind\": bool}}}. API: EnvLibrary.has(kind), EnvLibrary.build(kind, params, seed) -> Node3D (grounded, sized to the prop's footprint, variant picked by seed), EnvLibrary.scatter(kind, points, params) -> MultiMeshInstance3D. PropBuilder (table) delegates to it for any kind it has, with one line through the orchestrator. Downloads go in assets/hq/<source>/<id>/ with an asset.json sidecar, inside the stream's disk budget, and only while C: has 25 GB or more free."
+  },
+  {
+   "id": "env_props",
+   "what": "Props and furniture at the best quality (owner, 2026-12-06 ~03:40): the table's 131 prop kinds (crates, barrels, chests, tables, chairs, beds, shelves, tavern and dungeon dressing, camp gear) replaced by detailed models with variants, first the ones days 1-3 maps use",
+   "owns": [
+    "game/env/props/**",
+    "game/env/data/props.json",
+    "tests/unit/test_env_props*.gd"
+   ],
+   "note": "Helper of the orchestrator. Disk budget 2 GB of new downloads; small props use 2K textures (mid-ground rule), large or close-up ones 4K. Shared contract: game/env/env_library.gd (class EnvLibrary, owned by env_nature) loads every game/env/data/*.json catalog: {\"kinds\": {kind: {\"category\", \"variants\": [{\"scene\": res path, \"scale\", \"footprint_m\": [x, z], \"y_offset\", \"collision\": box|none, \"lod\"}], \"wind\": bool}}}. API: EnvLibrary.has(kind), EnvLibrary.build(kind, params, seed) -> Node3D (grounded, sized to the prop's footprint, variant picked by seed), EnvLibrary.scatter(kind, points, params) -> MultiMeshInstance3D. PropBuilder (table) delegates to it for any kind it has, with one line through the orchestrator. Downloads go in assets/hq/<source>/<id>/ with an asset.json sidecar, inside the stream's disk budget, and only while C: has 25 GB or more free."
+  },
+  {
+   "id": "ux",
+   "what": "User-friendliness and quality of life (owner, 2026-12-06 ~03:20): the searchable Help bar (hundreds of how-to guides for players and the DM), the categorized DM action tree, contextual guidance when someone is lost, tooltips on everything, and UX audits of every screen",
+   "owns": [
+    "ui/help/** (HelpBar, help guides viewer, ActionCatalog, Coach)",
+    "content/help/** (help topics, guides, tooltip texts)",
+    "ui/widgets/{help_bar,action_tree,coach_ribbon}*.gd",
+    "tests/unit/test_{help,action_catalog,coach,tooltips,ux}*.gd",
+    "docs/qa/ux/**",
+    "tooltip_text-only edits in any ui/** or game/** UI file (re-read the file right before each edit; never any other change in another stream's file)"
+   ],
+   "note": "Helper of the orchestrator. Every stream registers its actions in ActionCatalog (category path, label, tooltip, keywords, roles, callable) with one line per action; the DM action tree and the Help bar's \"Do it\" buttons read the catalog. Changes beyond tooltips in other streams' files are tickets through the orchestrator."
+  },
+  {
+   "id": "perf",
+   "what": "Optimization for a smooth, lag-free table that still looks very good (owner 2026-12-06 ~02:50): CPU budgets for 8-core / up to 16-thread PCs (engine thread settings, WorkerThreadPool jobs, threaded loading, physics and navigation off the main thread), GPU and VRAM budgets for 8 GB cards, the Godot Graphics Field Manual's optimization entries, measured before and after",
+   "owns": [
+    "tools/perf/**",
+    "tests/perf/**",
+    "tests/unit/test_perf*.gd",
+    "docs/data/perf_budget.json",
+    "docs/qa/perf/**",
+    "assets/characters/**/*.import (VRAM compression of hero textures only)",
+    "assets/hq/**/*.import and world/**/*.import (import settings only, per asset_quality.json; the folders and sidecars stay with whoever downloaded them)"
+   ],
+   "note": "Helper of the orchestrator. Started 2026-12-06 ~02:55. project.godot changes go through the orchestrator as exact lines. Changes in other streams' files are written as tickets (file, line, change, measured gain) and sent to the orchestrator, who routes them; a stream with no open P0 work applies them."
+  },
+  {
    "id": "sheet_ui",
    "what": "The party list and character sheet screens: high quality, informative, accurate, every field editable (DM all, players their own), live-updating, XP bar with DM-awarded XP, themed with subtle effects",
    "owns": [
@@ -309,6 +401,21 @@
  ],
  "testing": "Never run Godot against the shared folder while others work: use tools/dev/mirror_test.sh <name> (a private copy with its own .godot cache).",
  "shared_folders": {
-  "assets/hq/": "Each <source>/<id>/ folder belongs to the stream that downloaded it, with its asset.json sidecar; manifest.json is generated by tools/qa (QA session)."
- }
+  "assets/hq/": "Each <source>/<id>/ folder belongs to the stream that downloaded it, with its asset.json sidecar; manifest.json is generated by tools/qa (QA session).",
+  "docs/qa/handoff": "docs/qa/handoff/<stream>.md (story items: campaign/plan/handoff/<stream>.md): each stream writes only its own file, at the 08:00 stop and whenever it pauses (format: docs/data/phases_11_15.json handoff_file_format); the orchestrator keeps docs/qa/handoff/INDEX.md."
+ },
+ "temporary_claims": [
+  {
+   "who": "ui_shell (Secondary Helper session local_b6115184)",
+   "from": "2026-12-06 03:58",
+   "until": "2026-12-06 05:40",
+   "why": "owner request: Delete removes the selected token, prop or trap with an Undo toast; Undo/Redo buttons; 25 steps back and forward",
+   "files": [
+    "game/table/table_controller.gd (delete and undo input handling only)",
+    "ui/screens/table/table_toolbar.gd (undo/redo buttons)",
+    "game/table/table_link.gd (undo/redo labels for the practice store, if missing)"
+   ],
+   "rule": "re-read each file right before every edit; small targeted edits; the owner of the file avoids those functions until the claim ends. core/state/state_store.gd (UNDO_DEPTH 25) is applied by phase1, not by the claimant."
+  }
+ ]
 }

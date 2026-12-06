@@ -149,7 +149,12 @@ static func allows(rule: Variant, v: Dictionary, state: Dictionary = {}, own_id:
 func project_state(state: Dictionary, v: Dictionary) -> Dictionary:
 	if is_dm(v):
 		return state.duplicate(true)
-	var projected: Variant = _project(state, v, state)
+	# The generic rules only where no module projects: walking (and copying) a subtree a module replaces
+	# anyway was half of a player snapshot's cost (16 of 32 ms in the stress census).
+	var covered: Dictionary[String, bool] = {}
+	for p in projectors:
+		covered[String(p["root"])] = true
+	var projected: Variant = _project_around(state, v, state, covered, "")
 	var out: Dictionary = projected if projected is Dictionary else {}
 	for root: Variant in config.get("dm_only_roots", []):
 		out.erase(str(root))
@@ -161,10 +166,16 @@ func project_state(state: Dictionary, v: Dictionary) -> Dictionary:
 
 
 ## What a newly joined (or resyncing) person gets: their projection of the state, and the latest events
-## as they may see them. The DM gets the store's own snapshot.
+## as they may see them. The DM gets the whole state, with the latest dm_snapshot_history events (the
+## stress campaign: the store's own snapshot carries the session's whole history, which grows past the
+## 1 MiB message limit in a long evening).
 func snapshot_for(store: StateStore, v: Dictionary) -> Dictionary:
 	if is_dm(v):
-		return store.to_snapshot()
+		var dm_keep := int(config.get("dm_snapshot_history", 1000))
+		var evts: Array = []
+		for i in range(maxi(0, store.history.size() - dm_keep), store.history.size()):
+			evts.append(store.history[i].to_dict())
+		return {"state": store.state.duplicate(true), "last_seq": store.last_seq, "history": evts}
 	var keep := int(config.get("snapshot_history", 200))
 	var history: Array = []
 	var from := maxi(0, store.history.size() - keep)
@@ -214,6 +225,17 @@ func project_events(events: Array, v: Dictionary, state: Dictionary) -> Dictiona
 func project_event(e: Dictionary, v: Dictionary, state: Dictionary) -> Dictionary:
 	if is_dm(v):
 		return {"event": e, "resync": false}
+	var r := _project_event(e, v, state)
+	# A placeholder for the viewer's own command still carries its tx: that's how their PC knows the host
+	# ran it (ClientSession stops waiting for it). The tx is their own command id, so it tells them nothing.
+	var out: Dictionary = r["event"]
+	var who := str(e.get("actor", ""))
+	if out.get("type", "") == String(HIDDEN_EVENT) and not who.is_empty() and who == str(v.get("actor", "")):
+		out["tx"] = str(e.get("tx", ""))
+	return r
+
+
+func _project_event(e: Dictionary, v: Dictionary, state: Dictionary) -> Dictionary:
 	var type := StringName(str(e.get("type", "")))
 	var raw: Variant = e.get("payload", {})
 	var payload: Dictionary = raw if raw is Dictionary else {}
@@ -464,6 +486,38 @@ func _project(value: Variant, v: Dictionary, state: Dictionary) -> Variant:
 				out_a.append(pv)
 		return out_a
 	return value
+
+
+## _project() for a dictionary on the way down to the module roots: a subtree some module projects is left
+## out (its projector fills it in after), one that holds a module root further down is walked into, and
+## everything else gets the generic rules.
+func _project_around(d: Dictionary, v: Dictionary, state: Dictionary, covered: Dictionary[String, bool], prefix: String) -> Variant:
+	if d.has("vis") and not allows(d["vis"], v, state, str(d.get("id", ""))):
+		return _DROP
+	var fields: Dictionary = d["vis_fields"] if d.get("vis_fields") is Dictionary else {}
+	var out := {}
+	for k: Variant in d:
+		var name := str(k)
+		if name == "vis" or name == "vis_fields" or (fields.has(name) and not allows(fields[name], v, state, str(d.get("id", "")))):
+			continue
+		var path := name if prefix.is_empty() else prefix + "/" + name
+		if covered.has(path):
+			continue
+		var pv: Variant
+		if d[k] is Dictionary and _holds_root(covered, path):
+			pv = _project_around(d[k] as Dictionary, v, state, covered, path)
+		else:
+			pv = _project(d[k], v, state)
+		if not (pv is StringName and pv == _DROP):
+			out[k] = pv
+	return out
+
+
+static func _holds_root(covered: Dictionary[String, bool], path: String) -> bool:
+	for root: String in covered:
+		if root.begins_with(path + "/"):
+			return true
+	return false
 
 
 static func _set_path(root: Dictionary, path: String, value: Dictionary) -> void:

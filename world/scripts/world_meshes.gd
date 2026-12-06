@@ -60,6 +60,10 @@ static func material(name: String) -> Material:
 			m = sm
 		"water":
 			m = shader_material("res://world/shaders/waterfall.gdshader")
+		"river":
+			m = shader_material("res://world/shaders/river.gdshader")
+		"tall_grass":
+			m = shader_material("res://world/shaders/tall_grass.gdshader")
 		"bark":
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = Color(0.42, 0.27, 0.13)
@@ -132,6 +136,12 @@ static func get_mesh(kind: String) -> Mesh:
 			m = _crystal_cluster(rng, 1)
 		"path_tile":
 			m = WorldPrimitives.build("box")
+		"river":
+			m = WorldPrimitives.build("plane")
+		"tall_grass":
+			m = _tall_grass(rng)
+		"tall_grass_far":
+			m = _tall_grass(rng, 9, 2, 1.8)
 		"box", "cyl", "cone", "pyr", "prism", "sphere", "spire", "hull", "sail", "arch", "plane", "tent", "ring", "blade", "flagq", "ribbon", "dome", "wedge", "hex":
 			m = WorldPrimitives.build(kind)
 		_:
@@ -158,7 +168,46 @@ static func material_for(kind: String) -> Material:
 			return material("flag")
 		"ribbon":
 			return material("water")
+		"river":
+			return material("river")
+		"tall_grass", "tall_grass_far":
+			return material("tall_grass")
 	return material("building")
+
+
+## A clump of tall meadow grass, 1 m tall (instances scale it): 26 tapered blades from a 0.6 m tuft, arching
+## outward so a meadow reads as a thick sward from above as well as from the side. The far LOD
+## ("tall_grass_far") is 9 wider blades of 2 segments: the same clump's mass at an eighth of the triangles.
+## COLOR.a is the height along the blade (the shader's sway and shading), COLOR.rgb a per-blade tint.
+static func _tall_grass(rng: RandomNumberGenerator, blades: int = 26, segs: int = 3, widen: float = 1.0) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b: int in blades:
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * 0.3
+		var base := Vector3(cos(a) * r, 0.0, sin(a) * r)
+		var lean := Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(0.16, 0.5) + Vector3(rng.randf_range(-0.08, 0.08), 0.0, rng.randf_range(-0.08, 0.08))
+		var h := rng.randf_range(0.65, 1.0)
+		var w := rng.randf_range(0.05, 0.085) * widen
+		var face := Vector3(-sin(a + 0.6), 0.0, cos(a + 0.6))
+		var tint := Color(rng.randf_range(0.85, 1.1), rng.randf_range(0.88, 1.08), rng.randf_range(0.8, 1.0))
+		var prev_l := base - face * w
+		var prev_r := base + face * w
+		for k: int in range(1, segs + 1):
+			var f := float(k) / segs
+			var centre := base + lean * f * f + Vector3(0.0, h * f, 0.0)
+			var half := w * (1.0 - f * 0.92)
+			var nl := centre - face * half
+			var nr := centre + face * half
+			var n := face.cross(Vector3.UP).normalized()
+			var f0 := float(k - 1) / segs
+			for v: Array in [[prev_l, f0], [prev_r, f0], [nr, f], [prev_l, f0], [nr, f], [nl, f]]:
+				st.set_color(Color(tint.r, tint.g, tint.b, float(v[1])))
+				st.set_normal(n)
+				st.add_vertex(v[0] as Vector3)
+			prev_l = nl
+			prev_r = nr
+	return st.commit()
 
 
 # ------------------------------------------------------------------------------------------------ helpers

@@ -27,6 +27,9 @@ static func registry() -> ActionRegistry:
 	CombatModule.register(reg)
 	# Phase 7 world + Phase 9 overland travel: the party on the overland map (travel, pace, pings, DM reveals of places and routes).
 	OverlandModule.register(reg)
+	# DM powers: live world effects (synced casts), weather, time of day and the sky cycles, hazard zones, the enemy
+	# spawner. It acts on maps, tokens and combatants, so it registers last.
+	PowersModule.register(reg)
 	return reg
 
 
@@ -41,4 +44,5 @@ static func initial_state() -> Dictionary:
 	CharacterModule.initial(state)
 	CombatModule.initial(state)
 	OverlandModule.initial(state)
+	PowersModule.initial(state)
 	return state

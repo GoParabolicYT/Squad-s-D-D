@@ -688,7 +688,27 @@
         "sorcerer",
         "wizard"
       ],
-      "summary": "A willing creature's speed doubles, it gains +2 to AC and advantage on Dexterity saves, and it gets an extra action each turn (Attack with one weapon attack only, Dash, Disengage, Hide or Use an Object). When the spell ends, it can't move or take actions until after its next turn."
+      "summary": "A willing creature's speed doubles, it gains +2 to AC and advantage on Dexterity saves, and it gets an extra action each turn (Attack with one weapon attack only, Dash, Disengage, Hide or Use an Object). When the spell ends, it can't move or take actions until after its next turn.",
+      "effects": [
+        {
+          "target": "ac",
+          "op": "add",
+          "value": 2,
+          "stacking": "haste",
+          "text": "+2 AC, speed doubled, advantage on Dex saves, one extra action (concentration)."
+        },
+        {
+          "target": "speed",
+          "op": "mul",
+          "value": 2,
+          "text": "Speed doubled."
+        },
+        {
+          "target": "save.dex",
+          "op": "advantage",
+          "text": "Advantage on Dexterity saving throws."
+        }
+      ]
     },
     {
       "id": "hypnotic_pattern",

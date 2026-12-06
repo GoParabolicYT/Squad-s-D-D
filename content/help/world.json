@@ -1,0 +1,1560 @@
+{
+ "about": "Help topics: the world around the table (interiors and doors, overland travel, sky and weather, the DM's world powers, enemies). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+ "topics": [
+  {
+   "id": "world.open_door",
+   "title": "Open or close a door",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "open door",
+    "close door",
+    "door",
+    "double click door",
+    "shut door",
+    "go through door",
+    "doorway"
+   ],
+   "summary": "Double-click the door (with any tool), or stand next to it and press \"Open the door\" in your token's panel.",
+   "steps": [
+    "Rest the mouse on the door: it glows and says \"Door · double-click to open\".",
+    "Double-click it to open or close it.",
+    "Or click your token when it stands next to the door and press \"Open the door\" (\"Close the door\").",
+    "When you drag a path through an unlocked door, your hero opens it on the way."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "world.locked_door",
+    "table.wall_in_way"
+   ]
+  },
+  {
+   "id": "world.locked_door",
+   "title": "A door is locked",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "locked door",
+    "door won't open",
+    "it's locked",
+    "locked",
+    "key",
+    "pick lock",
+    "can't open door"
+   ],
+   "summary": "Locked doors say \"locked\" when you point at them; double-clicking one asks the DM to open it, and the DM decides.",
+   "steps": [
+    "Rest the mouse on the door: \"Door · locked\" means it is.",
+    "Double-click it: \"It's locked. You asked the DM to open it.\"",
+    "Or stand next to it and press \"Ask to open the door\" in your token's panel.",
+    "Tell the DM how you get in (a key, picking the lock, forcing it). If they allow it, it unlocks and opens."
+   ],
+   "where": "Game table ▸ board",
+   "tip": "\"Someone already asked the DM to open that door\" means a request is already waiting.",
+   "status": "ready",
+   "see_also": [
+    "world.knock",
+    "world.dm_door_requests"
+   ]
+  },
+  {
+   "id": "world.knock",
+   "title": "Knock, or ask to be let in",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "knock",
+    "knock on door",
+    "ask to enter",
+    "let me in",
+    "ring bell",
+    "call out",
+    "request entry"
+   ],
+   "summary": "There's no knock button: \"Ask to open the door\" sends the DM a request, and for a locked way into another place you tell the DM what you do.",
+   "steps": [
+    "For a door on the map: stand next to it and press \"Ask to open the door\" (or double-click it).",
+    "For a locked ring-and-sign way into another place: say in chat or voice that you knock.",
+    "The DM answers in the story, and opens or unlocks it if someone lets you in."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "world.locked_door",
+    "world.cant_go_through"
+   ]
+  },
+  {
+   "id": "world.dm_door_requests",
+   "title": "Answer a player who asks to open a door",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "door request",
+    "asks to open a door",
+    "allow door",
+    "unlock door",
+    "requests",
+    "deny door"
+   ],
+   "summary": "\"<player> asks to open a door\" appears under \"Requests\" in the Table panel; \"Allow\" unlocks and opens it, \"No\" leaves it shut.",
+   "steps": [
+    "Look under \"Requests\" in the \"Table\" panel on the left.",
+    "Read \"… asks to open a door\". Decide in the story (a check, a key, a knock answered).",
+    "Click \"Allow\" to unlock and open it, or \"No\"."
+   ],
+   "where": "Game table ▸ Table panel ▸ Requests",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "With the turns drawer open the Table panel is hidden: click \"Hide turns\" to see requests.",
+   "status": "ready",
+   "see_also": [
+    "table.approve_moves",
+    "table.dm_panel_missing"
+   ]
+  },
+  {
+   "id": "world.portal_rings",
+   "title": "What are the glowing rings with signs?",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "ring on floor",
+    "glowing circle",
+    "sign",
+    "portal",
+    "exit",
+    "way out",
+    "stairs marker",
+    "door marker",
+    "red ring"
+   ],
+   "summary": "They're ways to another place (a door, stairs, a ladder, a trapdoor, a gate); the sign says where each leads. Red means locked.",
+   "steps": [
+    "Look for a soft ring on the floor with a sign such as \"The door · to The Great Hall\".",
+    "Blue rings lead somewhere; red ones are locked (\"(locked)\"). The DM also sees hidden ones in violet.",
+    "Rest the mouse on one: it brightens and the sign grows.",
+    "You only see the ones in places your hero has seen."
+   ],
+   "where": "Game table ▸ board",
+   "status": "ready",
+   "see_also": [
+    "world.which_door_where",
+    "world.go_through"
+   ]
+  },
+  {
+   "id": "world.which_door_where",
+   "title": "Which door leads where?",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "where does this door go",
+    "which door",
+    "exit",
+    "destination",
+    "leads to",
+    "way out",
+    "where to"
+   ],
+   "summary": "Read the sign over the ring (\"The stairs · to The Tower: Upper\"), or click the ring for \"Leads to …\".",
+   "steps": [
+    "Rest the mouse on the ring: the sign grows, \"… · to <place>\".",
+    "Or click the ring with \"Select\": the panel says \"Leads to <place>\", plus \"· locked\" if it is.",
+    "\"to outside\" means out to the world map.",
+    "Ordinary doors in walls don't lead to another map; they just open into the next room."
+   ],
+   "where": "Game table ▸ board ▸ ring panel",
+   "status": "ready",
+   "see_also": [
+    "world.portal_rings",
+    "world.go_through"
+   ]
+  },
+  {
+   "id": "world.go_through",
+   "title": "Go through a door or stairs to another place",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "go through",
+    "enter building",
+    "leave building",
+    "go inside",
+    "exit room",
+    "change place",
+    "enter tavern",
+    "travel door"
+   ],
+   "summary": "Walk your hero up to the ring, then press \"Go through …\" in your token's panel (or click the ring for \"Go through: <names>\").",
+   "steps": [
+    "Move your hero to within about a square and a half of the ring.",
+    "Click your token: press \"Go through the door (to <place>)\".",
+    "Or click the ring itself and press \"Go through: <heroes>\" to take everyone of yours standing there.",
+    "A travelling screen covers the trip, then \"YOU ARE NOW IN\" names the new place."
+   ],
+   "where": "Game table ▸ token panel",
+   "show_me": {
+    "screen": "",
+    "control": "TokenActions"
+   },
+   "tip": "Everyone going through together has to start on the same side.",
+   "status": "ready",
+   "see_also": [
+    "world.cant_go_through",
+    "world.loading_screen",
+    "world.go_upstairs"
+   ]
+  },
+  {
+   "id": "world.go_upstairs",
+   "title": "Go upstairs or downstairs",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "upstairs",
+    "downstairs",
+    "stairs",
+    "ladder",
+    "trapdoor",
+    "next floor",
+    "cellar",
+    "climb",
+    "go up",
+    "go down"
+   ],
+   "summary": "Each floor is its own map; stairs, ladders and trapdoors are rings. Walk up to one and press \"Go through the stairs (to …)\".",
+   "steps": [
+    "Find the ring on the stairs, ladder or trapdoor; its sign names the floor it leads to.",
+    "Walk your hero next to it.",
+    "Click your token and press \"Go through …\" for that stair.",
+    "The new floor loads; take the matching stairs there to come back."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "world.go_through",
+    "world.which_door_where"
+   ]
+  },
+  {
+   "id": "world.cant_go_through",
+   "title": "Why can't I go through?",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "can't go through",
+    "can't enter",
+    "can't leave",
+    "door won't work",
+    "walk up first",
+    "one way",
+    "too far"
+   ],
+   "summary": "Read the message: you're too far, it's locked, it only goes one way, the hero isn't yours, or the party isn't there on the world map.",
+   "steps": [
+    "\"Walk up to … first\" or \"Walk a hero up to it first.\": stand within about a square and a half.",
+    "\"… is locked. Declare how you'll get through…\": tell the DM (a key, the lock, force).",
+    "\"That way only goes one way.\": find another way back.",
+    "\"You can only move the heroes you play.\" or \"Pick who goes through\": only heroes' minis can go.",
+    "\"The party isn't there on the world map. Travel there first.\": travel on the world map first."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "world.go_through",
+    "world.knock"
+   ]
+  },
+  {
+   "id": "world.dm_lock_portal",
+   "title": "Lock, unlock, hide or reveal a way to another place",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "lock portal",
+    "unlock",
+    "hide door",
+    "reveal door",
+    "secret passage",
+    "lock stairs",
+    "block exit"
+   ],
+   "summary": "Click the ring with \"Select\": the DM's panel adds \"Lock\" / \"Unlock\" and \"Hide\" / \"Reveal\".",
+   "steps": [
+    "Press 1 (\"Select\") and click the ring on the map.",
+    "Click \"Lock\" (it turns red for everyone) or \"Unlock\".",
+    "Click \"Hide\": players no longer see it (you see it in violet). \"Reveal\" shows it again.",
+    "You can always pass through, locked or not."
+   ],
+   "where": "Game table ▸ ring panel (right)",
+   "status": "ready",
+   "see_also": [
+    "world.portal_rings"
+   ]
+  },
+  {
+   "id": "world.load_interiors",
+   "title": "Load the interiors pack (buildings, floors, stairs)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "load interiors",
+    "interiors pack",
+    "buildings",
+    "floors",
+    "import interiors",
+    "interiors folder",
+    "index.json"
+   ],
+   "summary": "\"Load interiors\" in the Table panel builds every interior in your pack: each floor as a map, with its doors and stairs.",
+   "steps": [
+    "In the \"Table\" panel, click \"Load interiors\".",
+    "\"Interiors loaded: N maps.\" confirms it; the floors appear in the map list.",
+    "Loading again is safe: maps already on the table are skipped.",
+    "Greyed out? There's no pack on this PC: click \"Interiors folder…\" and pick the folder with index.json."
+   ],
+   "where": "Game table ▸ Table panel ▸ Load interiors",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "tip": "From the world map, \"Open map: <place>\" loads just the place near the party.",
+   "status": "ready",
+   "see_also": [
+    "world.open_place_map",
+    "table.switch_map"
+   ]
+  },
+  {
+   "id": "world.loading_screen",
+   "title": "Why do I see a loading screen?",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "loading screen",
+    "travelling to",
+    "entering",
+    "following turn",
+    "screen changed",
+    "loading",
+    "you are now in",
+    "why loading"
+   ],
+   "summary": "Your screen is moving to another place: a hero went through a door, the DM switched maps, or it's the turn of a hero somewhere else.",
+   "steps": [
+    "Read the small capitals: \"TRAVELLING TO\", \"ENTERING\", \"FOLLOWING <NAME>'S TURN\" or \"THE DM IS SHOWING YOU\".",
+    "Wait for the bar; click the tip card for another tip meanwhile.",
+    "It fades by itself, and \"YOU ARE NOW IN\" names the place for a few seconds.",
+    "Clicks don't reach the table while it's up."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "world.screen_jumped",
+    "world.players_different_places"
+   ]
+  },
+  {
+   "id": "world.screen_jumped",
+   "title": "Why did my screen jump to another place?",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "screen jumped",
+    "moved to another map",
+    "following turn",
+    "wrong place",
+    "not where my hero is",
+    "map changed"
+   ],
+   "summary": "The table follows whose turn it is: when the turn passes to a hero in another place, everyone's screen goes there.",
+   "steps": [
+    "Look for \"FOLLOWING <NAME>'S TURN\" on the travelling screen.",
+    "Watch and plan; when the turn comes back to a hero near you, the screen comes back too.",
+    "The DM switching maps also moves everyone (\"TRAVELLING TO\").",
+    "Places the DM keeps private aren't followed by players who aren't in them."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "world.players_different_places",
+    "world.stay_with_my_hero"
+   ]
+  },
+  {
+   "id": "world.players_different_places",
+   "title": "Players in different places: who sees what",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "split party",
+    "different places",
+    "different maps",
+    "separated",
+    "party split",
+    "who sees what",
+    "elsewhere"
+   ],
+   "summary": "Heroes can be in different places at once. With nobody's turn running, each player sees their own hero's place; on a turn, everyone sees that hero's place.",
+   "steps": [
+    "Outside a turn, your screen shows the place where your own hero stands.",
+    "When someone's turn starts, every screen goes to that hero's place (\"FOLLOWING … TURN\").",
+    "The DM's own screen shows the map picked in the map list, and also follows the turn.",
+    "A place the DM marks private is only shown to players whose heroes are in it."
+   ],
+   "where": "Game table",
+   "status": "ready",
+   "see_also": [
+    "world.screen_jumped",
+    "world.move_one_player"
+   ]
+  },
+  {
+   "id": "world.stay_with_my_hero",
+   "title": "Stay on my own hero's place instead of following the turn",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "stop following",
+    "opt out",
+    "stay here",
+    "don't follow turn",
+    "keep my view",
+    "follow setting"
+   ],
+   "summary": "A setting to stop following other heroes' turns is planned but not wired yet; meanwhile your screen comes back when the turn does.",
+   "steps": [
+    "For now, your screen follows the hero whose turn it is.",
+    "Use that time to plan your own turn in the turns drawer.",
+    "When the turn returns to you, your screen travels back to your hero."
+   ],
+   "where": "Game table",
+   "status": "coming",
+   "see_also": [
+    "world.screen_jumped"
+   ]
+  },
+  {
+   "id": "world.teleport_party",
+   "title": "Teleport the party (or one hero) to another place",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "teleport",
+    "move party",
+    "send players",
+    "move everyone",
+    "transport",
+    "teleport players",
+    "change location",
+    "send heroes"
+   ],
+   "summary": "A one-click \"send the heroes there\" button isn't built yet. For now: walk them through doors, pick a map to show, or drag minis on the same map.",
+   "steps": [
+    "Heroes change places through doors and stairs (\"Go through\"); you can always pass locked ones.",
+    "The map list in the Table panel shows everyone another map, but the minis stay where they were.",
+    "On the same map, drag any token anywhere: the DM's moves are never limited.",
+    "On the world map, \"Put the party at the ruler's end\" moves the banner at once.",
+    "The \"Teleport\" world power is only a flash of light; it doesn't move anyone."
+   ],
+   "where": "Game table ▸ Table panel",
+   "status": "coming",
+   "see_also": [
+    "world.go_through",
+    "table.switch_map",
+    "world.move_party_instantly",
+    "world.put_heroes_on_map"
+   ]
+  },
+  {
+   "id": "world.move_one_player",
+   "title": "Put one player on another map (split the party)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "split party",
+    "one player",
+    "send one hero",
+    "another map",
+    "separate player",
+    "move a player"
+   ],
+   "summary": "A split party already works: each hero's player sees the place their hero is in. Moving one hero straight to another map is coming.",
+   "steps": [
+    "Let the hero walk through a door or stairs: only they go, and their player follows them.",
+    "Other players stay with their own heroes when no one's turn is running.",
+    "\"See as\" in the Table panel previews what that player sees.",
+    "Sending a hero there directly, without a door, isn't in the menus yet."
+   ],
+   "where": "Game table",
+   "status": "coming",
+   "see_also": [
+    "world.players_different_places",
+    "world.teleport_party"
+   ]
+  },
+  {
+   "id": "world.put_heroes_on_map",
+   "title": "Put the party's heroes on a map",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "place heroes",
+    "party tokens",
+    "add players to map",
+    "player tokens",
+    "start position",
+    "heroes missing",
+    "spawn party"
+   ],
+   "summary": "A button to place the party's minis on a map isn't built yet; heroes come onto a map through its doors, or with a map that already holds their minis.",
+   "steps": [
+    "Heroes already on a map reach other places through doors and stairs.",
+    "The sample dungeon and scene files made with the heroes' minis bring them along.",
+    "Fights can put monsters on the map, but not heroes.",
+    "Meanwhile, pick a map that already holds their minis, and reveal it."
+   ],
+   "where": "Game table ▸ Table panel",
+   "status": "coming",
+   "see_also": [
+    "table.add_tokens",
+    "world.teleport_party"
+   ]
+  },
+  {
+   "id": "world.lift_carry",
+   "title": "Lift, carry, throw or drag things",
+   "roles": "both",
+   "category": "Interiors and doors",
+   "keywords": [
+    "lift",
+    "carry",
+    "pick up",
+    "throw",
+    "drag",
+    "push",
+    "move furniture",
+    "help lift",
+    "barrel"
+   ],
+   "summary": "Stand next to a prop and click your token: pick it from the list, then \"Lift\", \"Drag…\" or \"Help lift\". Carrying, you can \"Put it down\" or \"Throw it…\".",
+   "steps": [
+    "Walk your hero next to the thing (a crate, a barrel, a bench).",
+    "Click your token, choose the thing in the panel's list and press \"Lift\" or \"Drag…\" (then click where).",
+    "While carrying: \"Put it down\", or \"Throw it…\" and click the target.",
+    "\"Help lift\" makes your hero stand ready, adding their strength to a friend's next lift or drag."
+   ],
+   "where": "Game table ▸ token panel",
+   "show_me": {
+    "screen": "",
+    "control": "TokenActions"
+   },
+   "tip": "You can carry 15 × Strength lb, and lift or drag 30 × Strength, as in the rules.",
+   "status": "ready",
+   "see_also": [
+    "world.too_heavy",
+    "table.prop_weight"
+   ]
+  },
+  {
+   "id": "world.too_heavy",
+   "title": "\"Too heavy\" or \"won't budge\"",
+   "roles": "player",
+   "category": "Interiors and doors",
+   "keywords": [
+    "too heavy",
+    "won't budge",
+    "can't lift",
+    "can't move object",
+    "strength check",
+    "athletics"
+   ],
+   "summary": "It's beyond your hero's Strength, or it's part of the place. Get help, or make the Strength (Athletics) check the DM asks for.",
+   "steps": [
+    "\"… is just past what you can lift\": make a Strength (Athletics) check or get help; the DM decides.",
+    "\"… is far too heavy\": others press \"Help lift\" next to it first, then try again.",
+    "\"… won't budge: it's part of the place\": it's fixed, like a well or an altar.",
+    "\"Step up next to … first\" or \"already carrying something\": move closer, or put down what you hold."
+   ],
+   "where": "Game table ▸ token panel",
+   "status": "ready",
+   "see_also": [
+    "world.lift_carry"
+   ]
+  },
+  {
+   "id": "world.open_world_map",
+   "title": "Open the world map",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "world map",
+    "overland",
+    "travel map",
+    "where is the party",
+    "big map",
+    "region map",
+    "open map"
+   ],
+   "summary": "Click \"World\" at the top right of the table: the 3D world opens with the party's banner. \"Back\" returns to the table.",
+   "steps": [
+    "At the table, click \"World\" in the quick buttons at the top right.",
+    "The world opens on the party's banner; the tray at the bottom left names the region and the nearest place.",
+    "Measure and travel from there (see the other world map topics).",
+    "Click \"Back\" at the top to return to the table."
+   ],
+   "where": "Game table ▸ top right ▸ World",
+   "show_me": {
+    "screen": "overland"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.world_map_controls",
+    "world.measure_trip"
+   ]
+  },
+  {
+   "id": "world.world_map_controls",
+   "title": "Move around the world map and find the party",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "pan world map",
+    "zoom world",
+    "rotate world",
+    "find the party",
+    "lost on map",
+    "wasd world",
+    "camera world"
+   ],
+   "summary": "Drag to pan, right-drag to turn, wheel to zoom; W A S D pan (Shift for speed). \"Find the party\", F or Home brings you back to the banner.",
+   "steps": [
+    "Drag with the left button to pan, or use W A S D or the arrow keys (hold Shift to go faster).",
+    "Right-drag to turn the view; Q and E turn it while held.",
+    "Scroll the wheel to zoom in and out.",
+    "Lost? Click \"Find the party\", or press F or Home."
+   ],
+   "where": "World map",
+   "show_me": {
+    "screen": "overland"
+   },
+   "keys": "W A S D, F, Home",
+   "tip": "The hint at the bottom right lists the mouse controls.",
+   "status": "ready",
+   "see_also": [
+    "world.world_map_marks",
+    "world.atlas"
+   ]
+  },
+  {
+   "id": "world.world_map_marks",
+   "title": "What the banner, pins and lines on the world map mean",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "banner",
+    "flag",
+    "pins",
+    "red pin",
+    "blue pin",
+    "trail",
+    "gold line",
+    "markers",
+    "legend"
+   ],
+   "summary": "The flag on a bronze base is the party; the dotted orange line is where it has been; the gold line is your ruler; red pins are the DM's pings, blue ones players'.",
+   "steps": [
+    "The party: a small flag on a bronze base (it grows as you zoom out, so it stays visible).",
+    "The orange trail behind it: the road already travelled.",
+    "The gold line and pin: the trip you're measuring.",
+    "Pins: red from the DM, blue from players."
+   ],
+   "where": "World map",
+   "status": "ready",
+   "see_also": [
+    "world.world_pings",
+    "world.measure_trip"
+   ]
+  },
+  {
+   "id": "world.atlas",
+   "title": "Open the painted atlas (Tab)",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "atlas",
+    "2d map",
+    "paper map",
+    "tab",
+    "painted map",
+    "whole world",
+    "flat map"
+   ],
+   "summary": "Press Tab or click \"Map  (Tab)\" for the painted map of the world, with the party, pins and ruler on it; Tab or Esc closes it.",
+   "steps": [
+    "On the world map, press Tab or click \"Map  (Tab)\" at the top.",
+    "Click on the atlas to measure a trip; Shift+click adds a stop; Ctrl+click pings.",
+    "Press Tab again (or Esc) to go back to the 3D view."
+   ],
+   "where": "World map ▸ Map (Tab)",
+   "show_me": {
+    "screen": "overland",
+    "control": "Atlas"
+   },
+   "keys": "Tab",
+   "status": "ready",
+   "see_also": [
+    "world.measure_trip"
+   ]
+  },
+  {
+   "id": "world.measure_trip",
+   "title": "Measure a trip: how far and how many days",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "measure",
+    "how far",
+    "distance",
+    "how long",
+    "days travel",
+    "miles",
+    "ruler world",
+    "route",
+    "where to"
+   ],
+   "summary": "Click a spot on the world map (or pick one in \"Where to?\"): a gold line runs from the party, following known roads, with miles and days.",
+   "steps": [
+    "Click where you want to go; it snaps to a nearby place. Or open \"Where to? Pick a place\" (nearest first).",
+    "Read the gold line in the tray: miles, days and the road it follows.",
+    "Shift+click adds another stop; untick \"Follow roads\" for a straight line.",
+    "\"Clear ruler\" (or Esc) removes it."
+   ],
+   "where": "World map ▸ Travel tray",
+   "show_me": {
+    "screen": "overland",
+    "control": "Destination"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.travel_there",
+    "world.pace_hours"
+   ]
+  },
+  {
+   "id": "world.travel_there",
+   "title": "Travel there",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "travel",
+    "journey",
+    "go there",
+    "march",
+    "move party",
+    "set off",
+    "travel there",
+    "walk to town"
+   ],
+   "summary": "Measure the trip, then click \"Travel there\": the banner marches the way, days pass on the calendar and food is eaten.",
+   "steps": [
+    "Measure the way first (click the map, or pick a place in \"Where to?\").",
+    "Check the pace and the hours a day.",
+    "Click \"Travel there\". The banner walks the road on every screen.",
+    "Read the journey report in the tray: arrival, food, and any halt on the road."
+   ],
+   "where": "World map ▸ Travel tray ▸ Travel there",
+   "status": "ready",
+   "see_also": [
+    "world.cant_travel",
+    "world.journey_report",
+    "world.pace_hours"
+   ]
+  },
+  {
+   "id": "world.cant_travel",
+   "title": "Why can't I press \"Travel there\"?",
+   "roles": "player",
+   "category": "Overland travel",
+   "keywords": [
+    "can't travel",
+    "travel greyed",
+    "only dm moves party",
+    "pace disabled",
+    "can't move party"
+   ],
+   "summary": "Either there's no trip measured yet, or only the DM moves the party (\"Only the DM moves the party. The DM can let players travel.\").",
+   "steps": [
+    "Click the map first: \"Travel there\" needs a measured trip.",
+    "Rest the mouse on the button: if it says only the DM moves the party, ask the DM.",
+    "The DM can tick \"Players may move the party\" to let you travel and set the pace."
+   ],
+   "where": "World map ▸ Travel tray",
+   "status": "ready",
+   "see_also": [
+    "world.let_players_travel",
+    "world.measure_trip"
+   ]
+  },
+  {
+   "id": "world.pace_hours",
+   "title": "Set the travel pace and hours a day (forced march)",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "pace",
+    "slow",
+    "fast",
+    "normal pace",
+    "forced march",
+    "hours a day",
+    "miles per day",
+    "stealthy travel"
+   ],
+   "summary": "\"Pace\" is Slow, Normal or Fast (18, 24, 30 miles a day); more than \"8 hours a day\" is a forced march with Con saves.",
+   "steps": [
+    "Pick \"Slow\", \"Normal\" or \"Fast\" next to \"Pace\". Fast: -5 passive Perception; slow: you can move stealthily.",
+    "Pick the hours a day: 8 is a normal day's march.",
+    "9 to 12 hours is a forced march: each extra hour, a Con save (DC 10 + 1 per extra hour) or exhaustion.",
+    "The trip line updates its days as you change them."
+   ],
+   "where": "World map ▸ Travel tray ▸ Pace",
+   "show_me": {
+    "screen": "overland",
+    "control": "Pace"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.travel_there",
+    "world.journey_report"
+   ]
+  },
+  {
+   "id": "world.journey_report",
+   "title": "Read the journey report",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "journey report",
+    "arrived",
+    "march halted",
+    "rations eaten",
+    "forced march saves",
+    "encounter on road",
+    "travel result"
+   ],
+   "summary": "After a trip, the tray says if the party arrived or halted, how long it took, the food eaten and any forced-march saves.",
+   "steps": [
+    "Look at the bottom of the Travel tray after the banner stops.",
+    "\"Arrived: …\" or \"The march halted on day N…\" (the DM's encounter check hit).",
+    "Food lines say what was eaten and who went short.",
+    "The DM also sees the encounter rolls and quick \"+1 exhaustion: <hero>\" buttons."
+   ],
+   "where": "World map ▸ Travel tray",
+   "status": "ready",
+   "see_also": [
+    "world.road_encounters",
+    "world.food_rations"
+   ]
+  },
+  {
+   "id": "world.world_pings",
+   "title": "Ping the world map",
+   "roles": "both",
+   "category": "Overland travel",
+   "keywords": [
+    "ping world",
+    "mark world map",
+    "pin",
+    "point on map",
+    "ctrl click",
+    "clear pings"
+   ],
+   "summary": "Ctrl+click a spot (or click \"Ping\", then the spot) to drop a pin everyone sees; \"Clear my pings\" removes yours.",
+   "steps": [
+    "Hold Ctrl and click the spot, or click \"Ping\" and then the spot.",
+    "Your pin appears on every screen (blue for players, red for the DM).",
+    "Click \"Clear my pings\" to remove the ones you placed."
+   ],
+   "where": "World map ▸ Travel tray ▸ Ping",
+   "keys": "Ctrl+click",
+   "tip": "You can keep up to 24 pins at once.",
+   "status": "ready",
+   "see_also": [
+    "world.world_map_marks"
+   ]
+  },
+  {
+   "id": "world.let_players_travel",
+   "title": "Let the players move the party themselves",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "players move party",
+    "let players travel",
+    "player travel",
+    "allow travel",
+    "pace control"
+   ],
+   "summary": "Tick \"Players may move the party\" in the DM tray: players can then set the pace and press \"Travel there\".",
+   "steps": [
+    "On the world map, find the \"DM\" tray at the bottom right.",
+    "Tick \"Players may move the party\".",
+    "You still see every encounter roll; untick it to take the reins back."
+   ],
+   "where": "World map ▸ DM tray",
+   "show_me": {
+    "screen": "overland",
+    "control": "DmTray"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.cant_travel"
+   ]
+  },
+  {
+   "id": "world.dm_reveal_places",
+   "title": "Reveal hidden places and roads to the players",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "reveal place",
+    "hidden location",
+    "secret place",
+    "reveal road",
+    "show on map",
+    "discover",
+    "hide again"
+   ],
+   "summary": "In the DM tray, pick a hidden place or road and click \"Reveal\" (\"Hide again\" takes it back); \"Reveal what the party knows\" shows all known ones.",
+   "steps": [
+    "Open the drop-down in the \"DM\" tray: your campaign's hidden places and \"Route: …\" roads.",
+    "Pick one and click \"Reveal\": players now see it on their maps.",
+    "Click \"Hide again\" to take it away.",
+    "\"Reveal what the party knows\" shows every place marked as known (Undo hides them)."
+   ],
+   "where": "World map ▸ DM tray ▸ Reveal",
+   "show_me": {
+    "screen": "overland",
+    "control": "DmTray"
+   },
+   "tip": "The first time you open a table's world map, the known places are revealed once by themselves.",
+   "status": "ready",
+   "see_also": [
+    "world.measure_trip"
+   ]
+  },
+  {
+   "id": "world.road_encounters",
+   "title": "Set how often the road brings encounters",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "random encounters",
+    "road encounters",
+    "encounter check",
+    "ambush on road",
+    "wandering monsters",
+    "travel encounters"
+   ],
+   "summary": "Pick \"No road encounters\", \"rare (20)\", \"normal (18+)\" or \"often (15+)\" in the DM tray; a secret d20 a day can halt the march.",
+   "steps": [
+    "In the \"DM\" tray, open the encounter drop-down.",
+    "Pick how often: a secret d20 each day on the road hits on that number or more.",
+    "A hit halts the march where it happens; only you see the rolls in the report.",
+    "\"Open the road map\" then puts the road's battle map on the table."
+   ],
+   "where": "World map ▸ DM tray ▸ encounters",
+   "show_me": {
+    "screen": "overland",
+    "control": "Encounters"
+   },
+   "status": "ready",
+   "see_also": [
+    "world.journey_report",
+    "world.open_place_map"
+   ]
+  },
+  {
+   "id": "world.food_rations",
+   "title": "Count the party's food (rations)",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "rations",
+    "food",
+    "supplies",
+    "travellers",
+    "starving",
+    "eat",
+    "provisions"
+   ],
+   "summary": "Set \"Rations\" (days of food in all) and \"Travellers\" in the DM tray and press \"Set\"; each day on the road eats one per traveller.",
+   "steps": [
+    "In the \"DM\" tray, type the total days of food in \"Rations\" (-1 stops counting).",
+    "Type how many eat in \"Travellers\" and press \"Set\".",
+    "The Travel tray shows \"Food: N rations for N travellers (about N days)\".",
+    "Going short is reported after the trip, with quick exhaustion buttons."
+   ],
+   "where": "World map ▸ DM tray ▸ Rations",
+   "status": "ready",
+   "see_also": [
+    "world.journey_report"
+   ]
+  },
+  {
+   "id": "world.move_party_instantly",
+   "title": "Move the party's banner without travel time",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "move banner",
+    "teleport party world",
+    "set party position",
+    "start somewhere",
+    "place party",
+    "jump party"
+   ],
+   "summary": "Click the world map where the party should be, then \"Put the party at the ruler's end\": no days pass and no food is eaten.",
+   "steps": [
+    "Click the spot (or pick a place in \"Where to?\") so the ruler ends there.",
+    "In the \"DM\" tray, click \"Put the party at the ruler's end\".",
+    "The banner jumps there on every screen. Undo puts it back."
+   ],
+   "where": "World map ▸ DM tray",
+   "show_me": {
+    "screen": "overland",
+    "control": "DmTray"
+   },
+   "tip": "Good for starting a session somewhere new.",
+   "status": "ready",
+   "see_also": [
+    "world.teleport_party"
+   ]
+  },
+  {
+   "id": "world.open_place_map",
+   "title": "Open a place's battle map from the world map",
+   "roles": "dm",
+   "category": "Overland travel",
+   "keywords": [
+    "open place map",
+    "battle map from world",
+    "enter town",
+    "load place",
+    "open map button",
+    "road map"
+   ],
+   "summary": "Near a place, the DM tray offers \"Open map: <place>\": it puts that place's maps on the table and shows the first to everyone.",
+   "steps": [
+    "Bring the party near a place on the world map.",
+    "In the \"DM\" tray, click \"Open map: <place>\" (from your interiors pack).",
+    "Lantern goes back to the table and shows that map to everyone.",
+    "After a halted march, \"Open the road map\" does the same for the road."
+   ],
+   "where": "World map ▸ DM tray",
+   "show_me": {
+    "screen": "overland",
+    "control": "PlaceMaps"
+   },
+   "tip": "\"Open a table first\" means you're on a practice map: host a table.",
+   "status": "ready",
+   "see_also": [
+    "world.load_interiors",
+    "world.put_heroes_on_map"
+   ]
+  },
+  {
+   "id": "world.find_time_of_day",
+   "title": "Where do I change the time of day?",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "time of day",
+    "make it night",
+    "day",
+    "dusk",
+    "dawn",
+    "night scene",
+    "change time",
+    "lighting"
+   ],
+   "summary": "On a battle map: Table panel ▸ \"Light and time of day\", or \"✦  World powers\" ▸ \"Sky\" ▸ Light. On the world map, the sky follows the calendar clock.",
+   "steps": [
+    "Battle map: in the \"Table\" panel, pick the look (Night Moon, Golden Hour…) and Bright, Dim or Dark.",
+    "Or open \"✦  World powers\" ▸ \"Sky\", pick a Light such as \"Moonlit night\" and click \"Change the light\".",
+    "World map: move the calendar on (Command Center ▸ Calendar, or travel) and the sky follows.",
+    "Remember Bright, Dim or Dark is what decides who can see in the dark."
+   ],
+   "where": "Game table ▸ Table panel ▸ Light and time of day",
+   "show_me": {
+    "screen": "",
+    "control": "DmTable"
+   },
+   "status": "ready",
+   "see_also": [
+    "table.time_of_day_light",
+    "world.change_light",
+    "world.world_map_sky"
+   ]
+  },
+  {
+   "id": "world.change_weather",
+   "title": "Change the weather",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "weather",
+    "rain",
+    "snow",
+    "storm",
+    "fog",
+    "blizzard",
+    "lightning",
+    "ash",
+    "make it rain"
+   ],
+   "summary": "\"✦  World powers\" ▸ \"Sky\": pick the weather, its strength and wind, tick lightning if you like, then \"Change the weather\".",
+   "steps": [
+    "Click \"✦  World powers\" at the top right and open the \"Sky\" tab.",
+    "Pick the weather: Rain, Thunderstorm, Snow, Blizzard, Thick fog, Falling ash, Fireflies and more.",
+    "Set \"Strength\" and \"Wind\"; tick \"Lightning now and then\" for distant strikes.",
+    "Click \"Change the weather\": everyone sees it at once. Ctrl+Z puts it back."
+   ],
+   "where": "Game table ▸ World powers ▸ Sky",
+   "show_me": {
+    "screen": "",
+    "control": "PowersButton"
+   },
+   "tip": "Weather belongs to the map you're showing; each map keeps its own.",
+   "status": "ready",
+   "see_also": [
+    "world.clear_weather",
+    "world.weather_cycle"
+   ]
+  },
+  {
+   "id": "world.change_light",
+   "title": "Change the light, tint or darkness with World powers",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "tint",
+    "blood moon",
+    "darkness",
+    "eerie light",
+    "change light",
+    "colour scene",
+    "darken"
+   ],
+   "summary": "In \"World powers\" ▸ \"Sky\", pick a Light, a \"Tint\" (Blood moon, Eerie blue…) and \"Darkness\", then \"Change the light\".",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Sky\".",
+    "Under \"Light\", pick a time of day, or \"Keep the time of day\".",
+    "Pick a \"Tint\" and drag \"Darkness\" to set the mood.",
+    "Click \"Change the light\". Everyone's view changes at once."
+   ],
+   "where": "Game table ▸ World powers ▸ Sky ▸ Light",
+   "show_me": {
+    "screen": "",
+    "control": "PowersButton"
+   },
+   "tip": "Tint and darkness set the mood; who can see in the dark still follows Bright, Dim or Dark in the Table panel.",
+   "status": "ready",
+   "see_also": [
+    "world.clear_weather",
+    "table.time_of_day_light"
+   ]
+  },
+  {
+   "id": "world.clear_weather",
+   "title": "Clear the weather, tint and darkness",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "clear weather",
+    "stop rain",
+    "reset sky",
+    "remove tint",
+    "sunny again",
+    "clear sky"
+   ],
+   "summary": "\"Clear weather, tint and darkness\" on the Sky tab takes your effects away; the time of day stays as it is.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Sky\".",
+    "Click \"Clear weather, tint and darkness\": \"The sky clears.\"",
+    "To change the time of day too, pick a new Light and click \"Change the light\"."
+   ],
+   "where": "Game table ▸ World powers ▸ Sky",
+   "status": "ready",
+   "see_also": [
+    "world.change_weather",
+    "world.change_light"
+   ]
+  },
+  {
+   "id": "world.world_map_sky",
+   "title": "Day and night on the world map",
+   "roles": "both",
+   "category": "Sky and weather",
+   "keywords": [
+    "night on world map",
+    "day night world",
+    "moon",
+    "sky",
+    "calendar time",
+    "dusk",
+    "clock"
+   ],
+   "summary": "The world map's sky follows the table's calendar: day, dusk, moonlit night (about 9 pm to 4:30 am) and dawn.",
+   "steps": [
+    "Open the world map: the sky shows the current hour of the calendar.",
+    "Travelling moves the clock on, so long trips can end at night.",
+    "The DM moves time with the Calendar buttons (+10 min, +1 hour, Short rest, Long rest, +1 day)."
+   ],
+   "where": "World map",
+   "status": "ready",
+   "see_also": [
+    "world.day_night_cycle",
+    "world.travel_there"
+   ]
+  },
+  {
+   "id": "world.day_night_cycle",
+   "title": "Have day and night change by themselves on battle maps",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "day night cycle",
+    "automatic time",
+    "time passes",
+    "sun moves",
+    "cycle",
+    "auto night"
+   ],
+   "summary": "Battle maps don't follow the clock yet: the DM sets each map's time of day by hand. The world map already follows the calendar.",
+   "steps": [
+    "Set a map's look in the Table panel under \"Light and time of day\" when time moves on.",
+    "Remember to switch Bright, Dim or Dark too, so sight matches the hour.",
+    "On the world map, day and night already follow the calendar clock."
+   ],
+   "where": "Game table ▸ Table panel ▸ Light and time of day",
+   "status": "coming",
+   "see_also": [
+    "world.find_time_of_day",
+    "world.world_map_sky"
+   ]
+  },
+  {
+   "id": "world.weather_cycle",
+   "title": "Have the weather change by itself",
+   "roles": "dm",
+   "category": "Sky and weather",
+   "keywords": [
+    "weather cycle",
+    "random weather",
+    "weather changes",
+    "automatic weather",
+    "seasons"
+   ],
+   "summary": "Weather that shifts on its own isn't built yet; set it by hand on the World powers Sky tab when you want a change.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Sky\".",
+    "Pick the new weather and click \"Change the weather\" when the story calls for it.",
+    "\"Clear weather, tint and darkness\" goes back to the map's own sky."
+   ],
+   "where": "Game table ▸ World powers ▸ Sky",
+   "status": "coming",
+   "see_also": [
+    "world.change_weather"
+   ]
+  },
+  {
+   "id": "world.open_powers",
+   "title": "Open the DM's World powers",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "world powers",
+    "dm powers",
+    "god mode",
+    "effects",
+    "spells for dm",
+    "powers button",
+    "drawer"
+   ],
+   "summary": "Click \"✦  World powers\" at the top right of the table: a drawer opens with Powers, Sky, Zones and Enemies tabs.",
+   "steps": [
+    "At the table, click \"✦  World powers\" (top right, under the quick buttons).",
+    "Use the tabs: \"Powers\" (blasts and events), \"Sky\" (weather and light), \"Zones\", \"Enemies\".",
+    "Click the button again to close the drawer.",
+    "Everything here happens live on every player's screen."
+   ],
+   "where": "Game table ▸ World powers",
+   "show_me": {
+    "screen": "",
+    "control": "PowersButton"
+   },
+   "tip": "Only the DM sees the button. Messages appear at the bottom of the drawer.",
+   "status": "ready",
+   "see_also": [
+    "world.unleash_power",
+    "world.change_weather",
+    "world.place_monsters"
+   ]
+  },
+  {
+   "id": "world.unleash_power",
+   "title": "Unleash a power (fireball, lightning, earthquake…)",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "fireball",
+    "lightning",
+    "earthquake",
+    "blast",
+    "spell effect",
+    "explosion",
+    "meteor",
+    "cast effect"
+   ],
+   "summary": "On the Powers tab, pick a group, click a power, then click the map where it happens; every screen plays it.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Powers\" and pick a group such as \"Fire & blasts\".",
+    "Set \"Size\" in feet, then click a power such as \"Explosion\": \"Click where the Explosion happens\".",
+    "Click the spot. Aimed ones (Fireball, Lightning bolt) start from the selected token, or ask where from.",
+    "World events and earthquakes cover the whole map at once. A blast can't be undone: it happened."
+   ],
+   "where": "Game table ▸ World powers ▸ Powers",
+   "status": "ready",
+   "see_also": [
+    "world.try_power_quietly",
+    "world.power_saves"
+   ]
+  },
+  {
+   "id": "world.try_power_quietly",
+   "title": "Try a power where only you see it",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "preview power",
+    "test effect",
+    "only i see",
+    "try it out",
+    "private effect",
+    "rehearse"
+   ],
+   "summary": "Tick \"Only I see it (try it out)\" on the Powers tab before casting: it plays on your screen only.",
+   "steps": [
+    "On the \"Powers\" tab, tick \"Only I see it (try it out)\".",
+    "Cast the power as usual and watch how it looks.",
+    "Untick it before you cast it for real."
+   ],
+   "where": "Game table ▸ World powers ▸ Powers",
+   "status": "ready",
+   "see_also": [
+    "world.unleash_power"
+   ]
+  },
+  {
+   "id": "world.power_saves",
+   "title": "Ask the heroes caught in a power for a save",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "saving throw",
+    "dex save",
+    "aoe save",
+    "roll call",
+    "caught in blast",
+    "aftermath"
+   ],
+   "summary": "With \"Ask the heroes caught in it for a save\" ticked, every hero standing in the area gets the power's suggested save and DC.",
+   "steps": [
+    "On the \"Powers\" tab, keep \"Ask the heroes caught in it for a save\" ticked.",
+    "Rest the mouse on a power to read its suggested save, such as Dex save DC 15.",
+    "Cast it: heroes inside are asked to roll. Aimed powers (Fireball, cones) don't ask: call for saves yourself.",
+    "\"Leave the aftermath\" also lays what it leaves behind (burning ground, ice, rubble) as a zone."
+   ],
+   "where": "Game table ▸ World powers ▸ Powers",
+   "status": "ready",
+   "see_also": [
+    "world.unleash_power",
+    "world.place_zone"
+   ]
+  },
+  {
+   "id": "world.place_zone",
+   "title": "Lay a lingering zone (fire, darkness, fog, ice…)",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "zone",
+    "area effect",
+    "wildfire",
+    "magical darkness",
+    "poison cloud",
+    "ice",
+    "webs",
+    "hazard",
+    "lingering"
+   ],
+   "summary": "On the Zones tab, pick a kind and radius, click \"Place a zone…\", then click its centre on the map.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Zones\" and pick a kind: Wildfire, Magical darkness, Fog bank, Ice, Webs…",
+    "Set the \"Radius\"; tick \"Hidden (a trap only you see)\" to keep it from the players.",
+    "Click \"Place a zone…\" and click its centre.",
+    "Wildfire and burning ground become real table fire. Other zones show the area; you apply their rules."
+   ],
+   "where": "Game table ▸ World powers ▸ Zones",
+   "status": "ready",
+   "see_also": [
+    "world.manage_zones",
+    "table.spread_fire"
+   ]
+  },
+  {
+   "id": "world.manage_zones",
+   "title": "Reveal, hide or remove zones",
+   "roles": "dm",
+   "category": "World powers",
+   "keywords": [
+    "remove zone",
+    "clear zones",
+    "hide zone",
+    "reveal zone",
+    "zone list",
+    "delete area"
+   ],
+   "summary": "The Zones tab lists \"On this map\" with \"Reveal\" or \"Hide\" and \"Remove\"; \"Clear every zone here\" removes them all.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Zones\" and look under \"On this map\".",
+    "\"Reveal\" shows a hidden zone to players; \"Hide\" hides it again.",
+    "\"Remove\" takes one away; \"Clear every zone here\" removes them all. Undo brings them back."
+   ],
+   "where": "Game table ▸ World powers ▸ Zones",
+   "status": "ready",
+   "see_also": [
+    "world.place_zone"
+   ]
+  },
+  {
+   "id": "world.place_monsters",
+   "title": "Bring monsters onto the map",
+   "roles": "dm",
+   "category": "Enemies",
+   "keywords": [
+    "add monster",
+    "spawn enemies",
+    "place monsters",
+    "goblins",
+    "add enemy",
+    "summon",
+    "bring in creatures"
+   ],
+   "summary": "\"✦  World powers\" ▸ \"Enemies\": search a monster, set \"How many\", click \"Place…\", then click where they appear.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Enemies\".",
+    "Under \"Any monster\", search the compendium (wolf, bandit…) and pick one.",
+    "Set \"How many\" (1-20), click \"Place…\" and click the map. They spread round that spot.",
+    "\"Arrive\" chooses \"As the encounter says\", \"All hidden\" or \"All visible\"."
+   ],
+   "where": "Game table ▸ World powers ▸ Enemies",
+   "show_me": {
+    "screen": "",
+    "control": "PowersButton"
+   },
+   "tip": "\"There was no room there.\" means walls or creatures filled the spot: click somewhere more open.",
+   "status": "ready",
+   "see_also": [
+    "world.hidden_enemies",
+    "world.story_encounters",
+    "table.start_fight"
+   ]
+  },
+  {
+   "id": "world.story_encounters",
+   "title": "Place one of your prepared encounters",
+   "roles": "dm",
+   "category": "Enemies",
+   "keywords": [
+    "prepared encounter",
+    "encounter preset",
+    "story encounter",
+    "wave",
+    "reinforcements",
+    "planned fight"
+   ],
+   "summary": "Under \"The story's encounters\", click an encounter (listed by day), then click where it appears; \"+ …\" chips add its extra waves.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Enemies\".",
+    "Rest the mouse on an encounter for its summary, tactics and difficulty.",
+    "Click it, then click where the creatures appear.",
+    "Click a \"+ …\" chip under it for reinforcements or a leader."
+   ],
+   "where": "Game table ▸ World powers ▸ Enemies",
+   "tip": "No list? There are no prepared encounters on this PC; every compendium monster is still there.",
+   "status": "ready",
+   "see_also": [
+    "world.place_monsters"
+   ]
+  },
+  {
+   "id": "world.hidden_enemies",
+   "title": "Keep enemies hidden, then reveal them",
+   "roles": "dm",
+   "category": "Enemies",
+   "keywords": [
+    "hidden enemies",
+    "ambush",
+    "reveal monsters",
+    "hide monsters",
+    "surprise",
+    "invisible to players"
+   ],
+   "summary": "Hidden enemies are seen only by you (their names look faint); in \"Enemies on this map\", \"Reveal\" shows them to everyone, \"Hide\" hides them again.",
+   "steps": [
+    "Set \"Arrive\" to \"All hidden\" before placing, or use an encounter that hides some.",
+    "Under \"Enemies on this map\", a row says \"(N hidden)\".",
+    "Click \"Reveal\" when they break cover: every player sees them.",
+    "Click \"Hide\" to hide them from the players again."
+   ],
+   "where": "Game table ▸ World powers ▸ Enemies",
+   "status": "ready",
+   "see_also": [
+    "table.hidden_in_cover",
+    "world.clear_enemies"
+   ]
+  },
+  {
+   "id": "world.clear_enemies",
+   "title": "Clear fallen enemies or remove a group",
+   "roles": "dm",
+   "category": "Enemies",
+   "keywords": [
+    "remove enemies",
+    "clear bodies",
+    "clear fallen",
+    "delete monsters",
+    "dead monsters",
+    "clean up map"
+   ],
+   "summary": "In \"Enemies on this map\", \"Clear fallen\" takes away those at 0 HP and \"Remove\" takes the whole group off the map.",
+   "steps": [
+    "Open \"✦  World powers\" ▸ \"Enemies\" and find the group, such as \"Wolf × 3 (1 down)\".",
+    "Click \"Clear fallen\" to take away the ones at 0 HP.",
+    "Click \"Remove\" to take them all off the map. Undo brings them back."
+   ],
+   "where": "Game table ▸ World powers ▸ Enemies",
+   "status": "ready",
+   "see_also": [
+    "table.remove_token"
+   ]
+  }
+ ]
+}

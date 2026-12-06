@@ -29,7 +29,9 @@ const HOME_CHARACTER := "character"
 const HOME_TOKEN := "token"
 const HOME_SELF := "self"
 const KINDS: Array[String] = ["pc", "monster", "npc"]
-const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true}
+## prompt_riders: an on-hit rider's save (a ghoul's paralysis) waits for the DM's "Roll" (or a result by hand)
+## instead of rolling with the attack.
+const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true, "prompt_riders": false}
 
 
 static func blank() -> Dictionary:
@@ -182,10 +184,45 @@ static func has_condition(state: Dictionary, c: Dictionary, cid: String) -> bool
 ## Every rules effect on the creature: a PC's whole pipeline (items, features, conditions), or a monster's
 ## conditions.
 static func effects(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Array:
+	var out: Array = []
 	if home(state, c) == HOME_CHARACTER:
 		var dd := d if not d.is_empty() else derived(state, c)
-		return dd.get("effects", [])
-	return Conditions.effects_of(conditions(state, c), RulesAdapter.library(), RulesAdapter.ruleset())
+		out = (dd.get("effects", []) as Array).duplicate()
+	else:
+		out = Conditions.effects_of(conditions(state, c), RulesAdapter.library(), RulesAdapter.ruleset())
+	for st: String in states(c):
+		out.append_array(Effects.tag(STATE_EFFECTS.get(st, []), String(STATE_LABELS.get(st, st)), "combat"))
+	return out
+
+
+## Turn states from the standard actions (D2-SYS-53): Dodge (until the start of its next turn), Disengage
+## (its moves this turn provoke no opportunity attacks), Hide (unseen until it attacks or is found), Help (its
+## next attack roll has advantage).
+const STATES: Array[String] = ["dodging", "disengaged", "hidden", "helped"]
+const STATE_LABELS := {"dodging": "Dodging", "disengaged": "Disengaged", "hidden": "Hidden", "helped": "Helped"}
+const STATE_EFFECTS := {
+	"dodging": [{"target": "attacked", "op": "disadvantage", "text": "Attacks against a dodging creature have disadvantage."},
+		{"target": "save.dex", "op": "advantage", "text": "Dodging: advantage on Dexterity saves."}],
+	"hidden": [{"target": "attack", "op": "advantage", "text": "An unseen attacker has advantage."},
+		{"target": "attacked", "op": "disadvantage", "text": "Attacks against a hidden creature have disadvantage."}],
+	"helped": [{"target": "attack", "op": "advantage", "text": "Helped: advantage on its next attack roll."}],
+}
+
+
+## The combatant's turn states ({"dodging": {...}, ...} keys).
+static func states(c: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var raw: Variant = c.get("states", {})
+	if raw is Dictionary:
+		for k: Variant in raw:
+			out.append(String(k))
+	out.sort()
+	return out
+
+
+static func has_state(c: Dictionary, st: String) -> bool:
+	var raw: Variant = c.get("states", {})
+	return raw is Dictionary and (raw as Dictionary).has(st)
 
 
 ## Armour class as a number (PC: the sheet's derived AC; others: the stat block's or the DM's).

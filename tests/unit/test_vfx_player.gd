@@ -45,7 +45,7 @@ func _ten_targets() -> Array:
 func test_an_effect_plays_and_cleans_up() -> void:
 	vfx.play(&"sphere_burst", &"fire", Vector3(0, 0, 10), Vector3.ZERO, {"radius_ft": 20})
 	assert_eq(vfx.active_effects(), 1)
-	assert_true(vfx.active_tracks() > 5, "a fireball has many layers")
+	assert_true(vfx.active_tracks() + vfx.queued_parts() > 5, "a fireball has many layers")
 	_run(8.0)
 	assert_eq(vfx.active_effects(), 0)
 	assert_eq(vfx.active_tracks(), 0)

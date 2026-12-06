@@ -13,6 +13,9 @@ var markers: Dictionary = {}   # portal id + side -> Node3D
 var _sig := ""
 var _t := 0.0
 var _rings: Array[ShaderMaterial] = []
+var hovered := ""                 # the portal id under the pointer ("" = none)
+var _labels: Dictionary = {}      # portal id -> Label3D
+var _ring_of: Dictionary = {}     # portal id -> ShaderMaterial
 
 
 func sync(state: Dictionary, map_id: String, is_dm: bool, metres_per_cell: float) -> void:
@@ -26,6 +29,8 @@ func sync(state: Dictionary, map_id: String, is_dm: bool, metres_per_cell: float
 		c.queue_free()
 	markers.clear()
 	_rings.clear()
+	_labels.clear()
+	_ring_of.clear()
 	for p in list:
 		var n := _marker(state, p)
 		add_child(n)
@@ -48,6 +53,7 @@ func _marker(state: Dictionary, p: Dictionary) -> Node3D:
 	var m := OverlayView.mat(col, 1.8, 0.0, 0.4)
 	m.render_priority = BELOW_FOG
 	_rings.append(m)
+	_ring_of[String(p.get("id", ""))] = m
 	root.add_child(OverlayView.strip(pts, 0.05, m, 0.035))
 	var text := "%s · to %s" % [TableInteriors.portal_label(p).capitalize(), TableInteriors.portal_destination(state, p)]
 	if locked:
@@ -59,8 +65,28 @@ func _marker(state: Dictionary, p: Dictionary) -> Node3D:
 	l.render_priority = BELOW_FOG
 	l.outline_render_priority = BELOW_FOG - 1
 	l.no_depth_test = false
+	l.modulate = Color(1, 1, 1, 0.85)
 	root.add_child(l)
+	_labels[String(p.get("id", ""))] = l
 	return root
+
+
+## Lights up the portal under the pointer: a brighter, quicker ring and a bigger sign saying where it
+## leads ("" = none hovered).
+func hover(id: String) -> void:
+	if id == hovered:
+		return
+	if _labels.has(hovered):
+		var old: Label3D = _labels[hovered]
+		if is_instance_valid(old):
+			old.font_size = 24
+			old.modulate = Color(1, 1, 1, 0.85)
+	hovered = id
+	if _labels.has(id):
+		var l: Label3D = _labels[id]
+		if is_instance_valid(l):
+			l.font_size = 34
+			l.modulate = Color(1, 1, 1, 1)
 
 
 func _process(delta: float) -> void:
@@ -68,3 +94,5 @@ func _process(delta: float) -> void:
 	var pulse := 1.5 + sin(_t * 2.2) * 0.4
 	for m in _rings:
 		m.set_shader_parameter("energy", pulse)
+	if _ring_of.has(hovered):
+		(_ring_of[hovered] as ShaderMaterial).set_shader_parameter("energy", 3.2 + sin(_t * 6.0) * 0.6)

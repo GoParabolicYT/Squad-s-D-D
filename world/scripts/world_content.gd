@@ -20,9 +20,13 @@ var active_r := 2000.0
 var keep_r := 2400.0
 var budget_ms := 2.0
 var max_inflight := 6
+var hlod_m := 720.0  ## far trees draw whole cells beyond this (streaming.json content.hlod_m; 0 = off). At least
+## the near range plus a cell's and a sub-cell's half diagonal, so near trees and a whole-cell parent never overlap.
+var shadow_proxy := true  ## near trees cast their sun shadow from the far LOD's mesh (content.tree_shadow_proxy)
 var cells: Dictionary[Vector2i, Dictionary] = {}
 var sites: Dictionary[String, Dictionary] = {}
-var secrets: Array[Dictionary] = []  ## DM-only prop sites (campaign/iknoxia_props.json), never logged
+var secrets: Array[Dictionary] = []  ## campaign sites (campaign/iknoxia_props.json): all for the DM, revealed ones for players; never logged
+var _secret_clear: Array = []  ## [x, z, r] of those sites: no trees or rocks grow there
 var _apply_queue: Array[Callable] = []
 var _apply_labels := PackedStringArray()  # what each queued job is, for the hitch report
 var _inflight := 0
@@ -55,6 +59,8 @@ func setup(s: WorldStreamer) -> void:
 	keep_r = float(c.get("keep_radius_m", 2400.0))
 	budget_ms = float(c.get("apply_budget_ms", 2.0))
 	max_inflight = int(c.get("max_builds_in_flight", 6))
+	hlod_m = float(c.get("hlod_m", 720.0))
+	shadow_proxy = bool(c.get("tree_shadow_proxy", true))
 	styles = WorldCellBuilder.parse_styles(data)
 	# warm the mesh and material caches on the main thread (workers only produce numbers)
 	for kind: String in WorldCellBuilder.KINDS:
@@ -80,7 +86,50 @@ func setup(s: WorldStreamer) -> void:
 	add_child(grass)
 	grass.setup(s)
 	if s.dm_view:
-		secrets = WorldSites.load_campaign_props(data)
+		set_secret_sites(WorldSites.load_campaign_props(data))
+
+
+## Swaps the campaign sites (a player's screen gets one when its place is revealed). Sites that changed or went
+## are taken down, and the cells around them rebuilt so the woods make room (or grow back).
+func set_secret_sites(list: Array[Dictionary]) -> void:
+	var before := {}
+	for s in secrets:
+		before[String(s.get("id", ""))] = s
+	var after := {}
+	for s in list:
+		after[String(s.get("id", ""))] = s
+	var touched: Array[Rect2] = []
+	for id: String in before:
+		if not after.has(id) or JSON.stringify(after[id]) != JSON.stringify(before[id]):
+			touched.append(_site_rect(before[id] as Dictionary))
+			if sites.has(id):
+				var st: Dictionary = sites[id]
+				var n: Variant = st.get("node")
+				if n is Node:
+					(n as Node).queue_free()
+				st["status"] = "dropped"
+				sites.erase(id)
+	for id: String in after:
+		if not before.has(id) or JSON.stringify(after[id]) != JSON.stringify(before[id]):
+			touched.append(_site_rect(after[id] as Dictionary))
+	secrets = list
+	var clear: Array = []
+	for s in list:
+		clear.append([float(s.get("clear_x", s["x"])), float(s.get("clear_z", s["z"])), float(s.get("clear_m", s.get("radius_m", 120.0)))])
+	_secret_clear = clear
+	for k: Vector2i in cells.keys():
+		var cell := Rect2(k.x * cell_size, k.y * cell_size, cell_size, cell_size)
+		for rect in touched:
+			if cell.intersects(rect):
+				_drop_cell(k)
+				break
+
+
+static func _site_rect(s: Dictionary) -> Rect2:
+	var r := maxf(float(s.get("clear_m", 0.0)), float(s.get("radius_m", 120.0))) + 30.0
+	var cx := float(s.get("clear_x", s["x"]))
+	var cz := float(s.get("clear_z", s["z"]))
+	return Rect2(cx - r, cz - r, r * 2.0, r * 2.0).merge(Rect2(float(s["x"]) - r, float(s["z"]) - r, r * 2.0, r * 2.0))
 
 
 ## World-space foci: every party, plus the camera when DM scouting is on.
@@ -152,8 +201,10 @@ func _update_cells(foci: Array[PackedFloat64Array]) -> void:
 
 
 func _task_cell(k: Vector2i) -> void:
-	var r := WorldCellBuilder.build(data, styles, k.x, k.y, streamer.routes)
+	var r := WorldCellBuilder.build(data, styles, k.x, k.y, streamer.routes, _secret_clear)
 	r["solid"] = _solids(r, SOLID_CELL_KINDS)
+	if hlod_m > 0.0:
+		r["hlod"] = WorldCellBuilder.merge_subcells(r["batches"] as Dictionary, WorldCellBuilder.HLOD_KINDS, cell_size, sub_size)
 	_mutex.lock()
 	_results[k] = r
 	_mutex.unlock()
@@ -233,7 +284,7 @@ func _collect() -> void:
 			sites[id]["status"] = "applying"
 			sites[id]["solid"] = r.get("solid", {})
 			_build_ms.append(float(r.get("ms", 0.0)))
-			_queue_apply(sites[id], r, "Site_" + id, {})
+			_queue_apply(sites[id], r, "Site_" + id, WorldSites.SITE_KINDS)
 
 
 ## Splits a result into small main-thread jobs: the root, one MultiMesh per kind, the effects, the life.
@@ -252,6 +303,23 @@ func _queue_apply(state: Dictionary, r: Dictionary, node_name: String, kinds: Di
 		root.position = Vector3(float(r["x"]) - _origin_x, 0.0, float(r["z"]) - _origin_z))
 	var batches: Dictionary = r.get("batches", {})
 	var offsets: Dictionary = r.get("offsets", {})  # site tiles carry their own centres
+	# HLOD: a far kind's whole-cell batch draws while the camera is over hlod_m from it; nearer it hides and its
+	# sub-cell pieces (which defer to it as their visibility parent) take over. Parents first.
+	var hlod: Dictionary = r.get("hlod", {})
+	var parents := {}
+	for kind: String in hlod:
+		var hbuf: PackedFloat32Array = hlod[kind]
+		if hbuf.is_empty():
+			continue
+		var hspec: Dictionary = (kinds.get(kind, {}) as Dictionary).duplicate()
+		var hr: Array = hspec.get("range", [0.0, 5000.0])
+		hspec["range"] = [maxf(hlod_m, float(hr[0])), float(hr[1])]
+		hspec["fade"] = false
+		_apply_labels.append("%s %s cell (%d)" % [node_name, kind, hbuf.size() / 16])
+		_apply_queue.append(func() -> void:
+			if String(state.get("status")) == "dropped":
+				return
+			parents[kind] = _add_multimesh(root, kind, hbuf, hspec, Vector3.ZERO, kind + "_cell"))
 	for key: String in batches:
 		var buf: PackedFloat32Array = batches[key]
 		if buf.is_empty():
@@ -262,11 +330,29 @@ func _queue_apply(state: Dictionary, r: Dictionary, node_name: String, kinds: Di
 			offset = offsets[key]
 		else:
 			offset = WorldCellBuilder.sub_offset(key, cell_size, sub_size)
+		var spec: Dictionary = kinds.get(kind, {})
+		var child := hlod.has(kind) and key.contains("#")
+		if child:
+			spec = spec.duplicate()
+			spec["range"] = [float((spec.get("range", [0.0, 5000.0]) as Array)[0]), 0.0]
+			spec["fade"] = false
+		# a near tree's sun shadow comes from its far LOD's low mesh (same instances): the canopy's shadow keeps
+		# its shape at a tenth of the triangles in every cascade
+		var proxy := ""
+		if shadow_proxy and WorldCellBuilder.FAR_OF.has(kind) and bool(spec.get("shadow", true)):
+			proxy = String(WorldCellBuilder.FAR_OF[kind])
+			spec = spec.duplicate()
+			spec["shadow"] = false
 		_apply_labels.append("%s %s (%d)" % [node_name, key, buf.size() / 16])
 		_apply_queue.append(func() -> void:
 			if String(state.get("status")) == "dropped":
 				return
-			_add_multimesh(root, kind, buf, kinds.get(kind, {}) as Dictionary, offset, key))
+			var mmi := _add_multimesh(root, kind, buf, spec, offset, key)
+			if child and parents.get(kind) is MultiMeshInstance3D:
+				mmi.visibility_parent = mmi.get_path_to(parents[kind] as Node)
+			if not proxy.is_empty():
+				var sh := _add_multimesh(root, proxy, buf, spec, offset, key + "_shadow")
+				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 	if r.has("fx") or r.has("life"):
 		# effects a few at a time (particles and lights are slow to create), then flags and life
 		var fx: Array = r.get("fx", [])
@@ -289,7 +375,7 @@ func _queue_apply(state: Dictionary, r: Dictionary, node_name: String, kinds: Di
 			state["status"] = "live")
 
 
-func _add_multimesh(root: Node3D, kind: String, buf: PackedFloat32Array, spec: Dictionary, offset: Vector3, node_name: String) -> void:
+func _add_multimesh(root: Node3D, kind: String, buf: PackedFloat32Array, spec: Dictionary, offset: Vector3, node_name: String) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -307,11 +393,12 @@ func _add_multimesh(root: Node3D, kind: String, buf: PackedFloat32Array, spec: D
 	mmi.visibility_range_begin = float(rng[0])
 	mmi.visibility_range_end = float(rng[1])
 	mmi.visibility_range_begin_margin = 20.0 if float(rng[0]) > 0.0 else 0.0
-	mmi.visibility_range_end_margin = 20.0
-	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mmi.visibility_range_end_margin = 20.0 if float(rng[1]) > 0.0 else 0.0
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if bool(spec.get("fade", true)) else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	if not bool(spec.get("shadow", true)):
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mmi)
+	return mmi
 
 
 func _apply(t0: int) -> void:

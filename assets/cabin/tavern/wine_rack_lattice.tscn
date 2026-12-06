@@ -1,0 +1,2418 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_diff_4k.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_arm_4k.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_nor_gl_4k.jpg" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(0.69809, 0.489813, 0.367791, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.111111, 1.111111, 1.111111)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_2"]
+size = Vector3(0.06, 1.9, 0.42)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_3"]
+size = Vector3(0.06, 1.9, 0.42)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_4"]
+size = Vector3(2.04, 0.05, 0.44)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_5"]
+size = Vector3(1.96, 0.08, 0.42)
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_6"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.5542, 0.433772, 0.383059, 1)
+roughness = 1
+roughness_texture = ExtResource("5")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("6")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("5")
+ao_texture_channel = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_7"]
+size = Vector3(1.96, 1.82, 0.02)
+material = SubResource("stan_6")
+
+[sub_resource type="BoxMesh" id="boxm_8"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_9"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_10"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_11"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_12"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_13"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_14"]
+size = Vector3(1.9, 0.025, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_15"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_16"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_17"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_18"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_19"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_20"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_21"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_22"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_23"]
+size = Vector3(0.02, 1.8, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_24"]
+albedo_color = Color(0.227451, 0.109804, 0.109804, 1)
+roughness = 0.12
+
+[sub_resource type="CylinderMesh" id="cyli_25"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_26"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_27"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="StandardMaterial3D" id="stan_28"]
+albedo_color = Color(0.541176, 0.415686, 0.266667, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="cyli_29"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_30"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_31"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_32"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_33"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_34"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_35"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_36"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_37"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="StandardMaterial3D" id="stan_38"]
+albedo_color = Color(0.121569, 0.164706, 0.101961, 1)
+roughness = 0.12
+
+[sub_resource type="CylinderMesh" id="cyli_39"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_40"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_41"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_42"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_43"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_44"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_45"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_46"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_47"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_48"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_49"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_50"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="StandardMaterial3D" id="stan_51"]
+albedo_color = Color(0.164706, 0.109804, 0.078431, 1)
+roughness = 0.12
+
+[sub_resource type="CylinderMesh" id="cyli_52"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_53"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_54"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_55"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_56"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_57"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_58"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_59"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_60"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_61"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_62"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_63"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="StandardMaterial3D" id="stan_64"]
+albedo_color = Color(0.113725, 0.227451, 0.141176, 1)
+roughness = 0.12
+
+[sub_resource type="CylinderMesh" id="cyli_65"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_66"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_67"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_68"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_69"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_70"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_71"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_72"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_73"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_74"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_75"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_76"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_77"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_78"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_79"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_80"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_81"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_82"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_83"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_84"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_85"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_86"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_87"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_88"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_89"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_90"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_91"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_92"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_93"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_94"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_95"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_96"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_97"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_98"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_99"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_100"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_101"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_102"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_103"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_104"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_105"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_106"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_107"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_108"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_109"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_110"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_111"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_112"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_113"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_114"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_115"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_116"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_117"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_118"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_119"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_120"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_121"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_122"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_123"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_124"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_125"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_126"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_127"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_128"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_129"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_130"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_131"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_132"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_133"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_134"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_135"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_136"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_137"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_138"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_139"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_140"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_141"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_142"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_143"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_144"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_145"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_146"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_147"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_148"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_149"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_150"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_151"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_152"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_153"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_154"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_155"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_156"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_157"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_158"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_159"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_160"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_161"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_162"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_163"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_164"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_165"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_166"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_167"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_168"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_169"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_170"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_171"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_172"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_173"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_174"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_175"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_176"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_177"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_178"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_179"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_180"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_181"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_182"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_183"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_24")
+
+[sub_resource type="CylinderMesh" id="cyli_184"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_185"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_186"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_187"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_38")
+
+[sub_resource type="CylinderMesh" id="cyli_188"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_189"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_190"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_191"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_64")
+
+[sub_resource type="CylinderMesh" id="cyli_192"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[sub_resource type="CylinderMesh" id="cyli_193"]
+top_radius = 0.037
+bottom_radius = 0.037
+height = 0.2
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_194"]
+top_radius = 0.014
+bottom_radius = 0.037
+height = 0.05
+radial_segments = 16
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_195"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.07
+radial_segments = 12
+rings = 1
+material = SubResource("stan_51")
+
+[sub_resource type="CylinderMesh" id="cyli_196"]
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_28")
+
+[node name="WineRack" type="Node3D"]
+
+[node name="SideW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.95, 0)
+mesh = SubResource("boxm_2")
+
+[node name="SideE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.95, 0)
+mesh = SubResource("boxm_3")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.925, 0)
+mesh = SubResource("boxm_4")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("boxm_5")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99, -0.2)
+mesh = SubResource("boxm_7")
+
+[node name="Shelf0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("boxm_8")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("boxm_9")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("boxm_10")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("boxm_11")
+
+[node name="Shelf4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+mesh = SubResource("boxm_12")
+
+[node name="Shelf5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+mesh = SubResource("boxm_13")
+
+[node name="Shelf6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+mesh = SubResource("boxm_14")
+
+[node name="Divider1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.98, 0)
+mesh = SubResource("boxm_15")
+
+[node name="Divider2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.98, 0)
+mesh = SubResource("boxm_16")
+
+[node name="Divider3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.98, 0)
+mesh = SubResource("boxm_17")
+
+[node name="Divider4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.98, 0)
+mesh = SubResource("boxm_18")
+
+[node name="Divider5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
+mesh = SubResource("boxm_19")
+
+[node name="Divider6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.98, 0)
+mesh = SubResource("boxm_20")
+
+[node name="Divider7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.98, 0)
+mesh = SubResource("boxm_21")
+
+[node name="Divider8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 0.98, 0)
+mesh = SubResource("boxm_22")
+
+[node name="Divider9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.98, 0)
+mesh = SubResource("boxm_23")
+
+[node name="Bottle0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.855, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_25")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_26")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_27")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_29")
+
+[node name="Bottle1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.665, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_30")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_31")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_32")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_33")
+
+[node name="Bottle2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_34")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_35")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_36")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_37")
+
+[node name="Bottle3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.285, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_39")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_40")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_41")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_42")
+
+[node name="Bottle4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.475, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_43")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_44")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_45")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_46")
+
+[node name="Bottle5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.665, 0.1295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_47")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_48")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_49")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_50")
+
+[node name="Bottle6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.855, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_52")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_53")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_54")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_55")
+
+[node name="Bottle7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.665, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_56")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_57")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_58")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_59")
+
+[node name="Bottle8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_60")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_61")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_62")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_63")
+
+[node name="Bottle9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.095, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_65")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_66")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_67")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_68")
+
+[node name="Bottle10" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.095, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_69")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_70")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_71")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_72")
+
+[node name="Bottle11" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.285, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_73")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_74")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_75")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_76")
+
+[node name="Bottle12" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.475, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_77")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_78")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_79")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_80")
+
+[node name="Bottle13" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.665, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_81")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_82")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_83")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_84")
+
+[node name="Bottle14" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.855, 0.4295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_85")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_86")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_87")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_88")
+
+[node name="Bottle15" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.855, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_89")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_90")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_91")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_92")
+
+[node name="Bottle16" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.475, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_93")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_94")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_95")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_96")
+
+[node name="Bottle17" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_97")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_98")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_99")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_100")
+
+[node name="Bottle18" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.095, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_101")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_102")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_103")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_104")
+
+[node name="Bottle19" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.285, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_105")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_106")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_107")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_108")
+
+[node name="Bottle20" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.855, 0.7295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_109")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_110")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_111")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_112")
+
+[node name="Bottle21" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.475, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_113")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_114")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_115")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_116")
+
+[node name="Bottle22" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_117")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_118")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_119")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_120")
+
+[node name="Bottle23" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.095, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_121")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_122")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_123")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_124")
+
+[node name="Bottle24" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.475, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_125")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_126")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_127")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_128")
+
+[node name="Bottle25" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.665, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_129")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_130")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_131")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_132")
+
+[node name="Bottle26" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.855, 1.0295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_133")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_134")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_135")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle26"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_136")
+
+[node name="Bottle27" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.665, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_137")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_138")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_139")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle27"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_140")
+
+[node name="Bottle28" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.475, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_141")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_142")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_143")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle28"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_144")
+
+[node name="Bottle29" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_145")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_146")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_147")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle29"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_148")
+
+[node name="Bottle30" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.095, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_149")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_150")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_151")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle30"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_152")
+
+[node name="Bottle31" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.285, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_153")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_154")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_155")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle31"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_156")
+
+[node name="Bottle32" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.475, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_157")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_158")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_159")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle32"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_160")
+
+[node name="Bottle33" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.855, 1.3295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_161")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_162")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_163")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle33"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_164")
+
+[node name="Bottle34" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.855, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_165")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_166")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_167")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle34"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_168")
+
+[node name="Bottle35" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.475, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_169")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_170")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_171")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle35"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_172")
+
+[node name="Bottle36" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.285, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_173")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_174")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_175")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle36"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_176")
+
+[node name="Bottle37" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.095, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_177")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_178")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_179")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle37"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_180")
+
+[node name="Bottle38" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.285, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_181")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_182")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_183")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle38"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_184")
+
+[node name="Bottle39" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.475, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_185")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_186")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_187")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle39"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_188")
+
+[node name="Bottle40" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.665, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_189")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_190")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_191")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle40"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_192")
+
+[node name="Bottle41" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.855, 1.6295, 0)
+metadata/support = "down"
+
+[node name="Body" type="MeshInstance3D" parent="Bottle41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("cyli_193")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bottle41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+mesh = SubResource("cyli_194")
+
+[node name="Neck" type="MeshInstance3D" parent="Bottle41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135, 0)
+mesh = SubResource("cyli_195")
+
+[node name="Cork" type="MeshInstance3D" parent="Bottle41"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172, 0)
+mesh = SubResource("cyli_196")

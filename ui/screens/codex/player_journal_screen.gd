@@ -23,6 +23,7 @@ var _sessions: VBoxContainer
 var _feedback_kind: OptionButton
 var _feedback_text: LineEdit
 var _dirty := false
+var _shops: ShopView
 
 
 ## The open table's seat as a StoryLink for this player ({} viewer rules from the story roster).
@@ -64,6 +65,7 @@ func on_enter() -> void:
 	_build_handouts()
 	_build_world()
 	_build_sessions()
+	_build_shops()
 	link.changed.connect(_on_changed)
 	refresh()
 
@@ -105,6 +107,21 @@ func refresh() -> void:
 	tabs.set_tab_title(0, "Lore (%d)" % counts[0])
 	tabs.set_tab_title(1, "Quests (%d)" % counts[1])
 	tabs.set_tab_title(2, "Handouts (%d)" % counts[2])
+	if _shops != null:
+		_shops.refresh()
+		var open := ShopView.open_count(s)
+		var at := tabs.get_tab_idx_from_control(_shops)
+		tabs.set_tab_title(at, "Shops (%d)" % open)
+		tabs.set_tab_hidden(at, open == 0 and not link.is_dm())
+
+
+# ------------------------------------------------------------------------------------------------ shops
+
+## The shops the DM has opened to this player (buy and sell for their character).
+func _build_shops() -> void:
+	_shops = ShopView.new(link)
+	_shops.name = "Shops"
+	tabs.add_child(_shops)
 
 
 # ------------------------------------------------------------------------------------------------ lore

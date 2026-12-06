@@ -30,11 +30,7 @@ static func path() -> String:
 
 ## A file under campaign/ by the same rule (user data first, then the project), or "".
 static func campaign_path(rel: String) -> String:
-	var mine := AppPaths.root() + rel
-	if FileAccess.file_exists(mine):
-		return mine
-	var dev := "res://" + rel
-	return dev if FileAccess.file_exists(dev) else ""
+	return CampaignFiles.find(rel.trim_prefix("campaign/"))
 
 
 ## The parsed file (`from`, or path() when empty), or {} when it is missing or malformed (quietly: a player's
@@ -230,7 +226,10 @@ static func from_reveals(revealed: Dictionary, data: WorldData) -> Dictionary:
 			var d: Variant = (pl as Dictionary)[id]
 			if d is Dictionary and (d as Dictionary).has("x_m") and (d as Dictionary).has("z_m"):
 				var dd: Dictionary = d
-				places_out.append({"id": id, "name": String(dd.get("name", "")), "pos": [float(dd["x_m"]) / data.m_per_px, float(dd["z_m"]) / data.m_per_px], "revealed": true})
+				var entry := {"id": id, "name": String(dd.get("name", "")), "pos": [float(dd["x_m"]) / data.m_per_px, float(dd["z_m"]) / data.m_per_px], "revealed": true}
+				if dd.get("site") is Dictionary:
+					entry["site"] = (dd["site"] as Dictionary).duplicate(true)
+				places_out.append(entry)
 	var rt: Variant = revealed.get("route", {})
 	if rt is Dictionary:
 		for id: String in (rt as Dictionary):
@@ -247,13 +246,18 @@ static func from_reveals(revealed: Dictionary, data: WorldData) -> Dictionary:
 
 
 ## What the host may send players for each hidden place and route once it is revealed (OverlandModule's
-## reveal table): {"place": {id: {"x_m", "z_m", "name"}}, "route": {id: {"points": [[x_m, z_m], ...]}}}.
-## Built on the DM's machine from the campaign file; nothing is logged.
+## reveal table): {"place": {id: {"x_m", "z_m", "name", "site"?}}, "route": {id: {"points": [[x_m, z_m], ...]}}}
+## ("site": the place's 3D site from campaign/iknoxia_props.json, WorldSites.campaign_specs). Built on the
+## DM's machine from the campaign files; nothing is logged.
 static func reveal_table(doc: Dictionary, data: WorldData) -> Dictionary:
 	var places_out := {}
+	var specs := WorldSites.campaign_specs(data)
 	for d in places(doc, true):
 		var p: Vector2 = d["pos"]
-		places_out[String(d["id"])] = {"x_m": float(p.x) * data.m_per_px, "z_m": float(p.y) * data.m_per_px, "name": String(d["name"])}
+		var entry := {"x_m": float(p.x) * data.m_per_px, "z_m": float(p.y) * data.m_per_px, "name": String(d["name"])}
+		if specs.has(String(d["id"])):
+			entry["site"] = specs[String(d["id"])]
+		places_out[String(d["id"])] = entry
 	var routes_out := {}
 	for r in routes(doc, data, true):
 		var pts: Array = []

@@ -6,6 +6,9 @@ extends RefCounted
 ##   {"id": "trinkets", "name": "Trinkets", "category": "Loot", "dice": "1d100",
 ##    "entries": [{"range": [1, 2], "text": "..."}, ...]}            rolled: the entry whose range holds the roll
 ##   {"id": "...", "entries": [{"weight": 3, "text": "..."}, {"text": "..."}]}   no dice: weighted (default 1)
+## An entry may also be a fight (the DM's road and wilderness tables): "encounter": {"name", "monsters": [{"id":
+## "<compendium monster id>", "count": 3 | "1d4+1", "bestiary": "<campaign model id>"}], "notes"}. A roll that
+## lands on one returns it with each count rolled, so the DM screen can offer "Set up this fight".
 ## Entry text may contain:
 ##   {@other_table}    a roll on another table (nested, up to MAX_DEPTH deep)
 ##   [[2d6+3]]         a dice roll, replaced by its total ([[2d6*10]] multiplies a dice term)
@@ -20,12 +23,15 @@ const MAX_EXPANSIONS := 64
 const MAX_ENTRIES := 1000
 const MAX_DICE := 100
 const MAX_SIDES := 1000
+const MAX_FIGHT := 60   # of one kind of monster in a table's fight
+const MAX_KINDS := 12   # kinds of monster in one fight
 
 var tables: Dictionary = {}  # id -> table
 var dice: Callable = Callable()
 var problems: PackedStringArray = []  # files or tables that were skipped, in plain English
 
 var _rng := RandomNumberGenerator.new()
+var _found: Dictionary = {}  # the first fight a roll landed on
 var _table_re := RegEx.create_from_string("\\{@([a-z0-9_\\-]+)\\}")
 var _dice_re := RegEx.create_from_string("\\[\\[([0-9dD+\\-*% ]+)\\]\\]")
 var _choice_re := RegEx.create_from_string("\\{([^{}@][^{}]*\\|[^{}]*)\\}")
@@ -90,6 +96,11 @@ static func validate(raw: Variant) -> Result:
 		elif entry.has("roll"):
 			c["range"] = [int(entry["roll"]), int(entry["roll"])]
 		c["weight"] = maxi(int(entry.get("weight", 1)), 0)
+		if entry.get("encounter") is Dictionary:
+			var enc := clean_encounter(entry["encounter"])
+			if not enc.ok:
+				return Result.fail(&"bad_encounter", "Table \"%s\": %s" % [id, enc.message])
+			c["encounter"] = enc.value
 		clean.append(c)
 	if not dice_expr.is_empty():
 		var bounds := dice_bounds(dice_expr)
@@ -100,6 +111,60 @@ static func validate(raw: Variant) -> Result:
 				return Result.fail(&"bad_table", "Table \"%s\" rolls %s, so every entry needs a range." % [id, dice_expr])
 	return Result.success({"id": id, "name": String(t.get("name", id.capitalize())).left(80), "category": String(t.get("category", "Other")).left(40),
 		"dice": dice_expr, "entries": clean, "hidden": bool(t.get("hidden", false)), "about": String(t.get("about", "")).left(400)})
+
+
+## A fight on a table entry, checked: {"name", "monsters": [{"id", "count": int or dice text, "bestiary"}], "notes"}.
+static func clean_encounter(raw: Variant) -> Result:
+	if not (raw is Dictionary):
+		return Result.fail(&"bad_encounter", "a fight needs a list of monsters.")
+	var d: Dictionary = raw
+	var monsters: Array = []
+	var given: Variant = d.get("monsters", [])
+	for m: Variant in (given as Array if given is Array else []):
+		if not (m is Dictionary):
+			continue
+		var mid := String((m as Dictionary).get("id", "")).strip_edges().to_lower()
+		if mid.is_empty() or mid.length() > 64:
+			return Result.fail(&"bad_encounter", "every monster in a fight needs a compendium id.")
+		var count: Variant = (m as Dictionary).get("count", 1)
+		if count is float:
+			count = int(count)
+		if count is int:
+			if int(count) < 1 or int(count) > MAX_FIGHT:
+				return Result.fail(&"bad_encounter", "a fight has between 1 and %d of each monster." % MAX_FIGHT)
+		else:
+			var expr := String(count).strip_edges()
+			var b := dice_bounds(expr)
+			if expr.is_empty() or expr.length() > 20 or b.x > b.y or b.x < 0 or b.y > MAX_FIGHT:
+				return Result.fail(&"bad_encounter", "Lantern can't read the count \"%s\" (try 3 or 1d4+1)." % expr)
+			count = expr
+		monsters.append({"id": mid, "count": count, "bestiary": String((m as Dictionary).get("bestiary", "")).left(48)})
+		if monsters.size() >= MAX_KINDS:
+			break
+	if monsters.is_empty():
+		return Result.fail(&"bad_encounter", "a fight needs at least one monster.")
+	return Result.success({"name": String(d.get("name", "")).left(80), "monsters": monsters, "notes": String(d.get("notes", "")).left(2000)})
+
+
+## The fight with every count rolled: {"name", "monsters": [{"id", "count": int, "rolled": "1d4+1" | "", "bestiary"}], "notes"}.
+func roll_encounter(enc: Dictionary, rolls: Array = []) -> Dictionary:
+	var out := enc.duplicate(true)
+	var list: Array = []
+	for m: Variant in enc.get("monsters", []):
+		var md: Dictionary = (m as Dictionary).duplicate()
+		var count: Variant = md.get("count", 1)
+		md["rolled"] = ""
+		if not (count is int or count is float):
+			var d := roll_dice(String(count))
+			md["rolled"] = String(count)
+			md["count"] = clampi(int((d.value as Dictionary)["total"]), 1, MAX_FIGHT) if d.ok else 1
+			if d.ok:
+				rolls.append({"table": "", "roll": int(md["count"]), "dice": String(count)})
+		else:
+			md["count"] = clampi(int(count), 1, MAX_FIGHT)
+		list.append(md)
+	out["monsters"] = list
+	return out
 
 
 ## Tables for a picker, by category then name (helper tables marked "hidden" are left out).
@@ -117,15 +182,20 @@ func list() -> Array:
 
 
 ## Rolls on a table. `extra` tables (the DM's own, from the campaign) are checked before the built-in ones.
-## Result.value = {"table", "name", "text", "rolls": [{"table", "roll", "dice"}]}
+## Result.value = {"table", "name", "text", "rolls": [{"table", "roll", "dice"}]}, plus "encounter" (counts
+## rolled) when the entry rolled (or a table it rolled on) is a fight.
 func roll(id: String, extra: Dictionary = {}) -> Result:
 	var budget := [MAX_EXPANSIONS]
 	var rolls: Array = []
+	_found = {}
 	var r := _roll(id, extra, 0, rolls, budget)
 	if not r.ok:
 		return r
 	var t := _find(id, extra)
-	return Result.success({"table": id, "name": t.get("name", id), "text": r.value, "rolls": rolls})
+	var out := {"table": id, "name": t.get("name", id), "text": r.value, "rolls": rolls}
+	if not _found.is_empty():
+		out["encounter"] = roll_encounter(_found, rolls)
+	return Result.success(out)
 
 
 func _find(id: String, extra: Dictionary) -> Dictionary:
@@ -168,6 +238,8 @@ func _roll(id: String, extra: Dictionary, depth: int, rolls: Array, budget: Arra
 			if n <= 0:
 				picked = e
 				break
+	if _found.is_empty() and picked.get("encounter") is Dictionary:
+		_found = picked["encounter"]
 	return expand(String(picked.get("text", "")), extra, depth, rolls, budget)
 
 

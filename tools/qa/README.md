@@ -12,8 +12,13 @@ other sessions are editing. Reports go in `docs/qa/`; the rules the watcher foll
 | `ui_tour.gd`, `load_all.gd` | The scenes `run_qa.ps1` runs inside the real app. |
 | `glb_double_sided.py` | Makes character cloth visible from both sides (see below). |
 | `asset_quality_check.py` | The owner's rule 9 (`docs/data/asset_quality.json`, only the highest-quality assets). Rows g1 to g3 in the gate and in the hourly watch. See below. |
+| `hq_manifest_merge.py` | Builds the committed `assets/hq/manifest.json` from the per-folder `asset.json` sidecars (see the asset-quality section). |
 | `floating_audit.tscn` | The grounding check (`docs/data/grounding_rules.json`): lists every solid mesh with no support under or beside it, and characters whose lowest toe hangs in the air. See below. |
 | `vram_probe.tscn` | GPU texture memory and frame time (p95, p99) of the hero texture sets, 4K versus 8K, on the table demo (all five heroes) and the character-select stage. Needs a window. See below. |
+| `soak.ps1` (`soak.tscn`, `soak.gd`) | Performance and soak test of the table (plan item D2-SYS-65): frame-time p95/p99/max, video memory, node and object growth and script errors over 2 to 30 minutes of token moves. See the soak section. |
+| `rehearsal_matrix.py` | Dress-rehearsal readiness (plan item D2-SYS-66): joins the private rehearsal steps with the plan's item statuses. Counts only on stdout, detail in the git-ignored `docs/qa/private/`. |
+| `story_conformance.py` | Owner order 2026-12-06: does the game follow the story EXACTLY? Joins the story outline, encounter presets, area briefs, built interior scenes and every enemy model's `meta.json` and lists each mismatch as a flag. Counts only to `docs/qa/story_conformance_counts.json` (committed-safe), detail to the git-ignored `docs/qa/private/`. See the story conformance section and `docs/qa/orders.json`. |
+| `rules_oracle.ps1` (`rules_oracle.tscn`, `rules_oracle.gd`) | Independent combat rules oracle: re-derives the 5e attack, cover, advantage, damage, death-save, saving-throw and monster-stat rules from the SRD tables and compares them with what the engine does. Gate row "combat rules" must show 0 mismatches. See the oracle section. |
 
 ## Rule: character models must be double-sided
 
@@ -39,14 +44,23 @@ headers and the texture table inside GLB models (no Godot, no Pillow). Where eac
   and monsters**, and everything must run well on an 8 GB GPU at the High tier. Use the best available UP TO the cap: below it
   when something better was obtainable FAILs, above the cap FAILs too (a 8K world texture costs 4x the GPU memory of 4K for no
   visible gain). The cap is judged on the short side, so Poly Haven's non-square "4k" scans (4096x5076) are fine. A model is
-  judged by its biggest map. A hero below 8K FAILs: if an `_8k` copy sits next to it unused the message names it (note that those
-  copies are upscales from `tools/upscale_textures.py`, git-ignored, so other PCs will not have them until they ship); if there
-  is none, it says to ask for a native 8K export or make an upscaled one. A world model with no bigger copy warns. Missing
+  judged by its biggest map. Heroes are native 4K until native 8K exports exist (owner decision 2026-12-06): an `_8k` model
+  from `tools/upscale_textures.py` is NOT a better version obtainable (no source detail, 4x the memory, git-ignored, slow and
+  crashy imports), so a hero below 8K is an INFO line, not a failure; a NATIVE bigger file beside it that the roster does not
+  use would FAIL. The table minis stay on the native 4K file; close-up views (character select, sheet) may use an `_8k` copy
+  where one exists on that machine and fall back to 4K. A world model with no bigger copy warns. Missing
   normal or roughness maps are WARNs.
-- **g2 `assets/hq/manifest.json`.** Every folder under `assets/hq/<source>/<id>/` needs a manifest entry (source, id, name,
-  licence, resolution, files, sha256, used_in); CC-BY entries need an author and a credit line in `ui/theme/credits.json`; a
-  library texture set needs albedo, normal, roughness (or an ARM pack) and AO. A folder whose files arrived in the last 30
-  minutes (`grace_minutes`) gets WARNs instead of FAILs, because a download or the manifest update may still be under way.
+- **g2 `assets/hq`, sidecars and manifest.** Each stream that downloads a library folder owns it and writes its own sidecar
+  `assets/hq/<source>/<id>/asset.json` (source, id, name, licence, author, resolution, files, sha256, used_in; extra fields are
+  welcome), so no two helpers ever edit one file. `assets/hq/manifest.json` is GENERATED from the sidecars by
+  `python -I tools/qa/hq_manifest_merge.py <project>` (the gate and `run_qa.ps1` run it first; never hand-edit the manifest).
+  Entries already in the manifest are kept, so a clean checkout (the folders are git-ignored) does not wipe it; a sidecar adds
+  to them and overrides the same asset. g2 FAILs a folder with no `asset.json` (even if a hand-written manifest entry exists),
+  a sidecar whose source/id do not match its folder, a sidecar listing files that are not on disk, an entry missing a required
+  field, a CC-BY entry without an author and a line in `ui/theme/credits.json`, and a texture set without albedo, normal,
+  roughness (or ARM) and AO. A folder whose files arrived in the last 30 minutes (`grace_minutes`) gets WARNs instead of FAILs.
+  `hq_manifest_merge.py --check` only reports whether the manifest is stale; `--migrate` is a one-time helper that writes a
+  sidecar for each folder that has only a hand-written manifest entry (never run by the gate).
 - **g3 Poly Haven.** With `--online`, every Poly Haven asset (listed in the manifest or just on disk) is compared with the
   best resolution up to the cap of its role (`min(what `https://api.polyhaven.com/files/<id>` offers, the cap)`; the
   manifest entry's optional `role` is `world` when absent): imported below that without a `lower_resolution_reason` in the
@@ -85,6 +99,85 @@ distort the frame times):
 `texture_mb` (`Performance.RENDER_TEXTURE_MEM_USED`), `vram_mb` (`RENDER_VIDEO_MEM_USED`), and the frame-time average, p95,
 p99 and max with vsync off. The gate in `art_direction.json` is p95 <= 16.7 ms and p99 <= 33.3 ms. It changes no project
 file: the roster swap happens in memory. The window size it printed is the real one (a screen smaller than the request wins).
+
+## Performance and soak (the soak test)
+
+`tools/qa/soak.ps1` is the table's frame-time and stability test (plan item D2-SYS-65). It copies the project into a private
+folder (never the history or `campaign/`), opens the table demo in a real window, adds extra monsters, and for the whole run moves a
+random token every half second, changes hit points every 4 seconds, reveals hidden monsters 40% in, swings the camera slowly and
+shows the game's own diagnostics overlay (F3). Once a second it records the frame times and the video memory, object, node and
+orphan-node counts and process memory (`soak.gd` writes them to a CSV). A bad frame is reported with its time.
+
+- `./tools/qa/soak.ps1 -Quick` (2 minutes at High, 2560x1440), `-Tier low` (1366x768, 30 fps target), `-Tier both`, `-Minutes 30` (the full soak).
+- It needs a window and a quiet machine. Other Godot windows share the GPU: the report counts them and calls its frame times an
+  upper bound when there were any. Run one at a time.
+- PASS needs: p95 and p99 inside the budgets (High 16.7 and 33.3 ms, Low 33.3 and 50 ms, from `docs/data/art_direction.json`), no script or
+  engine error (an in-process `Logger` counts them), no frame over 500 ms, and, on runs of 10 minutes or more, no growth per minute beyond
+  50 nodes, 200 objects, 2 orphan nodes, 10 MB of video memory or 10 MB of process memory (a least-squares slope after the first fifth of
+  the run). A quick run prints those slopes but does not judge them.
+- `-Scene <saved scene file>` measures a real map instead of the sample dungeon: it copies that one file and the model folders it names
+  into the private copy, moves the five heroes onto it and removes the files again afterwards. Nothing about a campaign map is written to
+  the project or to the report, which holds numbers only.
+- `-Target screen` measures the real table screen (`ui/screens/table`: HUD, toolbar, the SubViewport with MSAA 2x and FXAA) as a practice
+  table: the closest to what one player sees. `-Target demo` (default) is the lighter table demo.
+- `-Bots 6` (the rehearsal size: a DM and six players) hosts a REAL table (`Net.host_online`, a free port) in the measured window and starts that many headless bot players
+  (`soak_bot.tscn`, over real UDP; each in its own profile) that join by the invite, take their seats, ready up and then move their own
+  hero every second through the real `Store`. The second bot pulls its cable once and must come back to its own seat. When the run
+  ends, the host and every bot print an md5 of the party (hero tokens: place and hit points); any difference, a bot that never
+  reported, hung, exited with an error or failed to rejoin makes the run FAIL (`desync` in the report). The host keeps a 40 second quiet
+  period after the measuring (`SOAK_DRAIN`) so every client has settled before the sums are taken.
+- `-KeepScene` keeps the git-ignored `campaign/` folder inside the private copy for the whole run (without it the copy never has `campaign/`, and a
+  `-Scene` that names a campaign map is only borrowed for the run). Use it with `-Mirror <folder>` so a long run does not re-import the map each time.
+- A hitch (a frame over 33 ms) is printed as `SOAK_HITCH frame_ms script_ms (before) render_cpu_ms (before) gpu_ms (before) after=<action>`: script time
+  high with render time near zero means our scripts (or the host handling bot traffic) stalled the frame; high render or GPU time means the renderer did;
+  `after=nothing of ours` means no soak action ran in that frame. The report also prints the average cost of each soak action.
+- The DTLS handshake error the engine logs once per bot join (`TLS handshake error -30464`) is counted on its own line in the report
+  (`dtls_handshake_errors`) and does not fail the verdict; it is a finding for the net owner, not a soak failure.
+- A watchdog (30 s after the end of the measuring) quits the run with exit code 2 and a `SOAK_WATCHDOG` line if the summary step ever hangs.
+- The report goes to `docs/qa/soak_<date>.md` (`-NoReport` skips it). Exit code 0 = PASS, 1 = FAIL, 2 = could not set up.
+- Environment variables for the scene itself are listed at the top of `soak.gd` (`SOAK_SECONDS`, `SOAK_TIER`, `SOAK_SIZE`, `SOAK_GHOULS`,
+  `SOAK_VIEW`, `SOAK_SEED`, `SOAK_P95_MS`, `SOAK_P99_MS`, `SOAK_OUT`).
+
+## Dress rehearsal readiness
+
+`python -I tools/qa/rehearsal_matrix.py` joins `docs/qa/private/rehearsal_steps.json` (the scripted day 2 and 3 run as steps, each with the plan
+item ids it needs; private, git-ignored) with `campaign/plan/days_1_3.json` and prints one line of counts: steps BUILT (every required item
+done: the step can be tried), PARTIAL, NOT BUILT, and the number of distinct blocking items; `--counts` prints the same as JSON, `--ids`
+lists each step's blocking item ids (no names). The detail (step titles, item names, owners, what each live run must show) goes only to
+`docs/qa/private/rehearsal_matrix.md`. A step becomes PASS only when a live run is recorded in `docs/qa/private/rehearsal_runs.json`
+(`[{"step": 3, "run": "loopback", "result": "PASS", "note": ""}]`); the planner's statuses alone never make one.
+
+## Story conformance (owner order 2026-12-06)
+
+The owner's order: the game follows the story given EXACTLY, start to finish: every level and area matches its story scene (the enemies in it, how many,
+what they are doing, the themes, the environment), and every enemy has its model, properly animated, and looks right.
+`python -I tools/qa/story_conformance.py` reads the git-ignored `campaign/` data (outline, encounter presets, area briefs, interior index and scenes,
+`monsters/*/meta.json`, `token_models.json`) and lists every mismatch as a flag with a code, a severity and a place:
+
+- Severity: day 2 content = **P0** (played at 15:00 on 2026-12-06), day 3 and every model check = **P1**, day 1 recap and later days = **P2**.
+- Codes: `AREA-MISSING`, `MAP-FILE`, `MAP-ENV`, `MAP-SIZE` (25% tolerance), `MAP-LIGHT`, `MAP-PROPS`, `ENC-NOT-PLACED/FEWER/MORE/HIDDEN/STATS/MODEL/UNPLANNED`,
+  `TOKEN-POSE` (a token named for an activity but with no `pose` field), `NPC-PLACEHOLDER`, `MODEL-FILE/IMPORT/META/CLIPS/GROUND/TEX/TRIS/MAPPING/VISUAL`, `DAY-OUTLINE`.
+- A flag is signed off in `docs/qa/private/story_reviews.json` (`[{key, status: accepted|fixed, by, note, at}]`; a visual review of a model is
+  `{kind: "visual", monster: "monster_NN", status, by, note}`). A flag with a review does not count as open.
+- Outputs: `docs/qa/story_conformance_counts.json` (integers only: safe to commit), `docs/qa/private/story_conformance.json` (full detail),
+  `docs/qa/private/orders_detail.json` (open flags per order, with the story specifics each owner needs). `--counts` prints the counts without writing files.
+- Exit code 0 = no open P0 or P1 flag, 1 = open, 2 = no `campaign/` folder (only the live project folder has it).
+- `docs/qa/orders.json` lists the orders QA issued to each stream (owner, priority, deadline, codes, instructions, acceptance, status, evidence). Owners set
+  their order to `done` and fill `evidence`; QA verifies and sets `verified`. The gate row `s` reports the counts (WARN while any P0 or P1 flag is open).
+
+## Combat rules oracle
+
+`./tools/qa/rules_oracle.ps1` copies the project to a private folder, imports it and runs `rules_oracle.tscn` headless (`-Counts` for the gate: one line of
+counts). The full output goes to the git-ignored `docs/qa/private/rules_oracle.txt` and the integers to `docs/qa/rules_oracle_counts.json`; gate row `o`
+reads that file. The oracle is a second, independent
+implementation of the 5e rules the table relies on, written from the SRD tables, not from the engine's code. It builds its own state store, then
+compares what the engine does with what the SRD says for: attack rolls (every armour class, bonus, natural roll and crit range), cover, advantage and
+disadvantage (dice and the condition table), hit points, temporary hit points, healing, massive damage, resistance and vulnerability, concentration DCs,
+death saves (including damage at 0 hit points, critical hits and several damage types in one hit), saving throws (DC grid, half damage, auto-fail
+conditions), the damage defences of every monster in the compendium, every monster's hit points, armour class, save bonuses, attack bonus and damage text
+against its formula, and the heroes' armour, weapon and class proficiency tables. Output lines: `ORACLE_SECTION`, `ORACLE_MISMATCH` (each tagged with
+its stream: battle, rules, content, character), `ORACLE_NOTE`, `ORACLE_SUMMARY`, `ORACLE_VERDICT`. Exit code 0 = no mismatch, 1 = at least one.
+A mismatch is reported to the stream that owns it; the gate row "combat rules" must reach 0 mismatches.
 
 ## Rule: private copies exclude by full path
 

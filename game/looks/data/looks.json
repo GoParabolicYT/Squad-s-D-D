@@ -1,0 +1,239 @@
+{
+  "format": 1,
+  "about": "Regional looks (Phase 10 'The Shine'): one environment preset per region x time of day x weather x setting, read by game/looks/looks_library.gd. A preset is built in layers: the time of day (an outdoor, clear, neutral look) -> the region's identity -> the weather (scaled by its intensity) -> the setting (outdoor, interior with windows, cave or dungeon). Every layer is a list of operations on named values, so presets stay relative: rain darkens dawn and night alike instead of painting both grey. Colours are sRGB [r, g, b]; sun_azimuth is degrees from north (-Z) toward east (+X); sun_elevation is degrees above the horizon. Tonemapping is AgX everywhere (docs/ART_DIRECTION.md section 3). Shadows lift toward navy/violet, never black (principle 9).",
+  "ops_help": {
+    "set": "replace the value",
+    "mul": "multiply a number, or each channel of a colour (a number or [r, g, b])",
+    "add": "add to a number",
+    "mix": "move toward [target, amount] (amount 0..1)",
+    "desat": "move a colour toward its own grey (amount 0..1), keeping its brightness",
+    "weather": "weather layers are scaled by the weather's intensity (0..1): mul 0.3 at intensity 0.5 is mul 0.65"
+  },
+  "base": {
+    "night": 0.0,
+    "sun_elevation": 50.0, "sun_azimuth": 160.0, "light_color": [1.0, 0.94, 0.84], "light_energy": 1.5, "light_angular": 0.6,
+    "light_is_moon": false, "shadow_opacity": 1.0, "light_vol_energy": 1.0,
+    "disc_color": [1.0, 0.96, 0.9], "disc_energy": 30.0, "disc_size": 0.02, "disc_glow": 0.25, "moon_phase": 0.5,
+    "sky_zenith": [0.22, 0.44, 0.8], "sky_horizon": [0.7, 0.8, 0.92], "sky_ground": [0.3, 0.32, 0.35], "sky_glow": [1.0, 0.95, 0.85],
+    "sky_glow_width": 0.25, "sky_energy": 1.0, "stars": 0.0, "aurora": 0.0, "aurora_color": [0.3, 1.0, 0.6],
+    "cloud_cover": 0.35, "cloud_lit": [1.0, 0.98, 0.95], "cloud_shade": [0.6, 0.66, 0.78], "cloud_scale": 1.0,
+    "background": "sky", "bg_color": [0.0, 0.0, 0.0],
+    "ambient_color": [0.62, 0.7, 0.9], "ambient_energy": 0.9, "ambient_sky": 1.0,
+    "fog_color": [0.66, 0.75, 0.88], "fog_density": 0.002, "fog_aerial": 0.55, "fog_sky_affect": 0.2, "fog_sun_scatter": 0.25,
+    "fog_height": 0.0, "fog_height_density": 0.0,
+    "vol_density": 0.003, "vol_albedo": [0.9, 0.92, 0.98], "vol_anisotropy": 0.6, "vol_length": 64.0, "vol_ambient_inject": 0.1,
+    "glow_intensity": 0.6, "glow_bloom": 0.0, "glow_threshold": 1.0,
+    "exposure": 1.0, "agx_white": 8.0, "agx_contrast": 1.25,
+    "contrast": 1.05, "saturation": 1.06, "brightness": 1.0,
+    "grade_black": [0.035, 0.03, 0.075], "grade_shadow": [0.19, 0.185, 0.235], "grade_mid": [0.5, 0.495, 0.5], "grade_high": [1.0, 0.985, 0.95],
+    "cloud_shadows": 0.0, "cookie": "", "cookie_strength": 0.0, "wind": 0.2, "wetness": 0.0, "snow_cover": 0.0, "heat_haze": 0.0,
+    "precip": "", "precip_amount": 0.0, "lightning": 0.0
+  },
+  "times": {
+    "dawn": {"set": {
+      "night": 0.4, "sun_elevation": 8.0, "sun_azimuth": 95.0, "light_color": [1.0, 0.74, 0.52], "light_energy": 1.15, "light_angular": 1.2,
+      "disc_color": [1.0, 0.78, 0.55], "disc_energy": 14.0, "disc_size": 0.026, "disc_glow": 0.5,
+      "sky_zenith": [0.27, 0.35, 0.58], "sky_horizon": [0.95, 0.7, 0.52], "sky_ground": [0.2, 0.17, 0.17], "sky_glow": [1.0, 0.6, 0.34], "sky_glow_width": 0.6,
+      "stars": 0.08, "cloud_cover": 0.35, "cloud_lit": [1.0, 0.8, 0.64], "cloud_shade": [0.42, 0.38, 0.5],
+      "ambient_color": [0.56, 0.56, 0.72], "ambient_energy": 0.6, "ambient_sky": 0.8,
+      "fog_color": [0.82, 0.68, 0.62], "fog_density": 0.004, "fog_aerial": 0.5, "fog_sky_affect": 0.25, "fog_sun_scatter": 0.45,
+      "fog_height": 0.6, "fog_height_density": 0.06,
+      "vol_density": 0.009, "vol_albedo": [0.95, 0.9, 0.86],
+      "exposure": 1.15, "saturation": 1.05,
+      "grade_black": [0.035, 0.025, 0.065], "grade_shadow": [0.2, 0.18, 0.24], "grade_high": [1.0, 0.965, 0.9]
+    }},
+    "day": {"set": {}},
+    "dusk": {"set": {
+      "night": 0.45, "sun_elevation": 6.0, "sun_azimuth": 265.0, "light_color": [1.0, 0.6, 0.34], "light_energy": 1.25, "light_angular": 1.4,
+      "disc_color": [1.0, 0.62, 0.36], "disc_energy": 12.0, "disc_size": 0.028, "disc_glow": 0.6,
+      "sky_zenith": [0.18, 0.2, 0.42], "sky_horizon": [1.0, 0.52, 0.32], "sky_ground": [0.15, 0.1, 0.12], "sky_glow": [1.0, 0.44, 0.22], "sky_glow_width": 0.7,
+      "stars": 0.12, "cloud_cover": 0.4, "cloud_lit": [1.0, 0.62, 0.42], "cloud_shade": [0.36, 0.26, 0.38],
+      "ambient_color": [0.62, 0.46, 0.6], "ambient_energy": 0.55, "ambient_sky": 0.75,
+      "fog_color": [0.78, 0.52, 0.46], "fog_density": 0.004, "fog_aerial": 0.6, "fog_sky_affect": 0.25, "fog_sun_scatter": 0.6,
+      "fog_height": 0.4, "fog_height_density": 0.03,
+      "vol_density": 0.011, "vol_albedo": [1.0, 0.86, 0.76],
+      "exposure": 1.2, "saturation": 1.1, "glow_intensity": 0.7,
+      "grade_black": [0.04, 0.022, 0.07], "grade_shadow": [0.2, 0.17, 0.25], "grade_high": [1.0, 0.94, 0.86]
+    }},
+    "night": {"set": {
+      "night": 1.0, "sun_elevation": 42.0, "sun_azimuth": 205.0, "light_color": [0.62, 0.72, 1.0], "light_energy": 0.34, "light_angular": 0.5,
+      "light_is_moon": true, "light_vol_energy": 1.4,
+      "disc_color": [0.88, 0.92, 1.0], "disc_energy": 4.0, "disc_size": 0.022, "disc_glow": 0.35,
+      "sky_zenith": [0.01, 0.018, 0.05], "sky_horizon": [0.05, 0.07, 0.14], "sky_ground": [0.02, 0.02, 0.03], "sky_glow": [0.3, 0.36, 0.55], "sky_glow_width": 0.3,
+      "stars": 1.0, "cloud_cover": 0.25, "cloud_lit": [0.3, 0.34, 0.46], "cloud_shade": [0.04, 0.05, 0.08],
+      "ambient_color": [0.25, 0.3, 0.6], "ambient_energy": 0.35, "ambient_sky": 0.6,
+      "fog_color": [0.05, 0.07, 0.13], "fog_density": 0.004, "fog_aerial": 0.4, "fog_sky_affect": 0.2, "fog_sun_scatter": 0.15,
+      "vol_density": 0.012, "vol_albedo": [0.35, 0.42, 0.6],
+      "exposure": 1.35, "contrast": 1.08, "saturation": 0.86, "glow_intensity": 0.7,
+      "grade_black": [0.02, 0.02, 0.06], "grade_shadow": [0.12, 0.13, 0.22], "grade_mid": [0.45, 0.47, 0.55], "grade_high": [0.9, 0.94, 1.0]
+    }}
+  },
+  "weathers": {
+    "clear": {},
+    "overcast": {
+      "mix": {"cloud_cover": [0.96, 1.0], "light_angular": [6.0, 1.0], "cloud_shadows": [0.0, 1.0]},
+      "mul": {"light_energy": 0.32, "shadow_opacity": 0.55, "disc_energy": 0.0, "disc_glow": 0.3, "stars": 0.05, "sky_zenith": 0.85, "sky_energy": 0.9,
+              "ambient_energy": 1.12, "fog_density": 2.0, "glow_intensity": 0.8, "saturation": 0.88, "contrast": 0.95, "aurora": 0.2},
+      "desat": {"sky_zenith": 0.75, "sky_horizon": 0.6, "sky_glow": 0.7, "cloud_lit": 0.5, "ambient_color": 0.4, "fog_color": 0.5, "light_color": 0.4}
+    },
+    "light_rain": {
+      "mix": {"cloud_cover": [0.98, 1.0], "light_angular": [7.0, 1.0], "cloud_shadows": [0.0, 1.0], "wetness": [0.85, 1.0], "precip_amount": [0.5, 1.0]},
+      "set": {"precip": "rain"},
+      "mul": {"light_energy": 0.2, "shadow_opacity": 0.4, "disc_energy": 0.0, "stars": 0.0, "sky_zenith": 0.62, "sky_horizon": 0.72, "sky_energy": 0.8, "cloud_lit": 0.75, "cloud_shade": 0.7,
+              "ambient_energy": 0.95, "fog_density": 3.0, "vol_density": 2.0, "glow_intensity": 0.8, "saturation": 0.84, "contrast": 0.97, "aurora": 0.0, "wind": 1.8},
+      "desat": {"sky_zenith": 0.8, "sky_horizon": 0.7, "sky_glow": 0.8, "cloud_lit": 0.6, "ambient_color": 0.5, "fog_color": 0.6, "light_color": 0.5}
+    },
+    "storm": {
+      "mix": {"cloud_cover": [1.0, 1.0], "light_angular": [8.0, 1.0], "cloud_shadows": [0.0, 1.0], "wetness": [1.0, 1.0], "precip_amount": [1.0, 1.0], "lightning": [1.0, 1.0], "wind": [1.0, 1.0]},
+      "set": {"precip": "rain"},
+      "mul": {"light_energy": 0.1, "shadow_opacity": 0.3, "disc_energy": 0.0, "stars": 0.0, "sky_zenith": 0.36, "sky_horizon": 0.42, "sky_energy": 0.7, "cloud_lit": 0.5, "cloud_shade": 0.45,
+              "ambient_energy": 0.72, "fog_density": 4.5, "vol_density": 3.0, "glow_intensity": 0.9, "saturation": 0.74, "contrast": 1.05, "aurora": 0.0},
+      "add": {"exposure": 0.12},
+      "desat": {"sky_zenith": 0.85, "sky_horizon": 0.85, "sky_glow": 0.9, "cloud_lit": 0.7, "ambient_color": 0.6, "fog_color": 0.7, "light_color": 0.6}
+    },
+    "fog": {
+      "mix": {"cloud_cover": [0.7, 1.0], "light_angular": [4.0, 1.0], "fog_aerial": [1.0, 1.0], "fog_sky_affect": [0.92, 1.0], "cloud_shadows": [0.0, 1.0], "wetness": [0.3, 1.0]},
+      "mul": {"light_energy": 0.5, "shadow_opacity": 0.6, "disc_energy": 0.3, "stars": 0.15, "fog_density": 14.0, "fog_height_density": 4.0, "vol_density": 5.0,
+              "contrast": 0.86, "saturation": 0.84, "glow_intensity": 1.1, "aurora": 0.1, "wind": 0.3},
+      "add": {"fog_height": 1.5},
+      "desat": {"fog_color": 0.45, "sky_horizon": 0.4, "light_color": 0.25}
+    },
+    "snow": {
+      "mix": {"cloud_cover": [0.88, 1.0], "light_angular": [4.0, 1.0], "snow_cover": [1.0, 1.0], "precip_amount": [0.6, 1.0], "cloud_shadows": [0.0, 1.0]},
+      "set": {"precip": "snow"},
+      "mul": {"light_energy": 0.42, "shadow_opacity": 0.6, "disc_energy": 0.2, "stars": 0.1, "sky_energy": 1.05, "ambient_energy": 1.25, "fog_density": 4.0, "vol_density": 2.0,
+              "saturation": 0.8, "glow_intensity": 0.9, "wind": 1.5, "ambient_color": [0.95, 1.0, 1.08], "fog_color": [0.97, 1.0, 1.06]},
+      "desat": {"sky_zenith": 0.6, "sky_horizon": 0.6, "cloud_lit": 0.5, "ambient_color": 0.3, "fog_color": 0.6, "light_color": 0.35}
+    }
+  },
+  "settings": {
+    "outdoor": {},
+    "interior": {
+      "_doc": "A room with windows: the sky only shows through them, sunlight falls in through them in shafts (dust, A101), the walls bounce a warm low ambient, and the eye adapts (more exposure). No distance fog indoors.",
+      "set": {"cookie": "window", "cloud_shadows": 0.0, "precip": "", "fog_height_density": 0.0},
+      "mix": {"cookie_strength": [0.65, 1.0], "ambient_sky": [0.3, 1.0], "fog_aerial": [0.0, 1.0], "vol_anisotropy": [0.78, 1.0]},
+      "mul": {"ambient_energy": 0.5, "ambient_color": [1.06, 0.96, 0.86], "fog_density": 0.12, "vol_density": 0.7, "light_vol_energy": 2.2, "exposure": 1.25, "wetness": 0.0, "snow_cover": 0.0, "wind": 0.0, "precip_amount": 0.0}
+    },
+    "cave": {
+      "_doc": "A cave or dungeon: no sky and no sun, a dim cool ambient so torches and braziers carry the scene (leased lights, ART_DIRECTION section 7), damp close-range murk and dust that catches torchlight. The time of day stops mattering; the region still tints it.",
+      "set": {"background": "color", "bg_color": [0.004, 0.004, 0.008], "light_energy": 0.0, "disc_energy": 0.0, "stars": 0.0, "aurora": 0.0, "cloud_shadows": 0.0, "cookie": "", "cookie_strength": 0.0,
+              "ambient_color": [0.3, 0.3, 0.46], "ambient_energy": 0.22, "ambient_sky": 0.0,
+              "fog_color": [0.03, 0.03, 0.05], "fog_density": 0.018, "fog_aerial": 0.0, "fog_sky_affect": 0.0, "fog_sun_scatter": 0.0, "fog_height_density": 0.0,
+              "vol_density": 0.018, "vol_albedo": [0.62, 0.57, 0.52], "vol_ambient_inject": 0.25, "vol_anisotropy": 0.5,
+              "exposure": 1.4, "contrast": 1.08, "saturation": 0.92, "glow_intensity": 0.8,
+              "grade_black": [0.02, 0.015, 0.045], "grade_shadow": [0.14, 0.13, 0.2], "grade_mid": [0.48, 0.47, 0.5], "grade_high": [1.0, 0.95, 0.88],
+              "precip": "", "precip_amount": 0.0, "wetness": 0.3, "snow_cover": 0.0, "wind": 0.0, "lightning": 0.0}
+    }
+  },
+  "regions": {
+    "aranthor": {
+      "name": "Kingdom of Aranthor", "identity": "Harbour trading kingdom: golden hour light, warm sea haze over the Lower Shore (ART_DIRECTION section 7)",
+      "all": {"mul": {"light_color": [1.03, 0.98, 0.9], "sky_horizon": [1.04, 0.98, 0.92], "fog_color": [1.05, 0.98, 0.9], "saturation": 1.06, "fog_aerial": 1.1}, "set": {"cloud_shadows": 0.3, "wind": 0.35}},
+      "dawn": {"mul": {"light_energy": 1.12, "glow_intensity": 1.15}},
+      "day": {"set": {"sun_elevation": 44.0}, "mul": {"light_color": [1.02, 0.98, 0.92]}},
+      "dusk": {"mul": {"light_energy": 1.18, "glow_intensity": 1.2, "sky_glow_width": 1.15}},
+      "night": {"mul": {"sky_horizon": [1.3, 1.05, 0.85]}, "mix": {"sky_glow": [[0.62, 0.42, 0.26], 0.4]}}
+    },
+    "greenhaven": {
+      "name": "Greenhaven", "identity": "Pastoral countryside: soft high sun, lush greens, gusts and pollen, moving cloud shadows (A027)",
+      "all": {"mul": {"saturation": 1.08, "light_angular": 1.3, "sky_zenith": [0.95, 1.0, 1.05]}, "set": {"cloud_shadows": 0.55, "wind": 0.35}},
+      "day": {"set": {"sun_elevation": 62.0}, "mul": {"ambient_energy": 1.05, "cloud_cover": 1.15}},
+      "dawn": {"mul": {"fog_height_density": 1.6}},
+      "night": {"mul": {"stars": 1.1}}
+    },
+    "frosthaven": {
+      "name": "Frosthaven", "identity": "Northern peaks: a low, white-cold sun, clear thin air, snow on the ground, auroras on clear nights",
+      "all": {"mul": {"sun_elevation": 0.6, "light_color": [0.95, 0.98, 1.05], "ambient_color": [0.92, 0.97, 1.08], "ambient_energy": 1.1, "fog_color": [0.92, 0.97, 1.06],
+                      "fog_density": 0.7, "saturation": 0.88, "contrast": 1.06, "sky_zenith": [0.9, 1.0, 1.08]}, "set": {"snow_cover": 0.6, "wind": 0.45, "cloud_shadows": 0.25}},
+      "dusk": {"desat": {"sky_horizon": 0.25}},
+      "night": {"set": {"aurora": 0.8}, "mul": {"stars": 1.2}}
+    },
+    "zephyrcliff": {
+      "name": "Zephyrcliff", "identity": "The ruined realm on the heights: grey wind-blown dust, washed-out colour, a somber dusk",
+      "all": {"mul": {"saturation": 0.78, "fog_density": 1.6, "fog_color": [1.02, 0.99, 0.94], "contrast": 0.96, "light_energy": 0.9}, "desat": {"light_color": 0.2, "sky_zenith": 0.25, "fog_color": 0.3},
+              "mix": {"cloud_cover": [0.55, 1.0]}, "set": {"wind": 0.7, "cloud_shadows": 0.4}},
+      "dusk": {"mul": {"glow_intensity": 0.8, "light_energy": 0.85}}
+    },
+    "drakonia": {
+      "name": "Drakonian Empire", "identity": "Industrial empire of stone, crimson and gold: forge-lit smog, a red horizon, forge glow on the skyline at night, heat haze (O05)",
+      "all": {"mul": {"light_color": [1.05, 0.92, 0.82], "sky_horizon": [1.1, 0.86, 0.76], "fog_color": [1.15, 0.82, 0.72], "fog_density": 1.8, "contrast": 1.1, "saturation": 0.95,
+                      "glow_intensity": 1.2, "grade_high": [1.0, 0.97, 0.88]}, "mix": {"cloud_cover": [0.5, 1.0]}, "set": {"heat_haze": 0.4, "cloud_shadows": 0.2}},
+      "night": {"mix": {"sky_glow": [[0.7, 0.2, 0.08], 0.7], "sky_horizon": [[0.18, 0.06, 0.05], 0.5]}, "set": {"sky_glow_width": 0.9}, "mul": {"stars": 0.5}}
+    },
+    "xanthe": {
+      "name": "Xanthe", "identity": "Nation of magical scholarship: violet-tinted skies and shadows, an arcane shimmer on clear nights",
+      "all": {"mul": {"sky_zenith": [1.05, 0.95, 1.12], "ambient_color": [1.0, 0.93, 1.1], "grade_shadow": [1.0, 0.95, 1.12], "glow_intensity": 1.15, "saturation": 1.05}, "set": {"aurora_color": [0.65, 0.4, 1.0], "cloud_shadows": 0.3}},
+      "night": {"set": {"aurora": 0.45}, "mul": {"stars": 1.3}, "mix": {"sky_glow": [[0.45, 0.3, 0.7], 0.5]}}
+    },
+    "emberwood": {
+      "name": "The Emberwood", "identity": "Dark woods: low filtered amber light through the canopy (A026 cookies), ground mist, god rays",
+      "all": {"mul": {"light_energy": 0.75, "sun_elevation": 0.75, "light_color": [1.05, 0.9, 0.75], "fog_height_density": 3.0, "fog_color": [1.08, 0.94, 0.8], "vol_density": 2.2,
+                      "ambient_energy": 0.8, "ambient_color": [0.95, 1.02, 0.9], "saturation": 1.05, "light_vol_energy": 1.6}, "add": {"fog_height": 0.6},
+              "set": {"cookie": "canopy", "cookie_strength": 0.7, "vol_anisotropy": 0.75, "cloud_shadows": 0.0}},
+      "night": {"mul": {"light_energy": 0.8}}
+    },
+    "mirefen": {
+      "name": "The Mirefen", "identity": "Marsh wilds: green-grey mist hanging over the water, damp, soft and low in contrast",
+      "all": {"mul": {"fog_density": 3.0, "fog_color": [0.9, 1.05, 0.95], "vol_density": 2.5, "vol_albedo": [0.9, 1.02, 0.95], "fog_height_density": 5.0, "light_energy": 0.8,
+                      "saturation": 0.85, "contrast": 0.92, "sky_zenith": [0.92, 1.0, 0.96]}, "add": {"fog_height": 0.8}, "desat": {"sky_zenith": 0.3, "light_color": 0.2},
+              "set": {"wetness": 0.5, "cookie": "canopy", "cookie_strength": 0.3, "cloud_shadows": 0.25}}
+    },
+    "sunreach": {
+      "name": "The Sunreach Coast", "identity": "Bright coast: deep blue sky, strong sun, salt haze over the sea, steady sea wind",
+      "all": {"mul": {"sky_zenith": [0.92, 1.0, 1.08], "light_energy": 1.1, "fog_color": [0.95, 1.0, 1.08], "fog_aerial": 1.2, "saturation": 1.08, "exposure": 0.97}, "mix": {"cloud_cover": [0.25, 1.0]},
+              "set": {"cloud_shadows": 0.35, "wind": 0.5}}
+    }
+  },
+  "default_region": "greenhaven",
+  "tiers": {
+    "_doc": "What each Graphics tier may switch on (docs/ART_DIRECTION.md section 4). Low keeps the look with depth/height fog only; volumetrics, SSIL and the cloud/cookie extras start at High.",
+    "low": {"ssao": false, "ssil": false, "sdfgi": false, "volumetric": false, "glow_levels": [0.0, 0.8, 1.0, 0.0, 0.0, 0.0, 0.0], "radiance": 32, "extras": false, "light_shadows": true, "vol_scale": 0.0},
+    "medium": {"ssao": true, "ssil": false, "sdfgi": false, "volumetric": false, "glow_levels": [0.0, 0.6, 1.0, 0.8, 0.4, 0.0, 0.0], "radiance": 64, "extras": false, "light_shadows": true, "vol_scale": 0.0},
+    "high": {"ssao": true, "ssil": true, "sdfgi": false, "volumetric": true, "glow_levels": [0.0, 0.5, 1.0, 0.9, 0.6, 0.25, 0.0], "radiance": 128, "extras": true, "light_shadows": true, "vol_scale": 1.0},
+    "ultra": {"ssao": true, "ssil": true, "sdfgi": false, "volumetric": true, "glow_levels": [0.0, 0.5, 1.0, 0.9, 0.6, 0.25, 0.0], "radiance": 256, "extras": true, "light_shadows": true, "vol_scale": 1.0}
+  },
+  "clock": {
+    "_doc": "preset_at(): minutes in the day -> a blend of the four times. Anchors in minutes; between two anchors the looks ease (smoothstep). The sun follows the clock between sunrise and sunset; at night the moon lights the scene (the light swaps at the darkest point of the blend, never sweeping across the sky).",
+    "anchors": [[0, "night"], [270, "night"], [375, "dawn"], [510, "day"], [1020, "day"], [1140, "dusk"], [1275, "night"], [1440, "night"]],
+    "sunrise": 330, "sunset": 1170, "noon_elevation": 58.0
+  },
+  "powers_weather": {
+    "_doc": "PowersModule weather kinds (core/powers/powers_module.gd WEATHER_KINDS) -> a look weather, plus a few extra operations for the magical ones. The kind's intensity (0..1) scales the weather.",
+    "": {"look": "clear"},
+    "rain": {"look": "light_rain"},
+    "storm": {"look": "storm"},
+    "snow": {"look": "snow"},
+    "blizzard": {"look": "snow", "extra": {"mul": {"fog_density": 2.5, "light_energy": 0.6, "wind": 1.5}}},
+    "fog": {"look": "fog"},
+    "ash": {"look": "overcast", "extra": {"mul": {"fog_color": [1.1, 0.95, 0.85], "sky_zenith": [1.05, 0.92, 0.85], "fog_density": 2.0, "saturation": 0.85}}},
+    "embers": {"look": "clear", "extra": {"mul": {"fog_color": [1.2, 0.85, 0.7], "glow_intensity": 1.2}, "mix": {"sky_glow": [[1.0, 0.4, 0.15], 0.3]}}},
+    "leaves": {"look": "clear", "extra": {"mul": {"wind": 2.0}}},
+    "fireflies": {"look": "clear"},
+    "blood_rain": {"look": "light_rain", "extra": {"mul": {"sky_zenith": [1.25, 0.8, 0.8], "fog_color": [1.3, 0.8, 0.8], "light_color": [1.15, 0.85, 0.85]}}},
+    "spores": {"look": "fog", "extra": {"mul": {"fog_color": [0.9, 1.15, 0.95], "vol_albedo": [0.85, 1.15, 0.9]}}}
+  },
+  "light_presets": {
+    "_doc": "PowersModule light presets (core/powers/data/powers.json 'light') -> time, weather and setting.",
+    "day_clear": {"time": "day"},
+    "golden_hour": {"time": "dusk"},
+    "misty_morning": {"time": "dawn", "weather": "fog", "intensity": 0.55},
+    "night_moon": {"time": "night"},
+    "storm_rain": {"time": "day", "weather": "storm"},
+    "winter_snow": {"time": "day", "weather": "snow"},
+    "dungeon_torchlight": {"setting": "cave"},
+    "forge_embers": {"setting": "cave", "region": "drakonia"}
+  },
+  "story_defaults": {
+    "_doc": "Where the story starts each place (campaign/plan/days_1_3.json): region, setting, time and weather. The DM's sky state (phase1's PowersModule weather and the calendar) always wins.",
+    "aranthor-city": {"region": "aranthor", "setting": "outdoor", "time": "day", "weather": "clear"},
+    "session-7-clearing": {"region": "greenhaven", "setting": "outdoor", "time": "night", "weather": "clear", "note": "D2: the ghoul ambush in the tall grass, moonlight (Q03)"},
+    "area_d2c1_clearing": {"region": "greenhaven", "setting": "outdoor", "time": "night", "weather": "clear"},
+    "area_d2c2_village": {"region": "greenhaven", "setting": "outdoor", "time": "day", "weather": "overcast", "note": "day if the party rests first, night if straight back"},
+    "wandering-stag-inn": {"region": "greenhaven", "setting": "interior", "time": "dusk", "weather": "clear", "note": "D2: evening at the Wandering Stag"},
+    "area_d2c4_silverstream": {"region": "greenhaven", "setting": "outdoor", "time": "night", "weather": "clear", "note": "the river shines silver at night"},
+    "borin-copperkeg-tavern": {"region": "greenhaven", "setting": "interior", "time": "dusk", "weather": "clear"},
+    "goblin_stronghold__gate": {"region": "greenhaven", "setting": "outdoor", "time": "night", "weather": "clear"},
+    "goblin_stronghold__lair": {"region": "greenhaven", "setting": "cave", "time": "night", "weather": "clear"},
+    "road": {"region": "greenhaven", "setting": "outdoor", "time": "day", "weather": "clear", "note": "travel by day"}
+  }
+}

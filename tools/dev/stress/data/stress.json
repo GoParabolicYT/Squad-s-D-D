@@ -1,0 +1,64 @@
+{
+ "about": "The full-party stress campaign (tools/dev/stress/stress_campaign.ps1): a DM and six friends as separate Godot processes over real UDP (ENet + DTLS), each friend behind its own bad line (tools/dev/stress/udp_proxy.gd), playing a compressed four-hour session. Times in ms unless named _s. rtt_ms is the round trip; each direction gets half of it. kbytes_per_s 0 = no bandwidth cap.",
+ "fps": 60,
+ "players": {"Sam": "avander", "Kim": "brisky", "Lee": "itachi", "Ash": "greythorn", "Ren": "vax", "Mo": "hero6"},
+ "late_joiner": "Mo",
+ "duplicate_of": "Sam",
+ "network": {
+  "Sam": {"rtt_ms": 150, "jitter_ms": 20, "loss": 0.02, "kbytes_per_s": 0},
+  "Kim": {"rtt_ms": 300, "jitter_ms": 40, "loss": 0.05, "kbytes_per_s": 0},
+  "Lee": {"rtt_ms": 220, "jitter_ms": 30, "loss": 0.02, "kbytes_per_s": 24, "queue_kb": 96},
+  "Ash": {"rtt_ms": 250, "jitter_ms": 100, "loss": 0.03, "kbytes_per_s": 0},
+  "Ren": {"rtt_ms": 200, "jitter_ms": 30, "loss": 0.04, "kbytes_per_s": 0},
+  "Mo": {"rtt_ms": 180, "jitter_ms": 30, "loss": 0.02, "kbytes_per_s": 0},
+  "Sam2": {"rtt_ms": 150, "jitter_ms": 20, "loss": 0.02, "kbytes_per_s": 0}
+ },
+ "phases_s": {"gather": 120, "explore": 100, "travel": 35, "combat": 240, "late_join": 90, "afternoon": 70, "save_resume": 120, "duplicate": 90, "limits": 70, "finale": 30, "close": 30},
+ "dm": {
+  "commands_per_s": 12,
+  "every_s": {"roll_call": 14, "secret_call": 23, "handout": 17, "whisper": 11, "story_reveal": 19, "interior": 21, "travel_leg": 3, "fog": 9},
+  "combat": {"rounds": 4, "hero_wait_ms": 2500, "step_ms": 150, "hidden_dc": 23},
+  "monsters": [["goblin", 4, true], ["wolf", 3, true], ["skeleton", 3, true], ["zombie", 2, true], ["bandit", 1, false]],
+  "hidden_monsters": [["cultist", "Veiled Stalker STRESSHIDDEN-A"], ["cultist", "Veiled Stalker STRESSHIDDEN-B"]],
+  "dm_notes": "STRESS-DM-ONLY-NOTE: the vault key is under the third bell"
+ },
+ "player": {
+  "per_min": {"chat": 7, "roll": 2.5, "move": 8, "marker": 1, "declare": 1.2, "react": 1},
+  "typing": true,
+  "max_commands_per_s": 4
+ },
+ "churn": {
+  "Kim": {"when": "my_combat_turn", "round": 2, "how": "cut", "seconds": 20},
+  "Lee": {"when": "after_declaring", "how": "close"},
+  "Ash": {"when": "roll_call_open", "how": "cut", "seconds": 12},
+  "Ren": {"when": "interior_change", "how": "close"}
+ },
+ "checks": {"desync_every_events": 120, "sync_timeout_ms": 30000, "self_check_every_events": 200},
+ "dm_only_markers": [
+  {"text": "STRESS-DM-ONLY-NOTE", "allowed": []},
+  {"text": "STRESSHIDDEN", "allowed": []},
+  {"text": "STRESS-SECRET-CELLAR", "allowed": []},
+  {"text": "STRESS-SECRET-HANDOUT", "allowed": []},
+  {"text": "STRESS-WHISPER-TO-SAM", "allowed": ["Sam"]},
+  {"text": "STRESS-WHISPER-KIM-LEE", "allowed": ["Kim", "Lee"]},
+  {"text": "smugglers' tunnels under the river", "allowed": []},
+  {"text": "not entirely human", "allowed": []},
+  {"text": "smugglers' ledger hidden inside the great bell", "allowed": []},
+  {"text": "Each dawn it remembers", "allowed": []},
+  {"text": "Agent of the Night Market", "allowed": []},
+  {"text": "The Founder's Return", "allowed": []},
+  {"text": "Her contract has a clause", "allowed": []},
+  {"text": "\"dc\":23", "allowed": []}
+ ],
+ "limits": {
+  "host_net_ms_max": 100,
+  "host_net_ms_p99": 20,
+  "frame_gap_ms_max": 250,
+  "host_cpu_ms_per_event_max": 2.0,
+  "memory_growth_mb_max": 64,
+  "late_join_ms_max": 15000,
+  "reconnect_ms_max": 40000,
+  "resume_ms_max": 60000
+ },
+ "hostile": {"flood": 1500, "oversized_kb": 1400, "deep_nesting": 20000}
+}

@@ -347,23 +347,14 @@ static func _has_condition(conds: Array, cid: String) -> bool:
 	return false
 
 
-static func add_condition(record: Dictionary, cid: String, level: int = 0, source: String = "") -> Result:
+static func add_condition(record: Dictionary, cid: String, level: int = 0, source: String = "", confirm_death: bool = false) -> Result:
 	if not RulesAdapter.condition_ids().has(cid):
 		return Result.fail(&"unknown", "'%s' isn't a condition. Try poisoned, prone, frightened..." % cid)
 	var conds: Array = (_sheet(record).get("conditions", []) as Array).duplicate(true)
 	var label := cid.capitalize()
 	if cid == "exhaustion":
-		var now := 0
-		for c: Variant in conds:
-			if String((c as Dictionary).get("id", "")) == "exhaustion":
-				now = int((c as Dictionary).get("level", 1))
-		var lvl := clampi(level if level > 0 else now + 1, 1, 6)
-		var out: Array = []
-		for c: Variant in conds:
-			if String((c as Dictionary).get("id", "")) != "exhaustion":
-				out.append(c)
-		out.append({"id": "exhaustion", "level": lvl})
-		return done([CharacterData.set_op(record, "sheet/conditions", out)], "%s has exhaustion level %d." % [name_of(record), lvl])
+		var lvl := clampi(level if level > 0 else exhaustion_of(record) + 1, 1, 6)
+		return set_exhaustion(record, lvl, confirm_death, source)
 	if _has_condition(conds, cid):
 		return Result.fail(&"no_change", "%s is already %s." % [name_of(record), label.to_lower()])
 	var entry := {"id": cid}
@@ -392,6 +383,48 @@ static func remove_condition(record: Dictionary, cid: String) -> Result:
 	return done([CharacterData.set_op(record, "sheet/conditions", out)], what)
 
 
+## The character's exhaustion level (0-6).
+static func exhaustion_of(record: Dictionary) -> int:
+	return CharacterRules.exhaustion_level(_sheet(record).get("conditions", []))
+
+
+## Sets exhaustion to `level` (0 removes it). 2014 rules: 1 disadvantage on ability checks (initiative too),
+## 2 speed halved, 3 disadvantage on attacks and saves, 4 HP maximum halved, 5 speed 0, 6 death. Level 6 needs
+## `confirm_death` (the DM confirms; the code is "confirm_death" otherwise) and marks the character dead.
+static func set_exhaustion(record: Dictionary, level: int, confirm_death: bool = false, source: String = "") -> Result:
+	var lvl := clampi(level, 0, 6)
+	var now := exhaustion_of(record)
+	var who := name_of(record)
+	if lvl == now:
+		return Result.fail(&"no_change", "%s already has %s." % [who, "no exhaustion" if lvl == 0 else "exhaustion level %d" % lvl])
+	if lvl >= 6 and not confirm_death:
+		return Result.fail(&"confirm_death", "Exhaustion level 6 is death. Confirm to mark %s dead, or choose a lower level." % who)
+	var out: Array = []
+	for c: Variant in _sheet(record).get("conditions", []):
+		if String((c as Dictionary).get("id", "")) != "exhaustion":
+			out.append(c)
+	if lvl > 0:
+		var entry := {"id": "exhaustion", "level": lvl}
+		if not source.is_empty():
+			entry["source"] = source.left(80)
+		out.append(entry)
+	var ops: Array = [CharacterData.set_op(record, "sheet/conditions", out)]
+	var what := ""
+	if lvl == 0:
+		what = "%s is no longer exhausted." % who
+	else:
+		var rows: Array = (RulesAdapter.entry("condition", "exhaustion").get("levels", []) as Array)
+		var effects: Array[String] = []
+		for r: Variant in rows:
+			if int((r as Dictionary).get("level", 0)) <= lvl:
+				effects.append(String((r as Dictionary).get("text", "")).to_lower())
+		what = "%s has exhaustion level %d%s." % [who, lvl, (": " + ", ".join(effects)) if not effects.is_empty() else ""]
+	if lvl >= 6 and not bool(CharacterData.read(record, "sheet/flags/dead", false)):
+		ops.append(CharacterData.set_op(record, "sheet/flags/dead", true))
+		what = "%s died of exhaustion (level 6)." % who
+	return done(ops, what)
+
+
 ## Starts (spell id) or ends ("" ) concentration. Starting a new one ends the old one.
 static func set_concentration(record: Dictionary, spell: String) -> Result:
 	var now: Variant = CharacterData.read(record, "sheet/spellcasting/concentrating_on")
@@ -399,6 +432,11 @@ static func set_concentration(record: Dictionary, spell: String) -> Result:
 	if now_s == spell:
 		return Result.fail(&"no_change", "Nothing to change.")
 	var to: Variant = null if spell.is_empty() else spell
+	var ops: Array = [CharacterData.set_op(record, "sheet/spellcasting/concentrating_on", to)]
+	if not now_s.is_empty():
+		var ended := remove_effects(record, now_s)  # the old spell's effects end with the concentration
+		if ended.ok:
+			ops.append_array((ended.value as Dictionary)["ops"])
 	var what := ""
 	if spell.is_empty():
 		what = "%s stopped concentrating on %s." % [name_of(record), RulesAdapter.name_of("spell", now_s)]
@@ -406,7 +444,46 @@ static func set_concentration(record: Dictionary, spell: String) -> Result:
 		what = "%s is concentrating on %s." % [name_of(record), RulesAdapter.name_of("spell", spell)]
 	else:
 		what = "%s switched concentration from %s to %s." % [name_of(record), RulesAdapter.name_of("spell", now_s), RulesAdapter.name_of("spell", spell)]
-	return done([CharacterData.set_op(record, "sheet/spellcasting/concentrating_on", to)], what)
+	return done(ops, what)
+
+
+## Active effects on the sheet (sheet/effects: a spell like Mage Armor, a potion, a magic item's temporary power).
+## Each gets "source" (shown in every breakdown) and "id" (the spell id, or a key for removing them together);
+## adding effects with an id already there replaces them (casting it again refreshes it).
+static func add_effects(record: Dictionary, effects: Array, key: String, source: String, duration: Dictionary = {}) -> Result:
+	if effects.is_empty():
+		return Result.fail(&"no_effects", "That has no effects Lantern can apply: track it as a note or a condition.")
+	if not key.replace("-", "_").is_valid_ascii_identifier():
+		return Result.fail(&"bad_key", "Give the effect a short id, like mage_armor.")
+	var list: Array = []
+	for e: Variant in _sheet(record).get("effects", []):
+		if e is Dictionary and String((e as Dictionary).get("id", "")) != key:
+			list.append(e)
+	for e: Variant in effects:
+		if not (e is Dictionary) or String((e as Dictionary).get("target", "")).is_empty() or String((e as Dictionary).get("op", "")).is_empty():
+			return Result.fail(&"bad_effect", "Each effect needs a target and an op, like {\"target\": \"ac\", \"op\": \"add\", \"value\": 1}.")
+		var c: Dictionary = JsonUtil.round_trip(e)
+		c["id"] = key
+		c["source"] = source.left(60) if not source.is_empty() else key.replace("_", " ").capitalize()
+		if not duration.is_empty():
+			c["duration"] = duration.duplicate(true)
+		list.append(c)
+	return done([CharacterData.set_op(record, "sheet/effects", list)], "%s: %s is in effect." % [name_of(record), source if not source.is_empty() else key])
+
+
+## Ends the effects added under `key` (a spell id). Fails with "no_change" when there are none.
+static func remove_effects(record: Dictionary, key: String) -> Result:
+	var all: Array = _sheet(record).get("effects", [])
+	var kept: Array = []
+	var label := ""
+	for e: Variant in all:
+		if e is Dictionary and String((e as Dictionary).get("id", "")) == key:
+			label = String((e as Dictionary).get("source", key))
+			continue
+		kept.append(e)
+	if kept.size() == all.size():
+		return Result.fail(&"no_change", "%s has no effect called %s." % [name_of(record), key])
+	return done([CharacterData.set_op(record, "sheet/effects", kept)], "%s: %s ended." % [name_of(record), label])
 
 
 # ------------------------------------------------------------------------------------------------ inventory
@@ -456,6 +533,24 @@ static func add_item(record: Dictionary, item_id: String, qty: int, uid: String,
 		inst2["container"] = container
 	inv.append(inst2)
 	return done([CharacterData.set_op(record, "sheet/inventory", inv)], "%s got %s%s." % [name_of(record), ("%d × " % qty) if qty > 1 else "", label], {"uid": uid})
+
+
+## Adds an item instance moved from somewhere else (the stash, a loot pile, another character), keeping what makes
+## it that item: its custom name, note and effects (a magic item's powers). Plain items stack like add_item.
+## Equipped, attuned and container never travel: the new owner equips and attunes it again.
+static func add_instance(record: Dictionary, inst: Dictionary, uid: String) -> Result:
+	var item_id := String(inst.get("item", ""))
+	var qty := int(inst.get("qty", 1))
+	var plain := not inst.has("effects") and not inst.has("note") and String(inst.get("name", "")).is_empty()
+	if plain or item_id.is_empty() or qty < 1:
+		return add_item(record, item_id, qty, uid, String(inst.get("name", "")))
+	var inv: Array = (_sheet(record).get("inventory", []) as Array).duplicate(true)
+	var copy := {"uid": uid, "item": item_id, "qty": clampi(qty, 1, 9999)}
+	for k: String in ["name", "note", "effects", "two_handed"]:
+		if inst.has(k) and inst[k] != null:
+			copy[k] = JsonUtil.round_trip(inst[k]) if (inst[k] is Dictionary or inst[k] is Array) else inst[k]
+	inv.append(copy)
+	return done([CharacterData.set_op(record, "sheet/inventory", inv)], "%s got %s%s." % [name_of(record), ("%d × " % qty) if qty > 1 else "", item_label(copy)], {"uid": uid})
 
 
 ## Removes `qty` (0 = all) of an instance. Anything inside a removed container drops out of it.
@@ -606,6 +701,29 @@ static func change_coins(record: Dictionary, delta: Dictionary, path: String = "
 
 
 # ------------------------------------------------------------------------------------------------ xp, spells
+
+## A DM's XP award: adds `amount` (never below 0 XP) and writes it in sheet/xp_log ({amount, reason, by, at},
+## the last `keep` awards kept).
+static func award_xp(record: Dictionary, amount: int, reason: String, by: String, at_ms: int, keep: int = 100) -> Result:
+	if amount == 0:
+		return Result.fail(&"no_change", "Enter some XP.")
+	var xp := int(_sheet(record).get("xp", 0))
+	var after := maxi(0, xp + amount)
+	if after == xp:
+		return Result.fail(&"no_change", "%s has no XP to take away." % name_of(record))
+	var log: Array = (_sheet(record).get("xp_log", []) as Array).duplicate(true)
+	var entry := {"amount": after - xp, "by": by, "at": at_ms}
+	if not reason.strip_edges().is_empty():
+		entry["reason"] = reason.strip_edges().left(120)
+	log.append(entry)
+	while log.size() > maxi(1, keep):
+		log.remove_at(0)
+	var what := "%s %s %d XP (%d total)%s" % [name_of(record), "gained" if amount > 0 else "lost", absi(after - xp), after, (" for " + String(entry["reason"])) if entry.has("reason") else ""]
+	var lvl := CharacterData.total_level(_sheet(record))
+	if lvl > 0 and lvl < 20 and CharacterData.level_for_xp(after) > lvl:
+		what += ": enough to level up"
+	return done([CharacterData.add_op("sheet/xp", after - xp), CharacterData.set_op(record, "sheet/xp_log", log)], what + ".")
+
 
 static func add_xp(record: Dictionary, amount: int) -> Result:
 	if amount == 0:

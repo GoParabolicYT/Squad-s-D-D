@@ -70,25 +70,70 @@ static func character_spec(character_id: String, token: Dictionary = {}) -> Dict
 static func token_spec(state: Dictionary, map_id: String, token_id: String) -> Dictionary:
 	var tok := TableData.token(state, map_id, token_id)
 	var spec := {"token": {"map": map_id, "id": token_id}, "name": String(tok.get("name", "Token"))}
-	var owner := String(tok.get("owner", ""))
-	if not owner.is_empty():
-		var mine := CharacterModule.owned_by(state, owner)
-		if mine.size() >= 1:
-			spec["character"] = String(mine[0]["id"])
-			return spec
+	var hero_char := character_of_token(state, tok)
+	if not hero_char.is_empty():
+		spec["character"] = hero_char
+		return spec
 	var mid := guess_monster(String(tok.get("name", "")))
 	if not mid.is_empty():
 		spec["monster"] = mid
+	if bool(tok.get("hidden", false)):
+		spec["hidden"] = true  # a hidden token joins hidden: players see it when the DM reveals it
 	return spec
 
 
+## The character a token on the map stands for: its hero seat's character (party tokens carry "hero"), else
+## the one its owner plays. "" for anything else.
+static func character_of_token(state: Dictionary, tok: Dictionary) -> String:
+	var hero := String(tok.get("hero", ""))
+	var owner := String(tok.get("owner", ""))
+	if hero.is_empty() and owner.is_empty():
+		return ""
+	for rec: Dictionary in CharacterModule.characters(state):
+		if not hero.is_empty() and CharacterModule.hero_seat(rec) == hero:
+			return String(rec["id"])
+	if not owner.is_empty():
+		var mine := CharacterModule.owned_by(state, owner)
+		if not mine.is_empty():
+			return String(mine[0]["id"])
+	return ""
+
+
+## The token on `map_id` that stands for this character ("" when it has none there).
+static func token_for_character(state: Dictionary, map_id: String, character_id: String) -> String:
+	if map_id.is_empty() or character_id.is_empty():
+		return ""
+	var toks := TableData.items(TableData.map_of(state, map_id), "tokens")
+	var keys: Array = toks.keys()
+	keys.sort()
+	for tid: Variant in keys:
+		if character_of_token(state, toks[tid]) == character_id:
+			return String(tid)
+	return ""
+
+
 ## "Goblin 2" -> "goblin", "Young Red Dragon" -> "young_red_dragon"; "" when no monster has that name.
+## Notes in brackets and titles after the name count too: "Ghoul (first wave, north)" -> "ghoul",
+## "Ghast leader (DM option)" -> "ghast".
 static func guess_monster(token_name: String) -> String:
-	var clean := token_name.strip_edges()
-	var re := RegEx.create_from_string("\\s*\\d+$")
+	var clean := RegEx.create_from_string("\\([^)]*\\)").sub(token_name, "", true).strip_edges()
+	var re := RegEx.create_from_string("\\s*#?\\d+$")
 	clean = re.sub(clean, "").strip_edges().to_lower()
 	if clean.is_empty():
 		return ""
+	var exact := _monster_named(clean)
+	if not exact.is_empty():
+		return exact
+	# "Ghast leader", "Goblin archer 2": the longest leading words that name a monster.
+	var words := clean.split(" ", false)
+	for n in range(words.size() - 1, 0, -1):
+		var shorter := _monster_named(" ".join(words.slice(0, n)))
+		if not shorter.is_empty():
+			return shorter
+	return ""
+
+
+static func _monster_named(clean: String) -> String:
 	var id := clean.replace(" ", "_").replace("-", "_")
 	if not MonsterStats.entry(id).is_empty():
 		return id
@@ -139,6 +184,8 @@ func roll_initiative(specs: Array) -> Result:
 		var info := initiative_bonus(state, spec)
 		var req := RollRequest.new(&"initiative", "Initiative: %s" % String(spec.get("name", "")), "1d20")
 		req.add_modifier("init", int(info["bonus"]), String(info["label"]))
+		if bool(spec.get("surprised", false)) and not CombatModule.loses_first_turn():
+			req.add_disadvantage("Surprised")  # the 2024 rule
 		var monster := String(spec.get("character", "")).is_empty()
 		var r := dice.roll(req, monster and bool(CombatState.setting(state, "hide_monster_rolls")))
 		if not r.ok:
@@ -194,9 +241,13 @@ func plan_next_turn() -> Result:
 	if not CombatState.is_active(state):
 		return Result.fail(&"no_combat", "There's no fight going on.")
 	var order := CombatState.order(state)
+	var turn := int(CombatState.root(state).get("turn", -1))
+	var first_round := CombatState.round_number(state) <= 1
 	var skip := func(id: String) -> bool:
 		var c := CombatState.combatant(state, id)
-		return c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(state, c)
+		if c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(state, c):
+			return true
+		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn  # as CombatModule._skipper
 	var nxt := CombatRules.next_turn(order, int(CombatState.root(state).get("turn", -1)), CombatState.round_number(state), skip)
 	if int(nxt["index"]) < 0:
 		return Result.fail(&"nobody", "Nobody left in the fight can act. End the fight, or bring someone back.")
@@ -250,7 +301,49 @@ static func actions_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
 			out.append({"key": "pc_" + String(ad.get("name", "attack")).to_snake_case(), "name": String(ad.get("name", "Attack")), "list": "weapons",
 				"attack": {"kind": "ranged_weapon" if ranged else "melee_weapon", "bonus": bonus, "reach": int(ad.get("reach", 5))},
 				"damage": dmg, "crit_on": int(ad.get("crit_on", 20)), "bonus_text": (atk as Breakdown).explain() if atk is Breakdown else "",
+				"bonus_parts": _parts_of(atk), "properties": (ad.get("properties", []) as Array).duplicate(),
 				"summary": "%s to hit · %s %s" % [CombatRules.mod_text(bonus), ad.get("damage", ""), ad.get("damage_type", "")]})
+		# Two-weapon fighting: with a light melee weapon in each hand, a bonus-action attack with the other one,
+		# without the ability modifier on its damage unless it's negative (the Two-Weapon Fighting style adds it).
+		var light: Array[Dictionary] = []
+		for a: Variant in d.get("attacks", []):
+			var props: Array = (a as Dictionary).get("properties", [])
+			if props.has("light") and not props.has("ammunition"):
+				light.append(a)
+		if light.size() >= 2:
+			var styles: Variant = CharacterData.read(CombatState.character_of(state, c), "sheet/choices/fighting_style", [])
+			var twf := styles is Array and (styles as Array).has("two_weapon_fighting")
+			for ad: Dictionary in light:
+				var dice := String(ad.get("damage_dice", ""))
+				var parts: Variant = ad.get("damage_parts")
+				var mod := 0
+				var whole := 0
+				if parts is Breakdown:
+					whole = (parts as Breakdown).total()
+					for p: Dictionary in (parts as Breakdown).parts:
+						if String(p["label"]) in ["Str", "Dex"]:
+							mod = int(p["value"])
+				var extra := whole - (mod if mod > 0 and not twf else 0)
+				var formula := dice if extra == 0 else "%s%s%d" % [dice, "+" if extra > 0 else "-", absi(extra)]
+				var atk: Variant = ad.get("attack")
+				var bonus := (atk as Breakdown).total() if atk is Breakdown else 0
+				out.append({"key": "pc_offhand_" + String(ad.get("name", "weapon")).to_snake_case(), "name": "%s (off-hand)" % ad.get("name", "Weapon"), "bonus_parts": _parts_of(atk),
+					"list": "bonus_actions", "spend": "bonus_action", "attack": {"kind": "melee_weapon", "bonus": bonus, "reach": int(ad.get("reach", 5))},
+					"damage": [{"formula": formula, "type": String(ad.get("damage_type", ""))}], "crit_on": int(ad.get("crit_on", 20)),
+					"bonus_text": (atk as Breakdown).explain() if atk is Breakdown else "", "properties": (ad.get("properties", []) as Array).duplicate(),
+					"summary": "bonus action · %s to hit · %s %s%s" % [CombatRules.mod_text(bonus), formula, ad.get("damage_type", ""), "" if twf else " (no ability modifier)"]})
+		var loh := CombatFeatures.lay_on_hands(state, c)
+		if not loh.is_empty():
+			out.append({"key": "pc_lay_on_hands", "name": "Lay on Hands", "list": "features", "feature": "lay_on_hands",
+				"summary": "heal from the pool: %d of %d HP left" % [int(loh["left"]), int(loh["max"])]})
+		var sw := CombatFeatures.uses_left(state, c, "second_wind")
+		if not sw.is_empty():
+			out.append({"key": "pc_second_wind", "name": "Second Wind", "list": "features", "feature": "second_wind", "uses_left": int(sw["left"]),
+				"summary": "bonus action: regain %s HP (%d of %d left)" % [CombatFeatures.second_wind_formula(state, c), int(sw["left"]), int(sw["max"])]})
+		var surge := CombatFeatures.uses_left(state, c, "action_surge")
+		if not surge.is_empty():
+			out.append({"key": "pc_action_surge", "name": "Action Surge", "list": "features", "feature": "action_surge", "uses_left": int(surge["left"]),
+				"summary": "one more action this turn (%d of %d left)" % [int(surge["left"]), int(surge["max"])]})
 		return out
 	var st: Dictionary = c.get("stat", {})
 	var uses: Dictionary = c.get("uses", {})
@@ -262,6 +355,15 @@ static func actions_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
 		if uses.has(String(a["key"])):
 			row["uses_left"] = ActionModel.remaining(uses[String(a["key"])])
 		out.append(row)
+	return out
+
+
+## A Breakdown's parts as plain rows [{label, value}] (an action row's "bonus_parts").
+static func _parts_of(b: Variant) -> Array:
+	var out: Array = []
+	if b is Breakdown:
+		for p: Dictionary in (b as Breakdown).parts:
+			out.append({"label": String(p.get("label", "")), "value": int(p.get("value", 0))})
 	return out
 
 
@@ -288,7 +390,17 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 	ac += int(cover["bonus"])
 	var name := String(action.get("name", "Attack"))
 	var req := RollRequest.new(&"attack", name, "1d20")
-	req.add_modifier("to hit", int(atk.get("bonus", 0)), String(action.get("bonus_text", "Attack bonus")))
+	# A hero's bonus by its parts ("+ 3 Str + 2 proficiency"), so the log's breakdown reads like the sheet.
+	var bparts: Array = action.get("bonus_parts", []) if action.get("bonus_parts") is Array else []
+	var bsum := 0
+	for p: Variant in bparts:
+		bsum += int((p as Dictionary).get("value", 0))
+	if not bparts.is_empty() and bsum == int(atk.get("bonus", 0)):
+		for p: Variant in bparts:
+			if int((p as Dictionary).get("value", 0)) != 0:
+				req.add_modifier(String((p as Dictionary).get("label", "")), int((p as Dictionary)["value"]))
+	else:
+		req.add_modifier("to hit", int(atk.get("bonus", 0)), String(action.get("bonus_text", "Attack bonus")))
 	req.crit_range = clampi(int(action.get("crit_on", 20)), 2, 20)
 	req.dc = ac
 	var stat := "attack.melee" if melee else "attack.ranged"
@@ -297,6 +409,13 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 		req.add_advantage(s)
 	for s: String in mine["disadvantage"]:
 		req.add_disadvantage(s)
+	if bool(a.get("hidden", false)) and not bool(t.get("hidden", false)):
+		req.add_advantage("Unseen attacker")  # hidden from the heroes until it strikes
+	# Reasons the caller knows and combat doesn't work out itself (the AI's Pack Tactics, long range, a homebrew rule).
+	for s: Variant in opts.get("advantage", []):
+		req.add_advantage(String(s))
+	for s: Variant in opts.get("disadvantage", []):
+		req.add_disadvantage(String(s))
 	var theirs := Conditions.attacked(CombatState.effects(state, t, td), within)
 	for s: String in theirs["advantage"]:
 		req.add_advantage("%s target" % s)
@@ -314,7 +433,7 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 	var judged := CombatRules.judge_attack(res.total, res.natural, req.crit_range, ac, auto_crit)
 	var payload := {"attacker": attacker_id, "target": target_id, "roll": res.to_dict(), "damage": [], "within_5ft": within, "hidden": hidden,
 		"action": {"name": name, "key": String(action.get("key", "")), "kind": kind, "magical": bool(action.get("magical", kind.ends_with("spell")))},
-		"spend": String(opts.get("spend", "attack" if String(action.get("list", "actions")) in ["actions", "weapons"] else "")),
+		"spend": String(opts.get("spend", action.get("spend", "attack" if String(action.get("list", "actions")) in ["actions", "weapons"] else ""))),
 		"attacks_per_action": int(opts.get("attacks_per_action", ad.get("attacks_per_action", 1)))}
 	if opts.get("cover") is String:
 		payload["cover"] = String(opts["cover"])
@@ -336,12 +455,29 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 		rolls.append_array(dv["results"])
 		for rr: RollResult in dv["results"]:
 			dmg_bits.append("%d %s" % [rr.total * int(dv["multiplier"]), rr.request.damage_type])
+		# The hit's rider (a ghoul's paralysis, a wolf's trip): the target's save, rolled now (D2-SYS-04).
+		var rider := CombatRiders.for_attack(a, String(action.get("key", "")))
+		# The DM's choice: roll riders' saves with the attack, or "prompt me" (a Roll button, or results by hand).
+		var how := String(opts.get("rider", "prompt" if bool(CombatState.setting(state, "prompt_riders")) else ""))
+		if how in ["skip", "force"]:
+			payload["rider"] = how
+		if not rider.is_empty() and how != "skip" and how != "prompt" and (how == "force" or CombatRiders.exempt_reason(state, t, rider).is_empty()):
+			var sr := _save_roll(state, t, String(rider["ability"]), int(rider["dc"]), "%s save against %s" % [String(CombatRules.ABILITY_NAMES.get(String(rider["ability"]), "")).left(3), rider["name"]])
+			if not sr.ok:
+				return sr
+			var srr: RollResult = sr.value
+			payload["rider_roll"] = srr.to_dict()
+			rolls.append(srr)
+			var failed := srr.total < int(rider["dc"])
+			dmg_bits.append("%s save %d: %s" % [String(CombatRules.ABILITY_NAMES.get(String(rider["ability"]), "")).left(3), srr.total,
+				("resisted" if not failed else ("drained" if bool(rider.get("drain", false)) else String(rider.get("condition", ""))))])
 	var preview := "%s → %s: %s%s" % [name, t.get("name", ""), String(judged["why"]), (", " + " + ".join(dmg_bits)) if not dmg_bits.is_empty() else ""]
 	if not res.advantage_note.is_empty():
 		preview += " · " + res.advantage_note
 	if not String(cover["why"]).is_empty():
 		preview += " · " + String(cover["why"])
-	return Result.success({"payload": payload, "hit": bool(judged["hit"]), "crit": bool(judged["crit"]), "preview": preview, "rolls": rolls})
+	return Result.success({"payload": payload, "hit": bool(judged["hit"]), "crit": bool(judged["crit"]), "preview": preview, "rolls": rolls,
+		"advantage": res.advantage, "melee": melee, "kind": kind})
 
 
 func attack(attacker_id: String, target_id: String, action: Dictionary, opts: Dictionary = {}) -> Result:
@@ -403,7 +539,7 @@ static func _within_5ft(state: Dictionary, a: Dictionary, t: Dictionary, melee: 
 
 # ------------------------------------------------------------------------------------------------ saves
 
-func _save_roll(state: Dictionary, c: Dictionary, ability: String, dc: int, label: String) -> Result:
+func _save_roll(state: Dictionary, c: Dictionary, ability: String, dc: int, label: String, vs_magic: bool = false) -> Result:
 	var b := CombatState.save_bonus(state, c, ability)
 	var req := RollRequest.new(&"save", "%s: %s" % [c.get("name", ""), label], "1d20")
 	for p: Dictionary in b.parts:
@@ -412,6 +548,10 @@ func _save_roll(state: Dictionary, c: Dictionary, ability: String, dc: int, labe
 	var mode := Conditions.roll(CombatState.effects(state, c), "save." + ability)
 	for s: String in mode["advantage"]:
 		req.add_advantage(s)
+	if vs_magic:
+		var why := CombatFeatures.magic_save_advantage(state, c, ability)
+		if not why.is_empty():
+			req.add_advantage(why)
 	for s: String in mode["disadvantage"]:
 		req.add_disadvantage(s)
 	var hidden := String(c.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
@@ -433,18 +573,21 @@ func plan_save(targets: Array, spec: Dictionary) -> Result:
 		var c := CombatState.combatant(state, str(idv))
 		if c.is_empty():
 			continue
-		var r := _save_roll(state, c, ab, dc, "%s save" % String(CombatRules.ABILITY_NAMES.get(ab, ab)).left(3))
+		var r := _save_roll(state, c, ab, dc, "%s save" % String(CombatRules.ABILITY_NAMES.get(ab, ab)).left(3), bool(spec.get("magical", spec.has("spell"))))
 		if not r.ok:
 			return r
 		saves[str(idv)] = (r.value as RollResult).to_dict()
 		lines.append("%s %d" % [c.get("name", ""), (r.value as RollResult).total])
 	var payload := {"targets": targets.duplicate(), "saves": saves, "ability": ab, "dc": dc, "on_success": String(spec.get("on_success", "half")),
 		"label": String(spec.get("label", "Saving throw")), "damage": [], "conditions": spec.get("conditions", []), "hidden": bool(spec.get("hidden", false)),
-		"legendary_resist": spec.get("legendary_resist", [])}
+		"legendary_resist": spec.get("legendary_resist", []), "magical": bool(spec.get("magical", spec.has("spell")))}
+	if spec.has("spell"):
+		payload["spell"] = String(spec["spell"])
 	var src := String(spec.get("source", ""))
 	if not src.is_empty():
 		payload["source"] = src
 		var sc := CombatState.combatant(state, src)
+		payload["action_id"] = String(spec.get("action_id", spec.get("key", "")))
 		if (sc.get("uses", {}) as Dictionary).has(String(spec.get("key", ""))):
 			payload["key"] = String(spec["key"])
 		payload["spend"] = String(spec.get("spend", "action" if String(spec.get("list", "actions")) == "actions" else ""))
@@ -535,6 +678,134 @@ func save_ends(prompt_id: String) -> Result:
 	return _send(CombatModule.PROMPT_DISMISS, {"prompt": prompt_id})
 
 
+# ------------------------------------------------------------------------------------------------ class features
+
+## What a hero may add to a hit (D2-SYS-12): [{"feature", "label", "level"?, "why"}]. `plan`: plan_attack's value
+## (or {"crit", "advantage", "melee", "kind"}); `action`: the attack used.
+func extras_after_hit(attacker_id: String, target_id: String, plan: Dictionary, action: Dictionary) -> Array[Dictionary]:
+	var state := _state()
+	var a := CombatState.combatant(state, attacker_id)
+	var t := CombatState.combatant(state, target_id)
+	var out: Array[Dictionary] = []
+	if a.is_empty() or t.is_empty() or not bool(plan.get("hit", true)):
+		return out
+	var props: Array = action.get("properties", [])
+	var ranged := not bool(plan.get("melee", true))
+	var sneak := CombatFeatures.sneak_eligible(state, a, t, {"advantage": int(plan.get("advantage", 0)) > 0, "disadvantage": int(plan.get("advantage", 0)) < 0,
+		"finesse_or_ranged": ranged or props.has("finesse") or props.is_empty()})
+	if bool(sneak["ok"]):
+		out.append({"feature": "sneak_attack", "label": "Sneak Attack +%s" % CombatFeatures.sneak_dice(state, a), "why": String(sneak["why"])})
+	if CombatFeatures.class_level(state, a, "paladin") >= 2 and bool(plan.get("melee", true)) and String(plan.get("kind", "melee_weapon")).ends_with("weapon"):
+		var undead := CombatFeatures.is_undead_or_fiend(state, t)
+		var seen := {}
+		for lvl: int in CombatFeatures.free_slot_levels(state, a):
+			if seen.has(lvl):
+				continue
+			seen[lvl] = true
+			out.append({"feature": "divine_smite", "level": lvl, "label": "Divine Smite (%s slot): %s radiant%s" % [CombatModule._ordinal(lvl), CombatFeatures.smite_formula(lvl, undead),
+				" (incl. +1d8 vs undead)" if undead else ""], "why": ""})
+	return out
+
+
+## Uses a class feature on a target: Sneak Attack or Divine Smite (rolls the extra damage, doubled dice on a
+## critical hit: opts {"crit", "type", "level"}), or Lay on Hands (opts {"amount"}; default: what the target
+## is missing, up to the pool).
+func feature(kind: String, actor_id: String, target_id: String, opts: Dictionary = {}) -> Result:
+	var state := _state()
+	var a := CombatState.combatant(state, actor_id)
+	var t := CombatState.combatant(state, target_id)
+	if a.is_empty() or t.is_empty():
+		return Result.fail(&"no_combatant", "Pick who uses it and on whom.")
+	var payload := {"actor": actor_id, "target": target_id, "kind": kind}
+	match kind:
+		"lay_on_hands":
+			var pool := CombatFeatures.lay_on_hands(state, a)
+			var h := CombatState.hp(state, t)
+			var want := int(opts.get("amount", maxi(1, int(h.get("max", 0)) - int(h.get("cur", 0)))))
+			payload["amount"] = clampi(want, 1, maxi(1, int(pool.get("left", 0))))
+			return _send(CombatModule.FEATURE, payload)
+		"second_wind":
+			var f := CombatFeatures.second_wind_formula(state, a)
+			if f.is_empty():
+				return Result.fail(&"no_feature", "%s has no Second Wind (that's a fighter's)." % a.get("name", ""))
+			var req := RollRequest.new(&"custom", "%s: Second Wind" % a.get("name", ""), f)
+			var r := dice.roll(req, false)
+			if not r.ok:
+				return r
+			payload["target"] = actor_id
+			payload["roll"] = (r.value as RollResult).to_dict()
+			return _send(CombatModule.FEATURE, payload)
+		"action_surge":
+			payload["target"] = actor_id
+			return _send(CombatModule.FEATURE, payload)
+		"sneak_attack", "divine_smite":
+			var formula := CombatFeatures.sneak_dice(state, a)
+			var dtype := String(opts.get("type", "piercing"))
+			if kind == "divine_smite":
+				var lvl := int(opts.get("level", 1))
+				formula = CombatFeatures.smite_formula(lvl, CombatFeatures.is_undead_or_fiend(state, t))
+				dtype = "radiant"
+				payload["slot_level"] = lvl
+			if formula.is_empty():
+				return Result.fail(&"no_feature", "%s doesn't have that feature." % a.get("name", ""))
+			var label := "Sneak Attack" if kind == "sneak_attack" else "Divine Smite"
+			var dr := _roll_damage([{"formula": formula, "type": dtype}], label, bool(opts.get("crit", false)), false)
+			if not dr.ok:
+				return dr
+			var dicts: Array = (dr.value as Dictionary)["dicts"]
+			payload["roll"] = dicts[0]
+			payload["type"] = dtype
+			return _send(CombatModule.FEATURE, payload)
+	return Result.fail(&"unknown", "Lantern doesn't know that feature.")
+
+
+## A standard action (D2-SYS-52/53): "dodge", "disengage", "dash", "hide" (rolls Stealth), "help" (opts
+## {"target": the ally}). opts {"spend": "bonus_action"} for Cunning Action or Nimble Escape.
+func standard(combatant_id: String, action: String, opts: Dictionary = {}) -> Result:
+	var state := _state()
+	var c := CombatState.combatant(state, combatant_id)
+	if c.is_empty():
+		return Result.fail(&"no_combatant", "Pick who acts.")
+	var payload := {"id": combatant_id, "action": action, "spend": String(opts.get("spend", "action"))}
+	if opts.has("target"):
+		payload["target"] = String(opts["target"])
+	if action == "hide":
+		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % c.get("name", ""))
+		if not r.ok:
+			return r
+		payload["roll"] = (r.value as RollResult).to_dict()
+	return _send(CombatModule.STANDARD, payload)
+
+
+## Whether this combatant can Disengage, Dash or Hide as a bonus action (Cunning Action, rogue 2+; a stat
+## block's Nimble Escape, like a goblin's).
+static func bonus_escape(state: Dictionary, c: Dictionary) -> bool:
+	if CombatFeatures.class_level(state, c, "rogue") >= 2:
+		return true
+	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
+	for tr: Variant in st.get("traits", []):
+		if tr is Dictionary and String((tr as Dictionary).get("name", "")).to_lower() in ["nimble escape", "cunning action"]:
+			return true
+	return false
+
+
+## An on-hit rider's save from its prompt ("rider"): rolls the target's save and resolves it.
+func rider(prompt_id: String) -> Result:
+	var state := _state()
+	var p: Dictionary = CombatState.prompts(state).get(prompt_id, {})
+	if p.is_empty():
+		return Result.fail(&"gone", "That save was already made.")
+	var c := CombatState.combatant(state, String(p.get("target", "")))
+	var a := CombatState.combatant(state, String(p.get("attacker", "")))
+	var rd := CombatRiders.for_attack(a, String(p.get("key", "")))
+	if c.is_empty() or rd.is_empty():
+		return _send(CombatModule.RIDER, {"prompt": prompt_id, "skip": true})
+	var r := _save_roll(state, c, String(rd["ability"]), int(rd["dc"]), "Save against %s" % rd["name"])
+	if not r.ok:
+		return r
+	return _send(CombatModule.RIDER, {"prompt": prompt_id, "roll": (r.value as RollResult).to_dict()})
+
+
 ## Grapple or shove (kind: grapple, shove_prone, shove_away): the attacker's Athletics against the target's
 ## better of Athletics and Acrobatics, both rolled through the dice host.
 func contest(attacker_id: String, target_id: String, kind: String) -> Result:
@@ -570,3 +841,55 @@ func recharge(combatant_id: String, key: String) -> Result:
 	if not r.ok:
 		return r
 	return _send(CombatModule.RECHARGE, {"id": combatant_id, "key": key, "roll": (r.value as RollResult).to_dict()})
+
+
+# ------------------------------------------------------------------------------------------------ surprise
+
+## Who is surprised (D2-SYS-07): every hider rolls Stealth (through the dice tray, hidden for monsters while
+## their rolls are hidden); each observer whose passive Perception is below the lowest Stealth doesn't notice
+## any of them and is surprised. `hiders`: combatant specs ({"monster"} or {"character"}); `observers`:
+## character ids. Value: {"surprised": [character ids], "lowest": int, "text": String}.
+func surprise_check(hiders: Array, observers: Array) -> Result:
+	var state := _state()
+	var lowest := 1 << 30
+	var bits: Array[String] = []
+	for h: Variant in hiders:
+		var spec: Dictionary = h
+		var c := {"stat": MonsterStats.entry(String(spec.get("monster", "")))} if not String(spec.get("monster", "")).is_empty() else {}
+		if not String(spec.get("character", "")).is_empty():
+			c = {"character": String(spec["character"])}
+		var b := CombatState.skill_bonus(state, c, "stealth")
+		var req := RollRequest.new(&"check", "%s: Stealth" % String(spec.get("name", "Hider")), "1d20")
+		for part: Dictionary in b.parts:
+			req.add_modifier(String(part["label"]), int(part["value"]))
+		var r := dice.roll(req, c.has("stat") and bool(CombatState.setting(state, "hide_monster_rolls")))
+		if not r.ok:
+			return r
+		var total := (r.value as RollResult).total
+		lowest = mini(lowest, total)
+		bits.append("%s %d" % [spec.get("name", "Hider"), total])
+	var out: Array = []
+	var seen: Array[String] = []
+	for chr: Variant in observers:
+		var pp := passive_perception(state, String(chr))
+		var who := CharacterOps.name_of(CharacterModule.record(state, String(chr)))
+		seen.append("%s %d" % [who, pp])
+		if pp < lowest and not hiders.is_empty():
+			out.append(String(chr))
+	var text := "Stealth: %s. Passive Perception: %s." % [", ".join(bits), ", ".join(seen)]
+	return Result.success({"surprised": out, "lowest": lowest if not hiders.is_empty() else 0, "text": text})
+
+
+## A character's passive Perception (10 + Perception, with the sheet's own modifiers).
+static func passive_perception(state: Dictionary, character_id: String) -> int:
+	var rec := CharacterModule.record(state, character_id)
+	if rec.is_empty():
+		return 10
+	var d := RulesAdapter.derive(rec.get("sheet", {}))
+	var p: Variant = d.get("passive")
+	if p is Dictionary and (p as Dictionary).get("perception") is Breakdown:
+		return ((p as Dictionary)["perception"] as Breakdown).total()
+	if p is Breakdown:
+		return (p as Breakdown).total()
+	var c := {"character": character_id}
+	return 10 + CombatState.skill_bonus(state, c, "perception").total()

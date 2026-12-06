@@ -1,6 +1,6 @@
 class_name StoryModules
 extends RefCounted
-## Phase 9, The Storyteller, in one place for core/modules.gd: the codex, NPCs, handouts, quests, notes,
+## Phase 9, The Storyteller, in one place for core/modules.gd: the codex, NPCs, handouts, quests, notes, shops,
 ## Tracks, the calendar, random tables and the session lifecycle.
 ##
 ##   Modules.registry():      StoryModules.register_all(reg)
@@ -20,6 +20,7 @@ static func register_all(reg: ActionRegistry) -> void:
 	HandoutModule.register(reg)
 	QuestModule.register(reg)
 	NotesModule.register(reg)
+	ShopModule.register(reg)
 	TrackModule.register(reg)
 	CalendarModule.register(reg)
 	RandomTableModule.register(reg)
@@ -32,6 +33,7 @@ static func initial_all(state: Dictionary) -> void:
 	HandoutModule.initial(state)
 	QuestModule.initial(state)
 	NotesModule.initial(state)
+	ShopModule.initial(state)
 	TrackModule.initial(state)
 	CalendarModule.initial(state)
 	RandomTableModule.initial(state)
@@ -68,6 +70,7 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 			"handouts": HandoutModule.project(state, viewer),
 			"quests": QuestModule.project(state, viewer),
 			"notes": NotesModule.project(state, viewer),
+			"shops": ShopModule.project(state, viewer),
 		},
 		"tracks": TrackModule.project(state, viewer),
 		"calendar": CalendarModule.project(state, viewer),

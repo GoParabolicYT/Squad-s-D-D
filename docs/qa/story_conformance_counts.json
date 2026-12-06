@@ -1,0 +1,41 @@
+{
+ "generated": "2026-12-06T05:04:17",
+ "days_built": 3,
+ "days_outline_only": 3,
+ "chapters_checked": 14,
+ "chapters_with_an_interior": 14,
+ "interiors": 24,
+ "maps": 36,
+ "monster_models_checked": 12,
+ "monster_models_complete": 12,
+ "enemy_groups_checked": 19,
+ "enemy_groups_exact": 13,
+ "enemy_tokens_without_pose": 0,
+ "npc_tokens_still_placeholder": 75,
+ "flags_total": 56,
+ "flags_signed_off": 19,
+ "flags_open": 37,
+ "open_by_severity": {
+  "P1": 12,
+  "P2": 25
+ },
+ "open_by_stream": {
+  "qa": 12,
+  "monsters": 22,
+  "story": 3
+ },
+ "open_by_code": {
+  "MODEL-VISUAL": 12,
+  "NPC-PLACEHOLDER": 22,
+  "DAY-OUTLINE": 3
+ },
+ "open_by_order": {
+  "QO-001": 0,
+  "QO-002": 0,
+  "QO-003": 0,
+  "QO-004": 3,
+  "QO-005": 12,
+  "QO-006": 0,
+  "QO-007": 22
+ }
+}

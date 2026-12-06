@@ -1,0 +1,15 @@
+{
+	"about": "The graphics ladder (GraphicsTiers, core/settings/graphics_tiers.gd). Lantern always starts at the top: the owner's defaults are the high tier. If the live table runs under 30 fps for about 10 seconds, GraphicsService offers once to step down one tier. A step only ever lowers a setting ('cheaper' lists each setting's choices from most to least expensive), so a choice the player already made lower stays.",
+	"ladder": ["high", "medium", "low"],
+	"labels": {"high": "High", "medium": "Medium", "low": "Low"},
+	"tiers": {
+		"high": {"graphics/quality": "high", "graphics/post": "high", "graphics/upscaler": "quality"},
+		"medium": {"graphics/quality": "medium", "graphics/post": "low", "graphics/upscaler": "balanced"},
+		"low": {"graphics/quality": "low", "graphics/post": "low", "graphics/upscaler": "performance"}
+	},
+	"cheaper": {
+		"graphics/quality": ["high", "medium", "low"],
+		"graphics/post": ["high", "low", "off"],
+		"graphics/upscaler": ["off", "ultra_quality", "quality", "balanced", "performance"]
+	}
+}

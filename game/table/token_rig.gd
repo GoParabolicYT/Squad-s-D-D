@@ -22,6 +22,27 @@ const MOVE_SLOTS := {"walk": ["move.walk.f", "move.walk.f.v2"], "run": ["move.ru
 const NOT_FORWARD := ["back", "backward", "left", "right", "strafe", "crouch", "crouched", "stop", "jump", "land", "aim", "turn", "sneaking", "injured", "start"]
 ## A library missing its walk or run looks again this often (ms), so clips added while Lantern runs are used.
 const LOOK_AGAIN_MS := 15000
+## Clips beyond idle/walk/run, baked the first time a token needs them (a pose, a blow in a fight): the slot ->
+## the animation library's slots that can play it, best first.
+const EXTRA_SLOTS := {
+	"attack": ["attack.slash", "attack.horizontal", "attack.basic", "attack.overhead", "attack.combo", "attack.punch", "attack.claw", "attack.slam"],
+	"shoot": ["ranged.release", "magic.bolt_1h", "attack.basic"],
+	"cast": ["magic.cast_1h", "magic.bolt_1h", "magic.cast_2h", "magic.bolt_2h", "magic.cast_armed", "magic.cast_quick", "magic.area"],
+	"hit": ["hit.react", "hit.small.front", "hit.large.front", "hit.large.gut"],
+	"death": ["death.f", "death.b", "death.collapse", "death.armed", "death.heavy", "death.alt"],
+	"roar": ["taunt.roar", "taunt.battlecry", "taunt.scream"],
+	"crouch": ["crouch.idle"],
+	"kneel": ["interact.kneel"],
+	"sit_idle": [],
+	"sleep": [],
+}
+## Played once (death then holds its last frame); every other extra slot loops.
+const ONE_SHOT := ["attack", "shoot", "cast", "hit", "death", "roar", "kneel"]
+## Clip-folder file-name words for poses the library has no clip for.
+const POSE_WORDS := {"sleep": ["sleeping", "sleep", "lying", "laying"], "sit_idle": ["sitting", "sit", "seated"],
+	"crouch": ["crouch", "crouching", "crouched"], "kneel": ["kneel", "kneeling"]}
+## A token "pose" with no clip on this PC tries the next one, then plain idle.
+const POSE_FALLBACK := {"throne": "sit_idle", "sit": "sit_idle", "sitting": "sit_idle", "sit_idle": "crouch", "asleep": "sleep", "kneel": "crouch"}
 const AIM_CHILD := {"Hips": "", "Spine2": "Neck", "Head": "HeadTop_End", "LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1"}
 const FEET := ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]
 const FPS := 30.0
@@ -94,12 +115,14 @@ func resolve(set_id: String, slot: String) -> Dictionary:
 		var p := clip_path(String(clip))
 		if not p.is_empty():
 			return {"path": p, "clip": String(clip), "via": "set"}
-	if not MOVE_SLOTS.has(slot):
+	if not MOVE_SLOTS.has(slot) and not EXTRA_SLOTS.has(slot):
 		return {}
 	for clip: String in library_clips(set_id, slot):
 		var p := clip_path(clip)
 		if not p.is_empty():
 			return {"path": p, "clip": clip, "via": "library"}
+	if not MOVE_SLOTS.has(slot) and not POSE_WORDS.has(slot):
+		return {}
 	for clip: String in folder_clips(slot):
 		var p := clip_path(clip)
 		if not p.is_empty():
@@ -118,7 +141,7 @@ func library_clips(set_id: String, slot: String) -> Array[String]:
 		if not (a is Dictionary):
 			continue
 		var anim: Dictionary = a
-		var want: Array = MOVE_SLOTS[slot]
+		var want: Array = MOVE_SLOTS.get(slot, EXTRA_SLOTS.get(slot, []))
 		var src: Dictionary = anim.get("source", {}) if anim.get("source") is Dictionary else {}
 		if not (String(anim.get("slot", "")) in want) or src.is_empty():
 			continue
@@ -147,6 +170,7 @@ static func local_name(pack: String, file: String) -> String:
 ## Clip files in the clip folders whose names say they walk (or run) forward, shortest names first.
 func folder_clips(slot: String) -> Array[String]:
 	var word := "walk" if slot == "walk" else "run"
+	var pose_words: Array = POSE_WORDS.get(slot, [])
 	var found: Array[String] = []
 	for dir: Variant in clip_dirs():
 		if not DirAccess.dir_exists_absolute(String(dir)):
@@ -156,7 +180,12 @@ func folder_clips(slot: String) -> Array[String]:
 			if not fname.to_lower().ends_with(".fbx"):
 				continue
 			var base := fname.get_basename()
-			var words := base.to_lower().split("_")
+			var words := base.to_lower().replace(" ", "_").split("_")
+			if not pose_words.is_empty():
+				for w: Variant in pose_words:
+					if words.has(String(w)) and not found.has(base):
+						found.append(base)
+				continue
 			if not (words.has(word) or words.has(word + "ing") or words.has(word + "ning")):
 				continue
 			var bad := false
@@ -314,6 +343,31 @@ func library_for(key: String, set_id: String, model_root: Node3D, skel: Skeleton
 			_tell(set_id, slot, {})
 	lib.set_meta(&"borrowed", borrowed)
 	return lib
+
+
+## Bakes an extra slot (a pose or a combat moment, EXTRA_SLOTS) into a token library the first time it's
+## needed. False when this PC has no clip for it (looked for again after LOOK_AGAIN_MS).
+func extra_clip(lib: AnimationLibrary, set_id: String, slot: String, model_root: Node3D, skel: Skeleton3D, face: Basis) -> bool:
+	if lib.has_animation(StringName(slot)):
+		return true
+	var missing: Dictionary = lib.get_meta(&"missing", {})
+	if missing.has(slot) and Time.get_ticks_msec() - int(missing[slot]) < LOOK_AGAIN_MS:
+		return false
+	var found := resolve(set_id, slot)
+	var anim: Animation = null
+	if not found.is_empty():
+		anim = bake(model_root, skel, face, String(found["path"]), true)
+	if anim == null:
+		missing[slot] = Time.get_ticks_msec()
+		lib.set_meta(&"missing", missing)
+		return false
+	if slot in ONE_SHOT:
+		anim.loop_mode = Animation.LOOP_NONE
+	lib.add_animation(StringName(slot), anim)
+	missing.erase(slot)
+	lib.set_meta(&"missing", missing)
+	_tell(set_id, slot, found)
+	return true
 
 
 static func _complete(lib: AnimationLibrary) -> bool:

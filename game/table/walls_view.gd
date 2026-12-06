@@ -12,6 +12,12 @@ const DOOR_OPEN_DEG := 84.0
 
 var mpc := 1.524
 var _stone: ShaderMaterial
+var _stone_pbr: BaseMaterial3D     # the interior's wall set, when it has one (set_surface)
+var _surface_id := ""
+var _hover_key := ""
+var _hover_meshes: Array[MeshInstance3D] = []
+var _hover_label: Label3D
+var _glow: StandardMaterial3D
 var _wood: StandardMaterial3D
 var _brass: StandardMaterial3D
 var _glass: StandardMaterial3D
@@ -39,6 +45,65 @@ func _ready() -> void:
 	_hint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_hint.albedo_color = Color(0.7, 0.45, 1.0, 0.55)
 	_hint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+
+## An interior's wall material (InteriorSurfaces.set_info): stone and plaster walls use its 4K PBR set
+## instead of the procedural stone; {} or missing files put the procedural one back. Rebuilds the walls.
+func set_surface(wall_set: Dictionary) -> void:
+	var key := String(wall_set.get("id", ""))
+	if key == _surface_id:
+		return
+	_surface_id = key
+	_stone_pbr = TableSurfaces.material(wall_set)
+	for c in get_children():
+		c.queue_free()
+	_sig.clear()
+	_doors.clear()
+
+
+## Lights up the door under the pointer and says what double-clicking does ("" = none hovered).
+func hover_door(id: String, map: Dictionary = {}, is_dm: bool = false) -> void:
+	var w := TableData.item(map, "walls", id) if not id.is_empty() else {}
+	var n: Node = null if w.is_empty() else get_node_or_null(NodePath(id))
+	var key := "" if n == null else "%s|%d|%s|%s" % [id, n.get_instance_id(), JsonUtil.stringify(w.get("door", {})), is_dm]
+	if key == _hover_key:
+		return
+	_hover_key = key
+	if _hover_label != null and is_instance_valid(_hover_label):
+		_hover_label.queue_free()
+	_hover_label = null
+	for m: MeshInstance3D in _hover_meshes:
+		if is_instance_valid(m):
+			m.material_overlay = null
+	_hover_meshes.clear()
+	if n == null:
+		return
+	if _glow == null:
+		_glow = StandardMaterial3D.new()
+		_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_glow.albedo_color = Color(1.0, 0.85, 0.45, 0.22)
+		_glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var hinge: Node = n.get_node_or_null(^"Hinge")
+	if hinge == null:
+		hinge = n
+	for c: Node in hinge.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		mi.material_overlay = _glow
+		_hover_meshes.append(mi)
+	var d: Dictionary = w.get("door", {}) if w.get("door") is Dictionary else {}
+	var text := "Secret door" if String(w.get("kind", "door")) == "secret" and is_dm else "Door"
+	text += (" · locked" if bool(d.get("locked", false)) else "") + (" · double-click to close" if bool(d.get("open", false)) else " · double-click to open")
+	_hover_label = OverlayView.label(text, Color(1.0, 0.92, 0.7), 26)
+	var e := _ends(w)
+	_hover_label.position = (e[0] + e[1]) * 0.5 + Vector3(0, WALL_H + 0.45, 0)
+	add_child(_hover_label)
+
+
+func _wall_mat() -> Material:
+	if _stone_pbr != null:
+		return _stone_pbr
+	return _stone
 
 
 ## Shows the map's walls as `actor` knows them. Only walls whose data changed are rebuilt.
@@ -108,14 +173,14 @@ func _build(id: String, w: Dictionary, is_dm: bool) -> Node3D:
 	match kind:
 		"door", "secret":
 			var posts := 0.12
-			_block(root, Vector3(posts, h + 0.08, THICK + 0.04), Vector3(posts * 0.5, (h + 0.08) * 0.5, 0), _stone)
-			_block(root, Vector3(posts, h + 0.08, THICK + 0.04), Vector3(length - posts * 0.5, (h + 0.08) * 0.5, 0), _stone)
+			_block(root, Vector3(posts, h + 0.08, THICK + 0.04), Vector3(posts * 0.5, (h + 0.08) * 0.5, 0), _wall_mat())
+			_block(root, Vector3(posts, h + 0.08, THICK + 0.04), Vector3(length - posts * 0.5, (h + 0.08) * 0.5, 0), _wall_mat())
 			var pivot := Node3D.new()
 			pivot.name = "Hinge"
 			pivot.position = Vector3(posts, 0, 0)
 			root.add_child(pivot)
 			var leaf := length - posts * 2.0
-			var mat: Material = _stone if kind == "secret" else _wood
+			var mat: Material = _wall_mat() if kind == "secret" else _wood
 			_block(pivot, Vector3(leaf, h - 0.06, 0.11), Vector3(leaf * 0.5, (h - 0.06) * 0.5 + 0.02, 0), mat)
 			if kind != "secret":
 				for k in 3:  # iron bands
@@ -129,9 +194,9 @@ func _build(id: String, w: Dictionary, is_dm: bool) -> Node3D:
 			pivot.rotation.y = deg_to_rad(DOOR_OPEN_DEG) if open else 0.0
 			_doors[id] = {"pivot": pivot, "open": open}
 		"window":
-			_block(root, Vector3(length + THICK, 0.55, THICK), Vector3(length * 0.5, 0.275, 0), _stone)
+			_block(root, Vector3(length + THICK, 0.55, THICK), Vector3(length * 0.5, 0.275, 0), _wall_mat())
 			_block(root, Vector3(length, h - 0.55, 0.04), Vector3(length * 0.5, 0.55 + (h - 0.55) * 0.5, 0), _glass)
-			_block(root, Vector3(length + THICK, 0.1, THICK), Vector3(length * 0.5, h, 0), _stone)
+			_block(root, Vector3(length + THICK, 0.1, THICK), Vector3(length * 0.5, h, 0), _wall_mat())
 		"invisible":
 			if is_dm:
 				_block(root, Vector3(length, 0.04, 0.04), Vector3(length * 0.5, 0.3, 0), _hint)
@@ -141,7 +206,7 @@ func _build(id: String, w: Dictionary, is_dm: bool) -> Node3D:
 			cloth.roughness = 0.9
 			_block(root, Vector3(length, h + 0.2, 0.05), Vector3(length * 0.5, (h + 0.2) * 0.5, 0), cloth)
 		_:
-			_block(root, Vector3(length + THICK, h, THICK), Vector3(length * 0.5, h * 0.5, 0), _stone)
+			_block(root, Vector3(length + THICK, h, THICK), Vector3(length * 0.5, h * 0.5, 0), _wall_mat())
 			if kind == "one_way" and is_dm:
 				_block(root, Vector3(length, 0.03, 0.05), Vector3(length * 0.5, h + 0.08, 0), _hint)
 	return root

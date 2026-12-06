@@ -1,28 +1,73 @@
 {
- "about": "The DM soundboard (Phase 9.2): one button per cue. 'cue' is the audio director's cue id (assets/audio/audio_catalog.json); the board only asks for it to be played. 'key' is a hint shown on the button.",
+ "about": "The DM soundboard (Phase 9.2): one button per cue. 'cue' is a sound id or game moment (assets/audio/audio_catalog.json, audio_mix.json 'moments'), or a soundboard cue from audio_mix.json 'cues': 'amb_<scene>' and 'music_<state>' set the ambience or music for the place the table is at ('amb_auto' / 'music_auto' hand it back to the place). At a table every PC hears it (AudioDirector.soundboard). 'key' is a hint shown on the button.",
  "groups": [
   {"name": "Stingers", "cues": [
-   {"label": "Thunder", "cue": "sting_thunder", "key": "1"},
-   {"label": "Door slam", "cue": "sting_door", "key": "2"},
-   {"label": "Scream", "cue": "sting_scream", "key": "3"},
-   {"label": "Bell toll", "cue": "sting_bell", "key": "4"},
-   {"label": "Dramatic hit", "cue": "sting_dramatic", "key": "5"},
-   {"label": "Victory", "cue": "sting_victory", "key": "6"}
+   {"label": "Break cover", "cue": "sting.horror", "key": "1"},
+   {"label": "Dramatic hit", "cue": "sting.dramatic", "key": "2"},
+   {"label": "Thunder", "cue": "sting_thunder", "key": "3"},
+   {"label": "Door slam", "cue": "sting_door", "key": "4"},
+   {"label": "Bell toll", "cue": "foley.bell_toll", "key": "5"},
+   {"label": "Alarm gong", "cue": "foley.gong"},
+   {"label": "War horn", "cue": "foley.war_horn"},
+   {"label": "Victory", "cue": "sting.victory", "key": "6"},
+   {"label": "Defeat", "cue": "sting.defeat"}
   ]},
-  {"name": "Ambience", "cues": [
+  {"name": "Creatures", "cues": [
+   {"label": "Rustling grass", "cue": "creature.rustle_approach"},
+   {"label": "Ghoul hiss", "cue": "creature.ghoul_hiss"},
+   {"label": "Ghoul shriek", "cue": "creature.ghoul_screech"},
+   {"label": "Ghoul feeding", "cue": "creature.ghoul_feed"},
+   {"label": "Wolf howl", "cue": "creature.wolf_howl"},
+   {"label": "Wolf snarl", "cue": "creature.wolf_snarl"},
+   {"label": "Boar squeal", "cue": "creature.boar_squeal"},
+   {"label": "Boar charge", "cue": "creature.boar_charge"},
+   {"label": "Big cat", "cue": "creature.cat_snarl"},
+   {"label": "Goblin cackle", "cue": "creature.goblin_cackle"},
+   {"label": "Goblin war cry", "cue": "creature.goblin_warcry"},
+   {"label": "Specter shriek", "cue": "creature.specter_shriek"}
+  ]},
+  {"name": "Tavern, fire, traps", "cues": [
+   {"label": "Mugs", "cue": "foley.mug_clank"},
+   {"label": "Bottle smash", "cue": "foley.bottle_break"},
+   {"label": "Chair smash", "cue": "foley.chair_smash"},
+   {"label": "Punch", "cue": "combat.punch"},
+   {"label": "Crowd cheers", "cue": "foley.crowd_cheer"},
+   {"label": "Crowd jeers", "cue": "foley.crowd_jeer"},
+   {"label": "Fire catches", "cue": "foley.fire_ignite"},
+   {"label": "Douse the fire", "cue": "foley.fire_extinguish"},
+   {"label": "Panic", "cue": "foley.crowd_panic"},
+   {"label": "Pit trap", "cue": "foley.pit_collapse"},
+   {"label": "Snare", "cue": "foley.snare_snap"}
+  ]},
+  {"name": "Ambience (this place)", "cues": [
+   {"label": "Automatic", "cue": "amb_auto"},
+   {"label": "Night meadow", "cue": "amb_meadow_night"},
+   {"label": "Hush", "cue": "amb_meadow_hush"},
+   {"label": "Meadow by day", "cue": "amb_meadow"},
+   {"label": "Forest by day", "cue": "amb_forest_day"},
+   {"label": "Forest at night", "cue": "amb_forest_night"},
+   {"label": "Village", "cue": "amb_village_day"},
+   {"label": "River village", "cue": "amb_river_village"},
    {"label": "Tavern", "cue": "amb_tavern"},
-   {"label": "Forest night", "cue": "amb_forest_night"},
+   {"label": "Cottage", "cue": "amb_cottage"},
+   {"label": "Cave", "cue": "amb_cave"},
+   {"label": "River cave", "cue": "amb_river_cave"},
+   {"label": "Goblin lair", "cue": "amb_goblin_lair"},
+   {"label": "Burning", "cue": "amb_burning"},
    {"label": "Rain", "cue": "amb_rain"},
-   {"label": "Cave drips", "cue": "amb_cave"},
-   {"label": "Market", "cue": "amb_market"},
-   {"label": "Silence", "cue": "amb_stop"}
+   {"label": "Storm", "cue": "amb_storm"},
+   {"label": "Silence", "cue": "amb_silence"}
   ]},
-  {"name": "Music", "cues": [
+  {"name": "Music (this place)", "cues": [
+   {"label": "Automatic", "cue": "music_auto"},
    {"label": "Explore", "cue": "music_explore"},
    {"label": "Tension", "cue": "music_tension"},
    {"label": "Combat", "cue": "music_combat"},
-   {"label": "Sad", "cue": "music_sad"},
-   {"label": "Stop music", "cue": "music_stop"}
+   {"label": "Boss", "cue": "music_boss"},
+   {"label": "Tavern", "cue": "music_tavern"},
+   {"label": "Town", "cue": "music_town"},
+   {"label": "Dungeon", "cue": "music_dungeon"},
+   {"label": "Stop music", "cue": "music_silence"}
   ]}
  ]
 }

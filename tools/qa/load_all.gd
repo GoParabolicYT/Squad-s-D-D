@@ -12,6 +12,9 @@ func _walk(dir: String, out: Array[String]) -> void:
 	for sub: String in d.get_directories():
 		if sub in [".godot", ".git", "campaign", "assets"]:
 			continue
+		# Godot never loads a folder that holds a .gdignore file, so the check must skip it too.
+		if FileAccess.file_exists(dir.path_join(sub).path_join(".gdignore")):
+			continue
 		_walk(dir.path_join(sub), out)
 
 

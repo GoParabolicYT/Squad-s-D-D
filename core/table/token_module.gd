@@ -9,7 +9,10 @@ extends RefCounted
 ##           size (tiny..gargantuan), x, y (centre, cells), elevation (ft), facing (degrees, 0 = +x, 90 = +y),
 ##           conditions [..], hp {cur, max, temp}, hp_visible (dm|owner|party|all), light {bright, dim, color,
 ##           enabled} (ft), vision {darkvision, blindsight, tremorsense, truesight, range, sight} (ft),
-##           speed (ft), moved_ft, hidden (DM only), color (player ring, hex)}
+##           speed (ft), moved_ft, hidden (DM only), color (player ring, hex),
+##           pose (the idle it stands in: "" = idle, "sleep", "sit_idle", "crouch", "throne"...; idle when the clip
+##           is missing), variant (a look on a shared base model: a name from game/table/data/token_variants.json,
+##           or {tint, hair, hand}; missing data shows the plain model)}
 
 const CREATE := &"table.token.create"
 const UPDATE := &"table.token.update"
@@ -20,7 +23,7 @@ const RESET_MOVES := &"table.token.reset_moves"
 const MOVED := &"table.token.moved"
 
 const DM_FIELDS := ["name", "owner", "hero", "model", "anim_set", "size", "elevation", "facing", "conditions", "hp", "hp_visible",
-	"light", "vision", "speed", "moved_ft", "hidden", "color", "flying"]
+	"light", "vision", "speed", "moved_ft", "hidden", "color", "flying", "pose", "variant", "spotted"]
 const OWNER_FIELDS := ["facing", "elevation", "light", "flying"]
 const HP_VISIBILITY := ["dm", "owner", "party", "all"]
 
@@ -64,7 +67,27 @@ static func sanitize(raw: Dictionary, id: String, map: Dictionary) -> Dictionary
 		"facing": TableModule.number(raw.get("facing"), 90.0, -360.0, 360.0), "conditions": conditions, "hp": hp,
 		"hp_visible": vis if vis in HP_VISIBILITY else "owner", "light": _light(raw.get("light")), "vision": _vision(raw.get("vision")),
 		"speed": TableModule.number(raw.get("speed"), float(defaults.get("speed", 30)), 0.0, 1000.0), "moved_ft": 0.0,
-		"hidden": bool(raw.get("hidden", false)), "flying": bool(raw.get("flying", false)), "color": TableModule.text(raw.get("color"), 16, "e3ac5c")}
+		"hidden": bool(raw.get("hidden", false)), "flying": bool(raw.get("flying", false)), "color": TableModule.text(raw.get("color"), 16, "e3ac5c"),
+		"pose": TableModule.text(raw.get("pose"), 32), "variant": variant(raw.get("variant")), "spotted": bool(raw.get("spotted", false))}
+
+
+## A token's variant, cleaned: a name (String, up to 64 characters) or {tint, hair (hex colours), hand (a
+## prop kind)}; "" when there's none.
+static func variant(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = v
+		var out := {}
+		for k: String in ["tint", "hair"]:
+			var c := TableModule.text(d.get(k), 16)
+			if not c.is_empty() and Color.html_is_valid(c):
+				out[k] = c
+		var hand := TableModule.text(d.get("hand"), 48)
+		if not hand.is_empty():
+			out["hand"] = hand
+		if out.is_empty():
+			return ""
+		return out
+	return TableModule.text(v, 64)
 
 
 ## The hero (lobby seat id) a token stands for: its "hero" field, else its model when that is a plain party
@@ -162,9 +185,7 @@ static func _handle_update(state: Dictionary, cmd: Command, ctx: CommandContext)
 		return Result.fail(&"no_change", "Nothing about the token would change.")
 	var specs: Array = [spec]
 	if patch.has("vision") or patch.has("light") or patch.has("owner"):
-		var copy := m.duplicate(true)
-		TableModule._patch((copy["tokens"] as Dictionary)[String(tok["id"])], (spec["payload"] as Dictionary)["after"])
-		specs.append_array(TableModule.explored_growth(state, copy))
+		specs.append_array(TableModule.explored_growth(state, with_token(m, String(tok["id"]), (spec["payload"] as Dictionary)["after"])))
 	return Result.success(specs)
 
 
@@ -234,10 +255,20 @@ static func move_specs(state: Dictionary, m: Dictionary, tok: Dictionary, plan: 
 		"moved_ft": snappedf(float(tok.get("moved_ft", 0.0)) + float(plan["cost_ft"]), 0.01), "facing": facing}
 	var specs: Array = [{"type": MOVED, "payload": {"map": String(m["id"]), "id": String(tok["id"]), "from": from, "to": to,
 		"path": _arrs(path), "cost_ft": float(plan["cost_ft"])}}]
-	var copy := m.duplicate(true)
-	TableModule._patch((copy["tokens"] as Dictionary)[String(tok["id"])], to)
-	specs.append_array(TableModule.explored_growth(state, copy))
+	specs.append_array(TableModule.explored_growth(state, with_token(m, String(tok["id"]), to)))
 	return specs
+
+
+## `m` as it reads once token `id` has `patch` applied, for looking ahead (explored_growth). Copies only
+## the token list and that token, not the whole map: a story map's hundreds of props stay shared.
+static func with_token(m: Dictionary, id: String, patch: Dictionary) -> Dictionary:
+	var copy := m.duplicate()
+	var toks := (m.get("tokens", {}) as Dictionary).duplicate()
+	var t := (toks.get(id, {}) as Dictionary).duplicate(true)
+	TableModule._patch(t, patch)
+	toks[id] = t
+	copy["tokens"] = toks
+	return copy
 
 
 ## The DM approved a requested move: plan it again from where the token is now, then move it.

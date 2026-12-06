@@ -190,7 +190,7 @@ static func build(o: Out, kind: String, p: Dictionary, lx: float, lz: float, pal
 		"lighthouse":
 			_lighthouse(o, p, rng, pal, lx, lz, yaw, s)
 		_:
-			pass
+			WorldCampKit.build(o, kind, p, rng, pal, lx, lz, yaw, s)
 
 
 # ------------------------------------------------------------------------------------------------ pieces

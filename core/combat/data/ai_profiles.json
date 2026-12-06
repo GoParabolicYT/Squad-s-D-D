@@ -2,9 +2,9 @@
   "schema_version": 1,
   "about": "Monster and NPC combat AI (core/combat/ai): generic behaviour profiles, which SRD monster plays which profile, on-hit riders the AI resolves, special moves, and fallback stat blocks for SRD 5.1 monsters the content pack doesn't have yet. Story-specific names never go here: a private mapping (campaign/monsters/behaviour.json, same 'monsters' shape plus 'by_name') is merged on the DM's PC when it exists.",
   "modes": [
-    {"id": "auto", "label": "AI runs it", "about": "The AI plays the turn step by step with short pauses; the DM can pause or take over at any moment."},
-    {"id": "suggest", "label": "AI suggests", "about": "The AI shows its plan (path, target, action, reasons); the DM presses Do it, steps through it, or plays the turn by hand."},
-    {"id": "off", "label": "DM only", "about": "No AI for this creature: the DM plays it."}
+    {"id": "auto", "label": "Auto", "about": "The AI plays the enemy's turn step by step with short pauses; Hold stops it before its next step and hands the turn to the DM."},
+    {"id": "suggest", "label": "Suggest", "about": "The AI shows its plan (path, target, action, reasons); the DM presses Run, changes it, or skips it and plays the turn by hand."},
+    {"id": "manual", "label": "Manual", "about": "No AI: the DM moves, attacks and rolls everything himself."}
   ],
   "default_mode": "suggest",
   "fallback_profile": "brute",

@@ -26,8 +26,11 @@ var history: Array[GameEvent] = []  # in memory for now; Phase 2 keeps it in the
 ## Optional write-ahead sink, run before anything changes: func(events: Array[GameEvent]) -> Result.
 ## If it fails, the command is refused and the state is untouched (Phase 2.3 plugs the journal in here).
 var journal: Callable = Callable()
-## Debug guard: refuse (and report) handlers that change the state instead of returning events.
-var strict := OS.is_debug_build()
+## Debug guard: refuse (and report) handlers that change the state instead of returning events. It deep-copies
+## and compares the whole state on every command (tens of ms on a big table), so it's opt-in: the test runner
+## switches it on for every store (strict_default), and so does running with --strict-store.
+var strict := strict_default
+static var strict_default := "--strict-store" in OS.get_cmdline_user_args() or "--strict-store" in OS.get_cmdline_args()
 
 var _txs: Dictionary = {}           # tx id -> {"tx", "actor", "role", "events": Array, "undone": bool, "seq"}
 var _tx_order: Array[String] = []   # "do" transactions, oldest first (undo/redo transactions aren't listed)

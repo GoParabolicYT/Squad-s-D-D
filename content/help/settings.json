@@ -1,0 +1,751 @@
+{
+  "about": "Help topics: settings (the Settings screen, graphics, sound, controls and every shortcut, accessibility, performance). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+  "topics": [
+    {
+      "id": "settings.open",
+      "title": "Open Settings (also during a game)",
+      "roles": "both",
+      "category": "Settings",
+      "keywords": ["settings", "options", "preferences", "open settings", "change settings", "config", "settings during game"],
+      "summary": "Main menu ▸ Settings, or at the table Esc ▸ Settings (or Graphics). Changes apply and save straight away: there's no OK button.",
+      "steps": [
+        "On the main menu, click \"Settings\".",
+        "At the table, press Esc (or click \"Menu\") and choose \"Settings\", or \"Graphics\" to jump to that tab.",
+        "Pick a tab: Display, Graphics, Audio, Controls, Accessibility or About.",
+        "Changes apply and save straight away. Press Esc or \"←  Back\" when you're done."
+      ],
+      "where": "Main menu ▸ Settings (or Table ▸ Menu ▸ Settings)",
+      "show_me": {"screen": "settings", "control": "Tabs"},
+      "tip": "The lobby has no Settings button: set things up before joining, or from the table's menu.",
+      "status": "ready",
+      "see_also": ["settings.reset", "settings.graphics_presets"]
+    },
+    {
+      "id": "settings.reset",
+      "title": "Put a setting (or a whole tab) back to default",
+      "roles": "both",
+      "category": "Settings",
+      "keywords": ["reset", "default", "restore defaults", "reset tab", "back to default", "reset audio", "reset controls", "undo setting"],
+      "summary": "A Reset button appears beside any setting you've changed, and each tab ends with a Reset … settings button for the whole tab.",
+      "steps": [
+        "Open Settings and the tab you want.",
+        "Click \"Reset\" beside a changed setting (it only shows when the setting differs from the default).",
+        "Or scroll down and click e.g. \"Reset audio settings\" for the whole tab.",
+        "On Graphics, \"Reset graphics settings\" keeps your resolution and display mode."
+      ],
+      "where": "Settings ▸ any tab",
+      "show_me": {"screen": "settings", "control": "Tabs"},
+      "status": "ready",
+      "see_also": ["settings.reset_all"]
+    },
+    {
+      "id": "settings.reset_all",
+      "title": "Reset every setting",
+      "roles": "both",
+      "category": "Settings",
+      "keywords": ["reset all", "reset everything", "factory reset", "default settings", "start fresh", "broken settings", "settings messed up"],
+      "summary": "Settings ▸ About ▸ Reset every setting puts display, audio, controls and accessibility back to default; campaigns and characters aren't touched.",
+      "steps": [
+        "Open Settings and click the \"About\" tab.",
+        "Click \"Reset every setting\".",
+        "Confirm with \"Reset everything\"."
+      ],
+      "where": "Settings ▸ About ▸ Reset every setting",
+      "show_me": {"screen": "settings", "control": "Tabs"},
+      "tip": "Your campaigns and characters aren't touched.",
+      "status": "ready",
+      "see_also": ["settings.reset"]
+    },
+    {
+      "id": "settings.about",
+      "title": "Find the version, credits and licences",
+      "roles": "both",
+      "category": "Settings",
+      "keywords": ["version", "about", "credits", "licence", "license", "which version", "attribution", "what version am i on"],
+      "summary": "Settings ▸ About shows Lantern's version, the diagnostics buttons, and the credits for the rules content, dice and software.",
+      "steps": [
+        "On the main menu, click \"About and credits\" (bottom right), or open Settings ▸ \"About\".",
+        "The version is under \"Lantern\" at the top.",
+        "Scroll down for the credits and licences."
+      ],
+      "where": "Settings ▸ About",
+      "show_me": {"screen": "menu", "control": "Credits"},
+      "tip": "The version also shows under the table tip on the main menu.",
+      "status": "ready",
+      "see_also": ["setup.ts_diagnostics"]
+    },
+    {
+      "id": "settings.file_problem",
+      "title": "\"Your settings file couldn't be read\"",
+      "roles": "both",
+      "category": "Settings",
+      "keywords": ["settings file", "couldn't be read", "settings reset", "settings.json.bad", "lost my settings", "settings back to default", "values lantern couldn't use"],
+      "summary": "Lantern couldn't use your settings file, so it started with the defaults and kept the old file as settings.json.bad. Set things again in Settings.",
+      "steps": [
+        "Open Settings and set what you need again; it saves straight away.",
+        "\"Some settings had values Lantern couldn't use\" lists exactly which ones went back to default.",
+        "The old file is kept as settings.json.bad in %APPDATA%\\Lantern, in case someone asks for it."
+      ],
+      "where": "Message at start-up",
+      "show_me": {"screen": "settings", "control": "Tabs"},
+      "status": "ready",
+      "see_also": ["settings.open"]
+    },
+    {
+      "id": "settings.graphics_presets",
+      "title": "Pick a graphics preset in one click",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["graphics preset", "quick presets", "recommended", "best looking", "balanced", "fastest", "low settings", "high settings", "graphics quality"],
+      "summary": "Settings ▸ Graphics ▸ QUICK PRESETS: Recommended (the defaults), Best looking, Balanced or Fastest; then fine-tune anything below.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" (at the table: Esc ▸ \"Graphics\").",
+        "Under \"QUICK PRESETS\", click \"Recommended\", \"Best looking\", \"Balanced\" or \"Fastest\".",
+        "\"Fastest\" is for laptops and older PCs; \"Best looking\" needs a strong graphics card.",
+        "Change anything below; the \"Custom\" chip shows you've made your own mix."
+      ],
+      "where": "Settings ▸ Graphics ▸ QUICK PRESETS",
+      "show_me": {"screen": "settings", "control": "Graphics"},
+      "tip": "Graphics only change your own screen. Everyone at the table plays the same game.",
+      "status": "ready",
+      "see_also": ["settings.slow_game", "settings.whats_this"]
+    },
+    {
+      "id": "settings.display_mode",
+      "title": "Windowed or full screen (Display mode)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["display mode", "window", "windowed", "fullscreen", "full screen", "borderless", "exclusive", "alt tab", "window mode"],
+      "summary": "Settings ▸ Graphics ▸ Display mode: Windowed, Windowed full screen (the default; Alt+Tab is instant) or Exclusive full screen.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" and find \"Display mode\" under \"DISPLAY\".",
+        "\"Windowed\": a normal window you can move and resize.",
+        "\"Windowed full screen\": fills the screen, and Alt+Tab to Discord is instant.",
+        "\"Exclusive full screen\": can have a little less input lag; Alt+Tab is slower.",
+        "Click \"Keep\" when asked, or it switches back by itself after 15 seconds."
+      ],
+      "where": "Settings ▸ Graphics ▸ DISPLAY ▸ Display mode",
+      "show_me": {"screen": "settings", "control": "display_window_mode"},
+      "keys": "F11",
+      "status": "ready",
+      "see_also": ["settings.fullscreen_f11", "settings.keep_display"]
+    },
+    {
+      "id": "settings.fullscreen_f11",
+      "title": "Switch full screen on or off (F11)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["f11", "fullscreen", "full screen", "exit full screen", "windowed", "toggle full screen", "get out of full screen", "smaller window"],
+      "summary": "Press F11 anywhere to switch between a window and full screen.",
+      "steps": [
+        "Press F11 to switch to a window.",
+        "Press F11 again to go back to the full-screen mode you were using.",
+        "To use another key, change \"Full screen on or off\" under Settings ▸ \"Controls\"."
+      ],
+      "where": "Anywhere",
+      "keys": "F11",
+      "tip": "The smallest window Lantern allows is 1280 × 720.",
+      "status": "ready",
+      "see_also": ["settings.display_mode", "settings.rebind"]
+    },
+    {
+      "id": "settings.resolution",
+      "title": "Change the resolution",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["resolution", "1080p", "1440p", "4k", "2160p", "screen size", "window size", "pixels", "blurry", "sharpness"],
+      "summary": "Settings ▸ Graphics ▸ Resolution: Match monitor, 1080p, 1440p or 4K. In full screen only the 3D table changes; text and menus stay sharp.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" and find \"Resolution\" under \"DISPLAY\".",
+        "Pick \"Match monitor\", \"1080p\", \"1440p\" or \"4K\".",
+        "In a window it sets the window's size; in full screen the 3D table draws at it and is scaled to fit.",
+        "Click \"Keep\" in the bar that appears, or it switches back after 15 seconds."
+      ],
+      "where": "Settings ▸ Graphics ▸ DISPLAY ▸ Resolution",
+      "show_me": {"screen": "settings", "control": "display_resolution"},
+      "tip": "A lower resolution is a big speed-up on slower PCs, and menus and text stay sharp.",
+      "status": "ready",
+      "see_also": ["settings.keep_display", "settings.fsr"]
+    },
+    {
+      "id": "settings.keep_display",
+      "title": "\"Keep these display settings?\" (the 15-second check)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["keep these display settings", "screen went black", "going back", "revert display", "black screen", "no signal", "display changed back"],
+      "summary": "After a resolution or display mode change, Lantern asks to keep it; if you do nothing (say the screen went black) it switches back by itself after 15 seconds.",
+      "steps": [
+        "After changing Resolution or Display mode, a bar asks \"Keep these display settings?\".",
+        "Looks right? Click \"Keep\".",
+        "Not right? Click \"Go back\", or just wait: it switches back after 15 seconds."
+      ],
+      "where": "Settings ▸ Graphics",
+      "show_me": {"screen": "settings", "control": "Graphics"},
+      "status": "ready",
+      "see_also": ["settings.resolution", "settings.display_mode"]
+    },
+    {
+      "id": "settings.fsr",
+      "title": "AMD FSR 2.2 upscaling",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["fsr", "fsr 2.2", "upscaling", "amd fidelityfx", "super resolution", "dlss", "render scale", "soft picture", "blurry"],
+      "summary": "FSR draws the 3D table at a lower resolution and rebuilds a sharp picture. Quality is the default; Medium and Low are faster but softer; Off draws every pixel.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" ▸ \"UPSCALING AND ANTI-ALIASING\".",
+        "Under \"AMD FSR 2.2 upscaling\", pick \"Off\", \"Ultra quality\", \"Quality\", \"Medium\" or \"Low\".",
+        "The line underneath shows the size the table is drawn at and the size it's rebuilt to.",
+        "Picture too soft? Go up a step. Too slow? Go down a step."
+      ],
+      "where": "Settings ▸ Graphics ▸ UPSCALING AND ANTI-ALIASING",
+      "show_me": {"screen": "settings", "control": "graphics_upscaler"},
+      "tip": "It works on NVIDIA, AMD and Intel cards. While it's on, MSAA is switched off.",
+      "status": "ready",
+      "see_also": ["settings.msaa", "settings.slow_game"]
+    },
+    {
+      "id": "settings.msaa",
+      "title": "Anti-aliasing (MSAA) and jagged edges",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["anti-aliasing", "msaa", "jagged edges", "jaggies", "aliasing", "8x", "4x", "greyed out", "can't change msaa"],
+      "summary": "MSAA smooths jagged edges at 8× or 4×. It's only available with FSR off, because FSR smooths edges itself.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" ▸ \"UPSCALING AND ANTI-ALIASING\".",
+        "Set \"AMD FSR 2.2 upscaling\" to \"Off\" first; otherwise MSAA is greyed out.",
+        "Under \"Anti-aliasing (MSAA)\", pick \"8×\" (smoothest) or \"4×\" (faster)."
+      ],
+      "where": "Settings ▸ Graphics ▸ Anti-aliasing (MSAA)",
+      "show_me": {"screen": "settings", "control": "graphics_msaa"},
+      "status": "ready",
+      "see_also": ["settings.fsr"]
+    },
+    {
+      "id": "settings.post_processing",
+      "title": "Post-processing (glow, fog, soft shadows)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["post-processing", "post processing", "glow", "fog", "bloom", "depth of field", "ambient occlusion", "reflections", "god rays", "heat shimmer"],
+      "summary": "High uses every effect each place was made with, Low dials them back and turns off the costliest, Off removes them completely.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" ▸ \"POST-PROCESSING\".",
+        "Pick \"High\", \"Low\" or \"Off\".",
+        "The list underneath shows each effect (glow, fog, reflections…) and whether it's on, reduced or off.",
+        "\"Low\" is one of the biggest speed-ups and keeps most of the mood."
+      ],
+      "where": "Settings ▸ Graphics ▸ POST-PROCESSING",
+      "show_me": {"screen": "settings", "control": "graphics_post"},
+      "tip": "Heat distortion stays off while Reduce motion is on.",
+      "status": "ready",
+      "see_also": ["settings.slow_game", "settings.reduce_motion"]
+    },
+    {
+      "id": "settings.base_quality",
+      "title": "Base quality (shadows, textures, detail)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["base quality", "shadows", "textures", "detail", "draw distance", "particles", "global illumination", "quality", "medium", "low"],
+      "summary": "Base quality sets shadows, texture sharpness, distant detail, particles and bounce lighting; each step down is about 30 % lighter.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" ▸ \"BASE QUALITY\".",
+        "Pick \"High\", \"Medium\" or \"Low\".",
+        "The list shows what changes: \"Shadows\", \"Texture sharpness\", \"Detail at a distance\", \"Particles\" and more."
+      ],
+      "where": "Settings ▸ Graphics ▸ BASE QUALITY",
+      "show_me": {"screen": "settings", "control": "graphics_quality"},
+      "status": "ready",
+      "see_also": ["settings.slow_game"]
+    },
+    {
+      "id": "settings.cinematic_bars",
+      "title": "Black bars at the top and bottom (Cinematic bars)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["black bars", "letterbox", "cinematic bars", "bars top and bottom", "widescreen", "21:9", "screen cut off", "borders", "black stripes"],
+      "summary": "The thin black bars around the 3D table are Cinematic bars: set them Off in Settings ▸ Graphics ▸ DISPLAY to fill the screen.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" and find \"Cinematic bars\" under \"DISPLAY\".",
+        "Pick \"Off\": the 3D table fills the screen.",
+        "Or keep \"On\": the table draws a 2:1 band and spends the saved pixels on a sharper picture."
+      ],
+      "where": "Settings ▸ Graphics ▸ DISPLAY ▸ Cinematic bars",
+      "show_me": {"screen": "settings", "control": "graphics_cinematic_bars"},
+      "tip": "On a 21:9 or wider screen there are no bars either way.",
+      "status": "ready",
+      "see_also": ["settings.resolution"]
+    },
+    {
+      "id": "settings.vfx",
+      "title": "Turn spell and attack effects off",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["spell effects", "attack effects", "vfx", "explosions", "fireworks", "calm table", "turn off effects", "fire effects", "shockwave"],
+      "summary": "Settings ▸ Graphics ▸ SPELL AND ATTACK EFFECTS: Off keeps the table calm, and every roll and result still shows.",
+      "steps": [
+        "Open Settings ▸ \"Graphics\" and scroll to \"SPELL AND ATTACK EFFECTS\".",
+        "Pick \"Off\" to hide fire, lightning, blasts and their shockwaves.",
+        "Rolls and results still show as usual."
+      ],
+      "where": "Settings ▸ Graphics ▸ SPELL AND ATTACK EFFECTS",
+      "show_me": {"screen": "settings", "control": "graphics_vfx"},
+      "status": "ready",
+      "see_also": ["settings.reduce_flashes", "settings.slow_game"]
+    },
+    {
+      "id": "settings.whats_this",
+      "title": "See what a graphics setting does (What's this?)",
+      "roles": "both",
+      "category": "Graphics",
+      "keywords": ["what's this", "explain setting", "about this setting", "compare pictures", "example picture", "gpu load", "your picture", "what does this do"],
+      "summary": "Point at a graphics setting: ABOUT THIS SETTING explains it, rates its cost and shows a picture to compare; YOUR PICTURE sums up what your card will draw.",
+      "steps": [
+        "In Settings ▸ \"Graphics\", point at a setting or click its \"What's this?\".",
+        "\"ABOUT THIS SETTING\" on the right explains it and shows its \"Performance impact\" (◆ to ◆◆◆◆◆).",
+        "Drag across the picture to compare your choice with the lowest one; double-click to enlarge it.",
+        "\"YOUR PICTURE\" lists your monitor, the size the table is drawn at, and \"Relative GPU load\"."
+      ],
+      "where": "Settings ▸ Graphics",
+      "show_me": {"screen": "settings", "control": "Graphics"},
+      "status": "ready",
+      "see_also": ["settings.graphics_presets"]
+    },
+    {
+      "id": "settings.volume_overall",
+      "title": "Change the overall volume",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["volume", "sound", "too loud", "too quiet", "master volume", "mute", "audio", "overall volume"],
+      "summary": "Settings ▸ Audio ▸ Overall volume (80 % to start with) sets everything Lantern plays; voice chat stays in Discord.",
+      "steps": [
+        "Open Settings and click the \"Audio\" tab.",
+        "Drag \"Overall volume\". The new level applies at once.",
+        "Drag it to 0 % to silence Lantern completely."
+      ],
+      "where": "Settings ▸ Audio ▸ Overall volume",
+      "show_me": {"screen": "settings", "control": "audio_master"},
+      "tip": "Music, Ambience, Effects and Interface each have their own slider below.",
+      "status": "ready",
+      "see_also": ["settings.volume_music", "settings.volume_effects", "settings.no_sound"]
+    },
+    {
+      "id": "settings.volume_music",
+      "title": "Turn the music down or off",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["music", "background music", "turn off music", "music too loud", "mute music", "soundtrack", "songs"],
+      "summary": "Settings ▸ Audio ▸ Music (60 % to start with) is the background music the DM plays; drag it to 0 % to turn it off.",
+      "steps": [
+        "Open Settings ▸ \"Audio\".",
+        "Drag \"Music\" down, or all the way to 0 % to turn it off.",
+        "It only changes your own speakers, not anyone else's."
+      ],
+      "where": "Settings ▸ Audio ▸ Music",
+      "show_me": {"screen": "settings", "control": "audio_music"},
+      "status": "ready",
+      "see_also": ["settings.volume_ambience", "settings.volume_overall"]
+    },
+    {
+      "id": "settings.volume_ambience",
+      "title": "Ambience volume (rain, taverns, campfires)",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["ambience", "ambient sound", "background sound", "rain sound", "tavern noise", "environment sound", "crackling fire"],
+      "summary": "Settings ▸ Audio ▸ Ambience (60 % to start with) is the sound of the place you're in: rain, taverns, campfires.",
+      "steps": [
+        "Open Settings ▸ \"Audio\".",
+        "Drag \"Ambience\" up or down; 0 % turns it off.",
+        "Music and effects keep their own levels."
+      ],
+      "where": "Settings ▸ Audio ▸ Ambience",
+      "show_me": {"screen": "settings", "control": "audio_ambience"},
+      "status": "ready",
+      "see_also": ["settings.volume_music"]
+    },
+    {
+      "id": "settings.volume_effects",
+      "title": "Make the dice and sound effects quieter",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["effects volume", "dice sound", "dice too loud", "sound effects", "spell sounds", "footsteps", "doors", "sfx", "dice volume"],
+      "summary": "Dice, spells, doors and footsteps are all on Settings ▸ Audio ▸ Effects (80 % to start with); there's no separate dice slider.",
+      "steps": [
+        "Open Settings ▸ \"Audio\".",
+        "Drag \"Effects\" down. Dice rolls follow this slider too.",
+        "0 % silences effects and dice but keeps music and ambience."
+      ],
+      "where": "Settings ▸ Audio ▸ Effects",
+      "show_me": {"screen": "settings", "control": "audio_effects"},
+      "status": "ready",
+      "see_also": ["settings.volume_interface", "settings.volume_overall"]
+    },
+    {
+      "id": "settings.volume_interface",
+      "title": "Quieter clicks and notification sounds",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["interface sounds", "click sound", "button sounds", "ui sounds", "notification sound", "beeps", "menu sounds"],
+      "summary": "Settings ▸ Audio ▸ Interface (60 % to start with) sets button clicks and notification sounds.",
+      "steps": [
+        "Open Settings ▸ \"Audio\".",
+        "Drag \"Interface\" down, or to 0 % to turn clicks off.",
+        "Everything else keeps its own level."
+      ],
+      "where": "Settings ▸ Audio ▸ Interface",
+      "show_me": {"screen": "settings", "control": "audio_interface"},
+      "status": "ready",
+      "see_also": ["settings.volume_effects"]
+    },
+    {
+      "id": "settings.no_sound",
+      "title": "I can't hear anything",
+      "roles": "both",
+      "category": "Sound",
+      "keywords": ["no sound", "can't hear", "silent", "audio not working", "no music", "sound broken", "voice chat", "discord voice", "muted"],
+      "summary": "Check Settings ▸ Audio (Overall volume and each slider above 0 %), then Windows' volume mixer. Voice chat is in Discord, not Lantern.",
+      "steps": [
+        "Open Settings ▸ \"Audio\" and check \"Overall volume\" isn't at 0 %.",
+        "Check the slider for what's missing: \"Music\", \"Ambience\", \"Effects\" or \"Interface\".",
+        "In Windows, open the volume mixer and make sure Lantern isn't muted.",
+        "Can't hear your friends? Voice chat stays in Discord: Lantern has none.",
+        "No music in a scene can simply mean the DM hasn't started any."
+      ],
+      "where": "Settings ▸ Audio",
+      "show_me": {"screen": "settings", "control": "audio_master"},
+      "status": "ready",
+      "see_also": ["settings.volume_overall"]
+    },
+    {
+      "id": "settings.rebind",
+      "title": "Change a keyboard shortcut",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["rebind", "change key", "keybinding", "key bindings", "shortcut", "hotkey", "remap", "controls", "custom keys"],
+      "summary": "Settings ▸ Controls: click a shortcut, then press the new key (Esc cancels). Reset puts it back.",
+      "steps": [
+        "Open Settings and click the \"Controls\" tab.",
+        "Click the shortcut you want to change; it says \"Press a key…\".",
+        "Press the new key, with Ctrl, Shift or Alt if you like. Esc cancels.",
+        "\"Reset\" beside it, or \"Reset controls settings\" at the bottom, brings back the defaults."
+      ],
+      "where": "Settings ▸ Controls",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "tip": "Esc (go back) and Shift (move the view faster) always stay as they are.",
+      "status": "ready",
+      "see_also": ["settings.key_taken", "settings.keys_everywhere"]
+    },
+    {
+      "id": "settings.key_taken",
+      "title": "\"… is already the shortcut for …\"",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["already the shortcut", "key in use", "key taken", "key conflict", "duplicate key", "can't set key"],
+      "summary": "Each key does only one thing: pick another key, or first change the shortcut that already uses it.",
+      "steps": [
+        "Read in the message which shortcut already owns that key.",
+        "Press a different key, or Esc to cancel.",
+        "Or change the other shortcut first, then come back."
+      ],
+      "where": "Settings ▸ Controls",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "tip": "Backspace (also Delete) and numpad Enter (also Finish a move) are fixed extras, so they count as taken.",
+      "status": "ready",
+      "see_also": ["settings.rebind"]
+    },
+    {
+      "id": "settings.keys_everywhere",
+      "title": "Shortcuts that work everywhere",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["shortcuts", "hotkeys", "keyboard shortcuts", "ctrl+z", "ctrl+y", "f11", "f3", "esc", "list of keys"],
+      "summary": "Ctrl+Z undo, Ctrl+Y redo, F11 full screen, F3 performance and diagnostics, and Esc to go back (at the table, the menu).",
+      "steps": [
+        "Ctrl+Z: \"Undo\" your last action (the DM can take back anyone's).",
+        "Ctrl+Y: \"Redo\" what you just undid.",
+        "F11: \"Full screen on or off\". F3: \"Show performance and diagnostics\".",
+        "Esc: goes back; at the table it opens the menu. It can't be changed."
+      ],
+      "where": "Settings ▸ Controls ▸ Everywhere",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "keys": "Ctrl+Z, Ctrl+Y, F11, F3, Esc",
+      "status": "ready",
+      "see_also": ["setup.undo_redo", "settings.keys_view"]
+    },
+    {
+      "id": "settings.keys_view",
+      "title": "Camera keys: moving and turning the view",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["camera", "move camera", "wasd", "pan", "rotate view", "turn camera", "top-down", "photo mode", "go to my hero", "atlas", "see whole map"],
+      "summary": "W A S D move the view, Q and E turn it, F goes to your hero, Home shows the whole map, T is top-down, P is photo mode, Tab the atlas.",
+      "steps": [
+        "W, A, S, D: move the view forward, left, back and right. Hold Shift on the world map to go faster.",
+        "Q and E: turn the view (on the table, a quarter turn per press).",
+        "F: \"Go to my hero\". Home: \"See the whole map\".",
+        "T: \"Top-down view on or off\". P: \"Photo mode on or off\".",
+        "Tab: \"Atlas on or off\" on the world map."
+      ],
+      "where": "Settings ▸ Controls ▸ Moving the view",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "keys": "W A S D, Q, E, F, Home, T, P, Tab",
+      "tip": "With no token selected, the arrow keys move the view too.",
+      "status": "ready",
+      "see_also": ["settings.keys_tokens", "settings.rebind"]
+    },
+    {
+      "id": "settings.keys_tokens",
+      "title": "Keys for tokens and paths",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["nudge", "arrow keys", "move token", "waypoint", "space", "enter", "finish move", "delete token", "backspace"],
+      "summary": "Arrow keys nudge selected tokens one square, Space adds a waypoint while dragging, Enter finishes a move, Delete removes.",
+      "steps": [
+        "Arrow keys: nudge your selected tokens one square (with Shift held, they move the view).",
+        "Space: while dragging a token, mark a turn in its path; with the ruler, start a new leg.",
+        "Enter (or numpad Enter): with the Move tool, finish the move along the path you clicked.",
+        "Delete (or Backspace): remove the selected prop, or the DM's selected tokens."
+      ],
+      "where": "Settings ▸ Controls ▸ Tokens and paths",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "keys": "Arrow keys, Space, Enter, Delete",
+      "status": "ready",
+      "see_also": ["settings.keys_tools"]
+    },
+    {
+      "id": "settings.keys_tools",
+      "title": "Number keys for the table tools",
+      "roles": "both",
+      "category": "Controls",
+      "keywords": ["tools", "number keys", "tool shortcuts", "select tool", "ruler", "ping", "draw", "fog", "walls", "props", "spell areas"],
+      "summary": "1 Select, 2 Move, 3 Ruler, 4 Spell areas, 5 Ping, 6 Draw; the DM also has 7 Walls, 8 Fog and 9 Props.",
+      "steps": [
+        "1: \"Select\". 2: \"Move\". 3: \"Ruler\".",
+        "4: \"Spell areas\" (cones, spheres, lines and cubes). 5: \"Ping\". 6: \"Draw\".",
+        "DM only: 7 \"Walls (DM)\", 8 \"Fog (DM)\", 9 \"Props (DM)\".",
+        "Change any of them under Settings ▸ \"Controls\" ▸ \"Table tools\"."
+      ],
+      "where": "Settings ▸ Controls ▸ Table tools",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "keys": "1–9",
+      "status": "ready",
+      "see_also": ["settings.keys_tokens", "settings.keys_props"]
+    },
+    {
+      "id": "settings.keys_props",
+      "title": "Keys for placing props",
+      "roles": "dm",
+      "category": "Controls",
+      "keywords": ["props", "rotate prop", "turn prop", "scale prop", "bigger smaller", "copy prop", "snap to grid", "brackets", "ctrl+d"],
+      "summary": "R turns a prop 45° (Shift: 15°), [ and ] make it smaller or bigger, Ctrl+D copies it, G switches grid snapping.",
+      "steps": [
+        "R: \"Turn the prop\" 45°; hold Shift for 15°.",
+        "[ and ]: \"Make the prop smaller\" and \"Make the prop bigger\" (listed as BracketLeft and BracketRight).",
+        "Ctrl+D: \"Copy the prop\" next to the selected one.",
+        "G: \"Snap props to the grid on or off\"."
+      ],
+      "where": "Settings ▸ Controls ▸ Props (DM)",
+      "show_me": {"screen": "settings", "control": "Controls"},
+      "keys": "R, [, ], Ctrl+D, G",
+      "status": "ready",
+      "see_also": ["settings.keys_tools"]
+    },
+    {
+      "id": "settings.high_contrast",
+      "title": "High contrast",
+      "roles": "both",
+      "category": "Accessibility",
+      "keywords": ["high contrast", "contrast", "hard to read", "low vision", "brighter text", "outlines", "visibility", "accessibility"],
+      "summary": "Settings ▸ Accessibility ▸ High contrast gives brighter text and stronger outlines on panels and buttons, straight away.",
+      "steps": [
+        "Open Settings and click the \"Accessibility\" tab.",
+        "Switch on \"High contrast\". The whole interface changes at once.",
+        "Switch it off the same way."
+      ],
+      "where": "Settings ▸ Accessibility ▸ High contrast",
+      "show_me": {"screen": "settings", "control": "access_high_contrast"},
+      "status": "ready",
+      "see_also": ["settings.text_too_small"]
+    },
+    {
+      "id": "settings.reduce_motion",
+      "title": "Reduce motion (fades, slides, camera sweeps)",
+      "roles": "both",
+      "category": "Accessibility",
+      "keywords": ["reduce motion", "motion sickness", "animations", "turn off animations", "camera sweeps", "dizzy", "fades", "slides", "nausea"],
+      "summary": "Settings ▸ Accessibility ▸ Reduce motion turns off fades, slides and camera sweeps, and the heat shimmer over flames.",
+      "steps": [
+        "Open Settings ▸ \"Accessibility\".",
+        "Switch on \"Reduce motion\".",
+        "Screens appear without sliding, and the heat distortion effect turns off."
+      ],
+      "where": "Settings ▸ Accessibility ▸ Reduce motion",
+      "show_me": {"screen": "settings", "control": "access_reduce_motion"},
+      "status": "ready",
+      "see_also": ["settings.reduce_flashes"]
+    },
+    {
+      "id": "settings.reduce_flashes",
+      "title": "Fewer bright flashes",
+      "roles": "both",
+      "category": "Accessibility",
+      "keywords": ["flashes", "flashing", "photosensitive", "epilepsy", "bright lights", "lightning", "explosions", "critical hit flash", "strobe"],
+      "summary": "Settings ▸ Accessibility ▸ Fewer bright flashes makes lightning, explosions and critical hits flash less.",
+      "steps": [
+        "Open Settings ▸ \"Accessibility\".",
+        "Switch on \"Fewer bright flashes\".",
+        "For no spell effects at all, also set Graphics ▸ \"SPELL AND ATTACK EFFECTS\" to \"Off\"."
+      ],
+      "where": "Settings ▸ Accessibility ▸ Fewer bright flashes",
+      "show_me": {"screen": "settings", "control": "access_reduce_flashes"},
+      "status": "ready",
+      "see_also": ["settings.vfx", "settings.reduce_motion"]
+    },
+    {
+      "id": "settings.interface_size",
+      "title": "Make text and buttons bigger or smaller (Interface size)",
+      "roles": "both",
+      "category": "Accessibility",
+      "keywords": ["interface size", "ui scale", "bigger text", "font size", "scaling", "smaller buttons", "dpi", "text size", "zoom"],
+      "summary": "Settings ▸ Display: switch off Size text and buttons automatically, then drag Interface size (75 % to 200 %). It applies when you let go.",
+      "steps": [
+        "Open Settings; the \"Display\" tab opens first.",
+        "Switch off \"Size text and buttons automatically\".",
+        "Drag \"Interface size\" (75 % to 200 %). It applies when you let go.",
+        "Too big? Drag it back down, or click \"Reset\"."
+      ],
+      "where": "Settings ▸ Display ▸ Interface size",
+      "show_me": {"screen": "settings", "control": "display_ui_scale"},
+      "tip": "Automatic sizing uses your screen's resolution and Windows scaling, and always fits the window.",
+      "status": "ready",
+      "see_also": ["settings.text_too_small"]
+    },
+    {
+      "id": "settings.text_too_small",
+      "title": "The text is too small (or too big)",
+      "roles": "both",
+      "category": "Accessibility",
+      "keywords": ["text too small", "can't read", "tiny text", "small font", "text too big", "huge buttons", "4k screen", "laptop screen", "readability"],
+      "summary": "Raise Interface size in Settings ▸ Display (switch off automatic sizing first); High contrast helps too.",
+      "steps": [
+        "Open Settings ▸ \"Display\".",
+        "Switch off \"Size text and buttons automatically\".",
+        "Drag \"Interface size\" up, e.g. to 125 % or 150 %, and let go.",
+        "Still hard to read? Switch on \"High contrast\" under \"Accessibility\"."
+      ],
+      "where": "Settings ▸ Display",
+      "show_me": {"screen": "settings", "control": "display_ui_scale_auto"},
+      "tip": "A large size in a small window can push buttons off the screen: make the window bigger, or go down a step.",
+      "status": "ready",
+      "see_also": ["settings.interface_size", "settings.high_contrast"]
+    },
+    {
+      "id": "settings.slow_game",
+      "title": "The game is slow or choppy (low fps): what to lower first",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["slow", "low fps", "choppy", "stutter", "performance", "frame rate", "fps drops", "runs badly", "old pc", "laptop", "make it faster"],
+      "summary": "Try the Balanced or Fastest preset, or lower in this order: Post-processing, FSR, Base quality, Resolution, then spell effects.",
+      "steps": [
+        "Press F3 to see your frame rate. Under 30 fps is worth fixing.",
+        "Easiest: Settings ▸ \"Graphics\" ▸ \"Balanced\", or \"Fastest\" on laptops and older PCs.",
+        "Step by step: \"Post-processing\" to \"Low\", then \"AMD FSR 2.2 upscaling\" to \"Medium\" or \"Low\".",
+        "Next: \"Base quality\" to \"Medium\" or \"Low\", then \"Resolution\" to \"1080p\".",
+        "Last: \"SPELL AND ATTACK EFFECTS\" to \"Off\", and close other programs on your PC."
+      ],
+      "where": "Settings ▸ Graphics",
+      "show_me": {"screen": "settings", "control": "Graphics"},
+      "tip": "Your fps is fine but everything arrives late? That's the network: see the lag topic.",
+      "status": "ready",
+      "see_also": ["settings.lower_offer", "settings.fps_overlay", "setup.ts_lag"]
+    },
+    {
+      "id": "settings.lower_offer",
+      "title": "\"The table is running under 30 frames a second\"",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["under 30 frames", "lower graphics", "lower the graphics", "slow table message", "performance warning", "graphics offer", "smooth it out"],
+      "summary": "If the table runs under 30 fps for about 10 seconds, Lantern offers once to lower the graphics a step: press Lower graphics, or ignore it.",
+      "steps": [
+        "Press \"Lower graphics\" in the message to step down one level (High, Medium, Low).",
+        "Lantern confirms: \"Graphics are on … now\".",
+        "Ignore it to keep your settings: Lantern never lowers anything by itself.",
+        "Fine-tune any time in Settings ▸ \"Graphics\"."
+      ],
+      "where": "Table (message bottom right)",
+      "show_me": {"screen": "settings", "control": "Graphics"},
+      "tip": "It's offered once each time you start Lantern.",
+      "status": "ready",
+      "see_also": ["settings.slow_game"]
+    },
+    {
+      "id": "settings.fps_cap",
+      "title": "Frame rate limit (60, 120, monitor rate, unlocked)",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["fps cap", "frame rate limit", "60 fps", "120 fps", "144hz", "unlocked fps", "max fps", "refresh rate", "frame limit"],
+      "summary": "Settings ▸ Display ▸ Frame rate limit: 60 (the default, cooler and quieter), 120, Monitor rate or Unlocked.",
+      "steps": [
+        "Open Settings; the \"Display\" tab opens first.",
+        "Under \"Frame rate limit\", pick \"60\", \"120\", \"Monitor rate\" or \"Unlocked\".",
+        "\"Monitor rate\" matches your screen (say 144 Hz), even after moving the window to another screen.",
+        "While V-Sync is on, \"Unlocked\" still stops at your monitor's rate."
+      ],
+      "where": "Settings ▸ Display ▸ Frame rate limit",
+      "show_me": {"screen": "settings", "control": "display_max_fps"},
+      "status": "ready",
+      "see_also": ["settings.vsync", "settings.laptop"]
+    },
+    {
+      "id": "settings.vsync",
+      "title": "Screen tearing and V-Sync",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["v-sync", "vsync", "tearing", "screen tearing", "input lag", "sluggish", "lines across the screen", "refresh rate"],
+      "summary": "Match the monitor's refresh rate (V-Sync) stops the picture tearing when the camera moves; leave it on unless the table feels sluggish.",
+      "steps": [
+        "Open Settings ▸ \"Display\".",
+        "Switch on \"Match the monitor's refresh rate (V-Sync)\" to stop tearing.",
+        "Feels sluggish? Try it off, with \"Frame rate limit\" set to \"Monitor rate\"."
+      ],
+      "where": "Settings ▸ Display ▸ V-Sync",
+      "show_me": {"screen": "settings", "control": "display_vsync"},
+      "status": "ready",
+      "see_also": ["settings.fps_cap"]
+    },
+    {
+      "id": "settings.fps_overlay",
+      "title": "See your frame rate (F3)",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["fps counter", "frame rate", "show fps", "performance overlay", "f3", "frame time", "hitches", "how fast"],
+      "summary": "Press F3: the Diagnostics panel shows fps and the median and worst frame time of the last 2 seconds.",
+      "steps": [
+        "Press F3 anywhere.",
+        "The first line reads like \"60 fps · frame 16.6 ms median · 20.1 ms worst (2 s)\".",
+        "The worst frame is the hitch you feel; a big gap from the median means stutter.",
+        "Press F3 again to hide it. Settings ▸ About also has \"Show performance overlay (F3)\"."
+      ],
+      "where": "Anywhere",
+      "keys": "F3",
+      "status": "ready",
+      "see_also": ["setup.ts_diagnostics", "settings.slow_game"]
+    },
+    {
+      "id": "settings.laptop",
+      "title": "Keep a laptop cool and quiet",
+      "roles": "both",
+      "category": "Performance",
+      "keywords": ["laptop", "battery", "hot", "fan noise", "loud fans", "overheating", "power saving", "quiet"],
+      "summary": "Keep Frame rate limit at 60, pick the Balanced or Fastest preset, and leave V-Sync on.",
+      "steps": [
+        "Settings ▸ \"Display\" ▸ \"Frame rate limit\": keep \"60\".",
+        "Settings ▸ \"Graphics\" ▸ \"QUICK PRESETS\": \"Balanced\" or \"Fastest\".",
+        "Keep \"Match the monitor's refresh rate (V-Sync)\" switched on.",
+        "On battery a laptop often runs slower: plug in for long sessions."
+      ],
+      "where": "Settings ▸ Display and Graphics",
+      "show_me": {"screen": "settings", "control": "display_max_fps"},
+      "status": "ready",
+      "see_also": ["settings.fps_cap", "settings.graphics_presets"]
+    }
+  ]
+}

@@ -103,22 +103,41 @@ static func read(root: Variant, path: String, default: Variant = null) -> Varian
 	return node
 
 
-## Writes `value` at `path`, making dictionaries on the way. A null value erases the key.
+## Writes `value` at `path`, making dictionaries on the way. A null value erases the key. A number steps into an
+## existing list ("sheet/inventory/0/effects", "sheet/classes/0/subclass"); list entries are never added or
+## removed this way (set the whole list for that), so undo stays exact.
 static func write(root: Dictionary, path: String, value: Variant) -> void:
 	var keys := path.split("/", false)
 	if keys.is_empty():
 		return
-	var node: Dictionary = root
+	var node: Variant = root
 	for i in range(keys.size() - 1):
 		var k := keys[i]
-		if not (node.get(k) is Dictionary):
-			node[k] = {}
-		node = node[k]
+		if node is Array:
+			var arr: Array = node
+			if not k.is_valid_int() or k.to_int() < 0 or k.to_int() >= arr.size():
+				return
+			if not (arr[k.to_int()] is Dictionary or arr[k.to_int()] is Array):
+				arr[k.to_int()] = {}
+			node = arr[k.to_int()]
+			continue
+		var d: Dictionary = node
+		var into_list := d.get(k) is Array and keys[i + 1].is_valid_int()
+		if not (d.get(k) is Dictionary) and not into_list:
+			d[k] = {}
+		node = d[k]
 	var last := keys[keys.size() - 1]
+	var copy: Variant = value.duplicate(true) if (value is Dictionary or value is Array) else value
+	if node is Array:
+		var list: Array = node
+		if last.is_valid_int() and last.to_int() >= 0 and last.to_int() < list.size():
+			list[last.to_int()] = copy
+		return
+	var dict: Dictionary = node
 	if value == null:
-		node.erase(last)
+		dict.erase(last)
 	else:
-		node[last] = value.duplicate(true) if (value is Dictionary or value is Array) else value
+		dict[last] = copy
 
 
 ## A set op from what's there now to `value` (deep copies, so the state is never shared with the event).

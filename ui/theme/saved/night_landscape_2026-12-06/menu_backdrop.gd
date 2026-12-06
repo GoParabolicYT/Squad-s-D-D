@@ -1,4 +1,4 @@
-class_name MenuBackdrop
+# class_name MenuBackdrop  (left out of this saved copy so it never clashes with the live file: put it back when restoring)
 extends Control
 ## The night scene behind the menus: MenuScene3D (the arcane circle in the sky over a castle on its ridge,
 ## in 3D, shot with a cinematic lens) in its own viewport, with a vignette over it and, for busy screens, a

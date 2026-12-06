@@ -21,6 +21,8 @@ extends Node3D
 signal effect_started(id: int, kind: String, damage_type: String)
 signal effect_finished(id: int)
 signal warmed_up
+## A lightning strike landed (weather storms, lightning_strike): for thunder.
+signal lightning_struck(at: Vector3)
 
 const UP := Vector3.UP
 const HIT_KINDS: Array[String] = ["melee_hit", "projectile", "spell_bolt", "beam"]
@@ -51,6 +53,12 @@ var auto_warm_up := true
 ## Connect on_combat_fx to every node with a combat_fx signal (CombatPresenter) already in or later added to
 ## the tree, so Battle needs no wiring. A manual connect is harmless: it is never connected twice.
 var auto_connect := true
+## Floating combat text over the tokens (VfxCombatText): numbers, MISS, heals, tags, conditions. They still show
+## (plain) when effects are off.
+var combat_numbers := true
+var numbers: VfxCombatText = null
+## Weather and ambient effects (VfxWeather): start_weather / set_weather / stop_weather.
+var weather: VfxWeather = null
 var last_id := 0
 var last_recipe: Dictionary = {}
 ## Seconds from the last play() to its impact (travel time included).
@@ -80,17 +88,33 @@ var _held: Dictionary = {}          # GeometryInstance3D instance id -> original
 var _dissolving: Dictionary = {}    # GeometryInstance3D instance id -> {"t", "o", "n"}: its look before any dissolve
 var _rng := RandomNumberGenerator.new()
 var _warming := false
+var _sent: Dictionary = {}          # emitter instance id -> the process parameters it was last sent
+var _tier_frame := -1
+var _tier_cached := ""
+var _ground_frame := -1
+var _ground_cache: Dictionary = {}  # Vector3i spot -> ground height, this frame
+var _dry := false                    # warm_for is playing: no shake, no screen flash
+## Spread a salvo's building over the frames before each part shows (a fireball's blast is built while it
+## flies), within `build_budget_ms` of CPU per frame; parts due within two frames are always built.
+var lazy_build := true
+var build_budget_ms := 1.5
+var _lazy: Array[Dictionary] = []   # {"at": absolute time it shows, "eid", "seed", "kind", "args"}, by "at"
+## Tests and benchmarks: time spent building each layer type (microseconds) while profile_cpu is on.
+var profile_cpu := false
+var profile: Dictionary = {}
 
 
 func _init() -> void:
 	library = VfxLibrary.new()
 	library.load_file()
 	assets = VfxAssets.new()
+	weather = VfxWeather.new(self)
 	_rng.seed = 7
 
 
 func _ready() -> void:
 	_ensure_built()
+	_ensure_numbers()
 	add_to_group(&"lantern_vfx")
 	if auto_connect:
 		_connect_presenters(get_tree().root)
@@ -119,6 +143,7 @@ func _connect_presenter(n: Node) -> void:
 
 func _exit_tree() -> void:
 	stop_all()
+	stop_all_weather(true)
 	stop_all_loops()
 	release_all_targets()
 	if is_inside_tree() and get_tree().node_added.is_connected(_on_node_added):
@@ -136,17 +161,31 @@ func _ensure_built() -> void:
 	pool = VfxPool.new(self, assets)
 
 
+func _ensure_numbers() -> void:
+	if numbers != null and is_instance_valid(numbers):
+		return
+	numbers = VfxCombatText.new()
+	numbers.camera_source = _camera
+	numbers.height_source = func(n: Variant) -> float: return _height_of(n as Node3D, {})
+	add_child(numbers)
+
+
 # ------------------------------------------------------------------------------------------------ settings
 
 func current_tier() -> String:
 	if not tier_override.is_empty():
 		return tier_override
+	var frame := Engine.get_process_frames()
+	if frame == _tier_frame and not _tier_cached.is_empty():
+		return _tier_cached
+	_tier_frame = frame
+	_tier_cached = "high"
 	var g := get_node_or_null("/root/Graphics") if is_inside_tree() else null
 	if g != null and g.has_method("tier"):
 		var t := String(g.call("tier"))
 		if VfxLibrary.TIERS.has(t):
-			return t
-	return "high"
+			_tier_cached = t
+	return _tier_cached
 
 
 func tier_info() -> Dictionary:
@@ -449,6 +488,7 @@ func play_from_event(fx: Dictionary) -> void:
 
 ## Stops every effect now and returns every node to the pool.
 func stop_all() -> void:
+	_lazy.clear()
 	for tr: VfxTrack in _tracks:
 		if tr.started and not tr.done:
 			_finish(tr)
@@ -461,6 +501,8 @@ func stop_all() -> void:
 	_lights_active = 0
 	_shake = 0.0
 	_restore_shake()
+	if numbers != null and is_instance_valid(numbers):
+		numbers.clear()
 
 
 ## Brings back every token a dissolve left hidden (params.hold).
@@ -474,6 +516,11 @@ func release_all_targets() -> void:
 
 func active_effects() -> int:
 	return _effects.size()
+
+
+## Parts of playing effects still waiting to be built (lazy_build).
+func queued_parts() -> int:
+	return _lazy.size()
 
 
 func active_tracks() -> int:
@@ -495,16 +542,29 @@ func ground_at(p: Vector3) -> float:
 		if h is float or h is int:
 			return float(h)
 	if ground_ray_mask != 0 and is_inside_tree():
-		var w := get_world_3d()
-		if w != null:
-			var space := w.direct_space_state
-			if space != null:
-				var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 3.0, p.z), Vector3(p.x, p.y - 30.0, p.z), ground_ray_mask)
-				q.collide_with_areas = false
-				var hit := space.intersect_ray(q)
-				if not hit.is_empty():
-					return float((hit["position"] as Vector3).y)
+		# One ray per spot per frame: a salvo asks about the same squares many times.
+		var frame := Engine.get_process_frames()
+		if frame != _ground_frame:
+			_ground_frame = frame
+			_ground_cache.clear()
+		var key := Vector3i(roundi(p.x * 8.0), roundi(p.y * 4.0), roundi(p.z * 8.0))
+		if _ground_cache.has(key):
+			return float(_ground_cache[key])
+		var gy := _ground_ray(p)
+		_ground_cache[key] = gy
+		return gy
 	return floor_y
+
+
+func _ground_ray(p: Vector3) -> float:
+	var w := get_world_3d()
+	var space := w.direct_space_state if w != null else null
+	if space == null:
+		return floor_y
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, p.y + 3.0, p.z), Vector3(p.x, p.y - 30.0, p.z), ground_ray_mask)
+	q.collide_with_areas = false
+	var hit := space.intersect_ray(q)
+	return float((hit["position"] as Vector3).y) if not hit.is_empty() else floor_y
 
 
 ## Compiles every effect material once by drawing it in a small off-screen viewport, and fills the pool, so
@@ -599,6 +659,119 @@ func warm_up() -> void:
 	warmed_up.emit()
 
 
+## Gets the looks a scene can use ready while the loading screen covers the view, so their first play
+## doesn't hitch (call it after warm_up, during the scene's loading screen):
+##   await vfx.warm_for(VfxPlayer.looks_in(encounter_and_party_data), {"max_targets": 8})
+##   await vfx.warm_for(["Fireball", "Longsword", "Bite", "Hold Person", "sphere_burst:fire", {"kind": "line", "damage_type": "lightning"}])
+## Each look (an action / spell / item / monster ability name, "kind:damage_type", or {kind, damage_type}) is
+## played in front of the camera, `concurrent` at a time, with up to `max_targets` targets for areas, plus its
+## critical hit; that fills the pool with every emitter, mesh and light it needs, already holding the look's
+## settings. With "draw" (default true) they are drawn for two frames, so the GPU has every pipeline ready;
+## pass false where the board is visible (then only the CPU side is warmed). Sounds, shake and screen
+## flashes are held back. "fires": true also warms the lasting-fire look. Returns {looks, made, ms}.
+func warm_for(looks: Array, opts: Dictionary = {}) -> Dictionary:
+	_ensure_built()
+	if not warmed:
+		await warm_up()
+	var t0 := Time.get_ticks_usec()
+	var made0 := pool.created
+	var draw := bool(opts.get("draw", true)) and is_inside_tree() and DisplayServer.get_name() != "headless"
+	var concurrent := clampi(int(opts.get("concurrent", 3)), 1, 8)
+	var n_targets := clampi(int(opts.get("max_targets", 8)), 1, 24)
+	var cam := _camera()
+	var eye := cam.global_position if cam != null else Vector3(0, 12, 12)
+	var fwd := -cam.global_basis.z if cam != null else Vector3(0, -0.7, -0.7)
+	var right := cam.global_basis.x if cam != null else Vector3.RIGHT
+	var centre := eye + fwd * 10.0
+	centre.y = ground_at(centre)
+	var from := centre - right * 4.0
+	var to := centre + right * 3.0
+	var ring: Array = []
+	for i in n_targets:
+		var a := TAU * float(i) / float(n_targets)
+		ring.append(to + Vector3(cos(a), 0.0, sin(a)) * 2.5)
+	var sounds_were := sounds_enabled
+	sounds_enabled = false
+	_dry = true
+	var done := 0
+	var batch := 0
+	for look: Variant in looks:
+		if _warm_one(look, from, to, ring):
+			done += 1
+			batch += 1
+		if batch >= concurrent:
+			await _warm_flush(draw)
+			batch = 0
+	if bool(opts.get("fires", false)):
+		var h := fire_at(to, 5.0)
+		await _warm_flush(draw)
+		if h != 0:
+			fire_stop(h, false)
+		stop_all_loops()
+	if batch > 0:
+		await _warm_flush(draw)
+	_dry = false
+	sounds_enabled = sounds_were
+	return {"looks": done, "made": pool.created - made0, "ms": float(Time.get_ticks_usec() - t0) / 1000.0}
+
+
+func _warm_one(look: Variant, from: Vector3, to: Vector3, ring: Array) -> bool:
+	var params := {"targets": ring, "sound": false}
+	if look is Dictionary:
+		var d: Dictionary = look
+		play(StringName(String(d.get("kind", "spell_bolt"))), StringName(String(d.get("damage_type", ""))), from, to, params)
+		return true
+	var name := String(look)
+	if name.is_empty():
+		return false
+	if name.contains(":") and library.has_kind(name.get_slice(":", 0)):
+		play(StringName(name.get_slice(":", 0)), StringName(name.get_slice(":", 1)), from, to, params)
+		return true
+	if look_for(name).is_empty() and library.item(name).is_empty():
+		return false
+	play_action(name, from, to, params)
+	var p2 := params.duplicate()
+	p2["crit"] = true
+	play_action(name, from, to, p2)
+	return true
+
+
+func _warm_flush(draw: bool) -> void:
+	if draw:
+		advance(0.12)   # past the start of the impact layers, so they are drawn too
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+	stop_all()
+
+
+## Every name in some data (an encounter, a party, a map) that may have a look: the values of "name",
+## "spell", "action", "weapon", "item", "label" and the entries of "spells", "actions", "attacks",
+## "weapons", "items", "reactions", "legendary_actions", wherever they sit. For warm_for.
+static func looks_in(data: Variant, out: Array[String] = [], depth: int = 0) -> Array[String]:
+	if depth > 12:
+		return out
+	if data is Dictionary:
+		for k: Variant in data:
+			var v: Variant = (data as Dictionary)[k]
+			var key := String(k)
+			if v is String and key in ["name", "spell", "action", "action_id", "weapon", "item", "label", "attack"]:
+				if not out.has(String(v)) and not String(v).is_empty():
+					out.append(String(v))
+			elif v is Array and key in ["spells", "actions", "attacks", "weapons", "items", "reactions", "legendary_actions", "cantrips", "bonus_actions"]:
+				for e: Variant in v:
+					if e is String:
+						if not out.has(String(e)):
+							out.append(String(e))
+					else:
+						looks_in(e, out, depth + 1)
+			elif v is Dictionary or v is Array:
+				looks_in(v, out, depth + 1)
+	elif data is Array:
+		for e: Variant in data:
+			looks_in(e, out, depth + 1)
+	return out
+
+
 func _warm_sprite(src: Variant) -> void:
 	if not (src is Dictionary):
 		return
@@ -614,6 +787,8 @@ func _warm_sprite(src: Variant) -> void:
 ## Moves every effect on by `delta` seconds (called each frame; tests call it directly).
 func advance(delta: float) -> void:
 	_time += delta
+	if not _lazy.is_empty():
+		_build_lazy()
 	var i := 0
 	while i < _tracks.size():
 		var tr := _tracks[i]
@@ -629,19 +804,66 @@ func advance(delta: float) -> void:
 			continue
 		i += 1
 	_update_shake(delta)
+	if weather.active() > 0:
+		weather.update()
 	if not _loops.is_empty() or not _dying.is_empty():
 		_update_loops()
 
 
 func _track_done(tr: VfxTrack) -> void:
-	if not _effects.has(tr.effect):
+	_effect_less(tr.effect)
+
+
+func _effect_less(eid: int) -> void:
+	if not _effects.has(eid):
 		return
-	var left := int(_effects[tr.effect]) - 1
+	var left := int(_effects[eid]) - 1
 	if left <= 0:
-		_effects.erase(tr.effect)
-		effect_finished.emit(tr.effect)
+		_effects.erase(eid)
+		effect_finished.emit(eid)
 	else:
-		_effects[tr.effect] = left
+		_effects[eid] = left
+
+
+## Builds a part now, or queues it when it shows later (lazy_build). `t`: seconds from now.
+func _part(eid: int, t: float, kind: String, args: Array) -> void:
+	if not lazy_build or _dry or t < 0.07:
+		_run_part(eid, t, kind, args)
+		return
+	var item := {"at": _time + t, "eid": eid, "seed": _rng.randi(), "kind": kind, "args": args}
+	_effects[eid] = int(_effects.get(eid, 0)) + 1   # the effect isn't over while parts wait
+	var i := _lazy.bsearch_custom(item, func(a: Dictionary, b: Dictionary) -> bool: return float(a["at"]) < float(b["at"]))
+	_lazy.insert(i, item)
+
+
+func _run_part(eid: int, t: float, kind: String, args: Array) -> void:
+	match kind:
+		"layer":
+			_add_layer(eid, args[0], args[1], args[2], t, args[3], args[4])
+		"impact":
+			_particles(eid, args[0], args[1], args[2], t, float(args[3]), args[4], float(args[5]))
+		"flash":
+			_flash(eid, args[0], args[1], args[2], t, args[3])
+
+
+## Queued parts: everything due within two frames, then more while this frame's budget lasts.
+func _build_lazy() -> void:
+	var t0 := Time.get_ticks_usec()
+	var budget := int(build_budget_ms * 1000.0)
+	while not _lazy.is_empty():
+		var item: Dictionary = _lazy[0]
+		var due := float(item["at"]) <= _time + 0.034
+		if not due and Time.get_ticks_usec() - t0 > budget:
+			break
+		_lazy.remove_at(0)
+		var eid := int(item["eid"])
+		if not _effects.has(eid):
+			continue
+		var saved := _rng.state
+		_rng.seed = int(item["seed"])
+		_run_part(eid, float(item["at"]) - _time, String(item["kind"]), item["args"])
+		_rng.state = saved
+		_effect_less(eid)
 
 
 func _add_track(eid: int, type: int, start: float, end: float, node: Node3D, data: Dictionary = {}) -> VfxTrack:
@@ -783,6 +1005,8 @@ func _collect_meshes(n: Node, out: Array[GeometryInstance3D], depth: int) -> voi
 
 ## Builds every track of one effect. Returns the impact time (s after now).
 func _build(eid: int, recipe: Dictionary, g: Dictionary, params: Dictionary) -> float:
+	if lazy_build:
+		params = params.duplicate()   # parts built later must not see the caller's later changes
 	var kd: Dictionary = recipe["kind_def"]
 	var ti := tier_info()
 	var t0 := float(params.get("delay", 0.0))
@@ -805,15 +1029,16 @@ func _build(eid: int, recipe: Dictionary, g: Dictionary, params: Dictionary) -> 
 	for layer: Dictionary in recipe["layers"]:
 		var at := String(layer.get("at", ""))
 		var base := t0 if at in ["origin", "origin_body", "start"] else t_hit
-		_add_layer(eid, recipe, g, layer, base + float(layer.get("delay", 0.0)), ti, params)
+		_part(eid, base + float(layer.get("delay", 0.0)), "layer", [recipe, g, layer, ti, params])
 	for layer: Dictionary in recipe["motifs"]:
-		_add_layer(eid, recipe, g, layer, t_hit + float(layer.get("delay", 0.0)), ti, params)
+		_part(eid, t_hit + float(layer.get("delay", 0.0)), "layer", [recipe, g, layer, ti, params])
 	# Extra darts (magic missile) each land with their own small impact.
 	for i in range(1, hits.size()):
 		for layer: Dictionary in recipe["impact_layers"]:
-			_particles(eid, recipe, g, layer, float(hits[i]["t"]), 0.6, hits[i]["at"], float(g["size"]) * 0.8)
-		_flash(eid, recipe, g, {"r": 0.35, "life": 0.18, "col": ["core", "main"], "glow": 1.4, "rays": 4}, float(hits[i]["t"]), hits[i]["at"])
+			_part(eid, float(hits[i]["t"]), "impact", [recipe, g, layer, 0.6, hits[i]["at"], float(g["size"]) * 0.8])
+		_part(eid, float(hits[i]["t"]), "flash", [recipe, g, {"r": 0.35, "life": 0.18, "col": ["core", "main"], "glow": 1.4, "rays": 4}, hits[i]["at"]])
 	# Per-target impacts inside an area.
+	var tp0 := Time.get_ticks_usec()
 	if bool(kd.get("per_target", false)):
 		var targets: Variant = params.get("targets", [])
 		if targets is Array:
@@ -827,7 +1052,9 @@ func _build(eid: int, recipe: Dictionary, g: Dictionary, params: Dictionary) -> 
 				var dist := Vector2(tp.x - float((g["center"] as Vector3).x), tp.z - float((g["center"] as Vector3).z)).length()
 				var at_t := t_hit + 0.05 + clampf(dist / maxf(float(g["size"]), 0.1), 0.0, 1.0) * 0.2
 				for layer: Dictionary in recipe["impact_layers"]:
-					_particles(eid, recipe, g, layer, at_t, 0.4, chest, 0.45)
+					_part(eid, at_t, "impact", [recipe, g, layer, 0.4, chest, 0.45])
+	if profile_cpu:
+		profile["per_target"] = int(profile.get("per_target", 0)) + Time.get_ticks_usec() - tp0
 	# The light.
 	_main_light(eid, recipe, g, t_hit, ti, hits)
 	# Sound.
@@ -844,6 +1071,16 @@ func _build(eid: int, recipe: Dictionary, g: Dictionary, params: Dictionary) -> 
 
 
 func _add_layer(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, t: float, ti: Dictionary, params: Dictionary) -> void:
+	if profile_cpu:
+		var t0 := Time.get_ticks_usec()
+		_add_layer_now(eid, recipe, g, layer, t, ti, params)
+		var key := String(layer.get("layer", "particles"))
+		profile[key] = int(profile.get(key, 0)) + Time.get_ticks_usec() - t0
+		return
+	_add_layer_now(eid, recipe, g, layer, t, ti, params)
+
+
+func _add_layer_now(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, t: float, ti: Dictionary, params: Dictionary) -> void:
 	match String(layer.get("layer", "particles")):
 		"particles":
 			_particles(eid, recipe, g, layer, t, 1.0)
@@ -1051,7 +1288,7 @@ func _particles(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, 
 		mat_key = "add.glow.cam"
 	var blend := String(info["blend"])
 	var align := int(info["billboard"])
-	var p := pool.particles(count)
+	var p := pool.particles(count, mat_key)
 	var m := p.process_material as ShaderMaterial
 	var dir_arr: Variant = layer.get("dir")
 	var direction: Vector3 = g["dir3"]
@@ -1067,31 +1304,38 @@ func _particles(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, 
 	var ground := ground_at(pos) if follow.is_empty() else floor_y
 	var floor_on := bool(layer.get("floor", true))
 	var params := {
-		"emit_shape": shape, "emit_radius": radius, "emit_inner": er.x, "emit_outer": er.y, "emit_height": height,
-		"axis": axis, "shape_length": length, "cone_tan": 0.5, "line_width": line_w, "emit_y": 0.0,
-		"vel_mode": int(VfxLibrary.VEL_MODES.get(vel, 1)), "direction": direction, "spread": float(layer.get("spread", 0.3)),
-		"speed": spd, "speed_scale": speed_k, "up_bias": float(layer.get("up", 0.0)), "gravity": float(layer.get("grav", 0.0)),
-		"drag": float(layer.get("drag", 0.0)), "turbulence": float(layer.get("turb", 0.0)) * sqrt(maxf(k, 0.1)),
-		"turb_scale": float(layer.get("turb_scale", 1.5)) / sqrt(maxf(k, 0.3)), "swirl": float(layer.get("swirl", 0.0)) * k,
-		"attract": float(layer.get("attract", 0.0)) * k, "size": sz, "size_in": float(layer.get("grow", 0.1)),
-		"size_end": float(layer.get("end", 1.0)), "stretch": float(layer.get("stretch", 0.0)), "spin": float(layer.get("spin", 0.0)),
-		"align": align, "color_a": _col(recipe, layer, 0, "core"), "color_b": _col(recipe, layer, 1, "main"),
-		"color_c": _col(recipe, layer, 2, "edge"), "color_mid": float(layer.get("mid", 0.4)), "emission": glow,
-		"alpha_scale": float(layer.get("alpha", 1.0)), "fade_in": fade.x, "fade_out": fade.y,
-		"life_var": float(layer.get("lv", 0.3)), "floor_y": (ground + 0.012) if floor_on else -1000.0,
-		"bounce": float(layer.get("bounce", 0.25)), "floor_drag": 0.6, "center": pos, "use_center": true,
+		&"emit_shape": shape, &"emit_radius": radius, &"emit_inner": er.x, &"emit_outer": er.y, &"emit_height": height,
+		&"axis": axis, &"shape_length": length, &"cone_tan": 0.5, &"line_width": line_w, &"emit_y": 0.0,
+		&"vel_mode": int(VfxLibrary.VEL_MODES.get(vel, 1)), &"direction": direction, &"spread": float(layer.get("spread", 0.3)),
+		&"speed": spd, &"speed_scale": speed_k, &"up_bias": float(layer.get("up", 0.0)), &"gravity": float(layer.get("grav", 0.0)),
+		&"drag": float(layer.get("drag", 0.0)), &"turbulence": float(layer.get("turb", 0.0)) * sqrt(maxf(k, 0.1)),
+		&"turb_scale": float(layer.get("turb_scale", 1.5)) / sqrt(maxf(k, 0.3)), &"swirl": float(layer.get("swirl", 0.0)) * k,
+		&"attract": float(layer.get("attract", 0.0)) * k, &"size": sz, &"size_in": float(layer.get("grow", 0.1)),
+		&"size_end": float(layer.get("end", 1.0)), &"stretch": float(layer.get("stretch", 0.0)), &"spin": float(layer.get("spin", 0.0)),
+		&"align": align, &"color_a": _col(recipe, layer, 0, "core"), &"color_b": _col(recipe, layer, 1, "main"),
+		&"color_c": _col(recipe, layer, 2, "edge"), &"color_mid": float(layer.get("mid", 0.4)), &"emission": glow,
+		&"alpha_scale": float(layer.get("alpha", 1.0)), &"fade_in": fade.x, &"fade_out": fade.y,
+		&"life_var": float(layer.get("lv", 0.3)), &"floor_y": (ground + 0.012) if floor_on else -1000.0,
+		&"bounce": float(layer.get("bounce", 0.25)), &"floor_drag": 0.6, &"center": pos, &"use_center": true,
+		&"floor_kill": false, &"blink": 0.0,
 	}
-	for key: String in params:
-		m.set_shader_parameter(key, params[key])
+	_send_params(p, m, params)
 	var continuous := not follow.is_empty() or bool(layer.get("continuous", false))
 	var expl := clampf(float(layer.get("expl", 0.9)), 0.0, 1.0)
 	p.amount_ratio = float(count) / float(p.amount)
-	p.lifetime = life
-	p.explosiveness = 0.0 if continuous else expl
-	p.randomness = 0.0
-	p.one_shot = not continuous
-	p.material_override = assets.sprite_material(mat_key, float(layer.get("glow", 1.0)), float(layer.get("soft", 0.15)))
-	p.draw_pass_1 = assets.draw_mesh(mat_key)
+	if p.lifetime != life:
+		p.lifetime = life
+	var ex := 0.0 if continuous else expl
+	if p.explosiveness != ex:
+		p.explosiveness = ex
+	if p.one_shot == continuous:
+		p.one_shot = not continuous
+	var smat := assets.sprite_material(mat_key, float(layer.get("glow", 1.0)), float(layer.get("soft", 0.15)))
+	if p.material_override != smat:
+		p.material_override = smat
+	var dmesh := assets.draw_mesh(mat_key)
+	if p.draw_pass_1 != dmesh:
+		p.draw_pass_1 = dmesh
 	p.global_transform = Transform3D(Basis.IDENTITY, pos)
 	var reach := maxf(k * 3.0 + spd.y * k * life, 4.0)
 	p.visibility_aabb = AABB(Vector3(-reach, -reach * 0.5 - 2.0, -reach), Vector3(reach * 2.0, reach * 1.5 + 6.0, reach * 2.0))
@@ -1102,6 +1346,20 @@ func _particles(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, 
 	if continuous:
 		end = float(follow.get("end", t + life)) + life + 0.05
 	_add_track(eid, VfxTrack.PARTICLES, t, end, p, {"follow": follow, "continuous": continuous})
+
+
+## Sends an emitter's process material only the parameters that changed since it last played (pooled
+## emitters keep their look's settings; see VfxPool.particles), so starting a 50-emitter salvo stays cheap.
+func _send_params(p: GPUParticles3D, m: ShaderMaterial, params: Dictionary) -> void:
+	var id := p.get_instance_id()
+	var last: Dictionary = _sent.get(id, {})
+	if last.is_empty():
+		_sent[id] = last
+	for key: StringName in params:
+		var v: Variant = params[key]
+		if not last.has(key) or last[key] != v:
+			m.set_shader_parameter(key, v)
+			last[key] = v
 
 
 func _ring(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, t: float) -> void:
@@ -1559,7 +1817,7 @@ func _dissolve(eid: int, recipe: Dictionary, g: Dictionary, layer: Dictionary, t
 
 
 func _screen_flash(eid: int, recipe: Dictionary, layer: Dictionary, t: float) -> void:
-	if reduce_flashes() or not bool(tier_info().get("screen_fx", true)):
+	if reduce_flashes() or not bool(tier_info().get("screen_fx", true)) or _dry:
 		return
 	_add_track(eid, VfxTrack.SCREEN_FLASH, t, t + float(layer.get("life", 0.2)), null, {"alpha": float(layer.get("alpha", 0.2)), "color": _col(recipe, layer, 0, "white")})
 
@@ -2005,7 +2263,7 @@ func _dissolve_end(tr: VfxTrack) -> void:
 
 ## Adds screen shake (0..1+). Does nothing with reduced motion on.
 func add_shake(amount: float) -> void:
-	if reduce_motion() or amount <= 0.0:
+	if reduce_motion() or amount <= 0.0 or _dry:
 		return
 	_shake = clampf(_shake + amount, 0.0, 1.5)
 
@@ -2071,6 +2329,7 @@ func _flush_combat_fx() -> void:
 		var g: Dictionary = groups[key]
 		if not (g["targets"] as Array).has(f["target"]):
 			(g["targets"] as Array).append(f["target"])
+	var raw := _pending_fx.duplicate()
 	_pending_fx.clear()
 	for key: String in order:
 		var fx: Dictionary = groups[key]
@@ -2081,7 +2340,99 @@ func _flush_combat_fx() -> void:
 				fx[k] = line[k]
 		if not fx.has("attacker") and line.has("actor"):
 			fx["attacker"] = line["actor"]
+		var was := last_impact_s
+		last_impact_s = -1.0
 		play_from_event(fx)
+		var delay := last_impact_s if last_impact_s >= 0.0 and effects_on() else 0.0
+		if last_impact_s < 0.0:
+			last_impact_s = was
+		var each: Array[Dictionary] = []
+		for f: Dictionary in raw:
+			if "%s|%s" % [f["kind"], f["damage_type"]] == key:
+				each.append(f)
+		_numbers_for(String(fx["kind"]), String(fx["damage_type"]), each, fx, line, delay)
+
+
+## Floating combat text for one gathered combat_fx group, per target: the signal's amount and type, and from
+## the battle log's public line (when the table state is at hand) the damage parts and their RESISTED /
+## IMMUNE / VULNERABLE notes, each target's share of a save, and conditions as they land. Fields Battle may add
+## to the fx take over: crit, resisted, immune, vulnerable (bool), absorbed (temp HP soaked), amounts {id: n}.
+func _numbers_for(kind: String, dtype: String, each: Array[Dictionary], fx: Dictionary, line: Dictionary, delay: float) -> void:
+	if not combat_numbers:
+		return
+	_ensure_numbers()
+	numbers.plain = not effects_on()
+	var text := String(line.get("_text", ""))
+	var amounts: Dictionary = line.get("amounts", {}) if line.get("amounts", {}) is Dictionary else {}
+	var state := _table_state() if kind == "save" else {}
+	var names_seen: Dictionary = {}
+	for f: Dictionary in each:
+		var tid := String(f["target"])
+		var r := _resolve_target(tid)
+		if r.is_empty():
+			continue
+		var tgt: Variant = r["node"] if r.get("node") != null else r["pos"]
+		var amount := int(amounts.get(tid, f["amount"]))
+		match kind:
+			"hit", "crit":
+				var opts := {"crit": kind == "crit" or bool(line.get("crit", false)), "absorbed": int(line.get("absorbed", line.get("temp_absorbed", 0))),
+					"resisted": bool(line.get("resisted", false)), "immune": bool(line.get("immune", false)), "vulnerable": bool(line.get("vulnerable", false))}
+				var parts := VfxCombatText.parse_parts(text)
+				var sum := 0
+				for pt: Dictionary in parts:
+					sum += int(pt["amount"])
+				if not parts.is_empty() and (sum == amount or amount == 0):
+					opts["parts"] = parts
+				numbers.damage(tgt, amount, dtype, opts, delay)
+			"miss":
+				numbers.miss(tgt, delay)
+			"heal":
+				numbers.heal(tgt, amount, delay)
+			"save":
+				var seg := ""
+				if not text.is_empty() and not state.is_empty():
+					var nm := String(CombatState.combatant(state, tid).get("name", ""))
+					if not nm.is_empty():
+						seg = VfxCombatText.save_segment(text, nm, int(names_seen.get(nm, 0)))
+						names_seen[nm] = int(names_seen.get(nm, 0)) + 1
+				var parts := VfxCombatText.parse_parts(seg)
+				if not parts.is_empty():
+					numbers.damage(tgt, amount, dtype, {"parts": parts}, delay)
+				elif amount > 0 and not dtype.is_empty():
+					numbers.damage(tgt, amount, dtype, {}, delay)
+				var cond := _condition_in_text(seg) if not seg.is_empty() else ""
+				if not cond.is_empty() and not seg.contains("succeeds") and not seg.contains("success"):
+					numbers.condition(tgt, cond, delay + 0.1)
+				elif parts.is_empty() and (seg.contains("succeeds") or seg.contains(": success")):
+					numbers.saved(tgt, delay)
+			"condition":
+				numbers.condition(tgt, String(fx.get("condition", line.get("condition", dtype))), delay)
+			"concentration_lost":
+				numbers.tag(tgt, "Concentration lost", VfxCombatText.COLOURS["psychic"], delay)
+
+
+## Floating combat text by hand (a trap, the DM's own damage): kind "damage" | "crit" | "heal" | "miss" |
+## "condition" | "saved"; target: a combatant / token id, Node3D or Vector3. opts: as VfxCombatText.damage.
+func show_number(kind: String, target: Variant, amount: int = 0, damage_type: String = "", opts: Dictionary = {}) -> void:
+	_ensure_numbers()
+	numbers.plain = not effects_on()
+	var r := _resolve_target(target)
+	if r.is_empty():
+		return
+	var tgt: Variant = r["node"] if r.get("node") != null else r["pos"]
+	match kind:
+		"damage", "crit":
+			var o := opts.duplicate()
+			o["crit"] = kind == "crit" or bool(opts.get("crit", false))
+			numbers.damage(tgt, amount, damage_type, o)
+		"heal":
+			numbers.heal(tgt, amount)
+		"miss":
+			numbers.miss(tgt)
+		"saved":
+			numbers.saved(tgt)
+		"condition":
+			numbers.condition(tgt, damage_type)
 
 
 ## The newest battle-log entry whose fx matches (for the attacker and any spell data the signal leaves out).
@@ -2098,6 +2449,7 @@ func _latest_log_fx(kind: String, targets: Array) -> Dictionary:
 		if not (fx is Dictionary) or String((fx as Dictionary).get("kind", "")) != kind:
 			continue
 		var out: Dictionary = (fx as Dictionary).duplicate()
+		out["_text"] = String((e as Dictionary).get("text", ""))
 		if (e as Dictionary).has("actor"):
 			out["actor"] = (e as Dictionary)["actor"]
 		if not out.has("label") and not out.has("spell") and not out.has("action"):
@@ -2383,6 +2735,63 @@ func _condition_in_text(text: String) -> String:
 	return best
 
 
+# ------------------------------------------------------------------------------------------------ weather
+
+## Weather over a map area (phase1's sky system: PowersModule weather per map, cycles the DM controls):
+##   var h := vfx.start_weather(Rect2(x, z, w, d), {"kind": "rain", "intensity": 0.8, "wind": 0.4})
+##   vfx.set_weather(h, {"kind": "rain", "intensity": 0.3, "wind": 0.1})   # same kind: retuned live; a new
+##                                                                         # kind fades this one out and starts it
+##   vfx.stop_weather(h)                                                   # falls off over its particles' lives
+## kind: PowersModule's (rain, storm, snow, blizzard, fog, ash, embers, leaves, fireflies, blood_rain, spores)
+## and grass (wind-blown), dust (motes; "beams": [{at, radius, height}] puts them in sunbeams) and drips (a
+## cave; "height": the ceiling in metres). intensity 0..1 (light rain 0.3, heavy 0.9), wind 0..1,
+## wind_dir (degrees, 0 = +X), lightning (storms default to true): strikes in view every 5-20 s, each
+## emitting lightning_struck(at) for thunder. Returns 0 when effects are off or the kind is unknown.
+func start_weather(area: Rect2, w: Dictionary) -> int:
+	_ensure_built()
+	return weather.start(area, w)
+
+
+func set_weather(handle: int, w: Dictionary) -> int:
+	_ensure_built()
+	return weather.set_weather(handle, w)
+
+
+func set_weather_area(handle: int, area: Rect2) -> void:
+	weather.set_area(handle, area)
+
+
+## Stops a weather: it falls out over a few seconds, or vanishes at once with `now` (a map change).
+func stop_weather(handle: int, now: bool = false) -> void:
+	weather.stop(handle, now)
+
+
+func stop_all_weather(now: bool = false) -> void:
+	if weather != null:
+		weather.stop_all(now)
+
+
+func weather_active() -> int:
+	return weather.active()
+
+
+## A lightning strike from the sky (storms, spells, the DM): a jagged bolt, a ground flash, scorch and
+## sparks, and a cold light over the whole area. Reduced flashes: no screen flash and a softer, longer light.
+## Emits lightning_struck(at).
+func lightning_strike(at: Vector3, params: Dictionary = {}) -> void:
+	if not effects_on():
+		return
+	var p := Vector3(at.x, ground_at(Vector3(at.x, at.y + 4.0, at.z)), at.z)
+	var prm := {"radius_ft": float(params.get("radius_ft", 2.5)), "height_ft": float(params.get("height_ft", 70.0)),
+		"sound": bool(params.get("sound", false))}
+	play(&"cylinder", &"lightning", p, p, prm)
+	if _effects.has(last_id):
+		var soft := reduce_flashes()
+		var e := 7.0 if not soft else 2.2
+		_light(last_id, p + UP * 14.0, 0.0, 0.28 if not soft else 0.6, e, 45.0, Color(0.78, 0.86, 1.0), 26.0 if not soft else 0.0, true, {})
+	lightning_struck.emit(p)
+
+
 # ------------------------------------------------------------------------------------------------ lasting fires
 
 ## Lasting effects the table keeps alive (D2-SYS-43): burning props and areas, smouldering patches, clouds.
@@ -2511,7 +2920,9 @@ func _build_loop(id: int, style: StringName, at: Vector3, params: Dictionary) ->
 	var tier := current_tier()
 	var ti := tier_info()
 	var r := clampf(float(params.get("radius_ft", 2.5)) * TableGrid.FEET_TO_M, 0.15, 12.0)
-	var base := Vector3(at.x, ground_at(at) + 0.02, at.z)
+	# On the surface under the point; a raised point (the top of a burning crate or table) is a surface itself.
+	var gy := ground_at(at)
+	var base := Vector3(at.x, (at.y if at.y > gy + 0.05 else gy) + 0.02, at.z)
 	var fire := st == "fire"
 	var k := clampf(r / 0.76, 0.35, 6.0)       # 1 = a 2.5 ft burning object
 	var nodes: Array = []
@@ -2617,28 +3028,28 @@ func _update_loops() -> void:
 
 func _loop_emitter(recipe: Dictionary, layer: Dictionary, base: Vector3, r: float, k: float, tier: String) -> GPUParticles3D:
 	var count := clampi(roundi(float(library.count_for(layer, tier)) * clampf(k, 0.6, 8.0)), 1, 512)
-	var p := pool.particles(count)
+	var p := pool.particles(count, String(layer["mat"]))
 	var m := p.process_material as ShaderMaterial
 	var sz := _vec2(layer, "sz", Vector2(0.3, 0.5))
 	var fade := _vec2(layer, "fade", Vector2(0.05, 0.4))
 	var glow := float(layer.get("glow", 1.0)) * (0.6 + 0.32 * float(recipe["glow"]))
 	var params := {
-		"emit_shape": int(VfxLibrary.EMIT_SHAPES.get(String(layer.get("emit", "disc")), 3)), "emit_radius": r,
-		"emit_inner": _vec2(layer, "er", Vector2(0, 1)).x, "emit_outer": _vec2(layer, "er", Vector2(0, 1)).y, "emit_height": 0.0,
-		"axis": Vector3.UP, "shape_length": 1.0, "cone_tan": 0.5, "line_width": 0.5, "emit_y": float(layer.get("y", 0.0)),
-		"vel_mode": int(VfxLibrary.VEL_MODES.get(String(layer.get("vel", "up")), 4)), "direction": Vector3.UP,
-		"spread": float(layer.get("spread", 0.3)), "speed": _vec2(layer, "spd", Vector2(0.5, 1.0)), "speed_scale": 1.0,
-		"up_bias": 0.0, "gravity": 0.0, "drag": float(layer.get("drag", 0.0)), "turbulence": float(layer.get("turb", 0.0)),
-		"turb_scale": 1.5, "swirl": 0.0, "attract": 0.0, "size": sz, "size_in": float(layer.get("grow", 0.1)),
-		"size_end": float(layer.get("end", 1.0)), "stretch": float(layer.get("stretch", 0.0)), "spin": 0.0,
-		"align": int(VfxLibrary.parse_mat(String(layer["mat"])).get("billboard", 0)),
-		"color_a": _col(recipe, layer, 0, "core"), "color_b": _col(recipe, layer, 1, "main"), "color_c": _col(recipe, layer, 2, "edge"),
-		"color_mid": float(layer.get("mid", 0.4)), "emission": glow if String(layer["mat"]).begins_with("add") else 1.0,
-		"alpha_scale": float(layer.get("alpha", 1.0)), "fade_in": fade.x, "fade_out": fade.y, "life_var": float(layer.get("lv", 0.3)),
-		"floor_y": base.y - 0.01, "bounce": 0.2, "floor_drag": 0.6, "center": base, "use_center": true,
+		&"emit_shape": int(VfxLibrary.EMIT_SHAPES.get(String(layer.get("emit", "disc")), 3)), &"emit_radius": r,
+		&"emit_inner": _vec2(layer, "er", Vector2(0, 1)).x, &"emit_outer": _vec2(layer, "er", Vector2(0, 1)).y, &"emit_height": 0.0,
+		&"axis": Vector3.UP, &"shape_length": 1.0, &"cone_tan": 0.5, &"line_width": 0.5, &"emit_y": float(layer.get("y", 0.0)),
+		&"vel_mode": int(VfxLibrary.VEL_MODES.get(String(layer.get("vel", "up")), 4)), &"direction": Vector3.UP,
+		&"spread": float(layer.get("spread", 0.3)), &"speed": _vec2(layer, "spd", Vector2(0.5, 1.0)), &"speed_scale": 1.0,
+		&"up_bias": 0.0, &"gravity": 0.0, &"drag": float(layer.get("drag", 0.0)), &"turbulence": float(layer.get("turb", 0.0)),
+		&"turb_scale": 1.5, &"swirl": 0.0, &"attract": 0.0, &"size": sz, &"size_in": float(layer.get("grow", 0.1)),
+		&"size_end": float(layer.get("end", 1.0)), &"stretch": float(layer.get("stretch", 0.0)), &"spin": 0.0,
+		&"align": int(VfxLibrary.parse_mat(String(layer["mat"])).get("billboard", 0)),
+		&"color_a": _col(recipe, layer, 0, "core"), &"color_b": _col(recipe, layer, 1, "main"), &"color_c": _col(recipe, layer, 2, "edge"),
+		&"color_mid": float(layer.get("mid", 0.4)), &"emission": glow if String(layer["mat"]).begins_with("add") else 1.0,
+		&"alpha_scale": float(layer.get("alpha", 1.0)), &"fade_in": fade.x, &"fade_out": fade.y, &"life_var": float(layer.get("lv", 0.3)),
+		&"floor_y": base.y - 0.01, &"bounce": 0.2, &"floor_drag": 0.6, &"center": base, &"use_center": true,
+		&"floor_kill": false, &"blink": 0.0,
 	}
-	for key: String in params:
-		m.set_shader_parameter(key, params[key])
+	_send_params(p, m, params)
 	p.amount_ratio = float(count) / float(p.amount)
 	p.lifetime = float(layer.get("life", 1.0))
 	p.explosiveness = 0.0

@@ -11,11 +11,25 @@ extends Screen
 ## The DM's view adds the hidden places and story routes of the campaign file and a tray to reveal them and
 ## to let players move the party. A player's screen draws the public world plus what has been revealed (the
 ## host sends the revealed parts; see OverlandModule). Names from the campaign file are never logged.
+##
+## Travel follows the roads: the ruler takes a known road when one runs near both ends (OverlandPaths), and
+## "Travel there" marches the party along it (OverlandModule.TRAVEL): days at the pace and hours a day, the
+## calendar, food, forced-march saves, and the DM's secret encounter checks, which can halt the march. The
+## banner walks the path on every screen and leaves a trail. The DM can open a place's battle maps (the
+## interiors pack) from here, and the first time a table is shown the places the party already knows are
+## revealed (OverlandSecrets; undoable).
 
 const PACES: Array[Dictionary] = [{"value": "slow", "label": "Slow"}, {"value": "normal", "label": "Normal"}, {"value": "fast", "label": "Fast"}]
 const NEAR_PLACE_M := 9000.0
 const SNAP_PLACE_M := 1500.0
 const HINT := "Right-drag turn · wheel zoom · WASD pan · click measure · Shift+click add a stop · Ctrl+click ping · Tab map"
+const HOURS: Array[int] = [8, 9, 10, 11, 12]
+const ENCOUNTER_LEVELS: Array[Dictionary] = [
+	{"on": 0, "label": "No road encounters"}, {"on": 20, "label": "Road encounters: rare (20)"},
+	{"on": 18, "label": "Road encounters: normal (18+)"}, {"on": 15, "label": "Road encounters: often (15+)"},
+]
+const MARCH_MIN_S := 2.5
+const MARCH_MAX_S := 6.0
 
 var board: SubViewportContainer
 var viewport: SubViewport
@@ -42,6 +56,21 @@ var players_move_toggle: CheckButton
 var reveal_pick: OptionButton
 var reveal_button: Button
 var toast: Label
+var hours_pick: OptionButton
+var dest_pick: OptionButton
+var _dest_entries: Array[Dictionary] = []  ## behind dest_pick's items (after the prompt): {"x_m", "z_m"}
+var _dest_sig := ""
+var follow_roads: CheckButton
+var supplies_label: Label
+var report_box: VBoxContainer
+var report_label: Label
+var report_actions: HFlowContainer
+var encounter_pick: OptionButton
+var known_button: Button
+var rations_spin: SpinBox
+var size_spin: SpinBox
+var set_here_button: Button
+var place_maps: HFlowContainer
 
 var dm := false
 var me := ""
@@ -52,6 +81,8 @@ var ruler_xs := PackedFloat64Array()
 var ruler_zs := PackedFloat64Array()
 var ruler_place := ""  ## the place the target snapped to, if any
 var ruler_name := ""
+var ruler_stops: Array[Vector2] = []  ## where the ruler was clicked (the party first); ruler_xs/zs follow the roads between
+var ruler_route := ""  ## the road the ruler follows furthest, if any
 var _local: StateStore
 var _file_doc: Dictionary = {}  ## the DM's campaign file (DM view only); never logged
 var _shown_doc: Dictionary = {}
@@ -70,25 +101,29 @@ var _first_sync := true
 var _toast_left := 0.0
 var _hud_left := 0.0
 var _built := false
+var _trail_node: MeshInstance3D
+var _trail_mat: ShaderMaterial
+var _trail_sig := ""
+var _marching: Dictionary[String, Dictionary] = {}  ## party id -> {"path", "len", "t", "dur", "back_to"}
+var _report_seq := -1
+var _places_sig := ""
+var _interiors: Array = []  ## the DM's interiors index (campaign pack), for "open the map"
 
 
 func _init() -> void:
 	super()
-	board = SubViewportContainer.new()
+	var cine := CinematicView.new()  # the 3D world in a 2:1 band with cinematic bars
+	add_child(cine)
+	board = cine.container
 	board.name = "Board"
-	board.stretch = true
-	board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	board.mouse_filter = Control.MOUSE_FILTER_STOP
 	board.focus_mode = Control.FOCUS_CLICK
 	board.gui_input.connect(_on_board_input)
-	add_child(board)
-	viewport = SubViewport.new()
+	viewport = cine.viewport
 	viewport.own_world_3d = true
 	viewport.handle_input_locally = false
 	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	viewport.positional_shadow_atlas_size = 2048
-	board.add_child(viewport)
 	world_root = Node3D.new()
 	world_root.name = "Overland"
 	viewport.add_child(world_root)
@@ -106,6 +141,7 @@ func on_enter() -> void:
 	_built = data != null
 	if _built:
 		_sync()
+		_maybe_reveal_known()
 
 
 func on_resume() -> void:
@@ -183,8 +219,36 @@ func may_move() -> bool:
 
 
 func _on_changed(path: String) -> void:
-	if _built and (path.is_empty() or StateStore.touches(path, OverlandModule.ROOT) or StateStore.touches(OverlandModule.ROOT, path)):
+	if not _built:
+		return
+	if path.is_empty() or StateStore.touches(path, OverlandModule.ROOT) or StateStore.touches(OverlandModule.ROOT, path):
 		_sync()
+	elif StateStore.touches(path, CalendarModule.ROOT):
+		_sync_sky(state())
+
+
+## Day or a moonlit night, by the table's calendar (params "night": 0..1 overrides it, e.g. for previews).
+func _sync_sky(st: Dictionary) -> void:
+	if atmosphere == null:
+		return
+	var f := float(params.get("night", -1.0))
+	if f < 0.0:
+		f = 0.0
+		if st.has(CalendarModule.ROOT):
+			var d := CalendarMath.date(CalendarModule.definition(st), CalendarModule.now(st))
+			f = night_at(float(d.get("hour", 12)) + float(d.get("minute", 0)) / 60.0)
+	atmosphere.set_night(f)
+
+
+## How dark it is at an hour of the day: night from 21:00 to 04:30, dusk and dawn over two and a half hours.
+static func night_at(hour: float) -> float:
+	if hour >= 21.0 or hour < 4.5:
+		return 1.0
+	if hour >= 18.5:
+		return (hour - 18.5) / 2.5
+	if hour < 7.0:
+		return 1.0 - (hour - 4.5) / 2.5
+	return 0.0
 
 
 # ------------------------------------------------------------------------------------------------ world
@@ -225,6 +289,16 @@ func _build_world() -> void:
 	_ruler_pin.name = "RulerTarget"
 	_ruler_pin.visible = false
 	world_root.add_child(_ruler_pin)
+	_trail_mat = ShaderMaterial.new()
+	_trail_mat.shader = _ruler_mat.shader
+	_trail_mat.render_priority = 20
+	_trail_node = MeshInstance3D.new()
+	_trail_node.name = "Trail"
+	_trail_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_trail_node.extra_cull_margin = 16384.0
+	world_root.add_child(_trail_node)
+	if dm:
+		_interiors = _read_interiors()
 
 
 ## Shows the table's overland state: banners, focus, pins, reveals and the HUD.
@@ -249,13 +323,25 @@ func _sync() -> void:
 			world_root.add_child(b)
 			_banners[id] = b
 		var banner := _banners[id]
-		var moved := not banner.has_meta("wx") or absf(float(banner.get_meta("wx")) - x) > 0.5 or absf(float(banner.get_meta("wz")) - z) > 0.5
-		if moved and banner.has_meta("wx") and id == OverlandModule.PARTY and not _first_sync:
-			_follow_party(float(banner.get_meta("wx")), float(banner.get_meta("wz")), x, z)
-		banner.set_meta("wx", x)
-		banner.set_meta("wz", z)
+		var had := banner.has_meta("goal_x")
+		var moved := not had or absf(float(banner.get_meta("goal_x")) - x) > 0.5 or absf(float(banner.get_meta("goal_z")) - z) > 0.5
+		if moved:
+			var fx := float(banner.get_meta("goal_x", x))
+			var fz := float(banner.get_meta("goal_z", z))
+			banner.set_meta("goal_x", x)
+			banner.set_meta("goal_z", z)
+			var march := _last_travel(id) if had and not _first_sync else {}
+			if _march_fits(march, x, z):
+				_start_march(id, march)  # the banner walks the path (_process)
+			else:
+				_marching.erase(id)
+				banner.set_meta("wx", x)
+				banner.set_meta("wz", z)
+				if had and id == OverlandModule.PARTY and not _first_sync:
+					_follow_party(fx, fz, x, z)
 		streamer.set_focus(id, x, z)
-		atlas.set_marker("party_" + id, Vector2(data.m_to_px(x), data.m_to_px(z)))
+		if not _marching.has(id):
+			atlas.set_marker("party_" + id, Vector2(data.m_to_px(x), data.m_to_px(z)))
 	if _first_sync:
 		var main := OverlandModule.party(st)
 		if not main.is_empty():
@@ -263,6 +349,11 @@ func _sync() -> void:
 		_first_sync = false
 	_sync_pins(OverlandModule.markers(st))
 	_sync_reveals(st)
+	_sync_trail(st)
+	_sync_report()
+	_sync_supplies(st)
+	_sync_sky(st)
+	_sync_destinations(st)
 	var pace := String(OverlandModule.party(st).get("pace", OverlandPlaces.DEFAULT_PACE))
 	pace_control.set_value(pace, false)
 	pace_control.tooltip_text = "" if may_move() else "Only the DM sets the pace."
@@ -273,6 +364,7 @@ func _sync() -> void:
 	if dm_tray:
 		players_move_toggle.set_pressed_no_signal(OverlandModule.players_move(st))
 		_refresh_reveal_button()
+		_refresh_dm_travel(st)
 	_refresh_trip()
 	_refresh_where()
 
@@ -346,7 +438,9 @@ func _build_hud() -> void:
 	map_button = Screen.button("Map  (Tab)", &"FlatButton", _toggle_atlas)
 	map_button.tooltip_text = "The painted map of Iknoxia"
 	row.add_child(map_button)
-	row.add_child(Screen.button("Find the party", &"FlatButton", focus_party))
+	var find := Screen.button("Find the party", &"FlatButton", focus_party)
+	find.tooltip_text = "Bring the view back to the party's banner (F or Home)."
+	row.add_child(find)
 	# the atlas sits between the bar and the trays, over the 3D view
 	var middle := Control.new()
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -416,6 +510,12 @@ func _build_travel_tray() -> PanelContainer:
 	box.add_child(region_label)
 	near_label = Screen.label("", &"Muted")
 	box.add_child(near_label)
+	dest_pick = OptionButton.new()
+	dest_pick.name = "Destination"
+	dest_pick.fit_to_longest_item = false
+	dest_pick.tooltip_text = "Where the party can go: every place on your map, nearest first, with the miles and days along the roads you know. Pick one to measure the way there."
+	dest_pick.item_selected.connect(_on_destination)
+	box.add_child(dest_pick)
 	box.add_child(HSeparator.new())
 	trip_label = Screen.label("", &"", true)
 	trip_label.add_theme_color_override("font_color", UiTokens.ACCENT)
@@ -431,7 +531,26 @@ func _build_travel_tray() -> PanelContainer:
 	pace_control.name = "Pace"
 	pace_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pace_control.selected.connect(_on_pace)
+	pace_control.tooltip_text = "How fast the party travels: slow 18, normal 24, fast 30 miles a day. Fast: -5 to passive Perception; slow: the party can move stealthily."
 	pace_row.add_child(pace_control)
+	var day_row := HBoxContainer.new()
+	day_row.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	box.add_child(day_row)
+	hours_pick = OptionButton.new()
+	hours_pick.name = "Hours"
+	for h: int in HOURS:
+		hours_pick.add_item("%d hours a day%s" % [h, "" if h <= OverlandModule.DAY_HOURS else " (forced march)"])
+	hours_pick.tooltip_text = "Past 8 hours a day, every traveller makes a Con save each extra hour (DC 10 + 1 per hour) or gains a level of exhaustion."
+	hours_pick.item_selected.connect(func(_i: int) -> void: _refresh_trip())
+	day_row.add_child(hours_pick)
+	follow_roads = CheckButton.new()
+	follow_roads.text = "Follow roads"
+	follow_roads.button_pressed = true
+	follow_roads.tooltip_text = "The ruler takes a known road when one runs near both ends."
+	follow_roads.toggled.connect(func(_on: bool) -> void: _reroute())
+	day_row.add_child(follow_roads)
+	supplies_label = Screen.label("", &"Muted")
+	box.add_child(supplies_label)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	box.add_child(buttons)
@@ -443,9 +562,24 @@ func _build_travel_tray() -> PanelContainer:
 	ping_button.tooltip_text = "Then click the map (or Ctrl+click any time)"
 	buttons.add_child(ping_button)
 	clear_button = Screen.button("Clear ruler", &"FlatButton", clear_ruler)
+	clear_button.tooltip_text = "Remove the measuring line (Esc)."
 	buttons.add_child(clear_button)
 	var mine := Screen.button("Clear my pings", &"FlatButton", clear_my_pings)
+	mine.tooltip_text = "Remove the pings you put on the map."
 	buttons.add_child(mine)
+	report_box = VBoxContainer.new()
+	report_box.name = "Journey"
+	report_box.add_theme_constant_override("separation", UiTokens.SPACE_1)
+	report_box.visible = false
+	box.add_child(report_box)
+	report_box.add_child(HSeparator.new())
+	report_label = Screen.label("", &"", true)
+	report_label.custom_minimum_size.x = 400
+	report_box.add_child(report_label)
+	report_actions = HFlowContainer.new()
+	report_actions.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
+	report_actions.add_theme_constant_override("v_separation", UiTokens.SPACE_1)
+	report_box.add_child(report_actions)
 	return tray
 
 
@@ -462,6 +596,7 @@ func _build_dm_tray() -> PanelContainer:
 	box.add_child(head)
 	players_move_toggle = CheckButton.new()
 	players_move_toggle.text = "Players may move the party"
+	players_move_toggle.tooltip_text = "Let players set the pace and start journeys themselves (you still see every encounter roll)."
 	players_move_toggle.toggled.connect(func(on: bool) -> void: send(OverlandModule.RULES, {"players_move": on}))
 	box.add_child(players_move_toggle)
 	var reveal_row := HBoxContainer.new()
@@ -471,8 +606,10 @@ func _build_dm_tray() -> PanelContainer:
 	reveal_pick.custom_minimum_size.x = 200
 	reveal_pick.fit_to_longest_item = false
 	reveal_pick.item_selected.connect(func(_i: int) -> void: _refresh_reveal_button())
+	reveal_pick.tooltip_text = "A hidden place or road from your campaign file."
 	reveal_row.add_child(reveal_pick)
 	reveal_button = Screen.button("Reveal", &"FlatButton", _toggle_reveal)
+	reveal_button.tooltip_text = "Show the chosen place or road to the players (or hide it again). Revealed places also show their 3D site."
 	reveal_row.add_child(reveal_button)
 	_reveal_entries.clear()
 	if data:
@@ -486,6 +623,43 @@ func _build_dm_tray() -> PanelContainer:
 		reveal_pick.add_item("No hidden places")
 		reveal_pick.disabled = true
 		reveal_button.disabled = true
+	known_button = Screen.button("Reveal what the party knows", &"FlatButton", reveal_known)
+	known_button.tooltip_text = "Shows players every place and road the campaign file marks as known to the party (Undo hides them)."
+	known_button.disabled = _file_doc.is_empty()
+	box.add_child(known_button)
+	box.add_child(HSeparator.new())
+	encounter_pick = OptionButton.new()
+	encounter_pick.name = "Encounters"
+	for lv: Dictionary in ENCOUNTER_LEVELS:
+		encounter_pick.add_item(String(lv["label"]))
+	encounter_pick.tooltip_text = "A secret d20 check for each day on the road; a hit halts the march where it happens. Only you see the rolls."
+	encounter_pick.item_selected.connect(func(i: int) -> void: send(OverlandModule.RULES, {"encounter_on": int(ENCOUNTER_LEVELS[i]["on"])}))
+	box.add_child(encounter_pick)
+	var food := HBoxContainer.new()
+	food.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	box.add_child(food)
+	food.add_child(Screen.label("Rations", &"Muted"))
+	rations_spin = SpinBox.new()
+	rations_spin.min_value = -1
+	rations_spin.max_value = OverlandModule.MAX_RATIONS
+	rations_spin.tooltip_text = "Days of food the party carries in all (one per traveller per day); -1 stops counting."
+	food.add_child(rations_spin)
+	food.add_child(Screen.label("Travellers", &"Muted"))
+	size_spin = SpinBox.new()
+	size_spin.min_value = 0
+	size_spin.max_value = OverlandModule.MAX_SIZE
+	size_spin.tooltip_text = "How many travellers eat from the supplies (one ration each per day on the road)."
+	food.add_child(size_spin)
+	var set_food := Screen.button("Set", &"FlatButton", func() -> void: send(OverlandModule.SUPPLIES, {"rations": int(rations_spin.value), "size": int(size_spin.value)}))
+	set_food.tooltip_text = "Save the rations and the number of travellers."
+	food.add_child(set_food)
+	set_here_button = Screen.button("Put the party at the ruler's end", &"FlatButton", put_party_here)
+	set_here_button.tooltip_text = "Moves the banner without travel time (to start a session somewhere)."
+	box.add_child(set_here_button)
+	place_maps = HFlowContainer.new()
+	place_maps.name = "PlaceMaps"
+	place_maps.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
+	box.add_child(place_maps)
 	return dm_tray
 
 
@@ -543,7 +717,7 @@ func _refresh_where() -> void:
 
 func _refresh_trip() -> void:
 	travel_button.disabled = ruler_xs.size() < 2 or not may_move()
-	travel_button.tooltip_text = "" if may_move() else "Only the DM moves the party. The DM can let players travel."
+	travel_button.tooltip_text = "March the party along the measured way: days pass on the calendar, food is eaten, and the road may hold encounters." if may_move() else "Only the DM moves the party. The DM can let players travel."
 	clear_button.disabled = ruler_xs.is_empty()
 	if ruler_xs.size() < 2:
 		trip_label.text = "Click the map to measure a trip"
@@ -551,8 +725,14 @@ func _refresh_trip() -> void:
 		return
 	var total := ruler_length()
 	var pace := String(OverlandModule.party(state()).get("pace", OverlandPlaces.DEFAULT_PACE))
-	var days := data.travel_days(total, pace)
-	trip_label.text = "%s to %s" % [OverlandPlaces.describe(WorldData.m_to_miles(total), days), ruler_name]
+	var hours := _hours()
+	var days := data.travel_days(total, pace) * float(OverlandModule.DAY_HOURS) / float(hours)
+	var text := "%s to %s" % [OverlandPlaces.describe(WorldData.m_to_miles(total), days), ruler_name]
+	if not ruler_route.is_empty():
+		text += " along " + _route_name(ruler_route)
+	if hours > OverlandModule.DAY_HOURS:
+		text += " (forced march)"
+	trip_label.text = text
 	trip_label.add_theme_color_override("font_color", UiTokens.ACCENT)
 
 
@@ -597,7 +777,7 @@ func focus_party() -> void:
 		cam.set_distance(minf(cam.want_dist, 400.0))
 
 
-## Measures from the party (or, with `add`, from the last stop) to world (x, z).
+## Measures from the party (or, with `add`, from the last stop) to world (x, z), along the roads when one helps.
 func measure_to(x: float, z: float, add: bool = false) -> void:
 	var p := OverlandModule.party(state())
 	if p.is_empty():
@@ -610,16 +790,72 @@ func measure_to(x: float, z: float, add: bool = false) -> void:
 		z = float(snap["z_m"])
 		ruler_place = String(snap["id"])
 		ruler_name = String(snap["name"])
-	if not add or ruler_xs.is_empty():
-		ruler_xs = PackedFloat64Array([float(p["x_m"])])
-		ruler_zs = PackedFloat64Array([float(p["z_m"])])
-	ruler_xs.append(x)
-	ruler_zs.append(z)
+	if not add or ruler_stops.is_empty():
+		ruler_stops = [Vector2(float(p["x_m"]), float(p["z_m"]))]
+	ruler_stops.append(Vector2(x, z))
+	_reroute()
+
+
+## The ruler's path through its stops: each leg along the best known road, or straight.
+func _reroute() -> void:
+	ruler_xs = PackedFloat64Array()
+	ruler_zs = PackedFloat64Array()
+	ruler_route = ""
+	if ruler_stops.size() >= 2:
+		var roads := _roads() if follow_roads == null or follow_roads.button_pressed else {}
+		var furthest := 0.0
+		var path := PackedVector2Array([ruler_stops[0]])
+		for i: int in range(1, ruler_stops.size()):
+			var leg := PackedVector2Array([ruler_stops[i - 1], ruler_stops[i]])
+			var best := OverlandPaths.best_route(roads, ruler_stops[i - 1], ruler_stops[i])
+			if not best.is_empty():
+				leg = best["path"]
+				if float(best["metres"]) > furthest:
+					furthest = float(best["metres"])
+					ruler_route = String(best["id"])
+			for k: int in range(1, leg.size()):
+				path.append(leg[k])
+		for q: Vector2 in OverlandPaths.clean(path):
+			ruler_xs.append(q.x)
+			ruler_zs.append(q.y)
 	_rebuild_ruler()
 	_refresh_trip()
 
 
+## The roads this viewer knows, {id: points in metres}: all the campaign's for the DM, revealed ones for players.
+func _roads() -> Dictionary:
+	var out := {}
+	var table: Variant = OverlandModule.reveal_table.get("route", {}) if dm else OverlandModule.revealed(state(), "route")
+	if not (table is Dictionary):
+		return out
+	for id: Variant in (table as Dictionary):
+		var d: Variant = (table as Dictionary)[id]
+		if d is Dictionary:
+			var pts := OverlandPaths.from_array((d as Dictionary).get("points", []))
+			if pts.size() >= 2:
+				out[String(id)] = pts
+	return out
+
+
+## A road's name: the campaign file's for the DM, "the road" for players.
+func _route_name(id: String) -> String:
+	if dm:
+		for r: Variant in _file_doc.get("routes", []):
+			if r is Dictionary and String((r as Dictionary).get("id", "")) == id:
+				var n := String((r as Dictionary).get("name", ""))
+				return n if not n.is_empty() else id
+	return "the road"
+
+
+func _hours() -> int:
+	if hours_pick == null or hours_pick.selected < 0:
+		return OverlandModule.DAY_HOURS
+	return HOURS[hours_pick.selected]
+
+
 func clear_ruler() -> void:
+	ruler_stops.clear()
+	ruler_route = ""
 	ruler_xs = PackedFloat64Array()
 	ruler_zs = PackedFloat64Array()
 	ruler_place = ""
@@ -657,15 +893,400 @@ func _rebuild_ruler() -> void:
 	atlas.set_marker("ruler", px[px.size() - 1], OverlandPieces.RULER)
 
 
-## Sends the party to the ruler's target (the DM, or players when the DM allows it).
+## Marches the party along the ruler's path (the DM, or players when the DM allows it): the host works out the
+## days, the calendar, food and the DM's encounter checks.
 func travel() -> void:
 	if ruler_xs.size() < 2:
+		return
+	var path: Array = []
+	for i: int in ruler_xs.size():
+		path.append([ruler_xs[i], ruler_zs[i]])
+	var payload := {"path": path, "pace": String(OverlandModule.party(state()).get("pace", OverlandPlaces.DEFAULT_PACE)), "hours": _hours()}
+	if not ruler_place.is_empty():
+		payload["to"] = ruler_place
+	if not ruler_route.is_empty():
+		payload["route"] = ruler_route
+	if send(OverlandModule.TRAVEL, payload).ok:
+		clear_ruler()
+
+
+## The DM puts the banner at the ruler's end without travel time (a session that starts somewhere else).
+func put_party_here() -> void:
+	if ruler_xs.size() < 2:
+		show_toast("Click the map where the party should be first.")
 		return
 	var payload := {"x_m": ruler_xs[ruler_xs.size() - 1], "z_m": ruler_zs[ruler_zs.size() - 1]}
 	if not ruler_place.is_empty():
 		payload["place"] = ruler_place
 	if send(OverlandModule.MOVE, payload).ok:
 		clear_ruler()
+
+
+## The places and roads the campaign file marks as known to the party, revealed to players (the DM).
+func reveal_known() -> void:
+	if not dm or _file_doc.is_empty():
+		return
+	if send(OverlandModule.REVEAL_KNOWN, OverlandSecrets.known(_file_doc)).ok:
+		show_toast("Players now see the places and roads the party knows. Undo hides them again.")
+
+
+## The first time the DM opens a table's overland map: reveal what the party already knows (once; undoable).
+func _maybe_reveal_known() -> void:
+	if not dm or _file_doc.is_empty() or OverlandModule.known_done(state()):
+		return
+	var ids := OverlandSecrets.known(_file_doc)
+	if (ids["place"] as Array).is_empty() and (ids["route"] as Array).is_empty():
+		return
+	reveal_known()
+
+
+# ------------------------------------------------------------------------------------------------ journeys
+
+func _store() -> StateStore:
+	if practice:
+		return _local
+	return Store.seat.store if Store.seat != null else null
+
+
+## The newest travel event of a party (its payload), from the last few events; {} when there is none.
+func _last_travel(id: String) -> Dictionary:
+	var e := _last_travel_event(id)
+	return e.payload if e != null else {}
+
+
+func _last_travel_event(id: String = OverlandModule.PARTY) -> GameEvent:
+	var st := _store()
+	if st == null:
+		return null
+	var h := st.history
+	for i: int in range(h.size() - 1, maxi(-1, h.size() - 40), -1):
+		var e := h[i]
+		if e.type == OverlandModule.MOVED and String(e.payload.get("party", OverlandModule.PARTY)) == id:
+			return null
+		if e.type == OverlandModule.TRAVELLED and String(e.payload.get("party", OverlandModule.PARTY)) == id:
+			return e
+	return null
+
+
+func _march_fits(march: Dictionary, x: float, z: float) -> bool:
+	if march.is_empty() or bool(march.get("undo", false)):
+		return false
+	var path: Variant = march.get("path", [])
+	return path is Array and (path as Array).size() >= 2 and Vector2(float(march.get("x_m", 0.0)) - x, float(march.get("z_m", 0.0)) - z).length() < 1.0
+
+
+## The banner walks the path over a few seconds; the camera pulls back to watch it and comes down at the end.
+func _start_march(id: String, march: Dictionary) -> void:
+	var path := OverlandPaths.from_array(march.get("path", []))
+	var length := OverlandPaths.length(path)
+	var m := {"path": path, "len": length, "t": 0.0, "dur": clampf(MARCH_MIN_S + float(march.get("days", 0.0)) * 0.6, MARCH_MIN_S, MARCH_MAX_S)}
+	if id == OverlandModule.PARTY and cam != null:
+		m["back_to"] = cam.want_dist
+		var far := Vector2(cam.want_x - path[0].x, cam.want_z - path[0].y).length() > 6000.0
+		cam.look_at_world(path[0].x, path[0].y, far)
+		cam.set_distance(clampf(length * 0.45, 600.0, 400000.0))
+	_marching[id] = m
+	if _banners.has(id):
+		_banners[id].set_meta("wx", path[0].x)
+		_banners[id].set_meta("wz", path[0].y)
+
+
+func _step_marches(delta: float) -> void:
+	for id: String in _marching.keys():
+		var m: Dictionary = _marching[id]
+		m["t"] = float(m["t"]) + delta
+		var f := clampf(float(m["t"]) / maxf(0.01, float(m["dur"])), 0.0, 1.0)
+		var at := OverlandPaths.point_at(m["path"] as PackedVector2Array, float(m["len"]) * f * f * (3.0 - 2.0 * f))
+		if _banners.has(id):
+			_banners[id].set_meta("wx", at.x)
+			_banners[id].set_meta("wz", at.y)
+		atlas.set_marker("party_" + id, Vector2(data.m_to_px(at.x), data.m_to_px(at.y)))
+		if id == OverlandModule.PARTY:
+			cam.look_at_world(at.x, at.y, false)
+		if f >= 1.0:
+			_marching.erase(id)
+			if m.has("back_to"):
+				cam.set_distance(minf(float(m["back_to"]), 900.0))
+
+
+## Is a party's banner still walking?
+func marching(id: String = OverlandModule.PARTY) -> bool:
+	return _marching.has(id)
+
+
+## Where the party has been: a line on the ground behind the banner.
+func _sync_trail(st: Dictionary) -> void:
+	var t := OverlandModule.trail(st)
+	var sig := "%d|%s" % [t.size(), str(t[t.size() - 1]) if not t.is_empty() else ""]
+	if sig == _trail_sig or _trail_node == null:
+		return
+	_trail_sig = sig
+	if t.size() < 2:
+		_trail_node.mesh = null
+		return
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	for q: Vector2 in t:
+		xs.append(q.x)
+		zs.append(q.y)
+	_trail_node.mesh = OverlandPieces.ruler_mesh(data, xs, zs, _trail_mat, OverlandPieces.TRAIL)
+	_trail_node.set_meta("wx", xs[0])
+	_trail_node.set_meta("wz", zs[0])
+
+
+func _sync_supplies(st: Dictionary) -> void:
+	var p := OverlandModule.party(st)
+	var r := int(p.get("rations", -1))
+	var n := int(p.get("size", 0))
+	var lasts := floori(float(r) / maxf(1.0, float(n)))
+	supplies_label.text = "Food isn't being counted" if r < 0 or n <= 0 else "Food: %d %s for %d travellers (about %d %s)" % [r, "ration" if r == 1 else "rations", n, lasts, "day" if lasts == 1 else "days"]
+
+
+## The last journey, for everyone: how far, how long, food and forced-march saves; the DM also sees the
+## encounter rolls and gets the road's battle map and quick exhaustion buttons.
+func _sync_report() -> void:
+	if report_box == null:
+		return
+	var e := _last_travel_event()
+	if e == null:
+		report_box.visible = false
+		_report_seq = -1
+		return
+	if e.seq == _report_seq and e.seq != 0:
+		return
+	_report_seq = e.seq
+	show_report(e.payload)
+
+
+func show_report(p: Dictionary) -> void:
+	for c: Node in report_actions.get_children():
+		c.queue_free()
+	if bool(p.get("undo", false)):
+		report_box.visible = false
+		return
+	report_box.visible = true
+	var lines: Array[String] = []
+	var trip := OverlandPlaces.describe(OverlandPlaces.miles(float(p.get("metres", 0.0))), float(p.get("days", 0.0)))
+	var on_road := int(p.get("days_on_road", 1))
+	if bool(p.get("arrived", true)):
+		lines.append("Arrived: %s, on the road %d %s." % [trip, on_road, "day" if on_road == 1 else "days"])
+	else:
+		lines.append("The march halted on day %d, after %s." % [on_road, trip])
+	var eaten := int(p.get("eaten", 0))
+	var short := int(p.get("short", 0))
+	if eaten > 0 or short > 0:
+		var food := "Ate %d %s; %d left." % [eaten, "ration" if eaten == 1 else "rations", maxi(0, int(p.get("rations", 0)))]
+		if short > 0:
+			food += " Short by %d: those without food tire (after 3 + Con modifier days, exhaustion)." % short
+		lines.append(food)
+	var forced: Dictionary = p.get("forced", {}) if p.get("forced") is Dictionary else {}
+	var dcs: Array = forced.get("dcs", []) if forced.get("dcs") is Array else []
+	var forced_days := int(forced.get("days", 0))
+	if not dcs.is_empty() and forced_days > 0:
+		var dc_text: Array[String] = []
+		for dc: Variant in dcs:
+			dc_text.append(str(int(dc)))
+		lines.append("Forced march: on %d %s every traveller makes Con saves (DC %s); each failure is a level of exhaustion." % [forced_days, "day" if forced_days == 1 else "days", ", ".join(dc_text)])
+	var stop: Dictionary = p.get("stop", {}) if p.get("stop") is Dictionary else {}
+	if dm and p.has("checks"):
+		var rolls: Array[String] = []
+		for c: Variant in (p.get("checks", []) as Array):
+			if c is Dictionary:
+				rolls.append(str(int((c as Dictionary).get("roll", 0))))
+		if int(p.get("encounter_on", 0)) <= 0:
+			lines.append("No encounter checks.")
+		else:
+			var t := "Encounter checks (d20, %d+): %s" % [int(p.get("encounter_on", 0)), ", ".join(rolls)]
+			t += (", an encounter on day %d, %s." % [int(stop.get("day", 0)), String(stop.get("time", ""))]) if not stop.is_empty() else ", a quiet road."
+			lines.append(t)
+	report_label.text = "\n".join(lines)
+	if not dm:
+		return
+	if not stop.is_empty():
+		var road := _interior_for_route(String(p.get("route", "")))
+		if not road.is_empty():
+			var open := Screen.button("Open the road map", &"PrimaryButton", func() -> void: open_interior(road))
+			open.tooltip_text = "Put the road's battle map on the table for this encounter and go there."
+			report_actions.add_child(open)
+	if (not dcs.is_empty() and forced_days > 0) or short > 0:
+		_add_exhaustion_buttons()
+
+
+func _add_exhaustion_buttons() -> void:
+	if practice or not Store.registry.has_command(CharacterModule.CONDITION_ADD):
+		return
+	for c: Dictionary in CharacterModule.characters(state()):
+		var id := String(c.get("id", ""))
+		var hero_name := String((c.get("sheet", {}) as Dictionary).get("name", id))
+		if id.is_empty():
+			continue
+		var b := Screen.button("+1 exhaustion: " + hero_name, &"FlatButton", func() -> void: send(CharacterModule.CONDITION_ADD, {"id": id, "condition": "exhaustion"}))
+		b.tooltip_text = "For a failed save"
+		report_actions.add_child(b)
+
+
+# ------------------------------------------------------------------------------------------------ where to go
+
+## The places this viewer can travel to, nearest first, with the way's miles and days (along known roads).
+func _sync_destinations(st: Dictionary) -> void:
+	if dest_pick == null or data == null:
+		return
+	var p := OverlandModule.party(st)
+	if p.is_empty():
+		return
+	var from := Vector2(float(p["x_m"]), float(p["z_m"]))
+	var pace := String(p.get("pace", OverlandPlaces.DEFAULT_PACE))
+	var sig := "%d|%d|%s|%d|%d|%d" % [roundi(from.x / 200.0), roundi(from.y / 200.0), pace, _hours(), OverlandModule.revealed(st, "place").size(), OverlandModule.revealed(st, "route").size()]
+	if sig == _dest_sig:
+		return
+	_dest_sig = sig
+	var roads := _roads()
+	var found: Array[Dictionary] = []
+	var seen := {}
+	for pl in data.places:
+		var id := String(pl.get("id", ""))
+		if String(pl.get("kind", "")) == "sea" or seen.has(id):
+			continue
+		var site := data.site(id)
+		var pos: Array = pl.get("pos", [0, 0])
+		seen[id] = true
+		found.append({"name": String(pl.get("name", id)), "x_m": float(site.get("x", float(pos[0]) * data.m_per_px)), "z_m": float(site.get("z", float(pos[1]) * data.m_per_px)), "hidden": false})
+	for pl in WorldSecrets.places(_shown_doc, dm):
+		var v: Vector2 = pl["pos"]
+		found.append({"name": String(pl["name"]), "x_m": float(v.x) * data.m_per_px, "z_m": float(v.y) * data.m_per_px, "hidden": dm and not bool(pl["revealed"])})
+	for d: Dictionary in found:
+		var to := Vector2(float(d["x_m"]), float(d["z_m"]))
+		var best := OverlandPaths.best_route(roads, from, to)
+		d["metres"] = float(best["metres"]) if not best.is_empty() else from.distance_to(to)
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["metres"]) < float(b["metres"]))
+	dest_pick.clear()
+	_dest_entries.clear()
+	dest_pick.add_item("Where to? Pick a place (%d)" % found.size())
+	var mpd := OverlandPlaces.miles_per_day(pace) * float(_hours()) / float(OverlandModule.DAY_HOURS)
+	for d: Dictionary in found:
+		if float(d["metres"]) < 300.0:
+			continue
+		var mi := OverlandPlaces.miles(float(d["metres"]))
+		dest_pick.add_item("%s%s · %s" % [String(d["name"]), "  (hidden)" if bool(d["hidden"]) else "", OverlandPlaces.describe(mi, mi / maxf(mpd, 0.1))])
+		_dest_entries.append(d)
+	dest_pick.select(0)
+
+
+func _on_destination(i: int) -> void:
+	if i <= 0 or i - 1 >= _dest_entries.size():
+		return
+	var d := _dest_entries[i - 1]
+	measure_to(float(d["x_m"]), float(d["z_m"]))
+	dest_pick.select(0)
+
+
+# ------------------------------------------------------------------------------------------------ the DM's tools
+
+func _refresh_dm_travel(st: Dictionary) -> void:
+	var on := OverlandModule.encounter_on(st)
+	var best := 0
+	for i: int in ENCOUNTER_LEVELS.size():
+		if absi(int(ENCOUNTER_LEVELS[i]["on"]) - on) < absi(int(ENCOUNTER_LEVELS[best]["on"]) - on):
+			best = i
+	encounter_pick.select(best)
+	known_button.disabled = _file_doc.is_empty()
+	var p := OverlandModule.party(st)
+	if not rations_spin.get_line_edit().has_focus():
+		rations_spin.set_value_no_signal(float(p.get("rations", -1)))
+	if not size_spin.get_line_edit().has_focus():
+		size_spin.set_value_no_signal(float(p.get("size", maxi(1, CharacterModule.characters(st).size()) if not practice else 4)))
+	_sync_place_maps(p)
+
+
+## The DM's interiors index (the campaign pack), or [] when this PC has none.
+func _read_interiors() -> Array:
+	var dir := TableInteriors.default_pack_dir()
+	if dir.is_empty():
+		return []
+	var r := JsonUtil.read_file(dir.path_join(InteriorPack.INDEX))
+	if not r.ok or not (r.value is Dictionary):
+		return []
+	var list: Variant = (r.value as Dictionary).get("interiors", [])
+	return list if list is Array else []
+
+
+## Buttons for the battle maps of the places near the party (the interiors pack's maps for that place).
+func _sync_place_maps(p: Dictionary) -> void:
+	if place_maps == null:
+		return
+	var near := {}
+	if not p.is_empty():
+		near = _nearest_place(float(p["x_m"]), float(p["z_m"]), NEAR_PLACE_M)
+	var place_id := String(p.get("place", "")) if not String(p.get("place", "")).is_empty() else String(near.get("id", ""))
+	var found: Array[Dictionary] = []
+	if not place_id.is_empty() and not practice and Store.registry.has_command(TableModule.MAP_ACTIVATE):
+		for v: Variant in _interiors:
+			if v is Dictionary and String((v as Dictionary).get("place_id", "")) == place_id:
+				found.append(v)
+	var sig := place_id + ":" + str(found.size())
+	if sig == _places_sig:
+		return
+	_places_sig = sig
+	for c: Node in place_maps.get_children():
+		c.queue_free()
+	for it: Dictionary in found:
+		var iid := String(it.get("id", ""))
+		var b := Screen.button("Open map: " + String(it.get("name", iid)), &"FlatButton", func() -> void: open_interior(iid))
+		b.tooltip_text = "Puts this place's battle map on the table and goes there."
+		place_maps.add_child(b)
+
+
+## The interiors-pack interior for a road (its place_id is the road's id or the start of it), or "".
+func _interior_for_route(route: String) -> String:
+	var best := ""
+	var best_len := 0
+	for v: Variant in _interiors:
+		if not (v is Dictionary):
+			continue
+		var it: Dictionary = v
+		var pid := String(it.get("place_id", ""))
+		if pid.is_empty() or route.is_empty() or not route.begins_with(pid):
+			continue
+		if pid.length() > best_len:
+			best_len = pid.length()
+			best = String(it.get("id", ""))
+	if best.is_empty():
+		for v: Variant in _interiors:
+			if v is Dictionary and String((v as Dictionary).get("kind", "")) == "outdoors" and String((v as Dictionary).get("id", "")).contains("road"):
+				return String((v as Dictionary)["id"])
+	return best
+
+
+## Puts an interior's maps on the table (the interiors pack, skipping maps already there), makes its first
+## map the one everyone sees, and goes back to the table.
+func open_interior(interior_id: String) -> void:
+	if practice or not Store.registry.has_command(TableModule.MAP_ACTIVATE):
+		show_toast("Open a table first: battle maps live on the table.")
+		return
+	var dir := TableInteriors.default_pack_dir()
+	if dir.is_empty():
+		show_toast("There's no interiors pack on this PC.")
+		return
+	var r := InteriorPack.load_dir(dir, [interior_id], TableData.maps(state()))
+	if not r.ok:
+		show_toast(r.message)
+		return
+	for c: Dictionary in r.value["commands"]:
+		var done := Store.request(StringName(c["type"]), c["payload"])
+		if not done.ok and done.code != &"no_change":
+			show_toast(done.message)
+			return
+	var first := ""
+	for v: Variant in _interiors:
+		if v is Dictionary and String((v as Dictionary).get("id", "")) == interior_id:
+			var maps: Variant = (v as Dictionary).get("maps", [])
+			if maps is Array and not (maps as Array).is_empty() and (maps as Array)[0] is Dictionary:
+				first = InteriorPack.map_id_for(String(((maps as Array)[0] as Dictionary).get("file", "")))
+	if first.is_empty():
+		return
+	var act := Store.request(TableModule.MAP_ACTIVATE, {"map": first})
+	if act.ok or act.code == &"no_change":
+		Bus.back()
 
 
 func ping_at(x: float, z: float) -> void:
@@ -786,8 +1407,11 @@ func _process(delta: float) -> void:
 	if cam == null or data == null:
 		return
 	_keyboard_pan(delta)
+	_step_marches(delta)
 	cam.update_rig(delta)
 	atmosphere.follow_altitude(cam, cam.altitude())
+	if streamer != null and streamer.terrain != null:
+		streamer.terrain.shadow_reach = atmosphere.sun.directional_shadow_max_distance
 	var cam_pos := cam.global_position
 	for id: String in _banners:
 		_place(_banners[id], cam_pos, 22.0)
@@ -795,6 +1419,10 @@ func _process(delta: float) -> void:
 		_place(_pins[id], cam_pos, 20.0)
 	if _ruler_pin.visible:
 		_place(_ruler_pin, cam_pos, 20.0)
+	if _trail_node.mesh != null:
+		_trail_node.position = Vector3(float(_trail_node.get_meta("wx")) - streamer.origin_x, 0.0, float(_trail_node.get_meta("wz")) - streamer.origin_z)
+		_trail_mat.set_shader_parameter("alpha", 0.9)
+		_trail_mat.set_shader_parameter("dash_m", clampf(cam.dist * 0.02, 2.0, 30000.0))
 	if _ruler_node.mesh != null:
 		_ruler_node.position = Vector3(float(_ruler_node.get_meta("wx")) - streamer.origin_x, 0.0, float(_ruler_node.get_meta("wz")) - streamer.origin_z)
 		_ruler_mat.set_shader_parameter("alpha", 1.0)

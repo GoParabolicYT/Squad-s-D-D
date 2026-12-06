@@ -14,6 +14,7 @@
  "public_roots": ["format", "demo"],
  "dm_only_roots": ["visibility"],
  "snapshot_history": 200,
+ "dm_snapshot_history": 1000,
  "hidden_event_type": "net.hidden",
  "resync_flag": "vis_changed",
  "table": {

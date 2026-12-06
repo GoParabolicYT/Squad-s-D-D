@@ -8,6 +8,9 @@ extends VBoxContainer
 
 signal action_chosen(actor_id: String, action: Dictionary)
 
+## The hit the hero may still add to (set by the battle screen): {actor, target, crit, type, extras}.
+var after_hit: Dictionary = {}
+
 var link: CombatLink
 var id := ""
 var stat_panel: MonsterStatPanel
@@ -130,6 +133,10 @@ func _prompts(state: Dictionary, c: Dictionary, dm: bool) -> void:
 				r.add_child(CombatUi.button("Roll death save", &"PrimaryButton", func() -> void: link.check(link.runner.death_save(id))))
 			"save_ends":
 				r.add_child(CombatUi.button("Roll the save (DC %d)" % int(p.get("dc", 10)), &"PrimaryButton", func() -> void: link.check(link.runner.save_ends(prompt_id))))
+			"rider":
+				r.add_child(CombatUi.button("Roll the save (DC %d)" % int(p.get("dc", 10)), &"PrimaryButton", func() -> void: link.check(link.runner.rider(prompt_id))))
+				r.add_child(CombatUi.button("Saved", &"FlatButton", func() -> void: link.request(CombatModule.RIDER, {"prompt": prompt_id, "result": "success"}), "Rolled at the table: the save succeeded."))
+				r.add_child(CombatUi.button("Failed", &"FlatButton", func() -> void: link.request(CombatModule.RIDER, {"prompt": prompt_id, "result": "fail"}), "Rolled at the table: the save failed."))
 		r.add_child(CombatUi.button("Dismiss", &"FlatButton", func() -> void: link.request(CombatModule.PROMPT_DISMISS, {"prompt": prompt_id})))
 
 
@@ -217,6 +224,10 @@ func _actions(state: Dictionary, c: Dictionary, dm: bool) -> void:
 	ready_row.add_child(CombatUi.button("Ready", &"", _ready_action.bind(trigger), "Uses the action; the reaction fires when the trigger happens."))
 	if dm:
 		var tips := CombatTactics.hints(state, c)
+		if ResourceLoader.exists("res://core/combat/ai/ai_hints.gd"):
+			var extra: Variant = (load("res://core/combat/ai/ai_hints.gd") as GDScript).call(&"hints", state, c)
+			if extra is PackedStringArray:
+				tips.append_array(extra)
 		if not tips.is_empty():
 			var card := Screen.card("Tactics (only you see this)")
 			add_child(Screen.panel_of(card))
@@ -237,18 +248,82 @@ func _actions(state: Dictionary, c: Dictionary, dm: bool) -> void:
 			add_child(lr)
 		return
 	if dm:
+		_after_hit()
 		_contests()
 	var acts := CombatRunner.actions_for(state, c)
 	if acts.is_empty():
 		return
-	add_child(CombatUi.label("Attacks", &"H3"))
-	for a: Dictionary in acts:
-		var b := CombatUi.button("%s   %s" % [a["name"], a.get("summary", "")], &"", func() -> void: action_chosen.emit(id, a),
-			String(a.get("bonus_text", "")) + ("\n\nTick targets in the order, then press." if dm else "\n\nTell your DM; they roll it with you."))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.name = "Act_" + String(a.get("key", ""))
-		b.disabled = not dm
-		add_child(b)
+	# Grouped as on the sheet: attacks, bonus-action attacks (the off-hand), class features.
+	var groups := {"weapons": "Attacks", "bonus_actions": "Bonus actions", "features": "Features"}
+	for g: String in groups:
+		var shown := false
+		for a: Dictionary in acts:
+			if String(a.get("list", "weapons")) != g and not (g == "weapons" and not groups.has(String(a.get("list", "weapons")))):
+				continue
+			if not shown:
+				add_child(CombatUi.label(String(groups[g]), &"H3"))
+				shown = true
+			var tip := String(a.get("bonus_text", ""))
+			if a.has("feature"):
+				tip = String(a.get("summary", ""))
+			var b := CombatUi.button("%s   %s" % [a["name"], a.get("summary", "")], &"", func() -> void: action_chosen.emit(id, a),
+				tip + ("\n\nTick targets in the order, then press." if dm else "\n\nTell your DM; they roll it with you."))
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.name = "Act_" + String(a.get("key", ""))
+			b.disabled = not dm or (a.has("uses_left") and int(a["uses_left"]) <= 0)
+			add_child(b)
+
+
+## After a hit: what the hero may add to it (Sneak Attack, Divine Smite with a slot), one click each.
+func _after_hit() -> void:
+	if after_hit.is_empty() or String(after_hit.get("actor", "")) != id:
+		return
+	var extras: Array = after_hit.get("extras", [])
+	if extras.is_empty():
+		return
+	var card := Screen.card("Add to the hit on %s" % CombatState.name_of(link.state(), String(after_hit.get("target", ""))))
+	add_child(Screen.panel_of(card))
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
+	card.add_child(flow)
+	for e: Variant in extras:
+		var ed: Dictionary = e
+		var act := {"feature": String(ed["feature"]), "level": int(ed.get("level", 1)), "target": String(after_hit.get("target", ""))}
+		var b := CombatUi.button(String(ed["label"]), &"PrimaryButton" if String(ed["feature"]) == "sneak_attack" else &"", func() -> void: action_chosen.emit(id, act),
+			(String(ed.get("why", "")) + ("\nCritical hit: the dice are doubled." if bool(after_hit.get("crit", false)) else "")).strip_edges())
+		b.name = "Extra_%s_%d" % [ed["feature"], int(ed.get("level", 0))]
+		flow.add_child(b)
+
+
+func _standard(action: String, spend: String) -> void:
+	var opts := {"spend": spend}
+	if action == "help":
+		var picked: Array = []
+		var screen := _screen_targets()
+		for t: Variant in screen:
+			if String(t) != id:
+				picked.append(t)
+		if picked.is_empty():
+			link.check(Result.fail(&"no_target", "Tick the ally to help in the order first."))
+			return
+		opts["target"] = String(picked[0])
+	link.check(link.runner.standard(id, action, opts))
+
+
+func _end_state(st: String) -> void:
+	var act := ""
+	for k: Variant in CombatModule.STANDARD_ACTIONS:
+		if String(CombatModule.STANDARD_ACTIONS[k]) == st:
+			act = String(k)
+	link.request(CombatModule.STANDARD, {"id": id, "action": act, "off": true})
+
+
+## The ticked targets of the battle screen this panel sits in (Help's ally).
+var target_source: Callable = Callable()
+
+
+func _screen_targets() -> Array:
+	return target_source.call() if target_source.is_valid() else []
 
 
 func _ready_action(trigger: LineEdit) -> void:
@@ -256,8 +331,31 @@ func _ready_action(trigger: LineEdit) -> void:
 		trigger.text = ""
 
 
-## Grapple and shove: Athletics against the target's Athletics or Acrobatics, in place of one attack.
+## Grapple and shove: Athletics against the target's Athletics or Acrobatics, in place of one attack. And the
+## standard actions as one click each: Dodge, Disengage, Dash, Hide, Help (the ticked ally); bonus-action
+## Disengage / Dash / Hide for Cunning Action or Nimble Escape.
 func _contests() -> void:
+	var std := HFlowContainer.new()
+	std.name = "Standard"
+	std.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
+	add_child(std)
+	var c := CombatState.combatant(link.state(), id)
+	var tips := {"dodge": "Until its next turn, attacks against it have disadvantage and it has advantage on Dex saves.",
+		"disengage": "Its moves this turn provoke no opportunity attacks.", "dash": "Extra movement equal to its speed.",
+		"hide": "Rolls Stealth: hidden from anyone whose passive Perception is lower (advantage on its next attack).",
+		"help": "The ticked ally has advantage on its next attack roll."}
+	for k: String in ["dodge", "disengage", "dash", "hide", "help"]:
+		var b := CombatUi.button(k.capitalize(), &"FlatButton", _standard.bind(k, "action"), String(tips[k]))
+		b.name = "Std_" + k
+		std.add_child(b)
+	if CombatRunner.bonus_escape(link.state(), c):
+		for k: String in ["disengage", "dash", "hide"]:
+			var b := CombatUi.button("%s (bonus)" % k.capitalize(), &"FlatButton", _standard.bind(k, "bonus_action"), "As a bonus action (Cunning Action / Nimble Escape). " + String(tips[k]))
+			b.name = "Std_bonus_" + k
+			std.add_child(b)
+	for st: String in CombatState.states(c):
+		var off := CombatUi.button("End %s" % String(CombatState.STATE_LABELS.get(st, st)).to_lower(), &"FlatButton", _end_state.bind(st), "The DM ends it early.")
+		std.add_child(off)
 	var r := HFlowContainer.new()
 	r.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
 	add_child(r)

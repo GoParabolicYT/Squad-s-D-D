@@ -21,8 +21,13 @@ var viewer: Dictionary = {"id": "dm", "role": "dm"}
 var dice: CombatDice
 var runner: CombatRunner
 var undo: Callable = Callable()
-## The map whose tokens can join a fight ("" = none).
+## The map whose tokens can join a fight ("" = the map this viewer is looking at, see board_map()).
 var map_id := ""
+## Where new monsters' tokens go on the board (cells; INF = near the board's selection, else the map's middle).
+## The table sets it from the DM's last pick on the board.
+var place_hint := Vector2.INF
+## The board's selected tokens (the table passes them on): fight setup places new tokens next to them.
+var board_selection: Array[String] = []
 
 
 func _init(source: StateStore, sender: Callable, who: Dictionary = {"id": "dm", "role": "dm"}, combat_dice: CombatDice = null, undoer: Callable = Callable()) -> void:
@@ -47,6 +52,28 @@ func _on_applied(events: Array[GameEvent]) -> void:
 
 func _full_state() -> Dictionary:
 	return store.state
+
+
+## The map the fight is on: map_id when set, else the one this viewer's table shows ("" when none).
+func board_map() -> String:
+	if not map_id.is_empty():
+		return map_id
+	return TableData.map_for(store.state, String(viewer.get("id", "")))
+
+
+## Where new tokens should go (cells): place_hint, else the middle of the selected tokens, else INF.
+func place_near() -> Vector2:
+	if is_finite(place_hint.x):
+		return place_hint
+	var m := board_map()
+	var sum := Vector2.ZERO
+	var n := 0
+	for tid: String in board_selection:
+		var tok := TableData.token(store.state, m, tid)
+		if not tok.is_empty():
+			sum += TableData.token_pos(tok)
+			n += 1
+	return sum / n if n > 0 else Vector2.INF
 
 
 func is_dm() -> bool:

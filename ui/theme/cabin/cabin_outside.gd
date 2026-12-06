@@ -10,8 +10,8 @@ const SKY_SHADER := preload("res://ui/theme/cabin/shaders/cabin_outside.gdshader
 const LEAF_SHADER := preload("res://ui/theme/cabin/shaders/cabin_leaf.gdshader")
 ## The night picture's point (fractions across and down) that sits in the window's middle, and how much the
 ## angles away from it are stretched to fit the picture into the frame.
-const CENTER_UV := Vector2(0.66, 0.56)
-const ZOOM := 2.2
+const CENTER_UV := Vector2(0.6, 0.56)
+const ZOOM := 1.75
 const HOLD_SECONDS := 0.8
 
 var scene: CabinScene
@@ -42,6 +42,7 @@ func build() -> void:
 	_lights()
 	_firs()
 	_leaves()
+	_clear_air()
 
 
 ## Whether the window view is drawn at all (off while the cabin is hidden).
@@ -107,7 +108,10 @@ func _night_view() -> void:
 	view.use_debanding = false
 	view.set_meta(&"gfx_ignore", true)   # far away and small in the frame: no anti-aliasing needed
 	scene.add_child(view)
-	night = MenuScene3D.new()
+	night = scene.take_night()
+	# Its own 16:9 view, framed as the menu scene frames it: a CinematicView around the cabin leaves it be.
+	if night.camera != null:
+		night.camera.set_meta(CinematicView.ADOPTED_META, true)
 	view.add_child(night)
 	# The cabin's camera tones the picture once, with everything else: drawn linear here.
 	night.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
@@ -161,19 +165,20 @@ func picture_direction(uv: Vector2) -> Vector3:
 
 func _lights() -> void:
 	var centre := CabinRoom.window_centre()
-	var targets := CabinScene.OUTSIDE_LAYER | CabinScene.ROOM_LAYER | CabinScene.TABLE_LAYER | 1
+	# Indoors only: the firs outside stay dark silhouettes against the night picture.
+	var targets := CabinScene.ROOM_LAYER | CabinScene.TABLE_LAYER | 1
 	# The moon: high and to the left outside, its light falling through the panes onto the floor and the table.
 	moon = SpotLight3D.new()
 	moon.name = "Moonlight"
 	moon.light_color = Color(0.56, 0.66, 1.0)
-	moon.light_energy = 5.0
+	moon.light_energy = 6.0
 	moon.light_indirect_energy = 0.6
-	moon.light_volumetric_fog_energy = 1.4
+	moon.light_volumetric_fog_energy = 0.45
 	moon.light_specular = 0.4
-	var from_m := Vector3(-0.9, 4.6, -7.2)
-	var aim_m := Vector3(0.9, 0.0, -0.4)
+	var from_m := Vector3(-4.5, 11.5, -19.0)   # far off: its light arrives in parallel shafts
+	var aim_m := Vector3(0.7, 0.0, -0.5)
 	moon.spot_range = from_m.distance_to(aim_m) * 1.25 * CabinScene.UNIT
-	moon.spot_angle = 21.0
+	moon.spot_angle = 9.0
 	moon.spot_angle_attenuation = 0.6
 	moon.spot_attenuation = 0.4
 	moon.shadow_enabled = true
@@ -191,7 +196,7 @@ func _lights() -> void:
 	glow.light_color = Color(1.0, 0.6, 0.3)
 	glow.light_energy = 2.2
 	glow.light_indirect_energy = 0.5
-	glow.light_volumetric_fog_energy = 0.8
+	glow.light_volumetric_fog_energy = 0.3
 	var glow_from := centre + toward * 4.5
 	var glow_aim := Vector3(CabinTable.CENTRE.x - 0.3, 0.3, CabinTable.CENTRE.y + 0.6)
 	glow.spot_range = glow_from.distance_to(glow_aim) * 1.3 * CabinScene.UNIT
@@ -208,12 +213,15 @@ func _lights() -> void:
 
 ## Dark firs down the slope, framing the side panes: tiers of drooping boughs on a trunk.
 func _firs() -> void:
-	var needles := kit.plain(Color(0.035, 0.05, 0.04), 0.9, 0.0, {"noise": 1.2, "noise_strength": 0.7, "noise_scale": 2.0})
-	var bark := kit.plain(Color(0.07, 0.05, 0.04), 0.95)
+	# Silhouettes: unlit, so neither the room's reflections nor its glow grey them against the night.
+	var needles := StandardMaterial3D.new()
+	needles.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	needles.albedo_color = Color(0.012, 0.016, 0.014)
+	var bark := needles
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	# [x, z, base y, height] in metres: the ground falls away below the cabin.
-	var firs: Array[Array] = [[-1.7, -7.5, -2.2, 7.5], [2.7, -6.8, -2.0, 6.8], [-0.9, -14.0, -5.5, 9.0], [3.6, -12.5, -5.0, 8.0]]
+	var firs: Array[Array] = [[-0.14, -7.5, -2.0, 7.0], [7.0, -6.4, -2.2, 7.5], [3.4, -19.0, -7.0, 10.0]]
 	for f: Array in firs:
 		var tree := Node3D.new()
 		tree.name = "Fir"
@@ -244,7 +252,22 @@ func _layers(node: Node) -> void:
 		_layers(c)
 
 
-## Autumn leaves blowing past the glass, lit by the moon.
+## No room haze outside the glass: a volume that takes the volumetric fog away beyond the back wall (else the
+## moonlit haze would grey the firs and the view).
+func _clear_air() -> void:
+	var u := CabinScene.UNIT
+	var clear := FogVolume.new()
+	clear.name = "ClearAir"
+	clear.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	clear.size = Vector3(60.0, 40.0, 40.0) * u
+	clear.position = Vector3(0.0, 0.0, -CabinRoom.D - 0.3 - 20.0) * u
+	var m := FogMaterial.new()
+	m.density = -1.0
+	clear.material = m
+	scene.fx.add_child(clear)
+
+
+## Autumn leaves blowing past the glass.
 func _leaves() -> void:
 	var u := CabinScene.UNIT
 	leaves = GPUParticles3D.new()

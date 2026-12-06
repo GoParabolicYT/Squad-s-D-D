@@ -64,8 +64,10 @@ if (-not $Installer -or -not (Test-Path $Installer)) { Fail "no installer found;
 if (-not (Test-Path $Godot)) { Fail "Godot 4.7.2 not found at $Godot (needed to open the table demo from the installed pack). Set LANTERN_GODOT." }
 if (Test-Path $uninstallKey) { Fail "Lantern is already installed for this user; uninstall it first (this test never touches a real install)." }
 
-$size = (Get-Item $Installer).Length
-Write-Host ("Installer: {0} ({1:N1} MB)" -f $Installer, ($size / 1MB))
+# A big game comes with slice files next to the exe (Lantern_Setup_<version>-1.bin, ...): count them too.
+$slices = @(Get-ChildItem (Split-Path -Parent $Installer) -Filter "$([IO.Path]::GetFileNameWithoutExtension($Installer))-*.bin" -ErrorAction SilentlyContinue)
+$size = (Get-Item $Installer).Length + ($slices | Measure-Object -Property Length -Sum).Sum
+Write-Host ("Installer: {0} with {1} slice file(s) ({2:N1} MB in all)" -f $Installer, $slices.Count, ($size / 1MB))
 $work = Join-Path $env:TEMP "lantern_smoke_install"
 $dir = Join-Path $work "Lantern"
 if (Test-Path $work) { Remove-Item -Recurse -Force $work }

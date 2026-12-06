@@ -33,26 +33,25 @@ void fragment() {
 		if (number_style == 1) {
 			vec3 gn = glyph_normal(UV, UV2.x, 2.2);
 			n_map = gn * 0.5 + 0.5;
-			col = mix(col, ink, smoothstep(0.15, 0.7, g));
-			col *= 1.0 - 0.25 * smoothstep(0.05, 0.5, g) * (1.0 - g);
+			col = mix(col, ink, g);
 			rough = mix(rough, 0.65, g);
 			metal = mix(metal, metallic_amount > 0.5 ? 1.0 : 0.0, g);
 		} else if (number_style == 2) {
 			vec3 gn = glyph_normal(UV, UV2.x, -2.2);
 			n_map = gn * 0.5 + 0.5;
-			col = mix(col, ink, smoothstep(0.2, 0.8, g));
+			col = mix(col, ink, g);
 			rough = mix(rough, 0.3, g);
-		} else if (number_style == 3) {
-			col = mix(col, ink * 0.4, g);
-			emit += ink * max(glow, 1.5) * smoothstep(0.1, 0.8, g);
+		} else if (number_style == 3 && glow > 0.0) {
+			col = mix(col, ink * 0.5, g);
+			emit += ink * min(glow, 3.0) * g;
 			rough = mix(rough, 0.2, g);
 		} else {
-			col = mix(col, ink, smoothstep(0.25, 0.75, g));
+			col = mix(col, ink, g);
 			rough = mix(rough, 0.55, g);
 			metal = mix(metal, 0.0, g);
 		}
 		if (glow > 0.0 && number_style != 3) {
-			emit += ink * glow * 0.6 * smoothstep(0.2, 0.8, g);
+			emit += ink * glow * 0.6 * g;
 		}
 	}
 	col *= 1.0 - 0.6 * dim;

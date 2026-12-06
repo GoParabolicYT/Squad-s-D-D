@@ -15,6 +15,8 @@ var store: StateStore
 var desk: TurnDesk
 var lobby: TableLobby
 var runner: CombatRunner
+## The battle's dice on the DM's PC (the table's one dice host): NetService logs every roll they make.
+var dice: CombatDice
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system() * 1000.0)
 
 var _pending: Dictionary = {}  # reaction prompt id -> {"attacker", "target", "text"}
@@ -24,7 +26,8 @@ func _init(source: StateStore, turn_desk: TurnDesk, table_lobby: TableLobby, dic
 	store = source
 	desk = turn_desk
 	lobby = table_lobby
-	runner = CombatRunner.new(CombatDice.new(dice_host), _read, _send)
+	dice = CombatDice.new(dice_host)
+	runner = CombatRunner.new(dice, _read, _send)
 	store.events_applied.connect(_on_events)
 	desk.reaction_answered.connect(_on_answered)
 

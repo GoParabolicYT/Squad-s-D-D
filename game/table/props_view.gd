@@ -52,6 +52,8 @@ func _make(rec: Dictionary, may_shadow: bool) -> Node3D:
 	var model: Node3D = built["node"]
 	root.add_child(model)
 	place(root, rec)
+	if bool(rec.get("charred", false)):
+		char_node(model)
 	var l: Variant = rec.get("light", {})
 	if l is Dictionary and float((l as Dictionary).get("dim", 0)) > 0.0:
 		var d: Dictionary = l
@@ -71,6 +73,56 @@ func _make(rec: Dictionary, may_shadow: bool) -> Node3D:
 		model.add_child(omni)
 		root.set_meta(&"light", omni)
 	return root
+
+
+## How high a prop stands (metres above the board): the top of its solid parts, 0 when it isn't built.
+func top_of(id: String) -> float:
+	var n: Node3D = nodes.get(id, null)
+	if n == null or not is_instance_valid(n):
+		return 0.0
+	var top := 0.0
+	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		var gi := c as GeometryInstance3D
+		if gi.has_meta(&"not_solid") or not gi.visible:
+			continue
+		if not gi.is_inside_tree():
+			continue
+		top = maxf(top, (gi.global_transform * gi.get_aabb()).end.y - n.global_position.y)
+	return top
+
+
+## A burnt prop (FireModule): every surface blackened and rough, glow parts put out.
+static func char_node(n: Node) -> void:
+	var soot := Color.from_string(String(FireModule.rules().get("charred_color", "2b2520")), Color(0.17, 0.15, 0.13))
+	for c: Node in n.find_children("*", "MultiMeshInstance3D", true, false):
+		var mmi := c as MultiMeshInstance3D
+		if mmi.material_override is BaseMaterial3D:
+			var dm := (mmi.material_override as BaseMaterial3D).duplicate() as BaseMaterial3D
+			dm.albedo_color = dm.albedo_color * soot * 1.6
+			dm.roughness = 1.0
+			mmi.material_override = dm
+	for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.has_meta(&"not_solid"):
+			mi.visible = false
+			continue
+		if mi.mesh == null:
+			continue
+		if mi.material_override is BaseMaterial3D:
+			var mo := (mi.material_override as BaseMaterial3D).duplicate() as BaseMaterial3D
+			mo.albedo_color = mo.albedo_color * soot * 1.6
+			mo.roughness = 1.0
+			mo.emission_enabled = false
+			mi.material_override = mo
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i)
+			if m is BaseMaterial3D:
+				var d := (m as BaseMaterial3D).duplicate() as BaseMaterial3D
+				d.albedo_color = d.albedo_color * soot * 1.6
+				d.roughness = 1.0
+				d.emission_enabled = false
+				mi.set_surface_override_material(i, d)
 
 
 ## Puts a prop node where its record says (cells → metres), turned and scaled.

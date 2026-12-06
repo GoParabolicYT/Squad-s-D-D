@@ -1,5 +1,5 @@
 {
-  "about": "A character record at the table: {id, sheet, meta}. 'sheet' is the rules data (content/schemas/character.schema.json, owned by the rules stream); every derived number comes from core/rules/character_rules.gd. 'meta' is Lantern's own: who owns it, its approval status, 3D appearance, custom counters, notes, DM locks, pending approval requests and the audit trail. These are the defaults CharacterData.normalize() fills in.",
+  "about": "A character record at the table: {id, sheet, meta}. 'sheet' is the rules data (content/schemas/character.schema.json, owned by the rules stream); every derived number comes from core/rules/character_rules.gd. 'meta' is Lantern's own: who owns it, its approval status, 3D appearance, custom counters, notes, DM locks, pending approval requests and the audit trail. These are the defaults CharacterData.normalize() fills in. meta.unconfirmed {path: why}: values the DM guessed (a draft from the recaps, a placeholder) that the player or the DM still has to confirm; editing the value or character.confirm clears the mark. meta.level_grants: levels the DM has granted under milestone levelling that the player hasn't taken yet; meta.level_grant_log [{n, by, at}] says who granted them and when, newest last. sheet.xp_log: every XP award [{amount, reason, by, at}], newest last.",
   "sheet": {
     "schema_version": 1,
     "name": "",
@@ -52,6 +52,7 @@
     },
     "inspiration": false,
     "xp": 0,
+    "xp_log": [],
     "details": {}
   },
   "meta": {
@@ -60,6 +61,9 @@
     "source": "",
     "version": 1,
     "hints": {},
+    "unconfirmed": {},
+    "level_grants": 0,
+    "level_grant_log": [],
     "appearance": {
       "model": "neutral",
       "scale": 1.0,

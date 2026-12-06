@@ -1,0 +1,5 @@
+{
+ "about": "Nature kinds for EnvLibrary (game/env/env_library.gd, owned by env_nature): trees, bushes, grass, flowers, rocks, logs, stumps, cave growths. Models are Poly Haven CC0 glTFs in assets/hq/polyhaven/<id>/ (asset.json sidecars). A kind whose files aren't on this PC is skipped and the table keeps its primitive prop.",
+ "version": 1,
+ "kinds": {}
+}

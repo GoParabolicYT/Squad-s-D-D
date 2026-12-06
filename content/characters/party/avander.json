@@ -7,6 +7,7 @@
       "schema_version": 1,
       "name": "Avander",
       "ruleset": "2014",
+      "species": "avian",
       "details": {}
     },
     "meta": {
@@ -17,7 +18,7 @@
       },
       "hints": {
         "class": "The roster says a warrior: confirm the exact class.",
-        "species": "Avian: not in the SRD 5.1 pack. The DM can add it as homebrew; until then pick the closest race or leave it.",
+        "species": "Avian (Lantern homebrew: fly 50 ft, talons). If the player's sheet uses different traits, the DM adjusts them.",
         "level": "Level not known yet: set it with the DM."
       }
     }

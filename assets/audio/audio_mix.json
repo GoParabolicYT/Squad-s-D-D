@@ -1,64 +1,1353 @@
 {
   "version": 1,
   "about": "How Lantern mixes its sounds: read by game/audio/audio_director.gd. Hand-edited. Sound ids are the ids in audio_catalog.json; 'moments' are the names game code should call (Audio.play(&\"dice.land\", die)), so a sound can change without touching code.",
-
   "buses": [
-    {"name": "Music",     "parent": "Master",  "volume_db": 0.0, "slider": "audio/music",     "about": "music tracks and stings"},
-    {"name": "Ambience",  "parent": "Master",  "volume_db": 0.0, "slider": "audio/ambience",  "about": "looping place sounds"},
-    {"name": "Effects",   "parent": "Master",  "volume_db": 0.0, "slider": "audio/effects",   "about": "table, combat, magic, footsteps, creatures, moments"},
-    {"name": "Interface", "parent": "Master",  "volume_db": 0.0, "slider": "audio/interface", "about": "menus, buttons and notifications"},
-    {"name": "Dice",      "parent": "Effects", "volume_db": 0.0, "slider": "",                "about": "dice; inside Effects so the Effects slider covers it"}
+    {
+      "name": "Music",
+      "parent": "Master",
+      "volume_db": 0.0,
+      "slider": "audio/music",
+      "about": "music tracks and stings"
+    },
+    {
+      "name": "Ambience",
+      "parent": "Master",
+      "volume_db": 0.0,
+      "slider": "audio/ambience",
+      "about": "looping place sounds"
+    },
+    {
+      "name": "Effects",
+      "parent": "Master",
+      "volume_db": 0.0,
+      "slider": "audio/effects",
+      "about": "table, combat, magic, footsteps, creatures, moments"
+    },
+    {
+      "name": "Interface",
+      "parent": "Master",
+      "volume_db": 0.0,
+      "slider": "audio/interface",
+      "about": "menus, buttons and notifications"
+    },
+    {
+      "name": "Dice",
+      "parent": "Effects",
+      "volume_db": 0.0,
+      "slider": "",
+      "about": "dice; inside Effects so the Effects slider covers it"
+    }
   ],
-  "master_limiter": {"ceiling_db": -1.0, "pre_gain_db": 0.0, "release_s": 0.12},
-
-  "crossfade": {"music_s": 3.0, "music_first_s": 2.0, "music_out_s": 2.5, "ambience_s": 2.5},
-  "ducking": {"sting_db": -12.0, "attack_s": 0.25, "release_s": 1.6},
-  "voices": {"max_one_shots": 32, "min_interval_s": 0.03},
-  "spatial": {"unit_size": 6.0, "max_distance": 80.0, "filter_cutoff_hz": 9000.0, "panning_strength": 0.8},
-
+  "master_limiter": {
+    "ceiling_db": -1.0,
+    "pre_gain_db": 0.0,
+    "release_s": 0.12
+  },
+  "crossfade": {
+    "music_s": 3.0,
+    "music_first_s": 2.0,
+    "music_out_s": 2.5,
+    "ambience_s": 2.5,
+    "layer_s": 1.5
+  },
+  "ducking": {
+    "sting_db": -12.0,
+    "attack_s": 0.25,
+    "release_s": 1.6
+  },
+  "voices": {
+    "max_one_shots": 32,
+    "min_interval_s": 0.03
+  },
+  "spatial": {
+    "unit_size": 6.0,
+    "max_distance": 80.0,
+    "filter_cutoff_hz": 9000.0,
+    "panning_strength": 0.8
+  },
   "music_states": {
-    "menu":    ["music.menu"],
-    "explore": ["music.explore_1", "music.explore_2"],
-    "town":    ["music.town"],
-    "tavern":  ["music.town"],
-    "dungeon": ["music.dungeon"],
-    "combat":  ["music.combat"],
-    "boss":    ["music.boss"],
+    "menu": [
+      "music.menu"
+    ],
+    "explore": [
+      "music.explore_1",
+      "music.explore_2"
+    ],
+    "explore_day": [
+      "music.explore_1",
+      "music.explore_2"
+    ],
+    "explore_night": [
+      "music.explore_1"
+    ],
+    "town": [
+      "music.town"
+    ],
+    "tavern": [
+      "music.tavern"
+    ],
+    "house": [
+      "music.explore_1"
+    ],
+    "dungeon": [
+      "music.dungeon"
+    ],
+    "cave": [
+      "music.dungeon"
+    ],
+    "tension": [
+      "music.tension"
+    ],
+    "combat": [
+      "music.combat"
+    ],
+    "boss": [
+      "music.boss"
+    ],
     "silence": []
   },
-
-  "ambience_scenes": {
-    "meadow":       ["amb.meadow_day"],
-    "forest_day":   ["amb.forest_day"],
-    "forest_night": ["amb.forest_night"],
-    "camp_night":   ["amb.campfire", "amb.forest_night"],
-    "mountains":    ["amb.mountain_wind"],
-    "blizzard":     ["amb.blizzard"],
-    "rain":         ["amb.rain_light"],
-    "storm":        ["amb.storm"],
-    "coast":        ["amb.sea_shore"],
-    "river":        ["amb.river", "amb.forest_day"],
-    "town":         ["amb.town_crowd"],
-    "tavern":       ["amb.tavern"],
-    "tavern_rain":  ["amb.tavern", "amb.rain_light"],
-    "cave":         ["amb.cave_drips"],
-    "dungeon":      ["amb.dungeon"],
-    "swamp":        ["amb.swamp"],
-    "volcano":      ["amb.lava"],
-    "arcane":       ["amb.arcane_hum"],
-    "ruins":        ["amb.ruins_wind"],
-    "silence":      []
+  "region_music": {
+    "about": "A realm's own arrangement of a music state (the realm the overland party stands in, world/iknoxia.json). Ids not built yet are skipped; an empty list falls back to music_states.",
+    "greenhaven": {
+      "explore_day": [
+        "music.greenhaven_day",
+        "music.explore_2"
+      ],
+      "explore_night": [
+        "music.greenhaven_night",
+        "music.explore_1"
+      ],
+      "town": [
+        "music.greenhaven_town",
+        "music.town"
+      ]
+    },
+    "aranthor": {
+      "explore_day": [
+        "music.aranthor_day",
+        "music.explore_1"
+      ],
+      "explore_night": [
+        "music.aranthor_night",
+        "music.explore_1"
+      ],
+      "town": [
+        "music.aranthor_town",
+        "music.town"
+      ]
+    },
+    "frosthaven": {
+      "explore_day": [
+        "music.frosthaven_day",
+        "music.explore_1"
+      ]
+    },
+    "zephyrcliff": {
+      "explore_day": [
+        "music.zephyrcliff_day",
+        "music.explore_1"
+      ]
+    },
+    "drakonia": {
+      "explore_day": [
+        "music.drakonia_day",
+        "music.explore_1"
+      ]
+    },
+    "xanthe": {
+      "explore_day": [
+        "music.xanthe_day",
+        "music.explore_2"
+      ]
+    },
+    "emberwood": {
+      "explore_day": [
+        "music.emberwood_day",
+        "music.explore_2"
+      ]
+    },
+    "mirefen": {
+      "explore_day": [
+        "music.mirefen_day",
+        "music.explore_1"
+      ]
+    },
+    "sunreach": {
+      "explore_day": [
+        "music.sunreach_day",
+        "music.explore_2"
+      ]
+    }
   },
-
+  "combat_kinds": {
+    "about": "Combat music by what the party fights: the foes still standing vote by keyword (monster id, name, group, stat block name and type); the first rule that matches a foe wins. 'any' is for fights nothing matches; a track is never picked twice in a row. '<track>_hi' is its intensity layer, faded in when a hero is at low_hp or below (fraction of max HP) or on a boss's turn (legendary actions, a 'boss' flag, or challenge rating boss_cr and up).",
+    "rules": [
+      {
+        "match": [
+          "ghoul",
+          "ghast",
+          "zombie",
+          "skeleton",
+          "undead",
+          "specter",
+          "spectre",
+          "ghost",
+          "wight",
+          "wraith",
+          "shadow",
+          "mummy",
+          "lich"
+        ],
+        "kind": "undead"
+      },
+      {
+        "match": [
+          "goblin",
+          "hobgoblin",
+          "bugbear",
+          "worg"
+        ],
+        "kind": "goblins"
+      },
+      {
+        "match": [
+          "wolf",
+          "boar",
+          "bear",
+          "panther",
+          "lion",
+          "tiger",
+          "beast",
+          "spider",
+          "stalker",
+          "hyena",
+          "jackal",
+          "snake",
+          "crocodile"
+        ],
+        "kind": "beasts"
+      },
+      {
+        "match": [
+          "commoner",
+          "drunk",
+          "brawler",
+          "patron",
+          "barkeep",
+          "tough"
+        ],
+        "kind": "brawl"
+      },
+      {
+        "match": [
+          "bandit",
+          "thug",
+          "robber",
+          "brigand",
+          "guard",
+          "soldier",
+          "knight",
+          "cultist",
+          "fanatic",
+          "veteran",
+          "scout",
+          "spy",
+          "smuggler",
+          "captain",
+          "mercenary",
+          "humanoid"
+        ],
+        "kind": "bandits"
+      }
+    ],
+    "music": {
+      "undead": [
+        "music.combat_undead"
+      ],
+      "beasts": [
+        "music.combat_beasts"
+      ],
+      "goblins": [
+        "music.combat_goblins"
+      ],
+      "bandits": [
+        "music.combat_bandits"
+      ],
+      "brawl": [
+        "music.combat_brawl"
+      ],
+      "any": [
+        "music.combat",
+        "music.combat_bandits",
+        "music.combat_beasts"
+      ]
+    },
+    "low_hp": 0.25,
+    "boss_cr": 5
+  },
+  "reprise": {
+    "about": "The main theme in game: one pass of a reprise arrangement, then back to the state's music. Every 20-40 minutes of exploration (every_s), on arrival in a new realm, at dawn and after a long rest; never in a fight.",
+    "tracks": [
+      "music.reprise_solo",
+      "music.reprise_night",
+      "music.reprise_travel",
+      "music.reprise_fiddle"
+    ],
+    "states": [
+      "explore",
+      "explore_day",
+      "explore_night",
+      "town",
+      "house"
+    ],
+    "every_s": [
+      1200,
+      2400
+    ]
+  },
+  "ambience_scenes": {
+    "meadow": [
+      "amb.meadow_day"
+    ],
+    "meadow_night": [
+      "amb.meadow_night"
+    ],
+    "meadow_hush": [
+      "amb.meadow_hush"
+    ],
+    "forest_day": [
+      "amb.forest_day"
+    ],
+    "forest_night": [
+      "amb.forest_night"
+    ],
+    "camp_day": [
+      "amb.campfire",
+      "amb.meadow_day"
+    ],
+    "camp_night": [
+      "amb.campfire",
+      "amb.forest_night"
+    ],
+    "mountains": [
+      "amb.mountain_wind"
+    ],
+    "blizzard": [
+      "amb.blizzard"
+    ],
+    "rain": [
+      "amb.rain_light"
+    ],
+    "storm": [
+      "amb.storm"
+    ],
+    "coast": [
+      "amb.sea_shore"
+    ],
+    "river": [
+      "amb.river",
+      "amb.forest_day"
+    ],
+    "river_night": [
+      "amb.river",
+      "amb.meadow_night"
+    ],
+    "river_village": [
+      "amb.town_crowd",
+      "amb.river"
+    ],
+    "river_cave": [
+      "amb.cave_drips",
+      "amb.river"
+    ],
+    "town": [
+      "amb.town_crowd"
+    ],
+    "village_day": [
+      "amb.town_crowd"
+    ],
+    "village_night": [
+      "amb.meadow_night"
+    ],
+    "tavern": [
+      "amb.tavern"
+    ],
+    "tavern_rain": [
+      "amb.tavern",
+      "amb.rain_light"
+    ],
+    "cottage": [
+      "amb.cottage"
+    ],
+    "house_night": [
+      "amb.cottage"
+    ],
+    "hall": [
+      "amb.cottage"
+    ],
+    "cellar": [
+      "amb.cave_drips"
+    ],
+    "cave": [
+      "amb.cave_drips"
+    ],
+    "goblin_lair": [
+      "amb.cave_drips",
+      "amb.goblin_camp"
+    ],
+    "lair_outside_day": [
+      "amb.forest_day",
+      "amb.goblin_camp"
+    ],
+    "lair_outside_night": [
+      "amb.forest_night",
+      "amb.goblin_camp"
+    ],
+    "tower": [
+      "amb.ruins_wind"
+    ],
+    "tower_top": [
+      "amb.mountain_wind"
+    ],
+    "dungeon": [
+      "amb.dungeon"
+    ],
+    "graveyard_night": [
+      "amb.ruins_wind",
+      "amb.forest_night"
+    ],
+    "ruins": [
+      "amb.ruins_wind"
+    ],
+    "ruins_night": [
+      "amb.ruins_wind",
+      "amb.forest_night"
+    ],
+    "swamp": [
+      "amb.swamp"
+    ],
+    "volcano": [
+      "amb.lava"
+    ],
+    "arcane": [
+      "amb.arcane_hum"
+    ],
+    "burning": [
+      "amb.fire_large"
+    ],
+    "silence": []
+  },
+  "ambience_spots": {
+    "about": "Random one-shots on top of a bed while it plays (any scene with that bed): every_s [min, max] seconds apart, around the camera in 3D at distance_m when there is one. Ids not built yet are skipped.",
+    "amb.meadow_night": {
+      "spots": [
+        "spot.owl",
+        "spot.frog",
+        "spot.wolf_far"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        20,
+        60
+      ]
+    },
+    "amb.meadow_day": {
+      "spots": [
+        "spot.lark",
+        "spot.bird_call"
+      ],
+      "every_s": [
+        15,
+        45
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.field_day": {
+      "spots": [
+        "spot.lark",
+        "spot.bird_call"
+      ],
+      "every_s": [
+        15,
+        45
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.field_night": {
+      "spots": [
+        "spot.owl",
+        "spot.frog"
+      ],
+      "every_s": [
+        20,
+        55
+      ],
+      "distance_m": [
+        20,
+        60
+      ]
+    },
+    "amb.forest_day": {
+      "spots": [
+        "spot.bird_call",
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        14,
+        40
+      ],
+      "distance_m": [
+        12,
+        45
+      ]
+    },
+    "amb.forest_day_2": {
+      "spots": [
+        "spot.bird_call",
+        "spot.crow"
+      ],
+      "every_s": [
+        14,
+        40
+      ],
+      "distance_m": [
+        12,
+        45
+      ]
+    },
+    "amb.forest_night": {
+      "spots": [
+        "spot.owl",
+        "spot.wolf_far",
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        16,
+        45
+      ],
+      "distance_m": [
+        20,
+        70
+      ]
+    },
+    "amb.forest_night_2": {
+      "spots": [
+        "spot.owl",
+        "spot.wolf_far"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        20,
+        70
+      ]
+    },
+    "amb.river": {
+      "spots": [
+        "spot.frog",
+        "spot.bird_call"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        10,
+        40
+      ]
+    },
+    "amb.river_night": {
+      "spots": [
+        "spot.frog",
+        "spot.owl"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        10,
+        40
+      ]
+    },
+    "amb.town_crowd": {
+      "spots": [
+        "spot.dog_bark_far",
+        "spot.cart_pass",
+        "spot.smith_hammer"
+      ],
+      "every_s": [
+        15,
+        40
+      ],
+      "distance_m": [
+        10,
+        40
+      ]
+    },
+    "amb.village_day": {
+      "spots": [
+        "spot.dog_bark_far",
+        "spot.cart_pass",
+        "spot.smith_hammer"
+      ],
+      "every_s": [
+        15,
+        40
+      ],
+      "distance_m": [
+        10,
+        40
+      ]
+    },
+    "amb.village_night": {
+      "spots": [
+        "spot.dog_bark_far",
+        "spot.owl",
+        "spot.gate_creak"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        15,
+        60
+      ]
+    },
+    "amb.cottage": {
+      "spots": [
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        25,
+        70
+      ],
+      "distance_m": [
+        3,
+        8
+      ]
+    },
+    "amb.house_night": {
+      "spots": [
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        25,
+        70
+      ],
+      "distance_m": [
+        3,
+        8
+      ]
+    },
+    "amb.tavern": {
+      "spots": [
+        "spot.wood_creak"
+      ],
+      "every_s": [
+        30,
+        80
+      ],
+      "distance_m": [
+        3,
+        10
+      ]
+    },
+    "amb.cave_drips": {
+      "spots": [
+        "spot.drip_echo",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        10,
+        30
+      ],
+      "distance_m": [
+        6,
+        25
+      ]
+    },
+    "amb.cave_deep": {
+      "spots": [
+        "spot.drip_echo",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        10,
+        30
+      ],
+      "distance_m": [
+        6,
+        25
+      ]
+    },
+    "amb.dungeon": {
+      "spots": [
+        "spot.drip_echo",
+        "spot.chain_rattle",
+        "spot.rat_squeak"
+      ],
+      "every_s": [
+        12,
+        35
+      ],
+      "distance_m": [
+        6,
+        25
+      ]
+    },
+    "amb.dungeon_deep": {
+      "spots": [
+        "spot.drip_echo",
+        "spot.chain_rattle",
+        "spot.rat_squeak"
+      ],
+      "every_s": [
+        12,
+        35
+      ],
+      "distance_m": [
+        6,
+        25
+      ]
+    },
+    "amb.ruins_wind": {
+      "spots": [
+        "spot.crow",
+        "spot.stone_settle"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.graveyard_night": {
+      "spots": [
+        "spot.owl",
+        "spot.crow",
+        "spot.gate_creak"
+      ],
+      "every_s": [
+        18,
+        50
+      ],
+      "distance_m": [
+        15,
+        50
+      ]
+    },
+    "amb.storm": {
+      "spots": [
+        "spot.thunder_far"
+      ],
+      "every_s": [
+        20,
+        60
+      ],
+      "distance_m": [
+        60,
+        79
+      ]
+    },
+    "amb.rain_heavy": {
+      "spots": [
+        "spot.thunder_far"
+      ],
+      "every_s": [
+        40,
+        120
+      ],
+      "distance_m": [
+        60,
+        79
+      ]
+    },
+    "amb.rain_roof": {
+      "spots": [
+        "spot.thunder_far"
+      ],
+      "every_s": [
+        45,
+        140
+      ],
+      "distance_m": [
+        60,
+        79
+      ]
+    }
+  },
+  "weather": {
+    "about": "Weather layers on top of the place's bed (PowersModule weather on the map: kind and intensity 0..1). 'indoor' plays inside (an interior or a map whose kind of place isn't outdoors); heavy_* from heavy_at intensity up. Ids not built yet are skipped.",
+    "rain": {
+      "outdoor": [
+        "amb.rain_light"
+      ],
+      "heavy_outdoor": [
+        "amb.rain_heavy"
+      ],
+      "indoor": [
+        "amb.rain_roof"
+      ],
+      "heavy_at": 0.6
+    },
+    "blood_rain": {
+      "outdoor": [
+        "amb.rain_light"
+      ],
+      "indoor": [
+        "amb.rain_roof"
+      ]
+    },
+    "storm": {
+      "outdoor": [
+        "amb.storm"
+      ],
+      "indoor": [
+        "amb.rain_roof"
+      ]
+    },
+    "snow": {
+      "outdoor": [
+        "amb.snow_hush"
+      ]
+    },
+    "blizzard": {
+      "outdoor": [
+        "amb.blizzard"
+      ],
+      "indoor": [
+        "amb.wind_storm"
+      ]
+    },
+    "ash": {
+      "outdoor": [
+        "amb.wind_storm"
+      ]
+    }
+  },
+  "places": {
+    "about": "How the table's place picks its sound (game/audio/audio_place.gd). A map's kind of place ('env'): the first floor_rules keyword found in its id, name or interior name, else the interior's kind (InteriorModule spaces), else the first 'rules' keyword, else its environment preset, else default_env. Out on the overland: the party's place, else its realm, else overland.env. Each env gives an ambience scene and a music state, by day and night, and says whether weather is heard outdoors or on the roof. Night: the sky state, else night_environments, else the world clock.",
+    "floor_rules": [
+      {
+        "match": [
+          "cellar",
+          "root cellar",
+          "keg"
+        ],
+        "env": "cellar"
+      },
+      {
+        "match": [
+          "lookout",
+          "__top",
+          "platform",
+          "battlement",
+          "rooftop"
+        ],
+        "env": "tower_top"
+      },
+      {
+        "match": [
+          "vault",
+          "crypt",
+          "catacomb"
+        ],
+        "env": "dungeon"
+      },
+      {
+        "match": [
+          "gate",
+          "approach",
+          "palisade"
+        ],
+        "env": "lair_outside"
+      },
+      {
+        "match": [
+          "burning",
+          "on fire",
+          "ablaze"
+        ],
+        "env": "burning"
+      }
+    ],
+    "kinds": {
+      "tavern": "tavern",
+      "inn": "tavern",
+      "hall": "hall",
+      "house": "house",
+      "cottage": "house",
+      "shop": "house",
+      "temple": "hall",
+      "tower": "tower",
+      "keep": "hall",
+      "vault": "dungeon",
+      "cellar": "cellar",
+      "cave": "cave",
+      "lair": "lair",
+      "dungeon": "dungeon",
+      "sewer": "dungeon",
+      "ship": "house",
+      "interior": "house",
+      "other": "house"
+    },
+    "rules": [
+      {
+        "match": [
+          "tavern",
+          "inn",
+          "alehouse",
+          "taproom"
+        ],
+        "env": "tavern"
+      },
+      {
+        "match": [
+          "cave",
+          "cavern",
+          "grotto",
+          "mine"
+        ],
+        "env": "cave"
+      },
+      {
+        "match": [
+          "dungeon",
+          "sewer",
+          "tomb"
+        ],
+        "env": "dungeon"
+      },
+      {
+        "match": [
+          "lair",
+          "stronghold",
+          "warren"
+        ],
+        "env": "lair"
+      },
+      {
+        "match": [
+          "graveyard",
+          "cemetery",
+          "barrow"
+        ],
+        "env": "graveyard"
+      },
+      {
+        "match": [
+          "ruin"
+        ],
+        "env": "ruins"
+      },
+      {
+        "match": [
+          "camp"
+        ],
+        "env": "camp"
+      },
+      {
+        "match": [
+          "river",
+          "ford",
+          "riverbank",
+          "bridge"
+        ],
+        "env": "river"
+      },
+      {
+        "match": [
+          "village",
+          "hamlet",
+          "farmstead"
+        ],
+        "env": "village"
+      },
+      {
+        "match": [
+          "town",
+          "city",
+          "street",
+          "market",
+          "square",
+          "harbour"
+        ],
+        "env": "town"
+      },
+      {
+        "match": [
+          "forest",
+          "wood",
+          "trail",
+          "grove",
+          "glade"
+        ],
+        "env": "forest"
+      },
+      {
+        "match": [
+          "clearing",
+          "grass",
+          "meadow",
+          "field",
+          "road",
+          "plain",
+          "hill"
+        ],
+        "env": "field"
+      },
+      {
+        "match": [
+          "swamp",
+          "marsh",
+          "bog",
+          "fen"
+        ],
+        "env": "swamp"
+      },
+      {
+        "match": [
+          "coast",
+          "shore",
+          "beach"
+        ],
+        "env": "coast"
+      },
+      {
+        "match": [
+          "mountain",
+          "pass",
+          "peak",
+          "cliff"
+        ],
+        "env": "mountains"
+      },
+      {
+        "match": [
+          "house",
+          "cottage",
+          "home",
+          "room",
+          "shop",
+          "hall"
+        ],
+        "env": "house"
+      }
+    ],
+    "environments": {
+      "dungeon_torchlight": "dungeon",
+      "day_clear": "field",
+      "golden_hour": "field",
+      "night_moon": "field",
+      "misty_morning": "field",
+      "storm_rain": "field",
+      "winter_snow": "mountains",
+      "forge_embers": "house"
+    },
+    "night_environments": [
+      "night_moon"
+    ],
+    "day_environments": [
+      "day_clear",
+      "golden_hour",
+      "misty_morning"
+    ],
+    "night_phases": [
+      "night",
+      "midnight",
+      "late_night"
+    ],
+    "default_env": "field",
+    "overland": {
+      "env": "field",
+      "places": {
+        "meadowbrook": "village",
+        "aranthor-city": "town",
+        "skybridge": "town",
+        "buddys-bar": "field",
+        "feed-and-mead": "field",
+        "greenwood-forest": "forest",
+        "emberwood": "forest",
+        "mirefen": "swamp",
+        "shattered-ruins": "ruins",
+        "golden-fields": "field",
+        "sunreach-coast": "coast",
+        "icewind-pass": "mountains",
+        "zephyrcliff-pass": "mountains",
+        "frostspire-keep": "mountains"
+      },
+      "regions": {
+        "greenhaven": "field",
+        "aranthor": "field",
+        "frosthaven": "mountains",
+        "zephyrcliff": "ruins",
+        "drakonia": "mountains",
+        "xanthe": "field",
+        "emberwood": "forest",
+        "mirefen": "swamp",
+        "sunreach": "coast"
+      }
+    },
+    "envs": {
+      "field": {
+        "ambience": {
+          "day": "meadow",
+          "night": "meadow_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "forest": {
+        "ambience": {
+          "day": "forest_day",
+          "night": "forest_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "river": {
+        "ambience": {
+          "day": "river",
+          "night": "river_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "village": {
+        "ambience": {
+          "day": "village_day",
+          "night": "village_night"
+        },
+        "music": {
+          "day": "town",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "town": {
+        "ambience": {
+          "day": "town",
+          "night": "village_night"
+        },
+        "music": {
+          "day": "town",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "camp": {
+        "ambience": {
+          "day": "camp_day",
+          "night": "camp_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "graveyard": {
+        "ambience": {
+          "day": "ruins",
+          "night": "graveyard_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "tension"
+        },
+        "outdoor": true
+      },
+      "ruins": {
+        "ambience": {
+          "day": "ruins",
+          "night": "ruins_night"
+        },
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "swamp": {
+        "ambience": "swamp",
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "coast": {
+        "ambience": "coast",
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "mountains": {
+        "ambience": "mountains",
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "lair_outside": {
+        "ambience": {
+          "day": "lair_outside_day",
+          "night": "lair_outside_night"
+        },
+        "music": "tension",
+        "outdoor": true
+      },
+      "tower_top": {
+        "ambience": "tower_top",
+        "music": {
+          "day": "explore_day",
+          "night": "explore_night"
+        },
+        "outdoor": true
+      },
+      "burning": {
+        "ambience": "burning",
+        "music": "tension",
+        "outdoor": true
+      },
+      "tavern": {
+        "ambience": "tavern",
+        "music": "tavern",
+        "outdoor": false
+      },
+      "house": {
+        "ambience": {
+          "day": "cottage",
+          "night": "house_night"
+        },
+        "music": "house",
+        "outdoor": false
+      },
+      "hall": {
+        "ambience": {
+          "day": "hall",
+          "night": "house_night"
+        },
+        "music": "house",
+        "outdoor": false
+      },
+      "tower": {
+        "ambience": "tower",
+        "music": "house",
+        "outdoor": false
+      },
+      "cellar": {
+        "ambience": "cellar",
+        "music": "dungeon",
+        "outdoor": false
+      },
+      "cave": {
+        "ambience": "cave",
+        "music": "cave",
+        "outdoor": false
+      },
+      "lair": {
+        "ambience": "goblin_lair",
+        "music": "dungeon",
+        "outdoor": false
+      },
+      "dungeon": {
+        "ambience": "dungeon",
+        "music": "dungeon",
+        "outdoor": false
+      }
+    }
+  },
+  "cues": {
+    "about": "The DM soundboard's cue ids (ui/screens/dm/data/soundboard.json) that aren't sound ids or moments: {'sound': id} plays once for everyone; {'music': state} and {'ambience': scene} become the pick for the place the table is at ('auto' hands it back). Any 'amb_<scene>' and 'music_<state>' works too.",
+    "sting_thunder": {
+      "sound": "magic.thunder"
+    },
+    "sting_door": {
+      "sound": "table.door_close"
+    },
+    "sting_scream": {
+      "sound": "creature.ghoul_screech"
+    },
+    "sting_bell": {
+      "sound": "foley.bell_toll"
+    },
+    "sting_dramatic": {
+      "sound": "sting.dramatic"
+    },
+    "sting_victory": {
+      "sound": "sting.victory"
+    },
+    "amb_rain": {
+      "ambience": "rain"
+    },
+    "amb_cave": {
+      "ambience": "cave"
+    },
+    "amb_market": {
+      "ambience": "town"
+    },
+    "amb_stop": {
+      "ambience": "silence"
+    },
+    "amb_auto": {
+      "ambience": "auto"
+    },
+    "music_sad": {
+      "music": "explore_night"
+    },
+    "music_stop": {
+      "music": "silence"
+    },
+    "music_auto": {
+      "music": "auto"
+    }
+  },
   "ui_ids": {
     "about": "Stable interface sound ids (Interface bus). Menus call Audio.play_ui(id).",
-    "ui.hover": "pointer over a button", "ui.click": "button pressed", "ui.toggle": "switch or checkbox on",
-    "ui.toggle_off": "switch or checkbox off", "ui.open": "panel, menu or dialog opens", "ui.close": "panel, menu or dialog closes",
-    "ui.tab": "tab changed", "ui.toast": "a toast appears", "ui.error": "an action was refused",
-    "ui.success": "something worked (saved, joined)", "ui.notify": "a message or invite arrived", "ui.type": "a key typed in a field",
-    "ui.drag": "picked something up to drag", "ui.drop": "dropped it"
+    "ui.hover": "pointer over a button",
+    "ui.click": "button pressed",
+    "ui.toggle": "switch or checkbox on",
+    "ui.toggle_off": "switch or checkbox off",
+    "ui.open": "panel, menu or dialog opens",
+    "ui.close": "panel, menu or dialog closes",
+    "ui.tab": "tab changed",
+    "ui.toast": "a toast appears",
+    "ui.error": "an action was refused",
+    "ui.success": "something worked (saved, joined)",
+    "ui.notify": "a message or invite arrived",
+    "ui.type": "a key typed in a field",
+    "ui.drag": "picked something up to drag",
+    "ui.drop": "dropped it"
   },
-
   "moments": {
     "dice.throw": "dice.roll",
     "dice.throw_many": "dice.roll_many",
@@ -67,7 +1356,6 @@
     "dice.nat20": "dice.crit",
     "dice.fumble": "dice.fumble",
     "dice.nat1": "dice.fumble",
-
     "token.pick_up": "table.token_pick_wood",
     "token.place": "table.token_place_wood",
     "token.pick_up_stone": "table.token_pick_stone",
@@ -83,7 +1371,6 @@
     "page.turn": "table.page_turn",
     "loot.coins": "table.coins",
     "item.equip": "table.equip",
-
     "combat.swing": "combat.sword_swing",
     "combat.hit": "combat.sword_hit",
     "combat.miss": "combat.miss",
@@ -98,7 +1385,6 @@
     "ranged.release": "combat.bow_release",
     "ranged.flight": "combat.arrow_whoosh",
     "ranged.hit": "combat.arrow_hit",
-
     "damage.slashing": "combat.sword_hit",
     "damage.piercing": "combat.arrow_hit",
     "damage.bludgeoning": "combat.mace_thud",
@@ -117,24 +1403,42 @@
     "spell.debuff": "magic.debuff",
     "spell.fizzle": "magic.fizzle",
     "spell.concentration_lost": "magic.concentration_break",
-
     "turn.initiative": "moment.initiative",
     "turn.yours": "moment.your_turn",
     "turn.round": "moment.round_start",
     "encounter.victory": "sting.victory",
     "encounter.defeat": "sting.defeat",
     "character.level_up": "sting.level_up",
-
     "footstep.grass": "foot.grass",
     "footstep.stone": "foot.stone",
     "footstep.wood": "foot.wood",
     "footstep.snow": "foot.snow",
     "footstep.mud": "foot.mud",
-
     "creature.growl_small": "creature.growl_small",
     "creature.growl_medium": "creature.growl_medium",
     "creature.growl_large": "creature.growl_medium",
     "creature.growl_huge": "creature.growl_huge",
-    "creature.wings": "creature.wings"
+    "creature.wings": "creature.wings",
+    "encounter.ambush": "sting.horror",
+    "combat.claw": "combat.claw_hit",
+    "damage.claws": "combat.claw_hit",
+    "fire.ignite": "foley.fire_ignite",
+    "fire.extinguish": "foley.fire_extinguish",
+    "fire.panic": "foley.crowd_panic",
+    "trap.pit": "foley.pit_collapse",
+    "trap.snare": "foley.snare_snap",
+    "alarm.gong": "foley.gong",
+    "alarm.horn": "foley.war_horn",
+    "brawl.chair": "foley.chair_smash",
+    "brawl.bottle": "foley.bottle_break",
+    "brawl.mug": "foley.mug_clank",
+    "crowd.cheer": "foley.crowd_cheer",
+    "crowd.jeer": "foley.crowd_jeer",
+    "creature.reveal": "creature.rustle_approach",
+    "roll.success": "dice.roll_success",
+    "roll.fail": "dice.roll_fail",
+    "roll.nat20": "dice.roll_nat20",
+    "roll.nat1": "dice.roll_nat1",
+    "encounter.victory_small": "sting.victory_small"
   }
 }

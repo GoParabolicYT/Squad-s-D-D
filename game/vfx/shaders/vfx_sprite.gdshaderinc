@@ -5,7 +5,7 @@
 #include "res://game/vfx/shaders/vfx_common.gdshaderinc"
 
 // 0 glow, 1 spark, 2 flame, 3 smoke, 4 star, 5 ring, 6 droplet, 7 flake, 8 hex, 9 shard, 10 wisp,
-// 11 chunk, 12 crystal, 13 bubble
+// 11 chunk, 12 crystal, 13 bubble, 14 leaf, 15 blade (grass), 16 streak (rain)
 uniform int shape = 0;
 // 0 camera, 1 velocity streak, 2 ground, 3 mesh
 uniform int billboard = 0;
@@ -122,6 +122,26 @@ vec4 vfx_shape(vec2 uv, float t, float v, vec3 n, vec3 view) {
 		float hl = exp(-dot(uv - vec2(-0.35, 0.38), uv - vec2(-0.35, 0.38)) * 30.0);
 		float pop = smoothstep(0.85, 1.0, t);
 		return vec4(vec3(0.9 + hl * 3.0), clamp(shell * 0.9 + hl + 0.12 * (1.0 - smoothstep(0.85, 0.95, r)), 0.0, 1.0) * (1.0 - pop));
+	} else if (shape == 14) {
+		// A leaf: a pointed oval with a midrib and veins, darker at the edge.
+		float w = 0.62 * (1.0 - uv.y * uv.y);
+		float body = 1.0 - smoothstep(w - 0.06, w + 0.02, abs(uv.x));
+		body *= 1.0 - smoothstep(0.92, 1.0, abs(uv.y));
+		float rib = exp(-uv.x * uv.x * 900.0) * (1.0 - smoothstep(0.7, 0.95, abs(uv.y)));
+		float veins = pow(abs(sin((uv.y - abs(uv.x) * 0.8) * 14.0)), 16.0) * 0.35;
+		float shade = mix(1.05, 0.7, smoothstep(0.0, w + 0.001, abs(uv.x)));
+		return vec4(vec3(shade - rib * 0.25 - veins * 0.2 + v * 0.15), body);
+	} else if (shape == 15) {
+		// A blade of grass: a thin tapering curved strip.
+		float x = uv.x - (uv.y + 1.0) * (uv.y + 1.0) * 0.12;
+		float w = 0.16 * (1.0 - smoothstep(-1.0, 1.0, uv.y)) + 0.015;
+		float body = (1.0 - smoothstep(w * 0.6, w, abs(x))) * (1.0 - smoothstep(0.9, 1.0, abs(uv.y)));
+		return vec4(vec3(0.8 + (uv.y + 1.0) * 0.2), body);
+	} else if (shape == 16) {
+		// A rain streak: a thin line, brightest in the middle, soft at both ends.
+		float w = exp(-uv.x * uv.x * 60.0);
+		float l = 1.0 - smoothstep(0.2, 1.0, abs(uv.y));
+		return vec4(vec3(1.0), w * l);
 	}
 	// 11 chunk, 12 crystal: solid meshes
 	return vec4(1.0, 1.0, 1.0, 1.0);

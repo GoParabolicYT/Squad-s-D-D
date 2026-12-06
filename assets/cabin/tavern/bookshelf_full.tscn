@@ -1,0 +1,2052 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_diff_4k.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_arm_4k.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_nor_gl_4k.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg" id="8"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(0.69809, 0.489813, 0.367791, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.111111, 1.111111, 1.111111)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="stan_2"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.698774, 0.542215, 0.383059, 1)
+roughness = 1
+roughness_texture = ExtResource("5")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("6")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("5")
+ao_texture_channel = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_3"]
+size = Vector3(1.36, 1.96, 0.03)
+material = SubResource("stan_2")
+
+[sub_resource type="BoxMesh" id="boxm_4"]
+size = Vector3(0.05, 2, 0.38)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_5"]
+size = Vector3(0.05, 2, 0.38)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_6"]
+size = Vector3(1.42, 0.05, 0.4)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_7"]
+size = Vector3(1.31, 0.035, 0.36)
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_8"]
+albedo_color = Color(0.184314, 0.290196, 0.419608, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_9"]
+size = Vector3(0.034525, 0.318112, 0.175071)
+material = SubResource("stan_8")
+
+[sub_resource type="StandardMaterial3D" id="stan_10"]
+albedo_color = Color(0.85098, 0.803922, 0.690196, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="boxm_11"]
+size = Vector3(0.029692, 0.299025, 0.014006)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_12"]
+albedo_color = Color(0.168627, 0.227451, 0.168627, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_13"]
+size = Vector3(0.03174, 0.300892, 0.172625)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_14"]
+size = Vector3(0.027296, 0.282839, 0.01381)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_15"]
+size = Vector3(0.03722, 0.306126, 0.174138)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_16"]
+size = Vector3(0.032009, 0.287758, 0.013931)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_17"]
+size = Vector3(0.048919, 0.30996, 0.17433)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_18"]
+size = Vector3(0.04207, 0.291362, 0.013946)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_19"]
+size = Vector3(0.0467, 0.255981, 0.19934)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_20"]
+size = Vector3(0.040162, 0.240622, 0.015947)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_21"]
+albedo_color = Color(0.419608, 0.290196, 0.168627, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_22"]
+size = Vector3(0.046808, 0.32184, 0.177214)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_23"]
+size = Vector3(0.040255, 0.30253, 0.014177)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_24"]
+size = Vector3(0.046432, 0.247535, 0.174172)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_25"]
+size = Vector3(0.039932, 0.232683, 0.013934)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_26"]
+albedo_color = Color(0.478431, 0.376471, 0.25098, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_27"]
+size = Vector3(0.045952, 0.333267, 0.202592)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_28"]
+size = Vector3(0.039518, 0.313271, 0.016207)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_29"]
+size = Vector3(0.037453, 0.261572, 0.224588)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_30"]
+size = Vector3(0.032209, 0.245878, 0.017967)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_31"]
+albedo_color = Color(0.227451, 0.164706, 0.12549, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_32"]
+size = Vector3(0.045756, 0.345016, 0.221061)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_33"]
+size = Vector3(0.03935, 0.324316, 0.017685)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_34"]
+albedo_color = Color(0.352941, 0.117647, 0.117647, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_35"]
+size = Vector3(0.032196, 0.301432, 0.181547)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_36"]
+size = Vector3(0.027689, 0.283346, 0.014524)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_37"]
+size = Vector3(0.044669, 0.244705, 0.216775)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_38"]
+size = Vector3(0.038415, 0.230023, 0.017342)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_39"]
+size = Vector3(0.040505, 0.299601, 0.225782)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_40"]
+size = Vector3(0.034835, 0.281625, 0.018063)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_41"]
+albedo_color = Color(0.419608, 0.168627, 0.168627, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_42"]
+size = Vector3(0.05834, 0.296892, 0.216491)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_43"]
+size = Vector3(0.050173, 0.279078, 0.017319)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_44"]
+size = Vector3(0.039288, 0.309354, 0.217687)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_45"]
+size = Vector3(0.033788, 0.290792, 0.017415)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_46"]
+size = Vector3(0.041574, 0.320238, 0.171579)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_47"]
+size = Vector3(0.035753, 0.301024, 0.013726)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_48"]
+size = Vector3(0.048328, 0.299243, 0.185275)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_49"]
+size = Vector3(0.041562, 0.281289, 0.014822)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_50"]
+size = Vector3(0.037428, 0.286914, 0.231)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_51"]
+size = Vector3(0.032188, 0.269699, 0.01848)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_52"]
+size = Vector3(0.042049, 0.273341, 0.179585)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_53"]
+size = Vector3(0.036162, 0.25694, 0.014367)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_54"]
+size = Vector3(0.038353, 0.289836, 0.195114)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_55"]
+size = Vector3(0.032983, 0.272445, 0.015609)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_56"]
+size = Vector3(0.034528, 0.261146, 0.186237)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_57"]
+size = Vector3(0.029694, 0.245477, 0.014899)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_58"]
+size = Vector3(1.31, 0.035, 0.36)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_59"]
+size = Vector3(0.03547, 0.273832, 0.180197)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_60"]
+size = Vector3(0.030504, 0.257402, 0.014416)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_61"]
+size = Vector3(0.039558, 0.255059, 0.230144)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_62"]
+size = Vector3(0.03402, 0.239755, 0.018412)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_63"]
+size = Vector3(0.056129, 0.354226, 0.21764)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_64"]
+size = Vector3(0.048271, 0.332973, 0.017411)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_65"]
+size = Vector3(0.041824, 0.297783, 0.198031)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_66"]
+size = Vector3(0.035968, 0.279916, 0.015842)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_67"]
+size = Vector3(0.034869, 0.280806, 0.17368)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_68"]
+size = Vector3(0.029987, 0.263958, 0.013894)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_69"]
+size = Vector3(0.046099, 0.353874, 0.212962)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_70"]
+size = Vector3(0.039645, 0.332641, 0.017037)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_71"]
+size = Vector3(0.048422, 0.257826, 0.187658)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_72"]
+size = Vector3(0.041643, 0.242356, 0.015013)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_73"]
+size = Vector3(0.044225, 0.253842, 0.204165)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_74"]
+size = Vector3(0.038033, 0.238612, 0.016333)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_75"]
+size = Vector3(0.039356, 0.257294, 0.222477)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_76"]
+size = Vector3(0.033846, 0.241856, 0.017798)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_77"]
+size = Vector3(0.050762, 0.30196, 0.184365)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_78"]
+size = Vector3(0.043655, 0.283843, 0.014749)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_79"]
+size = Vector3(0.046295, 0.243245, 0.206968)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_80"]
+size = Vector3(0.039814, 0.22865, 0.016557)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_81"]
+size = Vector3(0.037833, 0.284004, 0.181693)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_82"]
+size = Vector3(0.032537, 0.266964, 0.014535)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_83"]
+size = Vector3(0.053372, 0.27956, 0.185613)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_84"]
+size = Vector3(0.0459, 0.262786, 0.014849)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_85"]
+size = Vector3(0.05455, 0.328785, 0.185872)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_86"]
+size = Vector3(0.046913, 0.309058, 0.01487)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_87"]
+size = Vector3(0.030869, 0.243352, 0.189559)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_88"]
+size = Vector3(0.026548, 0.228751, 0.015165)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_89"]
+size = Vector3(0.048154, 0.281314, 0.2266)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_90"]
+size = Vector3(0.041413, 0.264435, 0.018128)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_91"]
+size = Vector3(0.040939, 0.266455, 0.185879)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_92"]
+size = Vector3(0.035208, 0.250468, 0.01487)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_93"]
+size = Vector3(0.04448, 0.35823, 0.212718)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_94"]
+size = Vector3(0.038252, 0.336736, 0.017017)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_95"]
+size = Vector3(0.049589, 0.335957, 0.175934)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_96"]
+size = Vector3(0.042647, 0.3158, 0.014075)
+material = SubResource("stan_10")
+
+[sub_resource type="StandardMaterial3D" id="stan_97"]
+albedo_color = Color(0.301961, 0.352941, 0.168627, 1)
+roughness = 0.75
+roughness_texture = ExtResource("7")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("8")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("7")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_98"]
+size = Vector3(0.053469, 0.330017, 0.203462)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_99"]
+size = Vector3(0.045983, 0.310216, 0.016277)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_100"]
+size = Vector3(0.049075, 0.25041, 0.236232)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_101"]
+size = Vector3(0.042205, 0.235385, 0.018899)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_102"]
+size = Vector3(0.052301, 0.25019, 0.18112)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_103"]
+size = Vector3(0.044978, 0.235179, 0.01449)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_104"]
+size = Vector3(1.31, 0.035, 0.36)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_105"]
+size = Vector3(0.047724, 0.295842, 0.21591)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_106"]
+size = Vector3(0.041043, 0.278092, 0.017273)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_107"]
+size = Vector3(0.040512, 0.305839, 0.179169)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_108"]
+size = Vector3(0.034841, 0.287489, 0.014334)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_109"]
+size = Vector3(0.051791, 0.252333, 0.222465)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_110"]
+size = Vector3(0.04454, 0.237193, 0.017797)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_111"]
+size = Vector3(0.056152, 0.339139, 0.184773)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_112"]
+size = Vector3(0.048291, 0.31879, 0.014782)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_113"]
+size = Vector3(0.045035, 0.331642, 0.192819)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_114"]
+size = Vector3(0.03873, 0.311743, 0.015426)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_115"]
+size = Vector3(0.031827, 0.328791, 0.232839)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_116"]
+size = Vector3(0.027371, 0.309063, 0.018627)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_117"]
+size = Vector3(0.056345, 0.255692, 0.180629)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_118"]
+size = Vector3(0.048457, 0.24035, 0.01445)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_119"]
+size = Vector3(0.053295, 0.313027, 0.224323)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_120"]
+size = Vector3(0.045834, 0.294245, 0.017946)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_121"]
+size = Vector3(0.044205, 0.327023, 0.208953)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_122"]
+size = Vector3(0.038016, 0.307402, 0.016716)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_123"]
+size = Vector3(0.045922, 0.297898, 0.224354)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_124"]
+size = Vector3(0.039493, 0.280025, 0.017948)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_125"]
+size = Vector3(0.038308, 0.332671, 0.20554)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_126"]
+size = Vector3(0.032944, 0.312711, 0.016443)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_127"]
+size = Vector3(0.057375, 0.29319, 0.212877)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_128"]
+size = Vector3(0.049342, 0.275598, 0.01703)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_129"]
+size = Vector3(0.04357, 0.303994, 0.203463)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_130"]
+size = Vector3(0.037471, 0.285755, 0.016277)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_131"]
+size = Vector3(0.056296, 0.353062, 0.188171)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_132"]
+size = Vector3(0.048415, 0.331878, 0.015054)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_133"]
+size = Vector3(0.034114, 0.254595, 0.200948)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_134"]
+size = Vector3(0.029338, 0.239319, 0.016076)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_135"]
+size = Vector3(0.04285, 0.265523, 0.191195)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_136"]
+size = Vector3(0.036851, 0.249591, 0.015296)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_137"]
+size = Vector3(0.034633, 0.325934, 0.216218)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_138"]
+size = Vector3(0.029785, 0.306378, 0.017297)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_139"]
+size = Vector3(0.034118, 0.296128, 0.222268)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_140"]
+size = Vector3(0.029341, 0.278361, 0.017781)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_141"]
+size = Vector3(0.044618, 0.358785, 0.228271)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_142"]
+size = Vector3(0.038371, 0.337258, 0.018262)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_143"]
+size = Vector3(0.059822, 0.288457, 0.199489)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_144"]
+size = Vector3(0.051447, 0.27115, 0.015959)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_145"]
+size = Vector3(0.051665, 0.242338, 0.208784)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_146"]
+size = Vector3(0.044431, 0.227798, 0.016703)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_147"]
+size = Vector3(0.04153, 0.302092, 0.190682)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_148"]
+size = Vector3(0.035716, 0.283967, 0.015255)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_149"]
+size = Vector3(0.057556, 0.267426, 0.231347)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_150"]
+size = Vector3(0.049499, 0.251381, 0.018508)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_151"]
+size = Vector3(0.031188, 0.33348, 0.188931)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_152"]
+size = Vector3(0.026821, 0.313471, 0.015114)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_153"]
+size = Vector3(0.055488, 0.321117, 0.23622)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_154"]
+size = Vector3(0.047719, 0.30185, 0.018898)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_155"]
+size = Vector3(1.31, 0.035, 0.36)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_156"]
+size = Vector3(0.057575, 0.308471, 0.219029)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_157"]
+size = Vector3(0.049515, 0.289963, 0.017522)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_158"]
+size = Vector3(0.053988, 0.262001, 0.23267)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_159"]
+size = Vector3(0.046429, 0.246281, 0.018614)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_160"]
+size = Vector3(0.049033, 0.336195, 0.175862)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_161"]
+size = Vector3(0.042169, 0.316024, 0.014069)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_162"]
+size = Vector3(0.055883, 0.294453, 0.193741)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_163"]
+size = Vector3(0.04806, 0.276786, 0.015499)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_164"]
+size = Vector3(0.038036, 0.255507, 0.206884)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_165"]
+size = Vector3(0.032711, 0.240177, 0.016551)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_166"]
+size = Vector3(0.059076, 0.271427, 0.18268)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_167"]
+size = Vector3(0.050806, 0.255142, 0.014614)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_168"]
+size = Vector3(0.045933, 0.264705, 0.201198)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_169"]
+size = Vector3(0.039502, 0.248822, 0.016096)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_170"]
+size = Vector3(0.05411, 0.35934, 0.172586)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_171"]
+size = Vector3(0.046535, 0.337779, 0.013807)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_172"]
+size = Vector3(0.046531, 0.262735, 0.203233)
+material = SubResource("stan_26")
+
+[sub_resource type="BoxMesh" id="boxm_173"]
+size = Vector3(0.040017, 0.246971, 0.016259)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_174"]
+size = Vector3(0.054568, 0.291861, 0.20465)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_175"]
+size = Vector3(0.046928, 0.27435, 0.016372)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_176"]
+size = Vector3(0.039233, 0.265822, 0.18607)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_177"]
+size = Vector3(0.033741, 0.249872, 0.014886)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_178"]
+size = Vector3(0.051202, 0.316317, 0.198329)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_179"]
+size = Vector3(0.044034, 0.297338, 0.015866)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_180"]
+size = Vector3(0.05511, 0.241711, 0.213781)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_181"]
+size = Vector3(0.047394, 0.227208, 0.017103)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_182"]
+size = Vector3(0.031662, 0.319827, 0.196662)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_183"]
+size = Vector3(0.027229, 0.300638, 0.015733)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_184"]
+size = Vector3(0.050781, 0.245428, 0.182975)
+material = SubResource("stan_31")
+
+[sub_resource type="BoxMesh" id="boxm_185"]
+size = Vector3(0.043671, 0.230703, 0.014638)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_186"]
+size = Vector3(0.037897, 0.355414, 0.238084)
+material = SubResource("stan_34")
+
+[sub_resource type="BoxMesh" id="boxm_187"]
+size = Vector3(0.032592, 0.33409, 0.019047)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_188"]
+size = Vector3(0.05897, 0.277146, 0.194961)
+material = SubResource("stan_41")
+
+[sub_resource type="BoxMesh" id="boxm_189"]
+size = Vector3(0.050714, 0.260517, 0.015597)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_190"]
+size = Vector3(0.032517, 0.273471, 0.215921)
+material = SubResource("stan_21")
+
+[sub_resource type="BoxMesh" id="boxm_191"]
+size = Vector3(0.027964, 0.257063, 0.017274)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_192"]
+size = Vector3(0.030149, 0.2717, 0.176283)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_193"]
+size = Vector3(0.025928, 0.255398, 0.014103)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_194"]
+size = Vector3(0.041819, 0.275958, 0.214077)
+material = SubResource("stan_8")
+
+[sub_resource type="BoxMesh" id="boxm_195"]
+size = Vector3(0.035965, 0.2594, 0.017126)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_196"]
+size = Vector3(0.045876, 0.330065, 0.216028)
+material = SubResource("stan_12")
+
+[sub_resource type="BoxMesh" id="boxm_197"]
+size = Vector3(0.039453, 0.310261, 0.017282)
+material = SubResource("stan_10")
+
+[sub_resource type="BoxMesh" id="boxm_198"]
+size = Vector3(0.05162, 0.299303, 0.189892)
+material = SubResource("stan_97")
+
+[sub_resource type="BoxMesh" id="boxm_199"]
+size = Vector3(0.044393, 0.281345, 0.015191)
+material = SubResource("stan_10")
+
+[node name="Bookshelf" type="Node3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.17)
+mesh = SubResource("boxm_3")
+
+[node name="SideW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 1, 0)
+mesh = SubResource("boxm_4")
+
+[node name="SideE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 1, 0)
+mesh = SubResource("boxm_5")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+mesh = SubResource("boxm_6")
+
+[node name="Shelf0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, 0)
+mesh = SubResource("boxm_7")
+
+[node name="Book0_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.602737, 0.08, -0.067465)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.159056, 0)
+mesh = SubResource("boxm_9")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.159056, 0.082283)
+mesh = SubResource("boxm_11")
+
+[node name="Book0_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.565605, 0.08, -0.068688)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.150446, 0)
+mesh = SubResource("boxm_13")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.150446, 0.081134)
+mesh = SubResource("boxm_14")
+
+[node name="Book0_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.527125, 0.08, -0.067931)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.153063, 0)
+mesh = SubResource("boxm_15")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.153063, 0.081845)
+mesh = SubResource("boxm_16")
+
+[node name="Book0_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.480055, 0.08, -0.067835)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15498, 0)
+mesh = SubResource("boxm_17")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15498, 0.081935)
+mesh = SubResource("boxm_18")
+
+[node name="Book0_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.308246, 0.08, -0.05533)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12799, 0)
+mesh = SubResource("boxm_19")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12799, 0.09369)
+mesh = SubResource("boxm_20")
+
+[node name="Book0_5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.257492, 0.08, -0.066393)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16092, 0)
+mesh = SubResource("boxm_22")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16092, 0.083291)
+mesh = SubResource("boxm_23")
+
+[node name="Book0_6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.206872, 0.08, -0.067914)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.123767, 0)
+mesh = SubResource("boxm_24")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.123767, 0.081861)
+mesh = SubResource("boxm_25")
+
+[node name="Book0_7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15668, 0.08, -0.053704)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166634, 0)
+mesh = SubResource("boxm_27")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166634, 0.095218)
+mesh = SubResource("boxm_28")
+
+[node name="Book0_8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.110978, 0.08, -0.042706)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.130786, 0)
+mesh = SubResource("boxm_29")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.130786, 0.105556)
+mesh = SubResource("boxm_30")
+
+[node name="Book0_9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.065374, 0.08, -0.044469)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172508, 0)
+mesh = SubResource("boxm_32")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.172508, 0.103899)
+mesh = SubResource("boxm_33")
+
+[node name="Book0_10" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022398, 0.08, -0.064226)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.150716, 0)
+mesh = SubResource("boxm_35")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.150716, 0.085327)
+mesh = SubResource("boxm_36")
+
+[node name="Book0_11" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020035, 0.08, -0.046612)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.122352, 0)
+mesh = SubResource("boxm_37")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.122352, 0.101884)
+mesh = SubResource("boxm_38")
+
+[node name="Book0_12" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.066622, 0.08, -0.042109)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1498, 0)
+mesh = SubResource("boxm_39")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1498, 0.106118)
+mesh = SubResource("boxm_40")
+
+[node name="Book0_13" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.120045, 0.08, -0.046755)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148446, 0)
+mesh = SubResource("boxm_42")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148446, 0.101751)
+mesh = SubResource("boxm_43")
+
+[node name="Book0_14" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.172859, 0.08, -0.046157)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.154677, 0)
+mesh = SubResource("boxm_44")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.154677, 0.102313)
+mesh = SubResource("boxm_45")
+
+[node name="Book0_15" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21729, 0.08, -0.06921)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.160119, 0)
+mesh = SubResource("boxm_46")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.160119, 0.080642)
+mesh = SubResource("boxm_47")
+
+[node name="Book0_16" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.266241, 0.08, -0.062363)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.149622, 0)
+mesh = SubResource("boxm_48")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.149622, 0.087079)
+mesh = SubResource("boxm_49")
+
+[node name="Book0_17" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.313119, 0.08, -0.0395)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.143457, 0)
+mesh = SubResource("boxm_50")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.143457, 0.10857)
+mesh = SubResource("boxm_51")
+
+[node name="Book0_18" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.356858, 0.08, -0.065208)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13667, 0)
+mesh = SubResource("boxm_52")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13667, 0.084405)
+mesh = SubResource("boxm_53")
+
+[node name="Book0_19" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.401059, 0.08, -0.057443)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.144918, 0)
+mesh = SubResource("boxm_54")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.144918, 0.091704)
+mesh = SubResource("boxm_55")
+
+[node name="Book0_20" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.441499, 0.08, -0.061882)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book0_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.130573, 0)
+mesh = SubResource("boxm_56")
+
+[node name="Pages" type="MeshInstance3D" parent="Book0_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.130573, 0.087531)
+mesh = SubResource("boxm_57")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5125, 0)
+mesh = SubResource("boxm_58")
+
+[node name="Book1_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.602265, 0.53, -0.064901)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136916, 0)
+mesh = SubResource("boxm_59")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136916, 0.084693)
+mesh = SubResource("boxm_60")
+
+[node name="Book1_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.560751, 0.53, -0.039928)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127529, 0)
+mesh = SubResource("boxm_61")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127529, 0.108168)
+mesh = SubResource("boxm_62")
+
+[node name="Book1_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.508907, 0.53, -0.04618)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.177113, 0)
+mesh = SubResource("boxm_63")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.177113, 0.102291)
+mesh = SubResource("boxm_64")
+
+[node name="Book1_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45593, 0.53, -0.055985)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148891, 0)
+mesh = SubResource("boxm_65")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148891, 0.093075)
+mesh = SubResource("boxm_66")
+
+[node name="Book1_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.293584, 0.53, -0.06816)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.140403, 0)
+mesh = SubResource("boxm_67")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.140403, 0.08163)
+mesh = SubResource("boxm_68")
+
+[node name="Book1_5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2491, 0.53, -0.048519)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.176937, 0)
+mesh = SubResource("boxm_69")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.176937, 0.100092)
+mesh = SubResource("boxm_70")
+
+[node name="Book1_6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19784, 0.53, -0.061171)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.128913, 0)
+mesh = SubResource("boxm_71")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.128913, 0.088199)
+mesh = SubResource("boxm_72")
+
+[node name="Book1_7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.147516, 0.53, -0.052918)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.126921, 0)
+mesh = SubResource("boxm_73")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.126921, 0.095957)
+mesh = SubResource("boxm_74")
+
+[node name="Book1_8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.101726, 0.53, -0.043761)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.128647, 0)
+mesh = SubResource("boxm_75")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.128647, 0.104564)
+mesh = SubResource("boxm_76")
+
+[node name="Book1_9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.052668, 0.53, -0.062817)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15098, 0)
+mesh = SubResource("boxm_77")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15098, 0.086652)
+mesh = SubResource("boxm_78")
+
+[node name="Book1_10" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000139, 0.53, -0.051516)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121623, 0)
+mesh = SubResource("boxm_79")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121623, 0.097275)
+mesh = SubResource("boxm_80")
+
+[node name="Book1_11" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045925, 0.53, -0.064154)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.142002, 0)
+mesh = SubResource("boxm_81")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.142002, 0.085396)
+mesh = SubResource("boxm_82")
+
+[node name="Book1_12" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095528, 0.53, -0.062194)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13978, 0)
+mesh = SubResource("boxm_83")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13978, 0.087238)
+mesh = SubResource("boxm_84")
+
+[node name="Book1_13" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.153488, 0.53, -0.062064)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.164392, 0)
+mesh = SubResource("boxm_85")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.164392, 0.08736)
+mesh = SubResource("boxm_86")
+
+[node name="Book1_14" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.200198, 0.53, -0.06022)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121676, 0)
+mesh = SubResource("boxm_87")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121676, 0.089093)
+mesh = SubResource("boxm_88")
+
+[node name="Book1_15" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24371, 0.53, -0.0417)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.140657, 0)
+mesh = SubResource("boxm_89")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.140657, 0.106502)
+mesh = SubResource("boxm_90")
+
+[node name="Book1_16" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.292257, 0.53, -0.06206)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.133228, 0)
+mesh = SubResource("boxm_91")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.133228, 0.087363)
+mesh = SubResource("boxm_92")
+
+[node name="Book1_17" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.338966, 0.53, -0.048641)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.179115, 0)
+mesh = SubResource("boxm_93")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.179115, 0.099978)
+mesh = SubResource("boxm_94")
+
+[node name="Book1_18" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39, 0.53, -0.067033)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.167979, 0)
+mesh = SubResource("boxm_95")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.167979, 0.082689)
+mesh = SubResource("boxm_96")
+
+[node name="Book1_19" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44553, 0.53, -0.053269)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165008, 0)
+mesh = SubResource("boxm_98")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165008, 0.095627)
+mesh = SubResource("boxm_99")
+
+[node name="Book1_20" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500802, 0.53, -0.036884)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125205, 0)
+mesh = SubResource("boxm_100")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125205, 0.111029)
+mesh = SubResource("boxm_101")
+
+[node name="Book1_21" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55549, 0.53, -0.06444)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book1_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125095, 0)
+mesh = SubResource("boxm_102")
+
+[node name="Pages" type="MeshInstance3D" parent="Book1_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125095, 0.085126)
+mesh = SubResource("boxm_103")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9625, 0)
+mesh = SubResource("boxm_104")
+
+[node name="Book2_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.596138, 0.98, -0.047045)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.147921, 0)
+mesh = SubResource("boxm_105")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.147921, 0.101478)
+mesh = SubResource("boxm_106")
+
+[node name="Book2_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54802, 0.98, -0.065416)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15292, 0)
+mesh = SubResource("boxm_107")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15292, 0.084209)
+mesh = SubResource("boxm_108")
+
+[node name="Book2_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.497868, 0.98, -0.043768)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.126166, 0)
+mesh = SubResource("boxm_109")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.126166, 0.104558)
+mesh = SubResource("boxm_110")
+
+[node name="Book2_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.439896, 0.98, -0.062614)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.169569, 0)
+mesh = SubResource("boxm_111")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.169569, 0.086843)
+mesh = SubResource("boxm_112")
+
+[node name="Book2_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.385303, 0.98, -0.05859)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165821, 0)
+mesh = SubResource("boxm_113")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165821, 0.090625)
+mesh = SubResource("boxm_114")
+
+[node name="Book2_5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.342872, 0.98, -0.03858)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.164395, 0)
+mesh = SubResource("boxm_115")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.164395, 0.109434)
+mesh = SubResource("boxm_116")
+
+[node name="Book2_6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.294785, 0.98, -0.064686)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127846, 0)
+mesh = SubResource("boxm_117")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127846, 0.084895)
+mesh = SubResource("boxm_118")
+
+[node name="Book2_7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.235965, 0.98, -0.042839)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156513, 0)
+mesh = SubResource("boxm_119")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156513, 0.105432)
+mesh = SubResource("boxm_120")
+
+[node name="Book2_8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.183215, 0.98, -0.050523)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.163512, 0)
+mesh = SubResource("boxm_121")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.163512, 0.098208)
+mesh = SubResource("boxm_122")
+
+[node name="Book2_9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.134152, 0.98, -0.042823)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148949, 0)
+mesh = SubResource("boxm_123")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148949, 0.105447)
+mesh = SubResource("boxm_124")
+
+[node name="Book2_10" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.088037, 0.98, -0.05223)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166336, 0)
+mesh = SubResource("boxm_125")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.166336, 0.096604)
+mesh = SubResource("boxm_126")
+
+[node name="Book2_11" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.036196, 0.98, -0.048562)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.146595, 0)
+mesh = SubResource("boxm_127")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.146595, 0.100052)
+mesh = SubResource("boxm_128")
+
+[node name="Book2_12" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018276, 0.98, -0.053269)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.151997, 0)
+mesh = SubResource("boxm_129")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.151997, 0.095627)
+mesh = SubResource("boxm_130")
+
+[node name="Book2_13" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.072209, 0.98, -0.060914)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.176531, 0)
+mesh = SubResource("boxm_131")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.176531, 0.088441)
+mesh = SubResource("boxm_132")
+
+[node name="Book2_14" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.121414, 0.98, -0.054526)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127297, 0)
+mesh = SubResource("boxm_133")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127297, 0.094446)
+mesh = SubResource("boxm_134")
+
+[node name="Book2_15" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.163897, 0.98, -0.059403)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132761, 0)
+mesh = SubResource("boxm_135")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132761, 0.089861)
+mesh = SubResource("boxm_136")
+
+[node name="Book2_16" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.206638, 0.98, -0.046891)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.162967, 0)
+mesh = SubResource("boxm_137")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.162967, 0.101622)
+mesh = SubResource("boxm_138")
+
+[node name="Book2_17" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245014, 0.98, -0.043866)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148064, 0)
+mesh = SubResource("boxm_139")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.148064, 0.104466)
+mesh = SubResource("boxm_140")
+
+[node name="Book2_18" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.288382, 0.98, -0.040864)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.179392, 0)
+mesh = SubResource("boxm_141")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.179392, 0.107287)
+mesh = SubResource("boxm_142")
+
+[node name="Book2_19" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.344602, 0.98, -0.055255)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.144229, 0)
+mesh = SubResource("boxm_143")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.144229, 0.09376)
+mesh = SubResource("boxm_144")
+
+[node name="Book2_20" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.404345, 0.98, -0.050608)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121169, 0)
+mesh = SubResource("boxm_145")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.121169, 0.098128)
+mesh = SubResource("boxm_146")
+
+[node name="Book2_21" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.454942, 0.98, -0.059659)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.151046, 0)
+mesh = SubResource("boxm_147")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.151046, 0.08962)
+mesh = SubResource("boxm_148")
+
+[node name="Book2_22" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.508486, 0.98, -0.039326)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.133713, 0)
+mesh = SubResource("boxm_149")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.133713, 0.108733)
+mesh = SubResource("boxm_150")
+
+[node name="Book2_23" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.556858, 0.98, -0.060534)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16674, 0)
+mesh = SubResource("boxm_151")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16674, 0.088798)
+mesh = SubResource("boxm_152")
+
+[node name="Book2_24" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.604195, 0.98, -0.03689)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book2_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.160558, 0)
+mesh = SubResource("boxm_153")
+
+[node name="Pages" type="MeshInstance3D" parent="Book2_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.160558, 0.111023)
+mesh = SubResource("boxm_154")
+
+[node name="Shelf3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4125, 0)
+mesh = SubResource("boxm_155")
+
+[node name="Book3_0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.591212, 1.43, -0.045485)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.154236, 0)
+mesh = SubResource("boxm_156")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.154236, 0.102944)
+mesh = SubResource("boxm_157")
+
+[node name="Book3_1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.531431, 1.43, -0.038665)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.131001, 0)
+mesh = SubResource("boxm_158")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.131001, 0.109355)
+mesh = SubResource("boxm_159")
+
+[node name="Book3_2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.475921, 1.43, -0.067069)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.168098, 0)
+mesh = SubResource("boxm_160")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.168098, 0.082655)
+mesh = SubResource("boxm_161")
+
+[node name="Book3_3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.419462, 1.43, -0.05813)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.147226, 0)
+mesh = SubResource("boxm_162")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.147226, 0.091058)
+mesh = SubResource("boxm_163")
+
+[node name="Book3_4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.368503, 1.43, -0.051558)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127753, 0)
+mesh = SubResource("boxm_164")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.127753, 0.097236)
+mesh = SubResource("boxm_165")
+
+[node name="Book3_5" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.315947, 1.43, -0.06366)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135714, 0)
+mesh = SubResource("boxm_166")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.135714, 0.08586)
+mesh = SubResource("boxm_167")
+
+[node name="Book3_6" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.259442, 1.43, -0.054401)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132352, 0)
+mesh = SubResource("boxm_168")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132352, 0.094563)
+mesh = SubResource("boxm_169")
+
+[node name="Book3_7" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.205421, 1.43, -0.068707)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17967, 0)
+mesh = SubResource("boxm_170")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_7"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17967, 0.081116)
+mesh = SubResource("boxm_171")
+
+[node name="Book3_8" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1511, 1.43, -0.053383)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.131367, 0)
+mesh = SubResource("boxm_172")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_8"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.131367, 0.09552)
+mesh = SubResource("boxm_173")
+
+[node name="Book3_9" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09655, 1.43, -0.052675)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145931, 0)
+mesh = SubResource("boxm_174")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145931, 0.096186)
+mesh = SubResource("boxm_175")
+
+[node name="Book3_10" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04565, 1.43, -0.061965)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132911, 0)
+mesh = SubResource("boxm_176")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.132911, 0.087453)
+mesh = SubResource("boxm_177")
+
+[node name="Book3_11" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.003568, 1.43, -0.055836)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.158159, 0)
+mesh = SubResource("boxm_178")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.158159, 0.093215)
+mesh = SubResource("boxm_179")
+
+[node name="Book3_12" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.060723, 1.43, -0.048109)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.120855, 0)
+mesh = SubResource("boxm_180")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.120855, 0.100477)
+mesh = SubResource("boxm_181")
+
+[node name="Book3_13" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.108109, 1.43, -0.056669)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.159914, 0)
+mesh = SubResource("boxm_182")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.159914, 0.092431)
+mesh = SubResource("boxm_183")
+
+[node name="Book3_14" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.153331, 1.43, -0.063513)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.122714, 0)
+mesh = SubResource("boxm_184")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.122714, 0.085998)
+mesh = SubResource("boxm_185")
+
+[node name="Book3_15" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20167, 1.43, -0.035958)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.177707, 0)
+mesh = SubResource("boxm_186")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.177707, 0.111899)
+mesh = SubResource("boxm_187")
+
+[node name="Book3_16" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.254103, 1.43, -0.05752)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.138573, 0)
+mesh = SubResource("boxm_188")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.138573, 0.091632)
+mesh = SubResource("boxm_189")
+
+[node name="Book3_17" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.303847, 1.43, -0.047039)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136736, 0)
+mesh = SubResource("boxm_190")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136736, 0.101483)
+mesh = SubResource("boxm_191")
+
+[node name="Book3_18" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.339179, 1.43, -0.066859)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13585, 0)
+mesh = SubResource("boxm_192")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13585, 0.082853)
+mesh = SubResource("boxm_193")
+
+[node name="Book3_19" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.379163, 1.43, -0.047962)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.137979, 0)
+mesh = SubResource("boxm_194")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.137979, 0.100616)
+mesh = SubResource("boxm_195")
+
+[node name="Book3_20" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.427011, 1.43, -0.046986)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165032, 0)
+mesh = SubResource("boxm_196")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165032, 0.101533)
+mesh = SubResource("boxm_197")
+
+[node name="Book3_21" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.479759, 1.43, -0.060054)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book3_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.149651, 0)
+mesh = SubResource("boxm_198")
+
+[node name="Pages" type="MeshInstance3D" parent="Book3_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.149651, 0.089249)
+mesh = SubResource("boxm_199")

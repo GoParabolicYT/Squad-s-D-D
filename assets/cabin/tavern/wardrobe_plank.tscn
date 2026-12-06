@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_diff_4k.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_nor_gl_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(0.891539, 0.650658, 0.510746, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="stan_2"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.547152, 0.408178, 0.275843, 1)
+roughness = 1
+roughness_texture = ExtResource("5")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("6")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("5")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.111111, 1.111111, 1.111111)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_3"]
+size = Vector3(1.3, 0.1, 0.62)
+material = SubResource("stan_2")
+
+[sub_resource type="BoxMesh" id="boxm_4"]
+size = Vector3(1.24, 1.9, 0.58)
+material = SubResource("stan_1")
+
+[sub_resource type="BoxMesh" id="boxm_5"]
+size = Vector3(1.34, 0.1, 0.66)
+material = SubResource("stan_2")
+
+[sub_resource type="StandardMaterial3D" id="stan_6"]
+albedo_color = Color(0.14902, 0.137255, 0.121569, 1)
+roughness = 0.55
+metallic = 0.85
+
+[sub_resource type="StandardMaterial3D" id="stan_7"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(1.024066, 0.759101, 0.60651, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_8"]
+size = Vector3(0.58, 1.8, 0.03)
+material = SubResource("stan_7")
+
+[sub_resource type="BoxMesh" id="boxm_9"]
+size = Vector3(0.22, 0.04, 0.01)
+material = SubResource("stan_6")
+
+[sub_resource type="BoxMesh" id="boxm_10"]
+size = Vector3(0.22, 0.04, 0.01)
+material = SubResource("stan_6")
+
+[sub_resource type="CylinderMesh" id="cyli_11"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_6")
+
+[sub_resource type="BoxMesh" id="boxm_12"]
+size = Vector3(0.58, 1.8, 0.03)
+material = SubResource("stan_7")
+
+[sub_resource type="BoxMesh" id="boxm_13"]
+size = Vector3(0.22, 0.04, 0.01)
+material = SubResource("stan_6")
+
+[sub_resource type="BoxMesh" id="boxm_14"]
+size = Vector3(0.22, 0.04, 0.01)
+material = SubResource("stan_6")
+
+[sub_resource type="CylinderMesh" id="cyli_15"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.012
+radial_segments = 10
+rings = 1
+material = SubResource("stan_6")
+
+[node name="Wardrobe" type="Node3D"]
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("boxm_3")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("boxm_4")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("boxm_5")
+
+[node name="Door0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 1.05, 0.3)
+mesh = SubResource("boxm_8")
+
+[node name="Hinge00" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.45, 0.32)
+mesh = SubResource("boxm_9")
+
+[node name="Hinge01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 1.65, 0.32)
+mesh = SubResource("boxm_10")
+
+[node name="Ring0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.05, 1.05, 0.32)
+mesh = SubResource("cyli_11")
+
+[node name="Door1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 1.05, 0.3)
+mesh = SubResource("boxm_12")
+
+[node name="Hinge10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0.45, 0.32)
+mesh = SubResource("boxm_13")
+
+[node name="Hinge11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 1.65, 0.32)
+mesh = SubResource("boxm_14")
+
+[node name="Ring1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.05, 1.05, 0.32)
+mesh = SubResource("cyli_15")

@@ -1,0 +1,141 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A generic level-3 sample hero for the sheet previews, screenshots and tests. Not part of any campaign.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Mira Quill",
+      "ruleset": "2014",
+      "species": "elf",
+      "subspecies": "high_elf",
+      "background": "acolyte",
+      "abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 15,
+        "wis": 12,
+        "cha": 10
+      },
+      "classes": [
+        {
+          "id": "wizard",
+          "level": 3,
+          "subclass": "evocation"
+        }
+      ],
+      "proficiencies": {
+        "skills": [
+          "arcana",
+          "history"
+        ],
+        "languages": [
+          "common",
+          "elvish",
+          "draconic",
+          "celestial",
+          "dwarvish"
+        ]
+      },
+      "inventory": [
+        {
+          "uid": "itm_m01",
+          "item": "quarterstaff",
+          "equipped": true
+        },
+        {
+          "uid": "itm_m02",
+          "item": "spellbook"
+        },
+        {
+          "uid": "itm_m03",
+          "item": "component_pouch",
+          "equipped": true
+        }
+      ],
+      "currency": {
+        "cp": 5,
+        "sp": 8,
+        "ep": 0,
+        "gp": 22,
+        "pp": 0
+      },
+      "hp": {
+        "current": 9,
+        "temp": 0
+      },
+      "hit_dice_spent": {
+        "6": 2
+      },
+      "death_saves": {
+        "successes": 0,
+        "failures": 0
+      },
+      "conditions": [
+        {
+          "id": "exhaustion",
+          "level": 2,
+          "source": "Forced march"
+        }
+      ],
+      "spellcasting": {
+        "slots_used": [
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pact_slots_used": 0,
+        "known": [
+          "fire_bolt",
+          "mage_hand",
+          "light",
+          "magic_missile",
+          "shield",
+          "mage_armor",
+          "detect_magic",
+          "sleep",
+          "misty_step",
+          "burning_hands"
+        ],
+        "prepared": [
+          "magic_missile",
+          "shield",
+          "mage_armor",
+          "misty_step",
+          "burning_hands"
+        ],
+        "concentrating_on": ""
+      },
+      "inspiration": false,
+      "xp": 1200,
+      "xp_log": [
+        {
+          "amount": 300,
+          "reason": "Drove off the bandits at the toll bridge",
+          "by": "dm",
+          "at": 1789243200000
+        },
+        {
+          "amount": 900,
+          "reason": "Solved the riddle door",
+          "by": "dm",
+          "at": 1792872000000
+        }
+      ],
+      "details": {
+        "alignment": "Chaotic good",
+        "backstory": "(Sample text) A generic sample hero."
+      }
+    },
+    "meta": {
+      "status": "approved"
+    }
+  }
+}

@@ -8,7 +8,7 @@ extends RefCounted
 
 const FUR_SHADER := preload("res://ui/theme/cabin/shaders/cabin_fur.gdshader")
 const BOARD_FLAME := preload("res://game/dice/shaders/board_flame.gdshader")
-const SHELF_X := Vector2(-2.35, -1.15)          # the shelves' ends on the back wall, left of the window
+const SHELF_X := Vector2(-2.7, -1.6)          # the shelves' ends on the back wall, left of the window
 const SHELF_Y: Array[float] = [1.12, 1.5]
 const SHELF_DEPTH := 0.24
 
@@ -226,7 +226,7 @@ func _rifle() -> void:
 func _fireside() -> void:
 	var hearth := scene.hearth
 	# The rug: a bear pelt of stacked shells before the hearth.
-	var rug_at := hearth.to_room(Vector3(0.05, 0.0, 1.78))
+	var rug_at := hearth.to_room(Vector3(0.05, 0.0, 2.15))
 	var rug := Node3D.new()
 	rug.name = "FurRug"
 	rug.position = rug_at
@@ -252,18 +252,18 @@ func _fireside() -> void:
 	CabinKit.rest_on(rug, scene.room, 0.0)
 	CabinKit.mark_prop(rug)
 	# The rocking chair, turned to the fire, a blanket over its arm.
-	var rock := kit.prop(root, scene.room, "Rockingchair_01", hearth.to_room(Vector3(0.95, 0.0, 1.55)), rad_to_deg(hearth.root.rotation.y) + CabinScene.ROCKER_YAW, 0.0)
+	var rock := kit.prop(root, scene.room, "Rockingchair_01", hearth.to_room(Vector3(1.15, 0.0, 2.05)), rad_to_deg(hearth.root.rotation.y) + CabinScene.ROCKER_YAW, 0.0)
 	if rock != null:
 		rock.name = "RockingChair"
 	# Boots drying by the hearth.
-	kit.prop(root, scene.room, "rubber_boots", hearth.to_room(Vector3(-1.05, 0.0, 1.45)), rad_to_deg(hearth.root.rotation.y) + 20.0, 0.0)
+	kit.prop(root, scene.room, "rubber_boots", hearth.to_room(Vector3(-1.25, 0.0, 1.6)), rad_to_deg(hearth.root.rotation.y) + 20.0, 0.0)
 
 
 # ------------------------------------------------------------------------------------------------ the floor
 
 func _floor_things() -> void:
 	var back := -CabinRoom.D + CabinRoom.wall_inset()
-	var chest := kit.prop(root, scene.room, "treasure_chest", Vector3(-1.75, 0.0, back + 0.4), 4.0, 0.0, 0.85)
+	var chest := kit.prop(root, scene.room, "treasure_chest", Vector3(-2.0, 0.0, back + 0.4), 4.0, 0.0, 0.85)
 	if chest != null:
 		var box := CabinKit.solid_aabb(chest, scene.room)
 		if box.position.z < back + 0.02:

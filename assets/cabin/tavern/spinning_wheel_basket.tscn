@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/spinning_wheel_01/spinning_wheel_01_2k.gltf" id="1"]
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/wicker_basket_01/wicker_basket_01_2k.gltf" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.909804, 0.878431, 0.815686, 1)
+roughness = 0.95
+roughness_texture = ExtResource("3")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("4")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("3")
+ao_texture_channel = 0
+uv1_scale = Vector3(8.333333, 8.333333, 8.333333)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="SphereMesh" id="sphe_2"]
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_3"]
+radius = 0.055
+height = 0.11
+radial_segments = 12
+rings = 6
+material = SubResource("stan_1")
+
+[node name="SpinningWheel" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.12, 0, 0)
+
+[node name="Basket" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.12)
+metadata/support = "down"
+
+[node name="Model" parent="Basket" instance=ExtResource("2")]
+transform = Transform3D(0.736122, 0, 0.425, 0, 0.85, 0, -0.425, 0, 0.736122, 0, 0, 0)
+
+[node name="Wool0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.115, 0.12)
+mesh = SubResource("sphe_2")
+metadata/support = "down"
+
+[node name="Wool1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.115, 0.15)
+mesh = SubResource("sphe_3")
+metadata/support = "down"

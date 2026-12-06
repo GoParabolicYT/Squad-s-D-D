@@ -8,7 +8,11 @@ extends RefCounted
 ##   "roll" | "manual", "abilities": {str..cha}, "rolled": [six totals rolled on the host], "skills": [ids],
 ##   "equipment_mode": "kit" | "gold", "equipment": [chosen option index per line], "picks": {"<line>.<option>.<slot>":
 ##   item id for "any martial weapon"}, "gold": int, "details": {...}, "appearance": {...}, "level": int,
-##   "hints": {field: "to fill in" note}}
+##   "hints": {field: "to fill in" note}, "keep_sheet": the sheet it was opened from, "keep_meta": its meta}
+##
+## Finishing a character opened from a record (from_record) never loses what the builder has no step for:
+## spells, class choices (fighting style), expertise, tools and languages, feats, XP and its log, hit points,
+## conditions, resources, DM overrides, "unconfirmed" marks and DM notes all carry over (to_record merges).
 ##
 ##   var d := CharacterBuilder.new_draft("guided")
 ##   d["species"] = "gnome"; d["class"] = "rogue"
@@ -64,7 +68,28 @@ static func from_record(record: Dictionary) -> Dictionary:
 		d["equipment_mode"] = "keep"
 		d["keep_inventory"] = (sheet["inventory"] as Array).duplicate(true)
 		d["keep_currency"] = (sheet.get("currency", {}) as Dictionary).duplicate()
+	d["keep_sheet"] = sheet.duplicate(true)
+	d["keep_meta"] = meta.duplicate(true)
 	return d
+
+
+## Base scores from the scores a paper sheet shows (final, with the race's bonuses and any increases in): what
+## the builder and sheet/abilities store. `sheet` gives the race, subrace, race choices and increases.
+static func base_scores_from_final(sheet: Dictionary, finals: Dictionary) -> Dictionary:
+	var race := RulesAdapter.entry("race", String(sheet.get("species", "")))
+	var sub := RulesAdapter.entry("subrace", String(sheet.get("subspecies", "")))
+	var picks: Array = (sheet.get("species_choices", {}) as Dictionary).get("abilities", []) if (sheet.get("species_choices", {}) as Dictionary).get("abilities") is Array else []
+	var amount := int((race.get("ability_choices", {}) as Dictionary).get("amount", 1)) if race.get("ability_choices") is Dictionary else 1
+	var out := {}
+	for ab: String in CharacterData.ABILITIES:
+		var v := int(finals.get(ab, 10))
+		v -= int((race.get("ability_bonuses", {}) as Dictionary).get(ab, 0))
+		v -= int((sub.get("ability_bonuses", {}) as Dictionary).get(ab, 0))
+		if picks.has(ab):
+			v -= amount
+		v -= int((sheet.get("ability_increases", {}) as Dictionary).get(ab, 0))
+		out[ab] = clampi(v, 1, 30)
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ options
@@ -514,4 +539,40 @@ static func to_record(draft: Dictionary) -> Dictionary:
 	meta["hints"] = hints
 	if String(draft.get("ability_method", "")) == "roll":
 		meta["ability_roll"] = (draft.get("rolled", []) as Array).duplicate()
-	return {"sheet": sheet, "meta": meta}
+	return _merge_kept(draft, sheet, meta)
+
+
+## A character opened from a record keeps everything the builder doesn't manage. If the class changed, the old
+## class's choices, spells and resources go (they belonged to that class).
+static func _merge_kept(draft: Dictionary, sheet: Dictionary, meta: Dictionary) -> Dictionary:
+	var kept: Variant = draft.get("keep_sheet")
+	if not (kept is Dictionary) or (kept as Dictionary).is_empty():
+		return {"sheet": sheet, "meta": meta}
+	var out: Dictionary = (kept as Dictionary).duplicate(true)
+	var old_classes: Array = out.get("classes", []) if out.get("classes") is Array else []
+	var old_class := String((old_classes[0] as Dictionary).get("id", "")) if not old_classes.is_empty() and old_classes[0] is Dictionary else ""
+	var new_classes: Array = sheet.get("classes", [])
+	if not new_classes.is_empty() and not old_classes.is_empty() and String((new_classes[0] as Dictionary).get("id", "")) == old_class:
+		# same class: keep the old row's extras (HP rolls) under the builder's level and subclass
+		var row: Dictionary = (old_classes[0] as Dictionary).duplicate(true)
+		row.merge(new_classes[0] as Dictionary, true)
+		new_classes = [row] + old_classes.slice(1)
+	elif old_class != String(draft.get("class", old_class)):
+		for k: String in ["choices", "spellcasting", "resources"]:
+			out.erase(k)
+	for k: Variant in sheet:
+		if String(k) == "proficiencies":
+			var prof: Dictionary = (out.get("proficiencies", {}) as Dictionary).duplicate(true) if out.get("proficiencies") is Dictionary else {}
+			prof["skills"] = ((sheet["proficiencies"] as Dictionary).get("skills", []) as Array).duplicate()
+			if (prof["skills"] as Array).is_empty():
+				prof.erase("skills")
+			out["proficiencies"] = prof
+		elif String(k) == "classes":
+			out["classes"] = new_classes
+		else:
+			out[k] = sheet[k]
+	var m: Dictionary = (draft.get("keep_meta", {}) as Dictionary).duplicate(true) if draft.get("keep_meta") is Dictionary else {}
+	for k: String in ["owner", "audit", "pending", "locks", "status", "source", "version"]:
+		m.erase(k)  # the table's, never the builder's
+	m.merge(meta, true)
+	return {"sheet": out, "meta": m}

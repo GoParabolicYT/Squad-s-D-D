@@ -1,0 +1,243 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A generic level-3 sample hero for the sheet previews, screenshots and tests. Not part of any campaign.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Wren Ashdown",
+      "ruleset": "2014",
+      "species": "halfling",
+      "subspecies": "lightfoot_halfling",
+      "background": "acolyte",
+      "abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 10,
+        "wis": 12,
+        "cha": 15
+      },
+      "classes": [
+        {
+          "id": "bard",
+          "level": 3,
+          "subclass": "lore"
+        }
+      ],
+      "proficiencies": {
+        "skills": [
+          "persuasion",
+          "performance",
+          "deception",
+          "perception",
+          "arcana",
+          "sleight_of_hand"
+        ],
+        "expertise": [
+          "persuasion",
+          "performance"
+        ],
+        "languages": [
+          "common",
+          "halfling",
+          "elvish",
+          "celestial"
+        ]
+      },
+      "inventory": [
+        {
+          "uid": "itm_w01",
+          "item": "rapier",
+          "equipped": true
+        },
+        {
+          "uid": "itm_w02",
+          "item": "leather_armor",
+          "equipped": true
+        },
+        {
+          "uid": "itm_w03",
+          "item": "dagger",
+          "qty": 2
+        },
+        {
+          "uid": "itm_w04",
+          "item": "lute",
+          "equipped": true
+        },
+        {
+          "uid": "itm_w05",
+          "item": "backpack"
+        },
+        {
+          "uid": "itm_w06",
+          "item": "bedroll",
+          "container": "itm_w05"
+        },
+        {
+          "uid": "itm_w07",
+          "item": "rations",
+          "qty": 5,
+          "container": "itm_w05"
+        },
+        {
+          "uid": "itm_w08",
+          "item": "waterskin",
+          "container": "itm_w05"
+        },
+        {
+          "uid": "itm_w09",
+          "item": "potion_of_healing",
+          "qty": 2
+        },
+        {
+          "uid": "itm_w10",
+          "item": "amulet",
+          "name": "Locket of the Hearth-Song",
+          "equipped": true,
+          "attuned": true,
+          "note": "(Sample item) A tarnished silver locket that hums a lullaby. +1 to saving throws while attuned.",
+          "effects": [
+            {
+              "target": "save",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "uid": "itm_w11",
+          "item": "torch",
+          "qty": 3,
+          "container": "itm_w05"
+        }
+      ],
+      "currency": {
+        "cp": 12,
+        "sp": 30,
+        "ep": 0,
+        "gp": 64,
+        "pp": 0
+      },
+      "hp": {
+        "current": 17,
+        "temp": 0
+      },
+      "hit_dice_spent": {
+        "8": 1
+      },
+      "death_saves": {
+        "successes": 0,
+        "failures": 0
+      },
+      "conditions": [],
+      "resources": {
+        "bardic_inspiration": {
+          "max": 3,
+          "used": 1,
+          "recharge": "long_rest"
+        }
+      },
+      "spellcasting": {
+        "slots_used": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pact_slots_used": 0,
+        "known": [
+          "vicious_mockery",
+          "minor_illusion",
+          "healing_word",
+          "faerie_fire",
+          "hideous_laughter",
+          "sleep",
+          "heroism",
+          "shatter"
+        ],
+        "prepared": [],
+        "concentrating_on": "faerie_fire"
+      },
+      "inspiration": true,
+      "xp": 2350,
+      "xp_log": [
+        {
+          "amount": 300,
+          "reason": "Drove off the bandits at the toll bridge",
+          "by": "dm",
+          "at": 1789243200000
+        },
+        {
+          "amount": 450,
+          "reason": "Found the lost caravan",
+          "by": "dm",
+          "at": 1790452800000
+        },
+        {
+          "amount": 250,
+          "reason": "Talked the ogre out of a fight",
+          "by": "dm",
+          "at": 1791662400000
+        },
+        {
+          "amount": 700,
+          "reason": "Cleared the flooded crypt",
+          "by": "dm",
+          "at": 1792872000000
+        },
+        {
+          "amount": 150,
+          "reason": "Clever idea: the mirror trick",
+          "by": "dm",
+          "at": 1794081600000
+        },
+        {
+          "amount": 500,
+          "reason": "Escorted the envoy home safely",
+          "by": "dm",
+          "at": 1795291200000
+        }
+      ],
+      "details": {
+        "alignment": "Neutral good",
+        "age": "24",
+        "height": "3 ft 1 in",
+        "weight": "38 lb",
+        "eyes": "Hazel",
+        "hair": "Copper, braided",
+        "personality_traits": "(Sample text) Turns every setback into a verse; never misses a chance to perform.",
+        "ideals": "(Sample text) Stories keep people alive after they're gone.",
+        "bonds": "(Sample text) The travelling troupe that took her in.",
+        "flaws": "(Sample text) Can't resist a dare, especially a foolish one.",
+        "appearance": "(Sample text) Small, quick, a patched green cloak and a lute older than she is.",
+        "backstory": "(Sample text) A generic sample hero for trying out the sheet."
+      }
+    },
+    "meta": {
+      "counters": {
+        "lucky_pick": {
+          "label": "Lucky lute pick",
+          "max": 1,
+          "used": 0,
+          "recharge": "dawn"
+        }
+      },
+      "bio": {
+        "allies": "(Sample text) The Wandering Lanterns troupe.",
+        "organizations": ""
+      },
+      "notes": {
+        "private": "(Sample text) Learn the dwarven drinking song before the festival.",
+        "share_with_dm": false
+      },
+      "status": "approved"
+    }
+  }
+}

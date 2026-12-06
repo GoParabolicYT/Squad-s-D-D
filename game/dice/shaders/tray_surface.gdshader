@@ -18,8 +18,11 @@ uniform vec2 tray_half = vec2(3.6, 2.3);  // inner half size: for the walls' sha
 uniform float wear = 0.55;
 uniform float dust = 0.5;
 uniform vec4 landings[8];         // xy = where (x, z), z = strength (already faded), w = radius
+uniform vec2 nap = vec2(0.94, 0.34);  // the direction the nap is brushed (x, z)
+uniform float fibre_glint = 0.55;     // Kajiya-Kay highlight along the fibres (the pile's look where there's no pile)
 
 varying vec3 wpos;
+varying vec3 fibre_t;
 
 // Matted fibres: short strokes in three directions, as a height value (about 0..1).
 float fibres(vec2 p) {
@@ -45,6 +48,7 @@ void fragment() {
 	float spec = 0.2;
 	vec3 nmap = vec3(0.5, 0.5, 1.0);
 	float ao = 1.0;
+	fibre_t = vec3(0.0, 1.0, 0.0);
 	if (surface == 0 || surface == 1) {
 		float fine = mix(0.5, fibres(p * 150.0), fine_vis);
 		float fuzz = mix(0.5, fibres(p * 48.0 + 13.0), mid_vis);
@@ -87,8 +91,13 @@ void fragment() {
 		float hy = fibres((p + vec2(0.0, e)) * 150.0) - fibres((p - vec2(0.0, e)) * 150.0);
 		float strength = 0.6 * fibre_detail * fine_vis * (1.0 - 0.5 * worn) * (1.0 - dent);
 		// The nap lies a little differently patch to patch: broad soft changes in how the sheen catches.
-		vec2 nap = vec2(bfbm(p * 2.2 + 3.0), bfbm(p * 2.2 + 17.0)) - 0.5;
-		nmap = normalize(vec3(-hx * strength + nap.x * 0.5, -hy * strength + nap.y * 0.5, 1.0)) * 0.5 + 0.5;
+		vec2 lie = vec2(bfbm(p * 2.2 + 3.0), bfbm(p * 2.2 + 17.0)) - 0.5;
+		nmap = normalize(vec3(-hx * strength + lie.x * 0.5, -hy * strength + lie.y * 0.5, 1.0)) * 0.5 + 0.5;
+		vec2 napd = normalize(nap);
+		// The fibres' run, for the anisotropic highlight: along the nap, swirling a little patch to patch.
+		float swirl = (bvn(p * 0.7 + 3.0) - 0.5) * 1.6 + (fine - 0.5) * 1.2 * fibre_detail;
+		vec2 run = vec2(cos(swirl) * napd.x - sin(swirl) * napd.y, sin(swirl) * napd.x + cos(swirl) * napd.y);
+		fibre_t = normalize((VIEW_MATRIX * vec4(run.x, 0.35, run.y, 0.0)).xyz);
 		rough = 1.0;
 		spec = 0.1;
 	} else if (surface == 2) {
@@ -140,6 +149,10 @@ void light() {
 		float vis = 1.0 / (4.0 * (nl + nv - nl * nv) + 1e-4);
 		vec3 sheen_col = mix(base_color, vec3(dot(base_color, vec3(0.33))), 0.25) * 2.2 + 0.02;
 		SPECULAR_LIGHT += light_in * nl * dist * vis * sheen * mix(1.0, 1.6, velvet) * sheen_col;
+		// Kajiya-Kay: the fibres glint where the half vector is square to them (anisotropic, along the nap).
+		float th = dot(fibre_t, h);
+		float kk = pow(max(1.0 - th * th, 0.0), 24.0) * smoothstep(-0.1, 0.3, ndl);
+		SPECULAR_LIGHT += light_in * kk * fibre_glint * 0.4 * (sheen_col * 0.5 + 0.03);
 	} else {
 		DIFFUSE_LIGHT += light_in * nl / PI;
 		// GGX for leather and bare wood.

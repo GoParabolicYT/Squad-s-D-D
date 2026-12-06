@@ -17,18 +17,22 @@ var _tip: Label
 var _tip_index := 0
 var _tip_timer: Timer
 var _entered := false
+var cabin: CabinBackdrop
 
 
 func _init() -> void:
 	super()
-	add_child(MenuBackdrop.new())
+	cabin = CabinBackdrop.new()  # the hunting cabin; Host and Join glide to its table first
+	add_child(cabin)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_theme_constant_override("margin_left", UiTokens.SPACE_8)
-	margin.add_theme_constant_override("margin_top", UiTokens.SPACE_6)
-	margin.add_theme_constant_override("margin_bottom", UiTokens.SPACE_6)
+	# 16 px above and below, not 32: with Continue showing, the banner needs 714 of the 720 px a 1280 x 720
+	# room has (D2-UI-01; tools/dev/host_path_probe.gd reports any screen that outgrows it).
+	margin.add_theme_constant_override("margin_top", UiTokens.SPACE_4)
+	margin.add_theme_constant_override("margin_bottom", UiTokens.SPACE_4)
 	margin.add_theme_constant_override("margin_right", UiTokens.SPACE_6)
 	add_child(margin)
 
@@ -53,7 +57,6 @@ func _init() -> void:
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_column.add_child(tagline)
 	_column.add_child(OrnateDivider.new())
-	_column.add_child(_gap(UiTokens.SPACE_1))
 
 	# Hosting starts from the campaign library (Phase 2): pick, continue or create one, then set the table.
 	host_tile = _tile("Host a game", "You're the DM. Pick or start a campaign, set up your table, and share a join code.", &"campaigns")
@@ -75,7 +78,7 @@ func _init() -> void:
 	items.add_child(_continue)
 	# [label, route, node name]: the node names stay stable for tests and tours.
 	for item: Array in [["Characters", &"characters", "Characters"], ["Compendium", &"content", "Content"], ["Homebrew", &"homebrew", "Homebrew"],
-			["Demo table", &"table", "Demo table"], ["Settings", &"settings", "Settings"]]:
+			["Practice table", &"table", "Demo table"], ["Settings", &"settings", "Settings"]]:
 		var b := MenuItemButton.new(String(item[0]))
 		b.name = String(item[2])
 		b.pressed.connect(Bus.go.bind(StringName(item[1]), {}))
@@ -102,6 +105,15 @@ func on_resume() -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio != null and audio.has_method(&"set_music"):
 		audio.call(&"set_music", &"menu")
+	cabin.return_to_room()
+
+
+## Host and Join: the camera glides to the cabin's table (or cuts, under Reduce motion), then the screen changes.
+func _go_to_table(target: StringName) -> void:
+	if cabin.scene.gliding:
+		return  # a double click: one glide at a time
+	cabin.arrived.connect(Bus.go.bind(target, {}), CONNECT_ONE_SHOT)
+	cabin.glide_to_table()
 
 
 func default_focus() -> Control:
@@ -150,8 +162,8 @@ func _continue_campaign(campaign_id: String) -> void:
 func _tile(title_text: String, subtitle: String, target: StringName) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"MenuTile"
-	b.custom_minimum_size = Vector2(0, 80)
-	b.pressed.connect(Bus.go.bind(target, {}))
+	b.custom_minimum_size = Vector2(0, 72)  # title and a two-line subtitle need about 66
+	b.pressed.connect(_go_to_table.bind(target))
 	b.tooltip_text = subtitle
 	var inner := MarginContainer.new()
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

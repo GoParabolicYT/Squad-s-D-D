@@ -15,6 +15,13 @@ uniform vec4 grid_color : source_color = vec4(0.05, 0.04, 0.06, 0.38);
 uniform float grid_px = 1.15;             // line width in screen pixels
 uniform vec4 blank_color : source_color = vec4(0.42, 0.38, 0.32, 1.0);
 uniform float paper_grain = 0.06;
+// an interior's floor (game/interiors/data/interior_surfaces.json): a 4K PBR set tiled in world metres,
+// used when the map has no image of its own
+uniform bool has_floor = false;
+uniform sampler2D floor_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D floor_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D floor_arm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float floor_tile_m = 2.0;
 
 varying vec3 wpos;
 
@@ -51,12 +58,25 @@ float grid_line(vec2 c) {
 void fragment() {
 	vec2 uv = (wpos.xz - map_origin) / map_size;
 	vec3 col = blank_color.rgb;
+	float rough = 0.86;
+	float ao = 1.0;
+	bool pbr = has_floor && !has_map;
 	if (has_map) {
 		col = texture(map_tex, uv).rgb;
+	} else if (pbr) {
+		vec2 fuv = wpos.xz / max(floor_tile_m, 0.05);
+		col = texture(floor_albedo, fuv).rgb;
+		vec3 arm = texture(floor_arm, fuv).rgb;
+		ao = arm.r;
+		rough = arm.g;
+		NORMAL_MAP = texture(floor_normal, fuv).rgb;
 	}
 	// printed-paper grain and a soft darkening toward the edge of the map, like ink soaking into card
 	float grain = vnoise(wpos.xz * 9.0) * 0.6 + vnoise(wpos.xz * 37.0) * 0.4;
-	col *= 1.0 - paper_grain + grain * paper_grain * 1.4;
+	if (!pbr) {
+		col *= 1.0 - paper_grain + grain * paper_grain * 1.4;
+		rough = 0.86 - grain * 0.08;
+	}
 	vec2 e = min(uv, 1.0 - uv) * map_size / cell_m;
 	float edge = smoothstep(0.0, 1.4, min(e.x, e.y));
 	col *= mix(0.62, 1.0, edge);
@@ -64,6 +84,7 @@ void fragment() {
 	float g = grid_line(c) * grid_color.a;
 	col = mix(col, grid_color.rgb, g);
 	ALBEDO = col;
-	ROUGHNESS = 0.86 - grain * 0.08;
-	SPECULAR = 0.3;
+	ROUGHNESS = rough;
+	AO = ao;
+	SPECULAR = pbr ? 0.5 : 0.3;
 }

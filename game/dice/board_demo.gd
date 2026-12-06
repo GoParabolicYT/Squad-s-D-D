@@ -8,8 +8,14 @@ extends Node
 ##   ... -- --tier low|medium|high|ultra  (default high)
 ##   ... -- --size 2560x1440              (default 1366x768)
 ##   ... -- --perf                        8 sets x 5 dice; prints GPU/CPU/frame times (and writes them with --render)
+##   ... -- --perf --rolling              the same while six players throw at once, again and again
+##   ... -- --shots felt,macro            only these shots (default: all of SHOTS)
+##   ... -- --roll <absolute folder>      six players throw at once; writes a frame sequence there, then quits
+##   ... -- --roll-view tray|felt         where the camera is for --roll (default tray)
+##   ... -- --upscaler fsr2               render through FSR 2 at 67 % scale (no MSAA), as players with it on see it
+##   ... -- --no-pile / --no-glow / --no-screen-space   A/B: the flat felt; no bloom; no SSAO, SSIL or SSR
 
-const SHOTS: Array[String] = ["tray", "wide", "corner", "outside"]
+const SHOTS: Array[String] = ["tray", "wide", "corner", "outside", "felt", "macro"]
 
 var stage: DiceStage
 var viewport: SubViewport
@@ -34,6 +40,7 @@ func _ready() -> void:
 	viewport.size = size
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(viewport)
+	DiceBoard.library_enabled = not args.has("--no-library")   # A/B: procedural stand-ins only
 	var profile := _apply_renderer()
 	stage = DiceStage.new()
 	stage.forced_tier = tier
@@ -42,6 +49,12 @@ func _ready() -> void:
 	for light: DirectionalLight3D in [stage.key_light, stage.fill_light, stage.rim_light]:
 		light.set_meta(&"gfx_ignore", true)
 	stage.key_light.directional_shadow_max_distance *= float(profile["shadow_distance"])
+	if args.has("--no-glow"):
+		stage.env.glow_enabled = false
+	if args.has("--no-screen-space"):
+		stage.env.ssao_enabled = false
+		stage.env.ssil_enabled = false
+		stage.env.ssr_enabled = false
 	var view := TextureRect.new()
 	view.texture = viewport.get_texture()
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -52,7 +65,9 @@ func _ready() -> void:
 	_held.name = "ShownDice"
 	stage.add_child(_held)
 	if args.has("--perf"):
-		_perf.call_deferred()
+		_perf.call_deferred(args.has("--rolling"))
+	elif not _arg(args, "--roll", "").is_empty():
+		_roll_sequence.call_deferred(_arg(args, "--roll", ""), _arg(args, "--roll-view", "tray"))
 	elif not out_dir.is_empty():
 		_render.call_deferred()
 	else:
@@ -81,6 +96,11 @@ func _apply_renderer() -> Dictionary:
 	var fog: Vector2i = p["fog_volume"]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fog.x, fog.y)
 	viewport.msaa_3d = Viewport.MSAA_8X if int(p["msaa"]) == 8 else Viewport.MSAA_4X
+	if _arg(OS.get_cmdline_user_args(), "--upscaler", "off") == "fsr2":
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		viewport.scaling_3d_scale = 0.67
+		viewport.msaa_3d = Viewport.MSAA_DISABLED
+		viewport.use_taa = false
 	viewport.use_debanding = true
 	viewport.anisotropic_filtering_level = int(p["anisotropy"]) as Viewport.AnisotropicFiltering
 	viewport.positional_shadow_atlas_size = int(p["positional_atlas"])
@@ -159,13 +179,25 @@ func _shot(shot: String) -> void:
 			# Low on the front left corner: outer face, plinth, brass angle, coins and the character sheet.
 			stage.frame_point(Vector3(-hw - 0.1, -0.15, hd + 0.2), 3.6, 16.0)
 			stage.set_orbit(-0.55)
+		"felt":
+			# Close on the ivory dice sitting in the felt: the pile round their feet, contact shadows, the sheen.
+			stage.frame_point(Vector3(-1.45, 0.08, 0.75), 1.7, 30.0)
+			stage.set_orbit(0.25)
+		"macro":
+			# A die's foot and the bare felt beside it, as close as the Workshop's zoom goes.
+			stage.frame_point(Vector3(-0.85, 0.05, 1.05), 0.85, 24.0)
+			stage.set_orbit(0.5)
 
 
 func _render() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	_place_showcase()
 	var board := stage.tray.board
+	await _wait_for_pile()
+	var only := _arg(OS.get_cmdline_user_args(), "--shots", "")
 	for shot: String in SHOTS:
+		if not only.is_empty() and not only.split(",").has(shot):
+			continue
 		_shot(shot)
 		for i in range(40):
 			if shot == "corner" and i == 34:
@@ -179,9 +211,73 @@ func _render() -> void:
 	get_tree().quit()
 
 
-func _perf() -> void:
-	_place_crowd()
+## The felt's fibre map is baked on the GPU in the first frames; shots wait for it (at most ~10 s).
+func _wait_for_pile() -> void:
+	var board := stage.tray.board
+	if int(board.tier_settings().get("pile_shells", 0)) <= 0:
+		return
+	var ready := false
+	for i in range(600):
+		if board.pile_layers() > 0:
+			print("board_demo: felt pile ready after %d frames (%d layers); fibre bake %.0f ms, main-thread readback %.0f ms" % [i, board.pile_layers(), DiceBoard.fibre_bake_ms, DiceBoard.fibre_readback_ms])
+			ready = true
+			break
+		await get_tree().process_frame
+	if not ready:
+		print("board_demo: felt pile not ready")
+	if OS.get_cmdline_user_args().has("--no-pile"):
+		board.pile.visible = false
+
+
+## Six players' throws at once (d20 + 2d6 + d8 each), every roller in their lane.
+func _throw_six(round_index: int) -> void:
+	var ids: Array[String] = []
+	for p in range(6):
+		ids.append("p%d" % p)
+	stage.tray.set_lanes(ids)
+	for p in range(6):
+		var faces: Array = [{"sides": 20, "value": 1 + (p * 7 + round_index * 3) % 20, "kept": true},
+			{"sides": 6, "value": 1 + (p + round_index) % 6, "kept": true}, {"sides": 6, "value": 1 + (p * 5 + round_index) % 6, "kept": true},
+			{"sides": 8, "value": 1 + (p * 3 + round_index) % 8, "kept": true}]
+		var dice_set := DiceSet.dm_default() if p == 0 else DiceSet.player_default(p - 1)
+		stage.tray.throw_for(ids[p], faces, dice_set, {"label": "Player %d" % (p + 1), "glows": p == 0, "seed": 101 + p * 13 + round_index * 977})
+
+
+func _roll_sequence(folder: String, view: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	_clear_dice()
+	await _wait_for_pile()
+	if view == "felt":
+		stage.frame_point(Vector3(0.0, 0.1, 0.4), 3.4, 32.0)
+	else:
+		stage.frame_tray()
+	for i in range(20):
+		await get_tree().process_frame
+	_throw_six(0)
+	var start := Time.get_ticks_msec()
+	var next := 0
+	var n := 0
+	while Time.get_ticks_msec() - start < 6500:
+		await RenderingServer.frame_post_draw
+		var t := Time.get_ticks_msec() - start
+		if t >= next:
+			var img := viewport.get_texture().get_image()
+			img.save_jpg(folder.path_join("%s_%s_%03d.jpg" % [tier, view, n]), 0.92)
+			n += 1
+			next = t + 100
+		await get_tree().process_frame
+	print("board_demo: wrote %d frames to %s" % [n, folder])
+	get_tree().quit()
+
+
+func _perf(rolling: bool = false) -> void:
+	if rolling:
+		_clear_dice()
+		_throw_six(0)
+	else:
+		_place_crowd()
 	stage.frame_tray()
+	await _wait_for_pile()
 	var rid := viewport.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	for i in range(90):
@@ -192,16 +288,36 @@ func _perf() -> void:
 	var start := Time.get_ticks_usec()
 	var worst := 0.0
 	var last := start
+	var times: Array[float] = []
+	var gpus: Array[float] = []
+	var round_index := 0
+	var thrown_at := start
 	for i in range(frames):
+		if rolling and Time.get_ticks_usec() - thrown_at > 3500000:
+			round_index += 1
+			_throw_six(round_index)
+			thrown_at = Time.get_ticks_usec()
 		await get_tree().process_frame
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var g := RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		gpu += g
+		gpus.append(g)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
 		var now := Time.get_ticks_usec()
 		worst = maxf(worst, (now - last) / 1000.0)
+		times.append((now - last) / 1000.0)
 		last = now
 	var frame_ms := (Time.get_ticks_usec() - start) / 1000.0 / frames
+	times.sort()
+	gpus.sort()
+	var dice := _held.get_child_count()
+	if rolling:
+		dice = 0
+		for r: String in stage.tray.rollers():
+			dice += stage.tray.dice_of(r).size()
 	var report := {
-		"tier": tier, "size": "%dx%d" % [size.x, size.y], "dice": _held.get_child_count(),
+		"tier": tier, "size": "%dx%d" % [size.x, size.y], "dice": dice, "rolling": rolling, "pile_layers": stage.tray.board.pile_layers(),
+		"gpu_p95_ms": snappedf(gpus[int(gpus.size() * 0.95)], 0.01), "frame_p95_ms": snappedf(times[int(times.size() * 0.95)], 0.01),
+		"frame_p99_ms": snappedf(times[int(times.size() * 0.99)], 0.01),
 		"gpu_ms": snappedf(gpu / frames, 0.01), "render_cpu_ms": snappedf(cpu / frames, 0.01),
 		"frame_ms": snappedf(frame_ms, 0.01), "worst_frame_ms": snappedf(worst, 0.01),
 		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
@@ -211,10 +327,11 @@ func _perf() -> void:
 	print("board_demo perf: ", JSON.stringify(report))
 	if not out_dir.is_empty():
 		DirAccess.make_dir_recursive_absolute(out_dir)
-		var f := FileAccess.open(out_dir.path_join("perf_%s_%dx%d.json" % [tier, size.x, size.y]), FileAccess.WRITE)
+		var tag := "_rolling" if rolling else ""
+		var f := FileAccess.open(out_dir.path_join("perf_%s_%dx%d%s.json" % [tier, size.x, size.y, tag]), FileAccess.WRITE)
 		if f != null:
 			f.store_string(JSON.stringify(report, "  "))
 			f.close()
 		await RenderingServer.frame_post_draw
-		viewport.get_texture().get_image().save_png(out_dir.path_join("perf_%s_%dx%d.png" % [tier, size.x, size.y]))
+		viewport.get_texture().get_image().save_png(out_dir.path_join("perf_%s_%dx%d%s.png" % [tier, size.x, size.y, tag]))
 	get_tree().quit()

@@ -10,7 +10,10 @@ extends RefCounted
 ##   wall to players until revealed) · one_way (sight and light from one side) · invisible (movement only)
 ##   · curtain (sight and light only)
 ## A light: {id, x, y, bright, dim (ft), color, enabled, darkness (magical darkness of radius dim)}
-## Terrain: {id, poly: [[x, y], ...], cost (2 = difficult terrain)}
+## Terrain: {id, poly: [[x, y], ...], cost (2 = difficult terrain), label, kind ("" or "tall_grass": drawn as
+##   swaying grass), obscure ("" | "light" | "heavy"), heavy_for (sizes heavily obscured in it, e.g. tiny, small),
+##   hides ("heavy": only heavily obscured creatures go unseen, the rules as written; "all": any creature in it
+##   is unseen by players until spotted or next to them, the DM's ambush ruling)}
 
 const CREATE := &"table.wall.create"
 const UPDATE := &"table.wall.update"
@@ -366,9 +369,41 @@ static func _handle_terrain_create(state: Dictionary, cmd: Command, ctx: Command
 			poly.append([p.x, p.y])
 	if poly.size() < 3:
 		return Result.fail(&"bad_area", "Outline the difficult terrain with at least 3 points.")
+	var kind := TableModule.text(cmd.payload.get("kind"), 32)
+	var preset: Dictionary = TERRAIN_KINDS.get(kind, {})
 	var item := {"id": TableModule.new_id("terrain", cmd, 0, cmd.payload.get("id"), TableData.items(m, "terrain")), "poly": poly,
-		"cost": TableModule.number(cmd.payload.get("cost"), 2.0, 1.0, 10.0), "label": TableModule.text(cmd.payload.get("label"), 64, "Difficult terrain")}
+		"cost": TableModule.number(cmd.payload.get("cost"), float(preset.get("cost", 2.0)), 1.0, 10.0),
+		"label": TableModule.text(cmd.payload.get("label"), 64, String(preset.get("label", "Difficult terrain")))}
+	if not kind.is_empty():
+		item["kind"] = kind
+	# the interiors pack's spelling: "obscured" (light | heavy) and "obscured_small" (how Small and Tiny
+	# creatures are obscured in it); kept as given, and read into obscure / heavy_for
+	var obscure := String(cmd.payload.get("obscure", cmd.payload.get("obscured", preset.get("obscure", ""))))
+	for k: String in ["obscured", "obscured_small"]:
+		if String(cmd.payload.get(k, "")) in ["light", "heavy"]:
+			item[k] = String(cmd.payload[k])
+	if obscure in ["light", "heavy"]:
+		item["obscure"] = obscure
+		var heavy: Array = []
+		var raw_heavy: Variant = cmd.payload.get("heavy_for", preset.get("heavy_for", []))
+		if cmd.payload.has("obscured_small") and not cmd.payload.has("heavy_for"):
+			raw_heavy = ["tiny", "small"] if String(cmd.payload["obscured_small"]) == "heavy" else []
+		if raw_heavy is Array:
+			for sz: Variant in raw_heavy:
+				if TableData.sizes().has(String(sz)) and not heavy.has(String(sz)):
+					heavy.append(String(sz))
+		item["heavy_for"] = heavy
+		var hides := String(cmd.payload.get("hides", preset.get("hides", "heavy")))
+		item["hides"] = hides if hides in ["heavy", "all"] else "heavy"
 	return Result.success([TableModule.added(String(m["id"]), "terrain", item)])
+
+
+## Terrain presets: what a "kind" brings unless the command says otherwise.
+const TERRAIN_KINDS := {
+	"tall_grass": {"label": "Tall grass", "cost": 2.0, "obscure": "light", "heavy_for": ["tiny", "small"], "hides": "all"},
+	"undergrowth": {"label": "Undergrowth", "cost": 2.0, "obscure": "light", "heavy_for": ["tiny"], "hides": "heavy"},
+	"fog": {"label": "Fog", "cost": 1.0, "obscure": "heavy", "heavy_for": [], "hides": "heavy"},
+}
 
 
 static func _handle_simple_delete(state: Dictionary, cmd: Command, ctx: CommandContext, coll: String) -> Result:

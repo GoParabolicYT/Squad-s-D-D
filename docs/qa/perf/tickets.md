@@ -1,0 +1,212 @@
+# Performance tickets (stream perf)
+
+Changes in files the perf stream does not own, with the measured cost, the exact change and the risk. The
+orchestrator routes each one to its stream. Numbers come from `tools/perf/cpu_bench.tscn` (headless, the DM's PC
+with six players, release-like: store strict guard off unless stated) and `tools/perf/perf_probe.tscn` (windowed,
+2560x1440, FSR 2.2 Quality). Reference machine and method: [baseline.md](baseline.md). The machine had 7-10 other
+Godot processes running during most runs, so single numbers are +-15%; the large effects below are far outside that.
+
+| ID | Pri | Stream | What | Measured now | Expected after |
+|---|---|---|---|---|---|
+| PERF-001 | P0 | battle | Every combat turn resyncs all six players | 160 ms (p95 250) host main thread + 644 KB per turn on the sample map; 1.2-2.4 s + ~6 MB per turn with the interiors pack loaded | ~1-3 ms, ~10-30 KB per turn |
+| PERF-002 | P1 | table | A token move recomputes every player's vision mask | 22 ms per move (p95 27), 39 ms with the pack loaded; door toggle 24-33 ms | ~4-8 ms per move |
+| PERF-003 | P1 | phase1 | Store strict guard deep-copies and compares the whole state per command in debug binaries | +90-100 ms per command with the pack loaded (2.7 MB state); +3-6 ms on the sample map | 0 outside tests |
+| PERF-004 | P1 | table | Models and animation clips load synchronously on the main thread | table build is one 9-10 s frame; first draw another ~3.5-5.5 s | no frame over 250 ms; ENet keeps polling |
+| PERF-005 | P1 | table + interiors | Interior walls and props: one MeshInstance3D and one BoxMesh per part, nothing merged | tavern ground floor 5120 draw calls, render CPU p95 7.2 ms | < 1500 draws, render CPU p95 < 4 ms |
+| PERF-006 | P2 | world | Overland over the frame budget | frame p95 18.8 ms, GPU p50 13.1 ms, 1002 draws, 5.2 M primitives, 6677 nodes | p95 <= 16.7, GPU <= 12 |
+| PERF-007 | P1 | release + QA | The session must run the release export, never the editor/console binary | see PERF-003: debug binaries pay the strict guard on every command | - |
+| PERF-008 | P1 | heroes + monsters | Textures extracted from hero/monster GLBs exist only in the mirror that imported them; every mirror sync deletes them | models load without textures (or crash TokenView) after a sync; when present they are Lossless: monsters ~2031 MB VRAM | monsters ~274 MB VRAM once extracted files live in the project and `hq_import_policy.py` runs |
+| PERF-009 | P1 | table | `TableView._sync` (fog included) runs in full on every state change on every PC | 22 ms per change (DM view), 48 ms (a player's view with fog) | < 4 ms |
+| PERF-010 | P2 | table | Shadowed omni lights in interiors (props' flames + carried torches + map lights) | tavern: 12 shadowed omnis, 624 shadow-casting meshes | <= tier `light_shadows` (High 4) in total |
+| PERF-011 | P1 | table + loading | First draw of a map compiles ~50 pipelines inside one frame | 49-53 draw-time compilations, first frame 3.5-5.6 s | <= 50 total and none after the loading screen lifts |
+| PERF-012 | P2 | release | Export without the shader baker | every friend's first launch compiles all shaders | baked: first launch like the second |
+| PERF-013 | P1 | release + table | Campaign models read at run time (GLTFDocument: the DM's exported build, every player's PC via ModelShare) | 212-1238 ms per model on the calling thread; 48 MB GPU per model, no mipmaps (shimmer) | read on a worker; mipmaps on; 64 MB per model (BC impossible at run time in a release build) |
+
+---
+
+## PERF-001 (P0, battle): combat turns resync every player
+
+- **File:** `core/combat/combat_module.gd:157-165` (`project_event`): for any event other than `combat.logged` /
+  `combat.unlogged` it returns `null`, which `core/net/visibility.gd:231` turns into "placeholder + resync". So every
+  `combat.state.changed` (every turn, attack, damage, condition) makes `HostSession._on_events_applied`
+  (`core/net/host_session.gd:596-598`) build and send a full `Visibility.snapshot_for()` to each of the six players.
+- **Measured** (`cpu_bench`, 26 combatants: 5 heroes, the skeleton, 20 monsters, 30 turns): `combat.turn.next`
+  dispatch 4.7 ms, fan-out **160 ms avg, 250 ms p95**, **644 KB sent per turn**, 180 resyncs in 30 turns (6 per turn).
+  With the DM's interiors pack loaded (36 maps, 2.7 MB state) one projected player snapshot is **1006 KB and
+  190-400 ms** to build and encode, so a turn becomes **~1.2-2.4 s of frozen host and ~6 MB of upload**: on a home
+  connection (5-20 Mbit/s up) that is 2.5-10 s before the players see the turn.
+- **Change:** in `project_event`, for `combat.state.changed` return a projected event instead of `null`, e.g. a new
+  event `combat.view.set` with payload `{"combat": CombatView.project(state, viewer)}` (the state passed in is the
+  state after the event; `CombatView.project` already applies the spoiler rules), whose reducer replaces
+  `state["combat"]` on the client. Keep `null` (resync) only where the combat projection cannot be expressed
+  (none known). Alternative with the same gain: a scoped resync in HostSession that sends only the combat root
+  (`{"kind": "subtree", "root": "combat", ...}`).
+- **Gain:** ~160 ms -> ~1-3 ms host time per turn on the sample map (1.2-2.4 s -> ~3 ms with the pack), 644 KB -> ~10-30 KB.
+- **Risk:** medium: it is the spoiler firewall. Tests: `test_combat*`, the six leak tests (`test_leak*`), and a
+  player-view check that hidden monsters' HP/AC never appear in the event.
+
+## PERF-002 (P1, table): every move recomputes every player's vision
+
+- **Files:** `core/table/token_module.gd:263-265` (`move_specs` -> `TableModule.explored_growth`),
+  `core/table/table_module.gd:605-620`, `core/vision/vision_query.gd:322-357` (`seen_mask`).
+- **Measured:** `seen_mask` 4.3 ms per actor (p95 7.0); `explored_growth` for the sample map's 5 actors 32 ms avg;
+  `table.token.move` dispatch **22 ms avg / 27 p95** on the sample map, **39 ms avg / 64 p95** with the pack loaded;
+  `table.door.toggle` 24-33 ms. At 60 fps that is 1-4 dropped frames on the DM's PC for every move; QA's soak moves a
+  token every 0.5 s and sees 20-50 frames a minute at 33-41 ms: this is the likely source.
+- **Change:**
+  1. `move_specs(state, m, tok, plan, elev)` passes `tok["id"]` to `explored_growth(state, copy, moved_id)`, which
+     skips every actor whose `VisionQuery.viewers(state, map, actor)` does not contain the moved token (one hero
+     moving = 1 actor instead of 6; door/wall/light changes still pass "" = all actors).
+  2. In `seen_mask`, the `lit` and `dark` masks (lines 330-341) depend only on the map: build them once per
+     `explored_growth` call and pass them in (an optional parameter), instead of once per actor.
+  3. Replace the per-sample GDScript loop at `vision_query.gd:350-352` (`for i in see.size(): if dark[i] != 0`)
+     with a mask operation (`ExploredMemory.and_mask(see, not_dark)` with `not_dark` built once per call).
+  4. Optional for door toggles (all actors): `WorkerThreadPool.add_group_task` over the actors (pure data, read-only
+     map), results joined in actor order so the events stay deterministic.
+- **Gain:** a move 22-39 ms -> ~4-8 ms (1 and 2), a door toggle 24-33 ms -> ~8 ms (2 and 3), ~3 ms with 4 on 8C/16T.
+- **Risk:** low-medium; the result must be identical (it is the same computation for fewer actors). Tests: `test_vision*`, `test_fog*`, `test_table*`.
+
+## PERF-003 (P1, phase1): the store's strict guard in debug binaries
+
+- **File:** `core/state/state_store.gd:30` `var strict := OS.is_debug_build()` and `:84-89` (`state.duplicate(true)`
+  then `_same(state, before)` on every command).
+- **Measured:** with the pack loaded (2.7 MB state), `table.token.move` dispatch 127 ms (strict) vs 39 ms (not);
+  chat 196 ms vs 15 ms; setup of a full table 46 s vs 4 s. Sample map only: +3-6 ms per command.
+- **Change:** make it opt-in: `var strict := OS.is_debug_build() and AppPaths.profile().begins_with("test")` (the test
+  runner already passes `--profile=test...`), or a `--strict-store` user argument the test runner adds.
+- **Gain:** ~90-100 ms per command in any run of the editor/console binary (QA soaks, rehearsals, a DM who starts the
+  game from the Godot exe). Release exports already skip it.
+- **Risk:** low (tests keep it on).
+
+## PERF-004 (P1, table): synchronous model and clip loading
+
+- **Files:** `game/table/token_view.gd:213` (`var ps: PackedScene = load(path)` inside `setup`, called from
+  `TableView._sync_tokens`), `game/table/token_rig.gd:260-262` (`_open_clip`: `load(path)` of each FBX clip).
+- **Measured:** `perf_probe` table targets: the whole table build is **one 9.0-10.1 s frame** (tavern 7.4 s,
+  clearing 8.6 s), then the first draw is another **3.5-5.6 s** frame (200 pipeline compiles and the texture upload).
+  Load bench numbers (sequential vs threaded) are in baseline.md.
+- **Change:** `TableView` asks for every model and clip the map's tokens need with
+  `ResourceLoader.load_threaded_request(path, "", true)` as soon as a map (or a token) appears, builds the token with
+  its pawn (`_build_pawn` exists) and swaps the model in from `_process` when
+  `load_threaded_get_status(path) == THREAD_LOAD_LOADED` (a per-path pending list; `load_threaded_get` once, then the
+  cache). The party's five models and their clip sets can be requested at app start (the lobby has time).
+- **Gain:** no frame over ~250 ms while a map or a monster appears; the host keeps polling ENet.
+- **Risk:** medium (token appearance timing; grounding is measured after the model arrives).
+
+## PERF-005 (P1, table + interiors): draw calls in interiors
+
+- **Files:** `game/table/walls_view.gd:215-223` (`_block`: a new `BoxMesh` and `MeshInstance3D` per wall part: posts,
+  leaves, iron bands, sills), `game/table/props/prop_builder.gd:173-189` (one `MeshInstance3D` and a new primitive
+  mesh per prop part).
+- **Measured:** tavern ground floor **5120 draw calls** (each part is drawn in the depth pre-pass, the colour pass and
+  every shadow pass of each shadowed light that reaches it), render CPU p50 4.9 / **p95 7.2 ms**; the sample
+  dungeon crowd 1149, the clearing 763. Scene make-up counts are in baseline.md.
+- **Change:**
+  1. `PropBuilder.build`: after the parts are made, merge the static ones into one `ArrayMesh` with one surface per
+     material (`SurfaceTool.append_from(mesh, 0, part_transform)` per part, `commit()` per material); keep separate
+     only flames, glow cards and animated parts.
+  2. `WallsView`: build all plain wall/window blocks of a map into one merged mesh per material per 8 m x 8 m chunk
+     (chunks keep frustum culling); doors stay separate (they swing).
+  3. Identical props (same def and tint) on a map: one `MultiMeshInstance3D` per def per chunk using the merged mesh.
+  4. Parts smaller than ~0.15 m: `cast_shadow = SHADOW_CASTING_SETTING_OFF` (Field Manual p.55: omit tiny shadow casters).
+- **Gain (estimate):** 5120 -> < 1500 draw calls, render CPU p95 7.2 -> < 4 ms; the merge also shortens the build.
+- **Risk:** low-medium (props that are lifted/thrown must stay one node: merging inside one prop keeps that).
+
+## PERF-006 (P2, world): overland over budget
+
+- **Measured:** `perf_probe --target=overland` (practice map, player view): frame p50 17.5 / p95 18.8 ms, GPU p50
+  13.1 / p95 14.8 ms, 1002 draw calls, 5.16 M primitives, 6677 nodes, VRAM 828 MB.
+- **Change (to confirm with the world helper):** visibility ranges (HLOD) on the cell content beyond the camera's
+  useful range, mesh LOD on trees/rocks (`lod_bias`), and a GPU split per effect (volumetric fog, SSR, SSIL) on this
+  view to see which one dominates.
+- **Risk:** low.
+
+## PERF-007 (P1, release + QA): run the release build
+
+The DM's PC must run the exported release build (tools/release/build.ps1 uses `--export-release`). The editor and
+console binaries are debug builds: every command pays PERF-003. QA's soak numbers from the editor binary include it.
+
+## PERF-008 (P1, heroes + monsters): extracted model textures missing from the project (FIXED 04:45)
+
+- **What happened:** Godot extracts a GLB's embedded images next to it on import (`<model>_<image>.jpg/png` +
+  `.import`). Those files existed only in the mirror that first imported the model; `tools/dev/mirror_test.sh`
+  mirrors the project with robocopy `/MIR`, so every sync deleted them and the next run loaded the models without
+  textures (TokenView crashed on three monsters in the perf mirror). Pre-declaring `.import` files without the
+  images is worse: the importer then embeds the textures uncompressed (one hero's scene grew from 2.6 to 61 MB).
+- **Fix (done):** the heroes helper copied the hero's three extracted textures, the monsters helper the 19 monsters'
+  textures and `.import` files, into the project; then `python -I tools/perf/hq_import_policy.py . --roots=campaign/monsters --apply`
+  (63 files: BC1 colour, BC5 normals, BC1 linear metal/rough, mipmaps) and `--characters --roots=assets/characters --apply`
+  (the hero's three: BC7 high quality colour and metal/rough, BC5 normal).
+- **Measured:** estimated GPU memory of every monster texture resident at once **1248 -> 208 MB**; heroes 1664 -> 1472 MB
+  (the other heroes were done earlier: 18 files, 4K Lossless -> BC7/BC5). Policy fixes made on the way: `_mr` maps are
+  linear data, and folders starting with `_` (`_check`, `_tools`: review shots) are skipped.
+- **Rule for new models:** after a new GLB is imported in a mirror, copy its extracted images and their `.import`
+  files into the project beside the GLB, then run the policy on that folder.
+
+## PERF-009 (P1, table): TableView._sync runs in full on every state change
+
+- **Files:** `game/table/table_view.gd:444-492` (`_on_changed` -> `_sync`: walls, lights, props, portals, traps,
+  grass, fires, tokens, overlay and `fog.redraw` for every change of any root, chat and dice included),
+  `game/table/fog_view.gd:76-112` (`redraw`: decodes the explored mask, a per-sample GDScript loop at lines 88-89, a
+  new `ImageTexture`, `VisionQuery.view_polygons` for every eye, new `Polygon2D` nodes, a SubViewport render).
+- **Measured** (`perf_probe`, `_sync` called 10x): **22 ms per change in the DM's view, 48 ms in a player's view**
+  (fog). Every chat line, dice roll or sheet edit costs a player's PC 1-3 frames.
+- **Change:** (1) `_on_changed(path)`: return early when `path`'s root is not one the table reads (table, interiors,
+  combat, vision/session roots: the helper lists the `state().get(...)` roots the views read). (2) `fog.redraw`:
+  return early when `hash([shroud, actor, explored[actor], eyes' x/y/elevation/senses, walls, doors, lights])` equals
+  the last one. (3) Drop the loop at `fog_view.gd:88-89` (the shader can treat any non-zero byte as explored) and
+  `update()` the existing ImageTexture when the size is unchanged.
+- **Gain:** chat/dice/sheet changes 22-48 ms -> ~0; a token move in a player's view ~48 -> ~10 ms.
+- **Risk:** low (the result is identical; the early return must include every input the fog reads).
+
+## PERF-010 (P2, table): shadowed omni lights in interiors
+
+- **Measured** (tavern ground floor, `perf_probe --target=interior`): 12 omni lights with shadows, 624 shadow-casting
+  meshes; each shadowed omni renders the casters in its range 6 times (cube map).
+- **Files:** `game/table/lights_view.gd:73` (map lights: budget `light_shadows`), `game/table/props_view.gd:28`
+  (props' flames: `light_shadows - 2`), `game/table/token_view.gd:797` (`carried.shadow_enabled = true` for every
+  carried torch, outside any budget).
+- **Change:** one shared budget per map: `TableView` hands out `light_shadows` (High 4, Ultra 8) to the lights
+  nearest the camera target across map lights, prop flames and carried lights; the rest light without shadows.
+  Re-assign when the camera target moves more than a few cells (no per-frame work).
+- **Gain:** shadow passes 12 -> 4 at High (GPU and draw calls: each shadowed omni adds up to 6 passes over its casters).
+- **Risk:** low (visual: the nearest lights keep their shadows).
+
+## PERF-011 (P1, table + loading): first-draw pipeline compiles
+
+- **Measured:** the first frame a table map is drawn compiles 49-53 pipelines (`PIPELINE_COMPILATIONS_DRAW`) and
+  takes 3.5-5.6 s together with the texture upload; walking into a new room or a first spell compiles more.
+- **Change:** behind the loading screen, after the map is built: point the table camera at the whole board for ~10
+  frames (the overlay stays opaque on top), and draw each of the map's effects once (`VfxPlayer.warm_up()` already
+  does this for effects: call it during loading, not on first use). Lift the loading screen only when
+  `Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)` stops rising for 3 frames.
+- **Gain:** no compile hitch after the loading screen lifts.
+- **Risk:** low.
+
+## PERF-012 (P2, release): shader baker off in the export
+
+- **File:** `export_presets.cfg`: `shader_baker/enabled=false`.
+- **Change:** `true`, then verify that `tools/release/build.ps1` still exports headless (the baker needs the Vulkan
+  driver; if the headless export cannot bake, export without `--headless`).
+- **Gain:** a friend's first launch does not compile every shader (first-launch hitches gone).
+- **Risk:** low (bigger pack; export time).
+
+## PERF-013 (P1, release + table): campaign models read at run time
+
+- **Files:** `core/release/campaign_assets.gd:117-136` (`_read`, `scene_from_glb`: `GLTFDocument` with
+  `HANDLE_BINARY_EMBED_AS_UNCOMPRESSED`). This is how the DM's exported build reads campaign models (the export never
+  holds `campaign/`) and how every player's PC opens a model ModelShare sent.
+- **Measured** (`tools/perf/gltf_tex_bench.gd`, the 18 campaign monsters): read **212-1238 ms per model** on the
+  calling thread (8.2 s for all 18); each model's textures take **48 MB on the GPU with no mipmaps** (2K RGB kept as
+  RGBA8), so they shimmer at table distance and thrash the GPU texture cache; 888 MB for all 18 (208 MB imported).
+  **A release build cannot compress textures at run time:** tested with the 4.7.2 release export template,
+  `Image.compress()` fails for BC, ETC2 and ASTC (`_image_compress_bc_func is null`, ERR_UNAVAILABLE); only
+  `generate_mipmaps()` works (14 ms for a 2K image, 100-195 ms per model).
+- **Change:** (1) read on a worker: `WorkerThreadPool.add_task` around `append_from_buffer`/`append_from_file` +
+  `generate_scene` + `pack` (no scene tree involved), the token shows its pawn meanwhile (TokenView already has the
+  shimmer for this); (2) in the same task, `generate_mipmaps()` on every image of the GLTFState before
+  `generate_scene` (or on each material texture's image afterwards, then `ImageTexture.update`); (3) later (P2):
+  ship pre-compressed textures in the DM pack, built in the editor where the compressors exist (raw BC blocks +
+  `Image.create_from_data` at load), if VRAM gets tight.
+- **Gain:** no 0.2-1.2 s freeze when a monster first appears on any PC; no shimmer; 64 MB per model with mipmaps.
+- **Risk:** low-medium (threading: no node may enter the tree from the worker).

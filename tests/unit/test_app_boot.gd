@@ -68,7 +68,7 @@ func test_the_settings_screen_has_a_tab_per_section_and_about() -> void:
 
 
 func test_a_full_round_at_the_demo_table() -> void:
-	Bus.go(&"table")
+	Bus.go(&"counter_demo")
 	await _settle(6)
 	var t := app.router.current() as TableDemo
 	assert_not_null(t)
@@ -157,8 +157,8 @@ func test_a_dm_hosts_from_the_setup_screen_and_runs_the_lobby() -> void:
 	lobby_screen._ask("start")
 	await _settle(8)
 	assert_eq(app.router.current_id(), &"table", "starting the session takes the DM to the table")
-	var t := app.router.current() as TableDemo
-	assert_true(t != null and t.online, "the table uses the hosted session, not a demo of its own")
+	var t := app.router.current() as GameTableScreen
+	assert_true(t != null and t.online, "the table uses the hosted session, not a practice table of its own")
 	Net.seat.lobby_request("back_to_lobby")
 	await _settle(8)
 	assert_eq(app.router.current_id(), &"lobby", "back to the lobby together")

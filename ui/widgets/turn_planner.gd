@@ -203,10 +203,18 @@ func _refresh_calls(calls: Array) -> void:
 	for c: Variant in calls:
 		var call := c as Dictionary
 		var t: Dictionary = (call.get("targets", [{}]) as Array)[0] if not (call.get("targets", []) as Array).is_empty() else {}
+		var others := _others_text(call.get("others", []) as Array)
+		if t.is_empty():
+			# Not asked this time: the whole table still sees the group's rolls come in.
+			if not others.is_empty():
+				calls_box.add_child(Screen.label("%s: %s" % [call["label"], others], &"Muted", true))
+			continue
 		var res: Variant = t.get("result")
 		if res is Dictionary:
 			if String(call.get("status", "")) == "open":
-				calls_box.add_child(Screen.label("You rolled %d for %s. Waiting for the others…" % [int((res as Dictionary).get("total", 0)), call["label"]], &"Muted", true))
+				var wait := "You rolled %d for %s. Waiting for the others…" % [int((res as Dictionary).get("total", 0)), call["label"]]
+				calls_box.add_child(Screen.label(wait + (("
+" + others) if not others.is_empty() else ""), &"Muted", true))
 			continue
 		if String(call.get("status", "")) != "open":
 			continue
@@ -217,6 +225,16 @@ func _refresh_calls(calls: Array) -> void:
 		b.custom_minimum_size.y = 52
 		b.tooltip_text = "The DM asks for this roll. It's rolled on the DM's PC with your sheet's bonus, sealed beforehand and mixed with a value from yours."
 		calls_box.add_child(b)
+
+
+## "Sam 14, Kim …": the other targets of a roll call, with their totals once they've rolled.
+func _others_text(others: Array) -> String:
+	var parts: PackedStringArray = []
+	for o: Variant in others:
+		var od: Dictionary = o
+		var r: Variant = od.get("result")
+		parts.append("%s %s" % [String(od.get("name", "?")), str(int((r as Dictionary).get("total", 0))) if r is Dictionary else "…"])
+	return ", ".join(parts)
 
 
 func _refresh_reactions(prompts: Array, host_now: int) -> void:

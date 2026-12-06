@@ -15,7 +15,9 @@ const CONFIRM_SECONDS := 15
 const EXAMPLES_DIR := "res://ui/theme/graphics_examples/"
 const DISPLAY_KEYS := ["display/window_mode", "display/resolution"]
 const PRESETS: Array[Dictionary] = [
-	{"name": "Best looking", "tip": "Native resolution, MSAA 8×, every effect on High.",
+	{"name": "Recommended", "tip": "Lantern's defaults: FSR 2.2 Quality and every effect on High.",
+		"values": {"graphics/upscaler": "quality", "graphics/msaa": 8, "graphics/post": "high", "graphics/quality": "high"}},
+	{"name": "Best looking", "tip": "Native resolution, MSAA 8×, every effect on High. Needs a strong GPU.",
 		"values": {"graphics/upscaler": "off", "graphics/msaa": 8, "graphics/post": "high", "graphics/quality": "high"}},
 	{"name": "Balanced", "tip": "FSR 2.2 Quality, every effect on, medium base quality.",
 		"values": {"graphics/upscaler": "quality", "graphics/msaa": 8, "graphics/post": "high", "graphics/quality": "medium"}},
@@ -91,6 +93,7 @@ func _init() -> void:
 	var display_rows: Array[Control] = [
 		_choice_row("display/resolution", [["auto", "Match monitor"], ["1080p", "1080p"], ["1440p", "1440p"], ["2160p", "4K"]]),
 		_choice_row("display/window_mode", [["windowed", "Windowed"], ["borderless", "Windowed full screen"], ["exclusive", "Exclusive full screen"]]),
+		_choice_row("graphics/cinematic_bars", [[true, "On"], [false, "Off"]]),
 	]
 	left.add_child(_group("DISPLAY", display_rows))
 	var aa_rows: Array[Control] = [
@@ -102,6 +105,8 @@ func _init() -> void:
 	left.add_child(_group("POST-PROCESSING", post_rows))
 	var base_rows: Array[Control] = [_choice_row("graphics/quality", [["high", "High"], ["medium", "Medium"], ["low", "Low"]]), _base_grid()]
 	left.add_child(_group("BASE QUALITY", base_rows))
+	var vfx_rows: Array[Control] = [_choice_row("graphics/vfx", [[true, "On"], [false, "Off"]])]
+	left.add_child(_group("SPELL AND ATTACK EFFECTS", vfx_rows))
 	left.add_child(_summary_card())
 	var reset := Screen.button("Reset graphics settings", &"FlatButton", _reset_all)
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -531,6 +536,17 @@ func _refresh(animate: bool = true) -> void:
 		"low": "Every effect dialled back a lot; the costliest ones are off.", "off": "No post-processing at all."}[String(p["post"])])
 	_captions["graphics/quality"].text = String({"high": "Full shadows, textures and detail.",
 		"medium": "About 30 % lighter than High.", "low": "About 30 % lighter again: for laptops and older PCs."}[String(p["quality"])])
+	_captions["graphics/vfx"].text = "Spells, attacks and blasts play their effects." if bool(Settings.get_value("graphics/vfx")) \
+		else "Off: rolls and results still show, without the fireworks."
+	var band := CinematicView.band_rect(monitor)
+	if not bool(Settings.get_value("graphics/cinematic_bars")):
+		_captions["graphics/cinematic_bars"].text = "Off: the 3D table fills the screen."
+	elif band.size == monitor:
+		_captions["graphics/cinematic_bars"].text = "Your screen is already 21:9 or wider, so there are no bars."
+	else:
+		var sharper := roundi((minf(CinematicView.render_gain(monitor, band.size), 1.0 / maxf(float(p["render_scale"]), 0.01)) - 1.0) * 100.0)
+		_captions["graphics/cinematic_bars"].text = ("A 2:1 widescreen band; the pixels the bars save make the table %d %% sharper." % sharper) \
+			if sharper > 0 else "A 2:1 widescreen band. The table already draws at full resolution, so it simply costs less."
 	_refresh_effects(p)
 	_refresh_base(p)
 	_refresh_summary(p, monitor)

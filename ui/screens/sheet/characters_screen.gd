@@ -1,35 +1,64 @@
 class_name CharactersScreen
 extends Screen
-## Route "characters": every character this seat can see, with their vital numbers live.
-## - The DM sees the whole party (HP, AC, conditions, who plays them, what waits for approval) and opens any
-##   sheet in DM mode, where every field is editable.
-## - A player sees their own characters and the unclaimed starters ("Play this character").
-## - Away from a table it's this PC's own characters (kept in user://characters/).
-## The party's starters (content/characters/party/) can be added from here, a new one built, or a Lantern
-## character file imported.
+## Route "characters": the party screen. A card per hero (up to six at a table, every character of yours away
+## from one) with portrait, name, class and level, HP, AC, passive Perception, conditions and exhaustion,
+## and the XP bar, all live. The DM ticks heroes (or none, for everyone) to award XP with a reason, grant a
+## milestone level or call a rest, sees who's ready to level, and opens any sheet. Players see the whole
+## party and open their own sheet to edit it (others' read-only), or claim a free hero.
+## "+ Add a hero" builds a new one, adds one of the party's starters, or imports a character file.
 
 var link: SheetLink
-var _list: VBoxContainer
+var _grid: GridContainer
+var _cards: Dictionary = {}     # id -> SheetPartyCard
+var _selected: Dictionary = {}  # id -> true
+var _add_card: Control
+var _award: Button
+var _grant: Button
+var _rest: MenuButton
+var _sel_label: Label
+var _mode_pick: OptionButton
+var _mode_label: Label
+var _count: Label
+var _scroll: ScrollContainer
+var _pending := false
+var _first := true
 
 
 func on_enter() -> void:
 	link = params.get("link") as SheetLink if params.get("link") is SheetLink else HeroLinks.current()
-	var title := "The party" if link.is_dm() and Store.is_open() else "Characters"
+	add_child(SheetBackdrop.new())
+	var at_table := Store.is_open()
+	var title := "The party" if at_table or link.is_dm() else "Characters"
 	var column := layout_with_bar(title)
+	(column.get_child(0) as PanelContainer).add_theme_stylebox_override("panel", _bar_box())
 	bar_row.add_child(Screen.button("Import", &"FlatButton", _import))
 	bar_row.add_child(Screen.button("New character", &"PrimaryButton", func() -> void: Bus.go(&"builder", {"link": link})))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
 	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side: String in ["left", "right", "top", "bottom"]:
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "right"]:
 		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_5)
-	scroll.add_child(margin)
-	_list = SheetKit.vbox(UiTokens.SPACE_3)
-	margin.add_child(_list)
+	margin.add_theme_constant_override("margin_top", UiTokens.SPACE_3)
+	margin.add_theme_constant_override("margin_bottom", UiTokens.SPACE_4)
+	column.add_child(margin)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	margin.add_child(body)
+	body.add_child(_toolbar())
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(_scroll)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", UiTokens.SPACE_4)
+	_scroll.add_child(inner)
+	_grid = GridContainer.new()
+	_grid.add_theme_constant_override("h_separation", UiTokens.SPACE_4)
+	_grid.add_theme_constant_override("v_separation", UiTokens.SPACE_4)
+	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_child(_grid)
 	link.changed.connect(_on_changed)
+	resized.connect(_layout)
 	_fill()
 
 
@@ -38,112 +67,275 @@ func on_resume() -> void:
 
 
 func on_exit() -> void:
-	if link.changed.is_connected(_on_changed):
+	if link != null and link.changed.is_connected(_on_changed):
 		link.changed.disconnect(_on_changed)
 
 
+func _bar_box() -> StyleBoxFlat:
+	var sb := ThemeFactory.box(Color(UiTokens.LEATHER, 0.92), Color(SheetStyle.BRASS, 0.6), 0, 0, UiTokens.SPACE_5, UiTokens.SPACE_2)
+	sb.border_width_bottom = 1
+	sb.shadow_color = Color(0, 0, 0, 0.4)
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2(0, 3)
+	return sb
+
+
+func _toolbar() -> Control:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	var head := VBoxContainer.new()
+	head.add_theme_constant_override("separation", -2)
+	head.add_child(SheetStyle.banner("Heroes at the table" if Store.is_open() else ("Your heroes" if not link.is_dm() else "The party"), UiTokens.SIZE_SMALL))
+	_count = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.faint())
+	head.add_child(_count)
+	bar.add_child(head)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(gap)
+	_mode_label = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.muted())
+	bar.add_child(_mode_label)
+	if not link.is_dm():
+		return bar
+	_mode_pick = OptionButton.new()
+	_mode_pick.add_item("Levels by XP")
+	_mode_pick.add_item("Levels by milestone")
+	_mode_pick.tooltip_text = "How this table levels up: XP from your awards (2014 table), or milestones you grant."
+	_mode_pick.item_selected.connect(func(i: int) -> void: SheetCore.set_levelling(link, "milestone" if i == 1 else "xp"))
+	bar.add_child(_mode_pick)
+	_sel_label = SheetStyle.label("", UiTokens.SIZE_CAPTION, SheetStyle.muted())
+	bar.add_child(_sel_label)
+	var all := Button.new()
+	all.text = "Select all"
+	SheetStyle.quiet_button(all)
+	all.pressed.connect(func() -> void: _select_all(true))
+	bar.add_child(all)
+	var none := Button.new()
+	none.text = "Clear"
+	SheetStyle.quiet_button(none)
+	none.pressed.connect(func() -> void: _select_all(false))
+	bar.add_child(none)
+	_rest = MenuButton.new()
+	_rest.text = "Rest ▾"
+	_rest.flat = false
+	SheetStyle.quiet_button(_rest)
+	_rest.tooltip_text = "A short or long rest for the selected heroes (or everyone)."
+	_rest.get_popup().add_item("Short rest")
+	_rest.get_popup().add_item("Long rest")
+	_rest.get_popup().index_pressed.connect(func(i: int) -> void: _group_rest("short_rest" if i == 0 else "long_rest"))
+	bar.add_child(_rest)
+	_grant = Button.new()
+	_grant.text = "Grant a level"
+	SheetStyle.quiet_button(_grant, UiTokens.GOLD)
+	_grant.tooltip_text = "Milestone levelling: the selected heroes (or everyone) may level up once."
+	_grant.pressed.connect(func() -> void:
+		var r := SheetCore.grant_level(link, _targets())
+		if r.ok:
+			Bus.toast("Granted a level: %s." % _names(_targets()), Bus.SUCCESS, "Undo", link.undo))
+	bar.add_child(_grant)
+	_award = Button.new()
+	_award.text = "Award XP…"
+	_award.theme_type_variation = &"PrimaryButton"
+	_award.custom_minimum_size.y = UiTokens.TARGET_MIN
+	_award.tooltip_text = "Give XP to the selected heroes (or everyone), with a reason for their award history."
+	_award.pressed.connect(open_award)
+	bar.add_child(_award)
+	return bar
+
+
+## The DM's XP award for the selection (everyone when nothing is selected).
+func open_award() -> XpAwardDialog:
+	var dlg := XpAwardDialog.new()
+	dlg.setup(link, _selected_ids())
+	dlg.open()
+	return dlg
+
+
+func _selected_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k: Variant in _selected:
+		if _cards.has(k):
+			out.append(String(k))
+	return out
+
+
+func _targets() -> Array[String]:
+	var ids := _selected_ids()
+	return ids if not ids.is_empty() else SheetCore.ids_of(_heroes())
+
+
+func _names(ids: Array[String]) -> String:
+	var out: Array[String] = []
+	for i: String in ids:
+		out.append(CharacterOps.name_of(link.record(i)))
+	return ", ".join(out)
+
+
+func _select_all(on: bool) -> void:
+	for k: Variant in _cards:
+		(_cards[k] as SheetPartyCard).select.button_pressed = on
+	_update_toolbar()
+
+
+func _group_rest(kind: String) -> void:
+	var ids := _targets()
+	var r := link.send(SheetCore.GROUP_REST, {"ids": ids, "kind": kind})
+	if r.ok:
+		Bus.toast("%s for %s." % ["Short rest" if kind == "short_rest" else "Long rest", _names(ids)], Bus.SUCCESS, "Undo", link.undo)
+
+
 func _on_changed(path: String) -> void:
-	if path.begins_with("heroes"):
-		_fill.call_deferred()
+	if path.begins_with("heroes") or path.is_empty():
+		if not _pending:
+			_pending = true
+			_fill.call_deferred()
+
+
+func _heroes() -> Array[Dictionary]:
+	var limit := 6 if Store.is_open() else 99
+	return SheetCore.party(link, limit)
 
 
 func _fill() -> void:
-	if _list == null:
+	_pending = false
+	if _grid == null:
 		return
-	for c in _list.get_children():
-		c.queue_free()
-	var all := CharacterModule.characters(link.state())
-	var mine: Array[Dictionary] = []
-	var others: Array[Dictionary] = []
-	for r: Dictionary in all:
-		var owner := String(CharacterData.read(r, "meta/owner", ""))
-		if link.is_dm() or owner == link.actor:
-			mine.append(r)
-		elif owner.is_empty():
-			others.append(r)
-	var head := SheetKit.section("Every character at the table" if link.is_dm() and Store.is_open() else "Your characters",
-		"%d" % mine.size())
-	_list.add_child(SheetKit.card_of(head))
-	if mine.is_empty():
-		head.add_child(SheetKit.label("No characters yet. Build a new one, or start from one of the party's starters below.", &"Muted", true))
-	for r: Dictionary in mine:
-		head.add_child(_row(r))
-	if not others.is_empty():
-		var free := SheetKit.section("Free to play", "claim one to make it yours")
-		for r: Dictionary in others:
-			free.add_child(_row(r))
-		_list.add_child(SheetKit.card_of(free))
-	var st := SheetKit.section("The party's starter characters", "only what's known is filled in")
+	var heroes := _heroes()
+	var keep: Dictionary = {}
+	var fresh: Array[Control] = []
+	for r: Dictionary in heroes:
+		var cid := String(r["id"])
+		keep[cid] = true
+		var card: SheetPartyCard = _cards.get(cid) as SheetPartyCard
+		if card == null:
+			card = SheetPartyCard.new(cid)
+			card.open_requested.connect(func(c: String) -> void: Bus.go(&"sheet", {"id": c, "link": link, "back_label": "Party" if Store.is_open() or link.is_dm() else "Characters"}))
+			card.selected_changed.connect(func(c: String, on: bool) -> void:
+				if on:
+					_selected[c] = true
+				else:
+					_selected.erase(c)
+				_update_toolbar())
+			card.claim_requested.connect(func(c: String) -> void: link.send(CharacterModule.CLAIM, {"id": c}))
+			_grid.add_child(card)
+			_cards[cid] = card
+			fresh.append(card)
+		card.show_record(r, link)
+	for k: Variant in _cards.keys():
+		if not keep.has(k):
+			(_cards[k] as Control).queue_free()
+			_cards.erase(k)
+			_selected.erase(k)
+	var i := 0
+	for r: Dictionary in heroes:
+		_grid.move_child(_cards[String(r["id"])] as Control, i)
+		i += 1
+	if _add_card == null and (link.is_dm() or not Store.is_open()):
+		_add_card = _adder()
+		_grid.add_child(_add_card)
+	if _add_card != null:
+		_grid.move_child(_add_card, -1)
+		_add_card.visible = heroes.size() < 6 or not Store.is_open()
+	var ready := 0
+	for r: Dictionary in heroes:
+		if bool(SheetCore.progress(link, r)["ready"]):
+			ready += 1
+	_count.text = "%d hero%s%s" % [heroes.size(), "" if heroes.size() == 1 else "es", (" · %d ready to level up" % ready) if ready > 0 else ""]
+	var mode := SheetCore.levelling(link)
+	if _mode_pick != null:
+		_mode_pick.select(1 if mode == "milestone" else 0)
+		_mode_label.visible = false
+	else:
+		_mode_label.text = "This table levels by %s" % ("milestones" if mode == "milestone" else "XP")
+	_update_toolbar()
+	_layout()
+	if _first:
+		_first = false
+		var all: Array[Control] = []
+		for r: Dictionary in heroes:
+			all.append(_cards[String(r["id"])] as Control)
+		if _add_card != null:
+			all.append(_add_card)
+		_reveal.call_deferred(all)
+
+
+func _reveal(items: Array[Control]) -> void:
+	SheetFx.reveal(items, 0.05, 0.06)
+
+
+func _update_toolbar() -> void:
+	if _award == null:
+		return
+	var n := _selected_ids().size()
+	_sel_label.text = ("%d selected" % n) if n > 0 else "none selected: everyone"
+	_award.text = "Award XP to %d…" % n if n > 0 else "Award XP…"
+	_grant.visible = SheetCore.levelling(link) == "milestone"
+	_rest.text = "Rest (%d) ▾" % n if n > 0 else "Rest ▾"
+
+
+## Cards per row from the width: 390 px or more each, rows balanced (six heroes: 3 + 3, or one row of six
+## on a wide screen).
+func _layout() -> void:
+	if _grid == null:
+		return
+	var n := 0
+	for c in _grid.get_children():
+		if (c as Control).visible:
+			n += 1
+	var w := maxf(_scroll.size.x if _scroll != null and _scroll.size.x > 0.0 else size.x - 48.0, 400.0)
+	var per := clampi(int(w / 390.0), 1, maxi(1, n))
+	var rows := int(ceil(float(n) / per))
+	per = int(ceil(float(n) / maxi(1, rows)))
+	_grid.columns = maxi(1, per)
+
+
+## "+ Add a hero": build one, add a party starter, or import a file.
+func _adder() -> Control:
+	var p := PanelContainer.new()
+	var sb := ThemeFactory.box(Color(SheetStyle.VELLUM, 0.45), Color(SheetStyle.BRASS_DIM, 0.8), UiTokens.RADIUS_M + 2, 1, UiTokens.SPACE_4, UiTokens.SPACE_4)
+	var hv := ThemeFactory.box(Color(SheetStyle.VELLUM, 0.7), Color(SheetStyle.gold(), 0.8), UiTokens.RADIUS_M + 2, 1, UiTokens.SPACE_4, UiTokens.SPACE_4)
+	SheetFx.hover_card(p, sb, hv)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	p.add_child(col)
+	var plus := SheetStyle.number_label("+", 40, Color(SheetStyle.gold(), 0.8))
+	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(plus)
+	var t := SheetStyle.banner("Add a hero", UiTokens.SIZE_SMALL)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+	var hint := SheetStyle.label("A table seats six. Build one, start from the party's starters, or import a file.", UiTokens.SIZE_CAPTION, SheetStyle.faint(), true)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(hint)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	var nb := Button.new()
+	nb.text = "New"
+	SheetStyle.quiet_button(nb, UiTokens.GOLD)
+	nb.pressed.connect(func() -> void: Bus.go(&"builder", {"link": link}))
+	row.add_child(nb)
+	var st := MenuButton.new()
+	st.text = "Starter ▾"
+	st.flat = false
+	SheetStyle.quiet_button(st)
+	st.tooltip_text = "The party's starter characters: only what's known is filled in."
+	var ids: Array[String] = []
 	for s: Dictionary in CharacterIO.starters():
-		var row := SheetKit.hbox(UiTokens.SPACE_3)
-		var loaded := CharacterIO.load_starter(String(s["id"]))
-		var preview: Dictionary = loaded.value if loaded.ok else {}
-		row.add_child(SheetKit.monogram(String(s["name"]), 40))
-		var info := SheetKit.vbox(0)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(SheetKit.label(String(s["name"])))
-		info.add_child(SheetKit.label(CharacterIO.summary_line(preview) + "  ·  to fill in: %d" % CharacterData.todo(CharacterData.normalize(preview)).size(), &"Caption"))
-		row.add_child(info)
-		var sid := String(s["id"])
-		row.add_child(SheetKit.button("Add to the table" if link.is_dm() and Store.is_open() else "Use this starter", func() -> void: _add_starter(sid)))
-		st.add_child(row)
-	_list.add_child(SheetKit.card_of(st))
-
-
-func _row(r: Dictionary) -> Control:
-	var id := String(r["id"])
-	var d := RulesAdapter.derive(r["sheet"])
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", ThemeFactory.box(UiTokens.SURFACE_SUNKEN, UiTokens.BORDER, UiTokens.RADIUS_M, 1, UiTokens.SPACE_3, UiTokens.SPACE_2))
-	var row := SheetKit.hbox(UiTokens.SPACE_3)
-	panel.add_child(row)
-	row.add_child(SheetKit.portrait(r, 48))
-	var info := SheetKit.vbox(0)
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var top := SheetKit.hbox()
-	top.add_child(SheetKit.label(CharacterOps.name_of(r), &"H3"))
-	var status := String(CharacterData.read(r, "meta/status", "draft"))
-	if status != "approved":
-		top.add_child(SheetKit.chip(CharacterData.status_label(status), UiTokens.INFO))
-	var todo := CharacterData.todo(r)
-	if not todo.is_empty():
-		top.add_child(SheetKit.chip("%d to fill in" % todo.size(), UiTokens.GOLD))
-	var pilot := link.pilot_of(r)
-	if pilot == "dm":
-		top.add_child(SheetKit.chip("Piloted by the DM", UiTokens.ACCENT, "Their player is away: the DM plays this hero until they're back."))
-	elif not pilot.is_empty():
-		top.add_child(SheetKit.chip("Stand-in: %s" % pilot, UiTokens.PLAYER))
-	var pending: Array = CharacterData.read(r, "meta/pending", [])
-	if not pending.is_empty():
-		top.add_child(SheetKit.chip("%d waiting for you" % pending.size() if link.is_dm() else "%d waiting for the DM" % pending.size(), UiTokens.WARNING))
-	info.add_child(top)
-	var owner := String(CharacterData.read(r, "meta/owner", ""))
-	info.add_child(SheetKit.label(CharacterIO.summary_line(r) + (("  ·  played by %s" % owner) if link.is_dm() and not owner.is_empty() else ""), &"Caption"))
-	var conds := SheetKit.hbox(UiTokens.SPACE_1)
-	for cv: Variant in CharacterData.read(r, "sheet/conditions", []):
-		conds.add_child(SheetKit.chip(String((cv as Dictionary).get("id", "")).capitalize(), UiTokens.WARNING))
-	info.add_child(conds)
-	row.add_child(info)
-	var mx := CharacterOps.hp_max(d)
-	var cur := CharacterOps.hp_current(r, d)
-	var hp := SheetKit.vbox(2)
-	hp.custom_minimum_size.x = 150
-	hp.add_child(SheetKit.label("HP %d / %d%s" % [cur, mx, (" +%d" % CharacterOps.hp_temp(r)) if CharacterOps.hp_temp(r) > 0 else ""]))
-	hp.add_child(SheetKit.bar(float(cur) / maxf(1, mx), SheetKit.hp_color(cur, mx), 8))
-	row.add_child(hp)
-	var ac := SheetKit.vbox(0)
-	ac.add_child(SheetKit.caption("AC"))
-	var acl := SheetKit.label(str(SheetKit.breakdown_of(d.get("ac")).total()), &"H3")
-	acl.tooltip_text = SheetKit.breakdown_of(d.get("ac")).explain()
-	acl.mouse_filter = Control.MOUSE_FILTER_STOP
-	ac.add_child(acl)
-	row.add_child(ac)
-	if link.is_dm() and status == "pending":
-		row.add_child(SheetKit.button("Approve", func() -> void: link.send(CharacterModule.REVIEW, {"id": id, "approve": true})))
-	if not link.is_dm() and owner.is_empty() and Store.is_open():
-		row.add_child(SheetKit.button("Play this character", func() -> void: link.send(CharacterModule.CLAIM, {"id": id}), &"PrimaryButton"))
-	row.add_child(SheetKit.button("Open sheet", func() -> void: Bus.go(&"sheet", {"id": id, "link": link}), &"PrimaryButton" if owner == link.actor or link.is_dm() else &""))
-	return panel
+		st.get_popup().add_item(String(s["name"]))
+		ids.append(String(s["id"]))
+	st.get_popup().index_pressed.connect(func(i: int) -> void:
+		if i >= 0 and i < ids.size():
+			_add_starter(ids[i]))
+	row.add_child(st)
+	var ib := Button.new()
+	ib.text = "Import"
+	SheetStyle.quiet_button(ib)
+	ib.pressed.connect(_import)
+	row.add_child(ib)
+	col.add_child(row)
+	return p
 
 
 func _add_starter(starter_id: String) -> void:

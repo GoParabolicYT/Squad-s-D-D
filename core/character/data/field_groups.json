@@ -24,14 +24,24 @@
     },
     {
       "id": "class",
-      "label": "classes, levels and XP",
+      "label": "classes and levels",
       "paths": [
         "sheet/classes",
         "sheet/choices",
         "sheet/features",
-        "sheet/feats",
-        "sheet/xp"
+        "sheet/feats"
       ]
+    },
+    {
+      "id": "xp",
+      "label": "experience points",
+      "paths": [
+        "sheet/xp",
+        "sheet/xp_log",
+        "meta/level_grants",
+        "meta/level_grant_log"
+      ],
+      "dm_only": true
     },
     {
       "id": "proficiencies",
@@ -133,6 +143,13 @@
       ],
       "dm_only": true,
       "private": "dm"
+    },
+    {
+      "id": "review",
+      "label": "values still to confirm",
+      "paths": [
+        "meta/unconfirmed"
+      ]
     },
     {
       "id": "admin",

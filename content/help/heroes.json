@@ -1,0 +1,2524 @@
+{
+  "about": "Help topics: heroes (the character sheet, rolling from it, inventory, spells, rests, levels and XP, the character builder, the compendium and homebrew). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+  "topics": [
+    {
+      "id": "heroes.find_my_sheet",
+      "title": "Where is my character sheet?",
+      "roles": "player",
+      "category": "Your sheet",
+      "keywords": [
+        "character sheet",
+        "my sheet",
+        "open sheet",
+        "where is my sheet",
+        "stats",
+        "my hero",
+        "char sheet",
+        "find my character",
+        "view my character"
+      ],
+      "summary": "At the table, click \"Sheet\" on the top bar; in the lobby, click \"Open my sheet\"; away from a table, Main menu ▸ Characters ▸ \"Open sheet\".",
+      "steps": [
+        "At the table, look at the top bar and click \"Sheet\" (next to \"Turns\" and \"World\").",
+        "In the lobby, pick your hero's card first, then click \"Open my sheet\".",
+        "Away from a table, open Main menu ▸ \"Characters\" and click \"Open sheet\" on your hero's card.",
+        "Press \"← Table\" (or Esc) on the sheet to go back."
+      ],
+      "where": "Table ▸ top bar ▸ Sheet",
+      "show_me": {
+        "screen": "",
+        "control": "Sheet"
+      },
+      "tip": "If it says \"You haven't got a hero yet\", the DM still has to give you one in the lobby.",
+      "status": "ready",
+      "see_also": [
+        "heroes.sheet_tabs",
+        "heroes.player_hud"
+      ]
+    },
+    {
+      "id": "heroes.sheet_tabs",
+      "title": "What's on each tab of the sheet",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "tabs",
+        "sheet layout",
+        "overview",
+        "combat tab",
+        "spells tab",
+        "inventory tab",
+        "features",
+        "notes",
+        "xp & level",
+        "where is"
+      ],
+      "summary": "Under the header are seven tabs: Overview, Combat, Spells, Inventory, Features, Notes and XP & Level; hover a tab for what it holds.",
+      "steps": [
+        "\"Overview\": abilities, saves, skills, senses, conditions, hit dice, slots and limited uses.",
+        "\"Combat\": attacks, hit points, armour class, death saves and the In combat actions.",
+        "\"Spells\": save DC, spell attack, slots to tick off and your spell list. \"Inventory\": items, coins, stash.",
+        "\"Features\": class features, race traits, background, feats, proficiencies and languages.",
+        "\"Notes\": details, backstory, private and party notes, history. \"XP & Level\": experience and levelling."
+      ],
+      "where": "Character sheet ▸ tabs under the header",
+      "status": "ready",
+      "see_also": [
+        "heroes.sheet_header",
+        "heroes.find_my_sheet"
+      ]
+    },
+    {
+      "id": "heroes.sheet_header",
+      "title": "Read the top of the sheet (HP, AC, Init, Speed, Prof, Passive)",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "header",
+        "hit points",
+        "ac",
+        "init",
+        "speed",
+        "prof",
+        "passive",
+        "armor class",
+        "top of sheet",
+        "numbers"
+      ],
+      "summary": "The header shows your portrait, name, level and class, the XP bar, hit points with quick buttons, the AC, Init, Speed, Prof and Passive tiles, and Rest, Level up and Inspiration.",
+      "steps": [
+        "Name, level, race and class sit beside the portrait; coloured chips show conditions and status.",
+        "The gold bar is your XP; click it to open the \"XP & Level\" tab.",
+        "\"Hit points\" shows current / maximum; the box and \"− Damage\", \"+ Heal\", \"Temp\" change them.",
+        "Tiles: \"AC\", \"Init\" (click to roll), \"Speed\", \"Prof\" (proficiency bonus), \"Passive\" (Perception).",
+        "On the right: \"Rest…\", \"Level up\" (once you're ready) and \"☆ Inspiration\". Hover anything to learn more."
+      ],
+      "where": "Character sheet ▸ header",
+      "status": "ready",
+      "see_also": [
+        "heroes.hover_breakdown",
+        "heroes.change_hp"
+      ]
+    },
+    {
+      "id": "heroes.change_hp",
+      "title": "How do I change my HP (take damage or heal)?",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "hp",
+        "hit points",
+        "damage",
+        "heal",
+        "take damage",
+        "lose hp",
+        "health",
+        "hurt",
+        "change hp",
+        "healing"
+      ],
+      "summary": "Type the amount in the small box under Hit points on the sheet's header, then click \"− Damage\" or \"+ Heal\".",
+      "steps": [
+        "Open your sheet (the \"Sheet\" button on the table's top bar).",
+        "In the header under \"Hit points\", click the small number box and type the amount (e.g. 7).",
+        "Click \"− Damage\" to lose that many (temporary HP go first) or \"+ Heal\" to gain them, up to your maximum.",
+        "A message says what changed, with \"Undo\" if you made a mistake."
+      ],
+      "where": "Character sheet ▸ header ▸ Hit points",
+      "show_me": {
+        "screen": "",
+        "control": "HpDmg"
+      },
+      "tip": "If the box is empty you'll see \"Type how many hit points first\".",
+      "status": "ready",
+      "see_also": [
+        "heroes.damage_with_type",
+        "heroes.temp_hp",
+        "heroes.death_saves"
+      ]
+    },
+    {
+      "id": "heroes.damage_with_type",
+      "title": "Take damage of a type (fire, poison…) or set exact HP",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "damage type",
+        "resistance",
+        "immunity",
+        "vulnerability",
+        "fire damage",
+        "set hp",
+        "current hp",
+        "exact hp",
+        "halve damage"
+      ],
+      "summary": "On the Combat tab's Hit points card, pick the damage type before clicking \"Damage\" so resistances apply, or click \"Current\" to type an exact number.",
+      "steps": [
+        "Open the sheet's \"Combat\" tab and find the \"Hit points\" card.",
+        "Type the amount, choose the damage type in the list beside it, then click \"Damage\".",
+        "Resistances, immunities and vulnerabilities apply by themselves; temporary HP go first.",
+        "To fix the number directly, click the value next to \"Current\" and type it (0 to your maximum)."
+      ],
+      "where": "Character sheet ▸ Combat ▸ Hit points",
+      "tip": "When you're concentrating, the damage message tells you the Concentration save DC.",
+      "status": "ready",
+      "see_also": [
+        "heroes.change_hp",
+        "heroes.concentration"
+      ]
+    },
+    {
+      "id": "heroes.temp_hp",
+      "title": "Add temporary hit points",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "temp hp",
+        "temporary hit points",
+        "thp",
+        "false life",
+        "shield hp",
+        "extra hp",
+        "buffer"
+      ],
+      "summary": "Type the amount in the header's box and click \"Temp\"; temporary HP don't stack, the higher amount wins.",
+      "steps": [
+        "Open your sheet; in the header under \"Hit points\", type the amount in the small box.",
+        "Click \"Temp\". The header shows \"+N temp\" beside your hit points.",
+        "Damage takes temporary HP first. A second, smaller amount does nothing: the higher one wins.",
+        "On the \"Combat\" tab the same is under \"Hit points\" ▸ \"Temp HP\"."
+      ],
+      "where": "Character sheet ▸ header ▸ Hit points ▸ Temp",
+      "show_me": {
+        "screen": "",
+        "control": "HpTemp"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.change_hp"
+      ]
+    },
+    {
+      "id": "heroes.death_saves",
+      "title": "Roll a death saving throw at 0 HP",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "death save",
+        "death saving throw",
+        "dying",
+        "0 hp",
+        "unconscious",
+        "down",
+        "stabilize",
+        "knocked out"
+      ],
+      "summary": "At 0 hit points the \"Hit dice & death saves\" card shows \"Roll a death save\": click it each turn; 10 or more is a success.",
+      "steps": [
+        "In a fight, the death save shows under your hero bar at the bottom: click \"Answer\" and roll it there.",
+        "Outside a fight, open your sheet's \"Hit dice & death saves\" card and click \"Roll a death save\".",
+        "Green pips are successes (three and you're stable), red pips failures (three and the hero dies).",
+        "Healing brings you back. Only the DM can click the pips by hand to correct them."
+      ],
+      "where": "Table ▸ hero bar ▸ Answer, or Character sheet ▸ Hit dice & death saves",
+      "tip": "If the pips don't change after a roll from the sheet, tell the DM: they can set them on your sheet.",
+      "status": "ready",
+      "see_also": [
+        "heroes.player_hud",
+        "heroes.change_hp"
+      ]
+    },
+    {
+      "id": "heroes.inspiration",
+      "title": "Get or spend Inspiration",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "inspiration",
+        "inspired",
+        "advantage token",
+        "dm grants inspiration",
+        "spend inspiration",
+        "star",
+        "hero point"
+      ],
+      "summary": "The DM grants Inspiration with \"☆ Inspiration\" on your sheet's header; you spend it by clicking \"★ Inspired\".",
+      "steps": [
+        "DM: open the hero's sheet and click \"☆ Inspiration\" in the header. It turns into \"★ Inspired\".",
+        "Player: a gold \"★ Inspired\" chip appears under your name.",
+        "To spend it for advantage on one roll, click \"★ Inspired\"; it goes back to \"☆ Inspiration\".",
+        "Roll the advantaged roll with a right-click on the number ▸ \"Roll with advantage\"."
+      ],
+      "where": "Character sheet ▸ header ▸ Inspiration",
+      "tip": "Players can't give themselves Inspiration: the button stays greyed until the DM grants it.",
+      "status": "ready",
+      "see_also": [
+        "heroes.roll_advantage"
+      ]
+    },
+    {
+      "id": "heroes.attack_with_weapon",
+      "title": "Attack with my weapon from the sheet",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "attack",
+        "to hit",
+        "weapon attack",
+        "roll damage",
+        "sword",
+        "bow",
+        "attack roll",
+        "hit",
+        "damage roll"
+      ],
+      "summary": "On the Combat tab's Attacks card, click the to-hit number to roll the attack, then click the damage to roll damage.",
+      "steps": [
+        "Equip the weapon first: \"Inventory\" ▸ \"Items\" ▸ \"Equip\".",
+        "Open the \"Combat\" tab; the \"Attacks\" card lists each equipped weapon.",
+        "Click the to-hit number (like +5) to roll the attack. Hover it to see how it adds up.",
+        "Click the damage (like 1d8+3 slashing) to roll the damage."
+      ],
+      "where": "Character sheet ▸ Combat ▸ Attacks",
+      "tip": "The card says \"Equip a weapon on the Inventory tab to see its attack here\" when nothing is equipped.",
+      "status": "ready",
+      "see_also": [
+        "heroes.equip_weapon",
+        "heroes.roll_from_sheet"
+      ]
+    },
+    {
+      "id": "heroes.limited_uses",
+      "title": "Track limited uses (rage, ki, channel divinity…)",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "limited uses",
+        "resources",
+        "rage",
+        "ki",
+        "channel divinity",
+        "second wind",
+        "uses per rest",
+        "pips",
+        "lay on hands",
+        "charges"
+      ],
+      "summary": "Your class's limited-use features show as pips on the Overview's Resources card and the Combat tab's Limited uses card: click a pip to use or restore it.",
+      "steps": [
+        "Open the sheet's \"Overview\" (card \"Resources\") or \"Combat\" (card \"Limited uses\").",
+        "Click a pip to use one; click a used pip to get it back. Hover the name to see when it comes back.",
+        "Big pools (like Lay on Hands) show a number with \"−5\", \"−1\" and \"+1\" instead.",
+        "Short and long rests restore what they should by themselves."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Resources",
+      "status": "ready",
+      "see_also": [
+        "heroes.short_rest",
+        "heroes.spell_slots"
+      ]
+    },
+    {
+      "id": "heroes.conditions",
+      "title": "Add or remove a condition (poisoned, prone…) and exhaustion",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "condition",
+        "poisoned",
+        "prone",
+        "frightened",
+        "exhaustion",
+        "remove condition",
+        "status effect",
+        "charmed",
+        "stunned"
+      ],
+      "summary": "On the Overview's \"Conditions & exhaustion\" card, pick from \"Add a condition…\"; click a condition's chip to remove it; click a step to set exhaustion.",
+      "steps": [
+        "Open your sheet's \"Overview\" tab and find \"Conditions & exhaustion\".",
+        "Choose one from \"Add a condition…\". Hover a name in the list to read what it does.",
+        "Click a condition's chip (it shows \"×\") to remove it.",
+        "Under \"Exhaustion\", click a number to set the level; click the current one to lower it."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Conditions & exhaustion",
+      "tip": "Exhaustion 6 is death, so Lantern asks first. A long rest with food and drink removes one level.",
+      "status": "ready",
+      "see_also": [
+        "heroes.look_up_rules"
+      ]
+    },
+    {
+      "id": "heroes.who_can_edit",
+      "title": "Who can change my sheet?",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "who can edit",
+        "permissions",
+        "edit sheet",
+        "dm edit",
+        "can the dm change",
+        "my own sheet",
+        "locked",
+        "rights",
+        "allowed"
+      ],
+      "summary": "The DM can change every hero; a player can change their own hero (not XP), and only look at other players' heroes.",
+      "steps": [
+        "Your own hero: edit numbers, items, spells and notes; every change goes in its history.",
+        "XP and DM overrides are the DM's alone; the DM awards XP and can fix any number.",
+        "Another player's hero opens with a \"Read only\" chip: you can look, but not change or roll.",
+        "At tables where the DM approves changes, yours wait in a \"Waiting for the DM\" card on the sheet."
+      ],
+      "where": "Character sheet",
+      "status": "ready",
+      "see_also": [
+        "heroes.cant_edit_sheet",
+        "heroes.history",
+        "heroes.dm_override"
+      ]
+    },
+    {
+      "id": "heroes.cant_edit_sheet",
+      "title": "I can't change my sheet (read only, greyed out)",
+      "roles": "player",
+      "category": "Your sheet",
+      "keywords": [
+        "can't edit",
+        "read only",
+        "greyed out",
+        "locked",
+        "not allowed",
+        "won't change",
+        "buttons disabled",
+        "piloted by the dm",
+        "stand-in"
+      ],
+      "summary": "You're looking at another player's hero, the DM or a stand-in is playing your hero right now, the DM locked that part, or you're watching as a spectator.",
+      "steps": [
+        "\"Read only\" chip: that's another player's hero. Open your own from the table's \"Sheet\" button.",
+        "\"Piloted by the DM\" or \"Stand-in: …\": someone plays your hero while you're away; you get it back when you're here.",
+        "A lock badge on a card: the DM locked it; hover the badge for the reason.",
+        "Spectators can look but can't change characters. Ask the DM for a seat."
+      ],
+      "where": "Character sheet ▸ chips under the name",
+      "status": "ready",
+      "see_also": [
+        "heroes.who_can_edit",
+        "heroes.find_my_sheet"
+      ]
+    },
+    {
+      "id": "heroes.undo_change",
+      "title": "Undo a change on my sheet",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "undo",
+        "mistake",
+        "take back",
+        "revert",
+        "oops",
+        "wrong number",
+        "ctrl z",
+        "undo last"
+      ],
+      "summary": "Click \"Undo\" on the message that appears, or \"Undo\" on the sheet's top bar, or press Ctrl+Z.",
+      "steps": [
+        "Right after a change, click \"Undo\" on the message at the bottom of the screen.",
+        "Later, click \"Undo\" on the sheet's top bar (or press Ctrl+Z): it takes back the latest change.",
+        "The \"Notes\" tab ▸ \"History\" card also has \"Undo last\".",
+        "The DM can undo anyone's change."
+      ],
+      "where": "Character sheet ▸ top bar ▸ Undo",
+      "keys": "Ctrl+Z",
+      "status": "ready",
+      "see_also": [
+        "heroes.history"
+      ]
+    },
+    {
+      "id": "heroes.history",
+      "title": "See who changed what on a sheet",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "history",
+        "audit",
+        "who changed",
+        "log",
+        "changes",
+        "what happened to my hp",
+        "before after",
+        "record"
+      ],
+      "summary": "The Notes tab's History card lists every change: who made it, what changed, before → after.",
+      "steps": [
+        "Open the sheet and click the \"Notes\" tab.",
+        "Find the \"History\" card: each line says who changed what.",
+        "Hover a line to see the values before and after.",
+        "Click \"Undo last\" to take back the latest change."
+      ],
+      "where": "Character sheet ▸ Notes ▸ History",
+      "status": "ready",
+      "see_also": [
+        "heroes.undo_change"
+      ]
+    },
+    {
+      "id": "heroes.notes",
+      "title": "Write notes, backstory and personality",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "notes",
+        "private notes",
+        "party notes",
+        "shared notes",
+        "backstory",
+        "personality",
+        "ideals",
+        "bonds",
+        "flaws",
+        "rename",
+        "share with dm",
+        "bio"
+      ],
+      "summary": "The Notes tab holds your details and backstory, \"Private notes\" (only you, unless you tick \"Let the DM read these\") and \"Party notes\" the whole table edits.",
+      "steps": [
+        "Open your sheet and click the \"Notes\" tab.",
+        "In \"Details\", click the name or a field to change it; write in the personality and backstory cards.",
+        "Type in \"Private notes\" and tick \"Let the DM read these\" if the DM may see them.",
+        "Use \"Party notes\" for things everyone should see: the whole table reads and edits them.",
+        "Text saves when you click away."
+      ],
+      "where": "Character sheet ▸ Notes",
+      "tip": "The DM also has \"DM notes on this character\", which are never sent to players.",
+      "status": "ready"
+    },
+    {
+      "id": "heroes.export_print",
+      "title": "Export or print my character",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "export",
+        "print",
+        "pdf",
+        "save file",
+        "share character",
+        "backup",
+        "download character",
+        "copy character"
+      ],
+      "summary": "On the sheet's top bar, \"Export\" saves a .lantern.json file anyone can import; \"Print view\" opens a printable page in your browser.",
+      "steps": [
+        "Open the sheet.",
+        "Click \"Export\": a message shows where the file was saved (the exports folder).",
+        "Share that file; others add it with \"Import\" on the Characters screen.",
+        "Click \"Print view\" to open the sheet in your browser, then print it from there."
+      ],
+      "where": "Character sheet ▸ top bar ▸ Export / Print view",
+      "status": "ready",
+      "see_also": [
+        "heroes.party_screen"
+      ]
+    },
+    {
+      "id": "heroes.player_hud",
+      "title": "Read my hero bar at the bottom of the table",
+      "roles": "player",
+      "category": "Your sheet",
+      "keywords": [
+        "hud",
+        "hero bar",
+        "bottom bar",
+        "my turn",
+        "your turn",
+        "action left",
+        "bonus action",
+        "reaction",
+        "movement left",
+        "answer"
+      ],
+      "summary": "The bar at the bottom of the table shows your hero's HP, AC and conditions; in a fight it shows whose turn it is and what you have left.",
+      "steps": [
+        "Look at the bottom of the table: your hero's name, HP bar, AC and conditions.",
+        "In a fight, \"Your turn!\" glows when it's yours; otherwise it names whose turn it is.",
+        "● Action, ● Bonus and ● Reaction turn into ○ once used; the feet show movement left.",
+        "When the fight asks you for a save, click \"Answer\" to roll it.",
+        "For everything else, open the full sheet with \"Sheet\" on the top bar."
+      ],
+      "where": "Table ▸ bottom of the screen",
+      "show_me": {
+        "screen": "",
+        "control": "PlayerHud"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.find_my_sheet",
+        "heroes.death_saves"
+      ]
+    },
+    {
+      "id": "heroes.dm_open_any_sheet",
+      "title": "DM: open any hero's sheet",
+      "roles": "dm",
+      "category": "Your sheet",
+      "keywords": [
+        "dm open sheet",
+        "player sheet",
+        "edit hero",
+        "view character",
+        "party sheet",
+        "catch up",
+        "check a sheet",
+        "hero sheet"
+      ],
+      "summary": "At the table, click \"Sheet\" beside a hero in the Party panel (top right); in the lobby, use a hero card's \"Edit … sheet…\".",
+      "steps": [
+        "At the table, open the \"▾ Party\" panel at the top right.",
+        "Click \"Sheet\" on the hero's row to open their sheet.",
+        "In the lobby, click a hero's card and choose \"Edit <name>'s sheet…\".",
+        "Away from a table, Main menu ▸ \"Characters\" ▸ \"Open sheet\"."
+      ],
+      "where": "Table ▸ Party (top right) ▸ Sheet",
+      "show_me": {
+        "screen": "",
+        "control": "DmTracker"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.dm_override",
+        "heroes.who_can_edit"
+      ]
+    },
+    {
+      "id": "heroes.dm_override",
+      "title": "DM: fix any number with an override",
+      "roles": "dm",
+      "category": "Your sheet",
+      "keywords": [
+        "override",
+        "dm edit",
+        "set ac",
+        "fix number",
+        "house rule",
+        "cursed",
+        "change max hp",
+        "catch up",
+        "force value"
+      ],
+      "summary": "With \"DM edit\" on, right-click a number and choose \"Set a DM override…\", type the value and a reason.",
+      "steps": [
+        "Open the hero's sheet; make sure \"DM edit\" is switched on in the top bar.",
+        "Right-click the number (a skill, save, AC, speed…) and choose \"Set a DM override…\".",
+        "Type the value and why (e.g. cursed armour), then click \"Set …\".",
+        "It's marked with a gold diamond. Right-click ▸ \"Clear the override (back to the rules)\" to remove it."
+      ],
+      "where": "Character sheet ▸ right-click a number",
+      "tip": "Switch \"DM edit\" off to see the sheet as the player does.",
+      "status": "ready",
+      "see_also": [
+        "heroes.to_confirm",
+        "heroes.ac_breakdown"
+      ]
+    },
+    {
+      "id": "heroes.to_confirm",
+      "title": "What does \"To confirm\" mean on my sheet?",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "to confirm",
+        "confirm",
+        "drafted by the dm",
+        "unconfirmed",
+        "blue chip",
+        "check values",
+        "to fill in"
+      ],
+      "summary": "The DM drafted those values for you; check them, then click \"To confirm ✓\" (or the \"N to confirm\" chip to confirm them all).",
+      "steps": [
+        "Look for \"To confirm\" chips on cards, or \"N to confirm\" under your name.",
+        "Hover to see what the DM drafted and any note.",
+        "If it's right, click \"To confirm ✓\" on the card, or the \"N to confirm\" chip to confirm everything.",
+        "If it's wrong, change the value or tell the DM."
+      ],
+      "where": "Character sheet ▸ card headers",
+      "status": "ready",
+      "see_also": [
+        "heroes.finish_draft"
+      ]
+    },
+    {
+      "id": "heroes.waiting_for_dm",
+      "title": "My change is waiting for the DM (approvals)",
+      "roles": "both",
+      "category": "Your sheet",
+      "keywords": [
+        "waiting for the dm",
+        "approval",
+        "approve",
+        "decline",
+        "pending",
+        "request",
+        "needs dm",
+        "not applied"
+      ],
+      "summary": "At tables where the DM approves changes, yours waits in a \"Waiting for the DM\" card until the DM clicks \"Approve\" or \"Decline\".",
+      "steps": [
+        "Make the change as usual; it shows in the \"Waiting for the DM\" card at the top of the sheet.",
+        "DM: open that hero's sheet and click \"Approve\" or \"Decline\" on each request.",
+        "Approved changes apply at once; declined ones are dropped.",
+        "If you see \"That request no longer fits\", decline it and ask again."
+      ],
+      "where": "Character sheet ▸ Waiting for the DM",
+      "status": "ready",
+      "see_also": [
+        "heroes.who_can_edit"
+      ]
+    },
+    {
+      "id": "heroes.roll_from_sheet",
+      "title": "Roll from my sheet (click any number)",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "roll",
+        "click to roll",
+        "dice",
+        "roll from sheet",
+        "make a check",
+        "roll dice",
+        "how to roll",
+        "everything is a button"
+      ],
+      "summary": "Every number with a pointing hand rolls when you click it: ability checks, saves, skills, initiative, attacks and damage.",
+      "steps": [
+        "Open your sheet and point at a number: a hand cursor means it rolls.",
+        "Click it. At a table it says \"Rolling … on the DM's table…\" and the result pops up.",
+        "The result also lands in the table's \"Game log\" (filter \"Rolls\").",
+        "Right-click a number for advantage or disadvantage."
+      ],
+      "where": "Character sheet ▸ any number",
+      "tip": "Rolls are made on the DM's PC so everyone can trust them.",
+      "status": "ready",
+      "see_also": [
+        "heroes.roll_advantage",
+        "heroes.hover_breakdown",
+        "heroes.skill_check"
+      ]
+    },
+    {
+      "id": "heroes.roll_advantage",
+      "title": "Roll with advantage or disadvantage",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "advantage",
+        "disadvantage",
+        "roll twice",
+        "adv",
+        "dis",
+        "2d20",
+        "keep highest",
+        "keep lowest",
+        "right click roll"
+      ],
+      "summary": "Right-click the number on your sheet and choose \"Roll with advantage\" or \"Roll with disadvantage\".",
+      "steps": [
+        "Open your sheet and find the number (a skill, save, check or attack).",
+        "Right-click it.",
+        "Choose \"Roll with advantage\" or \"Roll with disadvantage\" (or plain \"Roll\").",
+        "The result message says which mode was used."
+      ],
+      "where": "Character sheet ▸ right-click a number",
+      "status": "ready",
+      "see_also": [
+        "heroes.roll_from_sheet"
+      ]
+    },
+    {
+      "id": "heroes.hover_breakdown",
+      "title": "See where a number comes from",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "breakdown",
+        "how is this calculated",
+        "where does it come from",
+        "hover",
+        "tooltip",
+        "explain number",
+        "math",
+        "modifier"
+      ],
+      "summary": "Hover any number on the sheet: a tooltip adds it up (e.g. Stealth +7 = 3 Dex + 4 expertise).",
+      "steps": [
+        "Open the sheet and rest the mouse on a number.",
+        "Read the breakdown: each part and where it comes from.",
+        "A gold diamond means the DM overrode it; the breakdown shows the DM's reason.",
+        "Click the number to roll it."
+      ],
+      "where": "Character sheet ▸ hover any number",
+      "status": "ready",
+      "see_also": [
+        "heroes.ac_breakdown",
+        "heroes.dm_override"
+      ]
+    },
+    {
+      "id": "heroes.ability_check",
+      "title": "Make an ability check (Strength, Dexterity…)",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "ability check",
+        "strength check",
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha",
+        "raw check",
+        "modifier"
+      ],
+      "summary": "On the Overview's \"Abilities & saves\" card, click the big modifier under the ability's name.",
+      "steps": [
+        "Open your sheet's \"Overview\" tab.",
+        "In \"Abilities & saves\", each ability shows its modifier (big), its score (oval) and its save.",
+        "Click the big modifier to roll the check.",
+        "Hover it to see the score behind it."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Abilities & saves",
+      "status": "ready",
+      "see_also": [
+        "heroes.saving_throw",
+        "heroes.skill_check"
+      ]
+    },
+    {
+      "id": "heroes.saving_throw",
+      "title": "Roll a saving throw",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "saving throw",
+        "save",
+        "dex save",
+        "con save",
+        "wis save",
+        "roll a save",
+        "resist",
+        "st"
+      ],
+      "summary": "Click the \"save\" number under the ability on the Overview's Abilities & saves card; ● means you're proficient.",
+      "steps": [
+        "Open your sheet's \"Overview\" tab.",
+        "Under each ability in \"Abilities & saves\" is a \"save\" row: ● proficient, ○ not.",
+        "Click the save's number to roll it (right-click for advantage).",
+        "In a fight, a save the DM asks for shows under your hero bar: click \"Answer\"."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Abilities & saves",
+      "status": "ready",
+      "see_also": [
+        "heroes.ability_check",
+        "heroes.roll_advantage"
+      ]
+    },
+    {
+      "id": "heroes.skill_check",
+      "title": "Roll a skill check (Perception, Stealth…)",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "skill check",
+        "perception",
+        "stealth",
+        "athletics",
+        "persuasion",
+        "investigation",
+        "roll skill",
+        "insight",
+        "skills"
+      ],
+      "summary": "On the Overview's \"Skills\" card, click the number at the end of the skill's row.",
+      "steps": [
+        "Open your sheet's \"Overview\" tab and find \"Skills\".",
+        "Each row: a dot (● proficient, ◆ expertise), the skill, its ability, and the bonus.",
+        "Click the bonus to roll. Right-click for advantage or disadvantage.",
+        "Hover the bonus to see how it adds up."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Skills",
+      "status": "ready",
+      "see_also": [
+        "heroes.skill_proficiency",
+        "heroes.roll_from_sheet"
+      ]
+    },
+    {
+      "id": "heroes.skill_proficiency",
+      "title": "Add proficiency or expertise in a skill",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "proficiency",
+        "expertise",
+        "proficient",
+        "add skill",
+        "dot",
+        "double proficiency",
+        "jack of all trades",
+        "train skill"
+      ],
+      "summary": "Click the dot in front of a skill on the Skills card: empty → proficient (●) → expertise (◆) → none.",
+      "steps": [
+        "Open your sheet's \"Overview\" tab and find \"Skills\".",
+        "Click the dot before the skill's name to add proficiency (●).",
+        "Click again for expertise (◆), and once more to remove it.",
+        "◐ means half proficiency (Jack of All Trades). Hover a dot to see what the next click does."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Skills",
+      "status": "ready",
+      "see_also": [
+        "heroes.proficiency"
+      ]
+    },
+    {
+      "id": "heroes.proficiency",
+      "title": "What is my proficiency bonus?",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "proficiency bonus",
+        "prof",
+        "pb",
+        "proficient",
+        "armor proficiency",
+        "weapon proficiency",
+        "tools",
+        "languages"
+      ],
+      "summary": "The \"Prof\" tile in the sheet's header is your proficiency bonus; the Features tab lists your armour, weapon, tool and language proficiencies.",
+      "steps": [
+        "Look at the \"Prof\" tile in the sheet's header (e.g. +2). It grows with your level.",
+        "Open \"Features\" ▸ \"Proficiencies & languages\" for armour, weapons, tools and languages.",
+        "Add one with \"+ add\" in a row; click one with \"×\" to remove it.",
+        "Skill and save proficiencies are dots on the \"Overview\" tab."
+      ],
+      "where": "Character sheet ▸ header ▸ Prof",
+      "status": "ready",
+      "see_also": [
+        "heroes.skill_proficiency"
+      ]
+    },
+    {
+      "id": "heroes.passive_perception",
+      "title": "Find my passive Perception (and senses)",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "passive perception",
+        "passive",
+        "pp",
+        "passive insight",
+        "passive investigation",
+        "darkvision",
+        "senses",
+        "resistances",
+        "languages"
+      ],
+      "summary": "The \"Passive\" tile in the sheet's header is your passive Perception; the Overview's \"Senses & defenses\" card has passive Insight and Investigation too.",
+      "steps": [
+        "Look at the \"Passive\" tile in the sheet's header.",
+        "Open \"Overview\" ▸ \"Senses & defenses\" for passive Perception, Insight and Investigation.",
+        "The same card lists darkvision, resistances, immunities and languages.",
+        "Hover a number to see how it adds up."
+      ],
+      "where": "Character sheet ▸ header ▸ Passive",
+      "status": "ready",
+      "see_also": [
+        "heroes.skill_check"
+      ]
+    },
+    {
+      "id": "heroes.initiative",
+      "title": "Roll initiative from my sheet",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "initiative",
+        "init",
+        "roll initiative",
+        "turn order",
+        "who goes first",
+        "combat start"
+      ],
+      "summary": "Click the \"Init\" tile in the sheet's header to roll initiative.",
+      "steps": [
+        "Open your sheet.",
+        "Click the \"Init\" tile in the header (right-click for advantage).",
+        "The result pops up and lands in the Game log.",
+        "When the DM starts a fight, use \"Join the fight\" on the table to see the order."
+      ],
+      "where": "Character sheet ▸ header ▸ Init",
+      "status": "ready",
+      "see_also": [
+        "heroes.roll_from_sheet"
+      ]
+    },
+    {
+      "id": "heroes.change_ability_score",
+      "title": "Change an ability score",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "ability score",
+        "change strength",
+        "edit score",
+        "stat",
+        "raise score",
+        "str score",
+        "set score",
+        "asi"
+      ],
+      "summary": "Click the oval score under an ability on the Overview's Abilities & saves card and type the new score (1-30).",
+      "steps": [
+        "Open your sheet's \"Overview\" tab.",
+        "In \"Abilities & saves\", click the oval number under the modifier.",
+        "Type the total you want and press Enter; racial bonuses are kept.",
+        "Every modifier, skill and save updates by itself."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Abilities & saves",
+      "tip": "On level up, the level-up window handles Ability Score Improvements for you.",
+      "status": "ready",
+      "see_also": [
+        "heroes.asi_or_feat"
+      ]
+    },
+    {
+      "id": "heroes.ac_breakdown",
+      "title": "Why is my AC this number?",
+      "roles": "both",
+      "category": "Abilities and skills",
+      "keywords": [
+        "ac",
+        "armor class",
+        "armour class",
+        "ac wrong",
+        "ac breakdown",
+        "shield",
+        "why is my ac",
+        "defense"
+      ],
+      "summary": "Hover the AC shield in the sheet's header: it adds up armour, Dex, shield and bonuses. Equipped armour and shields drive it.",
+      "steps": [
+        "Hover the \"AC\" shield in the sheet's header to see each part.",
+        "If armour or a shield is missing, open \"Inventory\" and click \"Equip\" on it.",
+        "The \"Combat\" tab's \"Armor class & movement\" card shows the same with speed.",
+        "Still wrong? The DM can click the AC (DM edit on) and set an override with a reason."
+      ],
+      "where": "Character sheet ▸ header ▸ AC",
+      "status": "ready",
+      "see_also": [
+        "heroes.equip_weapon",
+        "heroes.dm_override"
+      ]
+    },
+    {
+      "id": "heroes.add_item",
+      "title": "Add an item to my inventory",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "add item",
+        "new item",
+        "pick up",
+        "loot",
+        "get item",
+        "inventory",
+        "gear",
+        "potion",
+        "add gear"
+      ],
+      "summary": "On the Inventory tab's Items card, type in \"Find an item…\", pick it, set how many, and click \"Add\".",
+      "steps": [
+        "Open your sheet and click the \"Inventory\" tab.",
+        "At the bottom of \"Items\", type in \"Find an item (rope, potion, longsword…)\".",
+        "Pick it in the list beside the box and type how many.",
+        "Tick \"Pay\" to buy it from your coins, then click \"Add\"."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items",
+      "status": "ready",
+      "see_also": [
+        "heroes.buy_item",
+        "heroes.equip_weapon",
+        "heroes.inventory_refused"
+      ]
+    },
+    {
+      "id": "heroes.buy_item",
+      "title": "Buy an item (pay with my coins)",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "buy",
+        "purchase",
+        "shop",
+        "pay",
+        "spend gold",
+        "buy gear",
+        "cost",
+        "store",
+        "merchant"
+      ],
+      "summary": "Add the item with \"Pay\" ticked and its price comes out of your coins, with change; shops the DM opens are in your Journal.",
+      "steps": [
+        "Open \"Inventory\" and find the item with \"Find an item…\".",
+        "Tick \"Pay\" next to the quantity, then click \"Add\": the price leaves your purse.",
+        "If the DM opened a shop, open the top bar's \"Journal\" ▸ \"Shops\" and click \"Buy\".",
+        "To sell in a shop, use \"Sell one\" there."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ Pay",
+      "status": "ready",
+      "see_also": [
+        "heroes.coins",
+        "heroes.add_item"
+      ]
+    },
+    {
+      "id": "heroes.equip_weapon",
+      "title": "Equip a weapon, armour or shield",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "equip",
+        "wield",
+        "wear armor",
+        "equip weapon",
+        "shield",
+        "unequip",
+        "hold",
+        "two handed",
+        "versatile",
+        "don armor"
+      ],
+      "summary": "On the Inventory tab, click \"Equip\" beside the weapon or armour; equipped gear drives your AC and attacks.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click \"Equip\" on the weapon, armour or shield. It moves to \"Equipped\" and reads \"Equipped\".",
+        "Click \"Equipped\" to take it off again.",
+        "Versatile weapon? Use the \"⋯\" menu ▸ \"Hold in two hands\" for the bigger damage."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ Equip",
+      "tip": "Weapon attacks then appear on the \"Combat\" tab.",
+      "status": "ready",
+      "see_also": [
+        "heroes.attack_with_weapon",
+        "heroes.ac_breakdown",
+        "heroes.attune"
+      ]
+    },
+    {
+      "id": "heroes.attune",
+      "title": "Attune to a magic item",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "attune",
+        "attunement",
+        "magic item",
+        "attuned",
+        "three items",
+        "attunement slots",
+        "unattune"
+      ],
+      "summary": "Click \"Attune\" beside a magic item that needs it; you can be attuned to three items at most.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click \"Attune\" on the magic item; it reads \"Attuned\" and gets a ◆.",
+        "The \"Carrying\" card shows your attunement slots (◇ empty slot).",
+        "Click \"Attuned\" to end the attunement and free the slot."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ Attune",
+      "status": "ready",
+      "see_also": [
+        "heroes.equip_weapon",
+        "heroes.carrying"
+      ]
+    },
+    {
+      "id": "heroes.remove_item",
+      "title": "Remove an item or change how many I have",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "remove item",
+        "delete item",
+        "drop",
+        "throw away",
+        "quantity",
+        "used potion",
+        "how many",
+        "use item",
+        "consume"
+      ],
+      "summary": "Click the \"×N\" quantity to type a new number (0 removes it), or open the item's \"⋯\" menu ▸ \"Remove\".",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click the item's quantity (like ×3) and type the new number; 0 removes it.",
+        "Or click \"⋯\" on its row ▸ \"Remove one\", \"Remove\" or \"Remove all\".",
+        "Made a mistake? Click \"Undo\" on the message."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ ⋯",
+      "status": "ready",
+      "see_also": [
+        "heroes.add_item"
+      ]
+    },
+    {
+      "id": "heroes.containers",
+      "title": "Put an item in a backpack or other container",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "backpack",
+        "container",
+        "bag",
+        "pouch",
+        "put in bag",
+        "store item",
+        "chest",
+        "organize inventory"
+      ],
+      "summary": "Open the item's \"⋯\" menu and choose \"Put in <container>\"; \"Take out of the container\" brings it back out.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click \"⋯\" on the item's row.",
+        "Choose \"Put in Backpack\" (or whichever container you carry). It shows indented under it.",
+        "To get it out, \"⋯\" ▸ \"Take out of the container\"."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ ⋯",
+      "status": "ready",
+      "see_also": [
+        "heroes.carrying"
+      ]
+    },
+    {
+      "id": "heroes.give_item",
+      "title": "Give an item to another player",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "give item",
+        "trade",
+        "hand over",
+        "pass item",
+        "transfer",
+        "give to player",
+        "share item",
+        "gift"
+      ],
+      "summary": "Open the item's \"⋯\" menu on your Inventory tab and choose \"Give to <name>\": one goes straight into their pack.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click \"⋯\" on the item's row.",
+        "Choose \"Give to <hero's name>\". One of the item moves to them.",
+        "Repeat for more. Or use \"Put in the party stash\" so anyone can take it."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Items ▸ ⋯ ▸ Give to",
+      "status": "ready",
+      "see_also": [
+        "heroes.party_stash",
+        "heroes.give_coins"
+      ]
+    },
+    {
+      "id": "heroes.party_stash",
+      "title": "Use the party stash",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "party stash",
+        "shared inventory",
+        "group loot",
+        "stash",
+        "shared bag",
+        "take from stash",
+        "party loot"
+      ],
+      "summary": "An item's \"⋯\" menu ▸ \"Put in the party stash\" shares it; anyone takes it back with \"Take one\" or \"Take all\" on the Party stash card.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "Click \"⋯\" on an item ▸ \"Put in the party stash\".",
+        "The \"Party stash\" card shows what everyone shared.",
+        "Click \"Take one\" or \"Take all\" to move it into your pack."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Party stash",
+      "tip": "Coins put in the stash can't be taken out from the sheet yet: ask the DM to share them out.",
+      "status": "ready",
+      "see_also": [
+        "heroes.give_item",
+        "heroes.coins"
+      ]
+    },
+    {
+      "id": "heroes.coins",
+      "title": "Add or spend gold and other coins",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "gold",
+        "coins",
+        "money",
+        "gp",
+        "silver",
+        "copper",
+        "platinum",
+        "spend gold",
+        "purse",
+        "currency",
+        "pay"
+      ],
+      "summary": "On the Inventory tab's Coins card, type an amount, pick gp/sp/cp/pp/ep and click \"Add\" or \"Spend\"; or click a coin number to type it.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab and find \"Coins\".",
+        "Type the amount in the small box and pick the coin (gp, sp, cp, pp, ep).",
+        "Click \"Add\" or \"Spend\". Spending makes change: a gold piece breaks into silver when needed.",
+        "Or click a coin's number and type the new total."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Coins",
+      "status": "ready",
+      "see_also": [
+        "heroes.give_coins",
+        "heroes.buy_item"
+      ]
+    },
+    {
+      "id": "heroes.give_coins",
+      "title": "Give gold to another player",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "give gold",
+        "give coins",
+        "pay a player",
+        "transfer money",
+        "split gold",
+        "share coins",
+        "lend gold"
+      ],
+      "summary": "A button to hand coins straight to another hero isn't on the sheet yet; meanwhile one spends and the other adds, or the DM changes both purses.",
+      "steps": [
+        "Giver: on \"Inventory\" ▸ \"Coins\", type the amount, pick the coin, click \"Spend\".",
+        "Receiver: on their own \"Coins\" card, type the same amount and click \"Add\".",
+        "Or ask the DM: they can change any hero's coins.",
+        "Items (not coins) already go straight across: \"⋯\" ▸ \"Give to …\"."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Coins",
+      "status": "coming",
+      "see_also": [
+        "heroes.coins",
+        "heroes.give_item"
+      ]
+    },
+    {
+      "id": "heroes.carrying",
+      "title": "How much can I carry? (encumbrance)",
+      "roles": "both",
+      "category": "Inventory",
+      "keywords": [
+        "encumbrance",
+        "carrying capacity",
+        "weight",
+        "too heavy",
+        "encumbered",
+        "how much can i carry",
+        "lb",
+        "pounds"
+      ],
+      "summary": "The Inventory tab's Carrying card shows your load against Strength × 15 lb, and whether you're encumbered.",
+      "steps": [
+        "Open your sheet's \"Inventory\" tab.",
+        "The \"Carrying\" card shows \"N of M lb\" with a bar; hover it for the details.",
+        "Under the bar it says \"Unencumbered.\" or what the load does to you.",
+        "The \"Items\" card header shows the total weight of what you carry."
+      ],
+      "where": "Character sheet ▸ Inventory ▸ Carrying",
+      "status": "ready",
+      "see_also": [
+        "heroes.containers",
+        "heroes.attune"
+      ]
+    },
+    {
+      "id": "heroes.inventory_refused",
+      "title": "My item or coin change didn't go through",
+      "roles": "player",
+      "category": "Inventory",
+      "keywords": [
+        "can't add item",
+        "refused",
+        "dm approves",
+        "item didn't add",
+        "coins won't change",
+        "not enough coins",
+        "nothing changed",
+        "error"
+      ],
+      "summary": "Read the message: the DM may approve item and coin changes at this table, you may not have enough coins, or the hero isn't yours to change right now.",
+      "steps": [
+        "\"The DM approves item and coin changes at this table\": ask the DM to do it for you.",
+        "Not enough coins to \"Pay\" or \"Spend\": check the \"Coins\" card first.",
+        "\"You can't act for … right now\": the DM or a stand-in is playing your hero while you're away.",
+        "\"Nothing changed\": the value was already what you typed."
+      ],
+      "where": "Character sheet ▸ Inventory",
+      "status": "ready",
+      "see_also": [
+        "heroes.cant_edit_sheet",
+        "heroes.waiting_for_dm"
+      ]
+    },
+    {
+      "id": "heroes.spellcasting_stats",
+      "title": "Find my spell save DC and spell attack",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "spell save dc",
+        "spell dc",
+        "spell attack",
+        "spellcasting ability",
+        "save dc",
+        "casting stat",
+        "spell attack bonus"
+      ],
+      "summary": "The Spells tab's \"Spellcasting\" card shows each casting class with its \"Save DC\" and \"Attack\"; click Attack to roll a spell attack.",
+      "steps": [
+        "Open your sheet's \"Spells\" tab.",
+        "\"Spellcasting\" shows your class, its ability and whether it prepares or knows spells.",
+        "\"Save DC\" is what enemies roll against; hover to see how it's worked out.",
+        "Click \"Attack\" to roll a spell attack."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spellcasting",
+      "status": "ready",
+      "see_also": [
+        "heroes.cast_spell"
+      ]
+    },
+    {
+      "id": "heroes.spell_slots",
+      "title": "Use and restore spell slots",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "spell slots",
+        "slots",
+        "use slot",
+        "check off",
+        "pact slots",
+        "warlock slots",
+        "restore slot",
+        "level 1 slots"
+      ],
+      "summary": "Click a pip on the Spells tab's \"Spell slots\" card to use a slot; click a used one to restore it. Rests bring them back.",
+      "steps": [
+        "Open your sheet's \"Spells\" tab (the same pips are on \"Overview\" ▸ \"Resources\").",
+        "Each \"Level N slots\" row has pips: click one to check it off.",
+        "Click a checked pip to get the slot back.",
+        "Warlocks have a \"Pact\" row: those come back on a short rest."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spell slots",
+      "tip": "\"Cast\" checks off the right slot for you.",
+      "status": "ready",
+      "see_also": [
+        "heroes.cast_spell",
+        "heroes.long_rest"
+      ]
+    },
+    {
+      "id": "heroes.cast_spell",
+      "title": "Cast a spell from my sheet",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "cast",
+        "cast spell",
+        "use spell",
+        "spell attack",
+        "fireball",
+        "cast a cantrip",
+        "spell description",
+        "read spell"
+      ],
+      "summary": "Click \"Cast\" on the spell's row: it uses your lowest fitting slot, starts concentration if needed, and rolls the spell attack.",
+      "steps": [
+        "Open your sheet's \"Spells\" tab.",
+        "Click a spell's name to read its full description.",
+        "Click \"Cast\": a slot of that level or higher is checked off (cantrips use none).",
+        "Attack spells roll the spell attack; others say \"<hero> casts <spell>.\""
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spells ▸ Cast",
+      "status": "ready",
+      "see_also": [
+        "heroes.spell_slots",
+        "heroes.concentration",
+        "heroes.no_slot_left"
+      ]
+    },
+    {
+      "id": "heroes.cantrips",
+      "title": "Add or use cantrips",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "cantrip",
+        "cantrips",
+        "level 0",
+        "fire bolt",
+        "at will",
+        "free spell",
+        "learn cantrip"
+      ],
+      "summary": "Cantrips sit under \"Cantrips\" in your spell list (marked ✦) and cost no slot; add one with \"Add a spell from your class list…\" ▸ \"Learn\".",
+      "steps": [
+        "Open your sheet's \"Spells\" tab.",
+        "Cantrips are listed first, marked ✦. Click \"Cast\" to use one: no slot needed.",
+        "To add one, choose it in \"Add a spell from your class list…\" (shown as \"cantrip\").",
+        "Click \"Learn\"."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spells",
+      "status": "ready",
+      "see_also": [
+        "heroes.learn_spell"
+      ]
+    },
+    {
+      "id": "heroes.prepare_spells",
+      "title": "Prepare my spells for the day",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "prepare",
+        "prepared spells",
+        "prepare spells",
+        "daily spells",
+        "cleric spells",
+        "wizard prepare",
+        "unprepare",
+        "tick spell"
+      ],
+      "summary": "Tick the box in front of a spell to prepare it; untick to unprepare. \"Prepare\" adds a new one straight to today's list.",
+      "steps": [
+        "Open your sheet's \"Spells\" tab.",
+        "Tick the box before a spell's name: \"Prepared: ready to cast today.\"",
+        "Untick it to unprepare.",
+        "To add a new one prepared, pick it in \"Add a spell from your class list…\" and click \"Prepare\"."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spells",
+      "tip": "The card's header counts \"N prepared · N known\".",
+      "status": "ready",
+      "see_also": [
+        "heroes.learn_spell"
+      ]
+    },
+    {
+      "id": "heroes.learn_spell",
+      "title": "Learn a new spell (or remove one)",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "learn spell",
+        "add spell",
+        "new spell",
+        "spellbook",
+        "known spells",
+        "remove spell",
+        "forget spell",
+        "spell list"
+      ],
+      "summary": "Pick a spell in \"Add a spell from your class list…\" at the bottom of the Spells card and click \"Learn\"; \"×\" on a row removes it.",
+      "steps": [
+        "Open your sheet's \"Spells\" tab and scroll to the bottom of the \"Spells\" card.",
+        "Open \"Add a spell from your class list…\": it lists spells up to your highest slot level.",
+        "Pick one and click \"Learn\" (known spells, a wizard's spellbook) or \"Prepare\".",
+        "To remove a spell, click \"×\" at the end of its row."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spells",
+      "tip": "The DM's list also shows spells from other classes.",
+      "status": "ready",
+      "see_also": [
+        "heroes.prepare_spells",
+        "heroes.cantrips"
+      ]
+    },
+    {
+      "id": "heroes.concentration",
+      "title": "Concentration on the sheet",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "concentration",
+        "concentrating",
+        "end concentration",
+        "con save",
+        "lose concentration",
+        "drop spell",
+        "conc"
+      ],
+      "summary": "Casting a concentration spell shows \"◉ Concentrating: <spell>\" under your name; click it (or \"End\" on the Spells tab) to stop.",
+      "steps": [
+        "Cast a spell marked \"conc.\" with \"Cast\": the \"◉ Concentrating\" chip appears.",
+        "Casting another concentration spell switches to the new one by itself.",
+        "When you take damage, the message tells you the Concentration save DC: roll your Con save.",
+        "Failed it? Click the chip, or \"End\" beside \"◉ Concentrating on…\" on the \"Spells\" tab."
+      ],
+      "where": "Character sheet ▸ header chips / Spells ▸ Spellcasting",
+      "status": "ready",
+      "see_also": [
+        "heroes.cast_spell",
+        "heroes.saving_throw"
+      ]
+    },
+    {
+      "id": "heroes.no_slot_left",
+      "title": "\"No slot of level N or higher left\"",
+      "roles": "both",
+      "category": "Spells",
+      "keywords": [
+        "no slot",
+        "out of slots",
+        "can't cast",
+        "no spell slots",
+        "slots empty",
+        "cast won't work",
+        "need rest"
+      ],
+      "summary": "Every slot that could cast the spell is checked off: rest to get them back, or untick a pip the DM agrees you still have.",
+      "steps": [
+        "Open \"Spells\" ▸ \"Spell slots\" and look at the pips.",
+        "Take a long rest (\"Rest…\" ▸ \"Long rest\") to get every slot back.",
+        "Warlock pact slots return on a short rest.",
+        "If a slot was ticked by mistake, click the used pip to restore it."
+      ],
+      "where": "Character sheet ▸ Spells ▸ Spell slots",
+      "status": "ready",
+      "see_also": [
+        "heroes.spell_slots",
+        "heroes.long_rest"
+      ]
+    },
+    {
+      "id": "heroes.no_spells_tab",
+      "title": "My Spells tab is empty",
+      "roles": "player",
+      "category": "Spells",
+      "keywords": [
+        "no spells",
+        "spells tab empty",
+        "doesn't cast spells",
+        "missing spells",
+        "where are my spells",
+        "spells gone"
+      ],
+      "summary": "Heroes without a spellcasting class see \"… doesn't cast spells\"; casters with no spells yet see \"No spells yet: add them below.\"",
+      "steps": [
+        "\"doesn't cast spells\": only Bard, Cleric, Druid, Paladin, Ranger, Sorcerer, Warlock and Wizard fill this tab.",
+        "\"No spells yet\": add them with \"Add a spell from your class list…\" ▸ \"Learn\" or \"Prepare\".",
+        "Paladins and Rangers get spells from level 2.",
+        "Picked up a spell from a feat or race? Ask the DM to add it (their list shows every spell)."
+      ],
+      "where": "Character sheet ▸ Spells",
+      "status": "ready",
+      "see_also": [
+        "heroes.learn_spell"
+      ]
+    },
+    {
+      "id": "heroes.short_rest",
+      "title": "Take a short rest and spend hit dice",
+      "roles": "both",
+      "category": "Rests",
+      "keywords": [
+        "short rest",
+        "rest",
+        "hit dice",
+        "spend hit dice",
+        "heal on rest",
+        "one hour rest",
+        "recover"
+      ],
+      "summary": "Click \"Rest…\" in the sheet's header, pick \"Short rest\", roll hit dice one at a time, then \"Finish the rest\".",
+      "steps": [
+        "Open your sheet and click \"Rest…\" in the header.",
+        "Choose \"Short rest\".",
+        "Click \"Roll a dN +M\" for each hit die you want to spend; the total heal adds up below.",
+        "Click \"Finish the rest\". Short-rest features and pact slots come back."
+      ],
+      "where": "Character sheet ▸ header ▸ Rest…",
+      "tip": "If no \"Rolled:\" line appears after a hit-die roll, ask the DM to rest your hero from their PC.",
+      "status": "ready",
+      "see_also": [
+        "heroes.long_rest",
+        "heroes.hit_dice"
+      ]
+    },
+    {
+      "id": "heroes.long_rest",
+      "title": "Take a long rest",
+      "roles": "both",
+      "category": "Rests",
+      "keywords": [
+        "long rest",
+        "sleep",
+        "full rest",
+        "recover slots",
+        "reset",
+        "8 hours",
+        "rest overnight",
+        "full hp"
+      ],
+      "summary": "Click \"Rest…\" in the sheet's header, choose \"Long rest\", then \"Finish the rest\": full HP, spell slots, and half your hit dice back.",
+      "steps": [
+        "Open your sheet and click \"Rest…\".",
+        "Choose \"Long rest\".",
+        "Click \"Finish the rest\". A \"Rested.\" message confirms it.",
+        "If the rest gets interrupted, the DM can undo it."
+      ],
+      "where": "Character sheet ▸ header ▸ Rest…",
+      "status": "ready",
+      "see_also": [
+        "heroes.short_rest",
+        "heroes.party_rest"
+      ]
+    },
+    {
+      "id": "heroes.hit_dice",
+      "title": "How many hit dice do I have left?",
+      "roles": "both",
+      "category": "Rests",
+      "keywords": [
+        "hit dice",
+        "hit die",
+        "hd",
+        "spend hit die",
+        "hit dice left",
+        "heal during rest",
+        "d8",
+        "d10"
+      ],
+      "summary": "The \"Hit dice & death saves\" card shows each die and how many are left; \"Spend\" rolls one and heals you.",
+      "steps": [
+        "Open your sheet's \"Overview\" or \"Combat\" tab.",
+        "Find \"Hit dice & death saves\": each die type shows how many are left.",
+        "Click \"Spend\" to roll one plus your Con modifier and heal that much (on a short rest).",
+        "A long rest gives back half your hit dice."
+      ],
+      "where": "Character sheet ▸ Overview ▸ Hit dice & death saves",
+      "tip": "If your HP doesn't go up after \"Spend\", tell the DM: they can heal you or spend it from their PC.",
+      "status": "ready",
+      "see_also": [
+        "heroes.short_rest"
+      ]
+    },
+    {
+      "id": "heroes.party_rest",
+      "title": "DM: rest the whole party at once",
+      "roles": "dm",
+      "category": "Rests",
+      "keywords": [
+        "party rest",
+        "group rest",
+        "everyone rests",
+        "rest all",
+        "camp",
+        "rest the party",
+        "dm rest"
+      ],
+      "summary": "In any hero's Rest window, tick \"The whole party rests (everyone ready to play)\"; or use \"Rest ▾\" on the Characters screen.",
+      "steps": [
+        "Open any hero's sheet and click \"Rest…\".",
+        "Choose \"Short rest\" or \"Long rest\".",
+        "Tick \"The whole party rests (everyone ready to play)\" and click \"Finish the rest\".",
+        "Interrupted? Press \"Undo\" (Ctrl+Z) to take the rest back."
+      ],
+      "where": "Character sheet ▸ Rest… ▸ The whole party rests",
+      "keys": "Ctrl+Z",
+      "tip": "Resting doesn't move the world clock: add the time on the Command Center's Calendar.",
+      "status": "ready",
+      "see_also": [
+        "heroes.long_rest",
+        "heroes.party_screen"
+      ]
+    },
+    {
+      "id": "heroes.rest_and_clock",
+      "title": "Does resting move time, or does moving time rest us?",
+      "roles": "both",
+      "category": "Rests",
+      "keywords": [
+        "rest time",
+        "calendar rest",
+        "clock",
+        "time passes",
+        "advance time",
+        "rest doesn't heal",
+        "world clock"
+      ],
+      "summary": "No: the sheet's rest heals heroes, and the Calendar's \"Short rest\"/\"Long rest\" buttons only move the world clock. Do both.",
+      "steps": [
+        "Heal: each hero (or the DM for everyone) uses \"Rest…\" on the sheet.",
+        "Move time: the DM clicks \"Short rest\" or \"Long rest\" on the Command Center's \"Calendar\" panel.",
+        "Players see the new date in \"Journal\" ▸ \"The world\"."
+      ],
+      "where": "Character sheet ▸ Rest… / Command Center ▸ Calendar",
+      "status": "ready",
+      "see_also": [
+        "heroes.party_rest",
+        "story.advance_time"
+      ]
+    },
+    {
+      "id": "heroes.level_up",
+      "title": "Level up my hero",
+      "roles": "both",
+      "category": "Levels and XP",
+      "keywords": [
+        "level up",
+        "levelling",
+        "leveling",
+        "new level",
+        "ding",
+        "next level",
+        "gain a level",
+        "level"
+      ],
+      "summary": "When you have enough XP (or the DM grants a level), click the gold \"Level up!\" on your sheet, make your choices, and click \"Level up\".",
+      "steps": [
+        "Open your sheet: a gold \"Level up!\" appears beside the XP bar when you're ready.",
+        "Click it (or \"Level up\" in the header, or \"Level up to N\" on the \"XP & Level\" tab).",
+        "Pick the class to raise, then hit points, and any subclass or ability improvement.",
+        "Click \"Level up\". New features and slots fill in by themselves."
+      ],
+      "where": "Character sheet ▸ header ▸ Level up!",
+      "status": "ready",
+      "see_also": [
+        "heroes.level_up_hp",
+        "heroes.multiclass",
+        "heroes.cant_level_up"
+      ]
+    },
+    {
+      "id": "heroes.level_up_hp",
+      "title": "Choose hit points on level up (average or roll)",
+      "roles": "both",
+      "category": "Levels and XP",
+      "keywords": [
+        "level up hp",
+        "roll hp",
+        "average hp",
+        "hit points level",
+        "max hp increase",
+        "hp on level up",
+        "roll hit die"
+      ],
+      "summary": "In the level-up window, click \"Take the average: +N\" or \"Roll a dN +M\"; the DM's rule may allow only one.",
+      "steps": [
+        "Open the level-up window (\"Level up!\" on your sheet).",
+        "Under \"Hit points\", click \"Take the average: +N\" or \"Roll a dN +M\".",
+        "The line below says the table's rule (average, roll, or your choice).",
+        "Click \"Level up\" to keep it."
+      ],
+      "where": "Character sheet ▸ Level up ▸ Hit points",
+      "tip": "If your roll doesn't show up in the window, take the average or ask the DM to level you up from their PC.",
+      "status": "ready",
+      "see_also": [
+        "heroes.level_up",
+        "heroes.levelling_rules"
+      ]
+    },
+    {
+      "id": "heroes.multiclass",
+      "title": "Multiclass into another class",
+      "roles": "both",
+      "category": "Levels and XP",
+      "keywords": [
+        "multiclass",
+        "second class",
+        "dip",
+        "take a level in",
+        "new class",
+        "multi class",
+        "split class"
+      ],
+      "summary": "In the level-up window, choose \"Multiclass: <Class> 1\" in the class list instead of your current class.",
+      "steps": [
+        "Open the level-up window (\"Level up!\" on your sheet).",
+        "Open the class list at the top: your classes show \"Class N → N+1\".",
+        "Choose \"Multiclass: <Class> 1\" for a new class; the window shows what you'd gain.",
+        "Choose hit points and click \"Level up\"."
+      ],
+      "where": "Character sheet ▸ Level up ▸ class list",
+      "tip": "Check multiclass requirements with your DM first.",
+      "status": "ready",
+      "see_also": [
+        "heroes.level_up"
+      ]
+    },
+    {
+      "id": "heroes.asi_or_feat",
+      "title": "Pick an ability score improvement, feat or subclass",
+      "roles": "both",
+      "category": "Levels and XP",
+      "keywords": [
+        "asi",
+        "ability score improvement",
+        "feat",
+        "subclass",
+        "archetype",
+        "+2",
+        "choose feat",
+        "level 4"
+      ],
+      "summary": "The level-up window shows a subclass list or \"Ability Score Improvement\" when your new level grants one; choose there.",
+      "steps": [
+        "Open the level-up window at the right level.",
+        "Subclass: pick it from the list under its label.",
+        "\"Ability Score Improvement\": choose one ability for +2, or two for +1 each (max 20).",
+        "Or choose a feat in \"…or a feat\", then click \"Level up\"."
+      ],
+      "where": "Character sheet ▸ Level up",
+      "status": "ready",
+      "see_also": [
+        "heroes.level_up"
+      ]
+    },
+    {
+      "id": "heroes.xp_bar",
+      "title": "Read my XP bar",
+      "roles": "player",
+      "category": "Levels and XP",
+      "keywords": [
+        "xp",
+        "experience",
+        "xp bar",
+        "how much xp",
+        "xp to next level",
+        "milestone",
+        "progress",
+        "experience points"
+      ],
+      "summary": "The gold bar in the sheet's header shows your level and XP toward the next; click it for the XP & Level tab with every award.",
+      "steps": [
+        "Look at the bar beside your name: \"LEVEL N\" on the left, XP on the right.",
+        "Click it to open the \"XP & Level\" tab: XP now, XP for the next level, and how much to go.",
+        "The \"Awards\" card lists each award with the DM's reason.",
+        "At milestone tables the bar reads \"Milestone\"; the DM decides when you level."
+      ],
+      "where": "Character sheet ▸ header ▸ XP bar",
+      "status": "ready",
+      "see_also": [
+        "heroes.level_up",
+        "heroes.award_xp"
+      ]
+    },
+    {
+      "id": "heroes.award_xp",
+      "title": "DM: award XP to the party",
+      "roles": "dm",
+      "category": "Levels and XP",
+      "keywords": [
+        "award xp",
+        "give xp",
+        "experience",
+        "xp reward",
+        "dm xp",
+        "encounter xp",
+        "split xp",
+        "grant xp"
+      ],
+      "summary": "Click \"Award XP…\" on a hero's XP & Level tab or the Characters screen, type the amount and a reason, choose who, then \"Award N XP\".",
+      "steps": [
+        "Open a hero's sheet ▸ \"XP & Level\" ▸ \"Award XP…\" (or Main menu ▸ \"Characters\" ▸ \"Award XP…\").",
+        "Type the amount or click +25 … +1000; a negative amount takes XP away.",
+        "Write a reason, or click one (Combat, Clever idea…). Tick who gets it: \"Everyone\" or each hero.",
+        "Tick \"Share it out\" to split it; click \"Award N XP\". The preview shows who levels."
+      ],
+      "where": "Character sheet ▸ XP & Level ▸ Award XP…",
+      "keys": "Ctrl+Z",
+      "tip": "One Undo takes the whole award back.",
+      "status": "ready",
+      "see_also": [
+        "heroes.grant_level",
+        "heroes.levelling_rules"
+      ]
+    },
+    {
+      "id": "heroes.grant_level",
+      "title": "DM: grant a milestone level",
+      "roles": "dm",
+      "category": "Levels and XP",
+      "keywords": [
+        "milestone",
+        "grant level",
+        "level the party",
+        "milestone levelling",
+        "give a level",
+        "dm level up"
+      ],
+      "summary": "At milestone tables, click \"Grant a level\" on a hero's XP & Level tab (or for selected heroes on the Characters screen); they then level up themselves.",
+      "steps": [
+        "Make sure the table levels by milestones (\"Levelling at this table\" card).",
+        "Open a hero's sheet ▸ \"XP & Level\" ▸ \"Grant a level\".",
+        "Or on Main menu ▸ \"Characters\", select heroes (or none for everyone) ▸ \"Grant a level\".",
+        "Each player sees \"Level granted!\" and opens the level-up window."
+      ],
+      "where": "Character sheet ▸ XP & Level ▸ Grant a level",
+      "status": "ready",
+      "see_also": [
+        "heroes.levelling_rules",
+        "heroes.level_up"
+      ]
+    },
+    {
+      "id": "heroes.levelling_rules",
+      "title": "DM: choose XP or milestones, and the hit point rule",
+      "roles": "dm",
+      "category": "Levels and XP",
+      "keywords": [
+        "milestone or xp",
+        "levelling rules",
+        "hp rule",
+        "average or roll",
+        "table rules",
+        "set xp",
+        "correct xp",
+        "class level"
+      ],
+      "summary": "On any hero's XP & Level tab, the \"Levelling at this table\" card sets \"Levels by\" and \"Hit points\" for everyone.",
+      "steps": [
+        "Open a hero's sheet ▸ \"XP & Level\".",
+        "In \"Levelling at this table\", set \"Levels by\": experience points or milestones.",
+        "Set \"Hit points\": the player's choice, the average, or a roll of the hit die.",
+        "With \"DM edit\" on, \"Set XP\" corrects XP and the \"Classes\" card sets a class level directly."
+      ],
+      "where": "Character sheet ▸ XP & Level ▸ Levelling at this table",
+      "status": "ready",
+      "see_also": [
+        "heroes.grant_level",
+        "heroes.award_xp"
+      ]
+    },
+    {
+      "id": "heroes.cant_level_up",
+      "title": "Why can't I level up?",
+      "roles": "player",
+      "category": "Levels and XP",
+      "keywords": [
+        "can't level up",
+        "no level up button",
+        "not enough xp",
+        "level up missing",
+        "stuck level",
+        "milestone table"
+      ],
+      "summary": "You need enough XP for the next level, or at milestone tables a level granted by the DM; until then the button stays hidden.",
+      "steps": [
+        "Open \"XP & Level\": it says how much XP the next level needs.",
+        "\"Level N needs X XP\": wait for the DM's next award.",
+        "\"This table levels up by milestones\": the DM grants the level when the party reaches one.",
+        "The DM can level you up anyway from your sheet."
+      ],
+      "where": "Character sheet ▸ XP & Level",
+      "status": "ready",
+      "see_also": [
+        "heroes.xp_bar",
+        "heroes.grant_level"
+      ]
+    },
+    {
+      "id": "heroes.new_character",
+      "title": "Make a new character",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "new character",
+        "create character",
+        "make a hero",
+        "character builder",
+        "build character",
+        "roll up",
+        "new hero"
+      ],
+      "summary": "Main menu ▸ \"Characters\" ▸ \"New character\" opens the builder; choose \"Quick\" or \"Guided\" and follow the steps.",
+      "steps": [
+        "On the main menu, click \"Characters\".",
+        "Click \"New character\" on the top bar (or \"New\" on the \"Add a hero\" card).",
+        "Pick \"Quick\" or \"Guided\" on the builder's top bar.",
+        "Use \"Next\" through the steps, then \"Create character\". Your new sheet opens."
+      ],
+      "where": "Main menu ▸ Characters ▸ New character",
+      "show_me": {
+        "screen": "menu",
+        "control": "Characters"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.quick_vs_guided",
+        "heroes.ability_methods"
+      ]
+    },
+    {
+      "id": "heroes.quick_vs_guided",
+      "title": "Quick or Guided: which builder mode?",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "quick mode",
+        "guided mode",
+        "full mode",
+        "fast character",
+        "step by step",
+        "builder modes",
+        "simple character"
+      ],
+      "summary": "\"Quick\" asks for a race, a class and a name and fills in the rest; \"Guided\" walks every step from race to review.",
+      "steps": [
+        "Open the builder (Main menu ▸ \"Characters\" ▸ \"New character\").",
+        "Click \"Quick\" for Race, Class, Details and Review only.",
+        "Click \"Guided\" for Race, Class, Background, Abilities, Skills, Equipment, Details, Appearance, Review.",
+        "Jump to any step from the \"STEPS\" list on the left."
+      ],
+      "where": "Builder ▸ top bar ▸ Quick / Guided",
+      "show_me": {
+        "screen": "builder"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.new_character"
+      ]
+    },
+    {
+      "id": "heroes.ability_methods",
+      "title": "Set ability scores (standard array, point buy, roll)",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "ability scores",
+        "point buy",
+        "standard array",
+        "roll stats",
+        "4d6",
+        "stats",
+        "roll for stats",
+        "enter scores"
+      ],
+      "summary": "On the builder's Abilities step, pick a method the DM allows: \"Standard array\", \"Point buy\", \"Roll (4d6, drop lowest)\" or \"Enter scores\".",
+      "steps": [
+        "In \"Guided\" mode, go to the \"Abilities\" step.",
+        "Choose a method at the top (only the ones your DM allows show).",
+        "Roll: click \"Roll 4d6 six times (drop the lowest)\": rolled once, on the DM's PC.",
+        "Point buy: watch \"Points left\". Then assign scores in the table and click \"Next\"."
+      ],
+      "where": "Builder ▸ Abilities",
+      "status": "ready",
+      "see_also": [
+        "heroes.new_character"
+      ]
+    },
+    {
+      "id": "heroes.starting_equipment",
+      "title": "Starting equipment or starting gold",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "starting equipment",
+        "starting gold",
+        "gear",
+        "kit",
+        "buy equipment",
+        "class equipment",
+        "starting items"
+      ],
+      "summary": "On the builder's Equipment step, take \"Starting equipment\" (one option per line) or \"Starting gold\", roll it, and buy gear later.",
+      "steps": [
+        "In \"Guided\" mode, go to \"Equipment\".",
+        "\"Starting equipment\": pick one option for each \"Choice\".",
+        "\"Starting gold\": click \"Roll …\" for your gold.",
+        "With gold, buy gear later on the sheet's \"Inventory\" tab (tick \"Pay\")."
+      ],
+      "where": "Builder ▸ Equipment",
+      "status": "ready",
+      "see_also": [
+        "heroes.buy_item"
+      ]
+    },
+    {
+      "id": "heroes.appearance",
+      "title": "Choose my hero's look and portrait",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "portrait",
+        "appearance",
+        "model",
+        "token look",
+        "miniature",
+        "colour",
+        "height",
+        "avatar",
+        "picture"
+      ],
+      "summary": "The builder's Appearance step sets your figure on the table (model, colour tint, hue, height); the portrait is rendered from it when you finish.",
+      "steps": [
+        "In \"Guided\" mode, go to \"Appearance\" (\"Your figure on the table\").",
+        "Pick a \"Model\", then adjust \"Colour tint\", \"Tint strength\", \"Hue shift\" and \"Height\".",
+        "Equipped weapons and shields show in its hands where the model allows.",
+        "Finish the builder: the portrait is made from this figure."
+      ],
+      "where": "Builder ▸ Appearance",
+      "tip": "Changing the look of a hero already in play isn't on the sheet yet: ask the DM.",
+      "status": "ready",
+      "see_also": [
+        "heroes.new_character"
+      ]
+    },
+    {
+      "id": "heroes.finish_draft",
+      "title": "Finish a half-made hero (\"To fill in\")",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "to fill in",
+        "finish character",
+        "draft",
+        "incomplete",
+        "finish in the builder",
+        "unfinished",
+        "missing details"
+      ],
+      "summary": "A gold \"To fill in\" bar on the sheet lists what's missing; click \"Finish in the builder\" to complete it.",
+      "steps": [
+        "Open the sheet: the \"To fill in\" bar lists what's missing (hover for hints).",
+        "Click \"Finish in the builder\".",
+        "Complete the steps and click \"Save changes\".",
+        "Once a hero is in play, only the DM can rebuild it; level up from the sheet instead."
+      ],
+      "where": "Character sheet ▸ To fill in ▸ Finish in the builder",
+      "status": "ready",
+      "see_also": [
+        "heroes.to_confirm",
+        "heroes.dm_start_over"
+      ]
+    },
+    {
+      "id": "heroes.claim_starter",
+      "title": "Play a starter or a free hero",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "starter",
+        "pregen",
+        "premade",
+        "claim",
+        "play this character",
+        "free hero",
+        "take character",
+        "ready made"
+      ],
+      "summary": "On the Characters screen, \"Starter ▾\" adds one of the party's starters; \"Play this character\" on a free hero's card makes it yours.",
+      "steps": [
+        "Open Main menu ▸ \"Characters\".",
+        "On the \"Add a hero\" card, open \"Starter ▾\" and pick one: only what's known is filled in.",
+        "On a hero nobody plays yet, click \"Play this character\".",
+        "\"The DM hands out characters at this table\"? Ask the DM for that hero."
+      ],
+      "where": "Main menu ▸ Characters",
+      "status": "ready",
+      "see_also": [
+        "heroes.party_screen",
+        "heroes.finish_draft"
+      ]
+    },
+    {
+      "id": "heroes.dm_start_over",
+      "title": "DM: start a hero over",
+      "roles": "dm",
+      "category": "Making a hero",
+      "keywords": [
+        "start over",
+        "rebuild",
+        "reset character",
+        "remake",
+        "redo character",
+        "fresh sheet",
+        "restart hero"
+      ],
+      "summary": "On the hero's sheet, click \"Start over\" on the top bar: the old version is kept, and the hero reopens as a blank draft in the builder.",
+      "steps": [
+        "Open the hero's sheet (DM).",
+        "Click \"Start over\" on the top bar.",
+        "Confirm \"Start over\": the current version is archived and can be restored.",
+        "Finish the new build in the builder. In the lobby, a hero card's \"Start … over in the builder…\" does the same."
+      ],
+      "where": "Character sheet ▸ top bar ▸ Start over",
+      "status": "ready",
+      "see_also": [
+        "heroes.finish_draft"
+      ]
+    },
+    {
+      "id": "heroes.party_screen",
+      "title": "See the whole party (Characters screen)",
+      "roles": "both",
+      "category": "Making a hero",
+      "keywords": [
+        "party",
+        "characters screen",
+        "all heroes",
+        "party overview",
+        "my characters",
+        "roster",
+        "import character"
+      ],
+      "summary": "Main menu ▸ \"Characters\" shows a card per hero with HP, AC, passive Perception, conditions and XP; \"Open sheet\" opens one.",
+      "steps": [
+        "On the main menu, click \"Characters\".",
+        "Each card shows a hero live: HP, AC, conditions, XP bar, \"Level up!\" when ready.",
+        "Click \"Open sheet\" (others' heroes open read only).",
+        "\"Import\" adds a character from a .lantern.json file: paste its contents and click \"Import\"."
+      ],
+      "where": "Main menu ▸ Characters",
+      "show_me": {
+        "screen": "menu",
+        "control": "Characters"
+      },
+      "tip": "The DM's version adds \"Select all\", \"Rest ▾\", \"Grant a level\" and \"Award XP…\".",
+      "status": "ready",
+      "see_also": [
+        "heroes.export_print",
+        "heroes.award_xp"
+      ]
+    },
+    {
+      "id": "heroes.open_compendium",
+      "title": "Look up a rule, spell, monster or item",
+      "roles": "both",
+      "category": "Compendium",
+      "keywords": [
+        "compendium",
+        "rules",
+        "look up",
+        "srd",
+        "spell list",
+        "monster stats",
+        "item info",
+        "reference",
+        "rulebook"
+      ],
+      "summary": "Click \"Compendium\" on the table's top bar (or in the Esc menu or main menu), type in the search box, and click a result.",
+      "steps": [
+        "At the table, click \"Compendium\" on the top bar (or press Esc ▸ \"Compendium\").",
+        "Type in \"Search spells, monsters, items, rules…\". Enter opens the first result.",
+        "Click a result to read it as a card on the right.",
+        "Press \"← Main menu\" (or Esc) to go back."
+      ],
+      "where": "Table ▸ top bar ▸ Compendium",
+      "show_me": {
+        "screen": "content"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.compendium_filters",
+        "heroes.look_up_rules"
+      ]
+    },
+    {
+      "id": "heroes.compendium_filters",
+      "title": "Filter the compendium (type, spell level, challenge)",
+      "roles": "both",
+      "category": "Compendium",
+      "keywords": [
+        "filter",
+        "spell level",
+        "cantrips",
+        "challenge rating",
+        "cr",
+        "only spells",
+        "monsters by cr",
+        "equipment list",
+        "classes"
+      ],
+      "summary": "Click a type (All, Spells, Monsters, Equipment, Classes, Races, Conditions, Rules); Spells adds a level picker, Monsters a challenge picker.",
+      "steps": [
+        "Open the \"Compendium\".",
+        "Click a type under the search box, e.g. \"Spells\".",
+        "With \"Spells\", pick \"Cantrips\" or \"1st level\"…; with \"Monsters\", pick a CR range.",
+        "The count above the list says how many entries match."
+      ],
+      "where": "Compendium ▸ type buttons",
+      "show_me": {
+        "screen": "content"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.open_compendium"
+      ]
+    },
+    {
+      "id": "heroes.look_up_rules",
+      "title": "Read what a condition or rule does",
+      "roles": "both",
+      "category": "Compendium",
+      "keywords": [
+        "what does prone do",
+        "condition rules",
+        "grappled",
+        "rules lookup",
+        "how does",
+        "damage types",
+        "feats",
+        "backgrounds"
+      ],
+      "summary": "In the Compendium, click \"Conditions\" or \"Rules\" and pick the entry; on your sheet, hover a condition chip for a summary.",
+      "steps": [
+        "Open the \"Compendium\" and click \"Conditions\" (or \"Rules\" for feats, backgrounds, skills, languages).",
+        "Click the entry to read it in full.",
+        "On the sheet, hover a condition's chip for a short summary.",
+        "The bottom of each card says which book or pack it comes from."
+      ],
+      "where": "Compendium ▸ Conditions / Rules",
+      "show_me": {
+        "screen": "content"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.conditions"
+      ]
+    },
+    {
+      "id": "heroes.compendium_nothing",
+      "title": "The compendium finds nothing",
+      "roles": "both",
+      "category": "Compendium",
+      "keywords": [
+        "nothing matches",
+        "no results",
+        "can't find spell",
+        "search not working",
+        "missing monster",
+        "empty list"
+      ],
+      "summary": "\"Nothing matches\" usually means a type filter is on or too many words: click \"All\" and try fewer words.",
+      "steps": [
+        "Click \"All\" so every type is searched.",
+        "Use fewer words (\"fire\" instead of \"fire bolt spell\").",
+        "Clear the box with its \"×\" to see everything.",
+        "\"…and N more\": type more to narrow a long list."
+      ],
+      "where": "Compendium ▸ search",
+      "status": "ready",
+      "see_also": [
+        "heroes.open_compendium"
+      ]
+    },
+    {
+      "id": "heroes.homebrew_duplicate",
+      "title": "Make my own spell, monster or item (homebrew)",
+      "roles": "both",
+      "category": "Homebrew",
+      "keywords": [
+        "homebrew",
+        "custom spell",
+        "custom monster",
+        "custom item",
+        "duplicate",
+        "edit spell",
+        "make my own",
+        "modify"
+      ],
+      "summary": "In the Compendium, open the closest spell, monster or item and click \"Duplicate & edit\"; change it in the form and \"Save to my homebrew\".",
+      "steps": [
+        "Open the \"Compendium\" and click the spell, monster or item to start from.",
+        "Click \"Duplicate & edit\" on the top bar.",
+        "Change the name and any field; the card on the right updates as you type.",
+        "Click \"Save to my homebrew\". It's in the compendium now."
+      ],
+      "where": "Compendium ▸ Duplicate & edit",
+      "show_me": {
+        "screen": "content"
+      },
+      "tip": "Main menu ▸ \"Homebrew\" starts from a copy of Fire Bolt.",
+      "status": "ready",
+      "see_also": [
+        "heroes.homebrew_save_problems",
+        "heroes.homebrew_replace"
+      ]
+    },
+    {
+      "id": "heroes.homebrew_save_problems",
+      "title": "My homebrew won't save",
+      "roles": "both",
+      "category": "Homebrew",
+      "keywords": [
+        "won't save",
+        "homebrew error",
+        "id already used",
+        "save greyed",
+        "problems",
+        "invalid",
+        "fix homebrew"
+      ],
+      "summary": "The box under the form lists each problem in plain words; fix them until it says \"Looks good\".",
+      "steps": [
+        "Read the box under the form: each line is one problem.",
+        "\"The id … is already used\": change the \"Id\" field, or tick \"Replace the original for the whole table\".",
+        "Fix the fields it names (a level, a damage formula like 2d6).",
+        "When it says \"Looks good\", click \"Save to my homebrew\"."
+      ],
+      "where": "Homebrew editor ▸ problems box",
+      "show_me": {
+        "screen": "homebrew"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.homebrew_duplicate"
+      ]
+    },
+    {
+      "id": "heroes.homebrew_replace",
+      "title": "Replace a book entry with my version",
+      "roles": "dm",
+      "category": "Homebrew",
+      "keywords": [
+        "replace original",
+        "house rule",
+        "override spell",
+        "nerf",
+        "buff",
+        "change official",
+        "replace book version"
+      ],
+      "summary": "In the homebrew editor, tick \"Replace the original for the whole table\" before saving: your version is used instead of the book's.",
+      "steps": [
+        "Open the entry with \"Duplicate & edit\".",
+        "Make your changes.",
+        "Tick \"Replace the original for the whole table\" (it keeps the original id).",
+        "Click \"Save to my homebrew\". The compendium card notes it replaces the original."
+      ],
+      "where": "Homebrew editor ▸ top bar",
+      "show_me": {
+        "screen": "homebrew"
+      },
+      "status": "ready",
+      "see_also": [
+        "heroes.homebrew_duplicate"
+      ]
+    }
+  ]
+}

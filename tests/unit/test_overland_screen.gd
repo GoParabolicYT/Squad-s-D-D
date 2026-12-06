@@ -136,3 +136,39 @@ func test_the_dm_moves_the_party_and_lets_players_travel() -> void:
 	toggle.button_pressed = true
 	assert_true(OverlandModule.players_move(s.call("state")), "the DM let players move the party")
 	await close(s)
+
+
+func test_a_trip_follows_the_road_and_the_party_marches_with_a_report() -> void:
+	if not has_world():
+		return
+	var s := make("dm")
+	await wait_frames(2)
+	var start := OverlandModule.party(s.call("state")).duplicate()
+	var px := float(start["x_m"])
+	var pz := float(start["z_m"])
+	var world: RefCounted = s.get("data")
+	var dir := 1.0 if px < float(world.get("width_m")) * 0.5 else -1.0
+	# a fixture road that starts 2 km from the party and bends twice on its way 60 km off
+	var road := [[px + dir * 2000.0, pz], [px + dir * 30000.0, pz + 900.0], [px + dir * 60000.0, pz]]
+	OverlandModule.set_reveal_table({"route": {"fx_road": {"points": road}}})
+	assert_true(s.call("send", OverlandModule.RULES, {"encounter_on": 0}).ok, "no encounters on this trip")
+	s.call("measure_to", px + dir * 60000.0, pz + 300.0)
+	assert_eq(String(s.get("ruler_route")), "fx_road", "the ruler takes the road")
+	var xs: PackedFloat64Array = s.get("ruler_xs")
+	assert_true(xs.size() >= 4, "the ruler follows the road's bends (%d points)" % xs.size())
+	var total: float = s.call("ruler_length")
+	assert_true(total > 60000.0 and total < 64000.0, "road length plus the walks on and off it (%.0f m)" % total)
+	assert_has((s.get("trip_label") as Label).text, "along ")
+	var zs: PackedFloat64Array = s.get("ruler_zs")
+	var end := Vector2(xs[xs.size() - 1], zs[zs.size() - 1])
+	s.call("travel")
+	var now := OverlandModule.party(s.call("state"))
+	assert_almost(float(now["x_m"]), end.x, 1.0)
+	assert_almost(float(now["z_m"]), end.y, 1.0)
+	await wait_frames(3)
+	assert_true(bool(s.call("marching")), "the banner marches along the road instead of jumping")
+	var report: Label = s.get("report_label")
+	assert_true((s.get("report_box") as Control).visible, "the journey report shows")
+	assert_has(report.text, "Arrived")
+	assert_true(OverlandModule.trail(s.call("state")).size() >= 4, "the trail keeps the road's bends")
+	await close(s)

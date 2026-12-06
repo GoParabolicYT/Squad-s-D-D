@@ -1,7 +1,8 @@
 extends TestCase
 ## The dice board (what the tray looks like): it builds headless, nothing you can see is inside the dice's
-## collider box except the felt, styles and landing dents work, the quality tiers switch the costly parts, nothing
-## floats, the owner's locked lighting stays as it was picked, and scanned textures respect the 4K world cap.
+## collider box except the felt and its pile, styles and landing dents work, the quality tiers switch the costly
+## parts (the pile's layers, SSIL, SSR), nothing floats, the owner's locked lighting stays as it was picked, and
+## scanned textures respect the 4K world cap.
 
 const W := 7.2
 const D := 4.6
@@ -10,6 +11,7 @@ const WALL_T := 0.34
 const LID := 3.4
 const MAX_GAP := 0.02    # docs/data/grounding_rules.json
 const MAX_SINK := 0.05
+const MAX_PILE := 0.05    # the felt's fur is at most 2 mm (1 unit = 40 mm)
 ## The lighting the owner picked (2026-12-06, the High shot with the room sky and the reflection probe). Locked:
 ## change dice_board.json "lighting" only together with a re-render that still matches the reference renders.
 const LOCKED := {
@@ -67,6 +69,14 @@ func test_nothing_visible_inside_the_dice_box_except_the_felt() -> void:
 			var box := mi.global_transform * mi.get_aabb()
 			assert_almost(box.position.y, 0.0, 1e-4, "the felt lies at y = 0")
 			assert_almost(box.size.y, 0.0, 1e-4)
+			continue
+		if mi.name == "FeltPile":
+			# The felt's fur: a few layers just above the cloth, exactly over the floor (dice sink into it a little).
+			if mi.mesh != null:
+				var pile_box := mi.global_transform * mi.get_aabb()
+				assert_true(pile_box.position.y > 0.0 and pile_box.end.y <= MAX_PILE, "the pile is a thin layer on the felt")
+				assert_true(pile_box.position.x >= -hw - 1e-4 and pile_box.end.x <= hw + 1e-4, "the pile stays inside the walls")
+				assert_true(pile_box.position.z >= -hd - 1e-4 and pile_box.end.z <= hd + 1e-4, "the pile stays inside the walls")
 			continue
 		if mi.name == "Rim":
 			# The rim surrounds the box, so check its vertices: each on or outside an inner wall plane, or below the felt.
@@ -166,6 +176,38 @@ func test_quality_tiers_switch_the_costly_parts() -> void:
 	await tree.process_frame
 
 
+## The felt's fur: shell layers on Medium (4) and up (12 on High, 16 on Ultra), none on Low (the flat cloth keeps its
+## sheen and fibre normals), only for felt and velvet linings, never casting shadows, and shown only once the
+## fibre map is baked (there's nothing to bake with on the headless runner).
+func test_the_felt_has_a_pile_on_medium_and_up() -> void:
+	var board := _board()
+	var want := {"low": 0, "medium": 4, "high": 12, "ultra": 16}
+	for tier: String in want:
+		board.set_quality(tier)
+		var layers := int(want[tier])
+		assert_eq(int(board.tier_settings().get("pile_shells", -1)), layers, "%s pile layers" % tier)
+		if layers == 0:
+			assert_null(board.pile.mesh, "no pile on %s" % tier)
+		else:
+			var verts: PackedVector3Array = board.pile.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			assert_eq(verts.size(), layers * 4, "one quad per layer on %s" % tier)
+	assert_eq(board.pile.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the pile never casts shadows")
+	board.set_quality("high")
+	board.set_tray_style({"surface": "leather", "color": "#5a3520"})
+	assert_null(board.pile.mesh, "no pile on leather")
+	assert_eq(board.pile_layers(), 0)
+	board.set_tray_style({"surface": "velvet", "color": "#4a1426"})
+	assert_not_null(board.pile.mesh, "velvet has a pile")
+	assert_almost(float(board.pile_material.get_shader_parameter("velvet")), 1.0, 1e-6)
+	var has_map := board.pile_material.get_shader_parameter("fibres") != null
+	assert_eq(board.pile.visible, has_map, "the pile shows exactly when its fibre map is here")
+	board.mark_landing(Vector3(0.4, 0, 0.2), 1.0)
+	var marks: PackedVector4Array = board.pile_material.get_shader_parameter("landings")
+	assert_almost(marks[0].x, 0.4, 1e-5, "a landing presses the pile too")
+	board.queue_free()
+	await tree.process_frame
+
+
 func test_low_stage_turns_off_depth_of_field_and_haze() -> void:
 	var stage := DiceStage.new()
 	stage.forced_tier = "low"
@@ -173,6 +215,8 @@ func test_low_stage_turns_off_depth_of_field_and_haze() -> void:
 	assert_eq(stage.quality, "low")
 	assert_false(stage.attributes.dof_blur_far_enabled, "no depth of field on Low")
 	assert_false(stage.env.volumetric_fog_enabled, "no haze on Low")
+	assert_false(stage.env.ssil_enabled or stage.env.ssr_enabled, "no SSIL or SSR on Low")
+	assert_not_null(stage.vignette, "a gentle vignette on every tier")
 	assert_almost(stage.lamp.light_volumetric_fog_energy, 0.0)
 	for l: OmniLight3D in stage.tray.board.background_lights:
 		assert_false(l.visible or l.shadow_enabled, "background lights off on Low")
@@ -180,6 +224,7 @@ func test_low_stage_turns_off_depth_of_field_and_haze() -> void:
 	stage.apply_quality()
 	assert_true(stage.attributes.dof_blur_far_enabled, "bokeh on High")
 	assert_true(stage.env.volumetric_fog_enabled)
+	assert_true(stage.env.ssao_enabled and stage.env.ssil_enabled and stage.env.ssr_enabled, "SSAO, SSIL and SSR on High")
 	assert_true(stage.attributes.dof_blur_far_distance > 5.0, "focus is past the tray")
 	stage.frame_wide()
 	stage.frame_closeup()
@@ -253,6 +298,7 @@ func test_nothing_floats() -> void:
 func test_the_lighting_is_locked() -> void:
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DiceBoard.CONFIG_PATH))
 	var lighting: Dictionary = cfg.get("lighting", {})
+	assert_eq(lighting.get("locked"), true, "the lighting block says it is locked")
 	for section: String in LOCKED:
 		var want: Dictionary = LOCKED[section]
 		var have: Dictionary = lighting.get(section, {})

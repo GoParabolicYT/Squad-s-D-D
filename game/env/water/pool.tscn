@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pool"]
+size = Vector2(1, 1)
+subdivide_width = 24
+subdivide_depth = 24
+
+[node name="Pool" type="Node3D"]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_pool")

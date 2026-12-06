@@ -6,7 +6,7 @@ extends RefCounted
 ## state["story"]["npcs"][id] = {
 ##   "id", "true_name", "known_as", "role", "location", "faction", "tags": [..],
 ##   "portrait": "", "model": "", "stat_block": "<compendium id>", "stat_note": "", "voice": "", "notes": "",
-##   "codex": "<codex page id>", "alive": true,
+##   "codex": "<codex page id>", "alive": true, "talking_points": "" (DM), "secret": "" (DM only, never projected),
 ##   "attitudes": {character_id: "friendly" | "indifferent" | "hostile"},
 ##   "vis":          who knows this person exists (they see "known as"),
 ##   "name_vis":     who knows the true name,
@@ -29,7 +29,10 @@ const ROOT := "story/npcs"
 const ATTITUDES: Array[String] = ["friendly", "indifferent", "hostile"]
 const REVEALABLE := {"exists": "vis", "name": "name_vis", "attitudes": "attitude_vis"}
 const TEXT_FIELDS := {"true_name": 120, "known_as": 120, "role": 120, "location": 120, "faction": 48, "portrait": 300, "model": 300,
-	"stat_block": 120, "stat_note": 4000, "voice": 4000, "notes": 20000, "codex": 48}
+	"stat_block": 120, "stat_note": 4000, "voice": 4000, "notes": 20000, "codex": 48, "talking_points": 4000, "secret": 4000}
+## The fields the DM edits in the NPC form (EDIT accepts any of TEXT_FIELDS, "tags" and "alive").
+const FORM_FIELDS: Array[String] = ["true_name", "known_as", "role", "location", "faction", "voice", "talking_points", "notes", "secret",
+	"stat_block", "stat_note", "portrait", "model", "codex"]
 
 
 static func register(reg: ActionRegistry) -> void:
@@ -80,7 +83,7 @@ static func _handle_create(state: Dictionary, cmd: Command, ctx: CommandContext)
 		return id
 	var entity := {"id": id.value, "true_name": "", "known_as": "", "role": "", "location": "", "faction": "", "tags": [],
 		"portrait": "", "model": "", "stat_block": "", "stat_note": "", "voice": "", "notes": "", "codex": "", "alive": true,
-		"attitudes": {}, "vis": Vis.dm_only(), "name_vis": Vis.dm_only(), "attitude_vis": Vis.dm_only()}
+		"talking_points": "", "secret": "", "attitudes": {}, "vis": Vis.dm_only(), "name_vis": Vis.dm_only(), "attitude_vis": Vis.dm_only()}
 	var fields := _fields(cmd.payload)
 	if not fields.ok:
 		return fields
@@ -240,7 +243,10 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 			shown["codex"] = page
 		if Vis.can_see(n.get("attitude_vis"), viewer, state):
 			var att: Dictionary = n.get("attitudes", {})
-			if att.has(mine):
+			var me := String(viewer.get("id", ""))
+			if att.has(me):
+				shown["attitude"] = att[me]  # the DM screen keys attitudes by roster player
+			elif att.has(mine):
 				shown["attitude"] = att[mine]
 		out[id] = shown
 	return out

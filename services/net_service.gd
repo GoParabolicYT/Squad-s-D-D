@@ -65,6 +65,11 @@ var _reconnect_at := 0
 var _leaving := false
 var _saved_setup_hash := 0
 var _next_test := 1
+## The sky's clock on the DM's PC (core/powers): how often time flow and weather patterns move on.
+const SKY_TICK_S := 10.0
+var _sky_check: PackedStringArray = []  # maps that may need the story's sky
+var _sky_shift_min := 0.0  # calendar minutes to pass on to every map's clock
+var _sky_acc := 0.0
 var _sheet_waiting: Array[Dictionary] = []  # sheet rolls this player asked for, oldest first
 var _seen_rolls: Dictionary = {}  # free-roll ids already heard in the turn view
 var _rolls_primed := false
@@ -80,11 +85,12 @@ func _exit_tree() -> void:
 	_graveyard.clear()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_graveyard.clear()
 	poll()
 	if host != null:
 		host.tick()
+		tick_sky(delta)
 	_poll_assets()  # Phase 3 asset transfer
 	if _opener != null and _opener.is_done():
 		_on_router_answer(_door_answer(_opener.finish()))  # Phase 3: RouterDoor's report, read as before
@@ -132,11 +138,14 @@ func host_local(dm_name: String = "DM") -> ClientSession:
 	CharacterModule.control = CharacterModule.lobby_control(lobby)  # Phase 5: sheet rights follow the lobby
 	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
 	_combat_reactions = CombatReactions.new(host.store, host.turns, lobby, host.dice)
+	_combat_reactions.dice.rolled.connect(note_combat_roll)
 	_use_table_dice()
 	host.turns.spotlight_changed.connect(_on_spotlight)  # interiors: everyone's view follows whose turn it is
 	_give_overland_reveals()
+	_wire_sky()  # the DM's sky: story defaults, the calendar, time flow and weather patterns
 	mode = Mode.LOCAL
 	seat = _seat(dm_name, host.dm_key)
+	_wire_seat(seat)  # the local table's seat drives Net.lobby_changed and notices, as online and joined seats do
 	hosting_started.emit()
 	return seat
 
@@ -189,9 +198,11 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 	CharacterModule.control = CharacterModule.lobby_control(lobby)
 	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
 	_combat_reactions = CombatReactions.new(host.store, host.turns, lobby, host.dice)
+	_combat_reactions.dice.rolled.connect(note_combat_roll)
 	_use_table_dice()
 	host.turns.spotlight_changed.connect(_on_spotlight)  # interiors: everyone's view follows whose turn it is
 	_give_overland_reveals()
+	_wire_sky()  # the DM's sky: story defaults, the calendar, time flow and weather patterns
 	mode = Mode.HOSTING
 	seat = _seat(str(cleaned["table/dm_name"]), host.dm_key)
 	_wire_seat(seat)
@@ -314,6 +325,7 @@ func _set_reach(r: Dictionary) -> void:
 func _on_lobby_changed() -> void:
 	if mode != Mode.HOSTING:
 		return
+	SessionRoster.sync(host_store, lobby)  # story: seated players become the story roster (give-to menus, party vitals)
 	var h := JSON.stringify(lobby.setup).hash()
 	if h != _saved_setup_hash:
 		_saved_setup_hash = h
@@ -461,6 +473,9 @@ func stop() -> void:
 	_combat_reactions = null
 	TableDice.clear()  # the table closed: chat and random tables fall back to their own dice
 	_sheet_waiting.clear()
+	_sky_check.clear()
+	_sky_shift_min = 0.0
+	_sky_acc = 0.0
 	_seen_rolls.clear()
 	_rolls_primed = false
 	RandomTableModule.use_dice(Callable())
@@ -585,6 +600,7 @@ func _wire_seat(s: ClientSession) -> void:
 	s.notice.connect(_on_notice)
 	s.turns_changed.connect(_on_seat_turns)
 	s.refused.connect(_on_seat_refused)
+	HandoutNotifier.watch(s)  # story: "New handout" toasts when the DM gives this player one
 
 
 ## A sheet button's roll (a RollHook request) at a table: rolled on the DM's PC with the table's dice
@@ -614,6 +630,129 @@ func sheet_roll(hook: Dictionary, hidden: bool = false) -> Dictionary:
 		return {}
 	_sheet_waiting.append(hook)
 	return {"pending": true, "label": String(hook.get("label", "")), "formula": String(hook.get("formula", ""))}
+
+
+# ------------------------------------------------------------------------------------------------ the sky
+
+func _wire_sky() -> void:
+	host_store.events_applied.connect(_on_host_sky_events)
+	var maps: Variant = StateStore.read(host_store.state, "table/maps", {})
+	if maps is Dictionary:
+		for id: Variant in maps:
+			_sky_check.append(String(id))
+
+
+func _on_host_sky_events(events: Array[GameEvent]) -> void:
+	for e in events:
+		match e.type:
+			TableModule.MAP_ADDED:
+				_sky_check.append(String((e.payload.get("map", {}) as Dictionary).get("id", "")))
+			TableModule.ACTIVE_CHANGED:
+				_sky_check.append(String(e.payload.get("after", "")))
+			CalendarModule.ADVANCED:
+				_sky_shift_min += float(e.payload.get("by", 0))  # an undone advance comes back negative
+
+
+## Called every frame on the DM's PC (tests call it with their own delta): gives new maps the story's sky,
+## passes calendar time on to every map's clock, and moves time flow and weather patterns on every
+## SKY_TICK_S. All of it as ambient events every PC receives.
+func tick_sky(delta: float) -> void:
+	if host == null or host_store == null:
+		return
+	if not _sky_check.is_empty():
+		var ids := _sky_check
+		_sky_check = PackedStringArray()
+		for id in ids:
+			_apply_story_sky(id)
+	_sky_acc += delta
+	var dt := 0.0
+	if _sky_acc >= SKY_TICK_S:
+		dt = _sky_acc
+		_sky_acc = 0.0
+	var shift := _sky_shift_min
+	_sky_shift_min = 0.0
+	if dt <= 0.0 and is_zero_approx(shift):
+		return
+	var st := host_store.state
+	var rate := PowersModule.flow_rate(st)
+	var maps := {}
+	var skies: Variant = StateStore.read(st, PowersModule.ROOT + "/sky", {})
+	if not skies is Dictionary:
+		return
+	for id: Variant in skies:
+		var entry: Dictionary = (skies as Dictionary)[id]
+		var v := {}
+		var hours := shift / 60.0 + rate * dt / 3600.0
+		if not is_zero_approx(hours):
+			v["hour"] = float(entry.get("hour", 12.0)) + hours
+		var p: Variant = entry.get("pattern", {})
+		if p is Dictionary and not (p as Dictionary).is_empty() and dt > 0.0:
+			var pat := (p as Dictionary).duplicate(true)
+			pat["elapsed_s"] = float(pat.get("elapsed_s", 0.0)) + dt
+			v["elapsed_s"] = pat["elapsed_s"]
+			var w := SkyMath.weather_of(pat, pat.get("base", {}) as Dictionary)
+			if JsonUtil.round_trip(w) != JsonUtil.round_trip(PowersModule.weather(st, String(id))):
+				v["weather"] = w
+		if not v.is_empty():
+			maps[String(id)] = v
+	if maps.is_empty():
+		return
+	var r := host_store.dispatch(Command.create(PowersModule.SKY_TICK, {"maps": maps}), CommandContext.new(HostSession.DM_ACTOR, CommandContext.DM, int(Time.get_unix_time_from_system() * 1000.0)))
+	if not r.ok and r.code != &"no_change":
+		Log.warn("The sky couldn't move on: %s" % r.message)
+
+
+## The story's own sky (SkyStory) for a map the first time it's on the table. Maps the story says nothing
+## about keep their own look until the DM sets a sky.
+func _apply_story_sky(map_id: String) -> void:
+	if map_id.is_empty() or not PowersModule.sky_entry(host_store.state, map_id).is_empty():
+		return
+	var m: Variant = StateStore.read(host_store.state, "table/maps/" + map_id, {})
+	if not m is Dictionary or (m as Dictionary).is_empty():
+		return
+	var d := SkyStory.default_for(map_id, String((m as Dictionary).get("name", "")))
+	if d.is_empty():
+		return
+	var sky := {"hour": float(d.get("hour", 12.0)), "region": String(d.get("region", "")), "label": String(d.get("label", "")), "note": String(d.get("note", ""))}
+	if d.get("pattern") is Dictionary:
+		sky["pattern"] = d["pattern"]
+	var r := host_store.dispatch(Command.create(PowersModule.SKY_DEFAULT, {"map": map_id, "sky": sky, "weather": d.get("weather", {})}),
+		CommandContext.new(HostSession.DM_ACTOR, CommandContext.DM, int(Time.get_unix_time_from_system() * 1000.0)))
+	if not r.ok and r.code != &"no_change":
+		Log.warn("The story's sky for %s didn't apply: %s" % [map_id, r.message])
+
+
+## Every roll the battle's dice make on the DM's PC joins the table's recent rolls (TurnDesk.note_roll), so
+## players see combat dice too. Hidden rolls show them only that the DM rolled. Connect any host-side
+## CombatDice here: `dice.rolled.connect(Net.note_combat_roll)`.
+func note_combat_roll(r: RollResult, hidden: bool) -> void:
+	if host == null or r == null:
+		return
+	var who := r.request.actor if r.request != null and not r.request.actor.is_empty() else HostSession.DM_ACTOR
+	host.turns.note_roll(who, _roller_name(who), r.to_dict(), hidden)
+
+
+func _roller_name(actor: String) -> String:
+	if lobby != null:
+		for p in lobby.people():
+			if String(p["actor"]) == actor:
+				return String(p["name"])
+	return "DM"  # the DM's own rolls and the monsters'
+
+
+## The DM's world powers (PowersPalette): a save for every hero caught in an area, asked of whoever holds
+## each hero right now (its player or stand-in; a hero nobody holds is left to the DM). DC shown.
+func ask_saves(heroes: Array, label: String, dc: int) -> Result:
+	if host == null or seat == null or lobby == null:
+		return Result.fail(&"not_hosting", "Only the DM's table asks for saves.")
+	var who: Array = []
+	for h: Variant in heroes:
+		for actor in lobby.controllers_of(String(h)):
+			if actor != HostSession.DM_ACTOR and not who.has(actor):
+				who.append(actor)
+	if who.is_empty():
+		return Result.fail(&"no_one", "No player holds those heroes right now.")
+	return seat.turn_request("call", {"who": who, "label": label, "dc": dc, "dc_hidden": false})
 
 
 ## A player's PC: the DM's PC rolled one of our sheet rolls (it shows up in the turn view's "rolls").

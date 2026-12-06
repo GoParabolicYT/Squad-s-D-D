@@ -4,6 +4,7 @@
   "updated": "2026-12-06",
   "owner": "the QA watcher session (Sonnet 5.5). Files it owns: docs/qa/**, tools/qa/**.",
   "schedule": {
+    "overlap_rule": "QA-033, 2026-12-06: a run can take more than an hour, so two QA runs may be alive at once (three were seen at 03:25). At the very start call list_sessions: if another QA session (title 'Lantern QA watch + helper (every hour)' or 'Lantern QA watch (every 2 hours)') is state working and its lastActivityAt is less than 15 minutes ago, do not start a second audit or write a second set of reports; only do the cheap parts (re-test open findings that need no Godot, idle-chat pairing, replies to messages) and end with a one-line answer. Two auditors edit the same reports and double the Godot load, which also spoils the performance numbers.",
     "audit": {
       "task_id": "lantern-qa-every-2-hours",
       "cron": "0 * * * *",
@@ -138,6 +139,7 @@
           "Write three files per audit in docs/qa/: YYYY-MM-DD_HHMM_health.md, _compliance.md, _sync.md.",
           "Re-test every earlier finding: mark Verified when fixed, reopen if it came back. Continue QA-nnn numbering from the highest.",
           "Route each new finding to the owning session with one short message per owner per run (finding IDs and file names). Do not resend a message about the same open finding unless a day has passed.",
+          "MESSAGE RULE (owner request 2026-12-06): anything worth investigating, concerning, or that definitely needs a fix is SENT to its owning chat in the run that finds it, not only written into the reports. One short message per owner per run with, for each finding: the id, the severity, what was seen with the evidence (file, line, test name, number), the suggested fix and what 'done' looks like. High: message at once, do not wait for the report, and copy the orchestrator. Medium: the same run. Low and Info may wait for the report. When an owner says a finding is fixed, re-check and answer Verified or still open. Each report lists 'routed to <chat> at HH:MM' under every finding. Findings of streams without a chat of their own go to the orchestrator.",
           "Fix only small, clearly correct, low-risk problems yourself, in files you own or that the orchestrator allowed, and only in files not modified in the last 15 minutes. Re-run the checks and record what changed."
         ]
       }
@@ -186,7 +188,8 @@
       "g1": "owner rule 9 (docs/data/asset_quality.json): texture and model sizes against the owner's caps (8K heroes, 4K world, 2K NPCs): below the cap with a better version obtainable FAILs, above the cap FAILs; missing normal or roughness maps warn",
       "g2": "assets/hq/manifest.json: every library folder has an entry with source, id, name, licence, resolution, files, sha256, used_in; CC-BY credits in ui/theme/credits.json; a texture set has albedo, normal, roughness (or ARM) and AO; files that arrived in the last 30 minutes only warn",
       "g3": "every Poly Haven asset against min(what the Poly Haven API offers, the cap of its role): below it without a lower_resolution_reason FAILs, above the cap FAILs (read-only, only the asset id is sent)",
-      "h": "owner rule 10, days 1-3 readiness: P0/P1 counts from tools/story/plan_check.py --counts (SKIP until it and campaign/plan/days_1_3.json exist; WARN while any P0 is open); counts only in committed reports, detail in the git-ignored docs/qa/private/"
+      "h": "owner rule 10, days 1-3 readiness: P0/P1 counts from tools/story/plan_check.py --counts (SKIP until it and campaign/plan/days_1_3.json exist; WARN while any P0 is open); counts only in committed reports, detail in the git-ignored docs/qa/private/",
+      "r": "dress-rehearsal readiness (plan item D2-SYS-66): step counts from tools/qa/rehearsal_matrix.py --counts (SKIP until it, campaign/plan/days_1_3.json and docs/qa/private/rehearsal_steps.json exist; WARN until every step has a passed live run); counts only in committed reports"
     }
   },
   "reporting": {
@@ -223,6 +226,40 @@
     "style": "Short and plain English. UTF-8. No personal paths or names. In scripts avoid doubled backslashes (the shell tool collapses them): use \\x5c or chr(92), or forward slashes."
   },
   "routing": {
+    "message_rule": "MESSAGE RULE (owner request 2026-12-06): anything worth investigating, concerning, or that definitely needs a fix is SENT to its owning chat in the run that finds it, not only written into the reports. One short message per owner per run with, for each finding: the id, the severity, what was seen with the evidence (file, line, test name, number), the suggested fix and what 'done' looks like. High: message at once, do not wait for the report, and copy the orchestrator. Medium: the same run. Low and Info may wait for the report. When an owner says a finding is fixed, re-check and answer Verified or still open. Each report lists 'routed to <chat> at HH:MM' under every finding. Findings of streams without a chat of their own go to the orchestrator.",
+    "current_chats": {
+      "orchestrator": {
+        "title": "Lantern Project (Main Worker)",
+        "session_id": "local_4aff2f24-a6eb-4b74-a816-d35dd70eeccc",
+        "owns": "integration files, docs/data, and every stream without a chat of its own (table, battle, monsters, rules, dice, world, audio, story, heroes, vfx, release, planner). The main chat: idle chats are paired with its open work first."
+      },
+      "phase1": {
+        "title": "Main Helper",
+        "session_id": "local_3606b6c2-69df-403f-b939-9358d67d939d",
+        "owns": "core/net, services, most of ui, tests/framework (the Phase 1 stream)"
+      },
+      "ui_shell": {
+        "title": "Secondary Helper",
+        "session_id": "local_b6115184-2cd9-41e0-9e7b-83594faa054b",
+        "owns": "ui/theme, main menu, settings, pause menu, hero select (it also started the Restyle Host chat)"
+      },
+      "restyle_host_lobby": {
+        "title": "Restyle Host and lobby, key binds, pause menu",
+        "session_id": "local_6bea1159-db80-4434-b2c3-8ffbb30b768e",
+        "owns": "host and lobby screens, key binds, pause menu; asked for the default-roster spec on 2026-12-06"
+      },
+      "interiors": {
+        "title": "Lantern Main Menu + MP Worker",
+        "session_id": "local_14356d21-547b-4e7c-abdd-3d0566e81d13",
+        "owns": "core/interiors, game/interiors (it says it is the interiors stream, whatever its title says)"
+      },
+      "project_updater": {
+        "title": "Latern Project Updater",
+        "session_id": "local_ba01a88c-655c-4cb2-9d6f-3f69163274c4",
+        "owns": "excluded from idle pairing by the owner (2026-12-06)"
+      }
+    },
+    "current_chats_note": "Titles and ids as listed by list_sessions on 2026-12-06 02:40; the older owners list below keeps the original titles. Always re-check with list_sessions when a message fails.",
     "owners": {
       "phase1": {
         "title": "Finish Lantern Phase 1 (Bedrock)",
@@ -294,6 +331,96 @@
     "queue_file": "docs/qa/helper_queue.json",
     "never_during_audit": "Helper work happens only after the audit finishes, in the same run, and ends before the next hourly run. If the audit itself takes more than 40 minutes, skip asking for work this run and say so in the sync report."
   },
+  "performance_and_rehearsal": {
+    "about": "Plan items D2-SYS-65 (performance and soak) and D2-SYS-66 (dress rehearsal of day 2 and 3), taken by the QA watcher on the orchestrator's request on 2026-12-06 (they were unassigned).",
+    "tools": {
+      "soak": "tools/qa/soak.ps1 (scene soak.tscn): frame time p50/p95/p99/max, video memory, node/object/orphan/process-memory growth per minute, engine and script errors, F3 overlay lines; -Target demo|screen|net, -Tier, -Size, -Minutes, -Scene <saved scene>, -Bots N (6 is the rehearsal size), -KeepScene (keep campaign/ in the private copy), -Mirror <folder>",
+      "bots": "tools/qa/soak_bot.tscn: a headless player over real UDP (join by invite, seat, ready, move its hero); one bot pulls its cable once and must return to its seat; every client's party checksum must equal the host's",
+      "rehearsal": "python -I tools/qa/rehearsal_matrix.py: the scripted run as steps joined with the plan's item statuses; counts on stdout, detail in docs/qa/private/rehearsal_matrix.md",
+      "runbook": "docs/qa/rehearsal_runbook.md: how to run the internet rehearsal with two real clients and the weakest-laptop check",
+      "rules_oracle": "tools/qa/rules_oracle.tscn: an independent combat rules oracle (SRD tables re-derived, compared with the engine); ORACLE_MISMATCH lines carry the owning stream (battle, rules, content, character); gate row 'combat rules' must show 0 mismatches",
+      "story_conformance": "python -I tools/qa/story_conformance.py: see story_conformance_and_orders"
+    },
+    "budgets": "High: p95 16.7 ms and p99 33.3 ms (60 fps on the DM's PC); Low: p95 33.3 ms and p99 50 ms (30 fps on the weakest laptop); no frame over 500 ms; no script or engine error; on runs of 10 minutes or more no growth per minute above 50 nodes, 200 objects, 2 orphan nodes, 10 MB video memory, 10 MB process memory.",
+    "rules": [
+      "A windowed performance run needs a quiet machine. The soak report counts the other Godot processes; with more than a handful its frame times are an upper bound and the report says so. Never run two windowed Godot jobs of your own at once. Headless runs are fine.",
+      "Run the quick soak (tools/qa/soak.ps1 -Quick -Target screen) when no other windowed Godot is running and the last soak is older than six hours, or after a change under game/table, ui/screens/table or the hero textures. The full 30-minute soak only in a quiet window that the orchestrator has agreed with the chats.",
+      "Every hourly run prints the rehearsal counts (python -I tools/qa/rehearsal_matrix.py, counts only) in the sync report; gate row r does the same.",
+      "A rehearsal step is PASS only after a live run is recorded in docs/qa/private/rehearsal_runs.json. The planner's statuses (BUILT) never make one.",
+      "A failed step or a failed soak is routed under the message rule to the stream that owns the blocking item (the matrix names it).",
+      "Committed reports hold numbers only (docs/qa/soak_<date>.md, counts); step titles, item names and anything from campaign/ stay in the git-ignored docs/qa/private/. Scene soaks copy campaign files only into the private temp copy and delete them afterwards.",
+      "QUIET WINDOWS: docs/qa/quiet_windows.json lists the times when no windowed Godot may start (a window shares the GPU with the soak). tools/qa/run_qa.ps1 reads it and skips its windowed parts (UI tour, windowed table scan) from 5 minutes before a window until it ends, and says so in its summary; every other windowed job of the watcher checks it first. First window: 2026-12-06 04:00-04:40 local, the clean 30-minute soak (orchestrator).",
+      "UX AUDITS (owner priority relayed by the orchestrator, 2026-12-06 03:20; docs/data/project.json user_friendliness): (1) every gate run records the ux helper's tooltip-coverage count (interactive controls without a tooltip, trending to 0) as soon as that test exists; (2) in every rehearsal note each moment a bot or script path needed knowledge a real player would not have (an unlabeled button, a hidden menu, no hint whose turn it is); (3) each hourly run takes a screenshot tour of every screen as the DM and as a player and sends the orchestrator a short list of confusing spots for routing.",
+      "COMBAT RULES ORACLE (owner request relayed by the orchestrator, 2026-12-06 03:2x): an independent check that does not share the battle and rules streams' assumptions: seeded attacks, damage rolls and saves through the real combat commands, covering advantage and disadvantage, critical hits, resistance, temporary hit points, cover, the death-save edge cases, each hero's real AC and attacks and each day 1-3 monster's attacks, with every expected result recomputed from the SRD formulas in the oracle's own code. Gate row 'combat rules' needs mismatches = 0; mismatches are reported per stream to the orchestrator under the message rule. Screenshot the combat dock and log during the rehearsal so the 'clean and styled' part is reviewed too."
+    ]
+  },
+  "story_conformance_and_orders": {
+    "about": "Owner order 2026-12-06 (before going to bed): keep auditing every hour; put every idle chat except the project updater to work finishing the game; the game must follow the story given EXACTLY, start to finish (every level and area matches its story scene: the enemies in it, how many, what they are doing, the themes, the environments); every enemy has its model, properly animated, and looks right; the other chats build, QA makes sure it all gets done, makes a JSON to support that and issues orders.",
+    "files": {
+      "orders": "docs/qa/orders.json (committed, story-free): the owner's order and the orders QA issued to each stream (codes, priority, deadline, instructions, acceptance, status, evidence)",
+      "check": "python -I tools/qa/story_conformance.py (exit 0 = no open P0/P1 flag, 1 = open, 2 = no campaign/ folder). --counts prints counts only.",
+      "counts_committed": "docs/qa/story_conformance_counts.json (integers only)",
+      "detail_private": "docs/qa/private/story_conformance.json, docs/qa/private/orders_detail.json (git-ignored: story specifics for the owners)",
+      "reviews_private": "docs/qa/private/story_reviews.json: [{key, status accepted|fixed, by, note, at}] and visual reviews {kind: 'visual', monster: 'monster_NN', status, by, note}"
+    },
+    "rules": [
+      "EVERY hourly run re-runs python -I tools/qa/story_conformance.py, compares the counts with the previous run (flags_open, open_by_severity, open_by_order) and writes the trend in the sync report as counts only. Gate row s shows the same counts.",
+      "Open P0 flags (day 2 content) are chased first: message the order's owner (routing rule) with the order id and the number of open flags, never with story text in a committed file; the owner reads the specifics in docs/qa/private/orders_detail.json. A P0 flag still open after its order's deadline is a High finding in the health report.",
+      "An order's owner sets status to 'done' and fills evidence; QA re-runs the check and sets 'verified' only when the flags of that order's codes are gone or carry a review. A claim of done with flags still open is reopened and the owner is told.",
+      "A flag can be closed by a fix or by a review (a deliberate difference: waves, DM options, an estimate in a brief). Every review needs a one-line reason; QA rejects a review that hides a real mismatch.",
+      "Enemy models (QO-005): after each quiet window QA renders contact sheets of every enemy model (idle, walk, attack, hit, death, each pose clip the scenes use) at the table's camera distance and close up, looks for wrong scale, facing, texture, floating, sinking and loop pops, and signs each model off in story_reviews.json (kind visual) or sends the monsters stream a list of what is wrong.",
+      "Idle chats (every chat except the project updater): when one is idle, QA assigns it the open order that suits it (QO-006 area walks first; then QO-002 flags the interiors stream cannot reach; then QO-007 NPC models). A chat with an assignment is audited for progress in the next run.",
+      "The campaign/ story data is read by QA only to run the check and to write the git-ignored detail files. Nothing from campaign/ goes into a committed file, a gate row, a report, an order, a commit message or a message outside this PC: counts, codes, order ids and file names only."
+    ],
+    "severity": {
+      "P0": "day 2 content (played at 15:00 on 2026-12-06)",
+      "P1": "day 3 content and every enemy model check",
+      "P2": "day 1 recap and later days"
+    },
+    "gate_row": "s (Story conformance): PASS with no open P0/P1 flag, WARN while any is open, SKIP without campaign/ or the script"
+  },
+  "phases_11_15_qa": {
+    "about": "QA's items in the owner's phases 11 to 15 (docs/data/phases_11_15.json, set by the owner about 2026-12-06 04:00 as relayed by the orchestrator at 04:38). Taken in this order. Status lives in docs/qa/handoff/qa.md, which is also the handoff file the stop rule asks for.",
+    "items": [
+      {
+        "order": 1,
+        "phase": 15,
+        "priority": "P0",
+        "what": "Full rehearsal from a FRESH INSTALL of the published build: install, main menu cabin, host, six joins, day 2's opening, a fight, a rest, save, quit, reload. Starts when Documents/Lantern Release/status.json reports a green build (read that file and its logs; do not re-run the publish gate).",
+        "tools": "docs/qa/rehearsal_runbook.md, tools/qa/soak.ps1 (bots), the released installer"
+      },
+      {
+        "order": 2,
+        "phase": 14,
+        "priority": "P0",
+        "what": "Full-party soak (DM plus 6) and a check that everyone sees the same positions AND facing (party checksum covers place, facing, height and hit points of heroes and every non-hidden token); later a 2-hour soak.",
+        "tools": "tools/qa/soak.ps1 -Bots 6 -Minutes 30"
+      },
+      {
+        "order": 3,
+        "phase": 12,
+        "priority": "P0",
+        "what": "Glitch sweep: z-fighting, shadow acne and peter-panning, light leaks through walls, LOD pops, foliage shimmer, UI overlaps and cut-off text at 1080p, 1440p and 4K, at 100 and 150 percent interface size.",
+        "tools": "tools/qa/run_qa.ps1 (ui_tour), cabin_demo shots, floating_audit"
+      },
+      {
+        "order": 4,
+        "phase": 11,
+        "priority": "P0",
+        "what": "Audit the main menu cabin against docs/data/cabin_spec.json (C01 to C15 and every detail line): renders at High and Low, 1440p, POV and table view, and a code check of the sound; the ticked list and the renders go to docs/qa/cabin/ (dated).",
+        "tools": "ui/theme/cabin/cabin_demo.tscn -- --shot <folder>"
+      },
+      {
+        "order": 5,
+        "phase": 13,
+        "priority": "P0",
+        "what": "The independent combat rules oracle (0 mismatches).",
+        "tools": "tools/qa/rules_oracle.ps1, gate row o"
+      }
+    ],
+    "stop_rule_as_relayed": "The orchestrator relayed (not seen by QA in the owner's own words) that at 08:00 local sharp every chat except the orchestrator stops: land only verified work, write docs/qa/handoff/qa.md, report to the orchestrator, wait for the owner's resume; 08:00-10:00 the orchestrator works alone at a slower pace; 10:00 final save. QA follows it for its own interactive work. It is NOT written into the hourly task: the owner's earlier request to QA was to keep auditing every hour, so the hourly runs continue until the owner (or the orchestrator quoting the owner) says otherwise.",
+    "publish_cycle": "Every 30 minutes the orchestrator's publish cycle (tools/release/publish_cycle.sh) gates the live folder and ships green builds; status in Documents/Lantern Release/status.json, logs in logs/."
+  },
   "requests_from_the_user": [
     "Periodically examine Lantern for code errors, issues, text and UI problems, floating or clipping objects, broken systems; write reports so other models can fix them; investigate and fix if needed.",
     "Every 3 hours (changed to every 2 hours) check the two guides are followed: GAME_DEV_VOCABULARY.md and the Godot Graphics Field Manual; write a report if not.",
@@ -312,7 +439,9 @@
     "2026-12-06: audit floating objects as part of every audit (the main menu torches float a few inches off the ground); create a JSON all project chats follow that insists nothing floats unless there is magic or another instruction (done: docs/data/grounding_rules.json).",
     "2026-12-06 (owner, via the orchestrator): ONLY THE HIGHEST-QUALITY ASSETS. Textures and models must be the best obtainable UP TO the owner's caps (2026-12-06 ~01:50: 8K for the heroes, 4K at most for the game world, 2K at most for NPCs and monsters, and it must run well on an 8 GB GPU at the High tier; full PBR sets; every library asset in assets/hq/manifest.json with its licence); if something was subpar and a better one was available it fails the audit, and so does anything above its cap. Spec: docs/data/asset_quality.json. Checked by tools/qa/asset_quality_check.py (gate rows g1 to g3, every hourly audit).",
     "2026-12-06: the DM can remove any character he needs to, and the table has room for one more player, six in all (the lobby already defaults to 6 seats). A sixth, generic, human-like hero (male or female) is wanted for that seat: low priority, but it must work with every animation and weapon the other heroes use (a Mixamo-rigged human). Until it exists, a sixth seat falls back to the party's existing heroes.",
-    "2026-12-06 (owner, in the QA chat): if any chat other than the project updater chat goes idle, make sure it works together with the other chats, especially the main chat, to finish tasks faster, as a team; keep auditing their work and their cooperation. Implemented as the idle-session pairing and cooperation audit in part 4_sync."
+    "2026-12-06 (owner, in the QA chat): if any chat other than the project updater chat goes idle, make sure it works together with the other chats, especially the main chat, to finish tasks faster, as a team; keep auditing their work and their cooperation. Implemented as the idle-session pairing and cooperation audit in part 4_sync.",
+    "2026-12-06 (owner, in the QA chat): make sure the audit reports are SENT to the other chats whenever something is worth investigating, concerning, or definitely needs a fix. Implemented as the message rule in routing and in part 6_report_route_fix, and in the hourly prompt.",
+    "2026-12-06 (owner, before going to bed): continue the hourly audits; make sure every idle chat except the project helper is working on completing the game; make sure the game follows the story EXACTLY: all levels and areas match the story (the enemies in them, how many, what they are doing, the themes, the environments), start to finish; every enemy has its model, properly animated, and looks right; the other powerful chats do the building, QA makes sure it all gets done, and makes another JSON to support that and issue orders. Implemented as story_conformance_and_orders, docs/qa/orders.json, tools/qa/story_conformance.py and gate row s."
   ],
   "change_log": [
     {
@@ -343,6 +472,11 @@
       "date": "2026-12-06",
       "change": "Owner request: the DM may remove any hero, and a sixth player seat is wanted (six in all) with a generic human-like hero (male or female) that can use every animation and weapon the others use; low priority. Recorded here; routed to the orchestrator."
     },
-    {"date": "2026-12-06", "change": "Owner request: idle chats (not the project updater) are paired with open work, main chat first, and cooperation is audited. Added to part 4_sync (idle pairing, cooperation audit) and to the hourly prompt."}
+    {"date": "2026-12-06", "change": "Owner request: idle chats (not the project updater) are paired with open work, main chat first, and cooperation is audited. Added to part 4_sync (idle pairing, cooperation audit) and to the hourly prompt."},
+    {"date": "2026-12-06", "change": "Owner request: findings worth investigating, concerning or needing a fix are messaged to the owning chat in the run that finds them (High at once, copy the orchestrator). Added routing.message_rule, routing.current_chats and an item in part 6."},
+    {"date": "2026-12-06", "change": "Took plan items D2-SYS-65 and D2-SYS-66 for the orchestrator: added tools/qa/soak.ps1 (+ soak_bot), tools/qa/rehearsal_matrix.py, docs/qa/rehearsal_runbook.md, gate row r and the performance_and_rehearsal section."},
+    {"date": "2026-12-06", "change": "Quiet windows (docs/qa/quiet_windows.json, honoured by run_qa.ps1), UX audits and the combat rules oracle added to performance_and_rehearsal on the orchestrator's request."},
+    {"date": "2026-12-06", "change": "Owner's story-conformance order: added tools/qa/story_conformance.py, docs/qa/orders.json (7 orders), docs/qa/story_conformance_counts.json, gate row s and the story_conformance_and_orders section; soak.ps1 gained -KeepScene and 6-bot runs, soak.gd hitch diagnostics and a watchdog; tools/qa/rules_oracle.tscn added."},
+    {"date": "2026-12-06", "change": "Added phases_11_15_qa (QA's five items and the relayed stop rule), gate row o (combat rules oracle) and the CPUParticles2D hygiene check; soak tool: bot timeout fix, startup-error detection, event-log aware object judgement, facing in the party checksum."}
   ]
 }

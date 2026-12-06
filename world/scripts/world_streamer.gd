@@ -107,6 +107,8 @@ func apply_secrets(doc: Dictionary) -> void:
 	secrets = doc
 	routes = WorldSecrets.routes_in_metres(WorldSecrets.routes(secrets, data, dm_view), data)
 	labels.refresh_pins()
+	if not dm_view:
+		content.set_secret_sites(WorldSites.sites_from_doc(doc, data))  # revealed places' 3D sites
 	if routes != before:
 		route_lines.free()
 		route_lines = WorldRoutes.new()

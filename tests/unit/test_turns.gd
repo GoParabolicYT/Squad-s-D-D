@@ -305,3 +305,37 @@ func test_a_sheet_button_request_becomes_a_table_roll_and_back() -> void:
 	assert_eq((shown["kept"] as Array).size(), 1)
 	assert_false(bool(shown["provisional"]), "a table roll, not a local one")
 	assert_null(SheetRolls.to_request(RollHook.ability_scores()), "ability scores stay with the builder")
+
+
+func test_combat_dice_join_the_recent_rolls_and_hidden_ones_only_rattle() -> void:
+	var r := RollRequest.new(&"attack", "Ghoul 1: Claws", "1d20").add_modifier("Atk", 4)
+	r.actor = "dm"
+	var c := desk.dice.commit()
+	var res: RollResult = desk.dice.roll(r, int(c["nonce"]), "").value
+	desk.note_roll("dm", "DM", res.to_dict(), false)
+	var seen: Array = desk.view_for("p_kim", false)["rolls"]
+	assert_eq(seen.size(), 1, "players see the battle's rolls")
+	assert_eq(String((seen[0] as Dictionary)["label"]), "Ghoul 1: Claws")
+	desk.note_roll("dm", "DM", res.to_dict(), true)
+	seen = desk.view_for("p_kim", false)["rolls"]
+	assert_eq(seen.size(), 2, "a hidden roll still shows that something was rolled")
+	var rattle: Dictionary = seen[1]
+	assert_true(bool(rattle["hidden"]))
+	assert_false(rattle.has("result") or rattle.has("label"), "but no faces and no label")
+	assert_true(((desk.view_for("dm", true)["rolls"] as Array)[1] as Dictionary).has("result"), "the DM sees it all")
+
+
+func test_a_group_roll_is_seen_by_the_whole_table() -> void:
+	assert_ok(desk.call_for_rolls([{"actor": "p_sam", "name": "Sam"}, {"actor": "p_kim", "name": "Kim"}], {"label": "Stealth", "dc": 14, "group": true}))
+	var id := String((desk.calls_for("dm", true)[0] as Dictionary)["id"])
+	assert_ok(desk.answer_call(id, "p_sam", "s"))
+	var kim: Dictionary = desk.calls_for("p_kim", false)[0]
+	assert_eq((kim["targets"] as Array).size(), 1, "Kim's own entry first, for her Roll button")
+	var others: Array = kim["others"]
+	assert_eq(String((others[0] as Dictionary)["name"]), "Sam")
+	assert_true((others[0] as Dictionary).has("result"), "and she sees Sam's roll")
+	var sam_result: Dictionary = (others[0] as Dictionary)["result"]
+	assert_false(sam_result.has("outcome") or sam_result.has("margin") or (others[0] as Dictionary).has("beats_dc"), "nothing that gives the hidden DC away")
+	var lee: Dictionary = desk.calls_for("p_lee", false)[0]
+	assert_eq((lee["targets"] as Array).size(), 0, "Lee wasn't asked")
+	assert_eq((lee["others"] as Array).size(), 2, "but watches the group roll")

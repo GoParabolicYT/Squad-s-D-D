@@ -2,7 +2,8 @@
 
 A frozen copy of the main menu's 3D night scene, kept at the owner's request in case the cozy cabin
 main menu doesn't stick. Godot ignores this folder (`ui/theme/saved/.gdignore`), so these copies are
-never loaded and their `class_name`s don't clash with the live files.
+never loaded. Their `class_name` lines are also commented out, because tools that walk the folders
+themselves (such as `tools/qa/load_all.gd`) would otherwise find two classes with one name (QA-028).
 
 ![The night landscape](preview.jpg)
 
@@ -39,6 +40,8 @@ On 2026-12-06 the live files were still in use behind Join, Host, the lobby and 
 the main menu. Restoring is only needed if they have since been changed or removed.
 1. Copy `menu_scene_3d.gd` and `menu_backdrop.gd` back to `ui/theme/`, the shaders back to
    `ui/theme/menu_scene/`, and `light_haze.gdshader` back to `ui/theme/fx/` (only if it's missing).
+   In the two `.gd` files, turn the commented first line back into `class_name MenuScene3D` /
+   `class_name MenuBackdrop`.
 2. Main menu: in `ui/screens/main_menu.gd` `_init()`, add the backdrop as the first child:
    `add_child(MenuBackdrop.new())`. Other screens use `MenuBackdrop.new(MenuBackdrop.Mode.LIVE, dim)`, or
    `Mode.STILL` behind a screen with 3D of its own (the lobby).

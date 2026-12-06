@@ -34,13 +34,13 @@ const BOARD_CONFIG := "res://game/dice/data/dice_board.json"
 
 ## The resting camera (metres): eye, and the point it looks at. The window sits right of centre, clear of the
 ## menu's banner on the left; the table is in the middle distance and the fire burns to the right.
-const ROOM_EYE := Vector3(-2.3, 1.52, 2.25)
-const ROOM_LOOK := Vector3(-0.15, 1.3, -2.8)
+const ROOM_EYE := Vector3(-2.3, 1.68, 2.25)
+const ROOM_LOOK := Vector3(0.0, 1.2, -2.8)
 const ROOM_FOV := 46.0
 const TABLE_FOV := 38.0
 ## The table close-up (units, relative to the dice board's origin): eye, and the point it looks at.
-const CLOSEUP_EYE := Vector3(3.5, 9.0, 10.5)
-const CLOSEUP_LOOK := Vector3(-4.5, 0.0, -3.0)
+const CLOSEUP_EYE := Vector3(2.0, 6.0, 8.0)
+const CLOSEUP_LOOK := Vector3(-4.0, 0.0, -4.5)
 ## The chair model's own facing: added to a seat's yaw so the chair faces the table.
 const CHAIR_YAW := 0.0
 ## The rocking chair model's facing offset (it sits by the fire, turned toward it).
@@ -58,6 +58,8 @@ var glide_seconds := GLIDE_SECONDS
 var reduce_motion_override := -1   # -1: follow Settings; 0 or 1: forced (tests, demos)
 ## Play the cabin's sounds (the radio takes over the menu music while the cabin is shown).
 var with_sound := true
+## Fade in from the night's darkest colour once built (off when the backdrop fades the whole view in).
+var fade_on_load := true
 
 var camera: Camera3D
 var environment: Environment
@@ -100,6 +102,11 @@ var _loading: PackedStringArray = []
 var _load_wait := 0.0
 var _rng := RandomNumberGenerator.new()
 var _active := true
+var stage_ms: Array[float] = []   # how long each build step took (the demo reports it)
+var _hold_pose := false   # pose_glide: the camera stays where it was put
+var _night_task := -1   # the window's night scene, built on a worker thread while the files load
+var _night_made: MenuScene3D
+var _dice_task := -1   # the dice's meshes and collision hulls, made once (cached by DieVisual) on a worker
 var _stage := -1   # the build, one part a frame (no long stall while the menu is up)
 const STAGES := 6
 
@@ -115,15 +122,63 @@ func _ready() -> void:
 	kit = CabinKit.new()
 	kit.hq = hq
 	kit.detail = 1.0 if _tier == "high" or _tier == "ultra" else 0.0
-	board_lighting = (JsonUtil.read_file(BOARD_CONFIG).value_or({}) as Dictionary).get("lighting", {})
+	var board_config: Dictionary = JsonUtil.read_file(BOARD_CONFIG).value_or({})
+	board_lighting = board_config.get("lighting", {})
 	_build_camera()
 	if async_load:
 		_loading = kit.library_paths(CabinScene.texture_ids(), CabinScene.model_ids())
+		if ResourceLoader.exists(CabinTable.MAP_PATH):
+			_loading.append(CabinTable.MAP_PATH)   # the board game's print: big, so off the main thread too
+		_loading.append_array(CabinScene.library_files(board_config))   # the dice board's scanned wood and models
+		# The night scene outside is built in code (about a second of work): on a worker thread, off the screen.
+		_night_task = WorkerThreadPool.add_task(_make_night, false, "Cabin night view")
+		# The first dice of a kind cost seconds (the pack's model, its collision hull): made on a worker too.
+		_dice_task = WorkerThreadPool.add_task(CabinScene._warm_dice, false, "Cabin dice")
 		for p: String in _loading:
 			ResourceLoader.load_threaded_request(p, "", true)
 		set_process(true)
 	else:
 		_build()
+
+
+## The library files a config names (every "res://assets/..." path in it that exists), to load ahead.
+static func library_files(config: Variant) -> PackedStringArray:
+	var out := PackedStringArray()
+	var stack: Array[Variant] = [config]
+	while not stack.is_empty():
+		var v: Variant = stack.pop_back()
+		if v is Dictionary:
+			stack.append_array((v as Dictionary).values())
+		elif v is Array:
+			stack.append_array(v as Array)
+		elif v is String and String(v).begins_with("res://assets/") and ResourceLoader.exists(String(v)) and not out.has(String(v)):
+			out.append(String(v))
+	return out
+
+
+func _make_night() -> void:
+	_night_made = MenuScene3D.new()
+
+
+## Makes (and drops) one die of every kind and set the table shows, so DieVisual's caches hold their meshes.
+static func _warm_dice() -> void:
+	var sets: Array[Dictionary] = [DiceSet.player_default(0), DiceSet.player_default(1), DiceSet.player_default(2),
+		DiceSet.player_default(3), DiceSet.dm_default()]
+	for s: Dictionary in sets:
+		for kind: String in ["d20", "d12", "d10", "d8", "d6"]:
+			var v := DieVisual.new()
+			v.setup(kind, s, 0.024)
+			v.free()
+
+
+## The night scene for the window: the one built on the worker thread when there is one, else built now.
+func take_night() -> MenuScene3D:
+	if _night_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_night_task)
+		_night_task = -1
+	var n := _night_made
+	_night_made = null
+	return n if n != null else MenuScene3D.new()
 
 
 ## Every Poly Haven texture set the cabin uses.
@@ -145,14 +200,16 @@ func _process(delta: float) -> void:
 		if _stage >= 0:
 			var i := _stage
 			_stage += 1
+			var t0 := Time.get_ticks_usec()
 			_build_stage(i)
+			stage_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
 		else:
 			_poll_loading(delta)
 		return
 	_time += delta
 	_step_glide(delta)
 	_step_cut(delta)
-	if _glide_t < 0.0 and _cut_t < 0.0:
+	if _glide_t < 0.0 and _cut_t < 0.0 and not _hold_pose:
 		_pointer = _pointer.lerp(_pointer_goal, 1.0 - exp(-delta * 1.6))
 		camera.global_transform = _with_life(_table_pose if at_table else _room_pose, 0.45 if at_table else 1.0)
 	if _fade_amount > 0.0 and _cut_t < 0.0:
@@ -230,6 +287,7 @@ func return_to_room() -> void:
 
 ## Jumps straight to the room or the table pose (screenshots, tests).
 func snap_to(table_view: bool) -> void:
+	_hold_pose = false
 	_glide_t = -1.0
 	_cut_t = -1.0
 	gliding = false
@@ -237,17 +295,18 @@ func snap_to(table_view: bool) -> void:
 	_set_look(1.0 if table_view else 0.0)
 	if camera != null:
 		camera.global_transform = _table_pose if table_view else _room_pose
-		camera.fov = TABLE_FOV if table_view else ROOM_FOV
+		camera.fov = CinematicView.lens_fov(camera, TABLE_FOV if table_view else ROOM_FOV)
 	if outside != null:
 		outside.refresh()
 
 
 ## Freezes the camera part-way through the glide (0..1), for the mid-glide screenshot.
 func pose_glide(k: float) -> void:
+	_hold_pose = true
 	_glide_t = -1.0
 	gliding = false
 	camera.global_transform = _glide_pose(_room_pose, _table_pose, _ease(k))
-	camera.fov = lerpf(ROOM_FOV, TABLE_FOV, _ease(k))
+	camera.fov = CinematicView.lens_fov(camera, lerpf(ROOM_FOV, TABLE_FOV, _ease(k)))
 	_set_look(smoothstep(0.35, 1.0, k))
 	if outside != null:
 		outside.refresh()
@@ -315,9 +374,30 @@ func particle_scale() -> float:
 
 # ------------------------------------------------------------------------------------------------ loading and building
 
+func _exit_tree() -> void:
+	# A worker still building the night scene must finish before this node goes (it writes to it).
+	if _night_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_night_task)
+		_night_task = -1
+	if _dice_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_dice_task)
+		_dice_task = -1
+	if _night_made != null:
+		_night_made.free()
+		_night_made = null
+
+
 func _poll_loading(delta: float) -> void:
 	_load_wait += delta
 	var waiting := 0
+	if _night_task >= 0 and not WorkerThreadPool.is_task_completed(_night_task):
+		waiting += 1
+	if _dice_task >= 0:
+		if WorkerThreadPool.is_task_completed(_dice_task):
+			WorkerThreadPool.wait_for_task_completion(_dice_task)
+			_dice_task = -1
+		else:
+			waiting += 1
 	for p: String in _loading:
 		var status := ResourceLoader.load_threaded_get_status(p)
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -354,6 +434,9 @@ func _build_stage(i: int) -> void:
 			hearth = CabinHearth.new(self)
 			hearth.build()
 		2:
+			if _dice_task >= 0:   # never two threads in the dice caches at once
+				WorkerThreadPool.wait_for_task_completion(_dice_task)
+				_dice_task = -1
 			table = CabinTable.new(self)
 			table.build()
 		3:
@@ -380,6 +463,9 @@ func _finish_build() -> void:
 	set_process(true)
 	set_still(still or reduced_motion())
 	set_active(_active)
+	if not fade_on_load:
+		_fade_amount = 0.0
+		_fade.set_shader_parameter(&"amount", 0.0)
 	loaded.emit()
 
 
@@ -395,7 +481,7 @@ func _set_layers(node: Node, layers: int) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = ROOM_FOV
+	camera.fov = CinematicView.lens_fov(camera, ROOM_FOV)
 	camera.near = 0.03 * UNIT
 	camera.far = 60.0 * UNIT
 	attributes = CameraAttributesPractical.new()
@@ -540,7 +626,7 @@ func _apply_wishes() -> void:
 	environment.sdfgi_enabled = _tier == "ultra"
 	environment.ssr_enabled = false
 	environment.volumetric_fog_enabled = _tier == "high" or _tier == "ultra"
-	environment.volumetric_fog_density = lerpf(0.0045, 0.0085, _look) * (0.7 if _tier == "high" else 1.0)
+	environment.volumetric_fog_density = lerpf(0.0014, 0.0035, _look) * (0.8 if _tier == "high" else 1.0)
 	environment.adjustment_enabled = true
 	var gfx := get_node_or_null(^"/root/Graphics")
 	if forced_tier.is_empty() and gfx != null and gfx.has_method(&"apply_to_environment"):
@@ -578,6 +664,7 @@ func _go(direction: int) -> void:
 		(arrived if direction > 0 else returned).emit()
 		return
 	gliding = true
+	_hold_pose = false
 	if outside != null:
 		outside.refresh()
 	if reduced_motion():
@@ -605,7 +692,7 @@ func _step_glide(delta: float) -> void:
 	var e := _ease(k)
 	camera.global_transform = _glide_pose(_glide_from, _glide_to, e)
 	var look_k := smoothstep(0.3, 1.0, k) if _glide_dir > 0 else 1.0 - smoothstep(0.0, 0.7, k)
-	camera.fov = lerpf(ROOM_FOV, TABLE_FOV, look_k if _glide_dir > 0 else look_k)
+	camera.fov = CinematicView.lens_fov(camera, lerpf(ROOM_FOV, TABLE_FOV, look_k))
 	_set_look(look_k)
 	if k >= 1.0:
 		_glide_t = -1.0
@@ -629,7 +716,7 @@ func _step_cut(delta: float) -> void:
 			at_table = _cut_dir > 0
 			_set_look(1.0 if at_table else 0.0)
 			camera.global_transform = _table_pose if at_table else _room_pose
-			camera.fov = TABLE_FOV if at_table else ROOM_FOV
+			camera.fov = CinematicView.lens_fov(camera, TABLE_FOV if at_table else ROOM_FOV)
 		_fade_amount = 1.0 - clampf((_cut_t - FADE_OUT) / FADE_IN, 0.0, 1.0)
 	_fade.set_shader_parameter(&"amount", _fade_amount)
 	if _cut_t >= FADE_OUT + FADE_IN:

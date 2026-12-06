@@ -146,6 +146,66 @@ func test_the_dm_can_put_several_heroes_anywhere_and_they_spread_out() -> void:
 	assert_err(Kit.run(s, InteriorModule.PLACE, {"heroes": ["ayla"], "space": "inn", "at": [3.5, 3.5]}, "p1", Kit.PLAYER), &"dm_only")
 
 
+func test_the_dm_sends_everyone_somewhere_and_one_undo_brings_them_back() -> void:
+	assert_ok(Kit.token(s, "kel_t", [2.5, 2.5], {"owner": "p2", "hero": "bren"}))
+	assert_eq(JsonUtil.stringify(InteriorModule.heroes_in_play(s.state)), JsonUtil.stringify(["ayla", "bren"]), "'all' means every hero mini")
+	var cmd := InteriorModule.teleport_command("all", "inn", [3.5, 3.5])
+	assert_eq(StringName(cmd["type"]), InteriorModule.TELEPORT)
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, cmd["payload"], "p1", Kit.PLAYER), &"dm_only")
+	assert_ok(Kit.run(s, InteriorModule.TELEPORT, cmd["payload"]))
+	var a := _hero_tok("inn", "ayla")
+	var b := _hero_tok("inn", "bren")
+	assert_false(a.is_empty(), "Ayla is in the tavern")
+	assert_false(b.is_empty(), "and so is Bren")
+	assert_true(_hero_tok("m", "ayla").is_empty() and _hero_tok("m", "bren").is_empty(), "nobody is left on the street")
+	assert_ne(TableData.token_pos(a), TableData.token_pos(b), "free squares, never on top of each other")
+	assert_true(TableData.token_pos(a).distance_to(Vector2(3.5, 3.5)) < 2.0, "round the spot the DM picked")
+	assert_eq(TableData.map_for(s.state, "p1"), "inn", "Ayla's player's screen goes there")
+	assert_eq(TableData.map_for(s.state, "p2"), "inn", "and Bren's")
+	assert_ok(Kit.run(s, StateStore.UNDO, {}))
+	assert_false(_hero_tok("m", "ayla").is_empty(), "one undo puts Ayla back")
+	assert_false(_hero_tok("m", "bren").is_empty(), "and Bren")
+	assert_true(_hero_tok("inn", "ayla").is_empty())
+
+
+func test_a_teleport_lands_at_a_door_or_the_way_in_and_says_why_it_cannot() -> void:
+	assert_ok(Kit.run(s, InteriorModule.TELEPORT, InteriorModule.teleport_command(["ayla"], "inn", [], "front")["payload"]))
+	assert_true(TableData.token_pos(_hero_tok("inn", "ayla")).distance_to(Vector2(4, 7.5)) < 1.6, "just inside the tavern's front door")
+	assert_ok(Kit.run(s, InteriorModule.TELEPORT, {"heroes": ["ayla"], "space": "m"}))
+	assert_true(TableData.token_pos(_hero_tok("m", "ayla")).distance_to(Vector2(5, 4.5)) < 1.6, "no spot given: by the way in")
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, {"heroes": ["ayla"], "portal": "nope"}), &"no_portal")
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, {"heroes": ["ayla"], "space": "attic"}), &"no_map")
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, {"heroes": ["ayla"], "space": "inn", "at": [99, 99]}), &"off_map")
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, {"heroes": [], "space": "inn"}), &"no_heroes")
+	assert_err(Kit.run(s, InteriorModule.TELEPORT, {"heroes": ["ayla"]}), &"no_place")
+
+
+func test_every_door_says_where_it_leads_and_every_place_has_a_way_out() -> void:
+	var street := InteriorModule.portals_in(s.state, "m", false)
+	assert_eq(InteriorModule.portal_hint(s.state, street[0]), "Enter The Copper Kettle")
+	var inside := InteriorModule.portals_in(s.state, "inn", false)
+	assert_true(InteriorModule.portal_hint(s.state, inside[0]).begins_with("Out to "), "and from inside, the way back out")
+	assert_ok(Kit.run(s, TableModule.MAP_CREATE, {"id": "loft", "name": "Loft", "cols": 6, "rows": 6}))
+	assert_ok(Kit.run(s, InteriorModule.SPACE_SET, {"map": "loft", "name": "The Copper Kettle: Loft", "kind": "tavern"}))
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_SET, {"portal": {"id": "stair", "name": "the stairs", "kind": "stairs", "locked": true,
+		"a": {"space": "inn", "at": [1.5, 1.5]}, "b": {"space": "loft", "at": [1.5, 1.5]}}}))
+	var up: Dictionary = {}
+	for p in InteriorModule.portals_in(s.state, "inn", false):
+		if String(p["id"]) == "stair":
+			up = p
+	assert_eq(InteriorModule.portal_hint(s.state, up), "Take the stairs to The Copper Kettle: Loft (locked)")
+	assert_true(InteriorModule.spaces_without_exit(s.state).is_empty(), "every place has a visible way out")
+	assert_ok(Kit.run(s, InteriorModule.PORTAL_REVEAL, {"id": "stair", "hidden": true}))
+	assert_has(InteriorModule.spaces_without_exit(s.state), "loft", "a loft whose only stair is hidden is flagged")
+	var dests := InteriorModule.destinations(s.state)
+	assert_eq(String(dests[0]["space"]), InteriorModule.OVERLAND, "the world map comes first")
+	var spots := -1
+	for d: Dictionary in dests:
+		if String(d["space"]) == "inn":
+			spots = (d["spots"] as Array).size()
+	assert_eq(spots, 2, "the tavern offers its front door and its (hidden) stairs as spots for the DM")
+
+
 func test_everything_replays_to_the_same_state() -> void:
 	assert_ok(_use("ayla", "p1"))
 	assert_ok(Kit.run(s, InteriorModule.TURN, {"hero": "ayla"}))

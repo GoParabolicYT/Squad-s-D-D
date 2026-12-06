@@ -45,7 +45,8 @@ const DRIFT_ZOOM := 0.08
 const STAGE_SECONDS := 2.6  ## how long each stage line shows while progress is unknown
 ## The topic shown on a tip's header ("TIP · COMBAT"), from its first tag that has one.
 const TOPICS := {"travel": "TRAVEL", "interior": "INDOORS", "tavern": "TAVERNS", "dungeon": "DUNGEONS", "cave": "CAVES",
-	"combat": "COMBAT", "dm": "FOR THE DM", "dice": "DICE", "declare": "DECLARING", "social": "TALKING"}
+	"combat": "COMBAT", "dm": "FOR THE DM", "dice": "DICE", "declare": "DECLARING", "social": "TALKING", "place": "HERE"}
+const PLACE_TIPS_MAX := 6  ## a place's own tips shown first (see place_tips)
 const STAGES := {
 	"travel": ["Unrolling the map", "Charting the road", "Raising the walls", "Lighting the hearths", "Placing the miniatures", "Almost there"],
 	"place": ["Raising the walls", "Lighting the hearths", "Hanging the lanterns", "Placing the miniatures", "Dusting off the dice", "Almost there"],
@@ -183,7 +184,8 @@ func open_in(tree: SceneTree) -> void:
 
 ## Shows (or updates) the screen for a destination:
 ## {"title", "subtitle", "mode": "travel" | "enter" | "turn" | "focus", "who": hero name or "",
-##  "art_tags": [...], "tips_tags": [...], "seed": int}. Everything is optional.
+##  "art_tags": [...], "tips_tags": [...], "seed": int, "tips": [{"text", "example"}]}. Everything is optional.
+## "tips" are the place's own (written for it, player-safe): they show first, before the general ones.
 func show_destination(dest: Dictionary) -> void:
 	_mode = str(dest.get("mode", "travel")).strip_edges().to_lower()
 	if not MODES.has(_mode):
@@ -200,6 +202,10 @@ func show_destination(dest: Dictionary) -> void:
 	var was_showing := phase == Phase.FADING_IN or phase == Phase.SHOWN or phase == Phase.FINISHING
 	_pick_art(_strings(dest.get("art_tags", PackedStringArray())), was_showing)
 	_order = tip_order(tips, _strings(dest.get("tips_tags", PackedStringArray())), _seed, ORDER_LENGTH, _last_tip_id)
+	var own := place_tips(dest.get("tips"), title)
+	if not own.is_empty():
+		own.append_array(_order)
+		_order = own
 	_tip_at = 0
 	_tip_clock = 0.0
 	_tip_fade = 0.0
@@ -342,6 +348,26 @@ static func tip_pool(all_tips: Array[Dictionary], tags: PackedStringArray) -> Ar
 		_add_unique(out, seen, all_tips, PackedStringArray(["general"]))
 	if out.size() < 2:
 		_add_unique(out, seen, all_tips, PackedStringArray())
+	return out
+
+
+## A place's own tips ([{"text", "example"}], e.g. from the DM's interiors pack) as tip entries titled with
+## the place's name and tagged "place" (the card says "TIP · HERE"). Entries without text are skipped.
+static func place_tips(raw: Variant, place: String = "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not (raw is Array):
+		return out
+	for v: Variant in raw:
+		if out.size() >= PLACE_TIPS_MAX:
+			break
+		if not (v is Dictionary):
+			continue
+		var t: Dictionary = v
+		var text := str(t.get("text", "")).strip_edges()
+		if text == "":
+			continue
+		out.append({"id": "place-%s-%d" % [place.to_lower().md5_text().left(8), out.size()], "tags": ["place"],
+			"title": str(t.get("title", place)).strip_edges(), "text": text, "example": str(t.get("example", "")).strip_edges(), "keys": []})
 	return out
 
 

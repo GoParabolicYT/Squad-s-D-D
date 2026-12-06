@@ -18,7 +18,7 @@ static var _ruleset: Ruleset = null
 static func library() -> ContentLibrary:
 	if _lib == null:
 		_lib = ContentLibrary.new()
-		var r := _lib.load_dirs(PackedStringArray([ContentLibrary.SRD_DIR]))
+		var r := _lib.load_dirs(ContentLibrary.builtin_dirs())  # the SRD and Lantern's extras (the avian race...)
 		if not r.ok:
 			push_warning("Character rules: the SRD pack didn't load (%s)." % r.message)
 	return _lib
@@ -129,3 +129,33 @@ static func feature_uses(sheet: Dictionary, derived: Dictionary) -> Dictionary:
 					continue  # once-per-turn features (Sneak Attack) aren't tracked as a pool
 				out[String(f["id"])] = {"max": int(u["max"]), "recharge": String(u["recharge"]), "label": String(f.get("name", f["id"]))}
 	return out
+
+
+## Copies a derived roll mode (CharacterRules "rolls": {"advantage": [sources], "disadvantage": [sources]...}) onto a
+## dice request, so a roll made outside the sheet still gets them:
+##   RulesAdapter.apply_roll_mode(req, derived["rolls"]["initiative"])   # exhaustion 1: disadvantage
+static func apply_roll_mode(req: RollRequest, mode: Variant) -> RollRequest:
+	if req == null or not (mode is Dictionary):
+		return req
+	for s: Variant in (mode as Dictionary).get("advantage", []):
+		req.add_advantage(String(s))
+	for s: Variant in (mode as Dictionary).get("disadvantage", []):
+		req.add_disadvantage(String(s))
+	return req
+
+
+## Where a character stands on the XP track (2014 table, core/character/data/progression.json):
+## {"xp", "level", "this_level_xp", "next_level_xp" (0 at 20), "to_next", "progress" (0..1), "ready" (enough XP
+## for the next level and the table levels by XP), "levelling", "grants" (milestone levels the DM has granted)}.
+## `levelling`: the table's policy ("xp" or "milestone"); `grants`: meta/level_grants.
+static func xp_progress(sheet: Dictionary, levelling: String = "xp", grants: int = 0) -> Dictionary:
+	var xp := int(sheet.get("xp", 0))
+	var lvl := maxi(1, CharacterData.total_level(sheet))
+	var this_xp := CharacterData.xp_for_level(lvl)
+	var next_xp := CharacterData.xp_for_level(lvl + 1) if lvl < 20 else 0
+	var span := maxi(1, next_xp - this_xp)
+	var ready := false
+	if lvl < 20:
+		ready = grants > 0 if levelling == "milestone" else CharacterData.level_for_xp(xp) > lvl
+	return {"xp": xp, "level": lvl, "this_level_xp": this_xp, "next_level_xp": next_xp, "to_next": maxi(0, next_xp - xp) if lvl < 20 else 0,
+		"progress": clampf(float(xp - this_xp) / span, 0.0, 1.0) if lvl < 20 else 1.0, "ready": ready, "levelling": levelling, "grants": grants}

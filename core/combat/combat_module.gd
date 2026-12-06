@@ -83,6 +83,18 @@ const USES := &"combat.uses.set"
 const RECHARGE := &"combat.recharge"
 const SETTINGS := &"combat.settings.set"
 const CONTEST := &"combat.contest"
+## An on-hit rider's save rolled after the attack (its prompt): payload {prompt, roll}, {prompt, result: "fail" |
+## "success"} (rolled at the table, entered by hand) or {prompt, skip: true}.
+const RIDER := &"combat.rider"
+## A class feature in the fight (D2-SYS-12): payload {actor, kind: "sneak_attack" | "divine_smite" | "lay_on_hands",
+## target, roll? (the extra damage, rolled by the runner), type? (Sneak Attack's damage type), slot_level? (smite),
+## amount? (Lay on Hands)}.
+const FEATURE := &"combat.feature"
+## A standard action as a turn state (D2-SYS-52/53): payload {id, action: "dodge" | "disengage" | "dash" | "hide" |
+## "help", target? (Help: the ally), spend? ("action" default, "bonus_action" for Cunning Action / Nimble Escape),
+## roll? (Hide: the Stealth check), off?: true (the DM clears the state)}.
+const STANDARD := &"combat.standard"
+const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
 const LOGGED := &"combat.log.added"
@@ -94,7 +106,7 @@ const MAX_TARGETS := 40
 const MAX_NAME := 48
 const MAX_LOG := 2000
 const HP_VISIBILITY: Array[String] = ["dm", "owner", "party", "all"]
-const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp"]
+const SETTING_KEYS: Array[String] = ["hide_monster_ac", "hide_monster_rolls", "hide_monster_hp", "prompt_riders", "surprise_check"]
 const ECONOMY_KEYS: Array[String] = ["action", "bonus_action", "reaction", "movement", "object_interaction", "attacks_left"]
 
 
@@ -106,7 +118,7 @@ static func register(reg: ActionRegistry) -> void:
 		DAMAGE: _h_damage, HEAL: _h_heal, TEMP_HP: _h_temp, CONDITION_ADD: _h_condition_add, CONDITION_REMOVE: _h_condition_remove,
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
-		SETTINGS: _h_settings, CONTEST: _h_contest,
+		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -141,11 +153,21 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 
 ## An event as `viewer` may receive it: a public log line passes (stripped to its public fields); a hidden
 ## line becomes a placeholder ({}); a state change (it can carry hidden HP, AC or rolls in its before/after)
-## becomes a placeholder and asks for a fresh projected snapshot (null).
+## becomes the viewer's projection of what it touched (CombatView.project_rows: a small delta, no befores, no
+## undo label), so a turn change costs each player a few hundred bytes, not a fresh snapshot. Only replacing the
+## whole fight (starting one, or undoing that) asks for a snapshot (null).
 static func project_event(e: Dictionary, viewer: Dictionary, state: Dictionary) -> Variant:
 	if CombatView.is_dm(viewer):
 		return e
 	var type := StringName(str(e.get("type", "")))
+	if type == CHANGED:
+		var payload0: Dictionary = e.get("payload", {}) if e.get("payload") is Dictionary else {}
+		var rows: Variant = CombatView.project_rows(state, viewer, payload0.get("set", []) if payload0.get("set") is Array else [])
+		if rows == null:
+			return null
+		var ev := e.duplicate()
+		ev["payload"] = {"set": rows, "what": ""}
+		return ev
 	if type != LOGGED and type != UNLOGGED:
 		return null
 	var payload: Dictionary = e.get("payload", {}) if e.get("payload") is Dictionary else {}
@@ -251,6 +273,21 @@ static func _log(tx: CombatTx, kind: String, text: String, dm: String = "", secr
 		tx.add_front(spec)
 	else:
 		tx.add(spec)
+
+
+## Damage parts on a log line's fx ({type, amount, raw, tag} rows from _apply_damage), with the flags the
+## floating numbers read: resisted, immune, vulnerable.
+static func _fx_parts(fx: Dictionary, rows: Variant) -> void:
+	if not (rows is Array):
+		return
+	var list: Array = []
+	for r: Variant in rows:
+		var rd: Dictionary = r
+		list.append({"type": String(rd.get("type", "")), "amount": int(rd.get("amount", 0)), "tag": String(rd.get("tag", ""))})
+		var tag := String(rd.get("tag", ""))
+		if not tag.is_empty():
+			fx[tag] = true
+	fx["parts"] = list
 
 
 ## A roll from the DM's screen, checked: {"total", "natural", "crit", "fumble", "text", "note", "damage", "critical"}
@@ -386,6 +423,11 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 	var vis := str(spec.get("hp_visible", rec["hp_visible"]))
 	rec["hp_visible"] = vis if HP_VISIBILITY.has(vis) else String(rec["hp_visible"])
 	rec["economy"] = ActionModel.new_turn(int(rec["speed"]))
+	# Surprised (2014 rule, the "surprise" toggle): it loses its first turn and can't react until that turn
+	# would have ended. Under the 2024 rule it rolled initiative with disadvantage instead (the runner did).
+	if bool(spec.get("surprised", false)) and loses_first_turn():
+		rec["surprised"] = true
+		(rec["economy"] as Dictionary)["reaction"] = 0
 	# HP for monsters and NPCs: the token's, else the combatant's own.
 	if String(rec["kind"]) != "pc":
 		var mx := _int(spec, "hp", MonsterStats.hp_average(rec.get("stat", {})) if rec.has("stat") else 0)
@@ -427,11 +469,47 @@ static func _build_all(tx: CombatTx, raw: Variant, have: int) -> Result:
 			if seen.has(dup_key) or taken:
 				return Result.fail(&"twice", "%s is already in the fight." % _text(sd.get("name"), MAX_NAME, "That combatant"))
 			seen[dup_key] = true
+		# A monster from the compendium with "place": its own token on the map first (D2-SYS-03).
+		if sd.get("place") is Dictionary and not (sd.get("token") is Dictionary and not (sd["token"] as Dictionary).is_empty()):
+			var placed := _place_token(tx, sd, sd["place"])
+			if not placed.ok:
+				return placed
+			sd = sd.duplicate()
+			sd["token"] = placed.value
 		var b := build(tx.sim, sd, tx.new_id("cb_"))
 		if not b.ok:
 			return b
 		out.append(b.value)
 	return Result.success(out)
+
+
+## Puts a token on the map for a combatant spec with "place": {map, at: [x, y] (cells), model?, size?}.
+## Through the token module's own command, so its checks and undo are the table's. Returns the token ref.
+static func _place_token(tx: CombatTx, sd: Dictionary, place: Dictionary) -> Result:
+	var map_id := str(place.get("map", ""))
+	var stat := MonsterStats.entry(str(sd.get("monster", "")))
+	var size := str(place.get("size", str(stat.get("size", "medium")).to_lower()))
+	var tok := {"id": tx.new_id("ct_"), "name": _text(sd.get("name"), MAX_NAME, str(stat.get("name", "Monster"))), "at": place.get("at"),
+		"model": _text(place.get("model"), 256), "size": size, "hidden": bool(sd.get("hidden", false)), "hp_visible": "dm", "color": "c94f3c"}
+	var r := tx.sub(TokenModule.CREATE, {"map": map_id, "token": tok})
+	if not r.ok:
+		return r
+	for spec: Variant in r.value:
+		var item: Variant = ((spec as Dictionary).get("payload", {}) as Dictionary).get("item")
+		if String((spec as Dictionary).get("type", "")) == String(TableModule.ITEM_ADDED) and item is Dictionary:
+			return Result.success({"map": map_id, "id": String((item as Dictionary)["id"])})
+	return Result.fail(&"no_token", "Lantern couldn't put that token on the map.")
+
+
+## A combatant hidden or revealed in the order: its token on the map follows (players never see a hidden one).
+static func _sync_token_hidden(tx: CombatTx, c: Dictionary, hidden: bool) -> void:
+	var ref := CombatState.token_ref(c)
+	if ref.is_empty() or String(c.get("kind", "")) == "pc":
+		return
+	var tok := CombatState.token_of(tx.sim, c)
+	if tok.is_empty() or bool(tok.get("hidden", false)) == hidden:
+		return
+	tx.sub(TokenModule.UPDATE, {"map": ref["map"], "id": ref["id"], "patch": {"hidden": hidden}})
 
 
 static func _public_names(tx: CombatTx, ids: Array, with_init: bool) -> Array[String]:
@@ -578,6 +656,13 @@ static func _h_remove(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	order.erase(id)
 	_put(tx, "order", order)
 	_put(tx, "combatants/%s" % id, null)
+	# "Remove with its token" (a monster's token goes too; a hero's never does).
+	if bool(cmd.payload.get("remove_token", false)) and String(c.get("kind", "")) != "pc":
+		var ref := CombatState.token_ref(c)
+		if not ref.is_empty() and not CombatState.token_of(tx.sim, c).is_empty():
+			var gone := tx.sub(TokenModule.DELETE, {"map": ref["map"], "id": ref["id"]})
+			if not gone.ok:
+				return gone
 	if was_current:
 		# The turn passes to whoever was next, as if the removed one had ended their turn.
 		var nxt := CombatRules.next_turn(order, idx - 1, CombatState.round_number(tx.sim), _skipper(tx))
@@ -615,8 +700,9 @@ static func _h_update(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 				_cput(tx, id, "name", n)
 			"hidden":
 				_cput(tx, id, "hidden", bool(v))
+				_sync_token_hidden(tx, c, bool(v))
 				if not bool(v) and bool(c.get("hidden", false)):
-					_log(tx, "reveal", "%s joins the fight!" % _c(tx, id)["name"])
+					_log(tx, "reveal", "%s joins the fight!" % _c(tx, id)["name"], "", false, {"target": id, "fx": {"kind": "reveal", "target": id}})
 			"ac":
 				if String(c.get("kind", "")) == "pc":
 					return Result.fail(&"pc_ac", "A character's AC comes from their sheet. Change their armour there.")
@@ -682,9 +768,51 @@ static func _h_move(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 
 ## Who the turn engine passes over: the dead, monsters out of the fight, and anyone delaying.
 static func _skipper(tx: CombatTx) -> Callable:
+	var turn := int(CombatState.root(tx.sim).get("turn", -1))
+	var first_round := CombatState.round_number(tx.sim) <= 1
+	var order := CombatState.order(tx.sim)
 	return func(id: String) -> bool:
 		var c := CombatState.combatant(tx.sim, id)
-		return c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(tx.sim, c)
+		if c.is_empty() or bool(c.get("delayed", false)) or CombatState.is_defeated(tx.sim, c):
+			return true
+		# A surprised creature's first turn (later in round 1 than whoever acts now) passes it by.
+		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn
+
+
+## The ruleset's surprise rule: true for the 2014 "loses its first turn" (the default).
+static func loses_first_turn() -> bool:
+	return String(RulesAdapter.rule("surprise", "lose_first_turn")) == "lose_first_turn"
+
+
+## At the start of `id`'s turn: its Dodge and Disengage end, and the Help it gave runs out.
+static func _end_states(tx: CombatTx, id: String) -> void:
+	for oid: Variant in CombatState.order(tx.sim):
+		var o := _c(tx, str(oid))
+		var raw: Variant = o.get("states", {})
+		if not (raw is Dictionary):
+			continue
+		for st: Variant in (raw as Dictionary).keys():
+			var info: Variant = (raw as Dictionary)[st]
+			var by := String((info as Dictionary).get("by", "")) if info is Dictionary else ""
+			if (str(oid) == id and String(st) in ["dodging", "disengaged"]) or (String(st) == "helped" and by == id):
+				_cput(tx, str(oid), "states/%s" % st, null)
+
+
+## Surprise wears off once a creature's first turn has gone by: everyone surprised before `id` in round 1
+## (everyone, from round 2) gets their reaction back.
+static func _end_surprise(tx: CombatTx, id: String) -> void:
+	var order := CombatState.order(tx.sim)
+	var at := order.find(id)
+	var later := CombatState.round_number(tx.sim) > 1
+	for oid: Variant in order:
+		var c := _c(tx, str(oid))
+		if not bool(c.get("surprised", false)):
+			continue
+		if not later and order.find(oid) >= at:
+			continue
+		_cput(tx, str(oid), "surprised", false)
+		_cput(tx, str(oid), "economy/reaction", 1)
+		_log(tx, "surprise", "%s was surprised and loses its first turn." % c["name"], "", bool(c.get("hidden", false)), {"target": str(oid)})
 
 
 static func _timers(tx: CombatTx) -> Dictionary:
@@ -766,6 +894,8 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 	var c := _c(tx, id)
 	if c.is_empty():
 		return
+	_end_surprise(tx, id)
+	_end_states(tx, id)
 	_cput(tx, id, "economy", ActionModel.new_turn(CombatState.speed(tx.sim, c)))
 	if not String(c.get("ready", "")).is_empty():
 		_cput(tx, id, "ready", "")
@@ -941,15 +1071,21 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 	var before := CombatState.hp(tx.sim, c, d)
 	var out := {"dealt": dealt, "explain": String(defended["explain"]), "status": "", "status_dm": "", "dropped": false, "conc_dc": 0}
 	var bits: Array[String] = []
+	var shown: Array = []  # [{type, amount, raw, tag}]: the log's damage chips and the floating numbers
 	for row: Variant in defended["parts"]:
 		var rd: Dictionary = row
 		var t := "%d %s" % [int(rd["dealt"]), String(rd["type"])] if not String(rd["type"]).is_empty() else "%d damage" % int(rd["dealt"])
+		var tag := ""
 		if int(rd["dealt"]) < int(rd["raw"]):
-			t += " (resisted)" if int(rd["dealt"]) > 0 else " (immune)"
+			tag = "resisted" if int(rd["dealt"]) > 0 else "immune"
 		elif int(rd["dealt"]) > int(rd["raw"]):
-			t += " (vulnerable)"
+			tag = "vulnerable"
+		if not tag.is_empty():
+			t += " (%s)" % tag
 		bits.append(t)
+		shown.append({"type": String(rd["type"]), "amount": int(rd["dealt"]), "raw": int(rd["raw"]), "tag": tag})
 	out["public"] = " and ".join(bits) if not bits.is_empty() else "no damage"
+	out["parts"] = shown
 	if home == CombatState.HOME_CHARACTER:
 		var ds_before := CombatState.death_saves(tx.sim, c)
 		var types: Array = parts.keys()
@@ -1112,8 +1248,15 @@ static func _h_damage(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 		var c := _c(tx, str(id))
 		var line := "%s takes %s%s." % [_name(tx, str(id)), o["public"], (" from %s" % label) if not label.is_empty() else ""]
 		var tail := (" " + String(o["status"])) if not String(o["status"]).is_empty() else ""
+		var fx := {"kind": "hit", "target": str(id), "damage_type": dtype, "amount": int(o["dealt"])}
+		_fx_parts(fx, o["parts"])
+		var detail: Array[String] = []
+		if String(o["explain"]).contains("→"):
+			detail.append("Defences: %s" % o["explain"])
+		var dm_detail := detail.duplicate()
+		dm_detail.append(String(o["status_dm"]))
 		_log(tx, "damage", line + tail, line + " (%s)%s %s" % [o["explain"], tail, o["status_dm"]], bool(c.get("hidden", false)),
-			{"target": str(id), "fx": {"kind": "hit", "target": str(id), "damage_type": dtype, "amount": int(o["dealt"])}})
+			{"target": str(id), "fx": fx, "detail": detail, "dm_detail": dm_detail})
 	return tx.done()
 
 
@@ -1292,8 +1435,10 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	var crit := bool(judged["crit"])
 	var parts := {}
 	var dmg_texts: Array[String] = []
+	var dmg_lines: Array[String] = []  # "Damage: 2d8 (4, 4) + 3 = 11 slashing", for the breakdown
+	var mult := 1
 	if hit:
-		var mult := clampi(_int(cmd.payload, "multiplier", 1), 1, 2)
+		mult = clampi(_int(cmd.payload, "multiplier", 1), 1, 2)
 		for dv: Variant in cmd.payload.get("damage", []):
 			var dr := _roll(dv)
 			if dr.is_empty():
@@ -1301,12 +1446,17 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 			if crit and not bool(dr["critical"]) and mult == 1 and not bool(cmd.payload.get("crit_rolled", false)):
 				return Result.fail(&"not_crit", "That hit is a critical hit, but the damage wasn't rolled as one. Roll the attack again.")
 			dmg_texts.append(String(dr["text"]))
+			var kinds: Array[String] = []
 			for k: Variant in dr["damage"]:
 				parts[str(k)] = int(parts.get(str(k), 0)) + int((dr["damage"] as Dictionary)[k]) * mult
+				if not str(k).is_empty():
+					kinds.append(str(k))
+			dmg_lines.append("Damage: %s%s" % [dr["text"], (" " + ", ".join(kinds)) if not kinds.is_empty() else ""])
 		if parts.is_empty():
 			return Result.fail(&"no_damage", "The attack hits, but the damage roll is missing. Roll the attack again.")
 	var hidden_roll := bool(cmd.payload.get("hidden", String(a.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))))
-	var secret := bool(cmd.payload.get("secret", false)) or bool(a.get("hidden", false)) or bool(t.get("hidden", false))
+	var revealing := bool(a.get("hidden", false)) and not bool(cmd.payload.get("stay_hidden", false))
+	var secret := bool(cmd.payload.get("secret", false)) or (bool(a.get("hidden", false)) and not revealing) or bool(t.get("hidden", false))
 	var ac_hidden := bool(t.get("ac_hidden", false))
 	# The words for the log line.
 	var verb := "lands a critical hit on" if crit else ("hits" if hit else "misses")
@@ -1328,12 +1478,38 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 		dm += " · " + reason
 		if not hidden_roll:
 			public_roll += (" · " if not public_roll.is_empty() else "") + reason
-	var fx := {"kind": "crit" if crit else ("hit" if hit else "miss"), "target": String(t["id"]), "attacker": String(a["id"])}
+	var fx := {"kind": "crit" if crit else ("hit" if hit else "miss"), "target": String(t["id"]), "attacker": String(a["id"]),
+		"action_id": _text(cmd.payload.get("action_id", action.get("key", "")), 64), "crit": crit}
+	# The breakdown behind the line (the log's hover and ▸): the players' copy follows the same hiding rules as
+	# the text (no numbers for hidden monster rolls, no AC the DM keeps hidden); the DM's has everything.
+	var outcome := "critical hit" if crit else ("hit" if hit else "miss")
+	var detail: Array[String] = []
+	var dm_detail: Array[String] = ["To hit: %s vs AC %d%s: %s" % [roll["text"], ac, cover_note, outcome]]
+	if not hidden_roll:
+		detail.append("To hit: %s%s: %s" % [roll["text"], "" if ac_hidden else " vs AC %d%s" % [ac, cover_note], outcome])
+	if not reason.is_empty():
+		dm_detail.append(reason)
+		if not hidden_roll:
+			detail.append(reason)
+	if crit:
+		var why_crit := "natural %d" % int(roll["natural"]) if int(roll["natural"]) >= crit_from else "hit from within 5 feet"
+		var crit_line := "Critical hit (%s): %s." % [why_crit, "the damage total is doubled" if mult == 2 else "the damage dice are doubled"]
+		dm_detail.append(crit_line)
+		detail.append(crit_line)
+	dm_detail.append_array(dmg_lines)
+	if not hidden_roll:
+		detail.append_array(dmg_lines)
 	if hit:
 		var applied := _apply_damage(tx, String(t["id"]), parts, bool(action.get("magical", false)), crit)
 		if not applied.ok:
 			return applied
 		var o: Dictionary = applied.value
+		if String(o["explain"]).contains("→"):
+			dm_detail.append("Defences: %s" % o["explain"])
+			if not hidden_roll:
+				detail.append("Defences: %s" % o["explain"])
+		dm_detail.append(String(o["status_dm"]))
+		_fx_parts(fx, o["parts"])
 		text += (": %s, %s." % [public_roll, o["public"]]) if not public_roll.is_empty() else ": %s." % o["public"]
 		dm += ", %s (%s)." % [o["explain"], "; ".join(dmg_texts)]
 		if not String(o["status"]).is_empty():
@@ -1350,7 +1526,340 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 		dm += "."
 	if not spent.is_empty():
 		dm += " " + spent
-	_log(tx, "attack", text, dm, secret, {"actor": String(a["id"]), "target": String(t["id"]), "fx": fx, "hidden_roll": hidden_roll})
+	if revealing:
+		_cput(tx, String(a["id"]), "hidden", false)
+		_sync_token_hidden(tx, a, false)
+		_log(tx, "reveal", "%s attacks from hiding!" % a["name"], "", bool(t.get("hidden", false)), {"target": String(a["id"]), "fx": {"kind": "reveal", "target": String(a["id"])}})
+	_log(tx, "attack", text, dm, secret, {"actor": String(a["id"]), "target": String(t["id"]), "fx": fx, "hidden_roll": hidden_roll,
+		"detail": detail, "dm_detail": dm_detail})
+	if hit:
+		_rider(tx, a, String(t["id"]), String(action.get("key", "")), cmd.payload.get("rider_roll"), int(fx.get("amount", 0)), secret, str(cmd.payload.get("rider", "")))
+	# Attacking uses up Help and gives the attacker away: its hiding ends, and a creature hidden from the players
+	# (an ambusher in the grass) is revealed with its token (D2-AI-07).
+	var aid := String(a["id"])
+	for st: String in ["helped", "hidden"]:
+		if CombatState.has_state(_c(tx, aid), st):
+			_cput(tx, aid, "states/%s" % st, null)
+	return tx.done()
+
+
+## What a hit does beyond its damage (D2-SYS-04): the save the attacker's stat block forces (a ghoul's claws:
+## DC 10 Con or paralyzed). `raw_roll`: the save, rolled by the DM's dice with the attack; without it the DM gets
+## a prompt to roll it. `how`: "" (the rules), "skip" (the DM waves it off) or "force" (ignore an exemption).
+static func _rider(tx: CombatTx, a: Dictionary, tid: String, key: String, raw_roll: Variant, dealt: int, secret: bool, how: String) -> void:
+	var rider := CombatRiders.for_attack(a, key)
+	if rider.is_empty():
+		return
+	var t := _c(tx, tid)
+	if t.is_empty() or (CombatState.home(tx.sim, t) != CombatState.HOME_CHARACTER and CombatState.is_defeated(tx.sim, t)):
+		return
+	var what := _rider_words(rider)
+	if how == "skip":
+		_log(tx, "rider", "", "The DM waves off %s's %s (%s)." % [a["name"], rider["name"], what], true)
+		return
+	var why := CombatRiders.exempt_reason(tx.sim, t, rider)
+	if not why.is_empty() and how != "force":
+		var line := "%s is %s: %s's %s can't leave it %s." % [t["name"], why, a["name"], rider["name"], what]
+		_log(tx, "rider", line, "", secret, {"target": tid})
+		return
+	var r := _roll(raw_roll)
+	var ab3 := String(CombatRules.ABILITY_NAMES.get(String(rider["ability"]), "")).left(3)
+	if r.is_empty():
+		_prompt(tx, "rider", tid, int(rider["dc"]), "%s must make a DC %d %s save against %s's %s, or be %s." % [t["name"], int(rider["dc"]), ab3, a["name"], rider["name"], what],
+			{"attacker": String(a["id"]), "key": key, "amount": dealt})
+		return
+	_resolve_rider(tx, a, t, rider, r, dealt, secret)
+
+
+static func _rider_words(rider: Dictionary) -> String:
+	return "drained (its HP maximum drops)" if bool(rider.get("drain", false)) else String(rider.get("condition", ""))
+
+
+## The rider's save is in: on a failure the condition (with its duration) or the HP-maximum drain.
+static func _resolve_rider(tx: CombatTx, a: Dictionary, t: Dictionary, rider: Dictionary, r: Dictionary, dealt: int, secret: bool) -> void:
+	var tid := String(t["id"])
+	var dc := int(rider["dc"])
+	var ab := String(rider["ability"])
+	var ab3 := String(CombatRules.ABILITY_NAMES.get(ab, "")).left(3)
+	var auto := Conditions.roll(CombatState.effects(tx.sim, t), "save." + ab)
+	var manual := bool(r.get("manual", false))
+	var success := int(r["total"]) >= dc and (manual or (auto["auto_fail"] as Array).is_empty())
+	var hide_num := manual or (String(t.get("kind", "")) != "pc" and bool(CombatState.setting(tx.sim, "hide_monster_rolls")))
+	var nums := ("DC %d %s save: %d" % [dc, ab3, int(r["total"])]) if not manual else "DC %d %s save" % [dc, ab3]
+	var pub_nums := ("DC %d %s save" % [dc, ab3]) if hide_num else nums
+	if not manual and not (auto["auto_fail"] as Array).is_empty():
+		nums += ", fails automatically (%s)" % ", ".join(PackedStringArray(auto["auto_fail"]))
+	if success:
+		var ok_line := "%s shrugs off %s's %s (%s)." % [t["name"], a["name"], rider["name"], pub_nums]
+		_log(tx, "rider", ok_line, "%s shrugs off %s's %s (%s · %s)." % [t["name"], a["name"], rider["name"], nums, r["text"]], secret, {"target": tid})
+		return
+	if bool(rider.get("drain", false)):
+		_drain(tx, a, t, dealt, rider, pub_nums, nums, secret)
+		return
+	var cond := String(rider["condition"])
+	var added := _add_condition(tx, tid, cond, String(rider["name"]), 0)
+	if not added.ok:
+		_log(tx, "rider", added.message, "", secret, {"target": tid})
+		return
+	var words := ""
+	var d: Dictionary = rider.get("duration", {"kind": "until_removed"})
+	if String(d.get("kind", "until_removed")) != "until_removed":
+		var who := tid if String(d.get("kind", "")) == "end_of_turn" else String(a["id"])
+		var dur := CombatRules.clean_duration(d, who)
+		if dur.ok:
+			var tmid := tx.new_id("tm_")
+			var timer := {"id": tmid, "target": tid, "condition": cond, "source": String(rider["name"])}
+			timer.merge(dur.value, true)
+			_put(tx, "timers/%s" % tmid, timer)
+			words = " " + CombatRules.describe_duration(timer, func(x: String) -> String: return _name(tx, x))
+	var line := "%s fails the %s and is %s%s!" % [t["name"], pub_nums, cond, words]
+	_log(tx, "condition", line, "%s fails the %s (%s) and is %s%s (%s's %s)." % [t["name"], nums, r["text"], cond, words, a["name"], rider["name"]], secret,
+		{"target": tid, "actor": String(a["id"]), "fx": {"kind": "condition", "target": tid, "condition": cond}})
+
+
+## Life Drain: the target's HP maximum drops by the damage taken (until a long rest); a maximum of 0 kills.
+static func _drain(tx: CombatTx, a: Dictionary, t: Dictionary, dealt: int, rider: Dictionary, pub_nums: String, nums: String, secret: bool) -> void:
+	var tid := String(t["id"])
+	if dealt <= 0:
+		return
+	var before := CombatState.hp(tx.sim, t)
+	match CombatState.home(tx.sim, t):
+		CombatState.HOME_CHARACTER:
+			var rec := CombatState.character_of(tx.sim, t)
+			var red := int(CharacterData.read(rec, "sheet/hp/max_reduction", 0))
+			var r := tx.sub(CharacterModule.DM_EDIT, {"id": t["character"], "changes": {"sheet/hp/max_reduction": red + dealt}, "reason": "%s's %s" % [a["name"], rider["name"]]})
+			if not r.ok:
+				_log(tx, "rider", "", "Couldn't lower %s's HP maximum: %s" % [t["name"], r.message], true)
+				return
+			var after := CombatState.hp(tx.sim, _c(tx, tid))
+			if int(after["cur"]) > int(after["max"]):
+				tx.sub(CharacterModule.HP_SET, {"id": t["character"], "current": int(after["max"])})
+		CombatState.HOME_TOKEN:
+			var tok := CombatState.token_of(tx.sim, t)
+			var h: Dictionary = (tok.get("hp", {}) as Dictionary).duplicate()
+			h["max"] = maxi(0, int(h.get("max", 0)) - dealt)
+			h["cur"] = mini(int(h.get("cur", 0)), int(h["max"]))
+			tx.add(TableModule.changed(String(CombatState.token_ref(t)["map"]), "tokens", tok, {"hp": h}))
+		_:
+			var h: Dictionary = (t.get("hp", {}) as Dictionary).duplicate()
+			h["max"] = maxi(0, int(h.get("max", 0)) - dealt)
+			h["cur"] = mini(int(h.get("cur", 0)), int(h["max"]))
+			_cput(tx, tid, "hp", h)
+	var now := CombatState.hp(tx.sim, _c(tx, tid))
+	var line := "%s fails the %s: %s's %s drains %d from its HP maximum (%d → %d)." % [t["name"], pub_nums, a["name"], rider["name"], dealt, int(before["max"]), int(now["max"])]
+	if int(now["max"]) <= 0:
+		line += " %s dies." % t["name"]
+		if CombatState.home(tx.sim, t) == CombatState.HOME_CHARACTER:
+			tx.sub(CharacterModule.DM_EDIT, {"id": t["character"], "changes": {"sheet/flags/dead": true}, "reason": "HP maximum drained to 0"})
+		else:
+			_cput(tx, tid, "dead", true)
+	_log(tx, "rider", line, line.replace(pub_nums, nums), secret, {"target": tid, "actor": String(a["id"]), "fx": {"kind": "condition", "target": tid, "condition": "drained"}})
+
+
+static func _h_feature(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "use class features (players tell the DM, who rolls them with the table's dice)")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var fa := _combatant_or_fail(state, cmd.payload.get("actor"), "Who uses it")
+	if not fa.ok:
+		return fa
+	var ft := _combatant_or_fail(state, cmd.payload.get("target"), "The target")
+	if not ft.ok:
+		return ft
+	var a: Dictionary = fa.value
+	var t: Dictionary = ft.value
+	var kind := str(cmd.payload.get("kind", ""))
+	var secret := bool(a.get("hidden", false)) or bool(t.get("hidden", false))
+	match kind:
+		"sneak_attack", "divine_smite":
+			var r := _roll(cmd.payload.get("roll"))
+			if r.is_empty():
+				return Result.fail(&"no_roll", "The extra damage roll is missing. Roll it again.")
+			var tx := _begin(state, cmd, ctx, w)
+			var dtype := "radiant"
+			var label := "Divine Smite"
+			if kind == "sneak_attack":
+				if CombatFeatures.sneak_dice(state, a).is_empty():
+					return Result.fail(&"no_feature", "%s has no Sneak Attack (that's a rogue's)." % a["name"])
+				if String(a.get("sneak_turn", "")) == CombatFeatures.turn_key(state):
+					return Result.fail(&"once_per_turn", "Sneak Attack works once per turn, and %s already used it." % a["name"])
+				_cput(tx, String(a["id"]), "sneak_turn", CombatFeatures.turn_key(state))
+				dtype = _text(cmd.payload.get("type"), 24, "piercing").to_lower()
+				label = "Sneak Attack"
+			else:
+				if CombatFeatures.class_level(state, a, "paladin") < 2:
+					return Result.fail(&"no_feature", "%s can't smite yet (Divine Smite comes at paladin level 2)." % a["name"])
+				var lvl := clampi(_int(cmd.payload, "slot_level", 1), 1, 9)
+				var slot := tx.sub(CharacterModule.SLOT_USE, {"id": a["character"], "level": lvl})
+				if not slot.ok:
+					return slot
+				label = "Divine Smite (%s slot)" % _ordinal(lvl)
+			var parts: Dictionary = r["damage"] if not (r["damage"] as Dictionary).is_empty() else {dtype: int(r["total"])}
+			var applied := _apply_damage(tx, String(t["id"]), parts, kind == "divine_smite", false)
+			if not applied.ok:
+				return applied
+			var o: Dictionary = applied.value
+			_credit(tx, String(a["id"]), int(o["dealt"]), false, bool(o["dropped"]))
+			var line := "%s's %s: %s to %s." % [a["name"], label, o["public"], t["name"]]
+			if not String(o["status"]).is_empty():
+				line += " " + String(o["status"])
+			var detail: Array[String] = ["%s: %s %s%s" % [label, r["text"], dtype, " (critical hit: dice doubled)" if bool(r["critical"]) else ""]]
+			if String(o["explain"]).contains("→"):
+				detail.append("Defences: %s" % o["explain"])
+			var dm_detail := detail.duplicate()
+			dm_detail.append(String(o["status_dm"]))
+			var fx := {"kind": "hit", "target": String(t["id"]), "attacker": String(a["id"]), "damage_type": dtype, "amount": int(o["dealt"]), "action_id": kind,
+				"crit": bool(r["critical"])}
+			_fx_parts(fx, o["parts"])
+			_log(tx, "feature", line, "%s's %s: %s (%s) to %s. %s %s" % [a["name"], label, o["explain"], r["text"], t["name"], o["status"], o["status_dm"]], secret,
+				{"actor": String(a["id"]), "target": String(t["id"]), "fx": fx, "detail": detail, "dm_detail": dm_detail})
+			return tx.done()
+		"lay_on_hands":
+			var pool := CombatFeatures.lay_on_hands(state, a)
+			if pool.is_empty():
+				return Result.fail(&"no_feature", "%s has no Lay on Hands pool (that's a paladin's)." % a["name"])
+			var kinds := CombatRiders.kinds_of(state, t)
+			if kinds.has("undead") or kinds.has("construct"):
+				return Result.fail(&"no_effect", "Lay on Hands has no effect on undead or constructs.")
+			var n := _int(cmd.payload, "amount")
+			if n < 1 or n > int(pool["left"]):
+				return Result.fail(&"bad_amount", "Lay on Hands has %d HP left in its pool: heal 1 to %d." % [int(pool["left"]), int(pool["left"])])
+			var tx := _begin(state, cmd, ctx, w)
+			var spent := tx.sub(CharacterModule.RESOURCE_USE, {"id": a["character"], "key": "lay_on_hands", "n": n})
+			if not spent.ok:
+				return spent
+			var healed := tx.sub(HEAL, {"targets": [String(t["id"])], "amount": n})
+			if not healed.ok:
+				return healed
+			var note := _spend(tx, _c(tx, String(a["id"])), {"spend": "action"})
+			_log(tx, "feature", "%s lays hands on %s: %d HP (%d left in the pool)." % [a["name"], t["name"], n, int(pool["left"]) - n],
+				"%s lays hands on %s: %d HP (%d left in the pool). %s" % [a["name"], t["name"], n, int(pool["left"]) - n, note], secret,
+				{"actor": String(a["id"]), "target": String(t["id"])})
+			return tx.done()
+		"second_wind":
+			if CombatFeatures.second_wind_formula(state, a).is_empty():
+				return Result.fail(&"no_feature", "%s has no Second Wind (that's a fighter's)." % a["name"])
+			var r := _roll(cmd.payload.get("roll"))
+			if r.is_empty():
+				return Result.fail(&"no_roll", "The Second Wind roll is missing. Roll it again.")
+			var tx := _begin(state, cmd, ctx, w)
+			var spent := tx.sub(CharacterModule.RESOURCE_USE, {"id": a["character"], "key": "second_wind", "n": 1})
+			if not spent.ok:
+				return spent
+			var healed := tx.sub(HEAL, {"targets": [String(a["id"])], "amount": maxi(1, int(r["total"]))})
+			if not healed.ok:
+				return healed
+			var note := _spend(tx, _c(tx, String(a["id"])), {"spend": "bonus_action"})
+			_log(tx, "feature", "%s catches a Second Wind: %d HP." % [a["name"], int(r["total"])],
+				"%s catches a Second Wind: %s. %s" % [a["name"], r["text"], note], secret,
+				{"actor": String(a["id"]), "target": String(a["id"]), "detail": String(r["text"])})
+			return tx.done()
+		"action_surge":
+			if CombatFeatures.class_level(state, a, "fighter") < 2:
+				return Result.fail(&"no_feature", "%s has no Action Surge (fighter level 2)." % a["name"])
+			if String(a.get("surge_turn", "")) == CombatFeatures.turn_key(state):
+				return Result.fail(&"once_per_turn", "Action Surge works once per turn.")
+			var tx := _begin(state, cmd, ctx, w)
+			var spent := tx.sub(CharacterModule.RESOURCE_USE, {"id": a["character"], "key": "action_surge", "n": 1})
+			if not spent.ok:
+				return spent
+			var eco: Dictionary = (a.get("economy", {}) as Dictionary)
+			_cput(tx, String(a["id"]), "economy/action", int(eco.get("action", 0)) + 1)
+			_cput(tx, String(a["id"]), "surge_turn", CombatFeatures.turn_key(state))
+			_log(tx, "feature", "%s uses Action Surge: one more action this turn." % a["name"], "", secret,
+				{"actor": String(a["id"]), "fx": {"kind": "buff", "target": String(a["id"]), "action_id": kind}})
+			return tx.done()
+	return Result.fail(&"unknown", "Lantern doesn't know the feature \"%s\"." % kind)
+
+
+static func _h_standard(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "take actions for combatants (players tell the DM)")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var found := _combatant_or_fail(state, cmd.payload.get("id"))
+	if not found.ok:
+		return found
+	var c: Dictionary = found.value
+	var id := String(c["id"])
+	var act := str(cmd.payload.get("action", ""))
+	if not STANDARD_ACTIONS.has(act):
+		return Result.fail(&"unknown", "Pick Dodge, Disengage, Dash, Hide or Help.")
+	var st := String(STANDARD_ACTIONS[act])
+	var tx := _begin(state, cmd, ctx, w)
+	if bool(cmd.payload.get("off", false)):
+		if st.is_empty() or not CombatState.has_state(c, st):
+			return Result.fail(&"no_change", "%s isn't %s." % [c["name"], st])
+		_cput(tx, id, "states/%s" % st, null)
+		_log(tx, "state", "%s is no longer %s." % [c["name"], CombatState.STATE_LABELS[st].to_lower()], "", bool(c.get("hidden", false)), {"target": id})
+		return tx.done()
+	var spend := str(cmd.payload.get("spend", "action"))
+	var note := _spend(tx, c, {"spend": spend if spend in ["action", "bonus_action"] else "action"})
+	var how := " (bonus action)" if spend == "bonus_action" else ""
+	var who := id
+	var line := ""
+	var dm_line := ""
+	match act:
+		"dodge":
+			line = "%s takes the Dodge action: attacks against it have disadvantage until its next turn." % c["name"]
+		"disengage":
+			line = "%s disengages%s: its moves this turn provoke no opportunity attacks." % [c["name"], how]
+		"dash":
+			var eco: Dictionary = (_c(tx, id).get("economy", {}) as Dictionary)
+			_cput(tx, id, "economy/movement", int(eco.get("movement", 0)) + CombatState.speed(tx.sim, c))
+			line = "%s dashes%s: %d more feet of movement." % [c["name"], how, CombatState.speed(tx.sim, c)]
+		"hide":
+			var r := _roll(cmd.payload.get("roll"))
+			line = "%s tries to hide%s." % [c["name"], how]
+			dm_line = line.trim_suffix(".") + ((": Stealth %d (%s). Hidden from anyone whose passive Perception is lower." % [int(r["total"]), r["text"]]) if not r.is_empty() else ".")
+			if not r.is_empty():
+				_cput(tx, id, "states/hidden", {"stealth": int(r["total"])})
+		"help":
+			var ft := _combatant_or_fail(state, cmd.payload.get("target"), "The ally")
+			if not ft.ok:
+				return ft
+			who = String((ft.value as Dictionary)["id"])
+			line = "%s helps %s: advantage on its next attack roll." % [c["name"], (ft.value as Dictionary)["name"]]
+			_cput(tx, who, "states/helped", {"by": id})
+	if act in ["dodge", "disengage"]:
+		_cput(tx, id, "states/%s" % st, {"by": id})
+	if act == "hide" and cmd.payload.get("roll") == null:
+		_cput(tx, id, "states/hidden", {"by": id})
+	_log(tx, "state", line, (dm_line if not dm_line.is_empty() else line) + ((" " + note) if not note.is_empty() else ""), bool(c.get("hidden", false)), {"actor": id, "target": who})
+	return tx.done()
+
+
+static func _ordinal(n: int) -> String:
+	return "%d%s" % [n, {1: "st", 2: "nd", 3: "rd"}.get(n, "th")]
+
+
+static func _h_rider(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "resolve saving throws")
+	if not ok.ok:
+		return ok
+	var p: Dictionary = CombatState.prompts(state).get(str(cmd.payload.get("prompt", "")), {})
+	if p.is_empty() or String(p.get("kind", "")) != "rider":
+		return Result.fail(&"gone", "That save was already made.")
+	var a := CombatState.combatant(state, String(p.get("attacker", "")))
+	var t := CombatState.combatant(state, String(p.get("target", "")))
+	var rider := CombatRiders.for_attack(a, String(p.get("key", "")))
+	var tx := _begin(state, cmd, ctx, w)
+	_put(tx, "prompts/%s" % p["id"], null)
+	if a.is_empty() or t.is_empty() or rider.is_empty() or bool(cmd.payload.get("skip", false)):
+		_log(tx, "rider", "", "The DM waves off the save against %s." % _rider_words(rider), true)
+		return tx.done()
+	var r := _roll(cmd.payload.get("roll"))
+	var by_hand := str(cmd.payload.get("result", ""))
+	if by_hand in ["fail", "success"]:
+		r = {"total": int(rider["dc"]) if by_hand == "success" else -100, "natural": 0, "text": "entered by hand", "manual": true}
+	if r.is_empty():
+		return Result.fail(&"no_roll", "The saving throw is missing. Roll it again, or enter the result.")
+	_resolve_rider(tx, a, t, rider, r, int(p.get("amount", 0)), bool(a.get("hidden", false)) or bool(t.get("hidden", false)))
 	return tx.done()
 
 
@@ -1415,13 +1924,23 @@ static func _h_save(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 	var tx := _begin(state, cmd, ctx, w)
 	var base := {}
 	var dmg_texts: Array[String] = []
+	var detail: Array[String] = []
+	var dm_detail: Array[String] = []
+	var amounts := {}
 	for dv: Variant in cmd.payload.get("damage", []):
 		var dr := _roll(dv)
 		if dr.is_empty():
 			continue
 		dmg_texts.append(String(dr["text"]))
+		var kinds: Array[String] = []
 		for k: Variant in dr["damage"]:
 			base[str(k)] = int(base.get(str(k), 0)) + int((dr["damage"] as Dictionary)[k])
+			if not str(k).is_empty():
+				kinds.append(str(k))
+		var dl := "Damage: %s%s" % [dr["text"], (" " + ", ".join(kinds)) if not kinds.is_empty() else ""]
+		dm_detail.append(dl)
+		if not bool(cmd.payload.get("hidden", false)):
+			detail.append(dl)
 	var lr: Array = _ids(cmd.payload.get("legendary_resist", []))
 	var on_fail: Array = cmd.payload.get("conditions", []) if cmd.payload.get("conditions", []) is Array else []
 	var ab3 := String(CombatRules.ABILITY_NAMES[ab]).left(3)
@@ -1455,18 +1974,32 @@ static func _h_save(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 				_cput(tx, id, "legendary_resist/used", int(l.get("used", 0)) + 1)
 		var line_pub := "%s %s" % [c["name"], "succeeds" if success else "fails"]
 		var line_dm := "%s %d%s: %s" % [c["name"], int(r["total"]), why, "success" if success else "failure"]
+		var row_dm := "%s: %s vs DC %d%s: %s" % [c["name"], r["text"], dc, why, "success" if success else "failure"]
+		var row_pub := "" if hidden_roll or bool(c.get("hidden", false)) else row_dm
 		if not hidden_roll and not bool(c.get("hidden", false)):
 			line_pub = "%s %d%s: %s" % [c["name"], int(r["total"]), why, "success" if success else "failure"]
 		if not base.is_empty():
+			# Evasion: a Dex save for half takes none on a success and half on a failure.
+			var evade := ab == "dex" and on_success == "half" and CombatFeatures.evasion(tx.sim, c)
+			if evade:
+				line_pub += " (Evasion)"
+				line_dm += " (Evasion)"
 			var parts := {}
 			for k: Variant in base:
-				parts[k] = CombatRules.save_damage(int(base[k]), success, on_success)
+				if evade:
+					parts[k] = 0 if success else floori(int(base[k]) / 2.0)
+				else:
+					parts[k] = CombatRules.save_damage(int(base[k]), success, on_success)
 			var applied := _apply_damage(tx, id, parts, bool(cmd.payload.get("magical", true)), false)
 			if not applied.ok:
 				return applied
 			var o: Dictionary = applied.value
 			line_pub += ", %s" % o["public"]
 			line_dm += ", %s" % o["explain"]
+			row_dm += ", %s" % o["explain"]
+			if not row_pub.is_empty():
+				row_pub += ", %s" % o["public"]
+			amounts[id] = int(o["dealt"])
 			if not String(o["status"]).is_empty():
 				line_pub += ". " + String(o["status"]).trim_suffix(".")
 				line_dm += ". " + String(o["status"]).trim_suffix(".")
@@ -1493,12 +2026,17 @@ static func _h_save(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 		if not bool(c.get("hidden", false)):
 			results_public.append(line_pub)
 		results_dm.append(line_dm)
+		dm_detail.append(row_dm)
+		if not row_pub.is_empty():
+			detail.append(row_pub)
 	if not src.is_empty():
 		_spend(tx, src, cmd.payload)
 		_credit(tx, String(src["id"]), total_dealt, false, downed > 0)
 	var text := "%s: DC %d %s save. %s." % [label, dc, ab3, "; ".join(results_public)] if not results_public.is_empty() else ""
 	_log(tx, "save", text, "%s. %s." % [head, "; ".join(results_dm)], secret_all or results_public.is_empty(),
-		{"actor": String(src.get("id", "")), "targets": t.value, "fx": {"kind": "save", "targets": t.value, "damage_type": str(base.keys()[0]) if not base.is_empty() else ""}})
+		{"actor": String(src.get("id", "")), "targets": t.value, "detail": detail, "dm_detail": dm_detail,
+			"fx": {"kind": "save", "targets": t.value, "damage_type": str(base.keys()[0]) if not base.is_empty() else "", "amounts": amounts,
+			"action_id": _text(cmd.payload.get("action_id", cmd.payload.get("key", "")), 64)}})
 	return tx.done()
 
 

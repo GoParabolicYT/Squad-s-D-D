@@ -15,7 +15,7 @@ const PHI := 1.618033988749895
 ## Circumradius in millimetres (a d20 about 22 mm across, a d6 with 16 mm edges).
 const RADIUS_MM := {"d4": 12.5, "d6": 13.9, "d8": 10.8, "d10": 11.2, "d100": 11.2, "d12": 11.8, "d20": 11.6, "d3": 13.9}
 ## Glyph size as a share of each face's inscribed circle.
-const GLYPH_SCALE := {"d4": 0.7, "d6": 1.25, "d8": 1.45, "d10": 1.05, "d100": 1.15, "d12": 1.3, "d20": 1.5, "d3": 1.25}
+const GLYPH_SCALE := {"d4": 1.0, "d6": 1.85, "d8": 2.25, "d10": 1.75, "d100": 1.6, "d12": 1.95, "d20": 2.35, "d3": 1.85}
 const KINDS: Array[String] = ["d4", "d6", "d8", "d10", "d100", "d12", "d20", "d3"]
 ## Godot treats clockwise triangles as front faces.
 const FRONT_CLOCKWISE := true

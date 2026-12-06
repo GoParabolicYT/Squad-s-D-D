@@ -22,6 +22,7 @@ var tokens: Dictionary = {}
 var caption: Label
 var _shots: Array[Dictionary] = []
 var _skip := false
+var _temp: Array[Node] = []
 
 
 func _ready() -> void:
@@ -321,6 +322,56 @@ func _gallery() -> Array[Dictionary]:
 			"params": prm, "frame": row[5], "label": "%s (%s)" % [String(row[1]), String(row[0]).replace("_", " ")]})
 	out.append({"group": "day23", "name": "d23_knocked_prone", "kind": "condition_apply", "type": "prone", "from": _p("cleric"), "to": Vector3.INF,
 		"params": {"target_node": _n("cleric")}, "frame": [_p("cleric") + Vector3(0, 0.8, 0), 5.0, 130.0, -20.0], "label": "condition_apply x prone (wolf knock-down)"})
+	# Floating combat text at table distance (owner: combat "fully fleshed out ... clean and styled").
+	var table_far := [cell(8.5, 6), 16.0, 20.0, -50.0]
+	out.append({"group": "numbers", "name": "numbers_attacks", "action": "Greataxe", "from": _p("fighter"), "to": _p("orc"),
+		"params": {"target_node": _n("orc")}, "numbers": [["damage", "orc", 9, "slashing", {}], ["crit", "goblin_a", 23, "piercing", {}],
+		["miss", "goblin_b"], ["damage", "ogre", 7, "bludgeoning", {}], ["damage", "wolf", 4, "piercing", {}]],
+		"frame": table_far, "label": "combat text: hit, crit, miss (table distance)", "wait": 0.3})
+	out.append({"group": "numbers", "name": "numbers_fireball", "kind": "sphere_burst", "type": "fire", "from": _p("wizard"), "to": cell(11, 6),
+		"params": {"radius_ft": 20, "targets": ring_targets}, "numbers": [["damage", "orc", 28, "fire", {}], ["damage", "goblin_a", 14, "fire", {"resisted": true}],
+		["damage", "goblin_b", 28, "fire", {}], ["damage", "ogre", 56, "fire", {"vulnerable": true}], ["damage", "wolf", 0, "fire", {"immune": true}],
+		["saved", "cultist"], ["damage", "fighter", 14, "fire", {"absorbed": 5}]], "frame": area_frame, "label": "combat text: Fireball save (resisted, vulnerable, immune, temp HP, saved)", "wait": 0.55})
+	out.append({"group": "numbers", "name": "numbers_mixed", "numbers": [["heal", "fighter", 11], ["condition", "cleric", "paralyzed"],
+		["damage", "orc", 6, "slashing", {}], ["damage", "orc", 3, "fire", {}], ["damage", "orc", 8, "radiant", {}], ["damage", "ogre", 12, "thunder", {}],
+		["damage", "cultist", 9, "psychic", {}], ["damage", "goblin_a", 5, "acid", {}], ["damage", "goblin_b", 6, "poison", {}], ["damage", "wolf", 7, "necrotic", {}],
+		["damage", "wizard", 4, "cold", {}], ["damage", "archer", 8, "lightning", {}], ["damage", "cleric", 3, "force", {}]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": table_far, "label": "combat text: heal, condition, stacked hits, every damage type", "wait": 0.4})
+	out.append({"group": "numbers", "name": "numbers_crit_close", "action": "Flame Tongue", "from": _p("fighter"), "to": _p("orc"), "params": {"target_node": _n("orc"), "crit": true},
+		"numbers": [["crit", "orc", 0, "", {"parts": [{"amount": 18, "type": "slashing", "tag": ""}, {"amount": 7, "type": "fire", "tag": "RESISTED"}]}]],
+		"frame": [_p("orc") + Vector3(0, 1.2, 0), 7.0, -40.0, -30.0], "label": "combat text: a crit with two damage types, close", "wait": 0.22})
+	# Heat shimmer over lights (VfxHeatShimmer): candle, lantern, torch, brazier, campfire, bonfire in front of the wall.
+	out.append({"group": "heat", "name": "heat_shimmer_row", "shimmers": [[cell(4, 1.2) + Vector3(0, 0.3, 0), "candle"], [cell(6, 1.2) + Vector3(0, 0.6, 0), "lantern"],
+		[cell(8, 1.2) + Vector3(0, 1.2, 0), "torch"], [cell(10, 1.2) + Vector3(0, 0.6, 0), "brazier"], [cell(12, 1.6) + Vector3(0, 0.4, 0), "campfire"]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": [cell(8, 1.5) + Vector3(0, 1.2, 0), 10.0, 0.0, -12.0], "label": "VfxHeatShimmer: candle, lantern, torch, brazier, campfire", "wait": 0.6})
+	out.append({"group": "heat", "name": "heat_shimmer_table", "shimmers": [[cell(8, 1.2) + Vector3(0, 1.2, 0), "torch"], [cell(12, 1.6) + Vector3(0, 0.4, 0), "campfire"]],
+		"from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": [cell(9, 4), 14.0, 10.0, -40.0], "label": "VfxHeatShimmer at table distance", "wait": 0.6})
+	# Weather (phase1's sky system): VfxPlayer.start_weather over the board, seen at table distance.
+	var wx_frame := [cell(8, 6), 17.0, 20.0, -42.0]
+	var wx: Array = [
+		["rain_light", {"kind": "rain", "intensity": 0.3, "wind": 0.1}, "light rain"],
+		["rain_heavy", {"kind": "rain", "intensity": 0.95, "wind": 0.7}, "heavy rain, windy (ripples and spray where it lands)"],
+		["storm", {"kind": "storm", "intensity": 0.9, "wind": 0.8, "lightning": false}, "storm (the strike is its own shot)"],
+		["snow", {"kind": "snow", "intensity": 0.7, "wind": 0.3}, "snow"],
+		["blizzard", {"kind": "blizzard", "intensity": 0.9, "wind": 1.0}, "blizzard"],
+		["fog", {"kind": "fog", "intensity": 0.8, "wind": 0.2}, "fog banks"],
+		["leaves", {"kind": "leaves", "intensity": 0.8, "wind": 0.7}, "wind-blown leaves"],
+		["grass", {"kind": "grass", "intensity": 0.9, "wind": 0.9}, "wind-blown grass and seeds"],
+		["fireflies", {"kind": "fireflies", "intensity": 0.9, "wind": 0.1}, "night fireflies"],
+		["dust", {"kind": "dust", "intensity": 0.9, "beams": [{"at": cell(6, 5), "radius": 1.3, "height": 3.2}, {"at": cell(10, 7), "radius": 1.0, "height": 3.2}]}, "dust motes in two sunbeams"],
+		["drips", {"kind": "drips", "intensity": 1.0, "height": 3.5}, "cave drips with ripples"],
+		["ash", {"kind": "ash", "intensity": 0.8, "wind": 0.3}, "falling ash"],
+		["embers", {"kind": "embers", "intensity": 0.8, "wind": 0.3}, "rising embers"],
+		["blood_rain", {"kind": "blood_rain", "intensity": 0.7, "wind": 0.3}, "blood rain"],
+		["spores", {"kind": "spores", "intensity": 0.8}, "spores"],
+	]
+	for row: Array in wx:
+		out.append({"group": "weather", "name": "weather_" + String(row[0]), "weather": row[1], "from": Vector3.ZERO, "to": Vector3.INF, "params": {},
+			"frame": wx_frame, "label": "start_weather: " + String(row[2]), "wait": 1.6})
+	out.append({"group": "weather", "name": "weather_lightning_strike", "weather": {"kind": "storm", "intensity": 0.8, "wind": 0.6, "lightning": false},
+		"strike": cell(10, 5), "from": Vector3.ZERO, "to": Vector3.INF, "params": {}, "frame": wx_frame, "label": "lightning_strike with its ground flash", "wait": 0.09})
+	out.append({"group": "weather", "name": "weather_drips_close", "weather": {"kind": "drips", "intensity": 1.0, "height": 3.5}, "from": Vector3.ZERO, "to": Vector3.INF,
+		"params": {}, "frame": [cell(8, 6) + Vector3(0, 1.0, 0), 9.0, 20.0, -20.0], "label": "cave drips, close", "wait": 2.0})
 	# Table fires (D2-SYS-43): a torch-sized fire, a burning crate, a burning square, a 15 ft blaze, burn marks.
 	out.append({"group": "fire", "name": "fire_sizes", "fires": [[cell(5, 2) + Vector3(0, 0.8, 0), 1.0], [cell(12, 9) + Vector3(0, 0.8, 0), 2.5],
 		[cell(7, 8), 5.0], [cell(11, 3), 15.0]], "marks": [[cell(4, 9), 5.0]], "from": Vector3.ZERO, "to": Vector3.INF, "params": {},
@@ -383,6 +434,51 @@ func _gallery() -> Array[Dictionary]:
 
 
 func _play(s: Dictionary) -> void:
+	for n: Array in s.get("numbers", []):
+		var tok: Node3D = _n(String(n[1]))
+		match String(n[0]):
+			"damage", "crit":
+				var o: Dictionary = (n[4] as Dictionary).duplicate()
+				o["crit"] = String(n[0]) == "crit"
+				vfx.numbers.damage(tok, int(n[2]), String(n[3]), o)
+			"heal":
+				vfx.numbers.heal(tok, int(n[2]))
+			"miss":
+				vfx.numbers.miss(tok)
+			"saved":
+				vfx.numbers.saved(tok)
+			"condition":
+				vfx.numbers.condition(tok, String(n[2]))
+	for sh: Array in s.get("shimmers", []):
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.62, 0.3)
+		lamp.omni_range = 6.0
+		lamp.light_energy = 1.5
+		lamp.position = sh[0]
+		add_child(lamp)
+		var shim := VfxHeatShimmer.new(StringName(String(sh[1])))
+		shim.tier_override = vfx.tier_override
+		lamp.add_child(shim)
+		var bead := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.05
+		sphere.height = 0.1
+		bead.mesh = sphere
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(2.0, 1.2, 0.5)
+		bead.material_override = mat
+		lamp.add_child(bead)
+		_temp.append(lamp)
+	if s.has("shimmers"):
+		return
+	if s.has("weather"):
+		vfx.start_weather(Rect2(-3.0, -3.0, COLS * CELL + 6.0, ROWS * CELL + 6.0), s["weather"])
+		if s.has("strike"):
+			vfx.lightning_strike(s["strike"])
+		return
+	if s.has("numbers") and not s.has("action") and not s.has("kind"):
+		return
 	if s.has("fires"):
 		for f: Array in s["fires"]:
 			vfx.fire_at(f[0], float(f[1]))
@@ -415,6 +511,11 @@ func _settle(seconds: float) -> void:
 
 ## Plays a shot and saves it mid-effect. Returns the file path.
 func _shoot(s: Dictionary, dir: String, tier: String) -> String:
+	for n: Node in _temp:
+		if is_instance_valid(n):
+			n.queue_free()
+	_temp.clear()
+	vfx.stop_all_weather(true)
 	vfx.stop_all()
 	vfx.stop_all_loops()
 	vfx.clear_burn_marks()
@@ -483,20 +584,33 @@ func _measure(tier: String) -> Dictionary:
 
 func _frames(seconds: float, play: bool) -> Dictionary:
 	var times: Array[float] = []
+	var spikes: Array = []
 	var t0 := Time.get_ticks_usec()
 	var last := t0
 	var next_play := 0.0
+	var last_play := -10.0
+	var made := vfx.pool.created
+	var plays_ms: Array = []
 	var ring: Array = [_n("orc"), _n("goblin_a"), _n("goblin_b"), _n("ogre"), _n("wolf"), _n("cultist"), _n("fighter"), cell(11, 6), cell(10, 4), cell(12, 8)]
 	while Time.get_ticks_usec() - t0 < int(seconds * 1e6):
 		var el := float(Time.get_ticks_usec() - t0) / 1e6
+		var play_ms := 0.0
 		if play and el >= next_play:
 			next_play += 1.6
+			var tp := Time.get_ticks_usec()
 			vfx.play(&"sphere_burst", &"fire", _p("wizard"), cell(11, 6), {"radius_ft": 20, "targets": ring})
 			for k in 3:
 				vfx.play(&"line", &"lightning", cell(2, 3 + k * 3), cell(14, 3 + k * 3), {"length_ft": 60, "width_ft": 5})
+			play_ms = float(Time.get_ticks_usec() - tp) / 1000.0
+			plays_ms.append(snappedf(play_ms, 0.01))
+			last_play = el
 		await RenderingServer.frame_post_draw
 		var now := Time.get_ticks_usec()
-		times.append(float(now - last) / 1000.0)
+		var ms := float(now - last) / 1000.0
+		times.append(ms)
+		if ms > 10.0:
+			spikes.append([snappedf(ms, 0.1), snappedf(el - last_play, 0.01), vfx.pool.created - made, times.size()])
+		made = vfx.pool.created
 		last = now
 	times.sort()
 	var n := times.size()
@@ -505,7 +619,7 @@ func _frames(seconds: float, play: bool) -> Dictionary:
 		total += x
 	return {"frames": n, "avg_ms": snappedf(total / float(maxi(n, 1)), 0.01), "p50_ms": snappedf(times[int(n * 0.5)], 0.01),
 		"p95_ms": snappedf(times[mini(int(n * 0.95), n - 1)], 0.01), "p99_ms": snappedf(times[mini(int(n * 0.99), n - 1)], 0.01),
-		"max_ms": snappedf(times[n - 1], 0.01)}
+		"max_ms": snappedf(times[n - 1], 0.01), "spikes_over_10ms": spikes.slice(0, 8), "play_call_ms": plays_ms}
 
 
 func _loop() -> void:
@@ -514,6 +628,11 @@ func _loop() -> void:
 		var s: Dictionary = _shots[i % _shots.size()]
 		vfx.stop_all()
 		vfx.stop_all_loops()
+		vfx.stop_all_weather(true)
+		for n: Node in _temp:
+			if is_instance_valid(n):
+				n.queue_free()
+		_temp.clear()
 		vfx.clear_burn_marks()
 		vfx.release_all_targets()
 		_frame(s["frame"])

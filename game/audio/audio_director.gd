@@ -11,13 +11,24 @@ extends Node
 ##
 ##   Audio.play(&"dice.land", die_node)      # a moment or a sound id; a Node3D or Vector3 places it in 3D
 ##   Audio.play_ui("ui.click")
-##   Audio.set_music(&"combat")              # menu, explore, town, dungeon, combat, boss, silence
+##   Audio.set_music(&"combat")              # menu, explore, town, dungeon, combat, boss, silence...
 ##   Audio.set_ambience(["amb.rain_light", "amb.campfire"])
 ##   Audio.play_sting("sting.victory")       # ducks the music while it plays
+##
+## At the table (live play) the autoload follows the open table by itself (Store's table_opened): the place
+## everyone looks at picks the ambience and the music (AudioPlace, the "places" part of the mix), a fight
+## switches to combat music picked by what the party fights, with an intensity layer when it goes badly, and
+## the DM's soundboard picks and cues (AudioTableModule events) play on every PC. Between fights the main
+## theme comes back now and then as a reprise. Random one-shots ("spots": an owl, a far dog) play on top of
+## the ambience beds, around the camera in 3D when there is one.
+##
+##   Audio.soundboard("sting_thunder")       # the DM's soundboard: to every PC at the table (alone: here)
+##   Audio.music_follow(radio)               # the music plays from a 3D speaker instead (null: back)
 
 signal music_changed(state: StringName)
 signal ambience_changed(ids: PackedStringArray)
 signal played(id: String, path: String)
+signal place_changed(place: Dictionary)
 
 const CATALOG_PATH := "res://assets/audio/audio_catalog.json"
 const MIX_PATH := "res://assets/audio/audio_mix.json"
@@ -27,7 +38,12 @@ const BUS_EFFECTS := &"Effects"
 const BUS_INTERFACE := &"Interface"
 const BUS_DICE := &"Dice"
 const SILENCE := &"silence"
+const COMBAT := &"combat"
 const SILENT_DB := -80.0
+const LAYER_SUFFIX := "_hi"
+## State roots whose changes can move the table's sound (AudioPlace reads them).
+const WATCHED: Array[String] = ["table", "interiors", "combat", "audio", "powers", "calendar", "overland", "heroes"]
+const CUE_EVENT := "audio.cue.played"
 
 ## Multiplies every fade and duck time. Tests make it small.
 var time_scale := 1.0
@@ -35,6 +51,15 @@ var time_scale := 1.0
 var music_state: StringName = SILENCE
 ## The file the last one-shot played (the Sound Test shows it).
 var last_path := ""
+## What the party fights ("undead", "beasts"...; "any" at the table when nothing matches): picks the
+## combat music. "" away from the table: the combat state's own track.
+var combat_kind := ""
+## The realm the party is in ("greenhaven"...): picks that realm's arrangement of a music state.
+var region := ""
+## The place the table's sound follows (AudioPlace.resolve), {} away from the table.
+var place: Dictionary = {}
+## Random spots on top of the ambience (off for the Sound Test and tests that count players).
+var spots_enabled := true
 
 var _sounds: Dictionary[String, Dictionary] = {}
 var _mix: Dictionary = {}
@@ -43,13 +68,34 @@ var _streams: Dictionary[String, AudioStream] = {}
 var _last_variant: Dictionary[String, int] = {}
 var _last_ms: Dictionary[String, int] = {}
 var _music: Array[_Channel] = []
+var _layer: _Channel
+var _intense := false
 var _ambience: Dictionary[String, _Channel] = {}
 var _one_shots := 0
 var _duck_db := 0.0
 var _duck_tween: Tween
-var _explore_turn := 0
+var _last_track: Dictionary[String, String] = {}
+var _last_combat_track := ""
 var _started_music := false
 var _rng := RandomNumberGenerator.new()
+# the music played from a 3D speaker (music_follow)
+var _follow: AudioStreamPlayer3D
+var _follow_db := 0.0
+# reprises of the main theme
+var _in_reprise := false
+var _last_reprise := ""
+var _explore_s := 0.0
+var _next_reprise_s := -1.0
+var _last_reprise_ms := -1000000
+# spots on top of the ambience: bed id -> seconds to the next one
+var _spot_wait: Dictionary[String, float] = {}
+# the table this PC follows (a StateStore; Object so this autoload never type-checks project classes)
+var _store: Object
+var _cue_seen := 0
+var _refresh_queued := false
+var _last_region := ""
+var _last_time := ""
+var _last_sting_ms := -1000000
 
 
 ## One looping player and its fade level (0..1). Volume = base + fade + (music only) the duck.
@@ -60,19 +106,28 @@ class _Channel:
 	var base_db := 0.0
 	var fade := 0.0
 	var is_music := false
+	var is_layer := false
 	var tween: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # music and fades carry on under a pause menu
+	_rng.randomize()
 	if _sounds.is_empty():
 		load_data()
 	ensure_buses()
+	if get_parent() != null and get_parent() == get_tree().root and name == "Audio":
+		_hook_store.call_deferred()
 
 
 func _exit_tree() -> void:
+	unfollow_store()
+	_follow = null
 	for ch: _Channel in _music:
 		_kill(ch)
+	if _layer != null:
+		_kill(_layer)
+		_layer = null
 	for id: String in _ambience:
 		_kill(_ambience[id])
 	_music.clear()
@@ -87,6 +142,11 @@ func _exit_tree() -> void:
 			(c as AudioStreamPlayer3D).stop()
 			(c as AudioStreamPlayer3D).stream = null
 	_streams.clear()
+
+
+func _process(delta: float) -> void:
+	_tick_reprise(delta)
+	_tick_spots(delta)
 
 
 ## Reads the catalog and the mix. Returns false (and logs why) when either is missing or broken.
@@ -320,6 +380,7 @@ func play_sting(id: String) -> bool:
 	p.bus = StringName(entry.get("bus", BUS_MUSIC))
 	p.volume_db = float(entry.get("volume_db", 0.0))
 	p.name = "sting_" + sid.replace(".", "_")
+	_last_sting_ms = Time.get_ticks_msec()
 	add_child(p)
 	p.finished.connect(_one_shot_done.bind(p))
 	if not _start_one_shot(p, stream):
@@ -344,6 +405,52 @@ func duck_db() -> float:
 	return _duck_db
 
 
+## A soundboard cue, a sound id or a moment, played here (what every PC does with the DM's cues).
+## Soundboard cues are in audio_mix.json "cues": {"sound": id} | {"music": state} | {"ambience": scene}.
+func play_cue(cue: String) -> bool:
+	var c: Dictionary = _cue(cue)
+	if c.has("sound"):
+		return play(String(c["sound"]))
+	if c.has("music"):
+		var state := String(c["music"])
+		return set_music(&"explore" if state == "auto" else StringName(state))
+	if c.has("ambience"):
+		var scene := String(c["ambience"])
+		if scene == "auto":
+			if is_following():
+				refresh_place()
+			return true
+		return set_ambience_scene(scene)
+	if resolve(cue).is_empty():
+		push_warning("Audio: no cue called \"%s\"" % cue)
+		return false
+	return play(cue)
+
+
+## The DM's soundboard button. At an open table it asks the host, so every PC hears it: a sound becomes an
+## audio.cue event; music and ambience become the pick for the place the table is at (audio.set), which also
+## reaches players who join later. Away from a table it just plays here.
+func soundboard(cue: String) -> bool:
+	var c: Dictionary = _cue(cue)
+	var store := _store_service()
+	var st := _state()
+	if store == null or not bool(store.call(&"is_open")) or st.is_empty():
+		return play_cue(cue)
+	if c.has("music") or c.has("ambience"):
+		var payload := {"space": AudioPlace.space(st)}
+		if c.has("music"):
+			payload["music"] = String(c["music"])
+			payload["combat"] = CombatState.is_active(st)
+		if c.has("ambience"):
+			payload["ambience"] = String(c["ambience"])
+		return _request(store, AudioTableModule.SET, payload)
+	var sound_id := String(c.get("sound", cue))
+	if resolve(sound_id).is_empty():
+		push_warning("Audio: no cue called \"%s\"" % cue)
+		return false
+	return _request(store, AudioTableModule.CUE, {"cue": sound_id})
+
+
 # ------------------------------------------------------------------------------------------------- music
 
 ## Crossfades to the music for a state: menu, explore, town (also tavern), dungeon, combat, boss or
@@ -353,34 +460,138 @@ func set_music(state: StringName) -> bool:
 	if not states.has(String(state)):
 		push_warning("Audio: no music state \"%s\"" % state)
 		return false
-	if state == music_state and (state == SILENCE or not _music.is_empty()):
+	if state == music_state and (state == SILENCE or not _music.is_empty()) and not _in_reprise:
 		return true
-	var tracks: Array = states[String(state)]
-	var fades: Dictionary = _mix.get("crossfade", {})
-	var fade_in := float(fades.get("music_s", 3.0))
-	if not _started_music:
-		fade_in = float(fades.get("music_first_s", 2.0))  # app launch: a gentle start from silence
-	var fade_out := float(fades.get("music_out_s", 2.5))
-	for ch: _Channel in _music:
-		_fade_to(ch, 0.0, fade_out * time_scale, true)
-	_music.clear()
-	music_state = state
-	if not tracks.is_empty():
-		var id := String(tracks[_explore_turn % tracks.size()])
-		if tracks.size() > 1:
-			_explore_turn += 1
-		var ch := _start_loop(id, true, 0.0)
-		if ch != null:
-			_music.append(ch)
-			_fade_to(ch, 1.0, fade_in * time_scale, false)
-			_started_music = true
-	music_changed.emit(state)
+	_start_state(state)
 	return true
 
 
 ## The sound id of the music playing now ("" in silence).
 func music_track() -> String:
-	return _music[0].id if not _music.is_empty() else ""
+	return _music.back().id if not _music.is_empty() else ""
+
+
+## The tracks a state can play here: the combat kind's for a fight, the realm's arrangement, or the state's.
+func tracks_for(state: StringName) -> Array:
+	var states: Dictionary = _mix.get("music_states", {})
+	var tracks: Array = states.get(String(state), [])
+	if state == COMBAT and not combat_kind.is_empty():
+		var kinds: Dictionary = (_mix.get("combat_kinds", {}) as Dictionary).get("music", {})
+		if kinds.has(combat_kind):
+			tracks = kinds[combat_kind]
+	elif not region.is_empty():
+		var by_region: Dictionary = (_mix.get("region_music", {}) as Dictionary).get(region, {})
+		if by_region.has(String(state)):
+			tracks = by_region[String(state)]
+	var out: Array = []
+	for t: Variant in tracks:
+		if _sounds.has(String(t)):
+			out.append(String(t))
+	return out if not out.is_empty() else (states.get(String(state), []) as Array)
+
+
+## What the party fights; switches the combat track when a fight is on and the new kind has other music.
+func set_combat_kind(kind: String) -> void:
+	if kind == combat_kind:
+		return
+	combat_kind = kind
+	if music_state == COMBAT and not _music.is_empty() and not tracks_for(COMBAT).has(music_track()):
+		_start_state(COMBAT)
+
+
+## The realm the party is in; its own arrangement of the current state takes over when there is one.
+func set_region(id: String) -> void:
+	if id == region:
+		return
+	region = id
+	if music_state != SILENCE and music_state != COMBAT and not _music.is_empty() and not _in_reprise \
+			and not tracks_for(music_state).has(music_track()):
+		_start_state(music_state)
+
+
+## The intensity layer of the combat track (low hit points, the boss's turn): fades in or out.
+func set_music_intensity(on: bool) -> void:
+	if on == _intense:
+		return
+	_intense = on
+	if _layer != null:
+		var fades: Dictionary = _mix.get("crossfade", {})
+		_fade_to(_layer, 1.0 if on else 0.0, float(fades.get("layer_s", 1.5)) * time_scale, false)
+
+
+func is_intense() -> bool:
+	return _intense
+
+
+## Plays one of the main theme's reprises once (solo, night, travel, fiddle), then goes back to the state's
+## music. Never in a fight, on the menu or in silence. `id` "" picks one (never the last one again).
+func play_reprise(id: String = "") -> bool:
+	var cfg: Dictionary = _mix.get("reprise", {})
+	if _in_reprise or not (String(music_state) in (cfg.get("states", []) as Array)):
+		return false
+	var pool: Array[String] = []
+	for t: Variant in cfg.get("tracks", []):
+		if _sounds.has(String(t)) and String(t) != _last_reprise:
+			pool.append(String(t))
+	if not id.is_empty():
+		pool.clear()
+		if _sounds.has(id):
+			pool.append(id)
+	if pool.is_empty():
+		return false
+	var pick_id := pool[_rng.randi_range(0, pool.size() - 1)]
+	var fades: Dictionary = _mix.get("crossfade", {})
+	_fade_out_music(float(fades.get("music_out_s", 2.5)) * time_scale)
+	var ch := _start_loop(pick_id, true, 0.0)
+	if ch == null:
+		return false
+	_music.append(ch)
+	_fade_to(ch, 1.0, float(fades.get("music_s", 3.0)) * time_scale, false)
+	_in_reprise = true
+	_last_reprise = pick_id
+	_last_reprise_ms = Time.get_ticks_msec()
+	_explore_s = 0.0
+	_next_reprise_s = -1.0
+	var length := ch.player.stream.get_length()
+	if DisplayServer.get_name() == "headless":
+		# nothing mixes without an audio device, so "finished" would never come: end it on time
+		get_tree().create_timer(maxf(length * minf(time_scale, 1.0), 0.05)).timeout.connect(_reprise_done.bind(ch))
+	else:
+		ch.player.finished.connect(_reprise_done.bind(ch))
+	music_changed.emit(music_state)
+	return true
+
+
+func in_reprise() -> bool:
+	return _in_reprise
+
+
+## Plays the music from a speaker in a 3D scene (the menu cabin's radio) instead of everywhere at once; null
+## gives it back. The speaker keeps its bus and its volume_db as an offset; fades, crossfades and ducking
+## carry over. Intensity layers stay quiet while a speaker plays (it has one stream).
+func music_follow(player: AudioStreamPlayer3D) -> void:
+	if player == _follow:
+		return
+	if _follow != null and is_instance_valid(_follow):
+		_follow.stop()
+		if _follow.tree_exiting.is_connected(_on_follow_gone):
+			_follow.tree_exiting.disconnect(_on_follow_gone)
+	_follow = player
+	if player != null:
+		_follow_db = player.volume_db
+		player.tree_exiting.connect(_on_follow_gone)
+	for ch: _Channel in _music:
+		_apply(ch)
+	if _layer != null:
+		_apply(_layer)
+
+
+func music_follower() -> AudioStreamPlayer3D:
+	return _follow if _follow != null and is_instance_valid(_follow) else null
+
+
+func _on_follow_gone() -> void:
+	music_follow(null)
 
 
 # ---------------------------------------------------------------------------------------------- ambience
@@ -396,10 +607,13 @@ func set_ambience(ids: Array[String]) -> void:
 			keep[id] = true
 		else:
 			push_warning("Audio: no ambience called \"%s\"" % id)
+	var changed := false
 	for id: String in _ambience.keys():
 		if not keep.has(id):
 			_fade_to(_ambience[id], 0.0, t, true)
 			_ambience.erase(id)
+			_spot_wait.erase(id)
+			changed = true
 	for id: String in keep:
 		if _ambience.has(id):
 			continue
@@ -407,7 +621,9 @@ func set_ambience(ids: Array[String]) -> void:
 		if ch != null:
 			_ambience[id] = ch
 			_fade_to(ch, 1.0, t, false)
-	ambience_changed.emit(PackedStringArray(_ambience.keys()))
+			changed = true
+	if changed or ids.is_empty():
+		ambience_changed.emit(PackedStringArray(_ambience.keys()))
 
 
 ## A named set of layers from audio_mix.json ("tavern", "storm", "camp_night"...).
@@ -416,11 +632,16 @@ func set_ambience_scene(scene: String) -> bool:
 	if not scenes.has(scene):
 		push_warning("Audio: no ambience scene \"%s\"" % scene)
 		return false
-	var ids: Array[String] = []
-	for v: Variant in scenes[scene]:
-		ids.append(String(v))
-	set_ambience(ids)
+	set_ambience(scene_ids(scene))
 	return true
+
+
+## The layers of an ambience scene ([] for an unknown one).
+func scene_ids(scene: String) -> Array[String]:
+	var ids: Array[String] = []
+	for v: Variant in (_mix.get("ambience_scenes", {}) as Dictionary).get(scene, []):
+		ids.append(String(v))
+	return ids
 
 
 func ambience_ids() -> PackedStringArray:
@@ -437,7 +658,299 @@ func stop_all() -> void:
 	_one_shots = 0
 
 
+# ------------------------------------------------------------------------------------------- the table
+
+## Follows a table's state (a StateStore: its "changed" and "events_applied" signals): the place picks the
+## ambience and music, fights switch the music, and the DM's cues play here. The autoload does this by
+## itself when the Store service opens a table; tests and the demo call it directly.
+func follow_store(store: Object) -> void:
+	unfollow_store()
+	if store == null or not store.has_signal(&"changed") or not store.has_signal(&"events_applied"):
+		return
+	_store = store
+	store.connect(&"changed", _on_store_changed)
+	store.connect(&"events_applied", _on_store_events)
+	_cue_seen = AudioTableModule.cue_n(_state())
+	_last_region = ""
+	_last_time = ""
+	refresh_place()
+
+
+func unfollow_store() -> void:
+	if _store != null and is_instance_valid(_store):
+		if _store.is_connected(&"changed", _on_store_changed):
+			_store.disconnect(&"changed", _on_store_changed)
+		if _store.is_connected(&"events_applied", _on_store_events):
+			_store.disconnect(&"events_applied", _on_store_events)
+	_store = null
+	place = {}
+	combat_kind = ""
+	region = ""
+	_intense = false
+
+
+func is_following() -> bool:
+	return _store != null and is_instance_valid(_store)
+
+
+## Works out the place again and moves the music and ambience to it (with crossfades; nothing changes when
+## it is the same). Called on every relevant state change (batched to once a frame).
+func refresh_place() -> void:
+	_refresh_queued = false
+	var st := _state()
+	if st.is_empty():
+		return
+	var p := AudioPlace.resolve(st, _mix)
+	place = p
+	var pick := AudioTableModule.pick(st, String(p["space"]))
+	region = String(p["region"])  # the realm's arrangements; the music moves below
+	var scene := String(pick["ambience"]) if not String(pick["ambience"]).is_empty() else String(p["ambience"])
+	var ids := scene_ids(scene)
+	for w: String in weather_ids(String(p["weather"]), float(p["weather_intensity"]), bool(p["outdoor"])):
+		if not ids.has(w):
+			ids.append(w)
+	set_ambience(ids)
+	var want := ""
+	if bool(p["combat"]):
+		var kind := String(p["combat_kind"]) if not String(p["combat_kind"]).is_empty() else "any"
+		set_combat_kind(kind)
+		want = String(pick["combat_music"]) if not String(pick["combat_music"]).is_empty() else String(COMBAT)
+		set_music_intensity(bool(p["intense"]))
+		# the fight's intro sting, unless one just played (the ambush sting, say)
+		var quiet_ms := Time.get_ticks_msec() - _last_sting_ms
+		if music_state != StringName(want) and has_sound("sting.combat_" + kind) and quiet_ms > 1500:
+			play_sting("sting.combat_" + kind)
+	else:
+		set_music_intensity(false)
+		want = String(pick["music"]) if not String(pick["music"]).is_empty() else String(p["music"])
+	if want.is_empty() or not (_mix.get("music_states", {}) as Dictionary).has(want):
+		want = "explore"
+	if _in_reprise and String(music_state) == want:
+		pass  # a reprise of the main theme is playing for this state: let it finish
+	elif want == String(music_state) and not _music.is_empty() and not tracks_for(music_state).has(music_track()):
+		_start_state(music_state)  # same state, but this realm (or fight) has its own music for it
+	else:
+		set_music(StringName(want))
+	# the main theme comes back on arrival in a new realm and at dawn
+	var reg := String(p["region"])
+	if not bool(p["combat"]):
+		if not _last_region.is_empty() and not reg.is_empty() and reg != _last_region:
+			play_reprise()
+		elif _last_time == "night" and String(p["time"]) == "day":
+			play_reprise()
+	if not reg.is_empty():
+		_last_region = reg
+	_last_time = String(p["time"])
+	place_changed.emit(p)
+
+
+## The weather layers for a kind of weather (PowersModule): rain on the roof indoors, heavy rain above
+## `heavy_at` intensity... from audio_mix.json "weather".
+func weather_ids(kind: String, intensity: float, outdoor: bool) -> Array[String]:
+	var out: Array[String] = []
+	var w: Dictionary = (_mix.get("weather", {}) as Dictionary).get(kind, {})
+	if w.is_empty():
+		return out
+	var key := "outdoor" if outdoor else "indoor"
+	if intensity >= float(w.get("heavy_at", 2.0)) and w.has("heavy_" + key):
+		key = "heavy_" + key
+	for id: Variant in w.get(key, []):
+		if _sounds.has(String(id)):
+			out.append(String(id))
+	return out
+
+
+func _on_store_changed(path: String) -> void:
+	var root := path.get_slice("/", 0)
+	if not (root in WATCHED) or _refresh_queued:
+		return
+	_refresh_queued = true
+	refresh_place.call_deferred()
+
+
+func _on_store_events(evts: Array) -> void:
+	for e: Variant in evts:
+		var o: Object = e
+		if o == null:
+			continue
+		var t := String(o.get("type"))
+		var raw: Variant = o.get("payload")
+		var payload: Dictionary = raw if raw is Dictionary else {}
+		if t == CUE_EVENT:
+			var n := int(payload.get("n", 0))
+			if n > _cue_seen:
+				_cue_seen = n
+				play_cue(String(payload.get("cue", "")))
+		elif t.begins_with("character.rest") and String(payload.get("kind", payload.get("rest", ""))) == "long":
+			play_reprise()
+
+
+func _state() -> Dictionary:
+	if _store == null or not is_instance_valid(_store):
+		return {}
+	var s: Variant = _store.get("state")
+	return s if s is Dictionary else {}
+
+
+func _hook_store() -> void:
+	var store := _store_service()
+	if store == null or not store.has_signal(&"table_opened") or not store.has_signal(&"table_closed"):
+		return
+	if not store.is_connected(&"table_opened", _on_table_opened):
+		store.connect(&"table_opened", _on_table_opened)
+		store.connect(&"table_closed", _on_table_closed)
+	if bool(store.call(&"is_open")):
+		_on_table_opened()
+
+
+func _on_table_opened() -> void:
+	var store := _store_service()
+	var seat: Variant = store.get("seat") if store != null else null
+	if seat is Object and is_instance_valid(seat):
+		var st: Variant = (seat as Object).get("store")
+		if st is Object:
+			follow_store(st)
+
+
+func _on_table_closed() -> void:
+	unfollow_store()
+
+
+func _store_service() -> Node:
+	return get_node_or_null(^"/root/Store") if is_inside_tree() else null
+
+
+func _request(store: Node, type: StringName, payload: Dictionary) -> bool:
+	var r: Variant = store.call(&"request", type, payload)
+	return r is Object and bool((r as Object).get("ok"))
+
+
+## A soundboard cue as {"sound"} | {"music"} | {"ambience"}: the mix's "cues", or "amb_<scene>" /
+## "music_<state>" for any scene or state ({} for a plain sound id or moment).
+func _cue(cue: String) -> Dictionary:
+	var c: Variant = (_mix.get("cues", {}) as Dictionary).get(cue, null)
+	if c is Dictionary:
+		return c
+	if cue.begins_with("amb_") and (_mix.get("ambience_scenes", {}) as Dictionary).has(cue.substr(4)):
+		return {"ambience": cue.substr(4)}
+	if cue.begins_with("music_") and (_mix.get("music_states", {}) as Dictionary).has(cue.substr(6)):
+		return {"music": cue.substr(6)}
+	return {}
+
+
+# ----------------------------------------------------------------------------------------- reprises, spots
+
+func _tick_reprise(delta: float) -> void:
+	var cfg: Dictionary = _mix.get("reprise", {})
+	if _in_reprise or cfg.is_empty() or not (String(music_state) in (cfg.get("states", []) as Array)) or _music.is_empty():
+		_explore_s = 0.0 if music_state == COMBAT else _explore_s
+		return
+	if _next_reprise_s < 0.0:
+		var span: Array = cfg.get("every_s", [1200, 2400])
+		_next_reprise_s = _rng.randf_range(float(span[0]), float(span[1]))
+	_explore_s += delta
+	if _explore_s >= _next_reprise_s:
+		play_reprise()
+
+
+func _reprise_done(ch: _Channel) -> void:
+	if not _in_reprise or _music.is_empty() or _music.back() != ch:
+		return
+	_in_reprise = false
+	_start_state(music_state)
+
+
+func _tick_spots(delta: float) -> void:
+	if not spots_enabled or _ambience.is_empty():
+		return
+	var all: Dictionary = _mix.get("ambience_spots", {})
+	for bed: String in _ambience:
+		var cfg: Variant = all.get(bed)
+		if not (cfg is Dictionary):
+			continue
+		var c: Dictionary = cfg
+		var span: Array = c.get("every_s", [12, 40])
+		if not _spot_wait.has(bed):
+			_spot_wait[bed] = _rng.randf_range(float(span[0]), float(span[1]))
+			continue
+		_spot_wait[bed] -= delta
+		if _spot_wait[bed] > 0.0:
+			continue
+		_spot_wait[bed] = _rng.randf_range(float(span[0]), float(span[1]))
+		var spots: Array = []
+		for s: Variant in c.get("spots", []):
+			if _sounds.has(String(s)):
+				spots.append(String(s))
+		if not spots.is_empty():
+			_play_spot(String(spots[_rng.randi_range(0, spots.size() - 1)]), c)
+
+
+## A spot somewhere around the listener: in 3D around the camera when there is one, else flat and a bit quieter.
+func _play_spot(id: String, cfg: Dictionary) -> void:
+	var gain := _rng.randf_range(-5.0, 0.0)
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null:
+		var dist: Array = cfg.get("distance_m", [12, 40])
+		var a := _rng.randf_range(0.0, TAU)
+		var r := _rng.randf_range(float(dist[0]), float(dist[1]))
+		play_sfx(id, cam.global_position + Vector3(cos(a) * r, _rng.randf_range(0.0, 4.0), sin(a) * r), gain)
+	else:
+		play_sfx(id, null, gain - 3.0)
+
+
 # ----------------------------------------------------------------------------------------------- helpers
+
+func _start_state(state: StringName) -> void:
+	var fades: Dictionary = _mix.get("crossfade", {})
+	var fade_in := float(fades.get("music_s", 3.0))
+	if not _started_music:
+		fade_in = float(fades.get("music_first_s", 2.0))  # app launch: a gentle start from silence
+	_fade_out_music(float(fades.get("music_out_s", 2.5)) * time_scale)
+	_in_reprise = false
+	music_state = state
+	var tracks := tracks_for(state)
+	if not tracks.is_empty():
+		var id := _choose(state, tracks)
+		var ch := _start_loop(id, true, 0.0)
+		if ch != null:
+			_music.append(ch)
+			_fade_to(ch, 1.0, fade_in * time_scale, false)
+			_started_music = true
+			var layer_id := id + LAYER_SUFFIX
+			if _sounds.has(layer_id):
+				_layer = _start_loop(layer_id, true, 0.0)
+				if _layer != null:
+					_layer.is_layer = true
+					_layer.player.name = "layer_" + layer_id.replace(".", "_")
+					if _intense:
+						_fade_to(_layer, 1.0, fade_in * time_scale, false)
+	music_changed.emit(state)
+
+
+## A track for the state: never the one it played last (nor the last fight's track, for fights).
+func _choose(state: StringName, tracks: Array) -> String:
+	var last: String = _last_combat_track if state == COMBAT else String(_last_track.get(String(state), ""))
+	var pool: Array = []
+	for t: Variant in tracks:
+		if String(t) != last:
+			pool.append(String(t))
+	if pool.is_empty():
+		pool = tracks
+	var id := String(pool[_rng.randi_range(0, pool.size() - 1)])
+	_last_track[String(state)] = id
+	if state == COMBAT:
+		_last_combat_track = id
+	return id
+
+
+func _fade_out_music(seconds: float) -> void:
+	for ch: _Channel in _music:
+		_fade_to(ch, 0.0, seconds, true)
+	_music.clear()
+	if _layer != null:
+		_fade_to(_layer, 0.0, seconds, true)
+		_layer = null
+
 
 func _read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -522,6 +1035,8 @@ func _set_duck(value: float) -> void:
 	_duck_db = value
 	for ch: _Channel in _music:
 		_apply(ch)
+	if _layer != null:
+		_apply(_layer)
 
 
 func _apply(ch: _Channel) -> void:
@@ -532,10 +1047,18 @@ func _apply(ch: _Channel) -> void:
 	var vol := ch.base_db + (linear_to_db(g) if g > 0.0001 else SILENT_DB)
 	if ch.is_music:
 		vol += _duck_db
-	ch.player.volume_db = maxf(vol, SILENT_DB)
+	var follow := ch.is_music and _follow != null and is_instance_valid(_follow)
+	ch.player.volume_db = SILENT_DB if follow else maxf(vol, SILENT_DB)
+	if follow and not ch.is_layer and (_music.is_empty() or ch == _music.back()):
+		if _follow.stream != ch.player.stream or not _follow.playing:
+			_follow.stream = ch.player.stream
+			_follow.play(ch.player.get_playback_position())
+		_follow.volume_db = maxf(vol + _follow_db, SILENT_DB)
 
 
 func _kill(ch: _Channel) -> void:
+	if ch.is_music and not ch.is_layer and _follow != null and is_instance_valid(_follow) and _music.is_empty():
+		_follow.stop()
 	if ch.tween != null:
 		ch.tween.kill()
 		ch.tween = null

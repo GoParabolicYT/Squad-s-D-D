@@ -1,0 +1,387 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_diff_4k.jpg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_nor_gl_4k.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_diff_4k.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_arm_4k.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_nor_gl_4k.jpg" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_texture = ExtResource("1")
+albedo_color = Color(1.158047, 1.492689, 1.937863, 1)
+roughness = 1
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.666667, 1.666667, 1.666667)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="SphereMesh" id="sphe_2"]
+radius = 0.104237
+height = 0.208474
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_3"]
+radius = 0.109724
+height = 0.219448
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_4"]
+radius = 0.109992
+height = 0.219985
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_5"]
+radius = 0.094278
+height = 0.188556
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_6"]
+radius = 0.090326
+height = 0.180652
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_7"]
+radius = 0.101243
+height = 0.202485
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_8"]
+radius = 0.098221
+height = 0.196443
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_9"]
+radius = 0.11431
+height = 0.228621
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_10"]
+radius = 0.110718
+height = 0.221436
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="SphereMesh" id="sphe_11"]
+radius = 0.108044
+height = 0.216087
+radial_segments = 10
+rings = 5
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_12"]
+albedo_color = Color(0.164706, 0.070588, 0.031373, 1)
+roughness = 0.95
+emission_enabled = true
+emission = Color(1, 0.352941, 0.078431, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="CylinderMesh" id="cyli_13"]
+top_radius = 0.22
+bottom_radius = 0.26
+height = 0.03
+radial_segments = 18
+rings = 1
+material = SubResource("stan_12")
+
+[sub_resource type="StandardMaterial3D" id="stan_14"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.947493, 0.790592, 0.749941, 1)
+roughness = 1
+roughness_texture = ExtResource("5")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("6")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("5")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.666667, 1.666667, 1.666667)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="CylinderMesh" id="cyli_15"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.5
+radial_segments = 10
+rings = 1
+material = SubResource("stan_14")
+
+[sub_resource type="CylinderMesh" id="cyli_16"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.5
+radial_segments = 10
+rings = 1
+material = SubResource("stan_14")
+
+[sub_resource type="CylinderMesh" id="cyli_17"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.5
+radial_segments = 10
+rings = 1
+material = SubResource("stan_14")
+
+[sub_resource type="StandardMaterial3D" id="stan_18"]
+shading_mode = 0
+albedo_color = Color(1, 0.811765, 0.501961, 1)
+roughness = 1
+emission_enabled = true
+emission = Color(1, 0.541176, 0.164706, 1)
+emission_energy_multiplier = 5
+
+[sub_resource type="SphereMesh" id="sphe_19"]
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 5
+material = SubResource("stan_18")
+
+[sub_resource type="SphereMesh" id="sphe_20"]
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 5
+material = SubResource("stan_18")
+
+[sub_resource type="SphereMesh" id="sphe_21"]
+radius = 0.05
+height = 0.1
+radial_segments = 10
+rings = 5
+material = SubResource("stan_18")
+
+[sub_resource type="StandardMaterial3D" id="stan_22"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.77905, 0.558065, 0.499961, 1)
+roughness = 1
+roughness_texture = ExtResource("5")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("6")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("5")
+ao_texture_channel = 0
+uv1_scale = Vector3(1.666667, 1.666667, 1.666667)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="CylinderMesh" id="cyli_23"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.531524
+radial_segments = 8
+rings = 1
+material = SubResource("stan_22")
+
+[sub_resource type="CylinderMesh" id="cyli_24"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.531524
+radial_segments = 8
+rings = 1
+material = SubResource("stan_22")
+
+[sub_resource type="CylinderMesh" id="cyli_25"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 1.531524
+radial_segments = 8
+rings = 1
+material = SubResource("stan_22")
+
+[sub_resource type="StandardMaterial3D" id="stan_26"]
+albedo_color = Color(0.117647, 0.105882, 0.094118, 1)
+roughness = 0.55
+metallic = 0.8
+
+[sub_resource type="CylinderMesh" id="cyli_27"]
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.42
+radial_segments = 6
+rings = 1
+material = SubResource("stan_26")
+
+[sub_resource type="SphereMesh" id="sphe_28"]
+radius = 0.17
+height = 0.34
+radial_segments = 20
+rings = 10
+material = SubResource("stan_26")
+
+[sub_resource type="CylinderMesh" id="cyli_29"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 0.04
+radial_segments = 20
+rings = 1
+material = SubResource("stan_26")
+
+[sub_resource type="StandardMaterial3D" id="stan_30"]
+albedo_color = Color(0.352941, 0.227451, 0.117647, 1)
+roughness = 0.3
+
+[sub_resource type="CylinderMesh" id="cyli_31"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.01
+radial_segments = 20
+rings = 1
+material = SubResource("stan_30")
+
+[sub_resource type="TorusMesh" id="toru_32"]
+inner_radius = 0.14
+outer_radius = 0.15
+rings = 24
+ring_segments = 4
+material = SubResource("stan_26")
+
+[node name="CookPot" type="Node3D"]
+
+[node name="Stone0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, 0.42, 0.05733, 0)
+mesh = SubResource("sphe_2")
+
+[node name="Stone1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, 0.339787, 0.060348, 0.24687)
+mesh = SubResource("sphe_3")
+
+[node name="Stone2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, 0.129787, 0.060496, 0.399444)
+mesh = SubResource("sphe_4")
+
+[node name="Stone3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, -0.129787, 0.051853, 0.399444)
+mesh = SubResource("sphe_5")
+
+[node name="Stone4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, -0.339787, 0.049679, 0.24687)
+mesh = SubResource("sphe_6")
+
+[node name="Stone5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, -0.42, 0.055683, 0)
+mesh = SubResource("sphe_7")
+
+[node name="Stone6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, -0.339787, 0.054022, -0.24687)
+mesh = SubResource("sphe_8")
+
+[node name="Stone7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, -0.129787, 0.062871, -0.399444)
+mesh = SubResource("sphe_9")
+
+[node name="Stone8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, 0.129787, 0.060895, -0.399444)
+mesh = SubResource("sphe_10")
+
+[node name="Stone9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 0.9, 0, 0, 0, 1, 0.339787, 0.059424, -0.24687)
+mesh = SubResource("sphe_11")
+
+[node name="Fire" type="Node3D" parent="."]
+metadata/support = "down"
+
+[node name="Embers" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+mesh = SubResource("cyli_13")
+
+[node name="Log0" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(0, -0.053042, 0.998592, 1, 0, 0, 0, 0.998592, 0.053042, -0.045, 0.08, -0.038959)
+mesh = SubResource("cyli_15")
+
+[node name="Log1" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(0, 0.62657, 0.779365, 1, 0, 0, 0, 0.779365, -0.62657, 0, 0.08, -0.028917)
+mesh = SubResource("cyli_16")
+
+[node name="Log2" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(0, 0.866607, 0.49899, 1, 0, 0, 0, 0.49899, -0.866607, 0.045, 0.08, -0.003485)
+mesh = SubResource("cyli_17")
+
+[node name="Flame0" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 3.2, 0, 0, 0, 0.8, 0, 0.258, 0)
+mesh = SubResource("sphe_19")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Flame1" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 2.2, 0, 0, 0, 0.8, -0.08, 0.218, 0.04)
+mesh = SubResource("sphe_20")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="Flame2" type="MeshInstance3D" parent="Fire"]
+transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 0.8, 0.09, 0.23, -0.03)
+mesh = SubResource("sphe_21")
+cast_shadow = 0
+metadata/not_solid = true
+
+[node name="TripodLeg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.935159, -0.354227, 0, 0.354227, 0.935159, 0, 0.7, 0.25)
+mesh = SubResource("cyli_23")
+
+[node name="TripodLeg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5, -0.30677, -0.809872, 0, 0.935159, -0.354227, 0.866025, -0.177114, -0.46758, -0.216506, 0.7, -0.125)
+mesh = SubResource("cyli_24")
+
+[node name="TripodLeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.5, 0.30677, 0.809872, 0, 0.935159, -0.354227, -0.866025, -0.177114, -0.46758, 0.216506, 0.7, -0.125)
+mesh = SubResource("cyli_25")
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+mesh = SubResource("cyli_27")
+
+[node name="Kettle" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+metadata/support = "hang"
+
+[node name="Body" type="MeshInstance3D" parent="Kettle"]
+transform = Transform3D(1, 0, 0, 0, 0.82, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("sphe_28")
+
+[node name="Lip" type="MeshInstance3D" parent="Kettle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("cyli_29")
+
+[node name="Stew" type="MeshInstance3D" parent="Kettle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+mesh = SubResource("cyli_31")
+metadata/not_solid = true
+
+[node name="Bail" type="MeshInstance3D" parent="Kettle"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 0.9, 0, 0, -0.02, 0)
+mesh = SubResource("toru_32")

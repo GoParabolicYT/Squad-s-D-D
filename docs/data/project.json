@@ -2,9 +2,35 @@
  "about": "Lantern's fixed facts in one place, for people and helpers. Prose lives in README.md and docs/MASTER_PLAN.md; this file is the short version. Keep it in sync when a decision changes (and record the change in docs/adr/).",
  "name": "Lantern",
  "what": "A 3D virtual tabletop for D&D 5e for a private friend group: the DM hosts on their own PC, players join with an invite code, voice stays on Discord. 'A tool more than a game.'",
- "repo": {"github": "https://github.com/GoParabolicYT/Squad-s-D-D", "visibility": "public", "lfs": ["*.glb", "*.fbx", "audio"], "default_branch": "main", "branch_per_phase": "phase-<n>", "author": "repo-local noreply identity only"},
- "engine": {"godot": "4.7.2-stable", "renderer": "forward_plus", "physics": "Jolt", "language": "typed GDScript", "untyped_declaration": "error", "find_godot": "env LANTERN_GODOT, else the team's usual install folder (tools/test.ps1)"},
- "priorities_ranked": ["Never lose anything", "Effortless (join and roll within 2 minutes)", "The DM is in charge (every automation can be off, every number overridden)", "Declare -> Rule -> Roll -> Resolve", "Spoiler firewall", "Beautiful (stylized painted-miniature look)", "Complete (Feature Bible + homebrew)"],
+ "repo": {
+  "github": "https://github.com/GoParabolicYT/Squad-s-D-D",
+  "visibility": "public",
+  "lfs": [
+   "*.glb",
+   "*.fbx",
+   "audio"
+  ],
+  "default_branch": "main",
+  "branch_per_phase": "phase-<n>",
+  "author": "repo-local noreply identity only"
+ },
+ "engine": {
+  "godot": "4.7.2-stable",
+  "renderer": "forward_plus",
+  "physics": "Jolt",
+  "language": "typed GDScript",
+  "untyped_declaration": "error",
+  "find_godot": "env LANTERN_GODOT, else the team's usual install folder (tools/test.ps1)"
+ },
+ "priorities_ranked": [
+  "Never lose anything",
+  "Effortless (join and roll within 2 minutes)",
+  "The DM is in charge (every automation can be off, every number overridden)",
+  "Declare -> Rule -> Roll -> Resolve",
+  "Spoiler firewall",
+  "Beautiful (stylized painted-miniature look)",
+  "Complete (Feature Bible + homebrew)"
+ ],
  "user_brief": {
   "self_hosted": "No third parties at runtime: no relay, cloud, accounts, store, launcher, update server or Discord SDK (ADR 0007).",
   "join": "The DM's lobby shows a join code; a friend pastes it into a big Join box.",
@@ -45,7 +71,8 @@
   "Mixamo FBX never committed (showcase/mixamo_local/ is git-ignored); big generated assets stay out of git.",
   "Nothing floats: no solid object hovers or sinks unless the owner or DM says so (magic). Place things by their measured base, never a hand-tuned y; tolerances, exceptions and the hourly check are in docs/data/grounding_rules.json.",
   "Only the highest quality assets, up to the owner's caps: 8K for player characters, 4K max for the game world, 2K max for NPCs and monsters (most of the group has 8 GB GPUs). Every surface uses the best version obtainable from our sources (Poly Haven, Sketchfab, Poly Pizza, Meshy) up to its cap; subpar when better was available fails the audit. Sources, caps, storage (assets/hq/, git-ignored, manifest committed), Blender lock and audit: docs/data/asset_quality.json.",
-  "TOP PRIORITY (owner, 2026-12-06): the campaign's first three days (chapters) must be 100% complete and playable before anything else in the story: every system, location, world area, interior, enemy with its AI, NPC, encounter, handout, sound and music they use. The next session starts at day 2 and will likely reach day 3; day 1 was played already but must work too. Then the rest of the story, in order. Per-stream checklists are in campaign/plan/ (git-ignored). Spoiler protections for development are LIFTED (owner, 2026-12-06): every helper may read campaign/ and the DM docs freely to plan and build. Still: story content never goes into the public repo, and the in-game spoiler firewall (what players see at the table) stays."
+  "TOP PRIORITY (owner, 2026-12-06): the campaign's first three days (chapters) must be 100% complete and playable before anything else in the story: every system, location, world area, interior, enemy with its AI, NPC, encounter, handout, sound and music they use. The next session starts at day 2 and will likely reach day 3; day 1 was played already but must work too. Then the rest of the story, in order. Per-stream checklists are in campaign/plan/ (git-ignored). Spoiler protections for development are LIFTED (owner, 2026-12-06): every helper may read campaign/ and the DM docs freely to plan and build. Still: story content never goes into the public repo, and the in-game spoiler firewall (what players see at the table) stays.",
+  "Keep the live folder compiling at every moment (2026-12-06): about 15 chats load the whole project in their test runs, so one half-written file breaks everyone. Build new or changed files in a private staging overlay or your mirror, verify they compile and their tests pass, then land them, new classes before the code that uses them."
  ],
  "spoilers": {
   "rule": "The repo holds zero campaign content. The user is a player in the campaign.",
@@ -57,12 +84,94 @@
   "local": "remote 'backup' = a bare mirror in the user's Documents\\Lantern Backups\\Lantern.git, plus campaign/ zips in Documents\\Lantern Backups\\campaign-snapshots"
  },
  "party": [
-  {"id": "avander", "note": "the user's character"},
-  {"id": "itachi"},
-  {"id": "greythorn", "name": "Fahlawn'mi Greythorn"},
-  {"id": "brisky", "height_m": 0.914, "note": "a 3 ft gnome"},
-  {"id": "vax", "note": "fifth hero (model supplied by the owner); pink table ring #ff8fd0"},
-  {"id": "seat6", "note": "owner request 2026-12-06: room for a SIXTH player. Needs a generic human hero (male or female, low priority) on the Mixamo 65-bone rig (mixamorig:*) so every animation and weapon the others use works with no retargeting; the owner supplies it (e.g. a stock Mixamo human from his account). Until then a placeholder."}
+  {
+   "id": "avander",
+   "note": "the user's character"
+  },
+  {
+   "id": "itachi"
+  },
+  {
+   "id": "greythorn",
+   "name": "Fahlawn'mi Greythorn"
+  },
+  {
+   "id": "brisky",
+   "height_m": 0.914,
+   "note": "a 3 ft gnome"
+  },
+  {
+   "id": "vax",
+   "note": "fifth hero (model supplied by the owner); pink table ring #ff8fd0"
+  },
+  {
+   "id": "seat6",
+   "note": "owner request 2026-12-06: room for a SIXTH player. Needs a generic human hero (male or female, low priority) on the Mixamo 65-bone rig (mixamorig:*) so every animation and weapon the others use works with no retargeting; the owner supplies it (e.g. a stock Mixamo human from his account). Until then a placeholder."
+  }
  ],
- "table": {"max_players": 6, "dm_can_remove_any_character": true, "note": "4, 5 and 6 heroes must all work: stage, cards, seat colours, tokens, removal (QA hourly check in docs/qa/audit_rules.json)"}
+ "graphics_defaults": {
+  "set_by": "owner, 2026-12-06 02:45",
+  "resolution": "the monitor's native resolution",
+  "upscaler": "AMD FSR 2.2 Quality",
+  "everything_else": "on, at max",
+  "fps_cap": {
+   "default": 60,
+   "options": [
+    "60",
+    "120",
+    "monitor refresh rate",
+    "unlocked"
+   ]
+  },
+  "weak_pcs": "never lowered automatically; a one-time offer to lower appears only if the live table stays under 30 fps",
+  "cinematic_bars": {
+   "set_by": "owner, 2026-12-06 ~03:00",
+   "default": "on, subtle 2.0:1 frame on 16:9 screens (none on screens already wider)",
+   "how": "every 3D view renders only the area between the bars (fewer pixels), and the saved pixels go back into a higher FSR render scale, so the picture is sharper at the same cost",
+   "ui": "2D screens have no bars; HUD and frame buttons may sit on the bars"
+  }
+ },
+ "user_friendliness": {
+  "set_by": "owner, 2026-12-06 ~03:20",
+  "priority": "high",
+  "rules": [
+   "every action is guided and sits in a clear category tree (DM action tree; players get a short one)",
+   "every interactive control has a tooltip",
+   "the game notices when someone is lost and suggests the next step, never nagging",
+   "a Help bar (F1 or ?) answers typed keywords with short step-by-step guides, hundreds of them, with Show me and Do it",
+   "doors between interiors and exteriors are obvious and say where they lead",
+   "the DM can teleport all or chosen players to a place",
+   "the DM can back up time (undo, rewind a fight, restore a moment)",
+   "themed, pleasant and detailed; audited and tested on every screen"
+  ],
+  "owner_stream": "ux (help, action tree, guidance, tooltips); every stream registers its actions in ActionCatalog"
+ },
+ "combat_standard": {
+  "set_by": "owner, 2026-12-06 ~03:30",
+  "rule": "combat is fully fleshed out: attack rolls, damage dice, armour class and every 5e SRD rule work 100%, proven by a rules matrix (battle) and an independent oracle (QA), from correct data (rules/heroes)",
+  "presentation": "clean and styled: every roll and damage line shows its breakdown on hover, clear hit/miss/crit, colour-coded damage types with glyphs, floating damage numbers on tokens (VFX), readable log; players see only what their hero knows"
+ },
+ "dm_control": {
+  "set_by": "owner, 2026-12-06 ~03:05",
+  "battles": "the DM can control any enemy himself or run a whole battle by hand; enemy AI has Auto, Suggest (default) and Manual modes per battle and per creature, switchable at any moment",
+  "sky": "the DM controls time of day and weather, with optional day/night and weather cycles; defaults follow the story and stay until the story or the DM changes them"
+ },
+ "table": {
+  "max_players": 6,
+  "dm_can_remove_any_character": true,
+  "note": "4, 5 and 6 heroes must all work: stage, cards, seat colours, tokens, removal (QA hourly check in docs/qa/audit_rules.json)"
+ },
+ "phases_11_15": {
+  "set_by": "owner, 2026-12-06 ~04:00",
+  "file": "docs/data/phases_11_15.json",
+  "summary": "11 Whole world, whole story; 12 Glitch hunt and visual polish; 13 Combat, controls and ease of use; 14 Multiplayer that never fails (Fix-it button, same picture for everyone, saves for everyone); 15 Fast everywhere, shipped to everyone"
+ },
+ "publish": {
+  "set_by": "owner, 2026-12-06 ~04:00",
+  "rule": "Every 30 minutes (and after every major update) back up and publish: the friends' download always holds the newest build that passed, same file names, one link; the DM gets the same game plus a private story pack.",
+  "how": "bash tools/release/publish_cycle.sh: ship gate in the private mirror 'publish', backup commit on wip/publish pushed to origin and backup, build stamp res://build_info.json, tools/release/build.ps1 (export, leak check, Inno Setup), tools/release/smoke_install.ps1, then Documents/Lantern Release/ (+ previous/), the DM pack in 'For the DM only (private)', and the GitHub release 'play' when the GitHub CLI is signed in.",
+  "public_link": "https://github.com/GoParabolicYT/Squad-s-D-D/releases/tag/play (live once the owner signs the GitHub CLI in)",
+  "never_public": "campaign/ and the DM's story pack (.lanterndm): the DM gets it privately from the owner",
+  "cabin_spec": "docs/data/cabin_spec.json"
+ }
 }

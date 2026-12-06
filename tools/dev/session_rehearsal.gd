@@ -10,7 +10,7 @@ extends Node
 ## User args: --role=dm|player --name=Sam --code-file=PATH --port=N
 ## Prints "REHEARSAL <step>" as it goes and "REHEARSAL OK ..." or "REHEARSAL FAIL ..." at the end.
 
-const TIMEOUT_MS := 150000
+const TIMEOUT_MS := 330000
 ## Six seats: the party's five starters and the generic sixth hero (a placeholder until the owner supplies one).
 const PLAYERS := {"Sam": "avander", "Kim": "brisky", "Lee": "itachi", "Ash": "greythorn", "Ren": "vax", "Mo": "hero6"}
 
@@ -25,6 +25,21 @@ var _decl_id := ""
 var _call_id := ""
 var _dropped_once := false
 var _saw_dm_pilot := false
+
+# Day 2 (D2-SYS-66): the DM announces each step in chat ("STEP <name>"); every player checks it on their own PC
+# and raises a hand; the DM goes on once it has seen the hands go down and all six come back up.
+const CLEARING := "area_d2c1_clearing"
+const ROAD := "area_d2c3_road"
+const DAY2: Array[String] = ["clearing", "hidden", "fight", "wave", "flee", "aftermath", "road"]
+const DAY2_WHAT := {"clearing": "the clearing at night (story sky, hero tokens, exhaustion)", "hidden": "three ghouls hidden in the grass",
+	"fight": "they break cover: lightning, combat", "wave": "a second wave of two", "flee": "a group Dexterity save to break for the road",
+	"aftermath": "the fight ends, a short rest", "road": "four days on the road to Silverstream, by day"}
+var _d2 := -1
+var _d2_hands_down := false
+var _d2_at := 0
+var _d2_fixed := false
+var _seen_step := ""
+var _checked_step := ""
 
 
 func _ready() -> void:
@@ -121,14 +136,218 @@ func _dm_tick() -> void:
 					_saw_dm_pilot = true
 			var kim := _person(view, "Kim")
 			if _saw_dm_pilot and not kim.is_empty() and String(kim["status"]) == "here" and String(kim["seat"]) == "brisky":
-				_go("closing the table")
-				Net.stop()
-				_finish(true, "DM: hosted, gathered 6, scene gate, declaration + hidden-DC roll + resolve, group Perception, DM piloted Brisky while Kim dropped, Kim back in his seat")
+				_d2 = 0
+				_day2_do(DAY2[0])
+		_:
+			if _step.begins_with("day 2"):
+				_dm_day2(view)
+
+
+# ------------------------------------------------------------------------------------------------ day 2, the DM
+
+func _host_state() -> Dictionary:
+	return Net.host_store.state if Net.host_store != null else {}
+
+
+func _req(type: StringName, payload: Dictionary) -> void:
+	var r := Net.seat.request(type, payload)
+	if not r.ok:
+		_finish(false, "DM couldn't send %s: %s" % [type, r.message])
+
+
+func _dm_day2(view: Dictionary) -> void:
+	var step := DAY2[_d2]
+	if not _d2_fixed and Time.get_ticks_msec() - _d2_at > 1500:
+		_d2_fixed = true
+		_day2_fixups(step)
+	var hands := _count(view, func(p: Dictionary) -> bool: return p["role"] == "player" and bool(p["hand"]))
+	if not _d2_hands_down:
+		_d2_hands_down = hands == 0
+		return
+	if hands < PLAYERS.size():
+		return
+	_d2 += 1
+	if _d2 >= DAY2.size():
+		_go("closing the table")
+		Net.stop()
+		_finish(true, "DM: hosted, gathered 6, scene gate, declaration + hidden-DC roll + resolve, group Perception, DM piloted Brisky while Kim dropped, Kim back in his seat; DAY 2: " + ", ".join(DAY2))
+		return
+	_day2_do(DAY2[_d2])
+
+
+## What the DM does for a step, then the announcement.
+func _day2_do(step: String) -> void:
+	var st := _host_state()
+	var linked := LobbyHeroes.linked(st)
+	match step:
+		"clearing":
+			_req(TableModule.MAP_CREATE, {"id": CLEARING, "name": "The tall-grass clearing", "cols": 24, "rows": 24, "ambient": "dim", "activate": true})
+			var i := 0
+			for who: String in PLAYERS:
+				_req(TokenModule.CREATE, {"map": CLEARING, "token": {"id": "hero_" + String(PLAYERS[who]), "name": who, "hero": String(PLAYERS[who]), "at": [9.5 + i, 12.5]}})
+				i += 1
+			for hero: String in linked:
+				_req(CharacterModule.CONDITION_ADD, {"id": String(linked[hero]), "condition": "exhaustion", "level": 2, "source": "the winery"})
+		"hidden":
+			var preset := EncounterPresets.find("d2c1_ghoul_ambush")
+			var groups: Array = preset.get("groups", [{"monster": "ghoul", "name": "Ghoul", "count": 3, "hidden": true}])
+			for c in EnemySpawner.spawn_commands(st, CLEARING, groups, Vector2(4, 4), true):
+				_req(c.type, c.payload)
+		"fight":
+			var ghouls: Array = _ghoul_ids(st)
+			for c in EnemySpawner.reveal_commands(CLEARING, ghouls):
+				_req(c.type, c.payload)
+			_req(PowersModule.CAST, {"map": CLEARING, "power": "lightning_strike", "at": [4.5, 4.5], "seed": 7})
+			var specs: Array = []
+			var n := 20
+			for hero: String in linked:
+				specs.append({"token": {"map": CLEARING, "id": "hero_" + hero}, "name": hero.capitalize(), "character": String(linked[hero]), "init": n, "tiebreak": n})
+				n -= 1
+			for g: Variant in ghouls:
+				specs.append(CombatRunner.token_spec(st, CLEARING, String(g)).merged({"init": n, "tiebreak": n}))
+				n -= 1
+			_req(CombatModule.START, {"combatants": specs})
+		"wave":
+			for c in EnemySpawner.spawn_commands(st, CLEARING, [{"monster": "ghoul", "name": "Ghoul", "count": 2}], Vector2(20, 20), false):
+				_req(c.type, c.payload)
+		"flee":
+			var r := Net.seat.turn_request("call", {"who": ["all"], "label": "Dexterity save", "dc": 12, "dc_hidden": true, "group": true})
+			if not r.ok:
+				_finish(false, "flee call: " + r.message)
+		"aftermath":
+			_req(CombatModule.END, {})
+			var ids: Array = []
+			for hero: String in linked:
+				ids.append(String(linked[hero]))
+			_req(CharacterModule.GROUP_REST, {"ids": ids, "kind": "short_rest"})
+			for c in EnemySpawner.remove_commands(CLEARING, _ghoul_ids(st)):
+				_req(c.type, c.payload)
+		"road":
+			_req(CalendarModule.ADVANCE, {"days": 4, "why": "The road to Silverstream"})
+			_req(TableModule.MAP_CREATE, {"id": ROAD, "name": "The road to Silverstream", "cols": 20, "rows": 40, "activate": true})
+	_d2_at = Time.get_ticks_msec()
+	_d2_fixed = false
+	_d2_hands_down = false
+	Net.seat.lobby_request("lower_hands")
+	_req(ChatModule.POST, {"kind": "broadcast", "text": "STEP " + step})
+	_go("day 2: %s" % DAY2_WHAT[step])
+
+
+## A moment after a step: checks on the DM's own PC, and the sky's fallback when this PC has no story file.
+func _day2_fixups(step: String) -> void:
+	var st := _host_state()
+	match step:
+		"clearing":
+			if PowersModule.sky_entry(st, CLEARING).is_empty():
+				_req(PowersModule.SKY_SET, {"map": CLEARING, "sky": {"phase": "night"}, "weather": {"kind": "fog", "intensity": 0.25}})
+		"hidden":
+			if _ghoul_ids(st).size() != 3:
+				_finish(false, "DM: expected 3 hidden ghouls, the table has %d" % _ghoul_ids(st).size())
+		"road":
+			if PowersModule.sky_entry(st, ROAD).is_empty():
+				_req(PowersModule.SKY_SET, {"map": ROAD, "sky": {"phase": "day"}})
+
+
+func _ghoul_ids(st: Dictionary) -> Array:
+	for e in EnemySpawner.enemies_on(st, CLEARING):
+		if String(e["name"]) == "Ghoul":
+			return e["ids"]
+	return []
+
+
+# ------------------------------------------------------------------------------------------------ day 2, a player
+
+## The DM's newest "STEP" announcement in the chat ("" when none).
+func _announced() -> String:
+	var log := ChatModule.log_of(Net.seat.store.state)
+	for i in range(log.size() - 1, -1, -1):
+		var m: Dictionary = log[i]
+		if String(m.get("kind", "")) == "broadcast" and String(m.get("text", "")).begins_with("STEP "):
+			return String(m["text"]).substr(5)
+	return ""
+
+
+func _player_day2() -> void:
+	var step := _announced()
+	if step.is_empty() or step == _checked_step:
+		return
+	if step != _seen_step:
+		_seen_step = step
+		_go("day 2 check: %s" % step)
+	if _day2_check(step):
+		_checked_step = step
+		Net.seat.lobby_request("hand", {"up": true})
+
+
+func _visible_ghouls(st: Dictionary) -> int:
+	var n := 0
+	var toks: Variant = StateStore.read(st, "table/maps/%s/tokens" % CLEARING, {})
+	if toks is Dictionary:
+		for t: Variant in (toks as Dictionary).values():
+			if String((t as Dictionary).get("name", "")).begins_with("Ghoul"):
+				n += 1
+	return n
+
+
+## What this player's PC must show for a step (only what a player may know).
+func _day2_check(step: String) -> bool:
+	var st := Net.seat.store.state
+	var active := String(StateStore.read(st, "table/active_map", ""))
+	match step:
+		"clearing":
+			var mine: Variant = StateStore.read(st, "table/maps/%s/tokens/hero_%s" % [CLEARING, String(PLAYERS[display_name])], {})
+			var night := String(PowersModule.sky(st, CLEARING)["phase"]) == "night"
+			return active == CLEARING and night and mine is Dictionary and not (mine as Dictionary).is_empty()
+		"hidden":
+			if _visible_ghouls(st) > 0:
+				_finish(false, "%s's PC received a hidden ghoul" % display_name)
+			return active == CLEARING
+		"fight":
+			var cast := false
+			for c: Variant in PowersModule.casts(st):
+				cast = cast or String((c as Dictionary).get("power", "")) == "lightning_strike"
+			return _visible_ghouls(st) == 3 and CombatState.is_active(st) and cast
+		"wave":
+			return _visible_ghouls(st) == 5
+		"flee":
+			for c: Variant in Net.seat.turns.get("calls", []):
+				var call := c as Dictionary
+				if String(call["label"]) != "Dexterity save":
+					continue
+				var own: Array = call.get("targets", [])
+				var rolled := 0
+				for o: Variant in call.get("others", []):
+					if (o as Dictionary).has("result"):
+						rolled += 1
+				return not own.is_empty() and (own[0] as Dictionary).has("result") and rolled == PLAYERS.size() - 1
+			return false
+		"aftermath":
+			return not CombatState.is_active(st) and _visible_ghouls(st) == 0
+		"road":
+			return active == ROAD and String(PowersModule.sky(st, ROAD)["phase"]) == "day"
+	return false
+
+
+## Every roll call this player is asked for, answered.
+func _answer_calls() -> void:
+	for c: Variant in Net.seat.turns.get("calls", []):
+		var call := c as Dictionary
+		var own: Array = call.get("targets", [])
+		if own.is_empty():
+			continue
+		var t: Dictionary = own[0]
+		if String(call["status"]) == "open" and not t.has("result") and String(call["id"]) != _call_id:
+			_call_id = String(call["id"])
+			Net.seat.turn_request("call_roll", {"id": call["id"], "seed": display_name})
 
 
 # ------------------------------------------------------------------------------------------------ a friend
 
 func _player_tick() -> void:
+	var at_table := Net.seat != null and Net.seat.is_joined() and String(Net.seat.lobby.get("phase", "")) == "playing"
+	if at_table and (_step in ["playing", "waiting for the DM to close"] or _step.begins_with("day 2")):
+		_answer_calls()
+		_player_day2()
 	match _step:
 		"waiting for the invite":
 			if FileAccess.file_exists(code_file):
@@ -160,10 +379,6 @@ func _player_tick() -> void:
 					Net.seat.turn_request("roll_now", {"id": dd["id"], "seed": display_name})
 			for c: Variant in Net.seat.turns.get("calls", []):
 				var call := c as Dictionary
-				var t: Dictionary = (call["targets"] as Array)[0]
-				if String(call["status"]) == "open" and not t.has("result") and String(call["id"]) != _call_id:
-					_call_id = String(call["id"])
-					Net.seat.turn_request("call_roll", {"id": call["id"], "seed": display_name})
 				if String(call["status"]) == "closed" and display_name == "Kim" and not _dropped_once:
 					_dropped_once = true
 					_go("dropping my connection on purpose")
@@ -190,8 +405,11 @@ func _on_join_state(state: StringName, text: String) -> void:
 					return
 				_go("in the lobby")
 		&"failed":
-			if _step == "waiting for the DM to close" and text.contains("closed the table"):
-				_finish(true, "%s: joined, seated as %s, refused during prep, rolled, %s, told the table closed" % [display_name, PLAYERS[display_name], "dropped and came back" if _dropped_once else "stayed connected"])
+			if (_step == "waiting for the DM to close" or _step.begins_with("day 2")) and text.contains("closed the table"):
+				if _checked_step != DAY2[DAY2.size() - 1]:
+					_finish(false, "%s: the table closed before day 2 finished (last check: %s)" % [display_name, _checked_step])
+					return
+				_finish(true, "%s: joined, seated as %s, refused during prep, rolled, %s; day 2 checks passed (%s); told the table closed" % [display_name, PLAYERS[display_name], "dropped and came back" if _dropped_once else "stayed connected", ", ".join(DAY2)])
 			else:
 				_finish(false, "%s failed while %s: %s" % [display_name, _step, text])
 

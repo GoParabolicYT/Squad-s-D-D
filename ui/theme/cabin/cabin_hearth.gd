@@ -13,10 +13,10 @@ const CORNER := Vector3(CabinRoom.W, 0.0, -CabinRoom.D)
 const FRONT := 1.0        # the breast's face, out from the corner
 const HALF := 0.85        # half its width
 const OPEN_HALF := 0.48   # half the firebox opening
-const HEARTH_TOP := 0.12
-const OPEN_TOP := 0.92
-const LINTEL_TOP := 1.14
-const MANTEL := Vector2(1.14, 1.3)   # bottom and top of the mantel beam
+const HEARTH_TOP := 0.32     # a raised hearth: the fire burns above the table's height, in sight from the door
+const OPEN_TOP := 1.1
+const LINTEL_TOP := 1.32
+const MANTEL := Vector2(1.32, 1.48)   # bottom and top of the mantel beam
 
 var scene: CabinScene
 var kit: CabinKit
@@ -323,7 +323,7 @@ func _mantel() -> void:
 				_light_candles(piece)
 		holders.free()
 	# A mug of coffee keeping warm at the end of the mantel.
-	var mug := CabinTable.make_mug(scene, kit, 1, 0.5)
+	var mug := CabinTable.make_mug(scene, kit, 1, 0.7)
 	mug.position = Vector3(0.3, top, z + 0.02)
 	mug.rotation.y = 1.1
 	shelf.add_child(mug)
@@ -331,7 +331,7 @@ func _mantel() -> void:
 	CabinKit.mark_prop(mug)
 	# Antlers on a wooden plaque above.
 	var antlers := CabinDecor.make_antlers(kit, wood)
-	antlers.position = Vector3(0, 1.98, FRONT - 0.18)   # on the chimney's face
+	antlers.position = Vector3(0, 2.2, FRONT - 0.18)   # on the chimney's face
 	root.add_child(antlers)
 	CabinKit.mark_prop(antlers, "wall", root.transform.basis * Vector3(0, 0, 1))
 
@@ -400,7 +400,7 @@ func _invisible() -> StandardMaterial3D:
 func _firewood() -> void:
 	var stack := Node3D.new()
 	stack.name = "Firewood"
-	stack.position = Vector3(CabinRoom.W - CabinRoom.wall_inset() - 0.24, 0.0, -0.2)
+	stack.position = Vector3(CabinRoom.W - CabinRoom.wall_inset() - 0.24, 0.0, 0.4)
 	scene.room.add_child(stack)
 	var bark := kit.pbr("bark_brown_02", {"uv": Vector2(1.2, 0.5), "tint": Color(0.85, 0.75, 0.65), "fallback": Color(0.25, 0.17, 0.1)})
 	var rng := RandomNumberGenerator.new()

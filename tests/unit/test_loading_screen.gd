@@ -106,6 +106,21 @@ func test_loading_tips_match_the_destination_first() -> void:
 	assert_ne(next_id, first_id, "a new screen doesn't open on the tip the last one ended on")
 
 
+func test_a_places_own_tips_show_first() -> void:
+	var own := SceneLoadingScreen.place_tips([{"text": "Walk up to a door to go inside.", "example": "'We go into the hall.'"},
+		{"example": "no text: skipped"}, "junk"], "Millford")
+	assert_eq(own.size(), 1)
+	assert_eq(str(own[0]["title"]), "Millford")
+	assert_eq(SceneLoadingScreen.tip_topic(own[0]), "HERE")
+	assert_true(SceneLoadingScreen.place_tips(null).is_empty())
+	var screen := _screen(Vector2(1366, 768))
+	screen.art = []
+	screen.show_destination({"title": "Millford", "mode": "enter", "tips_tags": PackedStringArray(["travel"]), "seed": 4,
+		"tips": [{"text": "Walk up to a door to go inside.", "example": "'We go into the hall.'"}]})
+	assert_eq(str(screen.current_tip().get("text", "")), "Walk up to a door to go inside.", "the place's own tip comes first")
+	screen.finish()
+
+
 func test_loading_tip_order_alternates_two_tips() -> void:
 	var two: Array[Dictionary] = [{"id": "a", "tags": ["dice"]}, {"id": "b", "tags": ["dice"]}]
 	var ids := _ids(SceneLoadingScreen.tip_order(two, PackedStringArray(["dice"]), 3, 30))
@@ -374,6 +389,46 @@ func test_loading_screen_finish_before_show_still_finishes() -> void:
 
 
 # --- Helpers --------------------------------------------------------------------------------------------
+
+func test_after_the_trip_a_banner_says_where_you_are_then_goes() -> void:
+	Settings.set_value("access/reduce_motion", false)
+	var host := Control.new()
+	host.size = Vector2(1366, 768)
+	tree.root.add_child(host)
+	_made.append(host)
+	var b := PlaceBanner.new()
+	host.add_child(b)
+	var seen := {}
+	b.finished.connect(func() -> void: seen["finished"] = true)
+	b.show_place("the great hall")
+	assert_eq(b.title_text(), "The great hall", "the place's name, capitalised")
+	assert_eq(b.mouse_filter, Control.MOUSE_FILTER_IGNORE, "clicks pass through to the table")
+	assert_true(b.modulate.a < 0.5, "fades in rather than popping")
+	await wait_frames(30)
+	var card: Control = b.get_node("Card")
+	assert_true(card.position.y >= 0.0 and card.position.x > 0.0 and card.position.x + card.size.x < 1366.0, "a card at the top, inside the window")
+	var done: bool = await _wait_until(seen, "finished", b.lifetime() + 2.0)
+	assert_true(done, "it goes by itself")
+	await wait_frames(2)
+	assert_false(is_instance_valid(b), "and frees itself")
+
+
+func test_a_new_place_banner_replaces_the_old_one_and_reduced_motion_skips_the_fade() -> void:
+	Settings.set_value("access/reduce_motion", true)
+	var first := PlaceBanner.new()
+	first.open_in(tree)
+	_made.append(first)
+	first.show_place("The Copper Kettle")
+	assert_almost(first.modulate.a, 1.0, 0.0001, "no fade with reduced motion")
+	var second := PlaceBanner.new()
+	second.open_in(tree)
+	_made.append(second)
+	second.show_place("The Cellar")
+	await wait_frames(2)
+	assert_false(is_instance_valid(first), "the old banner is gone")
+	assert_eq(second.title_text(), "The Cellar")
+	assert_almost(second.lifetime(), PlaceBanner.HOLD, 0.0001, "just the hold, no fades")
+
 
 func _screen(view: Vector2) -> SceneLoadingScreen:
 	var host := Control.new()

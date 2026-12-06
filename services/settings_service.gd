@@ -85,6 +85,7 @@ func save_now() -> Result:
 
 
 ## Unknown or broken values fall back to their defaults one by one, so one bad line loses nothing else.
+## A file from an older Lantern is brought up to date (SettingsMigration) and saved again, once.
 func load_from_disk() -> Result:
 	_values = SettingsSchema.defaults()
 	if not FileAccess.file_exists(file_path):
@@ -96,6 +97,11 @@ func load_from_disk() -> Result:
 		DirAccess.copy_absolute(file_path, file_path + ".bad")
 		return Result.fail(&"settings_unreadable", load_problem)
 	var stored: Dictionary = (data as Dictionary)["values"]
+	var format_value: Variant = (data as Dictionary).get("format", 1)
+	var format := int(format_value) if (format_value is int or format_value is float) else 1
+	if format < SettingsSchema.FORMAT:
+		stored = SettingsMigration.migrate(stored, format)
+		_schedule_save()
 	var skipped := PackedStringArray()
 	for key: String in stored:
 		var checked := SettingsSchema.check(key, stored[key])
@@ -161,16 +167,14 @@ func _apply(key: String) -> void:
 	if not apply_to_engine or not is_inside_tree():
 		return
 	var headless := DisplayServer.get_name() == "headless"
-	# Window mode, resolution and every graphics/* key are applied by GraphicsService (the `Graphics`
-	# autoload), which listens to `changed`, so one place owns the window and the renderer.
+	# Window mode, resolution, the frame cap and every graphics/* key are applied by GraphicsService (the
+	# `Graphics` autoload), which listens to `changed`, so one place owns the window and the renderer.
 	match key:
 		"display/ui_scale", "display/ui_scale_auto":
 			get_tree().root.content_scale_factor = effective_ui_scale()
 		"display/vsync":
 			if not headless:
 				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(get_value(key)) else DisplayServer.VSYNC_DISABLED)
-		"display/max_fps":
-			Engine.max_fps = int(get_value(key))
 		"audio/master", "audio/music", "audio/ambience", "audio/effects", "audio/interface":
 			_set_volume(String(BUSES[key]), float(get_value(key)))
 

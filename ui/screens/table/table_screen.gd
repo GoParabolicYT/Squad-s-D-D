@@ -35,22 +35,21 @@ var _seen_sig := ""
 ## director's shown map, which only moves once the loading screen covers the swap.
 var director: SpaceDirector
 var _portal := ""   # the portal whose panel is open ("" = none)
+## The scenic loading screen over the first build, while models stream in and effects warm up.
+var _entry_screen: SceneLoadingScreen
+const READY_WAIT_S := 25.0   # the longest a loading screen waits for models before showing the table anyway
 
 
 func _init() -> void:
 	super()
-	var box := SubViewportContainer.new()
-	box.name = "Board"
-	box.stretch = true
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(box)
-	viewport = SubViewport.new()
+	var cine := CinematicView.new()  # the 3D board in a 2:1 band with cinematic bars
+	cine.container.name = "Board"
+	add_child(cine)
+	viewport = cine.viewport
 	viewport.own_world_3d = true
 	viewport.handle_input_locally = true
 	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
-	box.add_child(viewport)
 	view = TableView.new()
 	view.name = "Table"
 	viewport.add_child(view)
@@ -94,11 +93,47 @@ func on_enter() -> void:
 	palette.attach(view)
 	view.controller.tool_changed.connect(_on_tool_changed)
 	view.controller.portal_selected.connect(_on_portal_selected)
+	view.controller.trap_selected.connect(_on_trap_selected)
+	view.trap_triggered.connect(_on_trap_triggered)
+	view.trap_noticed.connect(_on_trap_noticed)
 	if Net.seat != null:
 		Net.lobby_changed.connect(_on_lobby)
 		_on_lobby(Net.seat.lobby)
 	_refresh_dm_panel()
 	_on_selection([] as Array[String])
+	if view.stream_models and is_inside_tree() and not view.map_id.is_empty():
+		_entry_screen = SceneLoadingScreen.new()
+		_entry_screen.open_in(get_tree())
+		_entry_screen.show_destination(SpaceDirector.destination(link.state(), view.map_id,
+			director.hero if director != null else "", link.is_dm))
+		_cover_until_ready(_entry_screen)
+
+
+## Keeps a loading screen up until the table can be shown without a hitch: every token's model has
+## streamed in, the effects have compiled (VfxPlayer warm-up), and the board has been drawn twice so its
+## shaders are compiled behind the screen. Then the screen finishes (or `done` runs, for the director).
+func _cover_until_ready(screen: SceneLoadingScreen, done: Callable = Callable()) -> void:
+	var start := Time.get_ticks_msec()
+	var total := maxi(view.models_pending(), 1)
+	while is_inside_tree() and Time.get_ticks_msec() - start < int(READY_WAIT_S * 1000.0):
+		var left := view.models_pending()
+		var vfx_ready := view.vfx == null or not is_instance_valid(view.vfx) or view.vfx.warmed
+		if left == 0 and vfx_ready:
+			break
+		var f := 0.5 + 0.4 * (1.0 - float(left) / float(total))
+		if screen != null and is_instance_valid(screen):
+			screen.set_progress(f, "")
+		elif director != null:
+			director.progress(f)
+		await get_tree().process_frame
+	if is_inside_tree():
+		await get_tree().process_frame
+		await get_tree().process_frame
+	if done.is_valid():
+		done.call()
+	elif screen != null and screen == _entry_screen and is_instance_valid(screen):
+		screen.finish()
+		_entry_screen = null
 
 
 func on_exit() -> void:
@@ -110,7 +145,11 @@ func on_exit() -> void:
 	if director != null:
 		director.queue_free()
 		director = null
+	if _entry_screen != null and is_instance_valid(_entry_screen):
+		_entry_screen.finish()
+	_entry_screen = null
 	view.unbind()
+	ModelStream.clear()
 	if link != null:
 		link.detach()
 		link = null
@@ -278,7 +317,9 @@ func _build_prep_veil() -> void:
 
 func _on_state_changed(_path: String) -> void:
 	var st := view.state()
-	var sig := JsonUtil.stringify([TableData.maps(st).keys(), TableData.root(st).get("requests", {}), TableData.root(st).get("active_map", ""), TableData.settings(st)])
+	var vm := view.map()
+	var sig := JsonUtil.stringify([TableData.maps(st).keys(), TableData.root(st).get("requests", {}), TableData.root(st).get("active_map", ""), TableData.settings(st),
+		view.map_id, vm.get("environment"), vm.get("ambient"), TableData.items(vm, "lights"), FireModule.burning(st, view.map_id).keys()])
 	if sig != _seen_sig:
 		_seen_sig = sig
 		_refresh_dm_panel.call_deferred()
@@ -286,6 +327,8 @@ func _on_state_changed(_path: String) -> void:
 		_on_selection.call_deferred(view.selected)
 	elif not _portal.is_empty():
 		_show_portal.call_deferred(_portal)
+	elif not _trap.is_empty():
+		_show_trap.call_deferred(_trap)
 
 
 func _refresh_dm_panel() -> void:
@@ -328,6 +371,10 @@ func _refresh_dm_panel() -> void:
 		int_row.add_child(quick)
 		int_row.add_child(button("Interiors folder…", &"FlatButton", _pick_interiors))
 		dm_box.add_child(int_row)
+	_add_lighting(dm_box)
+	_add_terrain(dm_box)
+	_add_fire(dm_box)
+	_add_traps(dm_box)
 	# view as
 	var as_pick := OptionButton.new()
 	as_pick.tooltip_text = "Preview what a player sees (fog and all)"
@@ -408,6 +455,333 @@ func _file_dialog(save: bool, on_path: Callable) -> void:
 	fd.popup_centered(Vector2i(900, 600))
 
 
+# ------------------------------------------------------------------------------------------------ lighting
+
+## The DM's live lighting (D2-SYS-22): the time of day and weather look (environment preset), how dark the
+## place is (ambient: bright, dim, dark — it drives vision and darkvision), and lights to place, put out,
+## light again or remove. Every change goes through the host, so every screen follows at once.
+func _add_lighting(box: VBoxContainer) -> void:
+	var m := view.map()
+	if m.is_empty():
+		return
+	box.add_child(label("Light and time of day", &"Caption"))
+	var row := HBoxContainer.new()
+	var env := OptionButton.new()
+	env.tooltip_text = "The look of the place: time of day, weather, torchlight"
+	var current := String(m.get("environment", ""))
+	var i := 0
+	for pid: Variant in TableEnvironment.preset_ids():
+		env.add_item(String(pid).capitalize())
+		env.set_item_metadata(i, String(pid))
+		if String(pid) == current:
+			env.select(i)
+		i += 1
+	env.item_selected.connect(func(n: int) -> void:
+		set_lighting({"environment": String(env.get_item_metadata(n))}))
+	row.add_child(env)
+	var amb := OptionButton.new()
+	amb.tooltip_text = "How much light there is everywhere: it decides who can see what (darkvision, torches)"
+	var amb_now := String(m.get("ambient", "bright"))
+	for a in TableModule.AMBIENTS.size():
+		amb.add_item(String(TableModule.AMBIENTS[a]).capitalize())
+		amb.set_item_metadata(a, String(TableModule.AMBIENTS[a]))
+		if String(TableModule.AMBIENTS[a]) == amb_now:
+			amb.select(a)
+	amb.item_selected.connect(func(n: int) -> void:
+		set_lighting({"ambient": String(amb.get_item_metadata(n))}))
+	row.add_child(amb)
+	box.add_child(row)
+	var place := HBoxContainer.new()
+	var kind := OptionButton.new()
+	for k: String in LIGHT_KINDS:
+		kind.add_item(k.capitalize())
+	place.add_child(kind)
+	place.add_child(button("Place light…", &"FlatButton", func() -> void:
+		var what: String = LIGHT_KINDS[maxi(kind.selected, 0)]
+		view.controller.ask_point("Click where the %s goes" % what, func(cell: Vector2) -> void:
+			place_light(what, cell))))
+	box.add_child(place)
+	var lights := TableData.items(m, "lights")
+	var lids := lights.keys()
+	lids.sort()
+	for lid: Variant in lids.slice(0, 12):
+		var l: Dictionary = lights[lid]
+		var lrow := HBoxContainer.new()
+		var on := bool(l.get("enabled", true))
+		var name_l := label("%s (%d, %d)" % [String(l.get("label", "light")).capitalize(), int(l.get("x", 0)), int(l.get("y", 0))], &"Caption")
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lrow.add_child(name_l)
+		lrow.add_child(button("Put out" if on else "Light", &"FlatButton", func() -> void:
+			view.request(WallModule.LIGHT_UPDATE, {"map": view.map_id, "id": String(lid), "patch": {"enabled": not on}})))
+		lrow.add_child(button("✕", &"FlatButton", func() -> void:
+			view.request(WallModule.LIGHT_DELETE, {"map": view.map_id, "id": String(lid)})))
+		box.add_child(lrow)
+
+
+const LIGHT_KINDS: Array[String] = ["torch", "lantern", "campfire", "candle", "brazier"]
+const LIGHT_PRESET := {"torch": "torch", "lantern": "hooded_lantern", "campfire": "campfire", "candle": "candle", "brazier": "brazier"}
+
+
+## Changes this map's look or light level live: {"environment": preset id} and/or {"ambient": level}.
+func set_lighting(patch: Dictionary) -> Result:
+	return view.request(TableModule.MAP_UPDATE, {"map": view.map_id, "patch": patch})
+
+
+## Puts a torch, lantern, campfire, candle or brazier on a square (its light and its fixture).
+func place_light(kind: String, cell: Vector2) -> Result:
+	return view.request(WallModule.LIGHT_CREATE, {"map": view.map_id, "light": {"at": [cell.x, cell.y],
+		"preset": String(LIGHT_PRESET.get(kind, "torch")), "label": "standing torch" if kind == "torch" else kind, "height": 0.0 if kind == "campfire" else 6.0}})
+
+
+# ------------------------------------------------------------------------------------------------ terrain
+
+## Tall grass and other cover areas (D2-SYS-23): drag out a rectangle by clicking two corners. Tall grass is
+## difficult terrain, lightly obscures Medium creatures and heavily obscures Small ones; DM-run creatures in
+## it stay hidden from players until spotted or right next to them.
+func _add_terrain(box: VBoxContainer) -> void:
+	if view.map().is_empty():
+		return
+	var row := HBoxContainer.new()
+	var kind := OptionButton.new()
+	for k: String in TERRAIN_TOOLS:
+		kind.add_item(String(WallModule.TERRAIN_KINDS.get(k, {}).get("label", k.capitalize())) if WallModule.TERRAIN_KINDS.has(k) else "Difficult terrain")
+	row.add_child(kind)
+	row.add_child(button("Area…", &"FlatButton", func() -> void:
+		var k: String = TERRAIN_TOOLS[maxi(kind.selected, 0)]
+		view.controller.ask_point("Click one corner of the area", func(a: Vector2) -> void:
+			view.controller.ask_point("Click the opposite corner", func(b: Vector2) -> void:
+				add_terrain_rect(k, a, b)))))
+	row.add_child(button("Remove…", &"FlatButton", func() -> void:
+		view.controller.ask_point("Click inside the area to remove", func(c: Vector2) -> void:
+			remove_terrain_at(c))))
+	box.add_child(row)
+
+
+const TERRAIN_TOOLS: Array[String] = ["tall_grass", "undergrowth", "fog", "difficult"]
+
+
+## A rectangular terrain area of `kind` between two clicked cells (whole squares, both included).
+func add_terrain_rect(kind: String, a: Vector2, b: Vector2) -> Result:
+	var lo := Vector2(floorf(minf(a.x, b.x)), floorf(minf(a.y, b.y)))
+	var hi := Vector2(floorf(maxf(a.x, b.x)) + 1.0, floorf(maxf(a.y, b.y)) + 1.0)
+	var payload := {"map": view.map_id, "poly": [[lo.x, lo.y], [hi.x, lo.y], [hi.x, hi.y], [lo.x, hi.y]]}
+	if WallModule.TERRAIN_KINDS.has(kind):
+		payload["kind"] = kind
+	var r := view.request(WallModule.TERRAIN_CREATE, payload)
+	if not r.ok:
+		_on_message(r.message, &"warning")
+	return r
+
+
+func remove_terrain_at(c: Vector2) -> void:
+	var terr := TableData.items(view.map(), "terrain")
+	for id: Variant in terr:
+		var poly := PackedVector2Array()
+		for v: Variant in (terr[id] as Dictionary).get("poly", []):
+			poly.append(TableModule.point(v))
+		if poly.size() >= 3 and Geometry2D.is_point_in_polygon(c, poly):
+			view.request(WallModule.TERRAIN_DELETE, {"map": view.map_id, "id": String(id)})
+			return
+	_on_message("There's no terrain area there.", &"info")
+
+
+# ------------------------------------------------------------------------------------------------ traps
+
+## Hiding traps (D3-SYS-01): pick a kind and click its square. Click a trap (select tool) for its panel.
+func _add_traps(box: VBoxContainer) -> void:
+	if view.map().is_empty():
+		return
+	var row := HBoxContainer.new()
+	var kind := OptionButton.new()
+	var kinds := TrapModule.KINDS.keys()
+	for k: Variant in kinds:
+		kind.add_item(String((TrapModule.KINDS[k] as Dictionary)["label"]))
+	row.add_child(kind)
+	row.add_child(button("Hide a trap…", &"FlatButton", func() -> void:
+		var k := String(kinds[maxi(kind.selected, 0)])
+		view.controller.ask_point("Click the square the trap is on", func(cell: Vector2) -> void:
+			var r := view.request(TrapModule.SET, {"map": view.map_id, "trap": {"kind": k, "at": [cell.x, cell.y]}})
+			if not r.ok:
+				_on_message(r.message, &"warning"))))
+	box.add_child(row)
+
+
+var _trap := ""        # the trap whose panel is open
+var _trap_victim := ""  # the token that set it off, when it just went off
+
+
+func _on_trap_selected(id: String) -> void:
+	_trap_victim = ""
+	_show_trap(id)
+
+
+func _on_trap_triggered(trap_id: String, token_id: String) -> void:
+	view.request(TrapModule.SPRING, {"map": view.map_id, "id": trap_id, "token": token_id})
+	var t := TableData.item(view.map(), TrapModule.COLL, trap_id)
+	var who := String(TableData.item(view.map(), "tokens", token_id).get("name", "Someone"))
+	_on_message("%s set off the %s: %s." % [who, String(t.get("label", "trap")).to_lower(), TrapModule.effect_text(t)], &"warning")
+	_trap_victim = token_id
+	view.select([] as Array[String])
+	_show_trap(trap_id)
+
+
+func _on_trap_noticed(trap_id: String, token_id: String) -> void:
+	var t := TableData.item(view.map(), TrapModule.COLL, trap_id)
+	var who := String(TableData.item(view.map(), "tokens", token_id).get("name", "A hero"))
+	_on_message("%s comes near the hidden %s: passive Perception against DC %d (click the trap to mark it spotted)." % [
+		who, String(t.get("label", "trap")).to_lower(), int(t.get("dc_spot", 10))], &"info")
+
+
+## A trap's panel for the DM: what it does, who spotted it, and spot / reveal / disarm / spring / remove; after
+## it went off under a mini, the damage to apply.
+func _show_trap(id: String) -> void:
+	_trap = id
+	for c in context_box.get_children():
+		c.queue_free()
+	var m := view.map()
+	var t := TableData.item(m, TrapModule.COLL, id)
+	context_panel.visible = not t.is_empty() and not palette_panel.visible
+	if t.is_empty():
+		_trap = ""
+		return
+	context_box.add_child(label(String(t.get("label", "Trap")), &"H3"))
+	context_box.add_child(label("Spot DC %d · disarm DC %d · %s" % [int(t.get("dc_spot", 10)), int(t.get("dc_disarm", 10)), TrapModule.effect_text(t)], &"Caption", true))
+	if not _trap_victim.is_empty() and not TableData.item(m, "tokens", _trap_victim).is_empty():
+		var victim := _trap_victim
+		var drow := HBoxContainer.new()
+		var dmg := SpinBox.new()
+		dmg.min_value = 0
+		dmg.max_value = 200
+		dmg.value = maxi(int(t.get("fall_ft", 0)) / 10, 1) * 3 + (1 if int(t.get("fall_ft", 0)) > 0 else 0)
+		dmg.tooltip_text = "Roll %s and put the total here" % String(t.get("damage", "the damage"))
+		drow.add_child(dmg)
+		drow.add_child(button("Apply damage", &"PrimaryButton", func() -> void:
+			_trap_damage(victim, int(dmg.value))
+			_trap_victim = ""
+			_show_trap(id)))
+		context_box.add_child(drow)
+	var owners := {}
+	for tid: String in TableData.items(m, "tokens"):
+		var tok := TableData.item(m, "tokens", tid)
+		var o := String(tok.get("owner", ""))
+		if not o.is_empty():
+			owners[o] = String(tok.get("name", o))
+	var by: Array = t.get("spotted_by", [])
+	for o: Variant in owners:
+		if by.has(o) or by.has("*"):
+			continue
+		var who := String(o)
+		context_box.add_child(button("Spotted by %s" % owners[o], &"FlatButton", func() -> void:
+			view.request(TrapModule.SPOT, {"map": view.map_id, "id": id, "actor": who})))
+	var row := HBoxContainer.new()
+	if bool(t.get("secret", true)) and not bool(t.get("sprung", false)):
+		row.add_child(button("Show everyone", &"FlatButton", func() -> void:
+			view.request(TrapModule.UPDATE, {"map": view.map_id, "id": id, "patch": {"secret": false}})))
+	if bool(t.get("armed", true)):
+		row.add_child(button("Disarmed", &"FlatButton", func() -> void:
+			view.request(TrapModule.DISARM, {"map": view.map_id, "id": id})))
+		row.add_child(button("Set it off", &"FlatButton", func() -> void:
+			view.request(TrapModule.SPRING, {"map": view.map_id, "id": id})))
+	row.add_child(button("Remove", &"DangerButton", func() -> void:
+		view.request(TrapModule.DELETE, {"map": view.map_id, "id": id})
+		_trap = ""
+		context_panel.visible = false))
+	context_box.add_child(row)
+
+
+## A trap's damage to the mini that set it off: through the fight when it's in one, else off its hit points.
+func _trap_damage(token_id: String, amount: int) -> void:
+	if amount <= 0:
+		return
+	var targets: Array[String] = [token_id]
+	deal_damage(targets, amount, "bludgeoning", "Trap")
+
+
+# ------------------------------------------------------------------------------------------------ fire
+
+## Fire (D2-SYS-43): set the selected prop or a square alight, spread it at the end of a round (the DM
+## confirms), put it out. The flames, smoke and light come from the effects library.
+func _add_fire(box: VBoxContainer) -> void:
+	if view.map().is_empty():
+		return
+	var st := view.state()
+	var burning := FireModule.burning(st, view.map_id)
+	box.add_child(label("Fire%s" % ((": %d burning" % burning.size()) if not burning.is_empty() else ""), &"Caption"))
+	var row := HBoxContainer.new()
+	row.add_child(button("Set alight…", &"FlatButton", func() -> void:
+		view.controller.ask_point("Click what catches fire (a prop, or a bare square)", func(cell: Vector2) -> void:
+			ignite_at(cell))))
+	row.add_child(button("Put out…", &"FlatButton", func() -> void:
+		view.controller.ask_point("Click the fire to put out", func(cell: Vector2) -> void:
+			var fid := FireModule.fire_at(view.state(), view.map_id, cell)
+			if fid.is_empty():
+				_on_message("There's no fire there.", &"info")
+			else:
+				view.request(FireModule.EXTINGUISH, {"map": view.map_id, "id": fid}))))
+	box.add_child(row)
+	if burning.is_empty():
+		return
+	var spread := FireModule.spread_preview(st, view.map_id)
+	var srow := HBoxContainer.new()
+	var go := button("Spread (%d)" % spread.size() if not spread.is_empty() else "Nothing to spread to", &"FlatButton", func() -> void:
+		view.request(FireModule.SPREAD, {"map": view.map_id}))
+	go.disabled = spread.is_empty()
+	go.tooltip_text = "The fire catches what's next to it: " + ", ".join(PackedStringArray(spread.map(func(f: Dictionary) -> String: return String(f.get("label", "")))))
+	srow.add_child(go)
+	srow.add_child(button("Put all out", &"DangerButton", func() -> void:
+		view.request(FireModule.EXTINGUISH, {"map": view.map_id, "all": true})))
+	box.add_child(srow)
+	var hurt := FireModule.in_fire(st, view.map_id)
+	if hurt.is_empty():
+		return
+	var brow := HBoxContainer.new()
+	var dmg := SpinBox.new()
+	dmg.min_value = 1
+	dmg.max_value = 100
+	dmg.value = 5
+	dmg.suffix = "fire"
+	dmg.tooltip_text = "Fire damage (the rules suggest %s) for each creature in the flames" % String(FireModule.rules().get("damage", "1d10"))
+	brow.add_child(dmg)
+	brow.add_child(button("Burn %d in the flames" % hurt.size(), &"FlatButton", func() -> void:
+		burn_damage(FireModule.in_fire(view.state(), view.map_id), int(dmg.value))))
+	box.add_child(brow)
+
+
+## Fire damage to the creatures standing in the flames: through the fight when they're in it (resistances
+## and all), else straight off their tokens' hit points.
+func burn_damage(token_ids: Array[String], amount: int) -> void:
+	deal_damage(token_ids, amount, "fire", "Fire")
+
+
+## Damage to tokens: through the fight (CombatModule.DAMAGE, with resistances) for those in it, else straight
+## off their tokens' hit points.
+func deal_damage(token_ids: Array[String], amount: int, type: String, why: String) -> void:
+	var st := view.state()
+	var targets: Array[String] = []
+	for tid in token_ids:
+		var c := CombatState.by_token(st, view.map_id, tid) if CombatState.is_active(st) else {}
+		if not c.is_empty():
+			targets.append(String(c.get("id", "")))
+		else:
+			_change_hp(tid, -amount)
+	if not targets.is_empty():
+		view.request(CombatModule.DAMAGE, {"targets": targets, "amount": amount, "type": type, "label": why})
+
+
+## Sets fire to the prop on (or nearest within half a square of) `cell`, else to the square itself.
+func ignite_at(cell: Vector2) -> Result:
+	var prop := FireModule.prop_at(view.map(), cell)
+	var payload := {"map": view.map_id}
+	if not prop.is_empty():
+		payload["prop"] = prop
+	else:
+		payload["at"] = [floorf(cell.x) + 0.5, floorf(cell.y) + 0.5]
+	var r := view.request(FireModule.IGNITE, payload)
+	if not r.ok:
+		_on_message(r.message, &"warning")
+	return r
+
+
 ## Loads an interiors pack (index.json and its scene files) as table maps, doors and stairs. Maps already
 ## on the table are skipped, so loading twice is safe.
 func load_interiors(dir: String = "") -> Result:
@@ -466,6 +840,7 @@ func load_scene(path: String) -> Result:
 func _on_selection(ids: Array[String]) -> void:
 	if not ids.is_empty():
 		_portal = ""
+		_trap = ""
 	elif not _portal.is_empty():
 		_show_portal(_portal)
 		return
@@ -522,6 +897,13 @@ func _on_selection(ids: Array[String]) -> void:
 		turn_row.add_child(button("Turn ⟳", &"FlatButton", _turn.bind(id, 45.0)))
 		context_box.add_child(turn_row)
 		_add_interior_actions(id, tok)
+		if link.is_dm and String(tok.get("owner", "")).is_empty() and bool(VisionQuery.obscured(view.map(), tok)["hides"]):
+			var spot := CheckBox.new()
+			spot.text = "Spotted (players see it in the %s)" % ("cover")
+			spot.button_pressed = bool(tok.get("spotted", false))
+			spot.toggled.connect(func(on: bool) -> void:
+				view.request(TokenModule.UPDATE, {"map": view.map_id, "id": id, "patch": {"spotted": on}}))
+			context_box.add_child(spot)
 	context_box.add_child(button("Follow with the camera", &"FlatButton", func() -> void:
 		view.camera.set_follow(view.tokens[id] as Node3D)))
 	if dm:
@@ -588,6 +970,7 @@ func _go_through(portal_id: String, heroes: Array) -> void:
 
 func _on_portal_selected(id: String) -> void:
 	_portal = id
+	_trap = ""
 	if id.is_empty():
 		_on_selection(view.selected)
 		return
@@ -646,11 +1029,10 @@ func _on_swap(_map_id: String) -> void:
 	if not is_inside_tree():
 		director.loaded()
 		return
-	director.progress(0.75)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if director != null:
-		director.loaded()
+	director.progress(0.5)
+	await _cover_until_ready(null, func() -> void:
+		if director != null:
+			director.loaded())
 
 
 func _change_hp(id: String, delta: int) -> void:

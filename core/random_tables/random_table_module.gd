@@ -4,7 +4,8 @@ extends RefCounted
 ## sees the result), and keeps their own tables in the campaign beside the built-in ones.
 ##
 ## state["tables"] = {"custom": {id: table}, "log": [{"id", "table", "name", "text", "secret", "rolls", "seq",
-##                    "at_ms", "actor"}]}  (the last LOG_SIZE rolls)
+##                    "at_ms", "actor", "encounter"?}]}  (the last LOG_SIZE rolls; "encounter" when the roll
+##                    landed on a fight: RandomTables.roll_encounter, for the DM's "Set up this fight")
 ##
 ## The host rolls when the command runs; the event holds the result, so replays and clients never re-roll.
 ## Inject the host's dice with use_dice(func(sides: int) -> int) (core/dice).
@@ -113,8 +114,10 @@ static func _handle_roll(state: Dictionary, cmd: Command, ctx: CommandContext) -
 		if not r.ok:
 			return r
 		var v: Dictionary = r.value
-		specs.append({"type": ROLLED, "payload": {"roll": {"id": "roll_%s_%d" % [body, i], "table": id, "name": v["name"], "text": v["text"],
-			"secret": secret, "rolls": v["rolls"]}}})
+		var entry := {"id": "roll_%s_%d" % [body, i], "table": id, "name": v["name"], "text": v["text"], "secret": secret, "rolls": v["rolls"]}
+		if v.get("encounter") is Dictionary:
+			entry["encounter"] = v["encounter"]
+		specs.append({"type": ROLLED, "payload": {"roll": entry}})
 	return Result.success(specs)
 
 

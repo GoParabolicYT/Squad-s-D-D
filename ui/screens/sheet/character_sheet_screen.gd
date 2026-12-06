@@ -12,7 +12,9 @@ var _dm_toggle: CheckButton
 func on_enter() -> void:
 	link = params.get("link") as SheetLink if params.get("link") is SheetLink else HeroLinks.current()
 	var id := String(params.get("id", ""))
-	var column := layout_with_bar(CharacterOps.name_of(link.record(id)), String(params.get("back_label", "Characters")))
+	add_child(SheetBackdrop.new())
+	var column := layout_with_bar(CharacterOps.name_of(link.record(id)), String(params.get("back_label", "Party" if Store.is_open() or link.is_dm() else "Characters")))
+	(column.get_child(0) as PanelContainer).add_theme_stylebox_override("panel", _bar_box())
 	var undo := Screen.button("Undo", &"FlatButton", link.undo)
 	undo.tooltip_text = "Take back the latest change (Ctrl+Z)"
 	bar_row.add_child(undo)
@@ -44,6 +46,15 @@ func on_enter() -> void:
 	margin.add_child(view)
 	if params.has("tab"):
 		view.show_tab(String(params["tab"]))
+
+
+func _bar_box() -> StyleBoxFlat:
+	var sb := ThemeFactory.box(Color(UiTokens.LEATHER, 0.92), Color(SheetStyle.BRASS, 0.6), 0, 0, UiTokens.SPACE_5, UiTokens.SPACE_2)
+	sb.border_width_bottom = 1
+	sb.shadow_color = Color(0, 0, 0, 0.4)
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2(0, 3)
+	return sb
 
 
 func _level_up(cid: String) -> void:

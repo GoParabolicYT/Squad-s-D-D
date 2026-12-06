@@ -13,7 +13,8 @@ extends RefCounted
 ##
 ## state["session"] = {
 ##   "current": <session number, 0 before the first>,
-##   "roster": {player_id: {"name", "character", "party", "languages": [..]}}, "parties": {id: {"name"}},
+##   "roster": {player_id: {"name", "character", "party", "languages": [..], "hero", "chr", "color"}},
+##   "parties": {id: {"name"}},
 ##   "sessions": {"<n>": {"n", "title", "started_ms", "ended_ms", "start_seq", "end_seq", "world_start",
 ##                        "world_end", "attendance": {player_id: present | absent | late | away},
 ##                        "previously", "previously_public", "recap", "recap_public", "xp", "next_previously"}},
@@ -142,7 +143,8 @@ static func _change(state: Dictionary, changes: Dictionary, what: String) -> Arr
 	return specs
 
 
-## {"player", "name"?, "character"?, "party"?, "languages"?}
+## {"player", "name"?, "character"?, "party"?, "languages"?, "hero"? (lobby seat id), "chr"? (character record
+## id), "color"?}. SessionRoster fills these from the lobby's seats.
 static func _handle_set_player(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
 	var allowed := StoryUtil.dm_only(ctx, "change the roster")
 	if not allowed.ok:
@@ -153,7 +155,7 @@ static func _handle_set_player(state: Dictionary, cmd: Command, ctx: CommandCont
 	var entry := roster_entry(state, pid).duplicate(true)
 	if entry.is_empty():
 		entry = {"name": pid.capitalize(), "character": pid, "party": "", "languages": ["common"]}
-	for key: String in ["name", "character", "party"]:
+	for key: String in ["name", "character", "party", "hero", "chr", "color"]:
 		if cmd.payload.has(key):
 			var t := StoryUtil.text(cmd.payload[key], 80, key)
 			if not t.ok:
@@ -470,7 +472,8 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 	var r := roster(state)
 	for pid: String in r:
 		var entry: Dictionary = r[pid]
-		people[pid] = {"name": entry.get("name", ""), "character": entry.get("character", ""), "party": entry.get("party", "")}
+		people[pid] = {"name": entry.get("name", ""), "character": entry.get("character", ""), "party": entry.get("party", ""),
+			"hero": entry.get("hero", ""), "chr": entry.get("chr", ""), "color": entry.get("color", "")}
 		if pid == String(viewer.get("id", "")):
 			people[pid]["languages"] = (entry.get("languages", []) as Array).duplicate()
 	var sessions := {}

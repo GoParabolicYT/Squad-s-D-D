@@ -10,7 +10,12 @@ extends RefCounted
 ## input action, grouped as the Settings screen shows them. A new shortcut is one line there, and the code
 ## that listens for it asks for its action ("input/undo" is the action "lantern_undo").
 
-const FORMAT := 1
+## The settings file's format. 2 (December 2026): the owner's new defaults (FSR 2.2 Quality, 60 fps cap);
+## SettingsMigration brings older files up to it once.
+const FORMAT := 2
+## display/max_fps values that aren't a number of frames.
+const FPS_MONITOR := -1  # the monitor's own refresh rate (GraphicsService reads it, and again on a screen change)
+const FPS_UNLOCKED := 0
 const CONTROLS_FILE := "res://core/settings/data/controls.json"
 
 static var _controls: Array[Dictionary] = []
@@ -66,9 +71,10 @@ static func _general() -> Array[Dictionary]:
 		{"key": "display/vsync", "section": "Display", "type": "bool", "default": true,
 			"label": "Match the monitor's refresh rate (V-Sync)",
 			"help": "Stops the picture tearing when the camera moves. Leave it on unless the table feels sluggish."},
-		{"key": "display/max_fps", "section": "Display", "type": "choice", "default": 0,
-			"options": [0, 30, 60, 120, 144, 240], "option_labels": ["No limit", "30", "60", "120", "144", "240"],
-			"label": "Frame rate limit", "help": "A lower limit keeps a laptop cooler and quieter."},
+		{"key": "display/max_fps", "section": "Display", "type": "choice", "default": 60,
+			"options": [60, 120, FPS_MONITOR, FPS_UNLOCKED], "option_labels": ["60", "120", "Monitor rate", "Unlocked"],
+			"label": "Frame rate limit",
+			"help": "60 is smooth for a tabletop and keeps a laptop cooler and quieter. Monitor rate matches your screen (144 Hz, say). Unlocked draws as fast as it can, but V-Sync still holds it to your monitor's rate while it's on."},
 		# Graphics (the Settings screen draws this section itself: see SettingsGraphicsTab; GraphicsService applies it)
 		{"key": "display/window_mode", "section": "Graphics", "type": "choice", "default": "borderless",
 			"options": ["windowed", "borderless", "exclusive"], "option_labels": ["Windowed", "Windowed full screen", "Exclusive full screen"],
@@ -79,7 +85,7 @@ static func _general() -> Array[Dictionary]:
 			"options": ["auto", "1080p", "1440p", "2160p"], "option_labels": ["Match my monitor", "1080p", "1440p", "4K"],
 			"label": "Resolution",
 			"help": "In a window this is the window's size. In full screen the 3D table renders at this resolution and is scaled to your screen, while text and menus stay sharp."},
-		{"key": "graphics/upscaler", "section": "Graphics", "type": "choice", "default": "off",
+		{"key": "graphics/upscaler", "section": "Graphics", "type": "choice", "default": "quality",
 			"options": ["off", "ultra_quality", "quality", "balanced", "performance"],
 			"option_labels": ["Off", "Ultra quality", "Quality", "Medium", "Low"],
 			"label": "AMD FSR 2.2 upscaling",
@@ -96,6 +102,12 @@ static func _general() -> Array[Dictionary]:
 			"options": ["high", "medium", "low"], "option_labels": ["High", "Medium", "Low"],
 			"label": "Base quality",
 			"help": "Shadows, texture sharpness, detail at a distance and particles. Each step down cuts about 30 % to help slower PCs."},
+		{"key": "graphics/cinematic_bars", "section": "Graphics", "type": "bool", "default": true,
+			"label": "Cinematic bars",
+			"help": "Thin black bars above and below the 3D table and world on screens narrower than 21:9. Lantern draws only the widescreen band between them and spends the pixels it saves on a sharper picture, so it costs nothing."},
+		{"key": "graphics/vfx", "section": "Graphics", "type": "bool", "default": true,
+			"label": "Spell and attack effects",
+			"help": "Fire, lightning, blasts and their shockwaves when someone casts, hits or explodes something. Off keeps the table calm; every roll and result still shows."},
 		# Audio
 		{"key": "audio/master", "section": "Audio", "type": "float", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.05, "percent": true,
 			"label": "Overall volume", "help": "Everything Lantern plays. Voice chat stays in Discord."},
@@ -116,6 +128,8 @@ static func _accessibility() -> Array[Dictionary]:
 			"label": "Reduce motion", "help": "Turns off fades, slides and camera sweeps."},
 		{"key": "access/high_contrast", "section": "Accessibility", "type": "bool", "default": false,
 			"label": "High contrast", "help": "Brighter text and stronger outlines on panels and buttons."},
+		{"key": "access/reduce_flashes", "section": "Accessibility", "type": "bool", "default": false,
+			"label": "Fewer bright flashes", "help": "Lightning, explosions and critical hits flash less."},
 	]
 
 

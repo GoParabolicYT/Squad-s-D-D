@@ -20,6 +20,10 @@
     "levels": 14,
     "grid_quads": 48,
     "split_factor": 1.5,
+    "level_grids_note": "Quads a side per quadtree level (the last for every level above): far levels sit past the fine octaves' fade, so a coarser grid keeps their shape. shadow_levels: nodes of this level and finer cast sun shadows.",
+    "level_grids": [48, 48, 48, 32, 24],
+    "shadow_levels": 2,
+    "tight_bounds_levels": 5,
     "skirt_fraction": 0.08,
     "update_move_m": 8.0
   },
@@ -33,6 +37,8 @@
     "keep_radius_m": 2400.0,
     "apply_budget_ms": 2.0,
     "max_builds_in_flight": 6,
+    "hlod_m": 720.0,
+    "tree_shadow_proxy": true,
     "camera_scout_default": false
   },
   "vegetation": {

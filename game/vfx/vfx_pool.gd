@@ -11,7 +11,7 @@ const BUCKETS: Array[int] = [8, 16, 32, 64, 128, 256, 512, 1024]
 var root: Node3D
 var assets: VfxAssets
 var created := 0            # nodes ever made (tests check reuse with this)
-var _particles: Dictionary = {}   # bucket -> Array of free GPUParticles3D
+var _particles: Dictionary = {}   # bucket -> {signature -> Array of free GPUParticles3D}
 var _meshes: Dictionary = {}      # family -> Array of free MeshInstance3D
 var _lights: Array[OmniLight3D] = []
 var _in_use := 0
@@ -29,13 +29,22 @@ static func bucket_for(count: int) -> int:
 	return BUCKETS[BUCKETS.size() - 1]
 
 
-func particles(count: int) -> GPUParticles3D:
+## A free emitter that holds at least `count` particles. `sig` names the look it is for (its material key):
+## an emitter last used for the same look is preferred, so most of its process parameters are already set
+## (VfxPlayer only sends the ones that changed).
+func particles(count: int, sig: String = "") -> GPUParticles3D:
 	var b := bucket_for(maxi(count, 1))
-	var free: Array = _particles.get(b, [])
+	var by_sig: Dictionary = _particles.get(b, {})
 	var p: GPUParticles3D = null
-	if not free.is_empty():
-		p = free.pop_back()
+	var same: Array = by_sig.get(sig, [])
+	if not same.is_empty():
+		p = same.pop_back()
 	else:
+		for other: Variant in by_sig.values():
+			if not (other as Array).is_empty():
+				p = (other as Array).pop_back()
+				break
+	if p == null:
 		p = GPUParticles3D.new()
 		p.name = "VfxParticles%d_%d" % [b, created]
 		p.amount = b
@@ -53,6 +62,7 @@ func particles(count: int) -> GPUParticles3D:
 		p.visible = false
 		root.add_child(p)
 		created += 1
+	p.set_meta("vfx_sig", sig)
 	_in_use += 1
 	return p
 
@@ -65,9 +75,13 @@ func release_particles(p: GPUParticles3D) -> void:
 	p.preprocess = 0.0
 	p.one_shot = true
 	var b := int(p.get_meta("vfx_bucket", 8))
+	var sig := String(p.get_meta("vfx_sig", ""))
 	if not _particles.has(b):
-		_particles[b] = []
-	(_particles[b] as Array).append(p)
+		_particles[b] = {}
+	var by_sig: Dictionary = _particles[b]
+	if not by_sig.has(sig):
+		by_sig[sig] = []
+	(by_sig[sig] as Array).append(p)
 	_in_use -= 1
 
 
@@ -168,7 +182,8 @@ func in_use() -> int:
 func free_count() -> int:
 	var n := _lights.size()
 	for b: Variant in _particles.values():
-		n += (b as Array).size()
+		for l: Variant in (b as Dictionary).values():
+			n += (l as Array).size()
 	for m: Variant in _meshes.values():
 		n += (m as Array).size()
 	return n

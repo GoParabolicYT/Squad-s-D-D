@@ -73,6 +73,7 @@ static func _ensure_builtins() -> void:
 	_put(&"codex", "Codex", func() -> DmPanel: return CodexPanel.new())
 	_put(&"quests", "Quests", func() -> DmPanel: return QuestsPanel.new())
 	_put(&"handouts", "Handouts", func() -> DmPanel: return HandoutsPanel.new())
+	_put(&"shops", "Shops", func() -> DmPanel: return ShopsPanel.new())
 	_put(&"influence", "Influence", func() -> DmPanel: return InfluencePanel.new())
 	_put(&"clocks", "Clocks", func() -> DmPanel: return ClocksPanel.new())
 	_put(&"web", "Faction web", func() -> DmPanel: return FactionWebPanel.new())

@@ -5,8 +5,10 @@ shader_type particles;
 
 #include "res://game/vfx/shaders/vfx_common.gdshaderinc"
 
-// 0 point, 1 sphere, 2 shell, 3 disc, 4 ring, 5 cone, 6 line, 7 column, 8 dome
+// 0 point, 1 sphere, 2 shell, 3 disc, 4 ring, 5 cone, 6 line, 7 column, 8 dome, 9 box (weather: x/z half
+// extents, y = the height band above the emitter)
 uniform int emit_shape = 1;
+uniform vec3 box = vec3(1.0, 0.0, 1.0);
 uniform float emit_radius = 0.5;
 uniform float emit_inner = 0.0;
 uniform float emit_outer = 1.0;
@@ -50,6 +52,9 @@ uniform float floor_drag = 0.6;
 uniform vec3 center = vec3(0.0);
 uniform bool use_center = false;
 uniform float speed_scale = 1.0;
+// Weather: drops that reach the floor end there (their splash is another emitter); fireflies blink (Hz, 0 = off).
+uniform bool floor_kill = false;
+uniform float blink = 0.0;
 
 vec3 rand_dir(inout uint s) {
 	float z = vfx_rand(s) * 2.0 - 1.0;
@@ -99,6 +104,9 @@ void start() {
 		vec3 flat_side = normalize(vec3(t1.x, 0.0, t1.z) + vec3(0.0001));
 		off = ax * u + flat_side * w * line_width + vec3(0.0, r3 * emit_height, 0.0);
 		outward = normalize(flat_side * sign(w + 0.0001) + vec3(0.0, 0.6, 0.0));
+	} else if (emit_shape == 9) {
+		off = vec3((r1 * 2.0 - 1.0) * box.x, r3 * box.y, (r2 * 2.0 - 1.0) * box.z);
+		outward = vec3(0.0, -1.0, 0.0);
 	} else {
 		float a = r1 * 6.2831853;
 		vec3 d = vec3(cos(a), 0.0, sin(a));
@@ -184,6 +192,9 @@ void process() {
 		}
 	}
 	VELOCITY *= max(0.0, 1.0 - drag * DELTA);
+	if (floor_kill && pos.y < floor_y) {
+		ACTIVE = false;
+	}
 	if (pos.y < floor_y && VELOCITY.y < 0.0) {
 		VELOCITY.y = -VELOCITY.y * bounce;
 		VELOCITY.xz *= floor_drag;
@@ -221,5 +232,8 @@ void process() {
 	}
 	vec4 col = t < color_mid ? mix(color_a, color_b, t / max(color_mid, 0.001)) : mix(color_b, color_c, (t - color_mid) / max(1.0 - color_mid, 0.001));
 	float a = (fade_in > 0.0 ? smoothstep(0.0, fade_in, t) : 1.0) * (fade_out > 0.0 ? 1.0 - smoothstep(1.0 - fade_out, 1.0, t) : 1.0);
+	if (blink > 0.0) {
+		a *= pow(0.5 + 0.5 * sin(TIME * blink * 6.2831853 + CUSTOM.z * 31.4), 4.0);
+	}
 	COLOR = vec4(col.rgb * emission, clamp(col.a * a * alpha_scale, 0.0, 1.0));
 }

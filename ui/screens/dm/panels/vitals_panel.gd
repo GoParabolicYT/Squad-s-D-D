@@ -1,14 +1,15 @@
 class_name VitalsPanel
 extends DmPanel
-## Party vitals at a glance (Phase 9.2): each character with HP, AC and conditions, who is at the table, and
-## tonight's attendance. HP and the rest come from the character sheets (StoryLink.vitals, Phase 5); without
-## them the roster still shows.
+## Party vitals at a glance (Phase 9.2, D2-SYS-37): each character with HP, AC, conditions and exhaustion, who
+## is at the table, and tonight's attendance. HP and the rest come from the character sheets in the table's
+## state (SessionRoster.vitals; a host may inject its own StoryLink.vitals); the roster fills itself from the
+## lobby's seats.
 
 var _rows: VBoxContainer
 
 
 func watches() -> PackedStringArray:
-	return PackedStringArray(["session"])
+	return PackedStringArray(["session", "heroes"])
 
 
 func build() -> void:
@@ -24,10 +25,12 @@ func refresh() -> void:
 	if link != null and link.vitals.is_valid():
 		var v: Variant = link.vitals.call()
 		vitals = v if v is Dictionary else {}
+	else:
+		vitals = SessionRoster.vitals(s)
 	var attendance: Dictionary = SessionModule.current(s).get("attendance", {})
 	var running := int(SessionModule.current(s).get("end_seq", 1)) == 0
 	if roster.is_empty():
-		_rows.add_child(DmUi.empty("No one on the roster yet. Players appear here when they take a seat."))
+		_rows.add_child(DmUi.empty("No one on the roster yet. Players appear here when they take a seat in the lobby."))
 		return
 	var ids := roster.keys()
 	ids.sort()
@@ -40,6 +43,8 @@ func refresh() -> void:
 		var top := DmUi.row()
 		c.add_child(top)
 		var name_label := DmUi.label(String(r.get("character", pid)), &"")
+		if not String(r.get("color", "")).is_empty() and Color.html_is_valid(String(r["color"])):
+			name_label.add_theme_color_override("font_color", Color.html(String(r["color"])).lightened(0.2))
 		name_label.add_theme_font_override("font", UiTokens.heading_font())
 		top.add_child(name_label)
 		top.add_child(DmUi.small(String(r.get("name", "")), UiTokens.SIZE_CAPTION, &"Caption"))

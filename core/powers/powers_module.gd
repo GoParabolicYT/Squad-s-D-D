@@ -15,8 +15,20 @@ extends RefCounted
 ##   powers.zone.update   {id, patch: {at?, radius_ft?, label?, hidden?, rounds?}}
 ##   powers.zone.delete   {id}
 ##   powers.zone.clear    {map}
+## THE SKY (day, night and weather; the owner: "defaults match the story as it's told and stay that way until
+## specified in the story or the DM changes them"):
+##   powers.sky.set       {map, sky: {hour? | phase?, region?, pattern?: {kind, period_s} ({} = steady), source?},
+##                        weather?: {...}}   the DM sets the time and weather now (undoable)
+##   powers.sky.default   {map, sky, weather}  the story's own sky for a map the first time it's on the table
+##                        (the host does this, from SkyStory; ignored once the map has a sky)
+##   powers.sky.tick      {maps: {map: {hour?, weather?, elapsed_s?}}}  time passing and patterns moving on: the
+##                        host sends these while a time flow or a weather pattern runs, and when the calendar moves
+##   powers.time.flow     {rate}  game minutes per real minute (0 = time stands still, the default)
+## Read it with sky(state, map_id); re-read it after any of SKY_EVENTS.
+##
 ## All DM only. Positions are cells on the map (TableModule's units). State lives at "powers":
-##   {"casts": [last casts], "weather": {map: {...}}, "light": {map: {...}}, "zones": {id: zone}, "seq": n}
+##   {"casts": [last casts], "weather": {map: {...}}, "light": {map: {...}}, "zones": {id: zone},
+##    "sky": {map: {"hour", "region", "pattern", "source", "label", "note"}}, "flow": {"rate"}, "seq": n}
 ## Players never see a hidden zone or a quiet cast (project / project_event), not even its id.
 
 const ROOT := "powers"
@@ -36,6 +48,19 @@ const ZONE_ADDED := &"powers.zone.added"
 const ZONE_REMOVED := &"powers.zone.removed"
 const ZONE_CHANGED := &"powers.zone.changed"
 
+const SKY_SET := &"powers.sky.set"
+const SKY_DEFAULT := &"powers.sky.default"
+const SKY_TICK := &"powers.sky.tick"
+const TIME_FLOW := &"powers.time.flow"
+const SKY_CHANGED := &"powers.sky.changed"
+const SKY_DEFAULTED := &"powers.sky.defaulted"
+const SKY_TICKED := &"powers.sky.ticked"
+const TIME_FLOWED := &"powers.time.flowed"
+## Anyone who draws or plays the sky (the table, the looks stream, audio, the overland) re-reads
+## sky(state, map_id) after any of these events.
+const SKY_EVENTS: Array[StringName] = [SKY_CHANGED, SKY_DEFAULTED, SKY_TICKED, WEATHER_CHANGED, TIME_FLOWED, &"calendar.clock.advanced"]
+const MAX_FLOW_RATE := 600.0
+
 const CASTS_KEPT := 24
 const MAX_ZONES := 64
 const MAX_RADIUS_FT := 300.0
@@ -51,17 +76,25 @@ static func register(reg: ActionRegistry) -> void:
 	reg.command(ZONE_UPDATE, _h_zone_update)
 	reg.command(ZONE_DELETE, _h_zone_delete)
 	reg.command(ZONE_CLEAR, _h_zone_clear)
+	reg.command(SKY_SET, _h_sky_set)
+	reg.command(SKY_DEFAULT, _h_sky_default)
+	reg.command(SKY_TICK, _h_sky_tick)
+	reg.command(TIME_FLOW, _h_time_flow)
+	reg.event(SKY_CHANGED, _r_sky_changed, _inv_swap, _d_sky)
+	reg.event(SKY_DEFAULTED, _r_sky_defaulted, Callable(), _d_sky)
+	reg.event(SKY_TICKED, _r_sky_ticked, Callable(), _d_sky)
+	reg.event(TIME_FLOWED, _r_time_flowed, _inv_swap, _d_sky)
 	reg.event(CAST_PLAYED, _r_cast, Callable(), _d_cast)
 	reg.event(WEATHER_CHANGED, _r_weather, _inv_swap, _d_weather)
 	reg.event(LIGHT_CHANGED, _r_light, _inv_swap, _d_light)
 	reg.event(ZONE_ADDED, _r_zone_added, _inv_zone_added, _d_zone)
 	reg.event(ZONE_REMOVED, _r_zone_removed, _inv_zone_removed, _d_zone)
 	reg.event(ZONE_CHANGED, _r_zone_changed, _inv_swap, _d_zone)
-	reg.ambient([CAST_PLAYED])  # a blast already happened: undo and redo step over it
+	reg.ambient([CAST_PLAYED, SKY_DEFAULTED, SKY_TICKED])  # it already happened (a blast, time passing): undo steps over it
 
 
 static func initial(state: Dictionary) -> void:
-	state[ROOT] = {"casts": [], "weather": {}, "light": {}, "zones": {}, "seq": 0}
+	state[ROOT] = {"casts": [], "weather": {}, "light": {}, "zones": {}, "sky": {}, "flow": {"rate": 0.0}, "seq": 0}
 
 
 static func root(state: Dictionary) -> Dictionary:
@@ -87,6 +120,31 @@ static func zones(state: Dictionary, map_id: String = "") -> Array[Dictionary]:
 			out.append(z)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["id"]) < String(b["id"]))
 	return out
+
+
+## Everything about a map's sky, for whoever draws or plays it:
+##   {"map", "region", "indoors": bool, "hour": 0..24, "phase": dawn|day|dusk|night, "weather": {kind, intensity,
+##    wind, lightning} ({} = clear), "pattern": {kind, period_s, elapsed_s, base} ({} = steady), "source": story|dm|"",
+##    "flow_rate": game minutes per real minute, "label"}
+## A map without a sky yet reads as midday, clear, the map's own look.
+static func sky(state: Dictionary, map_id: String) -> Dictionary:
+	var s := sky_entry(state, map_id)
+	var hour := SkyMath.wrap_hour(float(s.get("hour", 12.0)))
+	var region := String(s.get("region", ""))
+	var p: Variant = s.get("pattern", {})
+	return {"map": map_id, "region": region, "indoors": SkyMath.indoors(region), "hour": hour, "phase": SkyMath.phase_of(hour),
+		"weather": weather(state, map_id), "pattern": (p as Dictionary).duplicate(true) if p is Dictionary else {}, "source": String(s.get("source", "")),
+		"flow_rate": flow_rate(state), "label": String(s.get("label", ""))}
+
+
+static func sky_entry(state: Dictionary, map_id: String) -> Dictionary:
+	var s: Variant = (root(state).get("sky", {}) as Dictionary).get(map_id, {}) if root(state).get("sky") is Dictionary else {}
+	return s if s is Dictionary else {}
+
+
+static func flow_rate(state: Dictionary) -> float:
+	var f: Variant = root(state).get("flow", {})
+	return float((f as Dictionary).get("rate", 0.0)) if f is Dictionary else 0.0
 
 
 static func casts(state: Dictionary) -> Array:
@@ -270,7 +328,182 @@ static func _h_zone_clear(state: Dictionary, cmd: Command, ctx: CommandContext) 
 	return Result.success(specs)
 
 
+static func _clean_weather(raw: Variant) -> Variant:
+	var w: Dictionary = raw if raw is Dictionary else {}
+	var kind := str(w.get("kind", ""))
+	if not WEATHER_KINDS.has(kind):
+		return null
+	if kind.is_empty():
+		return {}
+	return {"kind": kind, "intensity": clampf(float(w.get("intensity", 0.6)), 0.0, 1.0), "wind": clampf(float(w.get("wind", 0.3)), 0.0, 1.0),
+		"lightning": bool(w.get("lightning", kind == "storm"))}
+
+
+## A sky entry from a request: hour (or a phase), region, pattern, where it came from.
+static func _clean_sky(from: Dictionary, raw: Dictionary, current_weather: Dictionary) -> Variant:
+	var to := from.duplicate(true)
+	if raw.has("phase"):
+		if not str(raw["phase"]) in SkyMath.PHASES:
+			return null
+		to["hour"] = SkyMath.hour_of(str(raw["phase"]))
+	if raw.has("hour"):
+		to["hour"] = snappedf(SkyMath.wrap_hour(float(raw["hour"])), 0.01)
+	if not to.has("hour"):
+		to["hour"] = 12.0
+	if raw.has("region"):
+		to["region"] = str(raw["region"]).left(40)
+	if raw.has("label"):
+		to["label"] = str(raw["label"]).left(60)
+	if raw.has("note"):
+		to["note"] = str(raw["note"]).left(300)
+	if raw.has("pattern"):
+		var pr: Dictionary = raw["pattern"] if raw["pattern"] is Dictionary else {}
+		var pk := str(pr.get("kind", "steady"))
+		if not pk in SkyMath.PATTERNS:
+			return null
+		if pk == "steady":
+			to.erase("pattern")
+		else:
+			to["pattern"] = {"kind": pk, "period_s": clampf(float(pr.get("period_s", 600.0)), 60.0, 7200.0), "elapsed_s": 0.0,
+				"base": current_weather.duplicate(true)}
+	to["source"] = str(raw.get("source", "dm")) if str(raw.get("source", "dm")) in ["dm", "story"] else "dm"
+	return to
+
+
+static func _h_sky_set(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var ok := _dm(ctx)
+	if not ok.ok:
+		return ok
+	var m := _map(state, cmd.payload)
+	if not m.ok:
+		return m
+	var map_id: String = m.value
+	var specs: Array = []
+	var w_from := weather(state, map_id)
+	var w_to := w_from
+	if cmd.payload.has("weather"):
+		var cw: Variant = _clean_weather(cmd.payload["weather"])
+		if cw == null:
+			return Result.fail(&"bad_weather", "Lantern doesn't know that weather.")
+		w_to = cw
+		if JsonUtil.round_trip(w_from) != JsonUtil.round_trip(w_to):
+			specs.append({"type": WEATHER_CHANGED, "payload": {"map": map_id, "from": w_from, "to": w_to}})
+	var raw: Dictionary = cmd.payload.get("sky", {}) if cmd.payload.get("sky") is Dictionary else {}
+	if not raw.is_empty():
+		var from := sky_entry(state, map_id)
+		var to: Variant = _clean_sky(from, raw, w_to)
+		if to == null:
+			return Result.fail(&"bad_sky", "That time of day or weather pattern isn't one Lantern knows.")
+		if JsonUtil.round_trip(from) != JsonUtil.round_trip(to):
+			specs.append({"type": SKY_CHANGED, "payload": {"map": map_id, "from": from, "to": to}})
+	if specs.is_empty():
+		return Result.fail(&"no_change", "The sky is already like that.")
+	return Result.success(specs)
+
+
+static func _h_sky_default(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var ok := _dm(ctx)
+	if not ok.ok:
+		return ok
+	var m := _map(state, cmd.payload)
+	if not m.ok:
+		return m
+	if not sky_entry(state, m.value).is_empty():
+		return Result.fail(&"no_change", "This map's sky is already set.")
+	var raw: Dictionary = cmd.payload.get("sky", {}) if cmd.payload.get("sky") is Dictionary else {}
+	var cw: Variant = _clean_weather(cmd.payload.get("weather", {}))
+	if cw == null:
+		return Result.fail(&"bad_weather", "Lantern doesn't know that weather.")
+	raw["source"] = "story"
+	var to: Variant = _clean_sky({}, raw, cw)
+	if to == null:
+		return Result.fail(&"bad_sky", "That time of day or weather pattern isn't one Lantern knows.")
+	return Result.success([{"type": SKY_DEFAULTED, "payload": {"map": m.value, "sky": to, "weather": cw}}])
+
+
+static func _h_sky_tick(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var ok := _dm(ctx)
+	if not ok.ok:
+		return ok
+	var raw: Dictionary = cmd.payload.get("maps", {}) if cmd.payload.get("maps") is Dictionary else {}
+	var maps := {}
+	for id: Variant in raw:
+		if not raw[id] is Dictionary:
+			continue
+		var v: Dictionary = raw[id]
+		var out := {}
+		if v.has("hour"):
+			out["hour"] = snappedf(SkyMath.wrap_hour(float(v["hour"])), 0.001)
+		if v.has("weather"):
+			var cw: Variant = _clean_weather(v["weather"])
+			if cw != null:
+				out["weather"] = cw
+		if v.has("elapsed_s"):
+			out["elapsed_s"] = maxf(float(v["elapsed_s"]), 0.0)
+		if not out.is_empty():
+			maps[str(id)] = out
+	if maps.is_empty():
+		return Result.fail(&"no_change", "Nothing moved on.")
+	return Result.success([{"type": SKY_TICKED, "payload": {"maps": maps}}])
+
+
+static func _h_time_flow(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var ok := _dm(ctx)
+	if not ok.ok:
+		return ok
+	var to := clampf(float(cmd.payload.get("rate", 0.0)), 0.0, MAX_FLOW_RATE)
+	var from := flow_rate(state)
+	if is_equal_approx(from, to):
+		return Result.fail(&"no_change", "Time already runs at that pace.")
+	return Result.success([{"type": TIME_FLOWED, "payload": {"from": from, "to": to}}])
+
+
 # ------------------------------------------------------------------------------------------------ reducers
+
+static func _r_sky_changed(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	_put(_root_of(state).get_or_add("sky", {}), str(e.payload.get("map", "")), e.payload.get("to", {}))
+	return PackedStringArray([ROOT + "/sky"])
+
+
+static func _r_sky_defaulted(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	var map_id := str(e.payload.get("map", ""))
+	_put(_root_of(state).get_or_add("sky", {}), map_id, e.payload.get("sky", {}))
+	_put(_root_of(state).get_or_add("weather", {}), map_id, e.payload.get("weather", {}))
+	return PackedStringArray([ROOT + "/sky", ROOT + "/weather"])
+
+
+static func _r_sky_ticked(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	var r := _root_of(state)
+	var skies: Dictionary = r.get_or_add("sky", {})
+	var weathers: Dictionary = r.get_or_add("weather", {})
+	var maps: Dictionary = e.payload.get("maps", {}) if e.payload.get("maps") is Dictionary else {}
+	for id: Variant in maps:
+		var v: Dictionary = maps[id]
+		var entry: Dictionary = skies.get_or_add(str(id), {"hour": 12.0, "source": "dm"})
+		if v.has("hour"):
+			entry["hour"] = float(v["hour"])
+		if v.has("elapsed_s") and entry.get("pattern") is Dictionary:
+			(entry["pattern"] as Dictionary)["elapsed_s"] = float(v["elapsed_s"])
+		if v.has("weather"):
+			_put(weathers, str(id), v["weather"])
+	return PackedStringArray([ROOT + "/sky", ROOT + "/weather"])
+
+
+static func _r_time_flowed(state: Dictionary, e: GameEvent) -> PackedStringArray:
+	(_root_of(state).get_or_add("flow", {}) as Dictionary)["rate"] = float(e.payload.get("to", 0.0))
+	return PackedStringArray([ROOT + "/flow"])
+
+
+static func _d_sky(e: GameEvent) -> String:
+	match e.type:
+		TIME_FLOWED:
+			return "Time runs at %d minutes a minute" % int(float(e.payload.get("to", 0.0))) if float(e.payload.get("to", 0.0)) > 0.0 else "Time stands still"
+		SKY_TICKED:
+			return "Time passes"
+		SKY_DEFAULTED:
+			return "The story's sky for this place"
+	var to: Dictionary = e.payload.get("to", {})
+	return "The sky changed: %s" % (SkyMath.hour_text(float(to.get("hour", 12.0))) if not to.is_empty() else "back to the map's own")
 
 static func _root_of(state: Dictionary) -> Dictionary:
 	if not state.get(ROOT) is Dictionary:
@@ -388,6 +621,11 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 			zs[id] = z
 	r["zones"] = zs
 	r["casts"] = (r.get("casts", []) as Array).filter(func(c: Variant) -> bool: return c is Dictionary and not bool((c as Dictionary).get("quiet", false)))
+	var skies: Variant = r.get("sky", {})
+	if skies is Dictionary:
+		for id: Variant in skies:
+			if (skies as Dictionary)[id] is Dictionary:
+				((skies as Dictionary)[id] as Dictionary).erase("note")  # the DM's own notes on a place
 	return r
 
 
@@ -406,4 +644,11 @@ static func project_event(e: Dictionary, viewer: Dictionary, _state: Dictionary)
 			if bool(p.get("vis_changed", false)):
 				return null
 			return {} if bool((p.get("to", {}) as Dictionary).get("hidden", false)) else e
+		SKY_CHANGED, SKY_DEFAULTED:
+			var out := e.duplicate(true)
+			var op: Dictionary = out["payload"]
+			for k: String in ["from", "to", "sky"]:
+				if op.get(k) is Dictionary:
+					(op[k] as Dictionary).erase("note")
+			return out
 	return e

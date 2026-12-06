@@ -9,7 +9,8 @@ extends RefCounted
 ## - each door, stair, ladder, trapdoor and cave mouth becomes a portal (interiors.portal.set).
 ## Maps already on the table are not built again (their portals are still set), so loading twice is safe.
 ##
-## index.json: {"interiors": [{"id", "name", "kind", "place_id", "maps": [{"floor", "file"}],
+## index.json: {"interiors": [{"id", "name", "kind", "place_id", "ambience"?, "music"?,
+##   "maps": [{"floor", "file", "ambience"?, "music"?, "emitters"?: [{"at", "sound", "radius", "label"}]}],
 ##   "portals": [{"id", "kind", "name"?, "note"?, "from": {"map", "at"}, "to": {"map" | "overland", "at", "place_id"},
 ##   "locked", "hidden"}]}]}
 ## A portal listed in both directions (cellar steps down, and back up) becomes two one-way portals, each
@@ -73,9 +74,19 @@ static func commands_for(index: Dictionary, dir: String, only: Array = [], exist
 					if StringName(c["type"]) == TableModule.MAP_CREATE:
 						(c["payload"] as Dictionary)["activate"] = false  # build it quietly; the portals bring people in
 					out.append(c)
+			var shown := _shown(it)
+			var tags: Array = [String(it.get("kind", "interior")), iid]
+			var more: Array = shown.get("art_tags", []) if shown.get("art_tags") is Array else []
+			for t: Variant in more:
+				if not String(t) in tags:
+					tags.append(String(t))
 			out.append({"type": InteriorModule.SPACE_SET, "payload": {"map": mid, "name": _floor_name(it, f as Dictionary),
 				"kind": String(it.get("kind", "interior")), "place": String(it.get("place_id", "")),
-				"subtitle": String(it.get("subtitle", "")), "art_tags": [String(it.get("kind", "interior")), iid]}})
+				"subtitle": String(shown.get("subtitle", it.get("subtitle", ""))), "art_tags": tags,
+				"tips": shown.get("tips", []) if shown.get("tips") is Array else [],
+				"ambience": String((f as Dictionary).get("ambience", it.get("ambience", ""))),
+				"music": String((f as Dictionary).get("music", it.get("music", ""))),
+				"emitters": (f as Dictionary).get("emitters", []) if (f as Dictionary).get("emitters") is Array else []}})
 	# Portals: every portal of the places loaded now. A door into another place's map (the tavern's front door
 	# onto the village street) leads "outside" while that map isn't on the table, and another place's portal
 	# that links into the maps loaded now is set again, so loading the village after the tavern joins them up.
@@ -172,8 +183,14 @@ static func _kind(k: String) -> String:
 	return k if k in InteriorModule.PORTAL_KINDS else "door"
 
 
+## The player-safe part of an index entry ("loading": {title, subtitle, art_tags, tips}): the rest of the
+## entry (its name, notes, encounters) is for the DM's eyes, and table state reaches every player.
+static func _shown(it: Dictionary) -> Dictionary:
+	return it.get("loading", {}) if it.get("loading") is Dictionary else {}
+
+
 static func _floor_name(it: Dictionary, f: Dictionary) -> String:
-	var nm := String(it.get("name", "Inside"))
+	var nm := String(_shown(it).get("title", it.get("name", "Inside")))
 	var level := String(f.get("floor", ""))
 	if level.is_empty() or level == "ground" or (it.get("maps", []) as Array).size() <= 1:
 		return nm

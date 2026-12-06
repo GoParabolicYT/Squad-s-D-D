@@ -44,10 +44,18 @@ func sync(map: Dictionary, quality: Dictionary, flicker_amount: float = 1.0) -> 
 		root.name = String(id)
 		root.position = pos
 		add_child(root)
-		if label.contains("brazier"):
+		if label.contains("campfire") or label.contains("camp fire"):
+			height = _campfire(root, color)
+		elif label.contains("brazier"):
 			height = _brazier(root, color)
+		elif label.contains("standing torch"):
+			height = _standing_torch(root, color)
 		elif label.contains("torch"):
 			height = _torch(root, color)
+		elif label.contains("lantern"):
+			height = _lantern(root, color)
+		elif label.contains("candle"):
+			height = _candle(root, color)
 		elif label.contains("chest"):
 			height = _chest(root, color)
 		else:
@@ -124,6 +132,82 @@ func _brazier(root: Node3D, color: Color) -> float:
 	coals.height = 0.04
 	_mesh(root, coals, _emit(Color(1.0, 0.33, 0.09), 1.25), Vector3(0, 0.9, 0))
 	return _flame(root, Vector3(0, 0.92, 0), color, 1.0)
+
+
+## A campfire on the ground: a ring of stones round crossed logs, the flames low and wide.
+func _campfire(root: Node3D, color: Color) -> float:
+	var stone := _mat(Color(0.36, 0.34, 0.32), 0.95)
+	for k in 9:
+		var a := TAU * float(k) / 9.0
+		var s := SphereMesh.new()
+		s.radius = 0.11
+		s.height = 0.16
+		_mesh(root, s, stone, Vector3(cos(a) * 0.42, 0.07, sin(a) * 0.42))
+	var wood := _mat(Color(0.22, 0.13, 0.07), 0.9)
+	for k in 3:
+		var lg := CylinderMesh.new()
+		lg.top_radius = 0.06
+		lg.bottom_radius = 0.07
+		lg.height = 0.62
+		var m := _mesh(root, lg, wood, Vector3(0, 0.08, 0))
+		m.rotation = Vector3(PI * 0.5 - 0.18, TAU * float(k) / 3.0, 0)
+	var embers := CylinderMesh.new()
+	embers.top_radius = 0.22
+	embers.bottom_radius = 0.26
+	embers.height = 0.05
+	_mesh(root, embers, _emit(Color(1.0, 0.32, 0.08), 1.4), Vector3(0, 0.025, 0))
+	return _flame(root, Vector3(0, 0.05, 0), color, 1.15)
+
+
+## A torch on a pole driven into the ground (a torch placed in the open, away from any wall).
+func _standing_torch(root: Node3D, color: Color) -> float:
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.035
+	pole.bottom_radius = 0.045
+	pole.height = 1.45
+	_mesh(root, pole, _mat(Color(0.25, 0.15, 0.08)), Vector3(0, 0.725, 0))
+	var head := CylinderMesh.new()
+	head.top_radius = 0.07
+	head.bottom_radius = 0.045
+	head.height = 0.16
+	_mesh(root, head, _mat(Color(0.1, 0.08, 0.06)), Vector3(0, 1.5, 0))
+	return _flame(root, Vector3(0, 1.52, 0), color, 0.6)
+
+
+## A hooded lantern standing on the floor.
+func _lantern(root: Node3D, color: Color) -> float:
+	var iron := _mat(Color(0.14, 0.13, 0.12), 0.45, 0.75)
+	var base := CylinderMesh.new()
+	base.top_radius = 0.1
+	base.bottom_radius = 0.11
+	base.height = 0.04
+	_mesh(root, base, iron, Vector3(0, 0.02, 0))
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.085
+	glass.bottom_radius = 0.085
+	glass.height = 0.2
+	_mesh(root, glass, _emit(color.lightened(0.2), 1.1), Vector3(0, 0.14, 0))
+	var hood := CylinderMesh.new()
+	hood.top_radius = 0.03
+	hood.bottom_radius = 0.11
+	hood.height = 0.08
+	_mesh(root, hood, iron, Vector3(0, 0.28, 0))
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.035
+	ring.outer_radius = 0.05
+	var r := _mesh(root, ring, iron, Vector3(0, 0.34, 0))
+	r.rotation.x = PI * 0.5
+	return 0.3
+
+
+## A candle on the floor.
+func _candle(root: Node3D, color: Color) -> float:
+	var wax := CylinderMesh.new()
+	wax.top_radius = 0.035
+	wax.bottom_radius = 0.04
+	wax.height = 0.18
+	_mesh(root, wax, _mat(Color(0.93, 0.88, 0.76), 0.6), Vector3(0, 0.09, 0))
+	return _flame(root, Vector3(0, 0.18, 0), color, 0.18)
 
 
 func _torch(root: Node3D, color: Color) -> float:

@@ -57,9 +57,12 @@ const PATH := "table"
 const MAP_FIELDS := ["name", "image", "image_hash", "image_size", "grid", "cols", "rows", "ambient", "environment", "notes_dm"]
 const AMBIENTS := ["bright", "dim", "dark"]
 const ITEM_LABELS := {"tokens": "token", "walls": "wall", "lights": "light", "terrain": "difficult terrain",
-	"drawings": "drawing", "markers": "marker", "notes": "note", "templates": "area template", "pings": "ping", "props": "prop"}
+	"drawings": "drawing", "markers": "marker", "notes": "note", "templates": "area template", "pings": "ping", "props": "prop", "fires": "fire", "traps": "trap"}
 const ID_PREFIX := {"tokens": "tok_", "walls": "wall_", "lights": "light_", "terrain": "ter_", "drawings": "draw_",
-	"markers": "mark_", "notes": "note_", "templates": "tpl_", "pings": "ping_", "props": "prop_"}
+	"markers": "mark_", "notes": "note_", "templates": "tpl_", "pings": "ping_", "props": "prop_", "fires": "fire_", "traps": "trap_"}
+const GROWTH_KEEP := 256   # players x maps whose sight explored_growth remembers
+
+static var _growth: Dictionary = {}   # "map/actor" -> {"seen_key", "seen", "known", "fresh"}
 
 
 static func register(reg: ActionRegistry) -> void:
@@ -103,6 +106,8 @@ static func register(reg: ActionRegistry) -> void:
 	TokenModule.register(reg)
 	WallModule.register(reg)
 	PropModule.register(reg)
+	FireModule.register(reg)
+	TrapModule.register(reg)
 
 
 static func initial(state: Dictionary) -> void:
@@ -604,17 +609,41 @@ static func explored_growth(state: Dictionary, map: Dictionary) -> Array:
 	var specs: Array = []
 	var explored: Dictionary = map.get("explored", {})
 	var toks := TableData.items(map, "tokens")
+	var per_cell := ExploredMemory.spc()
+	var env := ""
 	for actor in TableData.players_on(map):
 		var eyes: Array[Dictionary] = []
 		for id in VisionQuery.viewers(state, map, actor):
 			eyes.append(toks[id])
 		if eyes.is_empty():
 			continue
-		var seen := VisionQuery.seen_mask(map, eyes)
-		var known := ExploredMemory.decode(String(explored.get(actor, "")), seen.size())
-		var fresh := ExploredMemory.new_samples(seen, known)
+		if env.is_empty():
+			env = VisionQuery.env_key(map, VisionQuery.light_sources(map), per_cell)
+		# What a player sees only changes when the room or one of their own eyes does, so another player's
+		# mini walking about costs nothing here; the answer is remembered per player (pure: same inputs,
+		# same samples).
+		var seen_key := "%s|%d" % [env, hash(eyes)]
+		var known_text := String(explored.get(actor, ""))
+		var ck := String(map.get("id", "")) + "/" + actor
+		var c: Dictionary = _growth.get(ck, {})
+		var seen: PackedByteArray
+		if String(c.get("seen_key", "")) == seen_key:
+			seen = c["seen"]
+		else:
+			seen = VisionQuery.seen_mask(map, eyes, per_cell)
+			c = {"seen_key": seen_key, "seen": seen}
+		var fresh: Array[int] = []
+		if c.has("known") and int(c["known"]) == known_text.hash():
+			fresh = c["fresh"]
+		else:
+			fresh = ExploredMemory.new_samples(seen, ExploredMemory.decode(known_text, seen.size()))
+			c["known"] = known_text.hash()
+			c["fresh"] = fresh
+		if _growth.size() >= GROWTH_KEEP and not _growth.has(ck):
+			_growth.clear()
+		_growth[ck] = c
 		if not fresh.is_empty():
-			specs.append({"type": EXPLORED_GREW, "payload": {"map": String(map["id"]), "actor": actor, "samples": fresh, "count": seen.size()}})
+			specs.append({"type": EXPLORED_GREW, "payload": {"map": String(map["id"]), "actor": actor, "samples": fresh.duplicate(), "count": seen.size()}})
 	return specs
 
 

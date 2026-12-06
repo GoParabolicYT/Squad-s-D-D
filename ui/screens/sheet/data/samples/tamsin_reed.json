@@ -1,0 +1,118 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A generic level-3 sample hero for the sheet previews, screenshots and tests. Not part of any campaign.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Tamsin Reed",
+      "ruleset": "2014",
+      "species": "human",
+      "background": "acolyte",
+      "abilities": {
+        "str": 10,
+        "dex": 15,
+        "con": 12,
+        "int": 12,
+        "wis": 11,
+        "cha": 13
+      },
+      "classes": [
+        {
+          "id": "rogue",
+          "level": 3,
+          "subclass": "thief"
+        }
+      ],
+      "proficiencies": {
+        "skills": [
+          "stealth",
+          "acrobatics",
+          "perception",
+          "sleight_of_hand"
+        ],
+        "expertise": [
+          "stealth",
+          "perception"
+        ],
+        "languages": [
+          "common",
+          "halfling",
+          "celestial",
+          "elvish"
+        ]
+      },
+      "inventory": [
+        {
+          "uid": "itm_t01",
+          "item": "shortsword",
+          "equipped": true
+        },
+        {
+          "uid": "itm_t02",
+          "item": "shortbow"
+        },
+        {
+          "uid": "itm_t03",
+          "item": "leather_armor",
+          "equipped": true
+        },
+        {
+          "uid": "itm_t04",
+          "item": "dagger",
+          "qty": 2
+        }
+      ],
+      "currency": {
+        "cp": 40,
+        "sp": 21,
+        "ep": 2,
+        "gp": 15,
+        "pp": 0
+      },
+      "hp": {
+        "current": 0,
+        "temp": 0
+      },
+      "hit_dice_spent": {
+        "8": 1
+      },
+      "death_saves": {
+        "successes": 1,
+        "failures": 1
+      },
+      "conditions": [
+        {
+          "id": "poisoned",
+          "source": "Giant spider bite"
+        },
+        {
+          "id": "unconscious"
+        }
+      ],
+      "inspiration": false,
+      "xp": 1800,
+      "xp_log": [
+        {
+          "amount": 300,
+          "reason": "Drove off the bandits at the toll bridge",
+          "by": "dm",
+          "at": 1789243200000
+        },
+        {
+          "amount": 1500,
+          "reason": "Stole back the deed",
+          "by": "dm",
+          "at": 1794081600000
+        }
+      ],
+      "details": {
+        "alignment": "Neutral",
+        "backstory": "(Sample text) A generic sample hero."
+      }
+    },
+    "meta": {
+      "status": "approved"
+    }
+  }
+}

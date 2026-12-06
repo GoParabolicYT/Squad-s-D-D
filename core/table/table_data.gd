@@ -15,7 +15,7 @@ extends RefCounted
 
 const DATA_DIR := "res://core/table/data/"
 const ROOT := "table"
-const COLLECTIONS := ["tokens", "walls", "lights", "terrain", "drawings", "markers", "notes", "templates", "pings", "props"]
+const COLLECTIONS := ["tokens", "walls", "lights", "terrain", "drawings", "markers", "notes", "templates", "pings", "props", "fires", "traps"]
 
 static var _cache: Dictionary = {}
 

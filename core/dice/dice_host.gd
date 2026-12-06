@@ -6,6 +6,10 @@ extends RefCounted
 ##   var r := host.roll(request, c["nonce"])    # later, when the player clicks ROLL: a RollResult whose receipt
 ##                                              # reveals the seed; anyone can DiceFairness.verify() it
 ## roll_now() does both at once, for solo prep and quick rolls.
+##
+## `rolled` fires for every finished RollResult (the 3D dice tray and the roll log on the DM's PC listen).
+
+signal rolled(result: RollResult)
 
 var next_nonce := 1
 var _secrets: Dictionary[int, PackedByteArray] = {}
@@ -36,6 +40,7 @@ func roll(request: RollRequest, nonce: int, client_seed: String = "") -> Result:
 		return r
 	var result: RollResult = r.value
 	result.receipt = DiceFairness.make_receipt(seed, nonce, client_seed, result.notation, source.draws, result.total)
+	rolled.emit(result)
 	return r
 
 

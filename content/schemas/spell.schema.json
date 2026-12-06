@@ -112,6 +112,7 @@
     },
     "summary": {"$ref": "common.schema.json#/$defs/summary"},
     "higher_levels": {"title": "at higher levels", "type": "string"},
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list", "title": "effects on the target", "description": "What the spell does to a creature's numbers while it lasts (Mage Armor: AC 13 + Dex). character.effect.add copies them onto a sheet; ending the spell removes them."},
     "tags": {"$ref": "common.schema.json#/$defs/tags"},
     "notes": {"$ref": "common.schema.json#/$defs/notes"}
   },

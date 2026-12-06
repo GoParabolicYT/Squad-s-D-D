@@ -16,6 +16,8 @@ const TABLE_SHADER := preload("res://game/dice/shaders/board_table.gdshader")
 const PARCHMENT_SHADER := preload("res://game/dice/shaders/board_parchment.gdshader")
 const FLAME_SHADER := preload("res://game/dice/shaders/board_flame.gdshader")
 const WAX_SHADER := preload("res://game/dice/shaders/board_wax.gdshader")
+const PILE_SHADER := preload("res://game/dice/shaders/felt_pile.gdshader")
+const FIBRE_BAKE_SHADER := preload("res://game/dice/shaders/felt_fibre_bake.gdshader")
 const CONFIG_PATH := "res://game/dice/data/dice_board.json"
 const SURFACES: Array[String] = ["felt", "velvet", "leather", "wood"]
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
@@ -27,6 +29,9 @@ const COIN_HEIGHT := 0.04
 const SCENERY_LAYER := 2
 
 var floor_material: ShaderMaterial
+## The felt's pile: shell layers over the cloth (felt_pile.gdshader), Medium and up, felt and velvet linings.
+var pile_material: ShaderMaterial
+var pile: MeshInstance3D
 var wood_material: ShaderMaterial
 var table_material: ShaderMaterial
 var brass_material: StandardMaterial3D
@@ -47,9 +52,24 @@ var _flicker_t := 0.0
 var _base_energy: Dictionary = {}       # light -> its unflickered energy
 var _flames: Array[ShaderMaterial] = []
 var _flames_moving := true
+var _pile_shells := -1                  # layers in the pile mesh now
+var _lining := 0                        # SURFACES index of the lining
 ## Scanned textures and models, loaded once per run and shared by every board (the menu cabin's and the dice
 ## stage's): opening the dice tray never waits on a disk read. release_library() lets them go.
 static var _library: Dictionary = {}
+## False: boards built from now on use their procedural stand-ins only (A/B checks in board_demo --no-library).
+static var library_enabled := true
+## The felt's fibre map, baked on the GPU once per run and shared by every board (see _want_fibres).
+static var _fibres: Texture2D = null
+static var _bake_state := 0             # 0 not started, 1 drawing, 2 mipmapping on a worker, 3 done, -1 can't here
+static var _bake_view: SubViewport = null
+static var _bake_frame := 0
+static var _bake_task := -1
+static var _bake_image: Image = null
+static var _bake_start_us := 0
+## How long the last fibre bake took, start to texture (ms), and the main thread's share (the readback).
+static var fibre_bake_ms := 0.0
+static var fibre_readback_ms := 0.0
 
 
 func _ready() -> void:
@@ -65,6 +85,7 @@ func build(tray_width: float, tray_depth: float, tray_wall_height: float, tray_w
 	config = JsonUtil.read_file(CONFIG_PATH).value_or({})
 	_make_materials()
 	_build_felt()
+	_build_pile()
 	_build_rim()
 	_build_brass()
 	_build_table()
@@ -90,8 +111,14 @@ func set_tray_style(style: Dictionary) -> void:
 	if floor_material == null:
 		return
 	var text := String(style.get("color", "#1d3b2c"))
-	floor_material.set_shader_parameter("base_color", Color.html(text) if Color.html_is_valid(text) else Color("1d3b2c"))
-	floor_material.set_shader_parameter("surface", maxi(SURFACES.find(String(style.get("surface", "felt"))), 0))
+	var color := Color.html(text) if Color.html_is_valid(text) else Color("1d3b2c")
+	_lining = maxi(SURFACES.find(String(style.get("surface", "felt"))), 0)
+	floor_material.set_shader_parameter("base_color", color)
+	floor_material.set_shader_parameter("surface", _lining)
+	if pile_material != null:
+		pile_material.set_shader_parameter("base_color", color)
+		pile_material.set_shader_parameter("velvet", 1.0 if _lining == 1 else 0.0)
+	_update_pile()
 
 
 ## A die hit the felt here (strength 0..1): a soft dent that darkens the nap and fades over about 1.5 s.
@@ -123,6 +150,7 @@ func set_quality(tier: String) -> void:
 			l.shadow_enabled = bool(t.get("candle_shadows", false))
 	if props != null:
 		props.visible = bool(t.get("props", true))
+	_update_pile()
 
 
 ## This tier's settings from dice_board.json.
@@ -135,12 +163,21 @@ func landing_count() -> int:
 	return _landings.size()
 
 
+## Shell layers in the felt's pile right now (0: the flat cloth only: Low, leather or wood, or no fibre map yet).
+func pile_layers() -> int:
+	return _pile_shells if pile != null and pile.visible else 0
+
+
 func _process(delta: float) -> void:
 	step(delta)
 
 
 ## Moves time on by `delta` seconds: landing dents fade, candle flames flicker (not with reduced motion).
 func step(delta: float) -> void:
+	if _bake_state == 1 or _bake_state == 2:
+		DiceBoard._poll_bake()
+	if _fibres != null and pile_material != null and pile_material.get_shader_parameter("fibres") == null:
+		_update_pile()
 	if not _landings.is_empty():
 		var seconds := float((config.get("landing", {}) as Dictionary).get("seconds", 1.5))
 		for l: Dictionary in _landings:
@@ -177,6 +214,8 @@ func _push_landings() -> void:
 		var s := float(l["strength"])
 		arr[i] = Vector4(at.x, at.y, s * life * life, radius * (0.8 + 0.5 * s))
 	floor_material.set_shader_parameter("landings", arr)
+	if pile_material != null:
+		pile_material.set_shader_parameter("landings", arr)
 
 
 func _reduced_motion() -> bool:
@@ -200,6 +239,22 @@ func _make_materials() -> void:
 	floor_material.set_shader_parameter("dust", float(felt.get("dust", 0.5)))
 	floor_material.set_shader_parameter("tray_half", Vector2(width * 0.5, depth * 0.5))
 	floor_material.set_shader_parameter("landings", PackedVector4Array([Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4()]))
+	var pd: Dictionary = felt.get("pile", {})
+	pile_material = ShaderMaterial.new()
+	pile_material.shader = PILE_SHADER
+	pile_material.set_shader_parameter("base_color", Color(String(felt.get("color", "#1d3b2c"))))
+	pile_material.set_shader_parameter("sheen", float(felt.get("sheen", 0.55)))
+	pile_material.set_shader_parameter("wear", float(felt.get("wear", 0.55)))
+	pile_material.set_shader_parameter("dust", float(felt.get("dust", 0.5)))
+	pile_material.set_shader_parameter("tray_half", Vector2(width * 0.5, depth * 0.5))
+	pile_material.set_shader_parameter("landings", PackedVector4Array([Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4()]))
+	for key: String in ["tile", "lean", "fibre_glint", "brightness"]:
+		if pd.has(key):
+			pile_material.set_shader_parameter(key, float(pd[key]))
+	pile_material.set_shader_parameter("pile", float(pd.get("height", 0.024)))
+	pile_material.set_shader_parameter("nap", _nap())
+	floor_material.set_shader_parameter("nap", _nap())
+	floor_material.set_shader_parameter("fibre_glint", float(pd.get("fibre_glint", 0.55)))
 	wood_material = ShaderMaterial.new()
 	wood_material.shader = WOOD_SHADER
 	wood_material.set_shader_parameter("wood_light", Color(String(rim.get("wood_light", "#7a4524"))))
@@ -236,7 +291,7 @@ func _apply_maps(mat: ShaderMaterial, maps: Dictionary) -> bool:
 	var paths: Array[String] = []
 	for key: String in ["albedo", "normal", "arm"]:
 		var path := String(maps.get(key, ""))
-		if path.is_empty() or not ResourceLoader.exists(path):
+		if not library_enabled or path.is_empty() or not ResourceLoader.exists(path):
 			mat.set_shader_parameter("use_maps", false)
 			return false
 		paths.append(path)
@@ -256,7 +311,7 @@ func _apply_maps(mat: ShaderMaterial, maps: Dictionary) -> bool:
 func _model(key: String) -> Node3D:
 	var spec: Dictionary = (config.get("models", {}) as Dictionary).get(key, {})
 	var path := String(spec.get("scene", ""))
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if not library_enabled or path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	var packed := _library_load(path) as PackedScene
 	var root: Node3D = packed.instantiate() as Node3D if packed != null else null
@@ -341,12 +396,24 @@ func _fit_height(node: Node3D, height: float) -> void:
 static func _library_load(path: String) -> Resource:
 	if not _library.has(path):
 		_library[path] = load(path)
+		_hook_library_release()
 	return _library[path]
+
+
+## Lets the shared scanned assets go when the app closes, so they aren't reported as leaked.
+static func _hook_library_release() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null or tree.root.tree_exiting.is_connected(release_library):
+		return
+	tree.root.tree_exiting.connect(release_library)
 
 
 ## Drops the shared scanned textures and models (boards still showing keep theirs until they're freed).
 static func release_library() -> void:
 	_library.clear()
+	if _bake_state == 3:
+		_fibres = null
+		_bake_state = 0
 
 
 ## Whether a wood material shows its scanned maps (false: procedural stand-in).
@@ -408,6 +475,141 @@ func _build_felt() -> void:
 	mi.mesh = plane
 	mi.material_override = floor_material
 	add_child(mi)
+
+
+## The pile: one mesh of stacked layers (rebuilt when the tier changes the count), lit but never casting shadows.
+func _build_pile() -> void:
+	pile = MeshInstance3D.new()
+	pile.name = "FeltPile"
+	pile.material_override = pile_material
+	pile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pile.visible = false
+	add_child(pile)
+
+
+## How many layers this tier and lining want, and whether the fibre map is here yet; asks for the map if not.
+func _update_pile() -> void:
+	if pile == null or pile_material == null:
+		return
+	var t := tier_settings()
+	var n := int(t.get("pile_shells", 0)) if _lining <= 1 else 0
+	if n > 0 and _fibres == null:
+		_want_fibres(int(t.get("pile_map", 4096)))
+	if _fibres != null and pile_material.get_shader_parameter("fibres") == null:
+		pile_material.set_shader_parameter("fibres", _fibres)
+		pile_material.set_shader_parameter("map_size", float(_fibres.get_width()))
+		# Fibres keep their size in the world whatever the map's size: a smaller map just repeats sooner.
+		var pd: Dictionary = (config.get("felt", {}) as Dictionary).get("pile", {})
+		pile_material.set_shader_parameter("tile", float(pd.get("tile", 1.6)) * float(_fibres.get_width()) / 4096.0)
+	if n != _pile_shells:
+		_pile_shells = n
+		pile.mesh = _pile_mesh(n) if n > 0 else null
+	pile.visible = n > 0 and _fibres != null
+
+
+## `n` layers covering the inner tray, from the tips down (the top layers hide most of the lower ones early in the
+## depth prepass). COLOR.r is the layer's height in the pile.
+func _pile_mesh(n: int) -> ArrayMesh:
+	var top := float(((config.get("felt", {}) as Dictionary).get("pile", {}) as Dictionary).get("height", 0.024))
+	var hw := width * 0.5
+	var hd := depth * 0.5
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var index := PackedInt32Array()
+	for i in range(n - 1, -1, -1):
+		var f := (float(i) + 0.5) / float(n) * 0.95
+		var y := top * f
+		var base := verts.size()
+		for c: Vector2 in [Vector2(-hw, -hd), Vector2(hw, -hd), Vector2(hw, hd), Vector2(-hw, hd)]:
+			verts.append(Vector3(c.x, y, c.y))
+			normals.append(Vector3.UP)
+			colors.append(Color(f, 0.0, 0.0))
+			uvs.append(Vector2(c.x / width + 0.5, c.y / depth + 0.5))
+		index.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## The direction the nap is brushed (x, z), from dice_board.json felt.pile.nap.
+func _nap() -> Vector2:
+	var v: Variant = ((config.get("felt", {}) as Dictionary).get("pile", {}) as Dictionary).get("nap", [0.94, 0.34])
+	if v is Array and (v as Array).size() >= 2:
+		return Vector2(float((v as Array)[0]), float((v as Array)[1])).normalized()
+	return Vector2(0.94, 0.34).normalized()
+
+
+## Starts the one-time bake of the fibre map: the bake shader drawn into a `size` square SubViewport (a child of
+## this board until it's read back), then read back, mipmapped on a worker thread and made a texture. Nothing to
+## draw with on the headless test runner: the pile simply stays off there.
+func _want_fibres(size: int) -> void:
+	if _fibres != null or _bake_state == -1 or _bake_state == 2:
+		return
+	if _bake_state == 1 and is_instance_valid(_bake_view):
+		return
+	if DisplayServer.get_name() == "headless" or RenderingServer.get_rendering_device() == null:
+		_bake_state = -1
+		return
+	var vp := SubViewport.new()
+	vp.name = "FibreBake"
+	vp.size = Vector2i(size, size)
+	vp.disable_3d = true
+	vp.transparent_bg = true
+	vp.use_debanding = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var rect := ColorRect.new()
+	rect.size = Vector2(size, size)
+	var mat := ShaderMaterial.new()
+	mat.shader = FIBRE_BAKE_SHADER
+	mat.set_shader_parameter("size", float(size))
+	mat.set_shader_parameter("nap", _nap())
+	rect.material = mat
+	vp.add_child(rect)
+	add_child(vp)
+	_bake_view = vp
+	_bake_frame = Engine.get_process_frames()
+	_bake_start_us = Time.get_ticks_usec()
+	_bake_state = 1
+
+
+static func _poll_bake() -> void:
+	if _bake_state == 1:
+		if not is_instance_valid(_bake_view):
+			_bake_state = 0
+			return
+		if Engine.get_process_frames() - _bake_frame < 2:
+			return
+		var read_start := Time.get_ticks_usec()
+		var img := _bake_view.get_texture().get_image()
+		fibre_readback_ms = (Time.get_ticks_usec() - read_start) / 1000.0
+		_bake_view.queue_free()
+		_bake_view = null
+		if img == null or img.is_empty():
+			_bake_state = -1
+			return
+		if img.get_format() != Image.FORMAT_RGBA8:
+			img.convert(Image.FORMAT_RGBA8)
+		_bake_image = img
+		_bake_task = WorkerThreadPool.add_task(func() -> void: img.generate_mipmaps(), false, "Felt fibre mipmaps")
+		_bake_state = 2
+	elif _bake_state == 2:
+		if not WorkerThreadPool.is_task_completed(_bake_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_bake_task)
+		_fibres = ImageTexture.create_from_image(_bake_image)
+		_bake_image = null
+		fibre_bake_ms = (Time.get_ticks_usec() - _bake_start_us) / 1000.0
+		_bake_task = -1
+		_bake_state = 3
 
 
 ## The rim's cross-section, outward (u, from the inner wall face) and up (v): [[Vector2 point, Vector2 normal]].

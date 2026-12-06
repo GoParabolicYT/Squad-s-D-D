@@ -14,7 +14,7 @@ func test_the_sound_test_lists_every_sound_and_plays_them() -> void:
 	var buttons: Array[Button] = []
 	_collect_buttons(screen, buttons)
 	var sfx_count := 0
-	for cat: String in ["ui", "dice", "table", "combat", "foot", "magic", "moment", "creature"]:
+	for cat: String in ["ui", "dice", "table", "combat", "foot", "magic", "moment", "creature", "foley", "spot"]:
 		sfx_count += director.sound_ids(cat).size()
 	assert_true(buttons.size() >= sfx_count, "a button per sound at least (%d buttons, %d sounds)" % [buttons.size(), sfx_count])
 	# Listen for the dice sound itself: with the Audio autoload live, UI feedback also plays a click on

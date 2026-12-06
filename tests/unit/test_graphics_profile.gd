@@ -9,13 +9,26 @@ func _values(overrides: Dictionary = {}) -> Dictionary:
 	return SettingsSchema.defaults().merged(overrides, true)
 
 
-func test_defaults_render_natively_with_8x_msaa_and_everything_on() -> void:
+func test_defaults_are_the_monitor_with_fsr_quality_and_everything_on() -> void:
 	var p := GraphicsProfile.compute(_values(), MONITOR_1440, MONITOR_1440)
 	assert_eq(p["target"], MONITOR_1440, "auto matches the monitor")
-	assert_false(bool(p["fsr"]))
-	assert_eq(int(p["msaa"]), 8)
-	assert_almost(float(p["render_scale"]), 1.0)
-	assert_eq(p["tier"], "ultra")
+	assert_eq(p["output_size"], MONITOR_1440, "the picture is the monitor's own size")
+	assert_true(bool(p["fsr"]), "FSR 2.2 Quality by default (the owner's choice)")
+	assert_eq(p["upscaler"], "quality")
+	assert_eq(int(p["msaa"]), 0, "FSR does its own anti-aliasing")
+	assert_almost(float(p["render_scale"]), 1.0 / 1.5)
+	assert_eq(p["tier"], "ultra", "base quality and post-processing both High")
+
+
+func test_match_my_monitor_is_native_in_every_window_mode() -> void:
+	for mode: String in ["borderless", "exclusive"]:
+		var p := GraphicsProfile.compute(_values({"display/window_mode": mode, "graphics/upscaler": "off"}), MONITOR_4K, MONITOR_4K)
+		assert_eq(p["render_size"], MONITOR_4K, "%s: native 4K without FSR" % mode)
+		var fsr := GraphicsProfile.compute(_values({"display/window_mode": mode}), MONITOR_4K, MONITOR_4K)
+		assert_eq(fsr["output_size"], MONITOR_4K, "%s: FSR rebuilds the picture at the monitor's size" % mode)
+	var window := Vector2i(2560, 1369)  # a maximised window on a 1440p monitor, under the taskbar
+	var w := GraphicsProfile.compute(_values({"display/window_mode": "windowed", "graphics/upscaler": "off"}), window, MONITOR_1440)
+	assert_eq(w["render_size"], window, "windowed: Match my monitor draws the whole maximised window")
 
 
 func test_fsr_presets_use_amds_scales_and_turn_msaa_off() -> void:
@@ -30,15 +43,15 @@ func test_fsr_presets_use_amds_scales_and_turn_msaa_off() -> void:
 
 
 func test_msaa_4x_when_fsr_is_off() -> void:
-	var p := GraphicsProfile.compute(_values({"graphics/msaa": 4}), MONITOR_1440, MONITOR_1440)
+	var p := GraphicsProfile.compute(_values({"graphics/msaa": 4, "graphics/upscaler": "off"}), MONITOR_1440, MONITOR_1440)
 	assert_eq(int(p["msaa"]), 4)
 
 
 func test_full_screen_renders_the_3d_at_the_chosen_resolution() -> void:
-	var p := GraphicsProfile.compute(_values({"display/resolution": "1080p"}), MONITOR_4K, MONITOR_4K)
+	var p := GraphicsProfile.compute(_values({"display/resolution": "1080p", "graphics/upscaler": "off"}), MONITOR_4K, MONITOR_4K)
 	assert_almost(float(p["render_scale"]), 0.5)
 	assert_eq(p["render_size"], Vector2i(1920, 1080))
-	var up := GraphicsProfile.compute(_values({"display/resolution": "2160p"}), MONITOR_1440, MONITOR_1440)
+	var up := GraphicsProfile.compute(_values({"display/resolution": "2160p", "graphics/upscaler": "off"}), MONITOR_1440, MONITOR_1440)
 	assert_almost(float(up["render_scale"]), 1.5)
 	assert_true(bool(up["supersampling"]), "4K on a 1440p screen supersamples")
 	var both := GraphicsProfile.compute(_values({"display/resolution": "1080p", "graphics/upscaler": "performance"}), MONITOR_4K, MONITOR_4K)
@@ -46,7 +59,7 @@ func test_full_screen_renders_the_3d_at_the_chosen_resolution() -> void:
 
 
 func test_a_window_draws_at_its_own_size() -> void:
-	var p := GraphicsProfile.compute(_values({"display/window_mode": "windowed", "display/resolution": "1080p"}), Vector2i(1920, 1080), MONITOR_4K)
+	var p := GraphicsProfile.compute(_values({"display/window_mode": "windowed", "display/resolution": "1080p", "graphics/upscaler": "off"}), Vector2i(1920, 1080), MONITOR_4K)
 	assert_almost(float(p["render_scale"]), 1.0)
 
 
@@ -91,6 +104,6 @@ func test_choices_map_onto_the_art_direction_tiers() -> void:
 
 
 func test_cost_meter_goes_down_with_cheaper_choices() -> void:
-	var best := GraphicsProfile.relative_cost(GraphicsProfile.compute(_values(), MONITOR_4K, MONITOR_4K))
+	var best := GraphicsProfile.relative_cost(GraphicsProfile.compute(_values({"graphics/upscaler": "off"}), MONITOR_4K, MONITOR_4K))
 	var fast := GraphicsProfile.relative_cost(GraphicsProfile.compute(_values({"graphics/upscaler": "performance", "graphics/post": "off", "graphics/quality": "low"}), MONITOR_4K, MONITOR_4K))
 	assert_true(fast < best * 0.3, "the fastest choices cost far less (%.2f vs %.2f)" % [fast, best])

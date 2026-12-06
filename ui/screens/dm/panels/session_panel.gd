@@ -41,6 +41,13 @@ func build() -> void:
 	_scene_note.placeholder_text = "What players see while you set the scene (optional)"
 	_scene_note.max_length = 140
 	body.add_child(_scene_note)
+	var prep := HFlowContainer.new()
+	prep.add_theme_constant_override("h_separation", 6)
+	prep.add_theme_constant_override("v_separation", 6)
+	body.add_child(prep)
+	prep.add_child(DmUi.button("Import prepared campaign", import_campaign, &"",
+		"Brings in the NPCs, handouts, quests, codex, tracks, tables and shops prepared in your DM campaign pack. Everything starts hidden; importing again updates the text and never duplicates."))
+	prep.add_child(DmUi.flat("Roster from seats", roster_from_seats, "Puts every seated player on the roster (it also happens by itself while you host)"))
 	_record = DmUi.column(4)
 	body.add_child(_record)
 	_attendance = DmUi.column(2)
@@ -84,6 +91,33 @@ func refresh() -> void:
 	_fill_previously(s, cur, running)
 	_fill_recap(cur)
 	_fill_feedback(s, cur)
+
+
+# ------------------------------------------------------------------------------------------------ prepared campaign
+
+## Imports the DM's prepared campaign (StoryPackImport) and says what came in.
+func import_campaign() -> Result:
+	if link == null:
+		return Result.fail(&"no_table", "Open a table first.")
+	var r := StoryPackImport.run(link)
+	if not r.ok:
+		DmUi.toast(self, r.message, &"warning")
+		return r
+	DmUi.toast(self, StoryPackImport.summary(r.value), &"success")
+	return r
+
+
+## Seated players become the roster now (the host does it by itself; this is for a table opened another way).
+func roster_from_seats() -> int:
+	if link == null or not link.has_lobby():
+		DmUi.toast(self, "Open the table's lobby first: the roster comes from its seats.")
+		return 0
+	var n := 0
+	for cmd in SessionRoster.commands(link.state(), link.lobby):
+		if link.request(cmd.type, cmd.payload).ok:
+			n += 1
+	DmUi.toast(self, "The roster is up to date." if n == 0 else "Added or updated %d player%s." % [n, "" if n == 1 else "s"], &"success")
+	return n
 
 
 # ------------------------------------------------------------------------------------------------ phase

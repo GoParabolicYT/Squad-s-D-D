@@ -6,6 +6,8 @@ extends Node3D
 ## It walks its path with real walk/run animations (TokenRig) and stands on the board, never floating.
 
 signal arrived(id: String)
+## The real model replaced the stand-in pawn (stream_model).
+signal model_ready(id: String)
 
 const RING := preload("res://game/table/shaders/ring.gdshader")
 const OUTLINE := preload("res://game/table/shaders/outline.gdshader")
@@ -17,6 +19,8 @@ const TOKEN_LAYER := 2
 const BASE_H := 0.09
 
 static var _roster: Dictionary = {}
+static var _swap_frame := -1           # the frame a streamed model last swapped in (one per frame)
+static var _shimmer: ShaderMaterial    # the "still loading" sweep, ModelShare's look
 
 var id: String = ""
 var tok: Dictionary = {}
@@ -55,6 +59,26 @@ var _lib: AnimationLibrary
 var _lib_args: Array = []      # what library_for needs to look again for missing walk/run clips
 var _gait_w := 0.0
 var _step := 0.0
+## The idle the token stands in: "" (idle), or a pose such as "sleep", "sit_idle", "crouch", "throne".
+var pose := ""
+## Defeated: it lies where it fell (the death clip's last frame, or laid flat when there's no clip).
+var down := false
+var _acting := ""               # the one-off clip playing ("attack", "hit"...), "" when none
+var _clip_names: Dictionary = {}  # slot -> the model's own clip name (monsters ship their own clips)
+var _model_xf := Transform3D.IDENTITY
+var _lie_w := 0.0               # 0 standing .. 1 lying on its back (procedural, when there's no clip)
+var _lie_target := 0.0
+var _flinch := 0.0              # seconds left of a procedural flinch (a hit with no clip)
+var _variant_sig := ""          # the variant last put on (TokenVariant)
+var _variant_undo: Dictionary = {}
+var _skel_scale_m := 1.0        # metres per skeleton unit (hand props are built in metres)
+var _lunge := 0.0               # seconds left of a procedural lunge (an attack with no clip)
+## Load the model on background threads (TableView sets it before setup): a shimmering pawn stands in
+## until the model and its clips have loaded, then the model swaps in, one token per frame.
+var stream_model := false
+var _pending := ""              # the model path still loading ("" = none)
+var _pending_rig: TokenRig
+var _pending_files: PackedStringArray = []
 
 
 static func roster() -> Dictionary:
@@ -93,10 +117,20 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 		height_m = float(entry.get("suggested_height_m", height_m))
 	elif model.begins_with("res://"):
 		path = model
-	if not path.is_empty() and ResourceLoader.exists(path):
+	if not path.is_empty() and ResourceLoader.exists(path) and stream_model:
+		_pending = path
+		_pending_rig = rig
+		_pending_files = _files_for(path, rig)
+		for f: String in _pending_files:
+			ModelStream.request(f)
+		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
+	elif not path.is_empty() and ResourceLoader.exists(path):
 		_build_model(path, rig)
 	else:
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
+	if model_root != null:
+		_model_xf = model_root.transform
+	_apply_variant()
 	_build_labels()
 	_xray = ShaderMaterial.new()
 	_xray.shader = XRAY
@@ -192,8 +226,74 @@ func _build_base(color: Color) -> void:
 	add_child(dec)
 
 
+## The files a model needs before it can stand on the board: the model and its idle, walk and run clips.
+func _files_for(path: String, rig: TokenRig) -> PackedStringArray:
+	var out: PackedStringArray = [path]
+	if rig != null:
+		for slot: String in ["idle", "walk", "run"]:
+			var found := rig.resolve(String(tok.get("anim_set", "base_m")), slot)
+			if not found.is_empty() and not out.has(String(found["path"])):
+				out.append(String(found["path"]))
+	return out
+
+
+## Still standing in as a pawn while the model loads?
+func model_pending() -> bool:
+	return not _pending.is_empty()
+
+
+## Swaps the streamed model in once its files have loaded (at most one token per frame, so a full table
+## arrives over a few frames instead of in one long freeze).
+func _try_swap() -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _swap_frame:
+		return
+	for f: String in _pending_files:
+		if not ModelStream.ready(f):
+			return
+	_swap_frame = frame
+	var path := _pending
+	_pending = ""
+	_pending_files = []
+	TokenVariant.clear(_variant_undo)
+	_variant_undo = {}
+	_variant_sig = ""
+	if model_root != null:
+		model_root.get_parent().remove_child(model_root)
+		model_root.queue_free()
+	model_root = null
+	meshes.clear()
+	skel = null
+	player = null
+	animated = false
+	_clip_names.clear()
+	_lib = null
+	_lib_args = []
+	_build_model(path, _pending_rig)
+	_pending_rig = null
+	if model_root != null:
+		_model_xf = model_root.transform
+	_apply_variant()
+	if selected:
+		set_selected(true)
+	else:
+		_apply_overlays()
+	if _flame != null:
+		_hand = TokenRig.find_bone(skel, "LeftHand") if skel != null else -1
+		_place_flame()
+	if down:
+		down = false
+		_lie_w = 0.0
+		_lie_target = 0.0
+		set_down(true, false)
+	model_ready.emit(id)
+
+
 func _build_model(path: String, rig: TokenRig) -> void:
-	var ps: PackedScene = load(path)
+	var ps := ModelStream.fetch(path) as PackedScene
+	if ps == null:
+		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
+		return
 	var inst: Node3D = ps.instantiate()
 	var holder := Node3D.new()
 	holder.name = "Model"
@@ -232,26 +332,228 @@ func _build_model(path: String, rig: TokenRig) -> void:
 		floor_y = minf(floor_y, (face_xf * skel.get_bone_global_rest(b).origin).y)
 	var top_y := (face_xf * skel.get_bone_global_rest(head).origin).y if head >= 0 else floor_y + 1.0
 	var k := height_m / maxf(top_y - floor_y, 0.01)
-	var lib := rig.library_for(path, String(tok.get("anim_set", "base_m")), inst, skel, face) if rig != null else AnimationLibrary.new()
-	_lib = lib
-	_lib_args = [rig, path, String(tok.get("anim_set", "base_m")), inst, skel, face] if rig != null else []
 	holder.basis = face.scaled(Vector3.ONE * k)
 	holder.position.y = -floor_y * k
-	if lib.get_animation_list().is_empty():
-		if rig != null:
-			rig.pose_static(inst, skel, face)
-		return
-	player = AnimationPlayer.new()
-	player.name = "Anim"
-	inst.add_child(player)
-	player.add_animation_library(&"", lib)
+	_model_xf = holder.transform
+	_skel_scale_m = k * to_skel.basis.get_scale().x
+	var own := TokenRig.find_class(inst, "AnimationPlayer") as AnimationPlayer
+	if own != null and _use_own_clips(own, path):
+		# the model ships its own clips (the campaign's monsters): they fit it better than any retarget
+		player = own
+	else:
+		var lib := rig.library_for(path, String(tok.get("anim_set", "base_m")), inst, skel, face) if rig != null else AnimationLibrary.new()
+		_lib = lib
+		_lib_args = [rig, path, String(tok.get("anim_set", "base_m")), inst, skel, face] if rig != null else []
+		if lib.get_animation_list().is_empty():
+			if rig != null:
+				rig.pose_static(inst, skel, face)
+			return
+		player = AnimationPlayer.new()
+		player.name = "Anim"
+		inst.add_child(player)
+		player.add_animation_library(&"", lib)
+	player.animation_finished.connect(_on_clip_done)
 	animated = true
 	var sp: Dictionary = rig.data.get("speeds", {})
 	var scale_h := height_m / float(sp.get("reference_height_m", 1.8))
 	_anim_speeds = {"walk": float(sp.get("walk_mps", 1.35)) * scale_h, "run": float(sp.get("run_mps", 3.9)) * scale_h}
 	_borrow_speeds()
-	player.play(&"idle")
-	player.seek(randf() * maxf(player.current_animation_length - 0.1, 0.0), true)
+	pose = String(tok.get("pose", ""))
+	_play_rest(0.0)
+	if player.current_animation_length > 0.0 and player.is_playing():
+		player.seek(randf() * maxf(player.current_animation_length - 0.1, 0.0), true)
+
+
+## Uses the model's own AnimationPlayer when it has an idle: its clips by name ("idle_loop" counts as
+## "idle"), mapped by the clip_map in a meta.json beside the model when there is one.
+func _use_own_clips(own: AnimationPlayer, path: String) -> bool:
+	var names: Dictionary = {}
+	for n: String in own.get_animation_list():
+		names[n.get_file().trim_suffix("_loop")] = StringName(n)
+	var meta := path.get_base_dir().path_join("meta.json")
+	if FileAccess.file_exists(meta):
+		var r := JsonUtil.read_file(meta)
+		var cm: Variant = (r.value as Dictionary).get("clip_map", {}) if r.ok and r.value is Dictionary else {}
+		if cm is Dictionary:
+			for slot: Variant in cm:
+				var want := String((cm as Dictionary)[slot]).trim_suffix("_loop")
+				if names.has(want):
+					_clip_names[String(slot)] = names[want]
+	for key: Variant in names:
+		if not _clip_names.has(String(key)):
+			_clip_names[String(key)] = names[key]
+	if not _clip_names.has("idle"):
+		_clip_names.clear()
+		return false
+	for slot: String in ["walk", "run"]:
+		if not _clip_names.has(slot) and _clip_names.has("walk" if slot == "run" else "run"):
+			_clip_names[slot] = _clip_names["walk" if slot == "run" else "run"]
+	return true
+
+
+## The animation that plays `slot` on this token ("" when none): the model's own clip, the library's,
+## or an extra slot (a pose, a fight move) baked now from the clips on this PC.
+func clip_for(slot: String) -> StringName:
+	if not animated or player == null:
+		return &""
+	if _clip_names.has(slot):
+		return StringName(_clip_names[slot])
+	if not _clip_names.is_empty():
+		return &""
+	if player.has_animation(StringName(slot)):
+		return StringName(slot)
+	if _lib != null and _lib_args.size() == 6 and is_instance_valid(_lib_args[0]) and is_instance_valid(_lib_args[3]) and is_instance_valid(_lib_args[4]):
+		var r: TokenRig = _lib_args[0]
+		if r.extra_clip(_lib, String(_lib_args[2]), slot, _lib_args[3] as Node3D, _lib_args[4] as Skeleton3D, _lib_args[5] as Basis):
+			return StringName(slot)
+	return &""
+
+
+## The clip the token stands in: its pose (following TokenRig.POSE_FALLBACK when this PC has no clip for
+## it), else idle. Value: [clip, lie flat] — "sleep" with no clip lays the figure on its back instead.
+func _rest() -> Array:
+	var p := pose
+	var tried: Dictionary = {}
+	while not p.is_empty() and not tried.has(p):
+		tried[p] = true
+		var c := clip_for(p)
+		if c != &"":
+			return [c, false]
+		p = String(TokenRig.POSE_FALLBACK.get(p, ""))
+	var lie := pose in ["sleep", "asleep", "lying", "prone"]
+	return [clip_for("idle") if animated else &"", lie]
+
+
+func _play_rest(blend: float) -> void:
+	if down:
+		return
+	var r := _rest()
+	_lie_target = 1.0 if bool(r[1]) else 0.0
+	if not animated:
+		return
+	var clip: StringName = r[0]
+	if clip == &"":
+		return
+	player.speed_scale = 1.0
+	player.play(clip, blend)
+	if bool(r[1]):
+		player.seek(0.0, true)
+		player.pause()
+
+
+## The token's variant (TokenVariant: outfit and hair tint, something in the hand) on its model, redone
+## when it changes. Pawns and models without a skeleton just skip what they can't show.
+func _apply_variant() -> void:
+	var sig := JsonUtil.stringify(tok.get("variant", ""))
+	if sig == _variant_sig:
+		return
+	_variant_sig = sig
+	TokenVariant.clear(_variant_undo)
+	_variant_undo = {}
+	var sp := TokenVariant.spec(tok.get("variant", ""))
+	if sp.is_empty() or meshes.is_empty():
+		return
+	_variant_undo = TokenVariant.apply(sp, meshes, skel, _skel_scale_m)
+
+
+## A moment in a fight: "attack", "shoot", "cast", "hit", "death" or "roar", turned to face `toward` (a
+## board point) when given. The clip plays once and the token goes back to its idle or pose; death holds
+## its last frame. With no clip it still reads: a lunge, a flinch, or a fall onto its back. Presentation only.
+func act(slot: String, toward: Vector3 = Vector3.INF) -> bool:
+	if down:
+		return false
+	if toward != Vector3.INF:
+		var d := toward - global_position if is_inside_tree() else toward - position
+		d.y = 0.0
+		if d.length() > 0.05:
+			_facing_yaw = atan2(d.x, d.z)
+	if slot == "death":
+		down = true
+	var clip := clip_for(slot)
+	if clip == &"" and slot == "shoot":
+		clip = clip_for("attack")
+	if clip == &"" and slot == "cast":
+		clip = clip_for("roar")
+	if clip != &"" and not is_moving():
+		_acting = slot
+		player.speed_scale = 1.0
+		player.play(clip, 0.12)
+		return true
+	match slot:
+		"death":
+			_lie_target = 1.0
+		"hit":
+			_flinch = 0.4
+		_:
+			_lunge = 0.5
+	return false
+
+
+## Defeated or back up. `animate` plays the fall (death clip); otherwise it's simply lying there (a token
+## built already dead). Revived tokens stand back up into their idle.
+func set_down(on: bool, animate: bool) -> void:
+	if on == down:
+		return
+	if on and animate:
+		# a beat later, so the blow that felled it lands first
+		if is_inside_tree():
+			get_tree().create_timer(0.35).timeout.connect(func() -> void:
+				if not down:
+					act("death"))
+		else:
+			act("death")
+		return
+	down = on
+	if on:
+		var c := clip_for("death")
+		if c != &"":
+			player.play(c)
+			player.seek(player.current_animation_length, true)
+		else:
+			_lie_target = 1.0
+			_lie_w = 1.0
+		return
+	_acting = ""
+	_lie_target = 0.0
+	_play_rest(0.3)
+
+
+## Whether a token record reads as defeated on its own: the dead or unconscious condition, or no hit points left.
+static func looks_down(token: Dictionary) -> bool:
+	for c: Variant in token.get("conditions", []):
+		if String(c) in ["dead", "unconscious"]:
+			return true
+	var hp: Dictionary = token.get("hp", {}) if token.get("hp") is Dictionary else {}
+	return int(hp.get("max", 0)) > 0 and int(hp.get("cur", 1)) <= 0
+
+
+func _on_clip_done(_anim: StringName) -> void:
+	if _acting.is_empty() or down:
+		return
+	_acting = ""
+	if not is_moving():
+		_play_rest(0.25)
+
+
+## The procedural body moves: lying flat, a flinch back, a lunge forward (tilting the model on its feet).
+func _update_body(delta: float) -> void:
+	if model_root == null:
+		return
+	_lie_w = move_toward(_lie_w, _lie_target, delta * 2.2)
+	var tilt := 0.0
+	if _flinch > 0.0:
+		_flinch = maxf(_flinch - delta, 0.0)
+		tilt -= sin((1.0 - _flinch / 0.4) * PI) * 0.28
+	if _lunge > 0.0:
+		_lunge = maxf(_lunge - delta, 0.0)
+		tilt += sin((1.0 - _lunge / 0.5) * PI) * 0.22
+	if _lie_w <= 0.0 and tilt == 0.0:
+		if model_root.transform != _model_xf:
+			model_root.transform = _model_xf
+		return
+	var lie := ease(_lie_w, -1.8)
+	var lift := 0.07 * height_m * lie   # the back's depth, so the body lies on the floor rather than in it
+	model_root.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 * lie + tilt), Vector3(0.0, lift, 0.0)) * _model_xf
 
 
 func _fit_static(inst: Node3D) -> void:
@@ -418,8 +720,14 @@ func refresh(token: Dictionary, viewer: String, is_dm: bool) -> void:
 		mat.set_shader_parameter("temp", clampf(float(hp.get("temp", 0)) / mx, 0.0, 1.0))
 		hp_bar.position.y = top + 0.22
 	_update_light()
-	if _path.is_empty():
+	if _path.is_empty() and _acting.is_empty():
 		_facing_yaw = _yaw_for(float(tok.get("facing", 90.0)))
+	_apply_variant()
+	var want_pose := String(tok.get("pose", ""))
+	if want_pose != pose:
+		pose = want_pose
+		if _path.is_empty() and _acting.is_empty():
+			_play_rest(0.3)
 
 
 func _may_see_hp(viewer: String, is_dm: bool) -> bool:
@@ -553,6 +861,13 @@ func _apply_overlays() -> void:
 	if selected and _outline != null:
 		_outline.next_pass = _xray
 		over = _outline
+	if not _pending.is_empty():
+		if _shimmer == null:
+			var sh := Shader.new()
+			sh.code = ModelShare.SHIMMER_SHADER
+			_shimmer = ShaderMaterial.new()
+			_shimmer.shader = sh
+		over = _shimmer
 	for gi in meshes:
 		gi.material_overlay = over
 
@@ -583,16 +898,17 @@ func walk_path(points: Array[Vector3], cells: int) -> void:
 	_speed = 5.2 if run else 2.4
 	_speed *= clampf(sqrt(height_m / 1.8), 0.7, 1.2)
 	_look_for_clips()
-	if steps_procedurally():
+	_acting = ""
+	if steps_procedurally() or down:
 		return
-	player.play(StringName(_move_slot), 0.2)
+	player.play(clip_for(_move_slot), 0.2)
 	# feet keep pace with the board; a borrowed walk hurrying through a run is capped so it doesn't flail
 	player.speed_scale = clampf(_speed / maxf(float(_anim_speeds.get(_move_slot, _speed)), 0.1), 0.3, 2.4)
 
 
 ## True while this token moves with no walk/run clip: it then bobs and sways in step instead of gliding.
 func steps_procedurally() -> bool:
-	return not (animated and player.has_animation(StringName(_move_slot)))
+	return not down and not (animated and clip_for(_move_slot) != &"")
 
 
 ## Walk/run clips added since this token was built (TokenRig looks again now and then) start being used.
@@ -649,6 +965,10 @@ func is_moving() -> bool:
 
 
 func _process(delta: float) -> void:
+	if figure == null:
+		return
+	if not _pending.is_empty():
+		_try_swap()
 	_t += delta
 	if not _path.is_empty():
 		var target: Vector3 = _path[0]
@@ -666,6 +986,7 @@ func _process(delta: float) -> void:
 			_facing_yaw = atan2(dir.x, dir.z)
 	figure.rotation.y = lerp_angle(figure.rotation.y, _facing_yaw, clampf(delta * (14.0 if is_moving() else 6.0), 0.0, 1.0))
 	_update_gait(delta)
+	_update_body(delta)
 	if _xray != null:
 		_xray.set_shader_parameter("self_center", global_position)
 		_xray.set_shader_parameter("self_radius", maxf(base_r * 1.15, height_m * 0.45))
@@ -677,9 +998,7 @@ func _process(delta: float) -> void:
 
 func _settle() -> void:
 	_facing_yaw = _yaw_for(float(tok.get("facing", 90.0)))
-	if animated:
-		player.speed_scale = 1.0
-		player.play(&"idle", 0.35)
+	_play_rest(0.35)
 	arrived.emit(id)
 
 

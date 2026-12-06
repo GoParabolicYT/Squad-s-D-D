@@ -1,0 +1,760 @@
+{
+  "about": "Help topics: dice (rolling from the sheet and the chat, the DM's roll requests, the 3D dice tray, fair-dice receipts, dice looks). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+  "topics": [
+    {
+      "id": "dice.roll_from_sheet",
+      "title": "Roll from my character sheet",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["roll", "roll a check", "roll skill", "click to roll", "stealth roll", "saving throw", "ability check", "roll dice"],
+      "summary": "Click any number on your sheet (a skill, a save, an attack): it's rolled on the DM's table and lands in everyone's dice tray.",
+      "steps": [
+        "Open your sheet with \"Sheet\" at the top right of the table.",
+        "Click the number you want to roll, e.g. Stealth or a Dexterity save.",
+        "You'll see \"Rolling … on the DM's table…\", then the dice land in the tray.",
+        "A note shows the result, like \"Stealth: 17 [1d20+5 → 12]\"."
+      ],
+      "where": "Sheet ▸ any number",
+      "status": "ready",
+      "see_also": ["dice.hover_breakdown", "dice.advantage", "dice.tray"]
+    },
+    {
+      "id": "dice.hover_breakdown",
+      "title": "See where a number comes from",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["breakdown", "why is my bonus", "where does +7 come from", "hover", "modifier", "explain number", "gold diamond"],
+      "summary": "Hover any number on the sheet: it lists every part that adds up to it, e.g. \"Stealth +7 = 3 Dex + 4 expertise\".",
+      "steps": [
+        "Rest the mouse on a number on your sheet.",
+        "The box lists each part: the ability, proficiency, items, effects.",
+        "A small gold diamond on a number means the DM set it by hand; the box shows their reason.",
+        "The last line tells you what a click and a right-click do."
+      ],
+      "where": "Sheet ▸ any number",
+      "status": "ready",
+      "see_also": ["dice.roll_from_sheet", "dice.advantage"]
+    },
+    {
+      "id": "dice.advantage",
+      "title": "Roll with advantage or disadvantage",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["advantage", "disadvantage", "roll twice", "2d20", "keep highest", "adv", "dis", "right click"],
+      "summary": "Right-click the number on your sheet and pick \"Roll with advantage\" or \"Roll with disadvantage\": two d20s, the right one kept.",
+      "steps": [
+        "Right-click the number you want to roll on your sheet.",
+        "Pick \"Roll with advantage\" or \"Roll with disadvantage\" (\"Roll\" is a normal roll).",
+        "Both d20s land in the tray; the higher (or lower) one counts.",
+        "In a fight, attacks the DM resolves get advantage from conditions by themselves."
+      ],
+      "where": "Sheet ▸ right-click a number",
+      "status": "ready",
+      "see_also": ["dice.chat_advantage", "dice.roll_from_sheet"]
+    },
+    {
+      "id": "dice.chat_roll",
+      "title": "Roll dice in the chat",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["/r", "/roll", "chat roll", "type a roll", "roll in chat", "1d20+5", "quick roll"],
+      "summary": "Type \"/r 1d20+5\" in the chat and press Enter: everyone sees who rolled, the total and each die.",
+      "steps": [
+        "Open the chat on the left of the table (click \"▸ Chat\" if it's folded).",
+        "Type \"/r\" (or \"/roll\") and the dice, e.g. \"/r 1d20+5\" or \"/r 2d6+1d4\".",
+        "Press Enter. The line reads like \"rolls 1d20+5: 17 (1d20 (12) + 5)\".",
+        "Type \"/help\" to list every chat command."
+      ],
+      "where": "Table ▸ Chat",
+      "show_me": {"screen": "table", "control": "ChatToggle"},
+      "status": "ready",
+      "see_also": ["dice.chat_notation", "dice.secret_roll"]
+    },
+    {
+      "id": "dice.chat_notation",
+      "title": "What dice can I type in the chat?",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["dice notation", "how to write dice", "d20", "2d6+3", "valid roll", "dice format", "notation"],
+      "summary": "Dice and numbers joined by + or -: \"d20\", \"1d20+5\", \"2d6+1d4-1\". Up to 100 dice, up to d1000, 12 parts.",
+      "steps": [
+        "Write dice as count, d, sides: \"2d6\". A single die can be just \"d20\".",
+        "Join parts with + or -: \"1d8+1d6+3\". Spaces are fine around the signs.",
+        "Keep to at most 100 dice, 1000 sides and 12 parts in one roll.",
+        "Keep-highest, rerolls and exploding dice aren't understood in the chat."
+      ],
+      "where": "Table ▸ Chat",
+      "tip": "\"1d20 5\" (two numbers without a sign) is refused as a typo: write \"1d20+5\".",
+      "status": "ready",
+      "see_also": ["dice.chat_roll", "dice.chat_advantage", "dice.roll_failed"]
+    },
+    {
+      "id": "dice.chat_advantage",
+      "title": "Advantage in the chat",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["advantage chat", "/r adv", "2d20kh1", "keep highest chat", "roll twice chat", "disadvantage chat"],
+      "summary": "The chat doesn't do \"adv\" or \"kh1\": roll \"/r 2d20\" and take the higher die, or right-click the number on your sheet.",
+      "steps": [
+        "Easiest: right-click the number on your sheet and pick \"Roll with advantage\".",
+        "In the chat, type \"/r 2d20\": the line shows both dice, e.g. \"2d20 (14, 6)\".",
+        "Take the higher (advantage) or lower (disadvantage) and add your bonus."
+      ],
+      "where": "Table ▸ Chat",
+      "status": "ready",
+      "see_also": ["dice.advantage", "dice.chat_notation"]
+    },
+    {
+      "id": "dice.secret_roll",
+      "title": "Roll secretly: only me and the DM",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["secret roll", "hidden roll", "/gr", "dm roll", "private roll", "blind roll", "/dmroll"],
+      "summary": "Type \"/gr 1d20+5\" (or \"/dmroll\") in the chat: only you and the DM see it.",
+      "steps": [
+        "In the chat, type \"/gr\" and the dice, e.g. \"/gr 1d20+3\".",
+        "Press Enter. Your line is marked \"only you and the DM\".",
+        "Other players don't get the roll at all."
+      ],
+      "where": "Table ▸ Chat",
+      "status": "ready",
+      "see_also": ["dice.chat_roll", "dice.secret_private"]
+    },
+    {
+      "id": "dice.dm_hidden",
+      "title": "Roll behind the DM screen",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["dm screen", "hidden dm roll", "secret monster roll", "hide rolls", "behind the screen", "dm rolls"],
+      "summary": "Use \"/gr\" in the chat, keep \"Hide monsters' rolls\" on in a fight, or tick \"Roll it secretly\" when you ask for a roll.",
+      "steps": [
+        "Quick roll of your own: \"/gr 1d20+4\" in the chat; only you see it.",
+        "In a fight, \"Table rules ▾\" ▸ \"Hide monsters' rolls\" (on at first) keeps monsters' dice hidden.",
+        "Players then see a little DM screen in their tray: \"The DM rolls behind the screen\".",
+        "For a player's check, tick \"Roll it secretly (behind the screen: players never know)\" in \"Ask for a roll\"."
+      ],
+      "where": "Table ▸ Chat, battle panel, or Turns drawer",
+      "status": "ready",
+      "see_also": ["dice.behind_screen", "dice.secret_check"]
+    },
+    {
+      "id": "dice.roll_request",
+      "title": "The DM asked me to roll",
+      "roles": "player",
+      "category": "Rolling",
+      "keywords": ["dm asked roll", "roll button", "roll perception", "everyone roll", "check request", "where do i roll", "group roll"],
+      "summary": "A big \"🎲  Roll …\" button appears in your Turns drawer: press it and your sheet's bonus is added for you.",
+      "steps": [
+        "Open the Turns drawer on the left (\"Turns\" at the top right) if it's hidden.",
+        "Press the big button, e.g. \"🎲  Roll Perception\" (the DC shows if the DM shares it).",
+        "The dice land in the tray; it says \"You rolled 14 for Perception. Waiting for the others…\".",
+        "The DM tells the table what happens."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "show_me": {"screen": "table", "control": "CallRoll"},
+      "status": "ready",
+      "see_also": ["dice.roll_for_plan", "dice.who_rolls"]
+    },
+    {
+      "id": "dice.roll_for_plan",
+      "title": "A Roll button appeared under my plan",
+      "roles": "player",
+      "category": "Rolling",
+      "keywords": ["roll for it", "roll button", "contested", "dm asks for a roll", "my plan roll", "check for my action"],
+      "summary": "The DM wants a check for what you planned: press \"🎲  Roll <check>\"; the DM then decides what happens.",
+      "steps": [
+        "Read the line above: \"The DM asks for a Stealth roll · DC 15\" (or similar).",
+        "Press \"🎲  Roll Stealth\" (\"(contested)\" means it's against someone else's roll).",
+        "You'll see \"You rolled 17 for Stealth… The DM decides what happens…\".",
+        "Then \"Success!\" or \"It doesn't work out.\" appears with the DM's note."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "show_me": {"screen": "table", "control": "Roll"},
+      "status": "ready",
+      "see_also": ["dice.roll_request", "dice.contested"]
+    },
+    {
+      "id": "dice.ask_for_roll",
+      "title": "Ask players for a check or save",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["ask for a roll", "call for roll", "everyone roll perception", "request check", "saving throw request", "group roll"],
+      "summary": "In the Turns drawer press \"🎲  Ask for a roll…\", choose who and what, set a DC if you want, then \"Ask\".",
+      "steps": [
+        "Open the Turns drawer (\"Turns\" at the top right) and press \"🎲  Ask for a roll…\".",
+        "Keep \"Everyone at the table\" or untick it and pick players.",
+        "Pick the \"Check\" (skills, ability checks, saves) and the \"DC (0 = none)\".",
+        "Choose \"Keep the DC secret\", \"Roll it secretly…\" or \"Group check…\" if needed, then press \"Ask\".",
+        "Results appear in the drawer: \"Name: 14 ✓\" or \"waiting…\"."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Ask for a roll…",
+      "show_me": {"screen": "table", "control": "AskForRoll"},
+      "status": "ready",
+      "see_also": ["dice.roll_presets", "dice.group_check", "dice.roll_for_them"]
+    },
+    {
+      "id": "dice.roll_presets",
+      "title": "Quick roll presets",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["presets", "quick roll", "saved rolls", "everyone perception", "roll presets", "shortcut roll"],
+      "summary": "Pick from \"Quick roll…\" next to \"Ask for a roll…\"; edit the list in Edit setup ▸ At the table ▸ Your roll presets.",
+      "steps": [
+        "Open the \"Quick roll…\" list beside \"🎲  Ask for a roll…\".",
+        "Pick a line, e.g. \"Everyone: Stealth group\": the ask dialog opens filled in.",
+        "To change the list: lobby ▸ \"Edit setup\" ▸ At the table ▸ Rolls ▸ \"Your roll presets\".",
+        "One per line; add \"secret\" to roll behind the screen, \"group\" for a group check, \"DC 13\" for a DC."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Quick roll…",
+      "show_me": {"screen": "table", "control": "RollPresets"},
+      "status": "ready",
+      "see_also": ["dice.ask_for_roll"]
+    },
+    {
+      "id": "dice.roll_for_them",
+      "title": "Roll for a player who's away",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["roll for them", "afk", "player away", "disconnected", "roll for player", "close roll"],
+      "summary": "In the roll's card, press \"Roll for them\" next to the name still \"waiting…\"; \"Close\" ends the roll without them.",
+      "steps": [
+        "Find the roll in the Turns drawer; missing players show \"waiting…\".",
+        "Press \"Roll for them\": it uses their sheet's bonus.",
+        "Or press \"Close\" to end the roll; anyone who hasn't rolled is left out."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["dice.ask_for_roll"]
+    },
+    {
+      "id": "dice.group_check",
+      "title": "Group checks",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["group check", "group stealth", "everyone sneaks", "half succeed", "party check", "group roll"],
+      "summary": "Tick \"Group check (the group succeeds if at least half do)\" when you ask: the card says whether the group succeeds or fails.",
+      "steps": [
+        "Press \"🎲  Ask for a roll…\" and pick the check and a DC.",
+        "Tick \"Group check (the group succeeds if at least half do)\" and press \"Ask\".",
+        "When everyone has rolled, the card adds \"the group succeeds\" or \"the group fails\"."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Ask for a roll…",
+      "status": "ready",
+      "see_also": ["dice.ask_for_roll"]
+    },
+    {
+      "id": "dice.secret_check",
+      "title": "Secret checks players never know about",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["secret check", "passive", "hidden perception", "insight secret", "behind screen", "players don't know"],
+      "summary": "Tick \"Roll it secretly (behind the screen: players never know)\": it's rolled at once with their bonuses and only you see it.",
+      "steps": [
+        "Press \"🎲  Ask for a roll…\" and pick who and the check.",
+        "Tick \"Roll it secretly (behind the screen: players never know)\" and press \"Ask\".",
+        "The results appear in your drawer, marked \"· secret\"; players see nothing."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Ask for a roll…",
+      "tip": "\"Quick roll…\" has \"Secret: Perception\" and \"Secret: Insight\" ready.",
+      "status": "ready",
+      "see_also": ["dice.passives", "dice.dm_hidden"]
+    },
+    {
+      "id": "dice.contested",
+      "title": "Contested rolls",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["contested", "opposed roll", "versus", "stealth vs perception", "arm wrestle", "opponent roll"],
+      "summary": "On a player's plan press \"Contested…\": they roll, you set the opponent's bonus and it's rolled secretly; the card says who wins.",
+      "steps": [
+        "Press \"Contested…\" on the player's card in \"Declared turns\".",
+        "Pick their \"Check\", type the opponent's bonus in \"Their bonus\" and name them in \"Opponent\".",
+        "Press \"Ask for the roll\". The player rolls; the opponent's side is rolled on your PC.",
+        "The card shows both and \"they win\" or \"the player wins\"; press \"Success\" or \"Failure\"."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Declared turns",
+      "status": "ready",
+      "see_also": ["dice.roll_for_plan"]
+    },
+    {
+      "id": "dice.let_it_ride",
+      "title": "Let an earlier roll ride",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["let it ride", "reuse roll", "same roll", "don't reroll", "earlier roll", "roll again"],
+      "summary": "If the player rolled a check earlier, the card offers \"Let it ride (Stealth 17)\": their old result is used instead of a new roll.",
+      "steps": [
+        "Look on the player's new card for \"Let it ride (<check> <total>)\".",
+        "Press it: the earlier roll stands for this plan.",
+        "Then rule \"Success\" or \"Failure\" as usual."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Declared turns",
+      "status": "ready",
+      "see_also": ["dice.contested"]
+    },
+    {
+      "id": "dice.roll_damage",
+      "title": "Roll damage",
+      "roles": "player",
+      "category": "Rolling",
+      "keywords": ["roll damage", "damage dice", "how much damage", "weapon damage", "crit damage", "damage roll"],
+      "summary": "On your sheet's Combat tab, click the damage next to the attack (e.g. \"1d8+3 slashing\"); on a critical hit, roll it again and add only the dice.",
+      "steps": [
+        "Open your sheet's Combat tab; each attack shows its to-hit number and its damage.",
+        "Click the damage button to roll it; the dice land in the tray.",
+        "Critical hit? Click it again and add only the dice of the second roll, not the bonus.",
+        "When the DM resolves your attack in the battle panel, damage (and crits) are rolled for you."
+      ],
+      "where": "Sheet ▸ Combat ▸ Attacks",
+      "status": "ready",
+      "see_also": ["dice.roll_from_sheet"]
+    },
+    {
+      "id": "dice.passives",
+      "title": "See the party's passive Perception",
+      "roles": "dm",
+      "category": "Rolling",
+      "keywords": ["passive perception", "passive insight", "passive investigation", "passives", "notice", "10 + perception"],
+      "summary": "Your Turns drawer shows each hero's passive Perception, Insight and Investigation (10 + the check's bonus); only you see it.",
+      "steps": [
+        "Open the Turns drawer (\"Turns\" at the top right).",
+        "Look under the roll requests for the \"Passive\" table.",
+        "Compare with your DC; no roll needed."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["dice.secret_check"]
+    },
+    {
+      "id": "dice.physical_dice",
+      "title": "Roll my own real dice",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["physical dice", "real dice", "my own dice", "type my roll", "manual roll", "enter result"],
+      "summary": "Typing in the result of real dice is coming; for now every roll is made on the DM's PC.",
+      "steps": [
+        "Meanwhile, roll your real dice and say the result to the DM.",
+        "The DM can mark the outcome with \"Success\" or \"Failure\", or apply damage by hand.",
+        "In a fight, an on-hit save rolled at the table can be entered with \"Saved\" or \"Failed\"."
+      ],
+      "where": "Lobby ▸ Edit setup ▸ At the table ▸ Rolls",
+      "status": "coming",
+      "see_also": ["dice.who_rolls"]
+    },
+    {
+      "id": "dice.roll_failed",
+      "title": "My roll didn't go through",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["roll not working", "roll error", "dice won't roll", "isn't a dice roll", "too many dice", "roll failed"],
+      "summary": "Read the message: it says what to fix, like \"Add the dice after /r\" or \"isn't a dice roll Lantern understands\".",
+      "steps": [
+        "\"Add the dice after /r, like: /r 1d20+5\": type the dice after the command.",
+        "\"… isn't a dice roll Lantern understands\": use plain dice like \"1d20+5\" or \"2d6+1d4\".",
+        "\"That's a lot of dice! Roll at most 100 at once.\": split it in two.",
+        "\"Rolling … on the DM's table…\" with nothing after: the DM's PC may be slow or your connection dropped."
+      ],
+      "where": "Table ▸ Chat",
+      "status": "ready",
+      "see_also": ["dice.chat_notation", "dice.local_roll"]
+    },
+    {
+      "id": "dice.local_roll",
+      "title": "Why does my roll say \"(local roll)\"?",
+      "roles": "both",
+      "category": "Rolling",
+      "keywords": ["local roll", "not at table", "practice roll", "offline roll", "roll without dm"],
+      "summary": "You rolled from a sheet away from a table (e.g. from Characters on the main menu): it was rolled on your own PC.",
+      "steps": [
+        "Away from a table, sheet rolls happen on your PC and are marked \"(local roll)\".",
+        "They don't go to anyone else and have no fairness receipt.",
+        "Join the DM's table to roll for real."
+      ],
+      "where": "Main menu ▸ Characters ▸ a sheet",
+      "status": "ready",
+      "see_also": ["dice.who_rolls"]
+    },
+    {
+      "id": "dice.tray",
+      "title": "The 3D dice tray",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["dice tray", "3d dice", "dice animation", "where are the dice", "throw dice", "dice box"],
+      "summary": "Every roll at the table is thrown into one shared tray above your hero bar; each die lands on the number already rolled.",
+      "steps": [
+        "When anyone rolls, the tray opens at the bottom centre of the table.",
+        "Each roller gets their own lane, name tag and dice colour; everyone sees the same throw.",
+        "The totals appear in a row of chips at the top of the tray.",
+        "After a few quiet seconds it shrinks back to a small \"Dice\" button."
+      ],
+      "where": "Table ▸ bottom centre",
+      "status": "ready",
+      "see_also": ["dice.tray_show", "dice.results", "dice.tray_off"]
+    },
+    {
+      "id": "dice.tray_show",
+      "title": "Show or keep the dice tray open",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["show dice", "open tray", "keep tray open", "hide dice", "dice button", "pin tray"],
+      "summary": "Click the small \"Dice\" button to open the tray and keep it open; \"Hide dice\" closes it until the next roll.",
+      "steps": [
+        "Find the small \"Dice\" button at the bottom right of the tray area, above your hero bar.",
+        "Click it: the tray opens and stays open even when the table is quiet.",
+        "Click \"Hide dice\" to close it; it opens again when someone rolls."
+      ],
+      "where": "Table ▸ Dice",
+      "show_me": {"screen": "table", "control": "Chip"},
+      "status": "ready",
+      "see_also": ["dice.tray_off"]
+    },
+    {
+      "id": "dice.tray_off",
+      "title": "Turn the 3D dice off (or back on)",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["turn off dice", "disable dice", "no 3d dice", "dice off", "stop dice animation", "dice on"],
+      "summary": "Press \"×\" at the top right of the open tray; the button then says \"Dice: off\": click it to turn them back on.",
+      "steps": [
+        "While the tray is open, press \"×\" at its top right.",
+        "The tray stays shut; the small button reads \"Dice: off\".",
+        "Click \"Dice: off\" to turn the 3D dice on again. Your choice is remembered.",
+        "Rolls still happen and show in the chat, notes and the battle log."
+      ],
+      "where": "Table ▸ Dice",
+      "show_me": {"screen": "table", "control": "Chip"},
+      "status": "ready",
+      "see_also": ["dice.tray_show", "dice.tray_slow"]
+    },
+    {
+      "id": "dice.results",
+      "title": "Read the totals over the tray",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["total", "result", "what did i roll", "breakdown", "results chips", "initiative results"],
+      "summary": "A chip per roller shows their total, highest first, at the top of the tray.",
+      "steps": [
+        "Watch the numbers fly from the dice to the chips at the top of the tray.",
+        "While dice are still landing, a chip shows a muted running sum; the final total replaces it.",
+        "Each chip has the roller's colour, name and total, sorted high to low (handy for initiative).",
+        "The full breakdown is in the roll's note, the chat line or the battle log."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.tray"]
+    },
+    {
+      "id": "dice.behind_screen",
+      "title": "A little DM screen in the tray",
+      "roles": "player",
+      "category": "The dice tray",
+      "keywords": ["dm screen", "rolls behind the screen", "no numbers", "hidden roll", "secret dm roll", "rattle"],
+      "summary": "\"The DM rolls behind the screen\": the DM made a hidden roll; you hear the rattle but no numbers reach your PC.",
+      "steps": [
+        "You see a small DM screen in a lane of the tray, with a muffled rattle.",
+        "It's a hidden roll, often a monster's attack or a secret check.",
+        "The outcome shows when the DM tells the table, or in the battle log if it's public."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.dm_hidden", "dice.secret_private"]
+    },
+    {
+      "id": "dice.only_you_and_dm",
+      "title": "\"Only you and the DM see this\" on my roll",
+      "roles": "player",
+      "category": "The dice tray",
+      "keywords": ["only you and the dm", "private result", "who sees my roll", "hidden from players", "secret result"],
+      "summary": "That roll is private: you and the DM see it, the other players don't get it at all.",
+      "steps": [
+        "It's added to the breakdown of rolls made with \"/gr\", or rolls the DM asked to keep private.",
+        "Other players' trays show nothing for it.",
+        "Want everyone to see? Roll with \"/r\" instead."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.secret_roll"]
+    },
+    {
+      "id": "dice.crit_effects",
+      "title": "Natural 20 and natural 1 effects",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["nat 20", "natural 20", "nat 1", "crit effect", "celebration", "fumble", "flash"],
+      "summary": "A natural 20 or a maxed damage roll gets a burst, a hop and a sting; a natural 1 fizzles or cracks.",
+      "steps": [
+        "As each die settles, its number pops up and flies to the totals.",
+        "A natural 20 on the kept d20 celebrates; a natural 1 gets a fizzle or crack.",
+        "Too bright? Settings ▸ Accessibility ▸ \"Fewer bright flashes\"."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.reduce_motion"]
+    },
+    {
+      "id": "dice.reduce_motion",
+      "title": "Dice without the tumbling (reduce motion)",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["reduce motion", "motion sickness", "no animation", "dice too fast", "calm dice", "accessibility"],
+      "summary": "Turn on Settings ▸ Accessibility ▸ \"Reduce motion\": dice are laid down at rest, without trails or flying numbers.",
+      "steps": [
+        "Press Esc at the table and choose \"Settings\" (or Settings on the main menu).",
+        "Open the \"Accessibility\" tab and turn on \"Reduce motion\".",
+        "Dice now appear at rest; trails, bounces and flying numbers are off."
+      ],
+      "where": "Settings ▸ Accessibility ▸ Reduce motion",
+      "show_me": {"screen": "settings"},
+      "status": "ready",
+      "see_also": ["dice.crit_effects", "dice.tray_off"]
+    },
+    {
+      "id": "dice.volume",
+      "title": "Make the dice quieter or louder",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["dice volume", "dice sound", "too loud", "mute dice", "clatter", "sound effects"],
+      "summary": "Dice sounds follow Settings ▸ Audio ▸ \"Effects\" (dice, spells, doors and footsteps).",
+      "steps": [
+        "Press Esc at the table and choose \"Settings\".",
+        "Open the \"Audio\" tab.",
+        "Move \"Effects\" down to quiet the dice (and spells, doors, footsteps); \"Overall volume\" changes everything."
+      ],
+      "where": "Settings ▸ Audio ▸ Effects",
+      "show_me": {"screen": "settings"},
+      "tip": "Voice stays in Discord: these sliders never touch it.",
+      "status": "ready",
+      "see_also": ["dice.tray_off"]
+    },
+    {
+      "id": "dice.tray_slow",
+      "title": "The dice tray makes my PC slow",
+      "roles": "both",
+      "category": "The dice tray",
+      "keywords": ["dice lag", "slow dice", "fps drop", "tray performance", "stutter when rolling", "too many dice"],
+      "summary": "The tray only draws while it's open; lower Graphics quality for lighter effects, or turn the 3D dice off.",
+      "steps": [
+        "Let the tray close by itself (don't keep it open with \"Dice\"): closed, it costs nothing.",
+        "Lower the quality in Settings ▸ Graphics: dice effects and particles shrink with it.",
+        "Still slow? Press \"×\" on the tray to turn the 3D dice off.",
+        "Rolls of more than 24 dice are laid down at rest instead of thrown."
+      ],
+      "where": "Settings ▸ Graphics",
+      "status": "ready",
+      "see_also": ["dice.tray_off", "dice.reduce_motion"]
+    },
+    {
+      "id": "dice.who_rolls",
+      "title": "Who rolls the dice? Can anyone cheat?",
+      "roles": "both",
+      "category": "Fair dice",
+      "keywords": ["who rolls", "fair dice", "cheating", "rigged", "random", "dm pc rolls", "trust dice"],
+      "summary": "Every roll at the table is made on the DM's PC, sealed beforehand; your Roll buttons add a random value from your PC so neither side picks the result.",
+      "steps": [
+        "Sheet rolls, roll requests, chat rolls and fight rolls all happen on the DM's PC.",
+        "Before a roll, the DM's PC locks in a secret and publishes a fingerprint of it.",
+        "When you press a Roll button, your PC adds its own random value to the mix.",
+        "Afterwards the secret is revealed, so every die can be recomputed and checked."
+      ],
+      "where": "Table ▸ any roll",
+      "status": "ready",
+      "see_also": ["dice.receipt", "dice.dm_adjust"]
+    },
+    {
+      "id": "dice.receipt",
+      "title": "Why does my roll mention a receipt?",
+      "roles": "both",
+      "category": "Fair dice",
+      "keywords": ["receipt", "fairness receipt", "verify", "commitment", "seed", "proof", "sealed roll"],
+      "summary": "A receipt is the proof that comes with a roll: the sealed fingerprint, the revealed secret and every die, so anyone can check nothing was changed.",
+      "steps": [
+        "Before rolling, the DM's PC publishes a fingerprint (a \"commitment\") of a secret.",
+        "The roll is made from that secret plus any value your PC added.",
+        "After the roll, the secret is revealed in the receipt.",
+        "Recomputing the dice from it must give the same numbers; any change would show."
+      ],
+      "where": "Table ▸ any roll",
+      "status": "ready",
+      "see_also": ["dice.check_receipt", "dice.who_rolls"]
+    },
+    {
+      "id": "dice.check_receipt",
+      "title": "Check a roll's receipt",
+      "roles": "both",
+      "category": "Fair dice",
+      "keywords": ["check receipt", "verify roll", "roll log", "audit dice", "prove fair", "receipt button"],
+      "summary": "A roll log with a \"Receipt\" button per roll is coming (the DM's Command Center has its slot ready).",
+      "steps": [
+        "Meanwhile, every roll still carries its receipt on the DM's PC.",
+        "The DM's Command Center shows a \"Roll log\" slot that will fill in.",
+        "Chat rolls and hidden rolls won't show a receipt there."
+      ],
+      "where": "Command Center ▸ Roll log (coming)",
+      "status": "coming",
+      "see_also": ["dice.receipt"]
+    },
+    {
+      "id": "dice.dm_adjust",
+      "title": "Can the DM change a roll?",
+      "roles": "both",
+      "category": "Fair dice",
+      "keywords": ["fudge", "fudging", "change roll", "adjust roll", "dm cheat", "altered roll", "fake roll"],
+      "summary": "Only if the table allows it: \"Never\" (the default), only the DM's hidden rolls, or any roll with the table told.",
+      "steps": [
+        "The DM sets \"Changing a die result\" before play: never, hidden rolls only, or openly.",
+        "Openly: when the DM changes a total, everyone is told the old and new numbers.",
+        "Hidden rolls only: only rolls players never see can change, silently.",
+        "Every change is written in the DM's private log."
+      ],
+      "where": "Lobby ▸ Edit setup ▸ At the table ▸ Rolls",
+      "status": "ready",
+      "see_also": ["dice.fudging_setting", "dice.who_rolls"]
+    },
+    {
+      "id": "dice.fudging_setting",
+      "title": "Allow yourself to adjust rolls",
+      "roles": "dm",
+      "category": "Fair dice",
+      "keywords": ["fudging setting", "adjust roll", "change die result", "adjust", "dice fall where they fall", "override total"],
+      "summary": "Set Edit setup ▸ At the table ▸ Rolls ▸ \"Changing a die result\"; then \"Adjust…\" buttons appear on the rolls you may change.",
+      "steps": [
+        "In the lobby, press \"Edit setup\", open \"At the table\" and find \"Changing a die result\".",
+        "Pick \"Never: dice fall where they fall\", \"I may adjust my hidden rolls\" or \"I may adjust, and the table is told\".",
+        "At the table, use \"Adjust…\", \"Adjust their roll…\" or \"Adjust the opponent…\" on a rolled card.",
+        "Type the new total and an optional reason, then \"Change it\"."
+      ],
+      "where": "Lobby ▸ Edit setup ▸ At the table ▸ Rolls",
+      "tip": "Only you see this setting.",
+      "status": "ready",
+      "see_also": ["dice.dm_adjust"]
+    },
+    {
+      "id": "dice.chat_fair",
+      "title": "Are chat rolls fair too?",
+      "roles": "both",
+      "category": "Fair dice",
+      "keywords": ["chat roll fair", "/r fair", "chat dice random", "chat receipt", "chat rolls rigged"],
+      "summary": "Yes: at the table, chat dice come from the same dice on the DM's PC; they just don't show a receipt.",
+      "steps": [
+        "A \"/r\" roll is made on the DM's PC with the table's dice.",
+        "The line shows every die, e.g. \"2d6 (4, 5)\".",
+        "For rolls with a receipt, roll from your sheet or from the DM's Roll button."
+      ],
+      "where": "Table ▸ Chat",
+      "status": "ready",
+      "see_also": ["dice.who_rolls", "dice.chat_roll"]
+    },
+    {
+      "id": "dice.secret_private",
+      "title": "Can other players see my secret rolls?",
+      "roles": "player",
+      "category": "Fair dice",
+      "keywords": ["privacy", "who sees my roll", "secret roll safe", "other players see", "hidden from party", "private"],
+      "summary": "No: private rolls never reach other players' PCs; only you and the DM have them.",
+      "steps": [
+        "\"/gr\" rolls and rolls marked private are sent only to you and the DM.",
+        "Other players' trays and chats get nothing, not even the numbers in the background.",
+        "Secret checks the DM rolls for you aren't shown to you either."
+      ],
+      "where": "Table ▸ Chat",
+      "status": "ready",
+      "see_also": ["dice.secret_roll", "dice.only_you_and_dm"]
+    },
+    {
+      "id": "dice.my_dice_look",
+      "title": "Why my dice look the way they do",
+      "roles": "both",
+      "category": "Dice looks",
+      "keywords": ["dice colour", "dice color", "my dice", "dice style", "glowing dice", "dm dice", "dice skin"],
+      "summary": "Each player starts with their own dice set (picked by seat), so trays don't look like one bag; the DM's \"Emberfire\" dice are the only ones that glow.",
+      "steps": [
+        "Your rolls use your set; other players' rolls use theirs, the same on every screen.",
+        "The DM's dice have lit-fire numbers and glow: only the DM's dice glow.",
+        "Each roller also has a colour on their name tag and total chip."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.change_look", "dice.cosmetic"]
+    },
+    {
+      "id": "dice.change_look",
+      "title": "Change how my dice look",
+      "roles": "both",
+      "category": "Dice looks",
+      "keywords": ["change dice", "dice workshop", "customise dice", "dice colours", "dice material", "dice preset", "tray lining"],
+      "summary": "The Dice Workshop (presets, colours, materials, numbers, tray lining) is built but can't be opened from the menus yet.",
+      "steps": [
+        "Meanwhile, your dice keep the set your seat was given.",
+        "When it arrives: pick a preset, tweak the whole set or one die type, and save it as yours.",
+        "Your saved set is what everyone sees when you roll."
+      ],
+      "where": "Dice Workshop (coming)",
+      "status": "coming",
+      "see_also": ["dice.my_dice_look", "dice.share_set"]
+    },
+    {
+      "id": "dice.share_set",
+      "title": "Share a dice set with a code",
+      "roles": "both",
+      "category": "Dice looks",
+      "keywords": ["share dice", "dice code", "import dice", "copy dice set", "friend's dice", "lds1"],
+      "summary": "Coming with the Dice Workshop: copy a share code for your set and paste a friend's to import it.",
+      "steps": [
+        "Meanwhile, there's nothing to set up: everyone's dice already look the same on every screen.",
+        "When it arrives, codes start with \"LDS1:\" and are checked before import.",
+        "A shared set only changes looks, never results."
+      ],
+      "where": "Dice Workshop (coming)",
+      "status": "coming",
+      "see_also": ["dice.change_look"]
+    },
+    {
+      "id": "dice.uniform_dice",
+      "title": "Make everyone's dice match",
+      "roles": "dm",
+      "category": "Dice looks",
+      "keywords": ["uniform dice", "same dice", "table dice", "match dice", "one dice set", "dm dice rule"],
+      "summary": "A \"uniform dice\" table rule, so every player's dice use one set, is coming with the Dice Workshop.",
+      "steps": [
+        "Meanwhile, each player keeps the set their seat was given.",
+        "When it arrives, you'll pick the one set in the Workshop's table rules.",
+        "Your own dice stay yours: only the DM's dice glow."
+      ],
+      "where": "Dice Workshop (coming)",
+      "status": "coming",
+      "see_also": ["dice.others_in_my_set"]
+    },
+    {
+      "id": "dice.others_in_my_set",
+      "title": "Show everyone's dice in my own set",
+      "roles": "both",
+      "category": "Dice looks",
+      "keywords": ["others in my set", "all dice look like mine", "my dice for everyone", "personal view", "dice preference"],
+      "summary": "An option to see every roll in your own dice set (on your screen only) is coming with the Dice Workshop.",
+      "steps": [
+        "Meanwhile, each roller's dice show in their own set.",
+        "When it arrives, it changes only what you see; nobody else's screen changes.",
+        "Name tags and colours on the totals still tell you who rolled."
+      ],
+      "where": "Dice Workshop (coming)",
+      "status": "coming",
+      "see_also": ["dice.uniform_dice", "dice.my_dice_look"]
+    },
+    {
+      "id": "dice.cosmetic",
+      "title": "Do dice looks change my results?",
+      "roles": "both",
+      "category": "Dice looks",
+      "keywords": ["lucky dice", "dice affect results", "cosmetic", "does colour matter", "better dice", "unlucky"],
+      "summary": "No: a dice set is purely cosmetic. The result is decided on the DM's PC before the dice are thrown.",
+      "steps": [
+        "Every result is rolled first, then the 3D dice are thrown to land on it.",
+        "Colour, material and effects never change a number.",
+        "The receipt proves the result, whatever the dice look like."
+      ],
+      "where": "Table ▸ dice tray",
+      "status": "ready",
+      "see_also": ["dice.who_rolls", "dice.my_dice_look"]
+    }
+  ]
+}

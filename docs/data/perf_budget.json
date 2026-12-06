@@ -1,0 +1,79 @@
+{
+ "about": "Per-scene performance budgets for Lantern (stream perf). Measured with tools/perf/perf_probe.tscn (frames, CPU/GPU split, draws, VRAM, loading) and tools/perf/cpu_bench.tscn (the DM's PC per command, six players); long runs with QA's tools/qa/soak.ps1. Evidence and the numbers behind each budget: docs/qa/perf/baseline.md. A scene over budget is reported to the orchestrator with its numbers before anything visual is cut (docs/data/asset_quality.json: reduce the least visible first).",
+ "version": 1,
+ "updated": "2026-12-06",
+ "reference_machine": {
+  "cpu": "AMD Ryzen 7 9700X, 8 cores / 16 threads",
+  "gpu": "NVIDIA GeForce RTX 4070 (12 GB)",
+  "display": "2560x1440 window, FSR 2.2 Quality (render scale 0.667), the owner's defaults (graphics_defaults in docs/data/project.json; the profile reports tier ultra)",
+  "measure": "vsync off and uncapped (Engine.max_fps = 0): the cost, not the cap; the shipped default caps at 60",
+  "scaling_note": "Most of the group has 8 GB cards roughly 0.55-0.7x the reference GPU. GPU budgets on the reference machine are set so those cards still hold 60 fps: reference GPU p95 <= 10 ms is ~15-17 ms on the slower cards. CPU budgets assume a 4-core / 8-thread PC is ~0.6x the reference per thread."
+ },
+ "frame_gate": {"p95_ms": 16.7, "p99_ms": 33.3, "source": "Field Manual pp.58-59 and docs/data/art_direction.json (High at 60 Hz)"},
+ "scenes": {
+  "table_crowd": {
+   "what": "the live 3D table in battle: six heroes, 20 monsters (campaign models), props, torches; angled diorama camera",
+   "probe": "--target=table_crowd",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3,
+   "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 4.0,
+   "draw_calls_max": 1500, "primitives_max": 8000000,
+   "vram_mb_max": 3500
+  },
+  "table": {
+   "what": "the sample dungeon with the five heroes and two monsters (the soak's map)",
+   "probe": "--target=table",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 3.0, "draw_calls_max": 1000, "vram_mb_max": 3000
+  },
+  "interior": {
+   "what": "an interior from the DM's pack (the day-2 tavern ground floor is the reference) with six heroes and its NPCs",
+   "probe": "--target=interior --map=<map id>",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 10.0, "render_cpu_p95_ms": 4.0,
+   "draw_calls_max": 1500, "vram_mb_max": 3500
+  },
+  "overland": {
+   "what": "the overland screen (ui/screens/overland) on the practice map",
+   "probe": "--target=overland",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 12.0, "render_cpu_p95_ms": 4.0, "draw_calls_max": 1200, "vram_mb_max": 2000
+  },
+  "dice": {
+   "what": "the dice board (game/dice/board_demo)",
+   "probe": "--target=dice",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 8.0, "physics_p95_ms": 4.0, "vram_mb_max": 2000
+  },
+  "menu": {
+   "what": "the real app from boot to the cabin main menu (ui/app.tscn)",
+   "probe": "--target=menu --settle=600",
+   "frame_p95_ms": 16.7, "frame_p99_ms": 33.3, "gpu_p95_ms": 8.0, "vram_mb_max": 2500
+  }
+ },
+ "loading": {
+  "worst_main_thread_frame_ms": 250,
+  "map_change_total_s": 5.0,
+  "first_draw_pipeline_compiles_max": 50,
+  "note": "A frame longer than 250 ms freezes the loading screen's animation and the network poll; models, clips and textures load through ResourceLoader.load_threaded_request, and pipelines are warmed behind the loading screen."
+ },
+ "host_per_command": {
+  "what": "the DM's PC, main thread, per command with six players seated (StateStore.dispatch + HostSession fan-out), release build (store strict guard off)",
+  "bench": "tools/perf/cpu_bench.tscn",
+  "dispatch_p95_ms": 4.0,
+  "fanout_p95_ms": 2.0,
+  "combat_turn_total_p95_ms": 8.0,
+  "kb_per_command_all_players_p95": 16,
+  "snapshot_per_player_kb_max": 1500,
+  "player_resyncs_per_turn_max": 0
+ },
+ "client_per_change": {
+  "what": "a PC showing the table: TableView._sync for one state change (DM view and a player's view with fog)",
+  "table_sync_p95_ms": 4.0
+ },
+ "vram": {
+  "card_gb": 8,
+  "peak_mb_max": 5500,
+  "note": "8 GB minus Windows, the browser/Discord overlay and driver reserve leaves ~5.5 GB for Lantern at peak (a scene plus the next one loading). Every surface texture is VRAM-compressed (tools/perf/hq_import_policy.py): Lossless 4K = 85 MB, BC1 = 11 MB, BC5/BC7 = 21 MB with mipmaps."
+ },
+ "threads": {
+  "target": "8 cores / 16 threads; must stay safe on 4 cores / 8 threads",
+  "main_thread_script_p95_ms": 6.0,
+  "note": "Engine thread settings proposed to the orchestrator are in docs/qa/perf/threading.md with their measurements."
+ }
+}

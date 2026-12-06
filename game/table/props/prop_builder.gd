@@ -104,6 +104,9 @@ static func _material(color: Color, surface: String) -> Material:
 ## The surface's Poly Haven PBR set (game/table/data/prop_surfaces.json) at this part's colour, mapped
 ## triplanar in the part's own space; null when the surface has no set or its textures aren't on this PC.
 static func _pbr(color: Color, surface: String) -> BaseMaterial3D:
+	var env := EnvPropSurfaces.material(surface, color)
+	if env != null:
+		return env
 	if _surfaces.is_empty():
 		var r := JsonUtil.read_file(SURFACE_SETS)
 		_surfaces = (r.value as Dictionary).get("surfaces", {"-": {}}) if r.ok and r.value is Dictionary else {"-": {}}
@@ -136,7 +139,7 @@ static func _tex(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
 	if not _textures.has(path):
-		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		_textures[path] = load(path) as Texture2D if TableSurfaces.loadable(path) else null
 	return _textures[path]
 
 
@@ -187,6 +190,7 @@ static func build(def_id: String, rec: Dictionary) -> Dictionary:
 		if surface == "glow":
 			mi.set_meta(&"not_solid", true)
 		root.add_child(mi)
+	_merge_parts(root)
 	# the grounding rule: stand the prop on its measured lowest point (a hair into the floor, so no seam)
 	var drop := lowest_point(root) + GROUND_SINK
 	if absf(drop) > 0.001:
@@ -197,8 +201,51 @@ static func build(def_id: String, rec: Dictionary) -> Dictionary:
 	return {"node": root, "flames": flames}
 
 
+## Draw calls (QA PERF-005: a tavern floor was 5120): the prop's plain solid parts become one mesh per
+## material, and parts smaller than SMALL_PART_M stop casting shadows. Glowing, watery and scattered parts
+## stay as they are. The prop is still one node, so lifting and throwing it work the same.
+const SMALL_PART_M := 0.15
+
+
+static func _merge_parts(root: Node3D) -> void:
+	var groups: Dictionary = {}   # [material, small] -> Array[MeshInstance3D]
+	for c in root.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.has_meta(&"not_solid") or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var size := mi.mesh.get_aabb().size * mi.scale.abs()
+		var small := maxf(size.x, maxf(size.y, size.z)) < SMALL_PART_M
+		var key := [mi.material_override, small]
+		if not groups.has(key):
+			groups[key] = [] as Array[MeshInstance3D]
+		(groups[key] as Array[MeshInstance3D]).append(mi)
+	for key: Variant in groups:
+		var list: Array[MeshInstance3D] = groups[key]
+		var small := bool((key as Array)[1])
+		if list.size() < 2:
+			if small:
+				list[0].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		var st := SurfaceTool.new()
+		for mi in list:
+			st.append_from(mi.mesh, 0, mi.transform)
+		var merged := MeshInstance3D.new()
+		merged.name = "Merged"
+		merged.mesh = st.commit()
+		merged.material_override = list[0].material_override
+		if small:
+			merged.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for mi in list:
+			root.remove_child(mi)
+			mi.free()
+		root.add_child(merged)
+
+
 ## The lowest point of a built prop's solid parts (metres, in the prop's own frame), for the grounding rule.
 ## Glowing parts (light cards, wisps) and flames don't count: they aren't solid.
+static var _unit_sphere: SphereMesh
+
+
 static func lowest_point(root: Node3D) -> float:
 	var low := INF
 	var stack: Array[Array] = [[root, Transform3D.IDENTITY]]
@@ -218,6 +265,13 @@ static func lowest_point(root: Node3D) -> float:
 				for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
 					mesh_low = minf(mesh_low, (cx * v).y)
 				low = minf(low, mesh_low)
+			var mm := c3 as MultiMeshInstance3D
+			if mm != null and mm.multimesh != null and mm.multimesh.mesh != null and not mm.has_meta(&"not_solid"):
+				var verts: PackedVector3Array = mm.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				for i in mm.multimesh.instance_count:
+					var ix := cx * mm.multimesh.get_instance_transform(i)
+					for v: Vector3 in verts:
+						low = minf(low, (ix * v).y)
 			stack.append([c3, cx])
 	return low if is_finite(low) else 0.0
 
@@ -267,26 +321,36 @@ static func _mesh(shape: String, p: Dictionary) -> Mesh:
 	return null
 
 
+## Clumps (leaves, grass, rubble): one MultiMeshInstance3D sharing a low-poly unit sphere, so a field of
+## tufts costs one node and one draw call per tuft instead of one per sphere.
 static func _scatter(root: Node3D, p: Dictionary, mat: Material, rng: RandomNumberGenerator) -> void:
 	var n := int(p.get("n", 6))
 	var rr: Array = p.get("r", [0.1, 0.3])
 	var area := TableData.vec(p.get("area", [1, 1]))
 	var squash := float(p.get("squash", 0.7))
+	if _unit_sphere == null:
+		_unit_sphere = SphereMesh.new()
+		_unit_sphere.radius = 1.0
+		_unit_sphere.height = 2.0
+		_unit_sphere.radial_segments = 7
+		_unit_sphere.rings = 4
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _unit_sphere
+	mm.instance_count = n
 	for i in n:
 		var r := rng.randf_range(float(rr[0]), float(rr[1]))
-		var s := SphereMesh.new()
-		s.radius = r
-		s.height = r * 2.0
-		s.radial_segments = 7
-		s.rings = 4
-		var mi := MeshInstance3D.new()
-		mi.mesh = s
-		mi.material_override = mat
-		var y := r * squash * 0.5
-		mi.position = Vector3(rng.randf_range(-0.5, 0.5) * area.x, y, rng.randf_range(-0.5, 0.5) * area.y)
-		mi.scale = Vector3(rng.randf_range(0.8, 1.25), squash, rng.randf_range(0.8, 1.25))
-		mi.rotation.y = rng.randf() * TAU
-		root.add_child(mi)
+		# every clump rests on the floor, pressed in a centimetre: sinking each by half its own height left the
+		# small ones floating once the whole prop was lifted onto the floor by its deepest clump (QA-030)
+		var y := maxf(r * squash - 0.01, r * squash * 0.5)
+		var at := Vector3(rng.randf_range(-0.5, 0.5) * area.x, y, rng.randf_range(-0.5, 0.5) * area.y)
+		var sc := Vector3(rng.randf_range(0.8, 1.25), squash, rng.randf_range(0.8, 1.25)) * r
+		var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(sc)
+		mm.set_instance_transform(i, Transform3D(b, at))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = mat
+	root.add_child(mi)
 
 
 static func _flame(root: Node3D, at: Vector3, size: float, seed: float) -> void:

@@ -1,8 +1,11 @@
 class_name CombatSetupView
-extends HBoxContainer
+extends BoxContainer
 ## Getting a fight ready (Phase 8): who of the party is in it, which SRD monsters (one by one, or "3 goblins"
 ## on one initiative), tokens already on the map, and one button that rolls initiative for all and starts.
 ## Also used mid-fight (`adding = true`) to bring more combatants in.
+## On the live table (D2-SYS-02/03) the board's map is used: heroes join with their tokens, the map's other
+## tokens (hidden ones too) can be ticked in, and new monsters get tokens next to the board's selection.
+## `compact`: one column, for the battle dock beside the board.
 
 signal started
 signal cancelled
@@ -25,12 +28,21 @@ var start_button: Button
 var difficulty_label: Label
 var difficulty_note: Label
 var name_field: LineEdit
+## "Put their tokens on the map" (shown when there's a board map).
+var place_check: CheckBox
+## Surprise (D2-SYS-07): a box per hero, one for the monsters, and the Stealth vs passive Perception roll.
+var surprise_box: VBoxContainer
+var monsters_surprised: CheckBox
+var surprise_note: Label
+var compact := false
 var _catalog: Array[Dictionary] = []
 
 
-func _init(combat_link: CombatLink, is_adding: bool = false) -> void:
+func _init(combat_link: CombatLink, is_adding: bool = false, one_column: bool = false) -> void:
 	link = combat_link
 	adding = is_adding
+	compact = one_column
+	vertical = one_column
 	add_theme_constant_override("separation", UiTokens.SPACE_4)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_catalog = MonsterStats.catalog()
@@ -40,13 +52,27 @@ func _init(combat_link: CombatLink, is_adding: bool = false) -> void:
 func _build() -> void:
 	# Party and tokens
 	var left := Screen.card("Party" if not adding else "Party not yet in the fight")
-	Screen.panel_of(left).custom_minimum_size.x = 300
+	Screen.panel_of(left).custom_minimum_size.x = 0 if compact else 300
 	Screen.panel_of(left).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(Screen.panel_of(left))
 	party_box = CombatUi.column()
-	left.add_child(CombatUi.scroll(party_box))
+	left.add_child(party_box if compact else CombatUi.scroll(party_box))
 	token_box = CombatUi.column()
 	left.add_child(token_box)
+	if not adding:
+		left.add_child(CombatUi.label("Surprise", &"H3", false, "A surprised creature loses its first turn and can't react until that turn has gone by (2014 rule; the 2024 rule rolls its initiative with disadvantage instead)."))
+		surprise_box = CombatUi.column(UiTokens.SPACE_1)
+		left.add_child(surprise_box)
+		monsters_surprised = CheckBox.new()
+		monsters_surprised.text = "The monsters are surprised"
+		monsters_surprised.tooltip_text = "Every monster in this fight (added or from the map) is surprised."
+		left.add_child(monsters_surprised)
+		var roll := CombatUi.button("Roll Stealth vs passive Perception", &"FlatButton", _roll_surprise,
+			"The hidden monsters roll Stealth; a hero whose passive Perception is below the lowest roll is surprised.")
+		roll.name = "RollSurprise"
+		left.add_child(roll)
+		surprise_note = CombatUi.label("", &"Caption", true)
+		left.add_child(surprise_note)
 	_fill_party()
 
 	# Monsters
@@ -79,8 +105,22 @@ func _build() -> void:
 	opts.add_child(grouped_check)
 	hidden_check = CheckBox.new()
 	hidden_check.text = "Hidden from players"
-	hidden_check.tooltip_text = "Players don't see them in the order until you reveal them."
+	hidden_check.tooltip_text = "Players don't see them in the order (or their tokens) until you reveal them."
 	opts.add_child(hidden_check)
+	if compact:
+		opts.remove_child(grouped_check)
+		opts.remove_child(hidden_check)
+		var opts2 := CombatUi.row(UiTokens.SPACE_3)
+		mid.add_child(opts2)
+		opts2.add_child(grouped_check)
+		opts2.add_child(hidden_check)
+		monster_list.custom_minimum_size.y = 150
+	place_check = CheckBox.new()
+	place_check.text = "Put their tokens on the map"
+	place_check.button_pressed = true
+	place_check.tooltip_text = "New monsters get tokens (their campaign models) on free squares next to the tokens selected on the board, or the map's middle. Hidden monsters' tokens stay hidden."
+	place_check.visible = not link.board_map().is_empty()
+	mid.add_child(place_check)
 	lair_check = CheckBox.new()
 	lair_check.text = "Lair actions (initiative 20, losing ties)"
 	lair_check.tooltip_text = "A row in the order where the lair acts, for a legendary creature fought in its lair."
@@ -94,11 +134,11 @@ func _build() -> void:
 	# What's ready, and Start
 	var right := Screen.card("Ready to fight" if not adding else "Joining")
 	var right_panel := Screen.panel_of(right)
-	right_panel.custom_minimum_size.x = 320
+	right_panel.custom_minimum_size.x = 0 if compact else 320
 	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(right_panel)
 	pending_box = CombatUi.column()
-	right.add_child(CombatUi.scroll(pending_box))
+	right.add_child(pending_box if compact else CombatUi.scroll(pending_box))
 	difficulty_label = CombatUi.label("", &"H3")
 	right.add_child(difficulty_label)
 	difficulty_note = CombatUi.label("", &"Caption", true)
@@ -119,6 +159,8 @@ func _build() -> void:
 
 func _fill_party() -> void:
 	CombatUi.clear(party_box)
+	if surprise_box != null:
+		CombatUi.clear(surprise_box)
 	var state := link.store.state
 	var chars := CharacterModule.characters(state)
 	if chars.is_empty():
@@ -130,32 +172,52 @@ func _fill_party() -> void:
 		var cb := CheckBox.new()
 		var owner := String((rec.get("meta", {}) as Dictionary).get("owner", ""))
 		cb.text = String((rec.get("sheet", {}) as Dictionary).get("name", "Hero"))
-		cb.button_pressed = not owner.is_empty() and not adding
+		var tok_id := CombatRunner.token_for_character(state, link.board_map(), id)
+		if not tok_id.is_empty():
+			cb.text += "  · on the map"
+			cb.tooltip_text = "Joins with their token on the board (reach, cover and opportunity attacks use it)."
+		cb.button_pressed = (not owner.is_empty() or not tok_id.is_empty()) and not adding
 		cb.set_meta("character", id)
+		cb.set_meta("token", tok_id)
 		cb.custom_minimum_size.y = UiTokens.TARGET_MIN
 		cb.toggled.connect(func(_on: bool) -> void: _refresh_pending())
 		party_box.add_child(cb)
+		if surprise_box != null:
+			var sb := CheckBox.new()
+			sb.text = "%s is surprised" % String((rec.get("sheet", {}) as Dictionary).get("name", "Hero"))
+			sb.set_meta("character", id)
+			surprise_box.add_child(sb)
 	CombatUi.clear(token_box)
-	if link.map_id.is_empty():
+	var map_id := link.board_map()
+	if map_id.is_empty():
 		return
-	var map := TableData.map_of(state, link.map_id)
+	var map := TableData.map_of(state, map_id)
 	var toks := TableData.items(map, "tokens")
 	if toks.is_empty():
 		return
-	token_box.add_child(CombatUi.label("Tokens on the map", &"H3"))
-	for tid: Variant in toks:
+	var heading := CombatUi.label("Tokens on the map", &"H3")
+	token_box.add_child(heading)
+	var keys: Array = toks.keys()
+	keys.sort()
+	var listed := 0
+	for tid: Variant in keys:
 		var tok: Dictionary = toks[tid]
-		if not CombatState.by_token(state, link.map_id, String(tid)).is_empty():
+		if not CombatState.by_token(state, map_id, String(tid)).is_empty():
 			continue
-		if not String(tok.get("owner", "")).is_empty():
-			continue  # a player's token joins as their character, above
+		var chr := CombatRunner.character_of_token(state, tok)
+		if not chr.is_empty() and not CharacterModule.record(state, chr).is_empty():
+			continue  # a hero's token joins with their character, above
 		var cb := CheckBox.new()
-		cb.text = String(tok.get("name", tid))
-		var guess := CombatRunner.guess_monster(cb.text)
+		cb.text = String(tok.get("name", tid)) + ("  · hidden" if bool(tok.get("hidden", false)) else "")
+		var guess := CombatRunner.guess_monster(String(tok.get("name", "")))
 		cb.tooltip_text = ("Joins with the SRD %s stat block." % guess) if not guess.is_empty() else "Joins as a creature without a stat block."
+		cb.button_pressed = not adding and not guess.is_empty()
+		cb.custom_minimum_size.y = UiTokens.TARGET_MIN
+		listed += 1
 		cb.set_meta("token", String(tid))
 		cb.toggled.connect(func(_on: bool) -> void: _refresh_pending())
 		token_box.add_child(cb)
+	heading.visible = listed > 0
 
 
 func _filter(text: String) -> void:
@@ -269,12 +331,22 @@ func _remove_pending(idx: int) -> void:
 func specs() -> Array:
 	var out: Array = []
 	var state := link.store.state
+	var map_id := link.board_map()
+	var shocked := surprised_heroes()
+	var monsters_too := monsters_surprised != null and monsters_surprised.button_pressed
 	for cb: Node in party_box.get_children():
 		if cb is CheckBox and (cb as CheckBox).button_pressed:
-			out.append(CombatRunner.character_spec(String(cb.get_meta("character"))))
+			var tok_id := String(cb.get_meta("token", ""))
+			var spec := CombatRunner.character_spec(String(cb.get_meta("character")), {"map": map_id, "id": tok_id} if not tok_id.is_empty() else {})
+			if shocked.has(String(cb.get_meta("character"))):
+				spec["surprised"] = true
+			out.append(spec)
 	for cb: Node in token_box.get_children():
 		if cb is CheckBox and (cb as CheckBox).button_pressed:
-			out.append(CombatRunner.token_spec(state, link.map_id, String(cb.get_meta("token"))))
+			var spec := CombatRunner.token_spec(state, map_id, String(cb.get_meta("token")))
+			if monsters_too and str(spec.get("character", "")).is_empty():
+				spec["surprised"] = true
+			out.append(spec)
 	if lair_check != null and lair_check.button_pressed:
 		out.append(CombatRunner.lair_spec())
 	# Number monsters of the same kind on from each other ("Goblin 1..3", then "Goblin 4").
@@ -282,11 +354,81 @@ func specs() -> Array:
 	var k := 0
 	for p: Dictionary in pending:
 		var group := CombatRunner.monster_specs(String(p["monster"]), int(p["count"]), bool(p["grouped"]), seen, bool(p["hidden"]))
+		if monsters_too:
+			for g: Variant in group:
+				(g as Dictionary)["surprised"] = true
 		for spec: Dictionary in group:
 			k += 1
 			((seen["combat"] as Dictionary)["combatants"] as Dictionary)["pending_%d" % k] = spec
+		if place_check != null and place_check.visible and place_check.button_pressed and not map_id.is_empty():
+			# Tokens for them, on free squares; later groups pack around the ones placed before.
+			group = CombatPlacement.place(_with_tokens(state, out, map_id), group, map_id, link.place_near())
 		out.append_array(group)
 	return out
+
+
+## The character ids ticked as surprised.
+func surprised_heroes() -> Array[String]:
+	var out: Array[String] = []
+	if surprise_box == null:
+		return out
+	for sb: Node in surprise_box.get_children():
+		if sb is CheckBox and (sb as CheckBox).button_pressed:
+			out.append(String(sb.get_meta("character")))
+	return out
+
+
+## The hidden monsters (added hidden, or hidden tokens ticked) roll Stealth against the ticked heroes'
+## passive Perception; the heroes who notice nothing are ticked as surprised.
+func _roll_surprise() -> void:
+	var hiders: Array = []
+	var state := link.store.state
+	for p: Dictionary in pending:
+		if bool(p["hidden"]):
+			hiders.append_array(CombatRunner.monster_specs(String(p["monster"]), int(p["count"]), false, {}, true))
+	for cb: Node in token_box.get_children():
+		if cb is CheckBox and (cb as CheckBox).button_pressed:
+			var tok := TableData.token(state, link.board_map(), String(cb.get_meta("token")))
+			if bool(tok.get("hidden", false)):
+				hiders.append(CombatRunner.token_spec(state, link.board_map(), String(cb.get_meta("token"))))
+	var observers: Array = []
+	for cb: Node in party_box.get_children():
+		if cb is CheckBox and (cb as CheckBox).button_pressed:
+			observers.append(String(cb.get_meta("character")))
+	if hiders.is_empty():
+		surprise_note.text = "Nobody is hiding: add monsters as hidden, or tick hidden tokens."
+		return
+	var r := link.check(link.runner.surprise_check(hiders, observers))
+	if not r.ok:
+		return
+	var res: Dictionary = r.value
+	var hit: Array = res["surprised"]
+	for sb: Node in surprise_box.get_children():
+		if sb is CheckBox:
+			(sb as CheckBox).button_pressed = hit.has(String(sb.get_meta("character")))
+	surprise_note.text = String(res["text"]) + (" Surprised: %d." % hit.size() if not hit.is_empty() else " Nobody is surprised.")
+
+
+## The state with the tokens already planned in `planned` on the map (so the next group doesn't land on them).
+func _with_tokens(state: Dictionary, planned: Array, map_id: String) -> Dictionary:
+	var extra := {}
+	for s: Variant in planned:
+		var pl: Variant = (s as Dictionary).get("place") if s is Dictionary else null
+		if pl is Dictionary:
+			var at: Array = (pl as Dictionary).get("at", [])
+			extra["plan_%d" % extra.size()] = {"x": float(at[0]), "y": float(at[1]), "size": String((pl as Dictionary).get("size", "medium"))}
+	if extra.is_empty():
+		return state
+	var copy := state.duplicate(false)
+	var table: Dictionary = (state.get("table", {}) as Dictionary).duplicate(true)
+	copy["table"] = table
+	var m := TableData.map_of(copy, map_id)
+	if m.is_empty():
+		return state
+	if not (m.get("tokens") is Dictionary):
+		m["tokens"] = {}
+	(m["tokens"] as Dictionary).merge(extra)
+	return copy
 
 
 func _start() -> void:

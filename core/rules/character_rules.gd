@@ -86,6 +86,7 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 	var shield := {}
 	var weapons: Array[Dictionary] = []
 	var carried := 0.0
+	var carried_items: Array[Dictionary] = []
 	for iv: Variant in c.get("inventory", []):
 		var inv: Dictionary = iv
 		var item := lib.get_entry("item", String(inv.get("item", "")))
@@ -97,6 +98,8 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 		if String(item.get("kind", "")) == "ammunition":
 			w = w / maxf(1.0, float(item.get("bundle", 1)))  # weight is listed per bundle
 		carried += w * qty
+		if w * qty > 0.0:
+			carried_items.append({"name": String(inv.get("name", item.get("name", ""))), "qty": qty, "weight": w * qty})
 		if not bool(inv.get("equipped", false)):
 			continue
 		match String(item.get("kind", "")):
@@ -112,6 +115,7 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 		flags[String(k)] = bool((c["flags"] as Dictionary)[k])
 	flags["wearing_armor"] = not armor.is_empty()
 	flags["wearing_heavy_armor"] = not armor.is_empty() and String(armor.get("armor_category", "")) == "heavy"
+	flags["wearing_medium_armor"] = not armor.is_empty() and String(armor.get("armor_category", "")) == "medium"
 	flags["wielding_shield"] = not shield.is_empty()
 	# --- effects from every layer
 	var effects: Array[Dictionary] = []
@@ -191,7 +195,9 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 			save_profs.append(String(s))
 	var saves := {}
 	var save_prof_map := {}
+	var save_dice := {}  # dice added to the roll (Bless +1d4, Bane -1d4): never part of the number on the sheet
 	for ab: String in RulesMath.ABILITIES:
+		save_dice[ab] = Effects.dice_bonuses(effects, PackedStringArray(["save.%s" % ab]), flags)
 		var b := Breakdown.new("%s save" % ABILITY_NAMES[ab]).add(String(ABILITY_NAMES[ab]), mod_of.call(ab))
 		var p := save_profs.has(ab)
 		if p:
@@ -199,6 +205,7 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 		save_prof_map[ab] = p
 		saves[ab] = Effects.compute(b, effects, PackedStringArray(["save.%s" % ab]), refs, flags, overrides.get("save.%s" % ab, {}))
 	out["saves"] = saves
+	out["save_dice"] = save_dice
 	out["save_proficient"] = save_prof_map
 	# --- skills
 	var skill_profs := PackedStringArray()
@@ -236,8 +243,10 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 	out["skill_proficiency"] = skill_level
 	# --- rolls: advantage and disadvantage from conditions and effects
 	var rolls := {}
-	for stat: String in ["attack", "attack.melee", "attack.ranged", "check", "save", "initiative", "attacked"]:
+	for stat: String in ["attack", "attack.melee", "attack.ranged", "check", "save", "attacked"]:
 		rolls[stat] = Effects.roll_mode(effects, PackedStringArray([stat]), flags)
+	# Initiative is a Dexterity check: whatever affects checks (exhaustion 1, poisoned) affects it too.
+	rolls["initiative"] = Effects.roll_mode(effects, PackedStringArray(["initiative", "check.dex"]), flags)
 	for ab: String in RulesMath.ABILITIES:
 		rolls["save.%s" % ab] = Effects.roll_mode(effects, PackedStringArray(["save.%s" % ab]), flags)
 		rolls["check.%s" % ab] = Effects.roll_mode(effects, PackedStringArray(["check.%s" % ab]), flags)
@@ -273,9 +282,17 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 	var carry := RulesMath.carrying(strength, size)
 	carry.merge(enc)
 	carry["weight"] = carried
+	carried_items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["weight"]) > float(b["weight"]))
+	carry["items"] = carried_items  # [{"name", "qty", "weight"}], heaviest first: where the weight comes from
+	var size_mult: float = RulesMath.SIZE_CARRY_MULTIPLIER.get(size, 1.0)
+	var cap := Breakdown.new("Carrying capacity").add("Strength %d × 15 lb" % strength, strength * 15)
+	if not is_equal_approx(size_mult, 1.0):
+		cap.add("%s size × %s" % [size.capitalize(), str(size_mult)], int(carry["capacity"]) - strength * 15)
+	carry["capacity_breakdown"] = cap
 	out["carrying"] = carry
 	# --- speed
 	out["speed"] = _speed(race, subrace, armor, shield, features, columns, effects, refs, flags, overrides.get("speed", {}), strength, enc)
+	out["speeds"] = _other_speeds(out["speed"], race, subrace, effects, refs, flags, overrides)
 	# --- attacks
 	var attacks: Array[Dictionary] = []
 	var crit_on := 20
@@ -326,7 +343,39 @@ static func compute(c: Dictionary, lib: ContentLibrary, ruleset: Ruleset = null)
 	out["immunities"] = Effects.values(effects, "damage", "immune", flags)
 	out["conditions"] = Conditions.reminders(active_conditions, lib, rs)
 	out["incapacitated"] = Conditions.incapacitated(effects)
+	out["exhaustion"] = exhaustion_level(active_conditions)
+	out["dies"] = Conditions.dies(effects)  # exhaustion 6 (2014): the DM confirms the death
 	out["warnings"] = warnings
+	return out
+
+
+## The exhaustion level in a list of active conditions (0 when not exhausted).
+static func exhaustion_level(active: Array) -> int:
+	for a: Variant in active:
+		if a is Dictionary and String((a as Dictionary).get("id", "")) == "exhaustion":
+			return clampi(int((a as Dictionary).get("level", 1)), 1, 6)
+	return 0
+
+
+## Every speed the creature has, as Breakdowns: {"walk": (the speed above), "fly", "swim", "climb", "burrow"}
+## (only the ones it has). Effects on "speed" (exhaustion, conditions) reach all of them; "speed.fly" only flying
+## (an avian's wings fold in medium or heavy armor). Overrides: "speed.fly" and so on.
+static func _other_speeds(walk: Breakdown, race: Dictionary, subrace: Dictionary, effects: Array[Dictionary], refs: Dictionary, flags: Dictionary, overrides: Dictionary) -> Dictionary:
+	var out := {"walk": walk}
+	var base: Dictionary = (race.get("speed", {}) as Dictionary).duplicate()
+	base.merge(subrace.get("speed", {}) as Dictionary, true)
+	for mode: String in ["fly", "swim", "climb", "burrow"]:
+		var feet := int(base.get(mode, 0))
+		var granted := Effects.for_stats(effects, PackedStringArray(["speed.%s" % mode]), flags, ["add", "set", "max"])
+		if feet <= 0 and granted.is_empty() and not overrides.has("speed.%s" % mode):
+			continue
+		var b := Breakdown.new("%s speed" % mode.capitalize())
+		if feet > 0:
+			b.add(String(race.get("name", "base")), feet)
+		var sp := Effects.compute(b, effects, PackedStringArray(["speed.%s" % mode, "speed"]), refs, flags, overrides.get("speed.%s" % mode, {}))
+		if sp.total() < 0:
+			sp.add("can't go below 0", -sp.total())
+		out[mode] = sp
 	return out
 
 

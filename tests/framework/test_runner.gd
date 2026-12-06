@@ -15,6 +15,7 @@ var _failure_lines: Array[String] = []
 
 
 func _ready() -> void:
+	StateStore.strict_default = true  # every store a test makes refuses handlers that change the state themselves
 	OS.add_logger(_errors)
 	await get_tree().process_frame  # let autoloads finish their first frame
 	var filter := ""
@@ -52,7 +53,7 @@ func _run_file(path: String, filter: String) -> void:
 		if not method_name.begins_with("test_") or seen.has(method_name):
 			continue
 		seen[method_name] = true
-		if filter and not (path.get_file() + "::" + method_name).contains(filter):
+		if filter and not _matches(path.get_file() + "::" + method_name, filter):
 			continue
 		case._failures.clear()
 		case.expected_errors = 0
@@ -68,6 +69,15 @@ func _run_file(path: String, filter: String) -> void:
 			_passed += 1
 		else:
 			_record_fail(path.get_file(), method_name, problems)
+
+
+## True when `test_id` ("file.gd::test_x") contains the filter, or any one of its "|"-separated parts
+## (--filter=test_store|test_lobby.gd runs both files).
+static func _matches(test_id: String, filter: String) -> bool:
+	for part: String in filter.split("|", false):
+		if test_id.contains(part):
+			return true
+	return false
 
 
 func _record_fail(file: String, test: String, problems: Array[String]) -> void:

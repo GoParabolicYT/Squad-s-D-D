@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/painted_wooden_chair_02/painted_wooden_chair_02_4k.gltf" id="1"]
+
+[node name="Chair" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]

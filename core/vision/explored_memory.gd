@@ -32,9 +32,21 @@ static func sample_pos(i: int, d: Vector2i, bounds: Rect2, per_cell: int) -> Vec
 
 ## Sets every sample whose centre is inside `poly` (scanline fill: fast and exact for any simple polygon).
 static func fill_polygon(mask: PackedByteArray, d: Vector2i, bounds: Rect2, per_cell: int, poly: PackedVector2Array) -> void:
+	var sp := spans(d, bounds, per_cell, poly)
+	var k := 0
+	while k + 2 < sp.size():
+		var base := sp[k] * d.x
+		for col in range(sp[k + 1], sp[k + 2] + 1):
+			mask[base + col] = 1
+		k += 3
+
+
+## The samples inside `poly` as runs: [row, first column, last column] triples, rows in order.
+static func spans(d: Vector2i, bounds: Rect2, per_cell: int, poly: PackedVector2Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
 	var n := poly.size()
 	if n < 3:
-		return
+		return out
 	var min_y := INF
 	var max_y := -INF
 	for p in poly:
@@ -56,9 +68,12 @@ static func fill_polygon(mask: PackedByteArray, d: Vector2i, bounds: Rect2, per_
 		while m + 1 < xs.size():
 			var c0 := maxi(ceili((xs[m] - bounds.position.x) * per_cell - 0.5), 0)
 			var c1 := mini(floori((xs[m + 1] - bounds.position.x) * per_cell - 0.5), d.x - 1)
-			for col in range(c0, c1 + 1):
-				mask[row * d.x + col] = 1
+			if c0 <= c1:
+				out.append(row)
+				out.append(c0)
+				out.append(c1)
 			m += 2
+	return out
 
 
 ## Sets every sample within `radius` cells of `center`.

@@ -1,14 +1,15 @@
 extends TestCase
 ## Nothing in the menu cabin floats (docs/data/grounding_rules.json): every prop that rests on something (meta
 ## support "down") has a surface under its lowest point no more than 2 cm below it and no more than 5 cm into it,
-## found by rays cast down from just above its base; everything hung on a wall (support "wall") is within 2 cm of
+## found by rays cast down from its base (every point within a centimetre of its lowest); everything hung on a wall (support "wall") is within 2 cm of
 ## the wall behind it. The cabin's solid meshes get temporary trimesh colliders for the rays (on their own physics
 ## layer), each prop's own (and what rests on it) left out of its own check.
 
 const MAX_GAP := 0.02
 const MAX_SINK := 0.05
 const RAY_LAYER := 1 << 19
-const GRID := 5
+const GRID := 9
+const BASE_RAYS := 48
 
 
 func _cabin() -> CabinScene:
@@ -51,20 +52,33 @@ func _colliders(cabin: CabinScene) -> Dictionary:
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		for c: Node in n.get_children():
-			stack.append(c)
+			if not (c is SubViewport):   # the window's night scene is another world
+				stack.append(c)
 		var mi := n as MeshInstance3D
 		if mi == null or mi.mesh == null or _hidden(mi, cabin) or (mi.layers & CabinScene.OUTSIDE_LAYER) != 0:
 			continue
-		var shape := mi.mesh.create_trimesh_shape()
-		if shape == null:
+		# In world units (the physics welds points closer than 0.1 mm: small props in metres would collapse), real
+		# triangles only.
+		var xf := mi.global_transform
+		var faces := mi.mesh.get_faces()
+		var kept := PackedVector3Array()
+		for t in range(0, faces.size() - 2, 3):
+			var a := xf * faces[t]
+			var b := xf * faces[t + 1]
+			var c := xf * faces[t + 2]
+			if (b - a).cross(c - a).length() > 1e-6:
+				kept.append_array([a, b, c])
+		if kept.size() < 3:
 			continue
+		var shape := ConcavePolygonShape3D.new()
+		shape.set_faces(kept)
 		var body := StaticBody3D.new()
 		body.collision_layer = RAY_LAYER
 		body.collision_mask = 0
 		var cs := CollisionShape3D.new()
 		cs.shape = shape
 		body.add_child(cs)
-		mi.add_child(body)
+		cabin.add_child(body)
 		owners[body.get_rid()] = _prop_of(mi, cabin)
 	return owners
 
@@ -126,22 +140,33 @@ func test_nothing_in_the_cabin_floats() -> void:
 		if support == "down":
 			checked += 1
 			var low := INF
-			var lo := Vector2(INF, INF)
-			var hi := Vector2(-INF, -INF)
 			for p: Vector3 in pts:
 				low = minf(low, p.y)
-				lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.z))
-				hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.z))
-			var best := -INF
+			var base := PackedVector3Array()
+			for p: Vector3 in pts:
+				if p.y < low + 0.01 * u:
+					base.append(p)
+			# Rays from base points, and from a fine grid over the base's footprint (a log touches its fire dog
+			# between two of its mesh's rings).
+			var starts: Array[Vector2] = []
+			var step := maxi(1, base.size() / BASE_RAYS)
+			var lo := Vector2(INF, INF)
+			var hi := Vector2(-INF, -INF)
+			for k in range(base.size()):
+				lo = Vector2(minf(lo.x, base[k].x), minf(lo.y, base[k].z))
+				hi = Vector2(maxf(hi.x, base[k].x), maxf(hi.y, base[k].z))
+				if k % step == 0:
+					starts.append(Vector2(base[k].x, base[k].z))
 			for i in range(GRID):
 				for j in range(GRID):
-					var fx := lerpf(0.05, 0.95, float(i) / float(GRID - 1))
-					var fz := lerpf(0.05, 0.95, float(j) / float(GRID - 1))
-					var from := Vector3(lerpf(lo.x, hi.x, fx), low + (MAX_SINK + 0.01) * u, lerpf(lo.y, hi.y, fz))
-					var q := PhysicsRayQueryParameters3D.create(from, from - Vector3(0, 1.0 * u, 0), RAY_LAYER, exclude)
-					var hit := space.intersect_ray(q)
-					if not hit.is_empty():
-						best = maxf(best, (hit["position"] as Vector3).y)
+					starts.append(Vector2(lerpf(lo.x, hi.x, float(i) / float(GRID - 1)), lerpf(lo.y, hi.y, float(j) / float(GRID - 1))))
+			var best := -INF
+			for at: Vector2 in starts:
+				var from := Vector3(at.x, low + (MAX_SINK + 0.01) * u, at.y)
+				var q := PhysicsRayQueryParameters3D.create(from, from - Vector3(0, 1.0 * u, 0), RAY_LAYER, exclude)
+				var hit := space.intersect_ray(q)
+				if not hit.is_empty():
+					best = maxf(best, (hit["position"] as Vector3).y)
 			if best == -INF:
 				problems.append("%s: nothing under it" % label)
 				continue

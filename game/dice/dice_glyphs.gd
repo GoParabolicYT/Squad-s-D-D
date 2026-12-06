@@ -5,14 +5,14 @@ extends RefCounted
 ## even headless. 6 and 9 are underlined. One atlas per dice font (dice_skins.json "fonts"), cached until the
 ## scene tree closes.
 ##
-## Glyphs are rasterised large (cells of 192 px, mipmapped), so numbers stay crisp from close up to across the
-## table. The dice shader samples the cell named by UV2.x at the glyph coordinates in UV.
+## Glyphs are rasterised large (cells of 256 px) and smoothed into a distance-like field (the 0.5 level is the
+## glyph's edge), so the shader can draw razor-sharp edges at any size, the way an SDF font does. The dice shader samples the cell named by UV2.x at the glyph coordinates in UV.
 
 const COLUMNS := 6
-const CELL := 192
+const CELL := 256
 const LABELS: PackedStringArray = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "00", "30", "40", "50", "60", "70", "80", "90"]
 const UNDERLINED: PackedStringArray = ["6", "9"]
-const FONT_PX := 128
+const FONT_PX := 210
 
 static var _atlases: Dictionary = {}  # font id -> ImageTexture
 static var _hooked := false
@@ -37,7 +37,7 @@ static func atlas(font_id: String) -> Texture2D:
 	return tex
 
 
-## The atlas image: white, with the glyph coverage in alpha (the shader reads .a), mipmapped.
+## The atlas image (LA8): the glyph field in alpha, 0.5 at the edge (the shader reads .a), mipmapped.
 static func build_image(font_id: String) -> Image:
 	var fonts: Dictionary = DiceSet.skins().get("fonts", {})
 	var spec: Dictionary = fonts.get(font_id, fonts.get("classic", {}))
@@ -61,7 +61,7 @@ static func build_image(font_id: String) -> Image:
 	var widest := 0.0
 	for label: String in LABELS:
 		widest = maxf(widest, _width(ts, rid, label, px))
-	var fit := CELL * 0.86
+	var fit := CELL * 0.8
 	if widest > fit:
 		px = int(floor(px * fit / widest))
 	var ascent := ts.font_get_ascent(rid, px)
@@ -93,6 +93,12 @@ static func build_image(font_id: String) -> Image:
 			var bar_w := int(w * 0.8)
 			var bar_h := maxi(4, int(px * 0.075))
 			img.fill_rect(Rect2i(int(cell_origin.x + (CELL - bar_w) * 0.5), int(baseline + px * 0.1), bar_w, bar_h), Color(1, 1, 1, 1))
+	# A smooth ramp across every glyph edge (shrink, then grow back): the shader thresholds it at 0.5 with
+	# screen-space derivatives, so numbers stay razor sharp from close up to across the table, like an SDF.
+	var full := img.get_size()
+	img.resize(full.x / 4, full.y / 4, Image.INTERPOLATE_TRILINEAR)
+	img.resize(full.x, full.y, Image.INTERPOLATE_CUBIC)
+	img.convert(Image.FORMAT_LA8)
 	img.generate_mipmaps()
 	return img
 

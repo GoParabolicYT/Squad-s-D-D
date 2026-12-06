@@ -1,0 +1,2316 @@
+{
+ "about": "Building and architecture kinds for EnvLibrary (stream env_buildings). 'kinds' follow the shared catalog format (category, variants[{scene, scale, footprint_m, y_offset, collision, lod}], wind); each variant's scene is a BuildingNode (game/env/buildings/building_node.gd) that builds itself from its 'recipe'. Pass params to EnvLibrary.build / BuildingNode.env_build to fit a building to a map: footprint_m [w, d] (metres on the wall centre lines), doors [{side n|s|e|w, at (m from the side's middle), w, h, open, id}], windows 'auto'|'none'|[...], state intact|looted|burned|repair, interior 'dark'|'none', collision 'box'|'none' (variants say collision 'none' because BuildingNode adds its own wall-box collider on EnvLibrary's environment layer; params collision 'none' turns it off). 'fit': 'params' means: do not scale the instance to a footprint, pass footprint_m instead (scaling would stretch the 4K textures). BuildingFit.params_for_prop(prop, map) builds those params from a table map's walls. 'replaces_prop' names the game/table/data/props.json kind it stands in for. 'cells' is the default footprint in 5-ft cells for the DM palette.",
+ "version": 1,
+ "kinds": {
+  "well": {
+   "label": "Well",
+   "category": "town",
+   "cells": [
+    1.2,
+    1.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "water",
+    "village square"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/well_shingle.tscn",
+     "recipe": "well_shingle",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.829
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/well_slate.tscn",
+     "recipe": "well_slate",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.829
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "well"
+  },
+  "fountain": {
+   "label": "Fountain",
+   "category": "town",
+   "cells": [
+    2.0,
+    2.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "plaza",
+    "water"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/fountain_stone.tscn",
+     "recipe": "fountain_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      3.048
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "fountain"
+  },
+  "pillar": {
+   "label": "Pillar",
+   "category": "dungeon",
+   "cells": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "column",
+    "temple"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/pillar_round.tscn",
+     "recipe": "pillar_round",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/pillar_tall.tscn",
+     "recipe": "pillar_tall",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "pillar"
+  },
+  "broken_column": {
+   "label": "Broken column",
+   "category": "ruins",
+   "cells": [
+    1.4,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "column",
+    "ancient"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/broken_column.tscn",
+     "recipe": "broken_column",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "broken_column"
+  },
+  "ruin_wall": {
+   "label": "Ruined wall",
+   "category": "ruins",
+   "cells": [
+    2.0,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "wall",
+    "ancient",
+    "cover"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/ruin_wall_tall.tscn",
+     "recipe": "ruin_wall_tall",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/ruin_wall_low.tscn",
+     "recipe": "ruin_wall_low",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "ruin_wall"
+  },
+  "arch": {
+   "label": "Stone arch",
+   "category": "ruins",
+   "cells": [
+    2.2,
+    0.5
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "gate",
+    "doorway",
+    "ancient"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/arch_stone.tscn",
+     "recipe": "arch_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      3.353,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "arch"
+  },
+  "palisade": {
+   "label": "Palisade section",
+   "category": "camp",
+   "cells": [
+    2.0,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "stockade",
+    "fort",
+    "wall",
+    "stakes"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/palisade_patched.tscn",
+     "recipe": "palisade_patched",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/palisade_logs.tscn",
+     "recipe": "palisade_logs",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/palisade_old.tscn",
+     "recipe": "palisade_old",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "palisade"
+  },
+  "fence": {
+   "label": "Fence",
+   "category": "town",
+   "cells": [
+    2.0,
+    0.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "farm",
+    "pen"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/fence_rail.tscn",
+     "recipe": "fence_rail",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.305
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/fence_wattle.tscn",
+     "recipe": "fence_wattle",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.305
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/fence_picket.tscn",
+     "recipe": "fence_picket",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.305
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "fence"
+  },
+  "stairs_up": {
+   "label": "Stairs up",
+   "category": "dungeon",
+   "cells": [
+    1.0,
+    2.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "stairway",
+    "upstairs"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/stairs_stone_up.tscn",
+     "recipe": "stairs_stone_up",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      3.048
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "stairs_up"
+  },
+  "stairs_down": {
+   "label": "Stairs down",
+   "category": "dungeon",
+   "cells": [
+    1.0,
+    1.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "exit",
+    "descend",
+    "stairway"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/stairs_stone_down.tscn",
+     "recipe": "stairs_stone_down",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      2.134
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "stairs_down"
+  },
+  "spiral_stairs": {
+   "label": "Spiral stairs",
+   "category": "dungeon",
+   "cells": [
+    1.6,
+    1.6
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "stairway",
+    "tower"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/spiral_stone.tscn",
+     "recipe": "spiral_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      2.438,
+      2.438
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "spiral_stairs"
+  },
+  "scaffolding": {
+   "label": "Repair scaffolding",
+   "category": "town",
+   "cells": [
+    2.0,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "repair",
+    "builders",
+    "construction"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/scaffold_timber.tscn",
+     "recipe": "scaffold_timber",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      1.524
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false,
+   "replaces_prop": "scaffolding"
+  },
+  "cottage": {
+   "label": "Cottage",
+   "category": "buildings",
+   "cells": [
+    6.0,
+    5.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "house",
+    "home",
+    "village"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_timber_thatch.tscn",
+     "recipe": "cottage_timber_thatch",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_stone_thatch.tscn",
+     "recipe": "cottage_stone_thatch",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.0
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_plaster_slate.tscn",
+     "recipe": "cottage_plaster_slate",
+     "scale": 1.0,
+     "footprint_m": [
+      8.5,
+      7.0
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_timber_shingle.tscn",
+     "recipe": "cottage_timber_shingle",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_log.tscn",
+     "recipe": "cottage_log",
+     "scale": 1.0,
+     "footprint_m": [
+      8.0,
+      6.5
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_stone_tile.tscn",
+     "recipe": "cottage_stone_tile",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "cottage_looted": {
+   "label": "Looted cottage",
+   "category": "buildings",
+   "cells": [
+    7.0,
+    7.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "house",
+    "raided",
+    "looted"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_looted.tscn",
+     "recipe": "cottage_looted",
+     "scale": 1.0,
+     "footprint_m": [
+      10.7,
+      10.7
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_looted_stone.tscn",
+     "recipe": "cottage_looted_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      10.7,
+      10.7
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "cottage_burned": {
+   "label": "Burned cottage",
+   "category": "buildings",
+   "cells": [
+    7.0,
+    7.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "house",
+    "fire",
+    "ruin"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_burned.tscn",
+     "recipe": "cottage_burned",
+     "scale": 1.0,
+     "footprint_m": [
+      10.7,
+      10.7
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "herbalist_cottage": {
+   "label": "Herbalist's cottage",
+   "category": "buildings",
+   "cells": [
+    7.0,
+    6.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "house",
+    "herbs",
+    "healer"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/cottage_herbalist.tscn",
+     "recipe": "cottage_herbalist",
+     "scale": 1.0,
+     "footprint_m": [
+      10.7,
+      9.1
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "house": {
+   "label": "Two-storey house",
+   "category": "buildings",
+   "cells": [
+    6.0,
+    5.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "house",
+    "town"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/house_jetty.tscn",
+     "recipe": "house_jetty",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/house_timber2.tscn",
+     "recipe": "house_timber2",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/house_stone2.tscn",
+     "recipe": "house_stone2",
+     "scale": 1.0,
+     "footprint_m": [
+      9.1,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "tavern": {
+   "label": "Tavern",
+   "category": "buildings",
+   "cells": [
+    12.0,
+    8.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "inn",
+    "tavern",
+    "alehouse"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/tavern_large.tscn",
+     "recipe": "tavern_large",
+     "scale": 1.0,
+     "footprint_m": [
+      18.3,
+      12.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/inn_timber.tscn",
+     "recipe": "inn_timber",
+     "scale": 1.0,
+     "footprint_m": [
+      15.2,
+      10.7
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "barn": {
+   "label": "Barn",
+   "category": "buildings",
+   "cells": [
+    8.0,
+    10.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "farm",
+    "hay",
+    "barn"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/barn_planks.tscn",
+     "recipe": "barn_planks",
+     "scale": 1.0,
+     "footprint_m": [
+      12.2,
+      15.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/barn_boards.tscn",
+     "recipe": "barn_boards",
+     "scale": 1.0,
+     "footprint_m": [
+      12.2,
+      15.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "barn_looted": {
+   "label": "Looted barn",
+   "category": "buildings",
+   "cells": [
+    8.0,
+    10.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "farm",
+    "raided"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/barn_looted.tscn",
+     "recipe": "barn_looted",
+     "scale": 1.0,
+     "footprint_m": [
+      12.2,
+      15.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "shed": {
+   "label": "Shed",
+   "category": "buildings",
+   "cells": [
+    3.0,
+    2.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "farm",
+    "store"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/shed_lean.tscn",
+     "recipe": "shed_lean",
+     "scale": 1.0,
+     "footprint_m": [
+      4.5,
+      3.0
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "great_hall": {
+   "label": "Great hall",
+   "category": "buildings",
+   "cells": [
+    16.0,
+    10.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "hall",
+    "elder",
+    "meeting"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/great_hall.tscn",
+     "recipe": "great_hall",
+     "scale": 1.0,
+     "footprint_m": [
+      24.4,
+      15.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/longhouse_thatch.tscn",
+     "recipe": "longhouse_thatch",
+     "scale": 1.0,
+     "footprint_m": [
+      18.0,
+      8.0
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "great_hall_repair": {
+   "label": "Great hall under repair",
+   "category": "buildings",
+   "cells": [
+    16.0,
+    10.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "hall",
+    "burned",
+    "repair"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/great_hall_repair.tscn",
+     "recipe": "great_hall_repair",
+     "scale": 1.0,
+     "footprint_m": [
+      24.4,
+      15.2
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "watchtower": {
+   "label": "Stone watchtower",
+   "category": "buildings",
+   "cells": [
+    5.0,
+    5.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "tower",
+    "lookout",
+    "guard"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/watchtower_stone.tscn",
+     "recipe": "watchtower_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      7.6,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/watchtower_stone_open.tscn",
+     "recipe": "watchtower_stone_open",
+     "scale": 1.0,
+     "footprint_m": [
+      7.6,
+      7.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "timber_watchtower": {
+   "label": "Timber watchtower",
+   "category": "buildings",
+   "cells": [
+    3.0,
+    3.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "tower",
+    "lookout"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/watchtower_timber.tscn",
+     "recipe": "watchtower_timber",
+     "scale": 1.0,
+     "footprint_m": [
+      3.6,
+      3.6
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "palisade_gate": {
+   "label": "Palisade gate",
+   "category": "camp",
+   "cells": [
+    4.8,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "gate",
+    "stockade"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/palisade_gate.tscn",
+     "recipe": "palisade_gate",
+     "scale": 1.0,
+     "footprint_m": [
+      7.315,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/palisade_gate_wings.tscn",
+     "recipe": "palisade_gate_wings",
+     "scale": 1.0,
+     "footprint_m": [
+      7.315,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "stronghold_gate": {
+   "label": "Stronghold gate",
+   "category": "camp",
+   "cells": [
+    7.0,
+    1.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "tags": [
+    "goblin",
+    "fort",
+    "gate"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/stronghold_gate.tscn",
+     "recipe": "stronghold_gate",
+     "scale": 1.0,
+     "footprint_m": [
+      10.668,
+      2.743
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "bridge_stone": {
+   "label": "Stone bridge",
+   "category": "town",
+   "cells": [
+    4.0,
+    7.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "bridge",
+    "river",
+    "crossing"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/bridge_stone.tscn",
+     "recipe": "bridge_stone",
+     "scale": 1.0,
+     "footprint_m": [
+      6.096,
+      10.668
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/bridge_stone_narrow.tscn",
+     "recipe": "bridge_stone_narrow",
+     "scale": 1.0,
+     "footprint_m": [
+      6.096,
+      10.668
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "bridge_timber": {
+   "label": "Timber bridge",
+   "category": "town",
+   "cells": [
+    2.4,
+    6.6
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "bridge",
+    "river"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/bridge_timber.tscn",
+     "recipe": "bridge_timber",
+     "scale": 1.0,
+     "footprint_m": [
+      3.658,
+      10.058
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "dock": {
+   "label": "Dock",
+   "category": "town",
+   "cells": [
+    2.0,
+    6.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "tags": [
+    "pier",
+    "jetty",
+    "boats"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/dock_timber.tscn",
+     "recipe": "dock_timber",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      9.144
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/dock_long.tscn",
+     "recipe": "dock_long",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      9.144
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  },
+  "stone_wall_low": {
+   "label": "Dry-stone wall",
+   "category": "town",
+   "cells": [
+    2.0,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "tags": [
+    "wall",
+    "field",
+    "farm"
+   ],
+   "variants": [
+    {
+     "scene": "res://game/env/buildings/scenes/wall_dry.tscn",
+     "recipe": "wall_dry",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    },
+    {
+     "scene": "res://game/env/buildings/scenes/wall_dry_low.tscn",
+     "recipe": "wall_dry_low",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "method": "visibility_ranges",
+      "levels": [
+       "body",
+       "detail",
+       "far"
+      ]
+     },
+     "fit": "params"
+    }
+   ],
+   "wind": false
+  }
+ },
+ "recipes": {
+  "cottage_timber_thatch": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": [
+    "thatch",
+    "thatch"
+   ],
+   "pitch": 52.0,
+   "chimney": "gable",
+   "porch": false
+  },
+  "cottage_stone_thatch": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.0
+   ],
+   "walls": "stone",
+   "roof": "gable",
+   "roof_mat": [
+    "thatch_old",
+    "thatch"
+   ],
+   "pitch": 50.0,
+   "chimney": "gable",
+   "wall_mat": "stone"
+  },
+  "cottage_plaster_slate": {
+   "type": "house",
+   "footprint_m": [
+    8.5,
+    7.0
+   ],
+   "walls": "plaster",
+   "roof": "gable",
+   "roof_mat": "slate",
+   "pitch": 42.0,
+   "chimney": "gable",
+   "porch": true
+  },
+  "cottage_timber_shingle": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "walls": "timber_frame",
+   "roof": "hip",
+   "roof_mat": "shingle",
+   "pitch": 44.0,
+   "chimney": "ridge",
+   "porch": true,
+   "close_studding": true
+  },
+  "cottage_log": {
+   "type": "house",
+   "footprint_m": [
+    8.0,
+    6.5
+   ],
+   "walls": "log",
+   "roof": "gable",
+   "roof_mat": [
+    "shingle",
+    "thatch_old"
+   ],
+   "pitch": 40.0,
+   "chimney": "gable",
+   "porch": true,
+   "plinth_h": 0.3
+  },
+  "cottage_stone_tile": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "walls": "stone",
+   "roof": "hip",
+   "roof_mat": "tile",
+   "pitch": 38.0,
+   "chimney": "ridge",
+   "wall_mat": "stone_warm",
+   "trim_mat": "cut_stone"
+  },
+  "cottage_herbalist": {
+   "type": "house",
+   "footprint_m": [
+    10.7,
+    9.1
+   ],
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": "thatch_old",
+   "pitch": 53.0,
+   "chimney": "gable",
+   "porch": true,
+   "wall_mat": "plaster",
+   "weather": 0.8,
+   "porch_depth": 1.9,
+   "porch_wide": 1.3
+  },
+  "cottage_looted": {
+   "type": "house",
+   "footprint_m": [
+    10.7,
+    10.7
+   ],
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": [
+    "thatch",
+    "thatch_old"
+   ],
+   "pitch": 50.0,
+   "chimney": "gable",
+   "state": "looted"
+  },
+  "cottage_looted_stone": {
+   "type": "house",
+   "footprint_m": [
+    10.7,
+    10.7
+   ],
+   "walls": "stone",
+   "roof": "gable",
+   "roof_mat": [
+    "thatch_old",
+    "shingle"
+   ],
+   "pitch": 48.0,
+   "chimney": "gable",
+   "state": "looted"
+  },
+  "cottage_burned": {
+   "type": "house",
+   "footprint_m": [
+    10.7,
+    10.7
+   ],
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": "thatch",
+   "pitch": 50.0,
+   "chimney": "gable",
+   "state": "burned"
+  },
+  "house_jetty": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "floors": 2,
+   "walls": "stone_timber",
+   "jetty": 0.4,
+   "roof": "gable",
+   "roof_mat": [
+    "tile",
+    "slate"
+   ],
+   "pitch": 44.0,
+   "chimney": "gable",
+   "wall_mat": "stone"
+  },
+  "house_timber2": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "floors": 2,
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": [
+    "thatch",
+    "shingle"
+   ],
+   "pitch": 50.0,
+   "chimney": "gable",
+   "porch": true
+  },
+  "house_stone2": {
+   "type": "house",
+   "footprint_m": [
+    9.1,
+    7.6
+   ],
+   "floors": 2,
+   "walls": "stone",
+   "roof": "hip",
+   "roof_mat": "slate",
+   "pitch": 40.0,
+   "chimney": "ridge",
+   "wall_mat": "stone_slate"
+  },
+  "tavern_large": {
+   "type": "house",
+   "footprint_m": [
+    18.3,
+    12.2
+   ],
+   "floors": 2,
+   "walls": "stone_timber",
+   "jetty": 0.45,
+   "roof": "gable",
+   "roof_mat": "slate",
+   "pitch": 44.0,
+   "chimney": "gable",
+   "porch": true,
+   "porch_wide": 1.6,
+   "porch_depth": 2.0,
+   "door_w": 1.6,
+   "wall_mat": "stone_warm",
+   "win_spacing": 2.6
+  },
+  "inn_timber": {
+   "type": "house",
+   "footprint_m": [
+    15.2,
+    10.7
+   ],
+   "floors": 2,
+   "walls": "timber_frame",
+   "roof": "gable",
+   "roof_mat": "thatch",
+   "pitch": 50.0,
+   "chimney": "gable",
+   "porch": true,
+   "porch_wide": 1.4,
+   "door_w": 1.5,
+   "close_studding": true
+  },
+  "barn_planks": {
+   "type": "house",
+   "footprint_m": [
+    12.2,
+    15.2
+   ],
+   "walls": "planks",
+   "ground_h": 4.2,
+   "plinth_h": 0.35,
+   "roof": "gable",
+   "roof_mat": [
+    "thatch",
+    "thatch_old"
+   ],
+   "pitch": 50.0,
+   "chimney": "none",
+   "windows": "small",
+   "win_spacing": 4.5,
+   "shutters": "closed",
+   "doors": [
+    {
+     "side": "w",
+     "at": 0.0,
+     "w": 3.0,
+     "h": 3.0
+    }
+   ],
+   "loft_door": {
+    "side": "s",
+    "at": 0.0,
+    "w": 1.5
+   },
+   "interior": "dark",
+   "wall_mat": "clapboard"
+  },
+  "barn_boards": {
+   "type": "house",
+   "footprint_m": [
+    12.2,
+    15.2
+   ],
+   "walls": "planks",
+   "ground_h": 4.4,
+   "plinth_h": 0.4,
+   "roof": "gable",
+   "roof_mat": "shingle",
+   "pitch": 46.0,
+   "chimney": "none",
+   "windows": "small",
+   "win_spacing": 5.0,
+   "shutters": "closed",
+   "doors": [
+    {
+     "side": "w",
+     "at": 0.0,
+     "w": 3.0,
+     "h": 3.0
+    }
+   ],
+   "loft_door": {
+    "side": "n",
+    "at": 0.0,
+    "w": 1.5
+   },
+   "wall_mat": "planks"
+  },
+  "barn_looted": {
+   "type": "house",
+   "footprint_m": [
+    12.2,
+    15.2
+   ],
+   "walls": "planks",
+   "ground_h": 4.2,
+   "plinth_h": 0.35,
+   "roof": "gable",
+   "roof_mat": "thatch_old",
+   "pitch": 50.0,
+   "chimney": "none",
+   "windows": "small",
+   "win_spacing": 4.5,
+   "shutters": "closed",
+   "doors": [
+    {
+     "side": "w",
+     "at": 0.0,
+     "w": 3.0,
+     "h": 3.0
+    }
+   ],
+   "loft_door": {
+    "side": "s",
+    "at": 0.0,
+    "w": 1.5
+   },
+   "state": "looted",
+   "wall_mat": "clapboard"
+  },
+  "shed_lean": {
+   "type": "house",
+   "footprint_m": [
+    4.5,
+    3.0
+   ],
+   "walls": "planks",
+   "ground_h": 2.2,
+   "plinth_h": 0.2,
+   "roof": "lean_to",
+   "roof_mat": "shingle",
+   "pitch": 22.0,
+   "chimney": "none",
+   "windows": "none",
+   "ridge": "x",
+   "wall_mat": "planks_grey"
+  },
+  "great_hall": {
+   "type": "house",
+   "footprint_m": [
+    24.4,
+    15.2
+   ],
+   "walls": "hall",
+   "ground_h": 3.0,
+   "plinth_h": 0.6,
+   "roof": "gable",
+   "roof_mat": "shingle",
+   "pitch": 48.0,
+   "overhang": 0.8,
+   "chimney": "none",
+   "horns": true,
+   "louvre": true,
+   "porch": true,
+   "porch_wide": 1.6,
+   "porch_depth": 2.4,
+   "door_w": 2.4,
+   "door_h": 2.8,
+   "doors": [
+    {
+     "side": "s",
+     "at": 0.0,
+     "w": 2.4,
+     "h": 2.8,
+     "double": true,
+     "id": "hall_doors"
+    }
+   ],
+   "windows": "high",
+   "win_w": 0.7,
+   "win_h": 0.9,
+   "win_spacing": 3.2,
+   "shutters": "open",
+   "weather": 0.55
+  },
+  "great_hall_repair": {
+   "type": "house",
+   "footprint_m": [
+    24.4,
+    15.2
+   ],
+   "walls": "hall",
+   "ground_h": 3.0,
+   "plinth_h": 0.6,
+   "roof": "gable",
+   "roof_mat": "shingle",
+   "pitch": 48.0,
+   "overhang": 0.8,
+   "chimney": "none",
+   "horns": true,
+   "porch": true,
+   "porch_wide": 1.6,
+   "porch_depth": 2.4,
+   "door_w": 2.4,
+   "door_h": 2.8,
+   "doors": [
+    {
+     "side": "s",
+     "at": 0.0,
+     "w": 2.4,
+     "h": 2.8,
+     "double": true,
+     "id": "hall_doors"
+    }
+   ],
+   "windows": "high",
+   "win_w": 0.7,
+   "win_h": 0.9,
+   "win_spacing": 3.2,
+   "shutters": "open",
+   "state": "repair"
+  },
+  "longhouse_thatch": {
+   "type": "house",
+   "footprint_m": [
+    18.0,
+    8.0
+   ],
+   "walls": "hall",
+   "ground_h": 2.6,
+   "plinth_h": 0.45,
+   "roof": "gable",
+   "roof_mat": "thatch",
+   "pitch": 52.0,
+   "overhang": 0.7,
+   "chimney": "none",
+   "louvre": true,
+   "windows": "high",
+   "win_w": 0.6,
+   "win_h": 0.7
+  },
+  "watchtower_stone": {
+   "type": "tower",
+   "style": "stone",
+   "footprint_m": [
+    7.6,
+    7.6
+   ],
+   "floors": 3,
+   "floor_h": 3.2,
+   "wall_mat": "stone_slate",
+   "top": "crenel_roof",
+   "door": {
+    "side": "s",
+    "at": 1.5
+   }
+  },
+  "watchtower_stone_open": {
+   "type": "tower",
+   "style": "stone",
+   "footprint_m": [
+    7.6,
+    7.6
+   ],
+   "floors": 3,
+   "floor_h": 3.2,
+   "wall_mat": "stone",
+   "top": "crenel",
+   "door": {
+    "side": "s",
+    "at": 0.0
+   }
+  },
+  "watchtower_timber": {
+   "type": "tower",
+   "style": "timber",
+   "footprint_m": [
+    3.6,
+    3.6
+   ],
+   "platform_h": 6.0,
+   "roof_mat": "shingle"
+  },
+  "palisade_patched": {
+   "type": "palisade",
+   "length": 3.05,
+   "patched": true
+  },
+  "palisade_logs": {
+   "type": "palisade",
+   "length": 3.05,
+   "patched": false,
+   "log_mat": "bark"
+  },
+  "palisade_old": {
+   "type": "palisade",
+   "length": 3.05,
+   "patched": true,
+   "log_mat": "bark_grey",
+   "h_min": 2.3,
+   "h_max": 2.9
+  },
+  "palisade_gate": {
+   "type": "gate",
+   "opening": 6.1,
+   "gate_h": 3.3,
+   "roof_mat": "shingle",
+   "wing": 0.0
+  },
+  "palisade_gate_wings": {
+   "type": "gate",
+   "opening": 4.6,
+   "gate_h": 3.2,
+   "roof_mat": "shingle",
+   "wing": 3.05
+  },
+  "stronghold_gate": {
+   "type": "stronghold_gate",
+   "opening": 3.05,
+   "wing": 3.5
+  },
+  "bridge_stone": {
+   "type": "bridge_stone",
+   "width": 6.1,
+   "length": 10.7,
+   "span": 7.6,
+   "deck_y": 0.03,
+   "bed_y": -1.7
+  },
+  "bridge_stone_narrow": {
+   "type": "bridge_stone",
+   "width": 4.0,
+   "length": 9.0,
+   "span": 6.0,
+   "deck_y": 0.03,
+   "bed_y": -1.5,
+   "face_mat": "ashlar"
+  },
+  "bridge_timber": {
+   "type": "bridge_timber",
+   "width": 3.6,
+   "length": 10.0,
+   "deck_y": 0.03,
+   "bed_y": -1.6
+  },
+  "dock_timber": {
+   "type": "dock",
+   "width": 3.0,
+   "length": 9.0,
+   "deck_y": 0.06,
+   "bed_y": -1.6
+  },
+  "dock_long": {
+   "type": "dock",
+   "width": 2.4,
+   "length": 13.7,
+   "deck_y": 0.06,
+   "bed_y": -1.8
+  },
+  "dock_pier_model": {
+   "type": "model",
+   "model": "res://assets/hq/polyhaven/modular_wooden_pier/modular_wooden_pier_4k.gltf",
+   "target_len": 0.0,
+   "base_y": -1.6
+  },
+  "well_shingle": {
+   "type": "well",
+   "roof_mat": "shingle",
+   "stone_mat": "stone_layer"
+  },
+  "well_slate": {
+   "type": "well",
+   "roof_mat": "slate",
+   "stone_mat": "stone"
+  },
+  "fence_rail": {
+   "type": "fence",
+   "style": "rail",
+   "length": 3.05
+  },
+  "fence_wattle": {
+   "type": "fence",
+   "style": "wattle",
+   "length": 3.05
+  },
+  "fence_picket": {
+   "type": "fence",
+   "style": "picket",
+   "length": 3.05
+  },
+  "wall_dry": {
+   "type": "wall_dry",
+   "length": 3.05,
+   "height": 1.0
+  },
+  "wall_dry_low": {
+   "type": "wall_dry",
+   "length": 3.05,
+   "height": 0.7,
+   "stone_mat": "stone"
+  },
+  "ruin_wall_tall": {
+   "type": "ruin_wall",
+   "length": 3.05,
+   "height": 2.8,
+   "thickness": 0.6
+  },
+  "ruin_wall_low": {
+   "type": "ruin_wall",
+   "length": 3.05,
+   "height": 1.6,
+   "thickness": 0.6
+  },
+  "pillar_round": {
+   "type": "pillar",
+   "radius": 0.32,
+   "height": 2.5
+  },
+  "pillar_tall": {
+   "type": "pillar",
+   "radius": 0.3,
+   "height": 3.0
+  },
+  "broken_column": {
+   "type": "broken_column",
+   "radius": 0.32,
+   "height": 2.6
+  },
+  "arch_stone": {
+   "type": "arch",
+   "span": 2.0,
+   "pier_h": 2.2,
+   "depth": 0.6
+  },
+  "fountain_stone": {
+   "type": "fountain",
+   "radius": 1.45
+  },
+  "stairs_stone_up": {
+   "type": "stairs_up",
+   "width": 1.3,
+   "depth": 2.8,
+   "rise": 1.4,
+   "steps": 7
+  },
+  "stairs_stone_down": {
+   "type": "stairs_down",
+   "width": 1.4,
+   "depth": 2.0,
+   "steps": 6,
+   "drop": 1.2
+  },
+  "spiral_stone": {
+   "type": "spiral_stairs",
+   "height": 2.7,
+   "radius": 1.05,
+   "steps": 12
+  },
+  "scaffold_timber": {
+   "type": "scaffolding",
+   "length": 3.0,
+   "depth": 1.4,
+   "height": 3.0
+  }
+ }
+}

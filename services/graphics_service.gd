@@ -17,6 +17,11 @@ extends Node
 ## Set metadata "gfx_ignore" = true on a node to opt out. A scene that rebuilds its Environment in code
 ## after entering the tree calls `Graphics.apply_to_environment(env, true)` to record the new identity.
 ##
+## It also owns the frame cap (display/max_fps: 60, 120, the monitor's rate, kept right when the window
+## moves to another screen, or unlocked), and watches the live table: under 30 fps for 10 s in a row, it
+## offers once per run to lower the graphics one tier (GraphicsTiers). It never lowers anything by itself;
+## the owner's defaults (FSR 2.2 Quality, everything on High) stand until the player chooses.
+##
 ## API for scenes:
 ##   changed                         signal, after any graphics setting changes and has been applied
 ##   profile() -> Dictionary         every current number (see GraphicsProfile.compute)
@@ -39,12 +44,24 @@ const NO_HAZE_META := &"no_haze"
 const HAZE_META := &"haze"
 const HAZE_SIZE_META := &"haze_size"
 const HAZED_META := &"_lantern_hazed"
+## On a SubViewport: render this much finer per axis, up to native (CinematicView gives a 2:1 band's saved
+## pixels back this way: 16:9 with FSR Quality renders at 0.707 instead of 0.667).
+const RENDER_GAIN_META := &"render_gain"
+
+## The slow-table offer: under SLOW_FPS for SLOW_SECONDS in a row at the live table.
+const SLOW_FPS := 30.0
+const SLOW_SECONDS := 10
+const TABLE_SCREENS: Array[StringName] = [&"table", &"tabletop", &"combat", &"overland"]
 
 var apply_to_engine := true  # tests switch this off so they don't resize windows
 
 var _profile: Dictionary = {}
 var _headless := false
 var _haze_material: ShaderMaterial
+var _watch: Timer
+var _screen := -1         # the screen the window was on at the last check (for the monitor-rate cap)
+var _slow_seconds := 0
+var _offered := false     # the slow-table offer comes once per run
 
 
 func _ready() -> void:
@@ -57,6 +74,13 @@ func _ready() -> void:
 		_apply_window()
 		_apply_global()
 		apply_to_viewport(get_tree().root)
+		_apply_fps()
+		if not _headless:
+			_watch = Timer.new()
+			_watch.wait_time = 1.0
+			_watch.timeout.connect(_on_watch)
+			add_child(_watch)
+			_watch.start()
 
 
 # ------------------------------------------------------------------------------------------------ reading
@@ -145,6 +169,8 @@ func apply_to_viewport(vp: Viewport) -> void:
 	var p := _profile
 	var is_root := vp == get_tree().root
 	var scale := float(p["render_scale"]) if is_root else (GraphicsProfile.FSR_SCALE[String(p["upscaler"])] if bool(p["fsr"]) else 1.0)
+	if scale < 1.0 and vp.has_meta(RENDER_GAIN_META):
+		scale = minf(1.0, scale * float(vp.get_meta(RENDER_GAIN_META)))
 	if bool(p["fsr"]):
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		vp.use_taa = false  # FSR 2 is its own temporal anti-aliasing
@@ -199,6 +225,8 @@ func _expected_view(overrides: Dictionary) -> Vector2i:
 func _on_setting_changed(key: String, _value: Variant) -> void:
 	if key == "access/reduce_motion" and apply_to_engine:
 		_set_globals()
+	if key == "display/max_fps" and apply_to_engine:
+		_apply_fps()
 	if not KEYS.has(key):
 		return
 	_recompute()
@@ -242,6 +270,69 @@ func _apply_window() -> void:
 		DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
 
 
+## The frame cap the setting asks for, in frames a second: 60, 120, the monitor's own refresh rate (60 if
+## Windows won't say), or 0 for unlocked (V-Sync, while on, still holds it to the monitor's rate).
+func fps_cap() -> int:
+	var wanted := int(Settings.get_value("display/max_fps"))
+	if wanted != SettingsSchema.FPS_MONITOR:
+		return wanted
+	var hz := DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen()) if not _headless else -1.0
+	return roundi(hz) if hz > 0.0 else 60
+
+
+func _apply_fps() -> void:
+	Engine.max_fps = fps_cap()
+
+
+## Once a second: keep the monitor-rate cap right when the window moves to another screen, and watch for a
+## table too slow to enjoy.
+func _on_watch() -> void:
+	var screen := DisplayServer.window_get_current_screen()
+	if screen != _screen:
+		_screen = screen
+		if int(Settings.get_value("display/max_fps")) == SettingsSchema.FPS_MONITOR:
+			_apply_fps()
+	if _offered:
+		return
+	if DisplayServer.window_is_focused() and _at_table() and Engine.get_frames_per_second() < SLOW_FPS:
+		_slow_seconds += 1
+	else:
+		_slow_seconds = 0
+	if _slow_seconds >= SLOW_SECONDS:
+		_offer_lower()
+
+
+## Whether the app is showing a live table screen. Asks the app's router by name (no class checks in an
+## autoload: ADR 0006).
+func _at_table() -> bool:
+	for child in get_tree().root.get_children():
+		var router: Variant = child.get(&"router")
+		if router is Object and (router as Object).has_method(&"current_id"):
+			return TABLE_SCREENS.has(StringName(str((router as Object).call(&"current_id"))))
+	return false
+
+
+## The one-time offer: a toast with a button that steps the graphics down one tier (GraphicsTiers).
+func _offer_lower() -> void:
+	_offered = true
+	var now := {}
+	for key: String in GraphicsTiers.keys():
+		now[key] = Settings.get_value(key)
+	var lower := GraphicsTiers.next_down(now)
+	if lower.is_empty():
+		return  # already as low as it goes
+	var tier := GraphicsTiers.label(GraphicsTiers.below(now))
+	Log.info("The table ran under %d fps for %d s; offering graphics %s" % [int(SLOW_FPS), SLOW_SECONDS, tier])
+	Bus.toast("The table is running under %d frames a second on this PC. Lower the graphics to %s to smooth it out?" % [int(SLOW_FPS), tier],
+		Bus.WARNING, "Lower graphics", _lower_graphics.bind(lower, tier))
+
+
+func _lower_graphics(values: Dictionary, tier: String) -> void:
+	for key: String in values:
+		Settings.set_value(key, values[key])
+	Bus.toast("Graphics are on %s now. Settings ▸ Graphics has every choice." % tier, Bus.SUCCESS)
+
+
 ## Renderer-wide settings that aren't per viewport.
 func _apply_global() -> void:
 	var p := _profile
@@ -271,7 +362,15 @@ func _on_node_added(node: Node) -> void:
 	if node is WorldEnvironment or node is Camera3D or node is Light3D or node is GPUParticles3D \
 			or node is GPUParticles2D or node is SubViewport:
 		node.add_to_group(TRACK_GROUP)
-		_visit.call_deferred(node)  # scenes often set their environment right after adding the node
+		_visit_later.call_deferred(node.get_instance_id())  # scenes often set their environment right after adding the node
+
+
+## The deferred visit goes by instance id: a node freed in the meantime (a short VFX burst) is simply
+## skipped, where a typed Node argument would fail before _visit could check it.
+func _visit_later(id: int) -> void:
+	var node := instance_from_id(id) as Node
+	if node != null:
+		_visit(node)
 
 
 func _visit(node: Node) -> void:

@@ -7,7 +7,11 @@
   Flow: host "Our campaign" → join by pasted invite → seated by name → ready → set the scene (player actions
   refused on the host) → reveal → a declaration ruled "Roll for it" (hidden DC), rolled, resolved → a group
   Perception check → one friend's line drops (the DM pilots their hero) and they reconnect to the same seat →
-  the DM closes the table.
+  day 2 (D2-SYS-66): the tall-grass clearing at the story's night with the party's tokens and exhaustion → three
+  ghouls hidden in the grass (no player's PC may receive them) → they break cover (a lightning strike, combat
+  starts) → a second wave → a group Dexterity save to break for the road that everyone sees → the fight ends
+  and the party short-rests → four days on the road to Silverstream, by day → the DM closes the table.
+  Run it in a mirror with --with=campaign so the story's sky and encounters are there (it falls back without).
 .EXAMPLE
   ./tools/dev/session_rehearsal.ps1            # run it in a private copy (tools/dev/mirror_test.sh) when others work
 #>
@@ -44,7 +48,7 @@ foreach ($who in @("Sam", "Kim", "Lee", "Ash", "Ren", "Mo")) {
 $failed = $false
 foreach ($name in $seats.Keys) {
   $p = $seats[$name]
-  if (-not $p.WaitForExit(200000)) { $p.Kill(); $failed = $true; Write-Host "$name hung" -ForegroundColor Red }
+  if (-not $p.WaitForExit(400000)) { $p.Kill(); $failed = $true; Write-Host "$name hung" -ForegroundColor Red }
   $text = (Get-Content (Join-Path $work "$name.out") -Raw) + (Get-Content (Join-Path $work "$name.err") -Raw)
   Write-Host "---- $name (exit $($p.ExitCode))"
   ($text -split "`n") | Where-Object { $_ -match "REHEARSAL|SCRIPT ERROR|leaked at exit" } | ForEach-Object { Write-Host "  $_" }

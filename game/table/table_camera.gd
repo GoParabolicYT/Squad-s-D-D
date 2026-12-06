@@ -34,7 +34,7 @@ func _ready() -> void:
 	cfg = r.value if r.ok and r.value is Dictionary else {}
 	cam = Camera3D.new()
 	cam.name = "Camera"
-	cam.fov = float(cfg.get("fov", 42.0))
+	cam.fov = CinematicView.lens_fov(cam, float(cfg.get("fov", 42.0)))
 	cam.near = 0.05
 	cam.far = 400.0
 	add_child(cam)
@@ -180,7 +180,7 @@ func _apply() -> void:
 		fov = float(t.get("fov", 32.0))
 	elif photo:
 		fov = float((cfg.get("photo", {}) as Dictionary).get("fov", 30.0))
-	cam.fov = lerpf(cam.fov, fov, 0.15)
+	cam.fov = lerpf(cam.fov, CinematicView.lens_fov(cam, fov), 0.15)
 	var b := Basis.from_euler(Vector3(deg_to_rad(_cur_pitch), deg_to_rad(_cur_yaw), 0.0), EULER_ORDER_YXZ)
 	var back := b * Vector3(0, 0, 1)
 	cam.global_transform = Transform3D(b, _cur_target + back * _cur_distance)

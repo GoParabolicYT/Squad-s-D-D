@@ -68,6 +68,17 @@ FLAT_DEFS = {"rug", "rubble", "bones", "tall_grass", "flowers", "magic_circle", 
              "bloodstain", "pit_trap", "trapdoor", "straw_pile", "bedding_pile", "loot_pile", "glow_mushrooms",
              "fishing_nets", "broken_crate", "rope_coil", "charred_beam"}
 HIGH_DEFS = {"hunting_trophy", "skull_trophy", "wall_trophy_arms", "hanging_sign"}
+# A terrain area's "kind": what the ground looks like there, for the renderers (grass, ground materials, water).
+# The rules come from the area's own cost/obscured fields, never from the kind. The table's presets (WallModule.
+# TERRAIN_KINDS) are tall_grass, undergrowth and fog; the rest are looks only:
+#   water: river (deep, flowing: swimming), stream (shallow, flowing: a ford or a wade), pond (still water: a
+#     pond, a pool, a flooded cave floor);
+#   ground: mud, path (a footpath or trodden track), road (a cart road: ruts, packed earth), ditch, rubble
+#     (rubble, ash, a collapsed ceiling).
+# Ground areas are usually cost 1 (ground(), ground_path()): they change the look, not the walk.
+WATER_KINDS = ("river", "stream", "pond")
+GROUND_KINDS = ("mud", "path", "road", "ditch", "rubble")
+TERRAIN_KINDS = ("", "tall_grass", "undergrowth", "fog") + WATER_KINDS + GROUND_KINDS
 # Door precedence when edges are drawn twice (a door cut into a wall survives a later wall over it).
 _RANK = {"wall": 0, "invisible": 0, "one_way": 1, "window": 2, "curtain": 3, "door": 4, "secret": 4}
 
@@ -523,11 +534,46 @@ class Scene:
         """A soft cool fill where daylight falls through a window (no bright radius)."""
         return self.light(x, y, bright=0, dim=dim, color=color, label=label)
 
-    def terrain_rect(self, x0, y0, x1, y1, cost=2, label="Difficult terrain"):
-        self.terrain.append({"poly": [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], "cost": cost, "label": label})
+    def terrain_rect(self, x0, y0, x1, y1, cost=2, label="Difficult terrain", kind=""):
+        return self.terrain_poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], cost, label, kind)
 
-    def terrain_poly(self, pts, cost=2, label="Difficult terrain"):
-        self.terrain.append({"poly": [list(p) for p in pts], "cost": cost, "label": label})
+    def terrain_poly(self, pts, cost=2, label="Difficult terrain", kind=""):
+        t = {"poly": [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in pts], "cost": cost, "label": label}
+        if kind:
+            assert kind in TERRAIN_KINDS, "unknown terrain kind %r (see TERRAIN_KINDS)" % kind
+            t["kind"] = kind
+        self.terrain.append(t)
+        return t
+
+    def ground(self, x0, y0, x1, y1, kind, label):
+        """A rectangle of ground that looks different (a lane, a mud patch) but walks as normal ground."""
+        return self.terrain_rect(x0, y0, x1, y1, 1, label, kind)
+
+    def ground_path(self, pts, width, kind="path", label="Footpath", cost=1):
+        """A winding track along a polyline (cell coordinates), `width` cells wide, as ONE terrain polygon
+        (few areas keep path-finding fast). Corners are mitred; points are kept on the map."""
+        assert len(pts) >= 2, "a path needs 2+ points"
+        r = width / 2.0
+        n = len(pts)
+        clamp = lambda x, y: [min(max(x, 0.0), float(self.cols)), min(max(y, 0.0), float(self.rows))]
+        left, right = [], []
+        for i in range(n):
+            dirs = []  # unit directions of the segments meeting at this point
+            for j in (i - 1, i):
+                if 0 <= j < n - 1:
+                    dx, dy = pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]
+                    ln = math.hypot(dx, dy) or 1.0
+                    dirs.append((dx / ln, dy / ln))
+            tx, ty = sum(d[0] for d in dirs), sum(d[1] for d in dirs)
+            tl = math.hypot(tx, ty) or 1.0
+            tx, ty = tx / tl, ty / tl
+            # mitre: the offset grows by 1/cos(half the bend) to keep the band `width` wide; capped at 2x
+            cos_half = max(0.5, abs(tx * dirs[0][0] + ty * dirs[0][1]))
+            k = r / cos_half
+            px, py = pts[i]
+            left.append(clamp(px - ty * k, py + tx * k))
+            right.append(clamp(px + ty * k, py - tx * k))
+        return self.terrain_poly(left + right[::-1], cost, label, kind)
 
     def token(self, name, x, y, size="medium", model="", hp=None, hidden=False, facing_deg=90.0, vision=None,
               speed=30, light=None, conditions=None, color=None, hp_visible=None, **extra):
@@ -799,6 +845,8 @@ def validate(scene: dict, name: str = "scene") -> dict:
             E.append("terrain %d: poly needs 3+ points on the map" % i)
         if "cost" in t and (not _num(t["cost"]) or not 1 <= t["cost"] <= 10):
             E.append("terrain %d: cost must be 1..10" % i)
+        if "kind" in t and t["kind"] not in TERRAIN_KINDS:
+            E.append("terrain %d: kind %r is not one of %s" % (i, t["kind"], ", ".join(k for k in TERRAIN_KINDS if k)))
     # ---- props
     uses_new, unknown = set(), set()
     for i, p in enumerate(props):

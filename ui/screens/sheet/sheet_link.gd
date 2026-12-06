@@ -45,7 +45,9 @@ func use_session(s: CharacterSession) -> void:
 	store.changed.connect(_on_changed)
 
 
-## The table's state through the Store autoload (the seat this PC has at the table).
+## The table's state through the Store autoload (the seat this PC has at the table). Rolls go to the
+## table's dice on the DM's PC (NetService.sheet_roll: TurnDesk.free_roll, with receipts, shown to the table);
+## a player's result comes back through Net.sheet_rolled.
 func use_table() -> void:
 	_drop_store()
 	if Store.seat == null:
@@ -57,6 +59,32 @@ func use_table() -> void:
 	_undo = Store.undo
 	pilot = _lobby_pilot
 	store.changed.connect(_on_changed)
+	roller = _table_roll
+	if not Net.sheet_rolled.is_connected(_on_table_rolled):
+		Net.sheet_rolled.connect(_on_table_rolled)
+
+
+## Rolls waiting for the DM's PC to answer (a player's own rolls).
+var _waiting := 0
+
+
+func _table_roll(request: Dictionary) -> Dictionary:
+	var r: Dictionary = Net.sheet_roll(request)
+	if r.is_empty():
+		return RollHook.provisional_roll(request)  # no table, or something the table's dice don't roll this way
+	if bool(r.get("pending", false)):
+		_waiting += 1
+		Bus.toast("Rolling %s on the DM's table…" % String(request.get("label", "")), Bus.INFO)
+	return r
+
+
+func _on_table_rolled(request: Dictionary, result: Dictionary) -> void:
+	if _waiting <= 0:
+		return  # the DM's own rolls come back at once from sheet_roll
+	_waiting -= 1
+	last_result = result
+	rolled.emit(request, result)
+	_announce(request, result)
 
 
 func _drop_store() -> void:
@@ -132,11 +160,31 @@ func act(request: Dictionary, intent: String = "") -> Dictionary:
 func roll(request: Dictionary, quiet: bool = false) -> Dictionary:
 	var result: Dictionary = roller.call(request) if roller.is_valid() else RollHook.provisional_roll(request)
 	last_result = result
+	if bool(result.get("pending", false)):
+		return result  # the DM's PC answers later (_on_table_rolled)
 	rolled.emit(request, result)
-	if not quiet and result.has("total"):
-		var kept: Array = result.get("kept", [])
-		var dice := ", ".join(PackedStringArray(kept.map(func(x: Variant) -> String: return str(x))))
-		var mode_txt := "" if String(request.get("mode", "normal")) == "normal" else " (%s)" % request["mode"]
-		Bus.toast("%s%s: %d   [%s → %s]%s" % [request.get("label", "Roll"), mode_txt, int(result["total"]), request.get("formula", ""), dice,
-			"  (local roll)" if bool(result.get("provisional", false)) else ""], Bus.INFO)
+	if not quiet:
+		_announce(request, result)
 	return result
+
+
+func _announce(request: Dictionary, result: Dictionary) -> void:
+	if not result.has("total"):
+		return
+	var kept: Array = result.get("kept", [])
+	var dice := ", ".join(PackedStringArray(kept.map(func(x: Variant) -> String: return str(x))))
+	var mode_txt := "" if String(request.get("mode", "normal")) == "normal" else " (%s)" % request["mode"]
+	Bus.toast("%s%s: %d   [%s → %s]%s" % [request.get("label", "Roll"), mode_txt, int(result["total"]), request.get("formula", ""), dice,
+		"  (local roll)" if bool(result.get("provisional", false)) else ""], Bus.INFO)
+
+
+## Sends a sheet edit and offers to take it back: a toast says what changed, with Undo. Use for edits a
+## person makes on purpose (not for rolls). Returns the Result.
+func edit(type: StringName, payload: Dictionary) -> Result:
+	var r := send(type, payload)
+	if r.ok:
+		var what := ""
+		if r.value is Array and not (r.value as Array).is_empty() and (r.value as Array)[0] is GameEvent:
+			what = String(((r.value as Array)[0] as GameEvent).payload.get("what", ""))
+		Bus.toast(what if not what.is_empty() else "Saved.", Bus.SUCCESS, "Undo", undo)
+	return r

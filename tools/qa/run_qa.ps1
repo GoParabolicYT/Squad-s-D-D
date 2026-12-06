@@ -42,6 +42,22 @@ function Run-Godot([string[]]$GodotArgs, [string]$file) {
 $summary = New-Object System.Collections.Generic.List[string]
 $fail = $false
 
+# Quiet windows (docs/qa/quiet_windows.json): while one is on (or about to start), no windowed Godot may start, because a window shares
+# the GPU with the performance soak and spoils its frame times. The windowed parts below (UI tour, table floating scan) are skipped then.
+function Get-QuietWindowEnd {
+  $f = Join-Path $root "docs\qa\quiet_windows.json"
+  if (-not (Test-Path $f)) { return $null }
+  try { $ws = (Get-Content $f -Raw | ConvertFrom-Json).windows } catch { return $null }
+  $now = Get-Date
+  foreach ($w in @($ws)) {
+    $a = [datetimeoffset]::Parse($w.from).LocalDateTime
+    $b = [datetimeoffset]::Parse($w.to).LocalDateTime
+    if ($now -ge $a.AddMinutes(-5) -and $now -lt $b) { return $b }
+  }
+  return $null
+}
+$quietEnd = Get-QuietWindowEnd
+
 & $Godot --headless --path $mirror --import 2>&1 | Out-Null
 
 $rc = Run-Godot @("--headless","--path","`"$mirror`"","res://tests/run_tests.tscn","--","--profile=test-qa") "tests.txt"
@@ -62,12 +78,16 @@ $l = Get-Content "$out\loadall.txt" -Raw
 $summary.Add("LOAD ALL   : " + [regex]::Match($l, "LOADALL checked.*").Value)
 if ($l -match "LOADFAIL" -or $l -notmatch "failures: 0") { $fail = $true }
 
-$env:SHOT_DIR = "$out\shots"; $env:SHOT_SIZES = $Sizes
-$rc = Run-Godot @("--path","`"$mirror`"","res://tools/qa/ui_tour.tscn","--","--profile=test-qa") "tour.txt"
-$tour = Get-Content "$out\tour.txt"
-$o = ($tour | Select-String "OFFSCREEN").Count; $x = ($tour | Select-String "TEXT_OVERFLOW|BUTTON_TEXT_CLIPPED").Count
-$summary.Add("UI TOUR    : $o off-screen, $x clipped-text findings; screenshots in $out\shots")
-if ($o -gt 0 -or $x -gt 0) { $fail = $true }
+if ($quietEnd) {
+  $summary.Add("UI TOUR    : SKIPPED (quiet window until $($quietEnd.ToString('HH:mm')), docs/qa/quiet_windows.json): run it again after the window")
+} else {
+  $env:SHOT_DIR = "$out\shots"; $env:SHOT_SIZES = $Sizes
+  $rc = Run-Godot @("--path","`"$mirror`"","res://tools/qa/ui_tour.tscn","--","--profile=test-qa") "tour.txt"
+  $tour = Get-Content "$out\tour.txt"
+  $o = ($tour | Select-String "OFFSCREEN").Count; $x = ($tour | Select-String "TEXT_OVERFLOW|BUTTON_TEXT_CLIPPED").Count
+  $summary.Add("UI TOUR    : $o off-screen, $x clipped-text findings; screenshots in $out\shots")
+  if ($o -gt 0 -or $x -gt 0) { $fail = $true }
+}
 
 # Owner rule 8 (docs/data/grounding_rules.json): nothing solid floats. Scans the menu, the showcase and the table,
 # dice-board and world demos for objects with no support; a node with meta "floats" is an allowed exception.
@@ -76,14 +96,21 @@ $env:AUDIT_TARGETS = "menu,showcase,res://game/dice/board_demo.tscn,res://world/
 $rc = Run-Godot @("--headless","--path","`"$mirror`"","res://tools/qa/floating_audit.tscn","--","--profile=test-qa") "floating.txt"
 # The table demo waits for a render (its DungeonPainter never finishes under --headless, so a headless scan sees 0 meshes),
 # so it is scanned in a window, like the UI tour above.
-$env:AUDIT_TARGETS = "res://game/table/demo/table_demo.tscn"
-$rc = Run-Godot @("--path","`"$mirror`"","--resolution","1280x720","res://tools/qa/floating_audit.tscn","--","--profile=test-qa") "floating_table.txt"
+$needScans = 5
+if ($quietEnd) {
+  Set-Content "$out\floating_table.txt" "SKIPPED: quiet window until $($quietEnd.ToString('HH:mm')) (docs/qa/quiet_windows.json)"
+  $needScans = 4   # the windowed table scan is the fifth
+} else {
+  $env:AUDIT_TARGETS = "res://game/table/demo/table_demo.tscn"
+  $rc = Run-Godot @("--path","`"$mirror`"","--resolution","1280x720","res://tools/qa/floating_audit.tscn","--","--profile=test-qa") "floating_table.txt"
+}
 $fl = @(Get-Content "$out\floating.txt") + @(Get-Content "$out\floating_table.txt")
 $nf = ($fl | Select-String "^(FLOATING|FEET) ").Count
 $ne = ($fl | Select-String "^EMPTY ").Count   # a target that built no meshes was NOT checked: that is a finding, never a pass
 $nscan = ($fl | Select-String "^AUDIT (menu|showcase|res://)").Count
-$summary.Add("FLOATING   : $nf unsupported object(s), $ne empty (unchecked) scene(s), $nscan scene(s) scanned (rule 8, docs/data/grounding_rules.json; details in floating.txt and floating_table.txt)")
-if ($nf -gt 0 -or $ne -gt 0 -or $nscan -lt 5) { $fail = $true }
+$skipNote = if ($quietEnd) { "; the windowed table scan was SKIPPED for the quiet window, so the table demo is NOT covered this run" } else { "" }
+$summary.Add("FLOATING   : $nf unsupported object(s), $ne empty (unchecked) scene(s), $nscan scene(s) scanned (rule 8, docs/data/grounding_rules.json; details in floating.txt and floating_table.txt)$skipNote")
+if ($nf -gt 0 -or $ne -gt 0 -or $nscan -lt $needScans) { $fail = $true }
 
 # Owner rule 9 (docs/data/asset_quality.json): only the highest-quality assets. Reads files only; --online asks the
 # public Poly Haven API for the largest size of each Poly Haven asset (the asset id is all that is sent).

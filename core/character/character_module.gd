@@ -11,6 +11,9 @@ extends RefCounted
 ##   "party_notes": String,                                          shared party notes
 ##   "policy": {...},                                                the DM's rules (data/policy_defaults.json)
 ##   "archive": {chr_id: [{"version", "seq", "sheet", "meta"}]}      replaced versions ("start over" keeps them)
+##   "loot": {loot_id: {"id", "name", "items": [instances + "dm_note"?], "currency", "visible", "note",
+##            "dm_note", "place": {...}}}                            loot piles and containers (D2-SYS-46);
+##                                                                   hidden ones and every dm_note reach the DM only
 ## }
 ##
 ## COMMANDS (payloads; "id" is the character id). Players may change their own characters; the DM any.
@@ -56,7 +59,38 @@ extends RefCounted
 ##   character.stash.put     {id, uid?, qty?, coins?}                    to the party stash
 ##   character.stash.take    {id, uid?, qty?, coins?}                    from the party stash
 ##   character.party_notes.set {text}
-##   character.xp.add        {id | ids, amount}
+##   character.xp.add        {id | ids, amount}                          (DM) plain XP change, no log entry
+##   character.xp.award      {characters?: [ids], amount, reason?, split?: "each" | "even", amounts?: {id: n}}
+##                                                                       DM: XP into sheet/xp and sheet/xp_log; no ids =
+##                                                                       every hero in play; "even" splits the amount
+##   character.level.grant   {characters?: [ids], n?}                    DM, milestone levelling: each may level up n
+##                                                                       times (meta/level_grants; level_up uses one)
+##   character.exhaustion.set {id | characters: [ids] | levels: {id: n}, level?, confirm_death?, source?}
+##                                                                       0-6; level 6 (death) needs confirm_death
+##   character.give          {id, to, uid?, qty?, coins?}                straight from one character to another
+##   character.loot.create   {name, items?: [{item, qty?, name?, note?, dm_note?, effects?}], coins?, visible?,
+##                            note?, dm_note?, place?, new_id?}         DM: a loot pile or container
+##   character.loot.update   {loot, changes: {name, visible, note, dm_note, place}}   DM
+##   character.loot.add      {loot, items?, coins?}                      DM: more in a pile
+##   character.loot.take    {id, loot, uid?, qty?, coins?}              a character takes from a visible pile
+##   character.loot.put     {id, loot, uid?, qty?, coins?}              a character drops something into a pile
+##   character.loot.split   {loot ("stash" = the party stash), characters?: [ids]}   DM: coins split evenly,
+##                                                                       the remainder stays
+##   character.loot.remove  {loot, to_stash?}                           DM: removes a pile (or empties it into
+##                                                                       the party stash)
+##   character.coins.pay    {characters?: [ids], coins, split?: "each" | "even"}  DM: pays coins out of nowhere
+##                                                                       (a contract reward); "even" leaves the
+##                                                                       remainder in the party stash
+##   character.override.set {id, stat, value (null clears), reason}     DM: fix any derived number ("ac",
+##                                                                       "hp_max", "save.dex", "skill.stealth",
+##                                                                       "speed", "speed.fly", "initiative"...)
+##   character.confirm      {id, paths?: [...]}                         player or DM: clears "unconfirmed" marks
+##                                                                       (no paths: all of them)
+##   character.unconfirm    {id, path, note?}                           DM: marks a value as still to confirm
+##   character.effect.add   {id, spell? | effects: [...] + key + source, duration?}   an active effect on the sheet
+##                                                                       (Mage Armor, Shield of Faith, a potion);
+##                                                                       ending concentration ends the spell's ones
+##   character.effect.remove {id, key}                                  ends them (key: the spell id)
 ##   character.level_up      {id, class, hp_mode, hp_roll?, subclass?, asi? | feat?, options?}
 ##   character.rest          {id, kind: short_rest | long_rest, hit_dice?: [{die, roll}]}
 ##   character.rest.group    {ids, kind}                                 DM: the whole party rests
@@ -120,6 +154,23 @@ const SPELL_SET := &"character.spell.set"
 const LOCK := &"character.lock.set"
 const POLICY := &"character.policy.set"
 const DECIDE := &"character.request.decide"
+const XP_AWARD := &"character.xp.award"
+const LEVEL_GRANT := &"character.level.grant"
+const EXHAUSTION := &"character.exhaustion.set"
+const GIVE := &"character.give"
+const LOOT_CREATE := &"character.loot.create"
+const LOOT_UPDATE := &"character.loot.update"
+const LOOT_ADD := &"character.loot.add"
+const LOOT_TAKE := &"character.loot.take"
+const LOOT_PUT := &"character.loot.put"
+const LOOT_SPLIT := &"character.loot.split"
+const LOOT_REMOVE := &"character.loot.remove"
+const PAY := &"character.coins.pay"
+const OVERRIDE := &"character.override.set"
+const CONFIRM := &"character.confirm"
+const UNCONFIRM := &"character.unconfirm"
+const EFFECT_ADD := &"character.effect.add"
+const EFFECT_REMOVE := &"character.effect.remove"
 
 const CREATED := &"character.sheet.created"
 const REMOVED := &"character.sheet.removed"
@@ -150,6 +201,10 @@ static func register(reg: ActionRegistry) -> void:
 		ITEM_UPDATE: _h_item_update, COINS: _h_coins, STASH_PUT: _h_stash_put, STASH_TAKE: _h_stash_take,
 		PARTY_NOTES: _h_party_notes, XP_ADD: _h_xp, LEVEL_UP: _h_level_up, REST: _h_rest, GROUP_REST: _h_group_rest,
 		SPELL_SET: _h_spell, LOCK: _h_lock, POLICY: _h_policy, DECIDE: _h_decide,
+		XP_AWARD: _h_xp_award, LEVEL_GRANT: _h_level_grant, EXHAUSTION: _h_exhaustion, GIVE: _h_give,
+		LOOT_CREATE: _h_loot_create, LOOT_UPDATE: _h_loot_update, LOOT_ADD: _h_loot_add, LOOT_TAKE: _h_loot_take,
+		LOOT_PUT: _h_loot_put, LOOT_SPLIT: _h_loot_split, LOOT_REMOVE: _h_loot_remove, PAY: _h_pay,
+		OVERRIDE: _h_override, CONFIRM: _h_confirm, UNCONFIRM: _h_unconfirm, EFFECT_ADD: _h_effect_add, EFFECT_REMOVE: _h_effect_remove,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type])
@@ -161,7 +216,7 @@ static func register(reg: ActionRegistry) -> void:
 
 static func initial(state: Dictionary) -> void:
 	state[ROOT] = {"characters": {}, "stash": {"items": [], "currency": {"cp": 0, "sp": 0, "ep": 0, "gp": 0, "pp": 0}},
-		"party_notes": "", "policy": CharacterData.policy_defaults(), "archive": {}}
+		"party_notes": "", "policy": CharacterData.policy_defaults(), "archive": {}, "loot": {}}
 
 
 # ------------------------------------------------------------------------------------------------ reading
@@ -197,6 +252,15 @@ static func policy(state: Dictionary) -> Dictionary:
 	return p
 
 
+## Where a character stands on levelling at this table (RulesAdapter.xp_progress with the table's rule and the
+## DM's milestone grants): {"xp", "level", "next_level_xp", "to_next", "progress", "ready", "levelling", "grants"...}.
+static func xp_status(state: Dictionary, id: String) -> Dictionary:
+	var rec := record(state, id)
+	if rec.is_empty():
+		return {}
+	return RulesAdapter.xp_progress(rec.get("sheet", {}), String(policy(state).get("levelling", "xp")), int(CharacterData.read(rec, "meta/level_grants", 0)))
+
+
 static func archive(state: Dictionary, id: String) -> Array:
 	return (heroes(state).get("archive", {}) as Dictionary).get(id, [])
 
@@ -214,6 +278,7 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 		_redact_record(rv as Dictionary, who, dm)
 	if not dm:
 		h["archive"] = {}
+		h["loot"] = _loot_view(h.get("loot", {}))
 	return h
 
 
@@ -236,6 +301,8 @@ static func project_event(event: Dictionary, viewer: Dictionary, state: Dictiona
 			var op: Dictionary = ov
 			if String(op.get("p", "")).begins_with("archive"):
 				op = {"p": op["p"], "from": null, "to": null}  # keeps the sequence; the archive isn't theirs to see
+			elif String(op.get("p", "")) == "loot" or String(op.get("p", "")).begins_with("loot/"):
+				op = {"p": op["p"], "from": _loot_view(op.get("from")), "to": _loot_view(op.get("to"))}
 			kept.append(op)
 		p2["ops"] = kept
 		return out
@@ -269,6 +336,29 @@ static func _may_see(privacy: String, who: String, dm: bool, owner: String, shar
 				return shared or owner.is_empty()
 			return who == owner and not owner.is_empty()
 	return true
+
+
+## What a player may see of loot: a pile ({"items"...}) or the whole "loot" map. Hidden piles become null (absent);
+## the DM's notes on piles and items are dropped.
+static func _loot_view(v: Variant) -> Variant:
+	if not (v is Dictionary):
+		return v
+	var d: Dictionary = v
+	if d.has("items") and d.has("currency"):
+		if not bool(d.get("visible", false)):
+			return null
+		var out := d.duplicate(true)
+		out.erase("dm_note")
+		for iv: Variant in out.get("items", []):
+			if iv is Dictionary:
+				(iv as Dictionary).erase("dm_note")
+		return out
+	var all := {}
+	for k: Variant in d:
+		var one: Variant = _loot_view(d[k])
+		if one != null:
+			all[k] = one
+	return all
 
 
 static func _blank(v: Variant) -> Variant:
@@ -390,11 +480,13 @@ static func _party(ops: Array, what: String) -> Dictionary:
 
 
 ## The usual ending of a handler: an outcome from CharacterOps becomes an event, or a request for the DM.
-static func _commit(state: Dictionary, cmd: Command, ctx: CommandContext, rec: Dictionary, outcome: Result) -> Result:
+## `extra`: ops that ride along without being gated (bookkeeping the rules themselves make, like using up a
+## milestone level grant).
+static func _commit(state: Dictionary, cmd: Command, ctx: CommandContext, rec: Dictionary, outcome: Result, extra: Array = []) -> Result:
 	if not outcome.ok:
 		return outcome
 	var v: Dictionary = outcome.value
-	var ops: Array = v.get("ops", [])
+	var ops: Array = (v.get("ops", []) as Array).duplicate()
 	var what := String(v.get("what", ""))
 	if ops.is_empty():
 		return Result.fail(&"no_change", what if not what.is_empty() else "Nothing changed.")
@@ -404,9 +496,9 @@ static func _commit(state: Dictionary, cmd: Command, ctx: CommandContext, rec: D
 	var id := String(rec["id"])
 	if String(gate.value) == "request":
 		var pending: Array = ((rec["meta"] as Dictionary).get("pending", []) as Array).duplicate(true)
-		pending.append({"id": cmd.id, "actor": ctx.actor, "at": ctx.now_ms, "what": what, "ops": ops})
+		pending.append({"id": cmd.id, "actor": ctx.actor, "at": ctx.now_ms, "what": what, "ops": ops + extra})
 		return Result.success([_changed(id, [CharacterData.set_op(rec, "meta/pending", pending)], "Asked the DM: " + what)])
-	return Result.success([_changed(id, ops, what)])
+	return Result.success([_changed(id, ops + extra, what)])
 
 
 static func _int(payload: Dictionary, key: String, fallback: int = 0) -> int:
@@ -560,7 +652,40 @@ static func _edit_ops(rec: Dictionary, changes: Variant, dm: bool) -> Result:
 	var problem := _check_record(sim)
 	if not problem.is_empty():
 		return Result.fail(&"bad_value", problem)
+	if not dm:
+		for op: Variant in ops:
+			var p := String((op as Dictionary)["p"])
+			for locked: String in _DM_ONLY_PATHS:
+				if p == locked or p.begins_with(locked + "/"):
+					return Result.fail(&"dm_only", "Only the DM can change %s." % CharacterData.path_label(p))
+	var cleared := _cleared_marks(sim, ops)
+	if not cleared.is_empty():
+		ops.append(cleared)
+		CharacterData.apply_ops(sim, [cleared])
 	return Result.success({"ops": ops, "sim": sim})
+
+
+## Paths only the DM changes, even on a player's own character (XP comes from the DM's awards).
+const _DM_ONLY_PATHS := ["sheet/xp", "sheet/xp_log", "meta/level_grants", "meta/level_grant_log", "sheet/overrides"]
+
+
+## The op that drops "unconfirmed" marks covered by these edits ({} when none): editing a value confirms it.
+static func _cleared_marks(rec: Dictionary, ops: Array) -> Dictionary:
+	var marks: Dictionary = CharacterData.read(rec, "meta/unconfirmed", {}) if CharacterData.read(rec, "meta/unconfirmed") is Dictionary else {}
+	if marks.is_empty():
+		return {}
+	var left := marks.duplicate()
+	for ov: Variant in ops:
+		var p := String((ov as Dictionary).get("p", ""))
+		if p == "meta/unconfirmed":
+			return {}
+		for k: Variant in marks:
+			var mark := String(k)
+			if p == mark or p.begins_with(mark + "/") or mark.begins_with(p + "/"):
+				left.erase(k)
+	if left.size() == marks.size():
+		return {}
+	return CharacterData.set_op(rec, "meta/unconfirmed", left)
 
 
 static func _h_edit(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
@@ -628,17 +753,23 @@ static func _h_reset(state: Dictionary, cmd: Command, ctx: CommandContext) -> Re
 	if not problem.is_empty():
 		return Result.fail(&"bad_record", problem)
 	CharacterData.apply_ops(fresh, CharacterOps.sync_resources(fresh, _derive(fresh)))
+	var gm: Dictionary = (given as Dictionary)["meta"] if given is Dictionary and (given as Dictionary).get("meta") is Dictionary else {}
+	if CharacterData.read(fresh, "sheet/hp/current") == null and not (CharacterData.read(fresh, "sheet/classes", []) as Array).is_empty():
+		CharacterData.write(fresh, "sheet/hp/current", CharacterOps.hp_max(_derive(fresh)))
+	# A finished sheet the DM hands over (the campaign's draft of a hero) stays ready to play.
+	var status := "approved" if String(gm.get("status", "")) == "approved" else "draft"
 	var ops: Array = [
 		CharacterData.set_op(rec, "sheet", fresh["sheet"]),
-		CharacterData.set_op(rec, "meta/status", "draft"),
+		CharacterData.set_op(rec, "meta/status", status),
 		CharacterData.set_op(rec, "meta/counters", {}),
 		CharacterData.set_op(rec, "meta/pending", []),
 		CharacterData.add_op("meta/version", 1),
 	]
-	if given is Dictionary and (given as Dictionary).get("meta") is Dictionary:
-		var gm: Dictionary = (given as Dictionary)["meta"]
-		if gm.get("appearance") is Dictionary:
-			ops.append(CharacterData.set_op(rec, "meta/appearance", gm["appearance"]))
+	if gm.get("appearance") is Dictionary:
+		ops.append(CharacterData.set_op(rec, "meta/appearance", gm["appearance"]))
+	for k: String in ["hints", "unconfirmed", "dm_notes"]:
+		if gm.has(k) and not CharacterData.same(gm[k], CharacterData.read(rec, "meta/" + k)):
+			ops.append(CharacterData.set_op(rec, "meta/" + k, gm[k]))
 	var archive_ops := _archive_ops(state, rec, cmd)
 	var name := CharacterOps.name_of(rec)
 	return Result.success([
@@ -852,7 +983,7 @@ static func _h_condition_add(state: Dictionary, cmd: Command, ctx: CommandContex
 	var t := _target(state, cmd, ctx)
 	if not t.ok:
 		return t
-	return _commit(state, cmd, ctx, t.value, CharacterOps.add_condition(t.value, String(cmd.payload.get("condition", "")), _int(cmd.payload, "level"), String(cmd.payload.get("source", ""))))
+	return _commit(state, cmd, ctx, t.value, CharacterOps.add_condition(t.value, String(cmd.payload.get("condition", "")), _int(cmd.payload, "level"), String(cmd.payload.get("source", "")), bool(cmd.payload.get("confirm_death", false))))
 
 
 static func _h_condition_remove(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
@@ -1021,7 +1152,9 @@ static func _h_stash_take(state: Dictionary, cmd: Command, ctx: CommandContext) 
 		inst["qty"] = have - take
 	else:
 		items.remove_at(idx)
-	var r := CharacterOps.add_item(rec, String(inst.get("item", "")), take, Ids.make("itm_"), String(inst.get("name", "")))
+	var moved := inst.duplicate(true)
+	moved["qty"] = take
+	var r := CharacterOps.add_instance(rec, moved, Ids.make("itm_"))
 	if not r.ok:
 		return r
 	var g2 := _stash_gate(state, ctx, rec, (r.value as Dictionary)["ops"])
@@ -1079,12 +1212,21 @@ static func _h_level_up(state: Dictionary, cmd: Command, ctx: CommandContext) ->
 		choices["hp_mode"] = "average"
 	elif rule == "roll" and String(choices.get("hp_mode", "")) != "roll":
 		return Result.fail(&"must_roll", "The DM has hit points rolled on level up: roll your hit die.")
-	if not ctx.is_dm() and String(policy(state).get("levelling", "xp")) == "xp" and String((rec["meta"] as Dictionary).get("status", "")) == "approved":
+	var levelling := String(policy(state).get("levelling", "xp"))
+	var grants := int(CharacterData.read(rec, "meta/level_grants", 0))
+	if not ctx.is_dm() and String((rec["meta"] as Dictionary).get("status", "")) == "approved":
 		var lvl := CharacterData.total_level(rec["sheet"])
-		var xp := int(CharacterData.read(rec, "sheet/xp", 0))
-		if CharacterData.level_for_xp(xp) <= lvl:
-			return Result.fail(&"not_enough_xp", "Level %d needs %d XP; %s has %d. The DM can level you up anyway." % [lvl + 1, CharacterData.xp_for_level(lvl + 1), CharacterOps.name_of(rec), xp])
-	return _commit(state, cmd, ctx, rec, LevelUp.apply(rec, choices))
+		if levelling == "milestone":
+			if grants <= 0:
+				return Result.fail(&"no_milestone", "This table levels up by milestones: the DM grants the level when the party reaches one.")
+		else:
+			var xp := int(CharacterData.read(rec, "sheet/xp", 0))
+			if CharacterData.level_for_xp(xp) <= lvl:
+				return Result.fail(&"not_enough_xp", "Level %d needs %d XP; %s has %d. The DM can level you up anyway." % [lvl + 1, CharacterData.xp_for_level(lvl + 1), CharacterOps.name_of(rec), xp])
+	var extra: Array = []
+	if grants > 0:
+		extra.append(CharacterData.add_op("meta/level_grants", -1))  # the granted level is taken
+	return _commit(state, cmd, ctx, rec, LevelUp.apply(rec, choices), extra)
 
 
 static func _h_rest(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
@@ -1193,6 +1335,8 @@ static func _h_policy(state: Dictionary, cmd: Command, ctx: CommandContext) -> R
 		var v: Variant = JsonUtil.round_trip((changes as Dictionary)[k])
 		if typeof(v) != typeof(defaults[key]) and not ((v is int or v is float) and (defaults[key] is int or defaults[key] is float)):
 			return Result.fail(&"bad_value", "The setting '%s' needs a different kind of value." % key)
+		if key == "levelling" and not String(v) in ["xp", "milestone"]:
+			return Result.fail(&"bad_value", "Levelling is either \"xp\" or \"milestone\".")
 		var op := CharacterData.set_op(heroes(state), "policy/" + key, v)
 		if not CharacterData.same(op["from"], op["to"]):
 			ops.append(op)
@@ -1227,6 +1371,604 @@ static func _h_decide(state: Dictionary, cmd: Command, ctx: CommandContext) -> R
 			return Result.fail(&"stale", "That request no longer fits: %s Decline it and ask again." % fits.message)
 		ops.append_array(found.get("ops", []))
 	return Result.success([_changed(String(rec["id"]), ops, "DM %s: %s" % ["approved" if approve else "declined", found.get("what", "a change")])])
+
+
+# ------------------------------------------------------------------------------------------------ XP, milestones, exhaustion
+
+## The characters a party-wide DM command means: the ids given, or every hero in play (approved, or linked
+## to a lobby seat). Only ids that exist.
+static func _party_ids(state: Dictionary, payload: Dictionary) -> Array[String]:
+	var given: Variant = payload.get("characters", payload.get("ids", []))
+	var out: Array[String] = []
+	if given is Array and not (given as Array).is_empty():
+		for v: Variant in given:
+			if not record(state, String(v)).is_empty() and not out.has(String(v)):
+				out.append(String(v))
+		return out
+	for r: Dictionary in characters(state):
+		if String((r["meta"] as Dictionary).get("status", "")) == "approved" or not hero_seat(r).is_empty():
+			out.append(String(r["id"]))
+	return out
+
+
+static func _h_xp_award(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM awards XP.")
+	var reason := String(cmd.payload.get("reason", "")).strip_edges()
+	var amounts: Dictionary = {}
+	var leftover := 0
+	if cmd.payload.get("amounts") is Dictionary and not (cmd.payload["amounts"] as Dictionary).is_empty():
+		for k: Variant in cmd.payload["amounts"]:
+			if not record(state, String(k)).is_empty():
+				amounts[String(k)] = int((cmd.payload["amounts"] as Dictionary)[k])
+	else:
+		var ids := _party_ids(state, cmd.payload)
+		if ids.is_empty():
+			return Result.fail(&"nobody", "There's nobody to award XP to yet.")
+		var amount := _int(cmd.payload, "amount")
+		if amount == 0:
+			return Result.fail(&"no_change", "Enter some XP, like 300.")
+		var each := amount
+		if String(cmd.payload.get("split", "each")) == "even":
+			each = int(float(amount) / ids.size())  # toward zero, so a negative correction splits the same way
+			leftover = amount - each * ids.size()
+		for id: String in ids:
+			amounts[id] = each
+	var specs: Array = []
+	var keep := int(policy(state).get("xp_log_keep", 100))
+	for id: Variant in amounts:
+		var rec := record(state, String(id))
+		var r := CharacterOps.award_xp(rec, int(amounts[id]), reason, ctx.actor, ctx.now_ms, keep)
+		if r.ok:
+			specs.append(_changed(String(id), (r.value as Dictionary)["ops"], "DM: " + String((r.value as Dictionary)["what"])))
+	if specs.is_empty():
+		return Result.fail(&"no_change", "Nobody's XP changed.")
+	if leftover != 0:
+		var last: Dictionary = specs.back()
+		(last["payload"] as Dictionary)["what"] = String((last["payload"] as Dictionary)["what"]).trim_suffix(".") + " (%d XP didn't split evenly and was left over)." % leftover
+	return Result.success(specs)
+
+
+static func _h_level_grant(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM grants levels.")
+	var n := clampi(_int(cmd.payload, "n", 1), -20, 20)
+	if n == 0:
+		return Result.fail(&"no_change", "Grant at least one level.")
+	var specs: Array = []
+	for id: String in _party_ids(state, cmd.payload):
+		var rec := record(state, id)
+		var have := int(CharacterData.read(rec, "meta/level_grants", 0))
+		var to := maxi(0, have + n)
+		if CharacterData.total_level(rec["sheet"]) >= 20 and n > 0 or to == have:
+			continue
+		var log: Array = (CharacterData.read(rec, "meta/level_grant_log", []) as Array).duplicate(true)
+		log.append({"n": to - have, "by": ctx.actor, "at": ctx.now_ms})
+		if log.size() > 50:
+			log = log.slice(log.size() - 50)
+		specs.append(_changed(id, [CharacterData.add_op("meta/level_grants", to - have), CharacterData.set_op(rec, "meta/level_grant_log", log)],
+			"DM %s %s %s (milestone): %d to take." % ["granted" if n > 0 else "took back", CharacterOps.name_of(rec), "a level" if absi(to - have) == 1 else "%d levels" % absi(to - have), to]))
+	if specs.is_empty():
+		return Result.fail(&"no_change", "Nobody to grant a level to.")
+	return Result.success(specs)
+
+
+static func _h_exhaustion(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var confirm := bool(cmd.payload.get("confirm_death", false))
+	var source := String(cmd.payload.get("source", ""))
+	if cmd.payload.has("id") and not cmd.payload.has("characters") and not cmd.payload.has("levels"):
+		var t := _target(state, cmd, ctx)
+		if not t.ok:
+			return t
+		var one := CharacterOps.set_exhaustion(t.value, _int(cmd.payload, "level"), confirm, source)
+		return _commit(state, cmd, ctx, t.value, one, _confirming(t.value, one, ctx))
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM sets the whole party's exhaustion.")
+	var levels: Dictionary = {}
+	if cmd.payload.get("levels") is Dictionary:
+		for k: Variant in cmd.payload["levels"]:
+			levels[String(k)] = int((cmd.payload["levels"] as Dictionary)[k])
+	else:
+		for id: String in _party_ids(state, cmd.payload):
+			levels[id] = _int(cmd.payload, "level")
+	var specs: Array = []
+	for id: Variant in levels:
+		var rec := record(state, String(id))
+		if rec.is_empty():
+			continue
+		var r := CharacterOps.set_exhaustion(rec, int(levels[id]), confirm, source)
+		if not r.ok:
+			if r.code == &"confirm_death":
+				return r
+			continue
+		specs.append(_changed(String(id), ((r.value as Dictionary)["ops"] as Array) + _confirming(rec, r, ctx), String((r.value as Dictionary)["what"])))
+	if specs.is_empty():
+		return Result.fail(&"no_change", "Nobody's exhaustion changed.")
+	return Result.success(specs)
+
+
+## When the DM sets a value directly, its "unconfirmed" mark goes (the DM has decided). [] or [the op].
+static func _confirming(rec: Dictionary, outcome: Result, ctx: CommandContext) -> Array:
+	if not ctx.is_dm() or not outcome.ok:
+		return []
+	var op := _cleared_marks(rec, (outcome.value as Dictionary).get("ops", []))
+	return [] if op.is_empty() else [op]
+
+
+# ------------------------------------------------------------------------------------------------ giving and loot
+
+## Coins as {denom: positive amount} from a payload value, or {} (the reason in `why`).
+static func _coins_of(v: Variant) -> Dictionary:
+	var out := {}
+	if not (v is Dictionary):
+		return out
+	for d: Variant in v:
+		var n := absi(int((v as Dictionary)[d]))
+		if n > 0 and CharacterData.coin_value(String(d)) > 0:
+			out[String(d)] = n
+	return out
+
+
+static func _negated(coins: Dictionary) -> Dictionary:
+	var out := {}
+	for d: Variant in coins:
+		out[d] = -int(coins[d])
+	return out
+
+
+static func _h_give(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var to_id := String(cmd.payload.get("to", ""))
+	var dest := record(state, to_id)
+	if dest.is_empty():
+		return Result.fail(&"no_character", "The character to give it to isn't at this table.")
+	if to_id == String(rec["id"]):
+		return Result.fail(&"same", "%s already has it." % CharacterOps.name_of(rec))
+	var coins := _coins_of(cmd.payload.get("coins", {}))
+	var out_ops: Array = []
+	var in_ops: Array = []
+	var what := ""
+	if not coins.is_empty():
+		var paid := CharacterOps.change_coins(rec, _negated(coins))
+		if not paid.ok:
+			return paid
+		var got := CharacterOps.change_coins(dest, coins)
+		if not got.ok:
+			return got
+		out_ops = (paid.value as Dictionary)["ops"]
+		in_ops = (got.value as Dictionary)["ops"]
+		what = "%s gave %s to %s." % [CharacterOps.name_of(rec), CharacterData.purse_text(coins), CharacterOps.name_of(dest)]
+	else:
+		var r := CharacterOps.remove_item(rec, String(cmd.payload.get("uid", "")), _int(cmd.payload, "qty"))
+		if not r.ok:
+			return r
+		var removed: Dictionary = (r.value as Dictionary)["removed"]
+		var add := CharacterOps.add_instance(dest, removed, Ids.make("itm_"))
+		if not add.ok:
+			return add
+		out_ops = (r.value as Dictionary)["ops"]
+		in_ops = (add.value as Dictionary)["ops"]
+		var qty := int(removed.get("qty", 1))
+		what = "%s gave %s%s to %s." % [CharacterOps.name_of(rec), ("%d × " % qty) if qty > 1 else "", CharacterOps.item_label(removed), CharacterOps.name_of(dest)]
+	for pair: Array in [[rec, out_ops], [dest, in_ops]]:
+		var g := _stash_gate(state, ctx, pair[0], pair[1])
+		if not g.ok:
+			return g
+	return Result.success([_changed(String(rec["id"]), out_ops, what), _changed(to_id, in_ops, what)])
+
+
+static func loot(state: Dictionary) -> Dictionary:
+	return heroes(state).get("loot", {}) if heroes(state).get("loot") is Dictionary else {}
+
+
+static func loot_pile(state: Dictionary, loot_id: String) -> Dictionary:
+	return loot(state).get(loot_id, {})
+
+
+## Loot items from a payload: [{uid, item, qty, name?, note?, dm_note?, effects?}] (problems in the value's "error").
+static func _loot_items(raw: Variant) -> Result:
+	var out: Array = []
+	if raw == null:
+		return Result.success(out)
+	if not (raw is Array):
+		return Result.fail(&"bad_items", "Loot items should be a list.")
+	for v: Variant in raw:
+		var d: Dictionary = {"item": String(v)} if v is String else (v as Dictionary) if v is Dictionary else {}
+		var item := String(d.get("item", "")).strip_edges()
+		var name := String(d.get("name", "")).strip_edges().left(60)
+		if item.is_empty() and name.is_empty():
+			return Result.fail(&"bad_items", "Each loot item needs an item id or a name.")
+		if item.is_empty():
+			item = "trinket"  # a named curio when the DM types only a name
+		var qty := clampi(int(d.get("qty", 1)), 1, 9999)
+		var inst := {"uid": Ids.make("itm_"), "item": item, "qty": qty}
+		if not name.is_empty():
+			inst["name"] = name
+		for k: String in ["note", "dm_note"]:
+			if not String(d.get(k, "")).strip_edges().is_empty():
+				inst[k] = String(d[k]).strip_edges().left(2000)
+		if d.get("effects") is Array and not (d["effects"] as Array).is_empty():
+			inst["effects"] = JsonUtil.round_trip(d["effects"])
+		out.append(inst)
+	return Result.success(out)
+
+
+static func _loot_op(state: Dictionary, loot_id: String, pile: Variant) -> Dictionary:
+	return CharacterData.set_op(heroes(state), "loot/" + loot_id, pile)
+
+
+static func _pile_label(pile: Dictionary) -> String:
+	return String(pile.get("name", "the loot"))
+
+
+static func _h_loot_create(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM places loot.")
+	var name := String(cmd.payload.get("name", "")).strip_edges().left(60)
+	if name.is_empty():
+		name = "Loot"
+	var items := _loot_items(cmd.payload.get("items", []))
+	if not items.ok:
+		return items
+	var id := String(cmd.payload.get("new_id", ""))
+	if id.is_empty() or not Ids.is_valid(id, "loot_") or not loot_pile(state, id).is_empty():
+		id = Ids.make("loot_")
+	var purse := {"cp": 0, "sp": 0, "ep": 0, "gp": 0, "pp": 0}
+	purse.merge(_coins_of(cmd.payload.get("coins", {})), true)
+	var pile := {"id": id, "name": name, "items": items.value, "currency": purse, "visible": bool(cmd.payload.get("visible", false)),
+		"note": String(cmd.payload.get("note", "")).left(2000), "dm_note": String(cmd.payload.get("dm_note", "")).left(4000),
+		"place": JsonUtil.round_trip(cmd.payload.get("place", {})) if cmd.payload.get("place") is Dictionary else {}}
+	return Result.success([_party([_loot_op(state, id, pile)], "DM placed %s%s" % [name, "" if pile["visible"] else " (hidden)"])])
+
+
+static func _h_loot_update(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM changes loot piles.")
+	var lid := String(cmd.payload.get("loot", ""))
+	var pile := loot_pile(state, lid).duplicate(true)
+	if pile.is_empty():
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var changes: Dictionary = cmd.payload.get("changes", {}) if cmd.payload.get("changes") is Dictionary else {}
+	for k: Variant in changes:
+		match String(k):
+			"name":
+				pile["name"] = String(changes[k]).strip_edges().left(60)
+			"visible":
+				pile["visible"] = bool(changes[k])
+			"note":
+				pile["note"] = String(changes[k]).left(2000)
+			"dm_note":
+				pile["dm_note"] = String(changes[k]).left(4000)
+			"place":
+				pile["place"] = JsonUtil.round_trip(changes[k]) if changes[k] is Dictionary else {}
+			_:
+				return Result.fail(&"bad_field", "Loot piles can't change '%s'." % k)
+	if CharacterData.same(pile, loot_pile(state, lid)):
+		return Result.fail(&"no_change", "Nothing to change.")
+	var what := "DM updated %s" % _pile_label(pile)
+	if changes.has("visible"):
+		what = "DM %s %s" % ["revealed" if bool(pile["visible"]) else "hid", _pile_label(pile)]
+	return Result.success([_party([_loot_op(state, lid, pile)], what)])
+
+
+static func _h_loot_add(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM adds loot.")
+	var lid := String(cmd.payload.get("loot", ""))
+	var pile := loot_pile(state, lid).duplicate(true)
+	if pile.is_empty():
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var items := _loot_items(cmd.payload.get("items", []))
+	if not items.ok:
+		return items
+	var coins := _coins_of(cmd.payload.get("coins", {}))
+	if (items.value as Array).is_empty() and coins.is_empty():
+		return Result.fail(&"no_change", "Add items or coins.")
+	(pile["items"] as Array).append_array(items.value)
+	for d: Variant in coins:
+		(pile["currency"] as Dictionary)[d] = int((pile["currency"] as Dictionary).get(d, 0)) + int(coins[d])
+	return Result.success([_party([_loot_op(state, lid, pile)], "DM added to %s" % _pile_label(pile))])
+
+
+## A character takes items or coins from a pile. Players only from piles the DM has revealed. A DM note on a
+## taken item moves to the character's DM notes, so a clue stays secret until it's understood.
+static func _h_loot_take(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var lid := String(cmd.payload.get("loot", ""))
+	var pile := loot_pile(state, lid).duplicate(true)
+	if pile.is_empty() or (not ctx.is_dm() and not bool(pile.get("visible", false))):
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var coins := _coins_of(cmd.payload.get("coins", {}))
+	var who := CharacterOps.name_of(rec)
+	if not coins.is_empty():
+		var purse: Dictionary = (pile["currency"] as Dictionary).duplicate()
+		for d: Variant in coins:
+			if int(purse.get(d, 0)) < int(coins[d]):
+				return Result.fail(&"not_enough", "%s only holds %s." % [_pile_label(pile), CharacterData.purse_text(purse)])
+			purse[d] = int(purse.get(d, 0)) - int(coins[d])
+		pile["currency"] = purse
+		var got := CharacterOps.change_coins(rec, coins)
+		if not got.ok:
+			return got
+		var g := _stash_gate(state, ctx, rec, (got.value as Dictionary)["ops"])
+		if not g.ok:
+			return g
+		var what := "%s took %s from %s." % [who, CharacterData.purse_text(coins), _pile_label(pile)]
+		return Result.success([_party([_loot_op(state, lid, pile)], what), _changed(String(rec["id"]), (got.value as Dictionary)["ops"], what)])
+	var uid := String(cmd.payload.get("uid", ""))
+	var items: Array = pile["items"]
+	var idx := -1
+	for i in range(items.size()):
+		if String((items[i] as Dictionary).get("uid", "")) == uid:
+			idx = i
+	if idx < 0:
+		return Result.fail(&"no_item", "That isn't in %s any more." % _pile_label(pile))
+	var inst: Dictionary = items[idx]
+	var have := int(inst.get("qty", 1))
+	var take := clampi(_int(cmd.payload, "qty", have) if _int(cmd.payload, "qty", have) > 0 else have, 1, have)
+	var moved := inst.duplicate(true)
+	moved["qty"] = take
+	var secret := String(moved.get("dm_note", ""))
+	moved.erase("dm_note")
+	moved.erase("uid")
+	if take < have:
+		inst["qty"] = have - take
+	else:
+		items.remove_at(idx)
+	var add := CharacterOps.add_instance(rec, moved, Ids.make("itm_"))
+	if not add.ok:
+		return add
+	var ops: Array = (add.value as Dictionary)["ops"]
+	var g2 := _stash_gate(state, ctx, rec, ops)
+	if not g2.ok:
+		return g2
+	if not secret.is_empty():
+		var notes := String(CharacterData.read(rec, "meta/dm_notes", ""))
+		var line := "[%s, from %s] %s" % [CharacterOps.item_label(moved), _pile_label(pile), secret]
+		ops = ops + [CharacterData.set_op(rec, "meta/dm_notes", (notes + "\n" + line).strip_edges() if not notes.is_empty() else line)]
+	var what2 := "%s took %s%s from %s." % [who, ("%d × " % take) if take > 1 else "", CharacterOps.item_label(moved), _pile_label(pile)]
+	return Result.success([_party([_loot_op(state, lid, pile)], what2), _changed(String(rec["id"]), ops, what2)])
+
+
+static func _h_loot_put(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var lid := String(cmd.payload.get("loot", ""))
+	var pile := loot_pile(state, lid).duplicate(true)
+	if pile.is_empty() or (not ctx.is_dm() and not bool(pile.get("visible", false))):
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var coins := _coins_of(cmd.payload.get("coins", {}))
+	var who := CharacterOps.name_of(rec)
+	var ops: Array = []
+	var what := ""
+	if not coins.is_empty():
+		var paid := CharacterOps.change_coins(rec, _negated(coins))
+		if not paid.ok:
+			return paid
+		ops = (paid.value as Dictionary)["ops"]
+		for d: Variant in coins:
+			(pile["currency"] as Dictionary)[d] = int((pile["currency"] as Dictionary).get(d, 0)) + int(coins[d])
+		what = "%s left %s in %s." % [who, CharacterData.purse_text(coins), _pile_label(pile)]
+	else:
+		var r := CharacterOps.remove_item(rec, String(cmd.payload.get("uid", "")), _int(cmd.payload, "qty"))
+		if not r.ok:
+			return r
+		ops = (r.value as Dictionary)["ops"]
+		var removed: Dictionary = (r.value as Dictionary)["removed"]
+		removed["uid"] = Ids.make("itm_")
+		(pile["items"] as Array).append(removed)
+		what = "%s left %s in %s." % [who, CharacterOps.item_label(removed), _pile_label(pile)]
+	var g := _stash_gate(state, ctx, rec, ops)
+	if not g.ok:
+		return g
+	return Result.success([_changed(String(rec["id"]), ops, what), _party([_loot_op(state, lid, pile)], what)])
+
+
+## Splits the coins of a pile (or the party stash) evenly between characters; what doesn't divide stays.
+static func _h_loot_split(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM splits the loot.")
+	var lid := String(cmd.payload.get("loot", "stash"))
+	var path := "stash/currency" if lid == "stash" else "loot/%s/currency" % lid
+	var src: Variant = CharacterData.read(heroes(state), path)
+	if not (src is Dictionary):
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var ids := _party_ids(state, cmd.payload)
+	if ids.is_empty():
+		return Result.fail(&"nobody", "Nobody to share it with.")
+	var share := {}
+	var rest := {}
+	for d: Variant in CharacterData.coin_order():
+		var n := int((src as Dictionary).get(d, 0))
+		share[d] = floori(float(n) / ids.size())
+		rest[d] = n - int(share[d]) * ids.size()
+	var each := _coins_of(share)
+	if each.is_empty():
+		return Result.fail(&"no_change", "There aren't enough coins to share between %d." % ids.size())
+	var label := "the party stash" if lid == "stash" else _pile_label(loot_pile(state, lid))
+	var what := "DM split %s: %s each for %d, %s left over." % [label, CharacterData.purse_text(each), ids.size(), CharacterData.purse_text(rest)]
+	var specs: Array = [_party([CharacterData.set_op(heroes(state), path, rest)], what)]
+	for id: String in ids:
+		var got := CharacterOps.change_coins(record(state, id), each)
+		if got.ok:
+			specs.append(_changed(id, (got.value as Dictionary)["ops"], what))
+	return Result.success(specs)
+
+
+static func _h_loot_remove(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM removes loot.")
+	var lid := String(cmd.payload.get("loot", ""))
+	var pile := loot_pile(state, lid)
+	if pile.is_empty():
+		return Result.fail(&"no_loot", "That loot isn't there any more.")
+	var ops: Array = [_loot_op(state, lid, null)]
+	var what := "DM removed %s" % _pile_label(pile)
+	if bool(cmd.payload.get("to_stash", false)):
+		var h := heroes(state)
+		var items: Array = ((h.get("stash", {}) as Dictionary).get("items", []) as Array).duplicate(true)
+		for iv: Variant in pile.get("items", []):
+			var inst: Dictionary = (iv as Dictionary).duplicate(true)
+			inst.erase("dm_note")
+			inst["from"] = lid
+			items.append(inst)
+		ops.append(CharacterData.set_op(h, "stash/items", items))
+		var purse: Dictionary = ((h.get("stash", {}) as Dictionary).get("currency", {}) as Dictionary).duplicate()
+		for d: Variant in pile.get("currency", {}):
+			purse[d] = int(purse.get(d, 0)) + int((pile["currency"] as Dictionary)[d])
+		ops.append(CharacterData.set_op(h, "stash/currency", purse))
+		what = "DM moved %s into the party stash" % _pile_label(pile)
+	return Result.success([_party(ops, what)])
+
+
+## The DM pays coins to characters (a contract reward): each gets `coins`, or with split "even" they share
+## it and the remainder goes to the party stash.
+static func _h_pay(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM pays the party.")
+	var coins := _coins_of(cmd.payload.get("coins", {}))
+	if coins.is_empty():
+		return Result.fail(&"no_change", "Enter an amount, like {\"gp\": 50}.")
+	var ids := _party_ids(state, cmd.payload)
+	if ids.is_empty():
+		return Result.fail(&"nobody", "Nobody to pay.")
+	var each := coins.duplicate()
+	var rest := {}
+	if String(cmd.payload.get("split", "each")) == "even":
+		for d: Variant in coins:
+			each[d] = floori(float(coins[d]) / ids.size())
+			rest[d] = int(coins[d]) - int(each[d]) * ids.size()
+	var share := _coins_of(each)
+	var left := _coins_of(rest)
+	var specs: Array = []
+	var what := "DM paid %s each to %d character%s" % [CharacterData.purse_text(share), ids.size(), "" if ids.size() == 1 else "s"]
+	if not left.is_empty():
+		what += " (%s to the party stash)" % CharacterData.purse_text(left)
+	if not share.is_empty():
+		for id: String in ids:
+			var got := CharacterOps.change_coins(record(state, id), share)
+			if got.ok:
+				specs.append(_changed(id, (got.value as Dictionary)["ops"], what + "."))
+	if not left.is_empty():
+		var put := CharacterOps.change_coins(heroes(state), left, "stash/currency", "The party stash")
+		if put.ok:
+			specs.append(_party((put.value as Dictionary)["ops"], what))
+	if specs.is_empty():
+		return Result.fail(&"no_change", "That's too little to share.")
+	return Result.success(specs)
+
+
+# ------------------------------------------------------------------------------------------------ overrides and confirmations
+
+static func _h_override(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM overrides a number.")
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var stat := String(cmd.payload.get("stat", "")).strip_edges()
+	if stat.is_empty() or stat.length() > 40 or stat.contains("/") or not stat.replace(".", "_").is_valid_ascii_identifier():
+		return Result.fail(&"bad_stat", "Name the number to override, like ac, hp_max, speed, save.dex or skill.stealth.")
+	var path := "sheet/overrides/" + stat
+	var value: Variant = cmd.payload.get("value")
+	var reason := String(cmd.payload.get("reason", "")).strip_edges().left(120)
+	var to: Variant = null
+	if value != null:
+		if not (value is int or value is float or (value is String and (value as String).is_valid_int())):
+			return Result.fail(&"bad_value", "An override is a whole number.")
+		to = {"value": int(value), "reason": reason if not reason.is_empty() else "DM", "by": ctx.actor}
+	var op := CharacterData.set_op(rec, path, to)
+	if CharacterData.same(op["from"], op["to"]):
+		return Result.fail(&"no_change", "Nothing to change.")
+	var what := "DM set %s's %s to %d%s." % [CharacterOps.name_of(rec), stat, int(value), (" (%s)" % reason) if not reason.is_empty() else ""] if to != null else "DM cleared the override on %s's %s." % [CharacterOps.name_of(rec), stat]
+	return Result.success([_changed(String(rec["id"]), [op], what)])
+
+
+static func _h_confirm(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var marks: Dictionary = CharacterData.read(rec, "meta/unconfirmed", {}) if CharacterData.read(rec, "meta/unconfirmed") is Dictionary else {}
+	if marks.is_empty():
+		return Result.fail(&"no_change", "Nothing on %s's sheet is waiting to be confirmed." % CharacterOps.name_of(rec))
+	var paths: Array = cmd.payload.get("paths", []) if cmd.payload.get("paths") is Array else []
+	var left := {}
+	var done: Array[String] = []
+	for k: Variant in marks:
+		if paths.is_empty() or paths.has(String(k)):
+			done.append(CharacterData.path_label(String(k)))
+		else:
+			left[k] = marks[k]
+	if left.size() == marks.size():
+		return Result.fail(&"no_change", "Those values aren't marked as unconfirmed.")
+	var what := "%s confirmed %s." % [CharacterOps.name_of(rec), "the whole sheet" if left.is_empty() else ", ".join(done)]
+	return _commit(state, cmd, ctx, rec, CharacterOps.done([CharacterData.set_op(rec, "meta/unconfirmed", left)], what))
+
+
+## The name to show for an actor id at this table, "" when unknown: "dm" is "DM"; a seated player's name comes
+## from the session roster (state.session.roster, filled from the lobby's seats). For the XP log and the audit trail.
+static func actor_name(state: Dictionary, actor: String) -> String:
+	if actor.is_empty():
+		return ""
+	if actor == "dm":
+		return "DM"
+	var session: Variant = state.get("session")
+	if session is Dictionary:
+		var roster: Variant = (session as Dictionary).get("roster")
+		if roster is Dictionary and (roster as Dictionary).get(actor) is Dictionary:
+			return String(((roster as Dictionary)[actor] as Dictionary).get("name", ""))
+	return ""
+
+
+static func _h_effect_add(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var effects: Array = cmd.payload.get("effects", []) if cmd.payload.get("effects") is Array else []
+	var key := String(cmd.payload.get("key", ""))
+	var source := String(cmd.payload.get("source", ""))
+	var spell := String(cmd.payload.get("spell", ""))
+	if not spell.is_empty():
+		var entry := RulesAdapter.entry("spell", spell)
+		if entry.is_empty():
+			return Result.fail(&"unknown", "There's no spell '%s' in the loaded content." % spell)
+		effects = entry.get("effects", []) if entry.get("effects") is Array else []
+		key = spell
+		source = String(entry.get("name", spell))
+	var duration: Dictionary = cmd.payload.get("duration", {}) if cmd.payload.get("duration") is Dictionary else {}
+	return _commit(state, cmd, ctx, t.value, CharacterOps.add_effects(t.value, effects, key, source, duration))
+
+
+static func _h_effect_remove(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	return _commit(state, cmd, ctx, t.value, CharacterOps.remove_effects(t.value, String(cmd.payload.get("key", cmd.payload.get("spell", "")))))
+
+
+static func _h_unconfirm(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
+	if not ctx.is_dm():
+		return Result.fail(&"dm_only", "Only the DM marks values to confirm.")
+	var t := _target(state, cmd, ctx)
+	if not t.ok:
+		return t
+	var rec: Dictionary = t.value
+	var path := String(cmd.payload.get("path", "")).strip_edges().trim_prefix("/")
+	if not (path.begins_with("sheet/") or path.begins_with("meta/")) or path.contains(".."):
+		return Result.fail(&"bad_path", "'%s' isn't part of a character." % path)
+	var marks: Dictionary = (CharacterData.read(rec, "meta/unconfirmed", {}) as Dictionary).duplicate() if CharacterData.read(rec, "meta/unconfirmed") is Dictionary else {}
+	marks[path] = String(cmd.payload.get("note", "to confirm with the player")).left(300)
+	return Result.success([_changed(String(rec["id"]), [CharacterData.set_op(rec, "meta/unconfirmed", marks)], "DM marked %s's %s to confirm." % [CharacterOps.name_of(rec), CharacterData.path_label(path)])])
 
 
 # ------------------------------------------------------------------------------------------------ events

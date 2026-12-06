@@ -220,7 +220,7 @@ func _places() -> void:
 		var at: Vector2 = p[0]
 		_sheet(Vector3(at.x, TOP_Y, at.y), float(p[1]))
 		_pencil(pencils[i], Vector3(at.x + 0.12, TOP_Y + 0.0012, at.y + 0.02), float(p[1]) + 70.0)
-		var mug := CabinTable.make_mug(scene, kit, i % 3, 0.55 + 0.2 * i)
+		var mug := CabinTable.make_mug(scene, kit, i % 3, 0.72 + 0.15 * i)
 		var mat: Vector2 = p[2]
 		mug.position = Vector3(mat.x, TOP_Y, mat.y)
 		mug.rotation.y = _rng.randf_range(0.0, TAU)
@@ -232,8 +232,14 @@ func _places() -> void:
 		place_die("d20", dset, _rng.randi_range(8, 19), Vector3(dat.x, TOP_Y, dat.y), _rng.randf() * TAU)
 		place_die("d6", dset, _rng.randi_range(1, 6), Vector3(dat.x + 0.05, TOP_Y, dat.y + 0.03), _rng.randf() * TAU)
 		i += 1
+	# The player's dice, resting in the box after a roll.
+	var mine := DiceSet.player_default(0)
+	var felt := BOARD_AT
+	place_die("d20", mine, 17, felt + Vector3(-0.07, 0.0, 0.05), 0.5)
+	place_die("d10", mine, 8, felt + Vector3(0.04, 0.0, 0.0), 2.1)
+	place_die("d6", mine, 5, felt + Vector3(-0.01, 0.0, 0.1), 1.0)
 	# The player's own cup, by the dice box.
-	var own := CabinTable.make_mug(scene, kit, 2, 0.7)
+	var own := CabinTable.make_mug(scene, kit, 2, 0.85)
 	own.position = Vector3(1.38, TOP_Y, 0.06)
 	own.rotation.y = 2.2
 	root.add_child(own)
@@ -299,7 +305,7 @@ func _dm_corner() -> void:
 	var dm := DiceSet.dm_default()
 	place_die("d20", dm, 20, Vector3(-0.73, TOP_Y, -0.72), 0.6)
 	place_die("d12", dm, 11, Vector3(-0.78, TOP_Y, -0.62), 1.7)
-	var mug := CabinTable.make_mug(scene, kit, 1, 0.3)
+	var mug := CabinTable.make_mug(scene, kit, 1, 0.6)
 	mug.position = Vector3(-0.8, TOP_Y, -0.2)
 	root.add_child(mug)
 	CabinKit.rest_on(mug, scene.room, TOP_Y)
@@ -309,7 +315,9 @@ func _dm_corner() -> void:
 ## Chairs pulled out at each seat, at easy angles, as if everyone just stood up for more coffee.
 func _chairs() -> void:
 	# [x, z, facing yaw (degrees, 0 = toward -z), pull-out (metres)]
-	var seats: Array[Array] = [[0.86, 0.3, 0.0, 0.35], [-0.15, 0.3, 8.0, 0.22], [-0.15, -1.5, 176.0, 0.28], [0.95, -1.5, 190.0, 0.4],
+	# (The player's own seat, at the dice box, has no chair: the camera sits there.)
+	# (Nor the near side's: its friend is up making coffee, and the room view looks across the open side.)
+	var seats: Array[Array] = [[-0.15, -1.5, 176.0, 0.28], [0.95, -1.5, 190.0, 0.4],
 		[-1.0, -0.6, -90.0, 0.3]]
 	for s: Array in seats:
 		var yaw := float(s[2])

@@ -87,8 +87,12 @@ func test_a_door_onto_another_places_street_joins_up_once_both_are_loaded() -> v
 			"maps": [{"floor": "ground", "file": "hut__ground.scene.json"}],
 			"portals": [{"id": "front", "kind": "door", "from": {"map": "hut__ground", "at": [2.5, 5.5]},
 				"to": {"map": "lane__street", "place_id": "village", "at": [3.5, 1.5]}}]},
-		{"id": "lane", "name": "The Village", "kind": "village", "place_id": "village",
-			"maps": [{"floor": "street", "file": "lane__street.scene.json"}], "portals": []}]})
+		{"id": "lane", "name": "The Village (DM: the cult runs it)", "kind": "village", "place_id": "village",
+			"loading": {"title": "The Village", "subtitle": "Smoke from every chimney.", "art_tags": ["night"],
+				"tips": [{"text": "Walk up to a door to go inside.", "example": "'We go into the hut.'"}]},
+			"ambience": "town", "music": "town",
+			"maps": [{"floor": "street", "file": "lane__street.scene.json",
+				"emitters": [{"at": [6.5, 4.5], "sound": "amb.river", "radius": 40, "label": "The brook"}]}], "portals": []}]})
 	var s := Interiors.store_with_interiors()
 	assert_eq(_build(s, (InteriorPack.load_dir(DIR, ["hut"]).value as Dictionary)["commands"]), 0, "the hut alone loads")
 	var front: Dictionary = InteriorModule.portals(s.state)["hut__front"]
@@ -99,7 +103,21 @@ func test_a_door_onto_another_places_street_joins_up_once_both_are_loaded() -> v
 	assert_eq(_build(s, (later.value as Dictionary)["commands"]), 0, "loading the street later is accepted")
 	front = InteriorModule.portals(s.state)["hut__front"]
 	assert_eq(String((front["b"] as Dictionary)["space"]), "lane__street", "and joins the hut's door to it")
-	assert_eq(String((InteriorModule.spaces(s.state)["lane__street"] as Dictionary)["kind"]), "village")
+	var lane: Dictionary = InteriorModule.spaces(s.state)["lane__street"]
+	assert_eq(String(lane["kind"]), "village")
+	assert_eq(String(lane["name"]), "The Village", "players see the loading title, never the DM's own name for a place")
+	assert_eq(String(lane["subtitle"]), "Smoke from every chimney.")
+	assert_has(lane["art_tags"], "night")
+	var dest := SpaceDirector.destination(s.state, "lane__street", "ayla", false)
+	assert_eq((dest["tips"] as Array).size(), 1, "the place's own tips reach the loading screen")
+	assert_eq(String(((dest["tips"] as Array)[0] as Dictionary)["example"]), "'We go into the hut.'")
+	assert_has(dest["tips_tags"], "travel")
+	var sound := SpaceDirector.sound_for(s.state, "lane__street")
+	assert_eq(String(sound["ambience"]), "town", "the street sounds like a town")
+	assert_eq(String(sound["music"]), "town")
+	assert_eq((sound["emitters"] as Array).size(), 1, "with a point sound where the brook runs")
+	assert_eq(String(((sound["emitters"] as Array)[0] as Dictionary)["sound"]), "amb.river")
+	assert_eq(String(SpaceDirector.sound_for(s.state, "hut__ground")["ambience"]), "", "a place without its own sound leaves the current one alone")
 	assert_ok(Kit.run(s, InteriorModule.PLACE, {"heroes": ["ayla"], "space": "hut__ground", "at": [2.5, 4.5]}))
 	assert_ok(Kit.run(s, InteriorModule.USE, {"portal": "hut__front", "heroes": ["ayla"]}))
 	assert_eq(String(InteriorModule.location(s.state, "ayla")["space"]), "lane__street", "out of the door onto the lane")
@@ -122,6 +140,8 @@ func test_the_campaign_pack_on_this_pc_builds_cleanly() -> void:
 	for mid: String in v["maps"]:
 		var m := TableData.map_of(s.state, mid)
 		assert_false(m.is_empty(), "%s was built" % mid)
+	var stuck := InteriorModule.spaces_without_exit(s.state)
+	assert_true(stuck.is_empty(), "every place in the pack has a visible way out: %s" % ", ".join(PackedStringArray(stuck)))
 
 
 func test_each_interior_gets_floor_and_wall_materials_by_kind_and_floor() -> void:

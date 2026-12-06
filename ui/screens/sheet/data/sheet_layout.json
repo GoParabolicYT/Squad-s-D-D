@@ -1,30 +1,134 @@
 {
-  "about": "The character sheet's layout (Phase 5.2): tabs in order, what the in-play HUD shows, and the damage types offered first. SheetView reads this; progressive disclosure means Main holds the essentials and everything else is one click away.",
+  "about": "The character sheet's layout: tabs in order (Overview fits one screen at 1366x768; everything else is one click away), the short titles a side panel uses, what the in-play HUD shows, and the damage types offered first. SheetView reads this.",
   "tabs": [
-    {"id": "main", "title": "Main", "hint": "Abilities, saves, skills, hit points and conditions. Click any number to roll it."},
-    {"id": "actions", "title": "Actions", "hint": "Attacks, standard actions and class features with limited uses."},
-    {"id": "spells", "title": "Spells", "hint": "Slots, prepared spells and concentration."},
-    {"id": "inventory", "title": "Inventory", "hint": "Items, containers, attunement, coins and the party stash."},
-    {"id": "features", "title": "Features", "hint": "Race traits, class features, background and proficiencies."},
-    {"id": "bio", "title": "Bio", "hint": "Personality, ideals, bonds, flaws, appearance and backstory."},
-    {"id": "notes", "title": "Notes", "hint": "Your private notes, the party's shared notes, and the history of every change."}
+    {
+      "id": "overview",
+      "title": "Overview",
+      "short": "Overview",
+      "hint": "Abilities, saves, skills, senses, conditions and exhaustion, resources. Click any number to roll it; hover to see where it comes from."
+    },
+    {
+      "id": "combat",
+      "title": "Combat",
+      "short": "Combat",
+      "hint": "Attacks with their to-hit and damage, hit points, armour class, death saves, hit dice and actions."
+    },
+    {
+      "id": "spells",
+      "title": "Spells",
+      "short": "Spells",
+      "hint": "Spellcasting ability, save DC and attack, slots to check off, and every spell with its description."
+    },
+    {
+      "id": "inventory",
+      "title": "Inventory",
+      "short": "Items",
+      "hint": "Items, weight and encumbrance, attunement (3 at most), coins and the party stash."
+    },
+    {
+      "id": "features",
+      "title": "Features",
+      "short": "Features",
+      "hint": "Class features, race traits, background, feats, proficiencies and languages."
+    },
+    {
+      "id": "notes",
+      "title": "Notes",
+      "short": "Notes",
+      "hint": "Details and personality, your private notes, the party's shared notes and the history of every change."
+    },
+    {
+      "id": "xp",
+      "title": "XP & Level",
+      "short": "XP",
+      "hint": "Experience points, the next level, the DM's awards and levelling up."
+    }
   ],
-  "compact_tabs": ["main", "inventory", "spells"],
-  "hud": {"quick_rolls": ["initiative", "skill.perception", "save.dex", "attack.0"]},
-  "damage_types": ["slashing", "piercing", "bludgeoning", "fire", "cold", "lightning", "thunder", "acid", "poison", "necrotic", "radiant", "force", "psychic"],
+  "compact_tabs": [
+    "overview",
+    "combat",
+    "spells",
+    "inventory",
+    "features",
+    "notes",
+    "xp"
+  ],
+  "hud": {
+    "quick_rolls": [
+      "initiative",
+      "skill.perception",
+      "save.dex",
+      "attack.0"
+    ]
+  },
+  "damage_types": [
+    "slashing",
+    "piercing",
+    "bludgeoning",
+    "fire",
+    "cold",
+    "lightning",
+    "thunder",
+    "acid",
+    "poison",
+    "necrotic",
+    "radiant",
+    "force",
+    "psychic"
+  ],
   "bio_fields": [
-    {"path": "sheet/details/personality_traits", "label": "Personality traits", "lines": 2},
-    {"path": "sheet/details/ideals", "label": "Ideals", "lines": 2},
-    {"path": "sheet/details/bonds", "label": "Bonds", "lines": 2},
-    {"path": "sheet/details/flaws", "label": "Flaws", "lines": 2},
-    {"path": "sheet/details/appearance", "label": "Appearance", "lines": 3},
-    {"path": "meta/bio/allies", "label": "Allies and organizations", "lines": 2},
-    {"path": "sheet/details/backstory", "label": "Backstory", "lines": 8}
+    {
+      "path": "sheet/details/personality_traits",
+      "label": "Personality traits",
+      "lines": 2
+    },
+    {
+      "path": "sheet/details/ideals",
+      "label": "Ideals",
+      "lines": 2
+    },
+    {
+      "path": "sheet/details/bonds",
+      "label": "Bonds",
+      "lines": 2
+    },
+    {
+      "path": "sheet/details/flaws",
+      "label": "Flaws",
+      "lines": 2
+    },
+    {
+      "path": "sheet/details/appearance",
+      "label": "Appearance",
+      "lines": 3
+    },
+    {
+      "path": "meta/bio/allies",
+      "label": "Allies and organizations",
+      "lines": 2
+    },
+    {
+      "path": "sheet/details/backstory",
+      "label": "Backstory",
+      "lines": 8
+    }
   ],
   "detail_fields": [
-    {"path": "sheet/details/alignment", "label": "Alignment"},
-    {"path": "sheet/details/age", "label": "Age"},
-    {"path": "sheet/details/height", "label": "Height"},
-    {"path": "sheet/details/weight", "label": "Weight"}
+    {
+      "path": "sheet/details/alignment",
+      "label": "Alignment"
+    },
+    {
+      "path": "sheet/details/age",
+      "label": "Age"
+    },
+    {
+      "path": "sheet/details/height",
+      "label": "Height"
+    },
+    {
+      "path": "sheet/details/weight",
+      "label": "Weight"
+    }
   ]
 }

@@ -12,6 +12,7 @@ uniform vec3 cloud_shade : source_color = vec3(0.62, 0.68, 0.82);
 uniform float cloud_cover = 0.5;
 uniform float sun_size = 0.9996;
 uniform vec2 cloud_offset = vec2(0.0);
+uniform float night = 0.0;  // WorldAtmosphere.set_night: 1 shows the stars
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -47,6 +48,11 @@ void sky() {
 	col += LIGHT0_COLOR * pow(sd, 400.0) * 0.6;
 	if (!AT_CUBEMAP_PASS) {
 		col += LIGHT0_COLOR * smoothstep(sun_size, sun_size + 0.0003, sd) * 6.0;
+	}
+	if (up > 0.0 && night > 0.0) {
+		vec2 sp = floor(d.xz / (up + 0.35) * 420.0);
+		float star = step(0.9975, hash(sp)) * (0.5 + 0.5 * hash(sp + 7.3));
+		col += vec3(0.85, 0.9, 1.0) * star * night * smoothstep(0.02, 0.2, up) * 1.6;
 	}
 	if (up > 0.0) {
 		vec2 cp = d.xz / (up + 0.12) * 1.6 + cloud_offset;

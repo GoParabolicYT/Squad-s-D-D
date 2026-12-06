@@ -20,11 +20,11 @@ const ROLES: Array[String] = ["impact", "area", "ground", "linger", "ambient", "
 const LAYER_TYPES: Array[String] = ["particles", "ring", "decal", "shell", "distort", "bolt", "tendrils", "shafts",
 	"flash", "arc", "beam", "thrust", "weapon", "whiff", "dissolve", "materialize", "blink", "screen_flash", "blast"]
 const SHAPES: Dictionary = {"glow": 0, "spark": 1, "flame": 2, "smoke": 3, "star": 4, "ring": 5, "droplet": 6,
-	"flake": 7, "hex": 8, "shard": 9, "wisp": 10, "chunk": 11, "crystal": 12, "bubble": 13}
+	"flake": 7, "hex": 8, "shard": 9, "wisp": 10, "chunk": 11, "crystal": 12, "bubble": 13, "leaf": 14, "blade": 15, "streak": 16}
 const BILLBOARDS: Dictionary = {"cam": 0, "vel": 1, "ground": 2, "mesh": 3}
 const GEOMETRIES: Array[String] = ["point", "sphere", "cube", "cone", "column", "line", "beam", "target", "teleport"]
 const PALETTE_KEYS: Array[String] = ["core", "main", "edge", "dark", "light"]
-const EMIT_SHAPES: Dictionary = {"point": 0, "sphere": 1, "shell": 2, "disc": 3, "ring": 4, "cone": 5, "line": 6, "column": 7, "dome": 8}
+const EMIT_SHAPES: Dictionary = {"point": 0, "sphere": 1, "shell": 2, "disc": 3, "ring": 4, "cone": 5, "line": 6, "column": 7, "dome": 8, "box": 9}
 const VEL_MODES: Dictionary = {"dir": 0, "out": 1, "in": 2, "axis": 3, "up": 4, "swirl": 5}
 const RING_PATTERNS: Dictionary = {"plain": 0, "hex": 1, "rune": 2, "halo": 3}
 const DECAL_PATTERNS: Dictionary = {"scorch": 0, "splat": 1, "frost": 2, "stain": 3, "crack": 4}
@@ -46,6 +46,7 @@ var data: Dictionary = {}
 var load_error := ""
 var _moments: Dictionary = {}
 var _moments_loaded := false
+var _resolved: Dictionary = {}   # cache key -> recipe (recipes are read-only once made)
 
 
 ## Reads the library. Returns false (and sets load_error) when the file is missing or isn't a JSON object.
@@ -56,12 +57,14 @@ func load_file(path: String = PATH) -> bool:
 		data = {}
 		return false
 	data = r.value
+	_resolved.clear()
 	load_error = ""
 	return true
 
 
 func load_dict(d: Dictionary) -> void:
 	data = d
+	_resolved.clear()
 	load_error = ""
 
 
@@ -194,6 +197,21 @@ static func parse_colour_value(v: Variant) -> Color:
 ## Everything VfxPlayer needs to build one effect. Always returns a usable recipe: an unknown kind falls back
 ## to "spell_bolt" and says so in "warning".
 func resolve(kind: String, damage_type: String, params: Dictionary = {}) -> Dictionary:
+	# Only these params change a recipe; the rest (targets, positions...) are read when it plays.
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [kind, damage_type, params.get("colour_override", params.get("color_override", "")), params.get("weapon", ""),
+		params.get("explosion", ""), params.get("extra_motifs", ""), params.get("shake", "")]
+	var hit: Variant = _resolved.get(key)
+	if hit != null:
+		return hit
+	var made := _resolve(kind, damage_type, params)
+	if _resolved.size() > 512:
+		_resolved.clear()
+	_resolved[key] = made
+	return made
+
+
+## A recipe built from the data (resolve() caches these): treat the result as read-only.
+func _resolve(kind: String, damage_type: String, params: Dictionary) -> Dictionary:
 	var warning := ""
 	var k := kind
 	if not has_kind(k):
@@ -242,7 +260,9 @@ func resolve(kind: String, damage_type: String, params: Dictionary = {}) -> Dict
 			layer["motif"] = String(m)
 			impacts.append(layer)
 	# Explosions (spell bursts, bombs, kegs): shockwave, air burst, lingering heat, shake.
-	var boom := float(params.get("explosion", entry.get("explosion", kd.get("explosion", 0.0))))
+	# A kind's blast is scaled by the style (a necrotic or psychic burst is no explosion); an item or a caller's
+	# explicit scale (params.explosion) is taken as is.
+	var boom := float(params.get("explosion", entry.get("explosion", float(kd.get("explosion", 0.0)) * float(sd.get("blast", 1.0)))))
 	var ex: Dictionary = data.get("explosion", {})
 	var shake_extra := 0.0
 	if boom > 0.0:

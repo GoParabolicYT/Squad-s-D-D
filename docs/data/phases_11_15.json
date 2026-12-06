@@ -1,0 +1,83 @@
+{
+ "about": "Phases 11-15, added by the owner on 2026-12-06 at about 04:00: five more phases of finishing, fixing, filling, testing and optimizing, so Lantern is one complete, beautiful experience to play, look at and listen to, for the players and the DM. The goal in the owner's words: everyone is amazed that a whole D&D session can happen remotely, with this much flexibility and graphics, and that it is even MORE fun than in person, because the table's imagination gets a shared 3D world everyone sees and touches. Every stream works its items below in priority order (P0 first). Phases run side by side: a stream that owns nothing in one phase skips it. Short facts live in docs/data/project.json; this file is the work list.",
+ "set_by": "owner, 2026-12-06 ~04:00",
+ "binding_rules": [
+  "Days 1-3 stay the top priority inside every phase: a day 1-3 item beats any later-story item.",
+  "Keep the live folder compiling at every moment (project rule 11). The 30-minute publish cycle ships whatever compiles and passes; a half-written file blocks the whole friend group's download.",
+  "Nothing ships to players that is not tested. Every fix gets a test or a scenario that would have caught it.",
+  "The spoiler firewall and the public-repo rules stay: no story in git, no campaign/ in the player installer; the DM's story pack goes to the DM privately.",
+  "Stop rule: every chat except the orchestrator finishes at 08:00 sharp (see schedule). Land only verified work, then write what is left into your stream's handoff file and stop until the owner says resume."
+ ],
+ "schedule": {
+  "publish_cycle": "Every 30 minutes the orchestrator snapshots the live folder, gates it (compile, release tests, multiplayer and boot tests, the leak check, an install-and-boot smoke test), builds the installer and, when green, replaces the download (same file names, same link) and pushes the backups (GitHub and the PC's backup copy). A red cycle keeps the last green download and names the files that broke it to their owners.",
+  "08:00": "All other chats stop: finish the item in hand (or shelve it in your mirror), land only verified files, write docs/qa/handoff/<stream>.md (story items: campaign/plan/handoff/<stream>.md), report to the orchestrator, then wait for the owner's resume.",
+  "08:00-10:00": "The orchestrator alone, with a few helpers, keeps integrating, testing and publishing, at a slower pace to save usage.",
+  "10:00": "Final save: last gate, final publish, commit and push to GitHub and the PC backup, a private full zip of the campaign/, and every remaining task saved. Everything then pauses until the owner says resume."
+ },
+ "handoff_file_format": "Markdown, one section per unfinished item: what it is, where the work is (files, mirror path), what is done, the next exact step, how to test it, and anything the next person must not break.",
+ "phases": [
+  {
+   "id": 11,
+   "name": "Whole world, whole story",
+   "goal": "Everything the campaign touches exists, looks finished and follows the story: no placeholder, no grey box, no missing monster, no empty area.",
+   "items": [
+    {"p": "P0", "owner": "monsters, story", "what": "Every enemy in days 1-3 (then the rest of the story) has its own Meshy model (2K cap), rigged or posed, grounded, with idle/attack/hit/death motion, a token portrait and its AI profile; none falls back to a primitive."},
+    {"p": "P0", "owner": "story, planner", "what": "Story following: every day 1-3 beat is playable in order (scenes, NPCs with portraits and voices of text, handouts, quests, encounters, music and ambience cues, sky defaults, doors and transitions), checked against the DM docs beat by beat; the planner's gap sweep reaches zero open gaps for days 1-3."},
+    {"p": "P0", "owner": "env_nature, env_buildings, env_props, interiors, world", "what": "World filling: every day 1-3 area fully dressed with high-detail assets from the asset stores (trees, bushes, rocks, grass, flowers, buildings, props), realistic ground and water (caustics, waves, flow), variety by seed; nothing floats or clips."},
+    {"p": "P0", "owner": "cabin", "what": "The main menu cabin matches docs/data/cabin_spec.json to the letter, at the highest quality of lighting, textures, materials and models (audit every line of the spec with a render)."},
+    {"p": "P1", "owner": "planner, story, world", "what": "Days 4+ in story order: the same treatment, area by area."},
+    {"p": "P1", "owner": "audio", "what": "Every area, interior, kingdom, time of day and weather has its music and several ambience layers (day and night variants); combat has several tracks; the main theme returns at random calm moments."}
+   ],
+   "done_when": "The planner's gap sweep for days 1-3 is empty; every enemy, NPC and place in days 1-3 renders with its real model; QA's walk-through of days 1-3 finds no placeholder, float or clip."
+  },
+  {
+   "id": 12,
+   "name": "Glitch hunt and visual polish",
+   "goal": "Nothing flickers, clips, floats, z-fights, overlaps or looks unfinished on any screen, and every surface uses the graphics manual's best technique the tier allows.",
+   "items": [
+    {"p": "P0", "owner": "dice, looks", "what": "Dice: no number clips into its die, no flickering or swimming texture, no hole you can see the floor through (check every die type and every dice set at the table's camera distance); the felt is deep and furry; SSAO and the locked dice-box lighting."},
+    {"p": "P0", "owner": "qa, every stream", "what": "Glitch sweep: z-fighting, shadow acne and peter-panning, light leaks through walls, popping LODs, foliage shimmer, UI overlaps and cut-off text at 1080p, 1440p and 4K, at 100 % and 150 % interface size."},
+    {"p": "P0", "owner": "perf, looks, env_nature", "what": "Graphics manual applied everywhere it pays: SSAO/SSIL, SDFGI or baked light where it fits, volumetric fog, decals, TAA plus FSR 2.2 Quality, LOD and visibility ranges, occlusion culling, shadow budgets per tier; record each choice in docs/qa/perf/."},
+    {"p": "P1", "owner": "vfx, ui_table", "what": "Roll outcome effects (success, fail, natural 20, natural 1) and roll-type animations (DM-asked, combat, other) are themed and readable; every player sees everyone's rolls; the game log in the corner is complete and accurate."}
+   ],
+   "done_when": "QA's glitch sweep and the dice audit pass at every tier; renders of every day 1-3 area and both menus are reviewed and clean."
+  },
+  {
+   "id": 13,
+   "name": "Combat, controls and ease of use",
+   "goal": "Combat is complete and correct to the 5e SRD and the DM is fully in charge; nobody at the table ever wonders what to do next.",
+   "items": [
+    {"p": "P0", "owner": "battle, rules, qa", "what": "Rules matrix waves 2 and 3 plus QA's independent oracle: attack rolls, damage dice, AC, saves, conditions, concentration, reactions, opportunity attacks, Disengage, death saves, cover, advantage, resistances; 0 failures."},
+    {"p": "P0", "owner": "monster_ai, battle", "what": "The DM can take any enemy or the whole battle by hand (Auto, Suggest, Manual per battle and per creature, switchable mid-fight); the AI plays every day 1-3 enemy sensibly within 50 ms."},
+    {"p": "P0", "owner": "ux, every stream", "what": "Guided UI: every action sits in the categorized action tree, every control has a tooltip, the Help bar answers hundreds of typed questions with Show me and Do it, the coach notices when someone is lost; Delete removes a selected object, Undo/Redo goes 25 steps."},
+    {"p": "P1", "owner": "phase1, powers", "what": "DM god powers, sky (time of day, weather, cycles following the story), teleporting heroes, backing up time; all from the action tree, all undoable."}
+   ],
+   "done_when": "The rules matrix and the oracle are green; a scripted first-time player and a first-time DM finish day 2's opening with no dead ends (QA UX audit)."
+  },
+  {
+   "id": 14,
+   "name": "Multiplayer that never fails",
+   "goal": "Six players and the DM join, play and stay in sync with no issues; when something does go wrong, the game says what and fixes it with one button.",
+   "items": [
+    {"p": "P0", "owner": "net", "what": "Fix-it: predict every common connection problem for host and players (wrong or stale join code, firewall, router without UPnP, port in use, double NAT or CGNAT, IPv6-only, antivirus, VPN, game version mismatch, slow upload, packet loss, sleep or Wi-Fi drop, a stuck lobby) and give each a clear message plus a Fix it button that applies the fix (retry, new port, firewall rule, IPv6 fallback, resync, reconnect, rejoin with seat kept) or explains the one step only the person can do. Reachable from the lobby, the join box, the pause menu and the Help bar, for the DM and players alike."},
+    {"p": "P0", "owner": "net, battle, table", "what": "Same picture for everyone: token and enemy positions, facing and animation states match the host exactly; a periodic state checksum per peer detects any drift and resyncs silently; moves are smooth under 150 ms latency and 2 % loss."},
+    {"p": "P0", "owner": "net, release", "what": "Asset streaming sized to a home upload (16 KB chunks, total = 0.6 x measured upload, asset traffic on its own ENet channel) so table messages never wait behind a model."},
+    {"p": "P0", "owner": "phase1, net", "what": "Saves never lost: the host autosaves on every change batch and every few minutes with rotating backups; every player keeps a local copy of their own hero sheets and notes; manual Save and Back up buttons for everyone; restore from any backup in two clicks."},
+    {"p": "P0", "owner": "net, qa", "what": "Full-party tests: DM plus 6 players over loopback and simulated latency/loss, joining, leaving, rejoining mid-combat, host restart, a 2-hour soak; every result recorded in docs/qa/."}
+   ],
+   "done_when": "The net stress campaign and QA's full-party soak pass; every Fix-it case has a test that triggers it and proves the fix."
+  },
+  {
+   "id": 15,
+   "name": "Fast everywhere, shipped to everyone",
+   "goal": "Smooth and lag-free on every friend's PC (8 cores / 16 threads targeted, 8 GB GPUs), and everyone always has the newest working build from one link.",
+   "items": [
+    {"p": "P0", "owner": "perf", "what": "Optimize with the graphics manual: threading for 8C/16T (worker pools, threaded loading, physics and navigation off the main thread), draw-call merging, shadow caps per tier, VRAM budget under 6 GB at High, no frame over 33 ms on table actions (PERF-002, -005, -008, -009, -010)."},
+    {"p": "P0", "owner": "release, orchestrator", "what": "One public download link, updated every 30 minutes from green builds, with an easy installer and a short how-to; the DM's story pack goes to the DM privately; version shown on the menu and checked in the lobby."},
+    {"p": "P0", "owner": "qa", "what": "Full rehearsal from a fresh install: install, main menu cabin, host, six joins, day 2 opening, a fight, a rest, save, quit, reload."},
+    {"p": "P1", "owner": "every stream", "what": "Expand what was neglected: each stream lists its three weakest spots and fixes them."}
+   ],
+   "done_when": "The perf budget passes at every tier; the published build installs and runs a full rehearsal with no error."
+  }
+ ]
+}

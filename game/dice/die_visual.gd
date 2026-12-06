@@ -12,6 +12,14 @@ var hull: PackedVector3Array = []      # collision points in world units (alread
 var world_scale: float = 0.024         # die-space millimetres -> world units, size included
 var radius_world: float = 0.3
 var is_model := false
+# Filled by the tray (DiceFeel reads them): whose die it is, whether it counts, what it shows, its look.
+var roller_id: String = ""
+var kept := true
+var value: int = 0
+var dice_set: Dictionary = {}
+var glows := false               # only the DM's dice glow (owner's rule)
+var speed: float = 0.0           # m/s, updated every frame while it moves
+var angular_speed: float = 0.0
 var pivot: Node3D
 var mesh_instance: MeshInstance3D
 var trail: GPUParticles3D
@@ -22,9 +30,11 @@ static var _hooked := false
 
 
 ## Builds the die. `mm_to_world` comes from dice_physics.json.
-func setup(die_kind: String, dice_set: Dictionary, mm_to_world: float) -> void:
+func setup(die_kind: String, look: Dictionary, mm_to_world: float, may_glow: bool = false) -> void:
 	kind = die_kind
-	var style := DiceSet.style_for(dice_set, kind)
+	dice_set = look
+	glows = may_glow
+	var style := DiceSet.style_for(look, kind)
 	world_scale = mm_to_world * clampf(float(style.get("size", 1.0)), 0.7, 1.5)
 	pivot = Node3D.new()
 	pivot.name = "Pivot"
@@ -33,7 +43,7 @@ func setup(die_kind: String, dice_set: Dictionary, mm_to_world: float) -> void:
 	mesh_instance.name = "Mesh"
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	pivot.add_child(mesh_instance)
-	var model := String(dice_set.get("model", ""))
+	var model := String(look.get("model", ""))
 	var model_mesh: Mesh = null
 	if not model.is_empty() and DicePackLibrary.has_die(model, kind):
 		model_mesh = DicePackLibrary.die_mesh(model, kind)
@@ -50,13 +60,13 @@ func setup(die_kind: String, dice_set: Dictionary, mm_to_world: float) -> void:
 			if src == null:
 				continue
 			var role := String(roles.get(String(src.resource_name), "body"))
-			mesh_instance.set_surface_override_material(i, DiceStyle.tweak_model_material(src, role, style, emissive))
+			mesh_instance.set_surface_override_material(i, DiceStyle.tweak_model_material(src, role, style, emissive, glows))
 		points = _model_hull(model_mesh)
 	else:
 		var shape_kind := kind
 		var rounding := snappedf(float(style.get("rounding", 0.5)), 0.05)
 		mesh_instance.mesh = _procedural_mesh(shape_kind, rounding)
-		mesh_instance.material_override = DiceStyle.material_for(style, shape_kind)
+		mesh_instance.material_override = DiceStyle.material_for(style, shape_kind, glows)
 		mesh_instance.set_instance_shader_parameter("variation", randf())
 		table = DieGeometry.up_table(shape_kind)
 		points = DieGeometry.hull_points(shape_kind)

@@ -20,13 +20,14 @@ const ROOTS: Array[String] = [CombatState.ROOT]
 # named. Anything else (a stat block, uses, the initiative roll's breakdown, the DM's intent) never leaves.
 const ROOT_FIELDS: Array[String] = ["active", "ended", "id", "name", "round", "settings"]
 ## Any visible combatant (the initiative number only when monsters' rolls aren't hidden).
-const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner"]
+const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner", "surprised"]
 ## A PC, or a creature the viewer plays: theirs (or the party's) to know.
 const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac", "ac_text", "speed", "hp", "hp_visible", "economy", "ready",
 	"concentration", "stats", "monster", "stat", "uses", "legendary", "legendary_resist", "knock_out"]
-const LOG_FIELDS: Array[String] = ["id", "kind", "text", "round", "tx"]
+const LOG_FIELDS: Array[String] = ["id", "kind", "text", "round", "tx", "detail"]  # "detail": the public breakdown (never "dm_detail")
 const LOG_REFS: Array[String] = ["actor", "target"]
-const FX_FIELDS: Array[String] = ["kind", "damage_type", "amount", "condition", "ranged", "spell", "vfx", "radius_ft", "length_ft", "width_ft"]
+const FX_FIELDS: Array[String] = ["kind", "damage_type", "amount", "condition", "action_id", "ranged", "spell", "vfx", "radius_ft", "length_ft", "width_ft",
+	"crit", "resisted", "immune", "vulnerable", "parts"]
 const PROMPT_FIELDS: Array[String] = ["id", "kind", "target", "dc", "text", "timer"]
 const TIMER_FIELDS: Array[String] = ["id", "target", "condition", "kind", "rounds", "save", "skip", "source"]
 
@@ -89,6 +90,89 @@ static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
 	return out
 
 
+## A state change's rows ([path, before, after], as CombatModule.CHANGED carries them) as `viewer` may receive
+## them: the same allow-lists as project(), sent as a small delta instead of a fresh snapshot (a turn change
+## used to resync every player). Each row becomes the viewer's projection of what it touched: the combatant
+## (or null when it just went into hiding), their prompts, the timers; every change also carries the root's
+## small fields (round, order, whose turn) as the viewer sees them. Befores are never sent. null when the
+## whole fight is replaced (starting one, or undoing that): the viewer then needs a snapshot.
+static func project_rows(state: Dictionary, viewer: Dictionary, rows: Array) -> Variant:
+	var me := String(viewer.get("id", ""))
+	var all := CombatState.combatants(state)
+	var visible := {}
+	for id: Variant in all:
+		if not bool((all[id] as Dictionary).get("hidden", false)):
+			visible[String(id)] = true
+	var rolls_hidden := bool(CombatState.setting(state, "hide_monster_rolls"))
+	var out: Array = []
+	var seen := {}
+	for r: Variant in rows:
+		if not (r is Array) or (r as Array).size() < 3:
+			continue
+		var path := str((r as Array)[0])
+		if path.is_empty():
+			return null
+		var keys := path.split("/", false)
+		var head := keys[0]
+		match head:
+			"combatants":
+				if keys.size() < 2:
+					return null
+				var cid := keys[1]
+				if seen.has("c:" + cid):
+					continue
+				seen["c:" + cid] = true
+				if visible.has(cid):
+					out.append(["combatants/" + cid, null, _combatant_for(state, all[cid] as Dictionary, me, rolls_hidden)])
+				elif keys.size() == 2 or (keys.size() == 3 and keys[2] == "hidden"):
+					out.append(["combatants/" + cid, null, null])  # it left the fight or went into hiding
+			"prompts", "timers", "log":
+				seen[head] = true
+	var root := CombatState.root(state)
+	if seen.has("prompts"):
+		var prompts := {}
+		var all_prompts := CombatState.prompts(state)
+		for pid: Variant in all_prompts:
+			var p: Dictionary = all_prompts[pid]
+			var target := String(p.get("target", ""))
+			if visible.has(target) and not me.is_empty() and String((all[target] as Dictionary).get("owner", "")) == me:
+				prompts[String(pid)] = _pick(p, PROMPT_FIELDS)
+		out.append(["prompts", null, prompts])
+	if seen.has("timers"):
+		var timers := {}
+		var all_timers: Variant = root.get("timers", {})
+		if all_timers is Dictionary:
+			for tid: Variant in all_timers:
+				var t: Dictionary = (all_timers as Dictionary)[tid]
+				if not visible.has(String(t.get("target", ""))):
+					continue
+				var tt := _pick(t, TIMER_FIELDS)
+				if visible.has(String(t.get("who", ""))):
+					tt["who"] = String(t["who"])
+				timers[String(tid)] = tt
+		out.append(["timers", null, timers])
+	if seen.has("log"):
+		var log: Array = []
+		for e: Variant in CombatState.log_entries(state):
+			var line := log_line_for(e, visible)
+			if not line.is_empty():
+				log.append(line)
+		out.append(["log", null, log])
+	# The root's small fields, as project() makes them.
+	for k: String in ROOT_FIELDS:
+		if root.has(k):
+			out.append([k, null, _copy(root[k])])
+	var order: Array = []
+	for id: Variant in CombatState.order(state):
+		if visible.has(String(id)):
+			order.append(String(id))
+	out.append(["order", null, order])
+	var cur := CombatState.current_id(state)
+	out.append(["current", null, cur if visible.has(cur) else ""])
+	out.append(["turn", null, order.find(cur) if visible.has(cur) else -1])
+	return out
+
+
 ## A log line as a player may see it ({} when they may not see it at all). `visible`: ids of the
 ## combatants they can see.
 static func log_line_for(e: Variant, visible: Dictionary) -> Dictionary:
@@ -114,6 +198,13 @@ static func log_line_for(e: Variant, visible: Dictionary) -> Dictionary:
 				if visible.has(String(t)):
 					keep.append(String(t))
 			f["targets"] = keep
+		var am: Variant = (fx as Dictionary).get("amounts")
+		if am is Dictionary:
+			var shown := {}
+			for k: Variant in am:
+				if visible.has(String(k)):
+					shown[String(k)] = int((am as Dictionary)[k])
+			f["amounts"] = shown
 		out["fx"] = f
 	return out
 
@@ -122,6 +213,12 @@ static func log_line_for(e: Variant, visible: Dictionary) -> Dictionary:
 ## HP when the DM shows them, its look (size and type) and whether it has fallen.
 static func _combatant_for(state: Dictionary, c: Dictionary, me: String, rolls_hidden: bool) -> Dictionary:
 	var out := _pick(c, PUBLIC_FIELDS)
+	# Turn states (dodging, disengaged, helped, hidden) by name only: never a Stealth total.
+	if c.get("states") is Dictionary and not (c["states"] as Dictionary).is_empty():
+		var sts := {}
+		for k: Variant in c["states"]:
+			sts[String(k)] = {}
+		out["states"] = sts
 	var pc := String(c.get("kind", "")) == "pc"
 	var mine := not me.is_empty() and String(c.get("owner", "")) == me
 	if pc or mine:

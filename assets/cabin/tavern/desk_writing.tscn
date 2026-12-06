@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/hq/polyhaven/small_wooden_table_01/small_wooden_table_01_2k.gltf" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="stan_1"]
+albedo_color = Color(0.352941, 0.117647, 0.117647, 1)
+roughness = 0.75
+roughness_texture = ExtResource("2")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 1
+normal_texture = ExtResource("3")
+ao_enabled = true
+ao_light_affect = 0.0
+ao_texture = ExtResource("2")
+ao_texture_channel = 0
+uv1_scale = Vector3(5, 5, 5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 3.0
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="boxm_2"]
+size = Vector3(0.2, 0.05, 0.28)
+material = SubResource("stan_1")
+
+[sub_resource type="StandardMaterial3D" id="stan_3"]
+albedo_color = Color(0.85098, 0.803922, 0.690196, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="boxm_4"]
+size = Vector3(0.172, 0.047, 0.0224)
+material = SubResource("stan_3")
+
+[sub_resource type="StandardMaterial3D" id="stan_5"]
+albedo_color = Color(0.909804, 0.862745, 0.752941, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="boxm_6"]
+size = Vector3(0.21, 0.004, 0.29)
+material = SubResource("stan_5")
+
+[sub_resource type="StandardMaterial3D" id="stan_7"]
+albedo_color = Color(0.101961, 0.101961, 0.133333, 1)
+roughness = 0.2
+
+[sub_resource type="CylinderMesh" id="cyli_8"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.05
+radial_segments = 12
+rings = 1
+material = SubResource("stan_7")
+
+[sub_resource type="StandardMaterial3D" id="stan_9"]
+albedo_color = Color(0.909804, 0.894118, 0.862745, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="cyli_10"]
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.26
+radial_segments = 6
+rings = 1
+material = SubResource("stan_9")
+
+[sub_resource type="StandardMaterial3D" id="stan_11"]
+albedo_color = Color(0.937255, 0.901961, 0.811765, 1)
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="cyli_12"]
+top_radius = 0.018
+bottom_radius = 0.01872
+height = 0.1
+radial_segments = 12
+rings = 1
+material = SubResource("stan_11")
+
+[sub_resource type="StandardMaterial3D" id="stan_13"]
+albedo_color = Color(0.937255, 0.901961, 0.811765, 1)
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="cyli_14"]
+top_radius = 0.01944
+bottom_radius = 0.01836
+height = 0.012
+radial_segments = 12
+rings = 1
+material = SubResource("stan_13")
+
+[sub_resource type="StandardMaterial3D" id="stan_15"]
+albedo_color = Color(0.101961, 0.078431, 0.062745, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="cyli_16"]
+top_radius = 0.0016
+bottom_radius = 0.0016
+height = 0.012
+radial_segments = 4
+rings = 1
+material = SubResource("stan_15")
+
+[sub_resource type="StandardMaterial3D" id="stan_17"]
+shading_mode = 0
+albedo_color = Color(1, 0.85098, 0.627451, 1)
+roughness = 1
+emission_enabled = true
+emission = Color(1, 0.705882, 0.352941, 1)
+emission_energy_multiplier = 6
+
+[sub_resource type="SphereMesh" id="sphe_18"]
+radius = 0.0065
+height = 0.013
+radial_segments = 8
+rings = 4
+material = SubResource("stan_17")
+
+[node name="Desk" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 0, 0, 0)
+
+[node name="Book" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3625, 0.772995, 0.02)
+metadata/support = "down"
+
+[node name="Cover" type="MeshInstance3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("boxm_2")
+
+[node name="Pages" type="MeshInstance3D" parent="Book"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.1316)
+mesh = SubResource("boxm_4")
+
+[node name="Paper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0725, 0.774995, 0.05)
+mesh = SubResource("boxm_6")
+metadata/support = "down"
+
+[node name="Inkwell" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.319, 0.772995, -0.08)
+metadata/support = "down"
+
+[node name="Pot" type="MeshInstance3D" parent="Inkwell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+mesh = SubResource("cyli_8")
+
+[node name="Quill" type="MeshInstance3D" parent="Inkwell"]
+transform = Transform3D(0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 0, 1, 0.02, 0.15, 0)
+mesh = SubResource("cyli_10")
+
+[node name="Candle" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.493, 0.772995, 0)
+metadata/support = "down"
+
+[node name="Wax" type="MeshInstance3D" parent="Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("cyli_12")
+
+[node name="Drip" type="MeshInstance3D" parent="Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.088, 0)
+mesh = SubResource("cyli_14")
+
+[node name="Wick" type="MeshInstance3D" parent="Candle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.106, 0)
+mesh = SubResource("cyli_16")
+
+[node name="Flame" type="MeshInstance3D" parent="Candle"]
+transform = Transform3D(1, 0, 0, 0, 2.6, 0, 0, 0, 1, 0, 0.122, 0)
+mesh = SubResource("sphe_18")
+cast_shadow = 0
+metadata/not_solid = true

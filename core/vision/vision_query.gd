@@ -17,6 +17,11 @@ const MOVE := "move"
 const LEVEL_DARK := 0
 const LEVEL_DIM := 1
 const LEVEL_BRIGHT := 2
+const ENV_KEEP := 16                 # rooms whose lit/dark samples are kept
+
+static var _env: Dictionary = {}     # env_key -> {"lit", "dark", "all_lit", "any_dark"}
+static var masks_built := 0          # seen masks worked out (the perf tests and bench watch these)
+static var env_built := 0            # rooms' lit/dark samples worked out
 
 
 # ------------------------------------------------------------------------------------------------ walls
@@ -88,6 +93,15 @@ static func light_sources(map: Dictionary) -> Array[Dictionary]:
 			out.append({"id": "prop:" + String(id), "pos": Vector2(float(pr.get("x", 0.0)), float(pr.get("y", 0.0))),
 				"bright": cells(map, float(pd.get("bright", 0))), "dim": cells(map, float(pd.get("dim", 0))),
 				"color": String(pd.get("color", "")), "darkness": false})
+	# fires (FireModule) light their surroundings
+	var fires := TableData.items(map, "fires")
+	var fids := fires.keys()
+	fids.sort()
+	for id: Variant in fids:
+		var f: Dictionary = fires[id]
+		var fl := FireModule.light_of(f)
+		out.append({"id": "fire:" + String(id), "pos": Vector2(float(f.get("x", 0.0)), float(f.get("y", 0.0))),
+			"bright": cells(map, float(fl["bright"])), "dim": cells(map, float(fl["dim"])), "color": String(fl["color"]), "darkness": false})
 	var toks := TableData.items(map, "tokens")
 	var tids := toks.keys()
 	tids.sort()
@@ -210,6 +224,8 @@ static func visible_ids(state: Dictionary, map_id: String, actor: String, is_dm:
 			continue
 		if bool(t.get("hidden", false)):
 			continue
+		if concealed(map, t, eyes):
+			continue
 		var seen := false
 		for eye in eyes:
 			for p in token_points(t):
@@ -227,6 +243,51 @@ static func visible_ids(state: Dictionary, map_id: String, actor: String, is_dm:
 		if _wall_seen(map, w, eyes, lights):
 			wall_out.append(String(id))
 	return {"tokens": tok_out, "walls": wall_out}
+
+
+## How obscured a token is where it stands (tall grass, fog: terrain with "obscure", D2-SYS-23):
+## {"level": 0 clear | 1 lightly | 2 heavily, "hides": whether that keeps it out of players' sight}. Small
+## creatures can be heavily obscured where Medium ones are only lightly (the terrain's heavy_for sizes).
+static func obscured(map: Dictionary, tok: Dictionary) -> Dictionary:
+	var p := TableData.token_pos(tok)
+	var size := String(tok.get("size", "medium"))
+	var level := 0
+	var hides := false
+	var terr := TableData.items(map, "terrain")
+	for id: Variant in terr:
+		var t: Dictionary = terr[id]
+		var ob := String(t.get("obscure", ""))
+		if ob.is_empty():
+			continue
+		var poly := PackedVector2Array()
+		for v: Variant in t.get("poly", []):
+			poly.append(TableModule.point(v))
+		if poly.size() < 3 or not Geometry2D.is_point_in_polygon(p, poly):
+			continue
+		var here := 2 if ob == "heavy" or size in (t.get("heavy_for", []) as Array) else 1
+		level = maxi(level, here)
+		if here == 2 or String(t.get("hides", "heavy")) == "all":
+			hides = true
+	return {"level": level, "hides": hides}
+
+
+## Is a DM-run creature unseen by these eyes because of what it hides in? Player-run tokens never are (allies
+## know where each other are); a creature the DM marked "spotted" isn't; a viewer right next to it (within
+## 5 ft) or sensing it with blindsight or tremorsense finds it anyway.
+static func concealed(map: Dictionary, tok: Dictionary, eyes: Array[Dictionary]) -> bool:
+	if not String(tok.get("owner", "")).is_empty() or bool(tok.get("spotted", false)):
+		return false
+	if not bool(obscured(map, tok)["hides"]):
+		return false
+	var p := TableData.token_pos(tok)
+	var half := float(TableData.footprint(String(tok.get("size", "medium")))) * 0.5
+	for eye in eyes:
+		var s := senses(map, eye)
+		var d := TableData.token_pos(eye).distance_to(p)
+		var near := half + float(TableData.footprint(String(eye.get("size", "medium")))) * 0.5 + 1.0
+		if d <= near + 0.01 or d <= float(s["blindsight"]) or (d <= float(s["tremorsense"]) and float(tok.get("elevation", 0.0)) <= 0.0):
+			return false
+	return true
 
 
 ## A wall is seen when any viewer sees a point just in front of it (on the viewer's side).
@@ -263,6 +324,9 @@ static func light_polygon(map: Dictionary, light: Dictionary) -> PackedVector2Ar
 
 
 ## The samples the given viewer tokens see right now (one byte per sample; see ExploredMemory).
+## The lit and magically dark samples depend only on the room (env_key), so they are worked out once per
+## change to walls, scenery, lights or ambient light and reused for every player and every move; each eye
+## then only walks the samples inside its line of sight.
 static func seen_mask(map: Dictionary, eyes: Array[Dictionary], per_cell: int = 0) -> PackedByteArray:
 	if per_cell <= 0:
 		per_cell = ExploredMemory.spc()
@@ -271,34 +335,71 @@ static func seen_mask(map: Dictionary, eyes: Array[Dictionary], per_cell: int = 
 	var seen := ExploredMemory.empty_mask(d)
 	if eyes.is_empty():
 		return seen
+	masks_built += 1
 	var lights := light_sources(map)
+	var env := _env_masks(map, d, bounds, per_cell, lights, env_key(map, lights, per_cell))
+	var lit: PackedByteArray = env["lit"]
+	var dark: PackedByteArray = env["dark"]
+	var all_lit := bool(env["all_lit"])
+	var any_dark := bool(env["any_dark"])
+	for eye in eyes:
+		var s := senses(map, eye)
+		var o := TableData.token_pos(eye)
+		var sees := bool(s["sees"])
+		var dv := float(s["darkvision"])
+		var dv2 := dv * dv
+		var sp := maxf(float(s["blindsight"]), float(s["truesight"]))
+		var sp2 := sp * sp
+		if not sees and sp <= 0.0:
+			continue
+		var runs := ExploredMemory.spans(d, bounds, per_cell, los_polygon(map, eye))
+		var k := 0
+		while k + 2 < runs.size():
+			var row := runs[k]
+			var base := row * d.x
+			for col in range(runs[k + 1], runs[k + 2] + 1):
+				var i := base + col
+				if seen[i] != 0:
+					continue
+				var r2 := (bounds.position + Vector2(col + 0.5, row + 0.5) / float(per_cell)).distance_squared_to(o)
+				if sees and (not any_dark or dark[i] == 0) and (all_lit or lit[i] != 0 or (dv > 0.0 and r2 <= dv2)):
+					seen[i] = 1
+				elif sp > 0.0 and r2 <= sp2:
+					seen[i] = 1
+			k += 3
+	return seen
+
+
+## What a seen mask depends on besides the viewers: walls, scenery, lights, ambient light, grid and size.
+static func env_key(map: Dictionary, lights: Array[Dictionary], per_cell: int) -> String:
+	return "%d|%d|%d|%d|%d|%s|%d" % [hash(TableData.items(map, "walls")), hash(TableData.items(map, "props")), hash(lights),
+		ambient_level(map), hash(map.get("grid", {})), str(TableGrid.bounds(map)), per_cell]
+
+
+## The room's lit and magically dark samples for `key` (cached; a few rooms are kept).
+static func _env_masks(map: Dictionary, d: Vector2i, bounds: Rect2, per_cell: int, lights: Array[Dictionary], key: String) -> Dictionary:
+	if _env.has(key):
+		return _env[key]
+	env_built += 1
+	var all_lit := ambient_level(map) >= LEVEL_DIM
 	var lit := ExploredMemory.empty_mask(d)
-	if ambient_level(map) >= LEVEL_DIM:
+	if all_lit:
 		lit.fill(1)
 	else:
 		for l in lights:
 			if not bool(l["darkness"]):
 				ExploredMemory.fill_polygon(lit, d, bounds, per_cell, light_polygon(map, l))
 	var dark := ExploredMemory.empty_mask(d)
+	var any_dark := false
 	for l in lights:
 		if bool(l["darkness"]):
+			any_dark = true
 			ExploredMemory.fill_circle(dark, d, bounds, per_cell, l["pos"], float(l["dim"]))
-	for eye in eyes:
-		var s := senses(map, eye)
-		var o := TableData.token_pos(eye)
-		var los := ExploredMemory.empty_mask(d)
-		ExploredMemory.fill_polygon(los, d, bounds, per_cell, los_polygon(map, eye))
-		var by_light := lit.duplicate()
-		ExploredMemory.fill_circle(by_light, d, bounds, per_cell, o, float(s["darkvision"]))
-		var see := ExploredMemory.and_mask(los, by_light) if bool(s["sees"]) else ExploredMemory.empty_mask(d)
-		for i in see.size():
-			if dark[i] != 0:
-				see[i] = 0
-		var special := ExploredMemory.empty_mask(d)
-		ExploredMemory.fill_circle(special, d, bounds, per_cell, o, maxf(float(s["blindsight"]), float(s["truesight"])))
-		ExploredMemory.or_into(see, ExploredMemory.and_mask(special, los))
-		ExploredMemory.or_into(seen, see)
-	return seen
+	if _env.size() >= ENV_KEEP:
+		_env.clear()
+	var e := {"lit": lit, "dark": dark, "all_lit": all_lit, "any_dark": any_dark}
+	_env[key] = e
+	return e
 
 
 ## Polygons of what the viewers can see, for drawing the fog of war (LOS cut down to lit areas and

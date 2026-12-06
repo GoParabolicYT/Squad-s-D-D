@@ -1,0 +1,1564 @@
+{
+  "about": "Help topics: combat (the battle panel, turns, attacks, damage, conditions, dying, spells, monsters, rewind, turn declarations). Read by HelpIndex (ui/help/help_index.gd); format in that file's header.",
+  "topics": [
+    {
+      "id": "combat.start_fight",
+      "title": "Start a fight",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["start a fight", "start combat", "begin battle", "encounter", "roll initiative", "fight button", "combat", "battle", "ambush"],
+      "summary": "Click \"Start a fight\" at the bottom right of the table, tick the party, add monsters, then press \"Roll initiative & start\".",
+      "steps": [
+        "At the table, click \"Start a fight\" (the big button at the bottom right). The battle panel opens on the right.",
+        "Under \"Party\", tick the heroes who are in it (heroes with a player or a token are ticked already).",
+        "Add monsters from \"Monsters (SRD)\", or tick tokens under \"Tokens on the map\".",
+        "Check \"Difficulty\" under \"Ready to fight\" and, if you like, type a name in \"Name the fight (optional)\".",
+        "Press \"Roll initiative & start\". Everyone's initiative is rolled in the dice tray and the first turn begins."
+      ],
+      "where": "Table ▸ Start a fight",
+      "show_me": {"screen": "table", "control": "Fight"},
+      "tip": "While a fight runs, the same button says \"Back to the fight\".",
+      "status": "ready",
+      "see_also": ["combat.add_monsters", "combat.map_tokens", "combat.join_fight"]
+    },
+    {
+      "id": "combat.join_fight",
+      "title": "Join the fight as a player",
+      "roles": "player",
+      "category": "Starting a fight",
+      "keywords": ["join the fight", "fight started", "see the fight", "initiative order", "battle panel", "combat started", "where is the fight"],
+      "summary": "When the DM starts a fight, click the glowing \"Join the fight\" button at the bottom right to open the battle panel.",
+      "steps": [
+        "Watch for the notice \"A fight has started! Join the fight to see the initiative order.\"",
+        "Click \"Join the fight\" at the bottom right of the table (it glows while the fight is on).",
+        "The battle panel opens on the right: the initiative order on top, then the \"Turn\" and \"Log\" tabs.",
+        "Your hero is shown in the \"Turn\" tab; click any name in the order to look at someone else."
+      ],
+      "where": "Table ▸ Join the fight",
+      "show_me": {"screen": "table", "control": "Fight"},
+      "tip": "Opening the panel also gets you the \"Your turn!\" banner and sound when your turn comes.",
+      "status": "ready",
+      "see_also": ["combat.my_turn", "combat.read_order"]
+    },
+    {
+      "id": "combat.add_monsters",
+      "title": "Add monsters from the compendium",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["add monster", "add enemies", "goblin", "srd monster", "monster list", "find a monster", "stat block", "bestiary"],
+      "summary": "In the fight setup, search \"Monsters (SRD)\", pick one, set \"How many\", then press \"Add to the fight\" (or double-click it).",
+      "steps": [
+        "Open the setup with \"Start a fight\" (or \"+ Add\" during a fight).",
+        "Type in \"Find a monster: goblin, wolf, ogre…\". Each line shows its CR and XP.",
+        "Pick a monster and set \"How many\" (1 to 20).",
+        "Press \"Add to the fight\", or double-click the monster. It appears under \"Ready to fight\".",
+        "Changed your mind? Press \"✕\" next to it in the list."
+      ],
+      "where": "Table ▸ Start a fight ▸ Monsters (SRD)",
+      "show_me": {"screen": "table", "control": "AddMonster"},
+      "tip": "Monsters of the same kind are numbered for you: Goblin 1, Goblin 2…",
+      "status": "ready",
+      "see_also": ["combat.monster_group", "combat.hidden_monsters", "combat.difficulty"]
+    },
+    {
+      "id": "combat.monster_group",
+      "title": "Add \"3 goblins\" on one initiative",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["group initiative", "3 goblins", "several monsters", "one initiative", "pack", "horde", "many enemies", "each rolls"],
+      "summary": "Set \"How many\" to 3 and keep \"One initiative for the group\" ticked: they roll once and act one after another.",
+      "steps": [
+        "Pick the monster in \"Monsters (SRD)\".",
+        "Set \"How many\" to the number you want, e.g. 3.",
+        "Keep \"One initiative for the group\" ticked to share one roll; untick it so each rolls its own.",
+        "Press \"Add to the fight\". The list says \"3 × Goblin (one initiative)\" or \"(each rolls)\"."
+      ],
+      "where": "Table ▸ Start a fight ▸ Monsters (SRD)",
+      "status": "ready",
+      "see_also": ["combat.add_monsters", "combat.initiative_roll"]
+    },
+    {
+      "id": "combat.map_tokens",
+      "title": "Use tokens already on the map",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["tokens on the map", "map tokens", "use my tokens", "placed monsters", "fight with tokens", "token to combat", "existing tokens"],
+      "summary": "In the setup, tick tokens under \"Tokens on the map\": a token named like an SRD monster joins with that stat block.",
+      "steps": [
+        "Open \"Start a fight\" while the map with the tokens is on the table.",
+        "Under \"Party\", heroes with a token show \"· on the map\" and join with it.",
+        "Under \"Tokens on the map\", tick the other tokens that fight. Hidden tokens show \"· hidden\".",
+        "Hover a token's name: \"Joins with the SRD … stat block\" or \"Joins as a creature without a stat block\"."
+      ],
+      "where": "Table ▸ Start a fight ▸ Party ▸ Tokens on the map",
+      "tip": "Name tokens like the monster (\"Goblin 2\", \"Ghoul (north)\") so they get their stat block.",
+      "status": "ready",
+      "see_also": ["combat.place_tokens", "combat.stat_block"]
+    },
+    {
+      "id": "combat.place_tokens",
+      "title": "Put new monsters' tokens on the map",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["place tokens", "monster tokens", "put on map", "spawn monsters", "where do monsters appear", "token placement"],
+      "summary": "Keep \"Put their tokens on the map\" ticked: new monsters get tokens next to the tokens you selected on the board.",
+      "steps": [
+        "Before adding monsters, select a token or two on the board where the monsters should appear.",
+        "In the setup, keep \"Put their tokens on the map\" ticked.",
+        "Add the monsters and press \"Roll initiative & start\". Their tokens land on free squares nearby.",
+        "Nothing selected? They go to the middle of the map."
+      ],
+      "where": "Table ▸ Start a fight ▸ Monsters (SRD)",
+      "tip": "Monsters added as hidden get hidden tokens too.",
+      "status": "ready",
+      "see_also": ["combat.map_tokens", "combat.hidden_monsters"]
+    },
+    {
+      "id": "combat.hidden_monsters",
+      "title": "Hide monsters from players, then reveal them",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["hidden monster", "ambush", "secret enemy", "reveal monster", "hide from players", "invisible to players", "surprise enemy"],
+      "summary": "Tick \"Hidden from players\" before adding them; later press \"Reveal to players\" in that creature's Turn tab.",
+      "steps": [
+        "In the setup, tick \"Hidden from players\" before pressing \"Add to the fight\".",
+        "Players don't see hidden creatures in the order or on the map; their turn shows as \"Someone acts.\"",
+        "To show one, click its name in the order, then press \"Reveal to players\" in the \"Turn\" tab.",
+        "To hide one again, press \"Hide from players\" there."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.surprise", "combat.place_tokens"]
+    },
+    {
+      "id": "combat.surprise",
+      "title": "Surprise: who is caught off guard",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["surprise", "surprised", "ambush", "stealth vs perception", "passive perception", "lose first turn", "caught off guard"],
+      "summary": "In the setup's \"Surprise\" box, tick who is surprised, or press \"Roll Stealth vs passive Perception\" to work it out.",
+      "steps": [
+        "Add the hiding monsters as \"Hidden from players\" (or tick hidden tokens).",
+        "Press \"Roll Stealth vs passive Perception\": heroes whose passive Perception is below the lowest Stealth get ticked.",
+        "Or tick by hand: \"<hero> is surprised\", or \"The monsters are surprised\".",
+        "Start the fight. Surprised creatures show a \"surprised\" chip, lose their first turn and can't react until it passes."
+      ],
+      "where": "Table ▸ Start a fight ▸ Party ▸ Surprise",
+      "show_me": {"screen": "table", "control": "RollSurprise"},
+      "status": "ready",
+      "see_also": ["combat.hidden_monsters"]
+    },
+    {
+      "id": "combat.difficulty",
+      "title": "How hard will this fight be?",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["difficulty", "encounter difficulty", "cr", "deadly", "easy", "balance", "xp budget", "too hard"],
+      "summary": "The setup shows \"Difficulty: Easy / Medium / Hard / Deadly\" live, worked out the 2014 DMG way from the ticked party and monsters.",
+      "steps": [
+        "Tick the party and add monsters in the setup.",
+        "Read \"Difficulty: …\" under \"Ready to fight\"; it updates as you add or remove.",
+        "The line under it explains the sum: monsters' XP, the multiplier for their number, and the party's thresholds.",
+        "It also says how much more would reach the next band, e.g. \"120 more adjusted XP makes it Hard.\""
+      ],
+      "where": "Table ▸ Start a fight ▸ Ready to fight",
+      "tip": "A party of fewer than three counts one step harder; six or more, one step easier.",
+      "status": "ready",
+      "see_also": ["combat.add_monsters", "combat.xp"]
+    },
+    {
+      "id": "combat.lair_actions",
+      "title": "Add lair actions to the order",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["lair actions", "lair", "initiative 20", "legendary lair", "dragon lair", "lair turn"],
+      "summary": "Tick \"Lair actions (initiative 20, losing ties)\" in the setup: the lair gets its own row in the order.",
+      "steps": [
+        "In the setup, tick \"Lair actions (initiative 20, losing ties)\".",
+        "Start the fight. A lair row appears at initiative 20, after anyone else on 20.",
+        "On the lair's turn, pick one of its lair actions (not the same one two rounds running).",
+        "Press \"Next turn  ▶\" when it's done."
+      ],
+      "where": "Table ▸ Start a fight ▸ Monsters (SRD)",
+      "status": "ready",
+      "see_also": ["combat.legendary"]
+    },
+    {
+      "id": "combat.add_midfight",
+      "title": "Bring someone into a fight already running",
+      "roles": "dm",
+      "category": "Starting a fight",
+      "keywords": ["add mid fight", "reinforcements", "join late", "add combatant", "more monsters", "late hero", "+ add"],
+      "summary": "Press \"+ Add\" above the initiative order, pick heroes or monsters, then press \"Roll initiative & add\".",
+      "steps": [
+        "In the battle panel, press \"+ Add\" next to the round number.",
+        "Tick heroes under \"Party not yet in the fight\", or add monsters as usual.",
+        "Press \"Roll initiative & add\". They roll and slot into the order.",
+        "Press \"Cancel\" to go back without adding anyone."
+      ],
+      "where": "Table ▸ battle panel ▸ + Add",
+      "status": "ready",
+      "see_also": ["combat.add_monsters", "combat.reorder"]
+    },
+    {
+      "id": "combat.battle_screen",
+      "title": "See the whole fight on one screen, or hide the panel",
+      "roles": "both",
+      "category": "Starting a fight",
+      "keywords": ["battle screen", "full screen fight", "bigger view", "hide battle panel", "fold panel", "panel covers map", "close fight panel"],
+      "summary": "\"Battle screen\" shows the order, turn panel and log side by side; \"▾\" folds the docked panel and \"✕\" closes it.",
+      "steps": [
+        "While a fight runs, press \"Battle screen\" (above the fight button) for everything at once.",
+        "Press \"← Back\" (or Esc) to return to the table.",
+        "In the docked panel, press \"▾\" to fold it to its header, \"▸\" to open it again.",
+        "Press \"✕\" to close it: the fight goes on. Reopen it with the fight button."
+      ],
+      "where": "Table ▸ Battle screen",
+      "show_me": {"screen": "table", "control": "BigView"},
+      "status": "ready",
+      "see_also": ["combat.join_fight"]
+    },
+    {
+      "id": "combat.no_fight_button",
+      "title": "I can't find \"Start a fight\" or \"Join the fight\"",
+      "roles": "both",
+      "category": "Starting a fight",
+      "keywords": ["no fight button", "can't start fight", "fight button missing", "join the fight missing", "practice table fight", "hosted table"],
+      "summary": "Fights only run at a hosted table; players see \"Join the fight\" only once the DM has started one.",
+      "steps": [
+        "Players: the button appears at the bottom right only while a fight is on. Ask the DM to start it.",
+        "DM: on the practice table you'll see \"Fights need a hosted table: host one from the main menu.\"",
+        "Host a game from the main menu and open the table; \"Start a fight\" appears at the bottom right.",
+        "Closed the battle panel with \"✕\"? The fight goes on: press the same button to bring the panel back."
+      ],
+      "where": "Table ▸ bottom right",
+      "status": "ready",
+      "see_also": ["combat.start_fight", "combat.join_fight"]
+    },
+    {
+      "id": "combat.my_turn",
+      "title": "How do I know it's my turn?",
+      "roles": "player",
+      "category": "Turns and initiative",
+      "keywords": ["my turn", "is it my turn", "whose turn", "your turn", "turn order", "when do i go", "waiting for my turn"],
+      "summary": "Your hero bar at the bottom says \"Your turn!\" in glowing gold; with the battle panel open you also get a \"Your turn, <name>!\" banner.",
+      "steps": [
+        "Look at your hero bar at the bottom: it reads \"Your turn!\" (gold, glowing) or \"<name>'s turn\".",
+        "Open the battle panel with \"Join the fight\" to also get the banner and the turn sound.",
+        "In the order, the creature whose turn it is has \"▶\" before its name and a highlighted row.",
+        "The panel's header shows the round and whose turn it is, e.g. \"Round 2 · Goblin 1's turn\"."
+      ],
+      "where": "Table ▸ your hero bar (bottom)",
+      "show_me": {"screen": "table", "control": "PlayerHud"},
+      "status": "ready",
+      "see_also": ["combat.whats_left", "combat.end_my_turn", "combat.hero_bar"]
+    },
+    {
+      "id": "combat.whats_left",
+      "title": "What can I still do this turn?",
+      "roles": "both",
+      "category": "Turns and initiative",
+      "keywords": ["action left", "bonus action", "reaction", "movement left", "what's left", "action economy", "used my action", "pips"],
+      "summary": "Filled dots mean still there: your hero bar shows Action, Bonus and Reaction plus feet of movement; the Turn tab has the same, clickable.",
+      "steps": [
+        "In your hero bar, \"●\" means you still have it and \"○\" means it's used: Action, Bonus, Reaction.",
+        "The number in feet next to them is your movement for this turn (more after a Dash).",
+        "In the battle panel's \"Turn\" tab, the pips \"Action\", \"Bonus action\", \"Reaction\" and \"Object\" do the same.",
+        "Click a pip there to mark it used, or click again to give it back.",
+        "During an Attack action it also shows \"2 attacks left in the Attack action\" and so on."
+      ],
+      "where": "Table ▸ your hero bar, or battle panel ▸ Turn tab",
+      "tip": "Everything comes back at the start of your turn: the banner says so.",
+      "status": "ready",
+      "see_also": ["combat.my_turn", "combat.speed_movement"]
+    },
+    {
+      "id": "combat.end_my_turn",
+      "title": "End my turn",
+      "roles": "player",
+      "category": "Turns and initiative",
+      "keywords": ["end turn", "end my turn", "done", "pass turn", "finish turn", "next player", "i'm done"],
+      "summary": "Press \"End my turn  ▶\" under the initiative order; it only works while it's your turn.",
+      "steps": [
+        "Open the battle panel with \"Join the fight\".",
+        "When you've done everything, press \"End my turn  ▶\" under the order.",
+        "The next creature's turn starts for everyone.",
+        "Greyed out? It isn't your turn; the DM can always move things on with \"Next turn  ▶\"."
+      ],
+      "where": "Table ▸ battle panel ▸ under the order",
+      "show_me": {"screen": "table", "control": "NextTurn"},
+      "status": "ready",
+      "see_also": ["combat.next_turn", "combat.delay"]
+    },
+    {
+      "id": "combat.next_turn",
+      "title": "Move the fight to the next turn",
+      "roles": "dm",
+      "category": "Turns and initiative",
+      "keywords": ["next turn", "advance turn", "next creature", "end turn dm", "move on", "next round", "skip turn"],
+      "summary": "Press \"Next turn  ▶\": end-of-turn saves and timers run, then the next creature's start-of-turn rolls (recharge, death saves).",
+      "steps": [
+        "Press \"Next turn  ▶\" under the initiative order.",
+        "Timed conditions end, \"save ends\" saves are rolled, and the round counter moves on when the order wraps.",
+        "The next creature gets its action, bonus action, reaction and movement back.",
+        "Defeated and delaying creatures are skipped; surprised ones lose their first turn."
+      ],
+      "where": "Table ▸ battle panel ▸ under the order",
+      "show_me": {"screen": "table", "control": "NextTurn"},
+      "tip": "\"The turn order changed while the dice were rolling\" just means press it again.",
+      "status": "ready",
+      "see_also": ["combat.end_my_turn", "combat.save_ends", "combat.recharge"]
+    },
+    {
+      "id": "combat.initiative_roll",
+      "title": "Do I roll initiative myself?",
+      "roles": "both",
+      "category": "Turns and initiative",
+      "keywords": ["roll initiative", "initiative", "who goes first", "initiative bonus", "turn order", "ties", "dexterity tie"],
+      "summary": "No: the DM's \"Roll initiative & start\" rolls everyone's with each sheet's bonus, in the dice tray for all to see.",
+      "steps": [
+        "Wait for the DM to start the fight; your initiative is rolled with your sheet's bonus.",
+        "Watch the dice tray: everyone's dice land at once, each in their own colour.",
+        "Your number is on the left of your row in the order; hover it to see how it was made up.",
+        "Ties go to the higher Dexterity, then to a secret roll-off."
+      ],
+      "where": "Table ▸ battle panel ▸ initiative order",
+      "tip": "A monster's number shows as \"·\" while the DM hides monsters' rolls.",
+      "status": "ready",
+      "see_also": ["combat.read_order", "combat.reorder"]
+    },
+    {
+      "id": "combat.reorder",
+      "title": "Change the initiative order",
+      "roles": "dm",
+      "category": "Turns and initiative",
+      "keywords": ["change initiative", "move in order", "reorder", "fix initiative", "initiative number", "swap turns"],
+      "summary": "Use \"▲\" and \"▼\" on a row, or type a new number in \"Initiative\" in that creature's Turn tab.",
+      "steps": [
+        "Press \"▲\" or \"▼\" on the right of a row to move it up or down one place.",
+        "Or click the creature's name, then type a new number in \"Initiative\" in the \"Turn\" tab and press Enter.",
+        "The order sorts itself again by the new number."
+      ],
+      "where": "Table ▸ battle panel ▸ initiative order",
+      "status": "ready",
+      "see_also": ["combat.delay", "combat.initiative_roll"]
+    },
+    {
+      "id": "combat.delay",
+      "title": "Delay my turn and act later",
+      "roles": "both",
+      "category": "Turns and initiative",
+      "keywords": ["delay", "wait", "hold my turn", "act later", "go now", "skip for now"],
+      "summary": "On your turn press \"Delay\"; when you want to act, press \"Go now\" on your row and you step in after whoever is acting.",
+      "steps": [
+        "On your turn, press \"Delay\" under the order. Your row shows \"delaying\" and the next creature goes.",
+        "When you want to act, press \"Go now\" on your row.",
+        "You act right after whoever's turn it is, and your initiative moves to that spot."
+      ],
+      "where": "Table ▸ battle panel ▸ under the order",
+      "status": "ready",
+      "see_also": ["combat.ready_action", "combat.end_my_turn"]
+    },
+    {
+      "id": "combat.ready_action",
+      "title": "Ready an action",
+      "roles": "both",
+      "category": "Turns and initiative",
+      "keywords": ["ready", "ready an action", "readied", "trigger", "hold action", "when the door opens"],
+      "summary": "In the Turn tab, type the trigger in the \"Ready an action\" box and press \"Ready\": it uses your action.",
+      "steps": [
+        "On your turn, open the \"Turn\" tab with your hero showing.",
+        "Type the trigger and what you do, e.g. \"when the door opens, I shoot\".",
+        "Press \"Ready\". Your action is used and your row shows a \"ready\" chip.",
+        "When the trigger happens, tell the DM: it uses your reaction. The readied action ends at your next turn."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.delay", "combat.whats_left"]
+    },
+    {
+      "id": "combat.read_order",
+      "title": "Read the initiative order",
+      "roles": "both",
+      "category": "Turns and initiative",
+      "keywords": ["initiative order", "turn order", "order list", "chips", "what do the tags mean", "dying chip", "round number"],
+      "summary": "One row per creature: a target box, the initiative number, the name (▶ = acting now), its HP and chips for dying, conditions and more.",
+      "steps": [
+        "The top line shows the round, e.g. \"Round 3\".",
+        "Each row: a tick box (makes it a target), the initiative number, the name, then HP if you may see it.",
+        "Chips tell you more: \"dying 1✓ 2✗\", \"surprised\", \"delaying\", \"ready\", \"dodging\", or a condition.",
+        "Click a name to show that creature in the \"Turn\" tab."
+      ],
+      "where": "Table ▸ battle panel ▸ initiative order",
+      "status": "ready",
+      "see_also": ["combat.my_turn", "combat.hidden_numbers"]
+    },
+    {
+      "id": "combat.dm_tracker",
+      "title": "The DM's quick list at the top right",
+      "roles": "dm",
+      "category": "Turns and initiative",
+      "keywords": ["dm tracker", "quick panel", "initiative list", "party vitals", "find token", "top right panel"],
+      "summary": "Top right, the DM sees the initiative order during a fight (the party's HP and AC otherwise); click a row to find that token.",
+      "steps": [
+        "Look at the top right of the table: \"▾ Initiative\" during a fight, \"▾ Party\" otherwise.",
+        "Click a row to select that creature's token and bring the view to it.",
+        "Outside a fight, a hero's \"Sheet\" button opens their sheet beside the board.",
+        "Click the header to fold it. It hides while the battle panel is open (the panel has the order)."
+      ],
+      "where": "Table ▸ top right",
+      "show_me": {"screen": "table", "control": "DmTracker"},
+      "status": "ready",
+      "see_also": ["combat.read_order"]
+    },
+    {
+      "id": "combat.hero_bar",
+      "title": "My hero's bar at the bottom: HP, AC and turn",
+      "roles": "player",
+      "category": "Turns and initiative",
+      "keywords": ["hero bar", "my hp", "hit points", "my ac", "health bar", "conditions on me", "answer button", "hud"],
+      "summary": "The bar at the bottom shows your hero's name, AC, an HP bar (temporary HP in brackets), conditions, and in a fight your turn and what's left.",
+      "steps": [
+        "Read your HP as \"current / max HP\"; \"(+5)\" is temporary HP. The bar changes colour at half and at a quarter.",
+        "\"AC\" is your armour class: an attack has to reach it to hit you.",
+        "Your conditions are listed in orange under the bar.",
+        "If the fight needs a roll from you, a gold line appears with \"Answer\": it opens the battle panel."
+      ],
+      "where": "Table ▸ bottom centre",
+      "show_me": {"screen": "table", "control": "PlayerHud"},
+      "tip": "To change your HP yourself, use the \"Hit points\" card on your sheet's Combat tab (if your table allows it).",
+      "status": "ready",
+      "see_also": ["combat.my_turn", "combat.whats_left"]
+    },
+    {
+      "id": "combat.player_attack",
+      "title": "How do I attack?",
+      "roles": "player",
+      "category": "Attacking",
+      "keywords": ["attack", "how do i attack", "hit the goblin", "swing sword", "shoot", "to hit", "weapon attack", "fight"],
+      "summary": "Say it: plan \"+ Action: Attack the goblin with my sword\" and send it, then the DM rolls it in the battle panel (or you roll from your sheet).",
+      "steps": [
+        "On your turn, in the Turns drawer add \"+ Action\" and write what you attack and with what.",
+        "Press \"Send to the DM\". The DM ticks the target and presses your weapon: hit, damage and HP happen at once.",
+        "Or roll yourself: on your sheet's Combat tab, click the attack's to-hit number, then its damage.",
+        "Rolled from the sheet? The DM applies the damage in \"Damage & effects\"."
+      ],
+      "where": "Table ▸ Turns drawer, or Sheet ▸ Combat ▸ Attacks",
+      "status": "ready",
+      "see_also": ["combat.plan_turn", "combat.attack_greyed", "combat.dm_attack"]
+    },
+    {
+      "id": "combat.dm_attack",
+      "title": "Make an attack for a creature",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["dm attack", "monster attack", "roll attack", "hit", "attack button", "resolve attack", "attack roll"],
+      "summary": "Tick the target's box in the order, then press the attack in the attacker's Turn tab: Lantern rolls to hit and damage and applies it.",
+      "steps": [
+        "Click the attacker's name in the order (whoever's turn it is is shown already).",
+        "Tick the box on the target's row (several ticked: one attack against each).",
+        "Press the attack: a monster's action button, or a hero's weapon under \"Attacks\".",
+        "A note shows the result, e.g. \"17 vs AC 15: hits, 5 slashing\"; HP change and the log records it."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Cover, advantage from conditions and critical hits are worked out for you.",
+      "status": "ready",
+      "see_also": ["combat.pick_targets", "combat.multiattack", "combat.undo"]
+    },
+    {
+      "id": "combat.pick_targets",
+      "title": "Pick targets for an attack, a save or damage",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["target", "pick target", "select target", "tick box", "choose enemy", "multiple targets", "select tokens"],
+      "summary": "Tick the box at the start of a row in the order, or select their tokens on the map during a fight.",
+      "steps": [
+        "Tick the box on the left of each target's row in the order.",
+        "Or, during a fight, select their tokens on the map (click, Shift+click or drag a box).",
+        "The acting creature's own token is skipped, so selecting it to move it doesn't target it.",
+        "\"Damage & effects\" shows \"Targets: …\" so you can check before pressing anything."
+      ],
+      "where": "Table ▸ battle panel ▸ initiative order",
+      "status": "ready",
+      "see_also": ["combat.dm_attack", "combat.deal_damage"]
+    },
+    {
+      "id": "combat.multiattack",
+      "title": "Multiattack and Extra Attack",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["multiattack", "extra attack", "two attacks", "attacks left", "second attack", "claw and bite"],
+      "summary": "Press each attack in turn: a monster's stat block lists its \"Multiattack\", and the Turn tab counts \"attacks left in the Attack action\".",
+      "steps": [
+        "Read the line \"Multiattack: Scimitar ×2\" (or similar) in the monster's stat block.",
+        "Tick the target and press the first attack, then press the next one.",
+        "For heroes with Extra Attack, the Turn tab shows \"1 attack left in the Attack action\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.dm_attack", "combat.stat_block"]
+    },
+    {
+      "id": "combat.attack_greyed",
+      "title": "My attack buttons are greyed out",
+      "roles": "player",
+      "category": "Attacking",
+      "keywords": ["greyed out", "can't click attack", "attack disabled", "button not working", "attacks grey", "can't attack"],
+      "summary": "In the battle panel only the DM presses attacks (\"Tell your DM; they roll it with you.\"); you declare it or roll from your sheet.",
+      "steps": [
+        "Hover the greyed attack: it says \"Tell your DM; they roll it with you.\"",
+        "Plan it in the Turns drawer (\"+ Action\") and press \"Send to the DM\".",
+        "Or click the to-hit and damage numbers on your sheet's Combat tab to roll them yourself."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.player_attack"]
+    },
+    {
+      "id": "combat.sneak_smite",
+      "title": "Add Sneak Attack or Divine Smite to a hit",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["sneak attack", "divine smite", "smite", "extra damage", "rogue", "paladin", "add to hit"],
+      "summary": "After a hero's hit, the Turn tab shows \"Add to the hit on <target>\" with one button per extra (Sneak Attack, a smite per slot level).",
+      "steps": [
+        "Make the hero's attack as usual; on a hit, look under the hero's details.",
+        "In \"Add to the hit on …\", press \"Sneak Attack\" or the smite of the slot level you want.",
+        "The extra damage is rolled and added; on a critical hit its dice are doubled too.",
+        "Sneak Attack works once per turn; the offer goes away when the turn moves on."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.dm_attack", "combat.crits"]
+    },
+    {
+      "id": "combat.lay_on_hands",
+      "title": "Use Lay on Hands in a fight",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["lay on hands", "paladin heal", "healing pool", "heal touch", "lay hands"],
+      "summary": "Tick who to heal (none: the paladin heals themselves), then press \"Lay on Hands\" under the paladin's Attacks.",
+      "steps": [
+        "Show the paladin in the \"Turn\" tab.",
+        "Tick the ally to heal in the order, or tick nobody to heal the paladin.",
+        "Press \"Lay on Hands\": it heals what's missing, up to what's left in the pool, and uses the action.",
+        "It has no effect on undead or constructs."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab ▸ Attacks",
+      "status": "ready",
+      "see_also": ["combat.heal"]
+    },
+    {
+      "id": "combat.grapple_shove",
+      "title": "Grapple or shove",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["grapple", "shove", "push", "knock prone", "athletics", "acrobatics", "wrestle"],
+      "summary": "Tick the target, then press \"Grapple\", \"Shove prone\" or \"Shove away\": Athletics against their better of Athletics or Acrobatics.",
+      "steps": [
+        "Show the attacker in the \"Turn\" tab and tick the target in the order.",
+        "Press \"Grapple\", \"Shove prone\" or \"Shove away\". It uses one attack.",
+        "Both checks are rolled; the log says who won.",
+        "A creature more than one size larger can't be grappled or shoved."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.standard_actions"]
+    },
+    {
+      "id": "combat.monster_save_action",
+      "title": "Use a breath weapon or other save ability",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["breath weapon", "fire breath", "save ability", "monster save", "aoe", "poison spray", "dex save"],
+      "summary": "Tick everyone caught, then press the monster's action that has a save: each target rolls and the damage is rolled once.",
+      "steps": [
+        "Tick every creature caught in it (the \"Spell areas\" tool shows who is inside).",
+        "Show the monster and press the action, e.g. \"Fire Breath\".",
+        "Each target rolls its save; failures take full damage, successes what the action says.",
+        "Abilities that recharge then show \"· used\" until they come back."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.save_for_many", "combat.recharge", "combat.spell_area"]
+    },
+    {
+      "id": "combat.standard_actions",
+      "title": "Dodge, Dash, Disengage, Hide or Help",
+      "roles": "both",
+      "category": "Attacking",
+      "keywords": ["dodge", "dash", "disengage", "hide", "help", "standard action", "run away", "cunning action"],
+      "summary": "Players ask for it in their plan; the DM presses \"Dodge\", \"Disengage\", \"Dash\", \"Hide\" or \"Help\" in that creature's Turn tab.",
+      "steps": [
+        "Player: add \"+ Action: Dodge\" (or Dash, Disengage, Hide, Help) to your plan and send it.",
+        "DM: show the creature in the \"Turn\" tab and press the matching button.",
+        "Help: tick the ally in the order first, then press \"Help\": their next attack has advantage.",
+        "Rogues and goblins also get \"Disengage (bonus)\", \"Dash (bonus)\", \"Hide (bonus)\".",
+        "The order shows chips like \"dodging\"; the DM can end one early with \"End dodging\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Dash adds your speed to this turn's movement; Disengage means your moves provoke no opportunity attacks.",
+      "status": "ready",
+      "see_also": ["combat.oa_rules", "combat.plan_turn"]
+    },
+    {
+      "id": "combat.oa_monster",
+      "title": "A monster gets an opportunity attack",
+      "roles": "dm",
+      "category": "Attacking",
+      "keywords": ["opportunity attack", "oa", "leaves reach", "monster reaction", "attack of opportunity", "free attack"],
+      "summary": "When a token leaves a monster's reach, a note says so with an \"Attack\" button: it makes the monster's first melee attack and spends its reaction.",
+      "steps": [
+        "Move a token out of an enemy's reach during the fight.",
+        "A note appears: \"<mover> leaves <monster>'s reach: <monster> may make an opportunity attack (its reaction).\"",
+        "Press \"Attack\" on the note to make it, or ignore it to let it pass."
+      ],
+      "where": "Table ▸ notice above the dice tray",
+      "status": "ready",
+      "see_also": ["combat.oa_rules", "combat.oa_hero"]
+    },
+    {
+      "id": "combat.oa_hero",
+      "title": "Make an opportunity attack with my hero",
+      "roles": "player",
+      "category": "Attacking",
+      "keywords": ["opportunity attack", "reaction prompt", "use it", "let it pass", "oa", "enemy runs past", "reaction settings"],
+      "summary": "When an enemy leaves your reach, a ⚡ prompt appears at the top of your Turns drawer: press \"Use it\" or \"Let it pass\" within 20 seconds.",
+      "steps": [
+        "Keep the Turns drawer open; the ⚡ prompt appears right under its title.",
+        "It reads like \"Goblin 1 leaves Sample Fighter's reach: opportunity attack?\" with \"20 s to decide\".",
+        "Press \"Use it\" to attack with your first melee weapon (it spends your reaction), or \"Let it pass\".",
+        "No answer before the timer ends: it passes.",
+        "Press \"Reaction settings…\" to choose \"Always ask me\", \"Never ask (let it pass)\" or \"Use it automatically\"."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["combat.oa_rules", "combat.other_reactions"]
+    },
+    {
+      "id": "combat.deal_damage",
+      "title": "Deal damage to one or many creatures",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["deal damage", "apply damage", "hurt", "lower hp", "damage box", "mass damage", "manual damage"],
+      "summary": "Tick the targets, open \"Damage & effects\", enter the amount, pick the type, press \"Damage\".",
+      "steps": [
+        "Tick every creature to hurt in the order.",
+        "Open the \"Damage & effects\" tab (in the battle screen, the box on the right).",
+        "Type the amount and pick the damage type (or \"no type\").",
+        "Press \"Damage\": resistances, immunities and temporary HP are worked out; one undo takes it all back."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "show_me": {"screen": "table", "control": "Damage"},
+      "status": "ready",
+      "see_also": ["combat.resistances", "combat.heal", "combat.undo"]
+    },
+    {
+      "id": "combat.heal",
+      "title": "Heal someone in a fight",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["heal", "healing", "cure wounds", "potion", "restore hp", "regain hit points", "wake up"],
+      "summary": "Tick who's healed, enter the amount in \"Damage & effects\" and press \"Heal\": a dying hero wakes up.",
+      "steps": [
+        "Tick the creatures to heal in the order.",
+        "In \"Damage & effects\", type the amount.",
+        "Press \"Heal\". HP goes up to the maximum; a hero at 0 HP is back on their feet.",
+        "Healing can't raise the dead: see bringing a hero back."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "status": "ready",
+      "see_also": ["combat.revive", "combat.temp_hp"]
+    },
+    {
+      "id": "combat.temp_hp",
+      "title": "Give temporary hit points",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["temp hp", "temporary hit points", "false life", "inspiring leader", "thp", "shield hp"],
+      "summary": "Tick the targets, enter the amount and press \"Temp HP\"; they don't stack (the higher number stays) and are lost first.",
+      "steps": [
+        "Tick the creatures in the order.",
+        "In \"Damage & effects\", type the amount and press \"Temp HP\".",
+        "HP shows them in brackets, e.g. \"12 / 20 (+5)\".",
+        "Damage takes temporary HP first. Giving fewer than they have changes nothing."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "status": "ready",
+      "see_also": ["combat.deal_damage"]
+    },
+    {
+      "id": "combat.resistances",
+      "title": "Resistance, immunity and vulnerability",
+      "roles": "both",
+      "category": "Damage and healing",
+      "keywords": ["resistance", "immune", "immunity", "vulnerable", "half damage", "damage type", "resisted"],
+      "summary": "Pick the right damage type and Lantern applies them: immunity stops it, resistance halves it, vulnerability doubles it.",
+      "steps": [
+        "When damage is dealt, its type is used: an attack's own, or the type picked in \"Damage & effects\".",
+        "Immunity stops it, resistance halves it (rounded down), vulnerability doubles it.",
+        "The log says so, e.g. \"3 fire (resisted)\" or \"0 poison (immune)\".",
+        "\"no type\" damage ignores all three."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "status": "ready",
+      "see_also": ["combat.deal_damage", "combat.save_for_many"]
+    },
+    {
+      "id": "combat.hidden_numbers",
+      "title": "Why can't I see a monster's HP, AC or initiative?",
+      "roles": "both",
+      "category": "Damage and healing",
+      "keywords": ["monster hp hidden", "can't see hp", "hidden ac", "dot initiative", "how hurt is it", "monster health"],
+      "summary": "The DM hides monsters' AC, HP and rolls by default; the DM can show them for each creature.",
+      "steps": [
+        "Players: hidden numbers simply don't appear; a monster's initiative shows as \"·\".",
+        "DM: click the monster, then tick \"Players see its HP\" or \"Players see its AC\" in its Turn tab.",
+        "DM: or change the defaults for the fight under \"Table rules ▾\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.table_rules"]
+    },
+    {
+      "id": "combat.table_rules",
+      "title": "Choose what players see in a fight (Table rules)",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["table rules", "hide monster ac", "hide monster rolls", "hide monster hp", "secret rolls", "on-hit saves", "fight settings"],
+      "summary": "During a fight, open \"Table rules ▾\" in the battle panel's tool row and tick or untick each rule.",
+      "steps": [
+        "Start a fight; \"Table rules ▾\" appears in the panel's second row.",
+        "Tick \"Hide monsters' AC\", \"Hide monsters' rolls\" or \"Hide monsters' HP\" (all on at first).",
+        "Tick \"Prompt me for on-hit saves (don't roll them with the attack)\" to roll those yourself.",
+        "Each monster can still be shown on its own in its Turn tab."
+      ],
+      "where": "Table ▸ battle panel ▸ Table rules ▾",
+      "status": "ready",
+      "see_also": ["combat.hidden_numbers", "combat.on_hit_saves"]
+    },
+    {
+      "id": "combat.save_for_many",
+      "title": "One saving throw for many targets (Fireball)",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["fireball", "area spell", "saving throw", "save for all", "half damage", "dex save", "aoe damage"],
+      "summary": "Tick everyone caught, fill \"Saving throw for every target\" (ability, DC, damage like 8d6, type) and press \"Roll saves\".",
+      "steps": [
+        "Tick every creature in the area (the \"Spell areas\" tool shows who's inside).",
+        "In \"Damage & effects\", type what it is in \"What: Fireball\" and pick the ability and \"DC\".",
+        "Type the damage, e.g. \"8d6\", pick its type, keep \"Half damage on a success\" if it applies.",
+        "Press \"Roll saves\": each target rolls, the damage is rolled once, and the log lists everyone."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "show_me": {"screen": "table", "control": "RollSaves"},
+      "status": "ready",
+      "see_also": ["combat.spell_area", "combat.resistances"]
+    },
+    {
+      "id": "combat.on_hit_saves",
+      "title": "Saves that come with a hit (paralysis, being tripped)",
+      "roles": "dm",
+      "category": "Damage and healing",
+      "keywords": ["on hit save", "rider", "paralysis", "trip", "poison save", "saved", "failed", "prompt me"],
+      "summary": "A hit with a rider (a ghoul's claws, a wolf's bite) rolls the target's save with it, unless you asked to be prompted.",
+      "steps": [
+        "Normally the save is rolled with the attack and the result is in the note and the log.",
+        "With \"Prompt me for on-hit saves\" on, the target's Turn tab shows the save instead.",
+        "Press \"Roll the save (DC N)\", or \"Saved\" / \"Failed\" if it was rolled at the table.",
+        "\"Dismiss\" drops the reminder."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.table_rules", "combat.add_condition"]
+    },
+    {
+      "id": "combat.add_condition",
+      "title": "Put a condition on a creature",
+      "roles": "dm",
+      "category": "Conditions",
+      "keywords": ["add condition", "prone", "poisoned", "frightened", "stunned", "restrained", "status effect", "apply condition"],
+      "summary": "Tick the targets, pick the condition and how long it lasts in \"Damage & effects\", then press \"Add condition\".",
+      "steps": [
+        "Tick the creatures in the order.",
+        "In \"Damage & effects\", pick the condition from the list.",
+        "Pick how long it lasts (\"until removed\", \"for N rounds\", \"until a save ends it\"…).",
+        "Press \"Add condition\". It shows as a chip on their row and in their Turn tab."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "show_me": {"screen": "table", "control": "AddCondition"},
+      "tip": "\"… can't be … (it's immune)\" means the stat block is immune to that condition.",
+      "status": "ready",
+      "see_also": ["combat.condition_duration", "combat.remove_condition"]
+    },
+    {
+      "id": "combat.condition_duration",
+      "title": "Make a condition end by itself",
+      "roles": "dm",
+      "category": "Conditions",
+      "keywords": ["condition duration", "how long", "for 1 minute", "until end of turn", "rounds", "timer", "expire"],
+      "summary": "Choose the duration when you add it: Lantern ends it at the right moment and says so in the log.",
+      "steps": [
+        "\"for N rounds\": type the rounds (1 minute is 10); it ends at the start of the target's turn.",
+        "\"to the end of the next turn of whoever acts now\" or \"to the start of …\": tied to the current creature.",
+        "\"until a save ends it\": pick the ability and DC; it's rolled at the end of each of the target's turns.",
+        "The chip shows what's left, e.g. \"Frightened · for 3 more rounds\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "status": "ready",
+      "see_also": ["combat.add_condition", "combat.save_ends"]
+    },
+    {
+      "id": "combat.remove_condition",
+      "title": "Remove a condition",
+      "roles": "dm",
+      "category": "Conditions",
+      "keywords": ["remove condition", "clear condition", "stand up", "no longer prone", "cure", "end condition"],
+      "summary": "Click the creature's name, then press \"✕\" next to the condition chip in its Turn tab.",
+      "steps": [
+        "Click the creature's name in the order.",
+        "In the \"Turn\" tab, find the condition chip, e.g. \"Prone · until removed\".",
+        "Press \"✕\" next to it."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.add_condition"]
+    },
+    {
+      "id": "combat.condition_rules",
+      "title": "What does this condition do?",
+      "roles": "both",
+      "category": "Conditions",
+      "keywords": ["what does prone do", "condition rules", "poisoned effect", "stunned meaning", "condition reminder", "restrained"],
+      "summary": "Open the creature in the Turn tab: a short reminder of each condition sits under its chips; the Compendium has the full rule.",
+      "steps": [
+        "Click the creature's name in the order (your own hero is shown already).",
+        "Read the reminders under the condition chips.",
+        "For the full rule, open the Compendium from the top right and look up the condition."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Advantage and disadvantage from conditions are applied to attacks for you.",
+      "status": "ready",
+      "see_also": ["combat.advantage", "combat.add_condition"]
+    },
+    {
+      "id": "combat.save_ends",
+      "title": "Repeat a save to end a condition",
+      "roles": "both",
+      "category": "Conditions",
+      "keywords": ["save ends", "repeat save", "end of turn save", "shake it off", "break free", "roll the save"],
+      "summary": "A \"save ends\" condition is rolled at the end of the creature's turn when the DM presses \"Next turn  ▶\"; if it wasn't, a prompt waits.",
+      "steps": [
+        "At the end of the creature's turn the save is rolled; on a success the condition ends.",
+        "If the turn was ended without it, the Turn tab shows \"… repeats the DC N … save\".",
+        "DM: press \"Roll the save (DC N)\". Players see \"Your DM rolls this with you.\""
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.condition_duration", "combat.next_turn"]
+    },
+    {
+      "id": "combat.zero_hp",
+      "title": "What happens at 0 hit points?",
+      "roles": "both",
+      "category": "Dying",
+      "keywords": ["0 hp", "zero hit points", "unconscious", "dying", "knocked out", "fall unconscious", "down"],
+      "summary": "A hero falls unconscious and starts death saves (\"dying\" chip); a monster drops dead, unless the DM set it to be knocked out.",
+      "steps": [
+        "A hero at 0 HP gets \"falls unconscious\" in the log and a \"dying 0✓ 0✗\" chip in the order.",
+        "From then on, a death save is made at the start of each of their turns.",
+        "A monster at 0 HP shows \"dead\" (or \"knocked out\" if the DM chose that) and is skipped.",
+        "If the damage past 0 is at least the hero's maximum HP, they die at once."
+      ],
+      "where": "Table ▸ battle panel ▸ initiative order",
+      "status": "ready",
+      "see_also": ["combat.death_saves", "combat.knock_out", "combat.hit_while_down"]
+    },
+    {
+      "id": "combat.death_saves",
+      "title": "Death saving throws",
+      "roles": "both",
+      "category": "Dying",
+      "keywords": ["death save", "death saving throw", "dying", "roll death save", "3 successes", "3 failures", "nat 20 death save"],
+      "summary": "Rolled for you at the start of your turn while you're dying: 10 or more succeeds, a 20 brings you back with 1 HP, a 1 counts as two failures.",
+      "steps": [
+        "When your turn starts at 0 HP, the DM's \"Next turn  ▶\" rolls your death save in the dice tray.",
+        "If it wasn't rolled, a prompt waits; the DM presses \"Roll death save\" (you see \"Your DM rolls this with you.\").",
+        "Track them on your row (\"dying 1✓ 2✗\") or your sheet's \"Hit dice & death saves\" card.",
+        "Three successes: stable. Three failures: dead."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Outside a fight, \"Roll a death save\" on your sheet's Combat tab rolls one.",
+      "status": "ready",
+      "see_also": ["combat.stabilize", "combat.hit_while_down", "combat.revive"]
+    },
+    {
+      "id": "combat.stabilize",
+      "title": "Stabilize a dying hero",
+      "roles": "dm",
+      "category": "Dying",
+      "keywords": ["stabilize", "medicine check", "healer's kit", "spare the dying", "stop dying", "stable"],
+      "summary": "After a successful DC 10 Medicine check or a healer's kit, press \"Stabilize\" next to \"Dying: …\" in the hero's Turn tab.",
+      "steps": [
+        "Ask for the Medicine check if needed (DC 10), or use a healer's kit.",
+        "Click the dying hero's name in the order.",
+        "Press \"Stabilize\" beside \"Dying: N successes, N failures\". The death saves stop."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.death_saves", "combat.heal"]
+    },
+    {
+      "id": "combat.revive",
+      "title": "Bring a dying or dead hero back",
+      "roles": "both",
+      "category": "Dying",
+      "keywords": ["revive", "bring back", "healing word", "raise dead", "my hero died", "dead", "resurrection", "undo death"],
+      "summary": "Any healing wakes a dying hero; a dead hero needs the DM: \"healing alone won't bring them back\".",
+      "steps": [
+        "Dying: the DM ticks the hero and presses \"Heal\" in \"Damage & effects\"; they're back on their feet.",
+        "Dead: healing is refused with \"… is dead: healing alone won't bring them back\".",
+        "If it was a mistake, the DM can undo or rewind the fight to before the killing blow.",
+        "Otherwise it's a resurrection, by your table's rules for death and revival."
+      ],
+      "where": "Table ▸ battle panel ▸ Damage & effects",
+      "status": "ready",
+      "see_also": ["combat.heal", "combat.rewind", "combat.death_saves"]
+    },
+    {
+      "id": "combat.hit_while_down",
+      "title": "Getting hit while dying, and massive damage",
+      "roles": "both",
+      "category": "Dying",
+      "keywords": ["hit while down", "damage at 0 hp", "failed death save", "massive damage", "instant death", "crit unconscious"],
+      "summary": "Each hit on a dying hero is a failed death save (a critical hit, two); damage of at least their max HP kills outright.",
+      "steps": [
+        "Any damage to a hero at 0 HP adds one failed death save; a critical hit adds two.",
+        "A hit from within 5 feet on an unconscious creature is a critical hit.",
+        "Damage equal to or more than the hero's maximum HP in one go means instant death.",
+        "The log says what happened, e.g. \"suffers 2 failed death saves (2/3)\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Log",
+      "status": "ready",
+      "see_also": ["combat.death_saves", "combat.crits"]
+    },
+    {
+      "id": "combat.knock_out",
+      "title": "Knock a creature out instead of killing it",
+      "roles": "dm",
+      "category": "Dying",
+      "keywords": ["knock out", "nonlethal", "take alive", "capture", "subdue", "don't kill"],
+      "summary": "Tick \"Knocked out at 0 HP (not killed)\" in the creature's Turn tab: at 0 HP it falls unconscious instead of dying.",
+      "steps": [
+        "Click the creature's name in the order.",
+        "In its \"Turn\" tab, tick \"Knocked out at 0 HP (not killed)\".",
+        "When it drops, it gets \"unconscious\" and its row says \"knocked out\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Players never see this choice.",
+      "status": "ready",
+      "see_also": ["combat.zero_hp"]
+    },
+    {
+      "id": "combat.cast_spell",
+      "title": "Cast a spell in a fight",
+      "roles": "player",
+      "category": "Spells in a fight",
+      "keywords": ["cast spell", "spell", "cast", "spell slot", "magic", "cantrip", "spell attack", "how do i cast"],
+      "summary": "Declare it (\"+ Action: Cast Bless on the fighter\"), then press \"Cast\" on your sheet's Spells tab: it uses a slot and starts concentration.",
+      "steps": [
+        "On your turn, add \"+ Action\" (or \"+ Bonus\") in the Turns drawer: the spell and its target. Send it.",
+        "Open your sheet (\"Sheet\" at the top right), go to the Spells tab and press \"Cast\" beside the spell.",
+        "It uses your lowest free slot of that level or higher, and starts concentration if the spell needs it.",
+        "A spell with an attack roll rolls it in the dice tray; the DM applies damage or calls for saves.",
+        "\"No slot of level N or higher left\" means you're out: rest to get them back."
+      ],
+      "where": "Sheet ▸ Spells ▸ Cast",
+      "status": "ready",
+      "see_also": ["combat.concentration", "combat.spell_area", "combat.plan_turn"]
+    },
+    {
+      "id": "combat.spell_area",
+      "title": "See who's caught in a spell's area",
+      "roles": "both",
+      "category": "Spells in a fight",
+      "keywords": ["spell area", "template", "cone", "sphere", "radius", "who is in the fireball", "aoe template", "line"],
+      "summary": "Use the \"Spell areas\" tool (key 4): drag a cone, sphere, line or cube and the tokens inside are highlighted and named.",
+      "steps": [
+        "Pick \"Spell areas\" in the table's tools (or press 4) and choose the shape.",
+        "Drag from where the spell starts; its size in feet and the names of tokens caught show as you go.",
+        "DM: select those tokens (or tick them in the order) to make them the targets.",
+        "Then use \"Roll saves\" in \"Damage & effects\", or the monster's save action."
+      ],
+      "where": "Table ▸ tools ▸ Spell areas",
+      "keys": "4",
+      "status": "ready",
+      "see_also": ["combat.save_for_many", "combat.pick_targets"]
+    },
+    {
+      "id": "combat.concentration",
+      "title": "Concentration: keep it or lose it",
+      "roles": "both",
+      "category": "Spells in a fight",
+      "keywords": ["concentration", "con save", "lose concentration", "concentrating", "constitution save", "end spell", "drop concentration"],
+      "summary": "When a concentrating creature takes damage it must make a Con save (DC 10 or half the damage, whichever is higher); failing ends the spell.",
+      "steps": [
+        "The Turn tab shows \"Concentrating on <spell>\" while it lasts.",
+        "After damage, a prompt says \"… must make a DC N Constitution save to keep concentrating\".",
+        "DM: press \"Roll Con save (DC N)\". Players see \"Your DM rolls this with you.\"",
+        "Fail it, or drop to 0 HP, and the spell ends. The DM can also press \"End\" beside it."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "Casting another concentration spell from your sheet replaces the first.",
+      "status": "ready",
+      "see_also": ["combat.cast_spell"]
+    },
+    {
+      "id": "combat.other_reactions",
+      "title": "Shield, Counterspell and other reactions",
+      "roles": "player",
+      "category": "Spells in a fight",
+      "keywords": ["shield spell", "counterspell", "uncanny dodge", "reaction", "hellish rebuke", "readied reaction"],
+      "summary": "Only opportunity attacks pop up a prompt today; automatic prompts for Shield, Counterspell and others are coming.",
+      "steps": [
+        "When you want a reaction, say so at once (voice, or \"/w DM\" in the chat).",
+        "The DM applies it; mark your \"Reaction\" pip as used in the Turn tab.",
+        "Cast it from your sheet's Spells tab if it uses a slot.",
+        "\"Reaction settings…\" already lists these kinds, ready for when the prompts arrive."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Reaction settings…",
+      "status": "coming",
+      "see_also": ["combat.oa_hero", "combat.whats_left"]
+    },
+    {
+      "id": "combat.run_monster",
+      "title": "Run a monster's turn yourself",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["control monster", "monster turn", "play the monster", "dm controls monster", "move monster", "enemy turn"],
+      "summary": "On its turn the monster is shown already: move its token on the map, tick its target, press its actions, then \"Next turn  ▶\".",
+      "steps": [
+        "When the monster's turn starts, its stat block is in the \"Turn\" tab.",
+        "Move its token on the map as usual (heroes may get opportunity attack prompts).",
+        "Tick its target in the order and press its attack or ability.",
+        "Use its pips, bonus actions and legendary actions as needed, then press \"Next turn  ▶\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.dm_attack", "combat.tactics", "combat.enemy_not_moving"]
+    },
+    {
+      "id": "combat.enemy_not_moving",
+      "title": "The enemy isn't moving or attacking",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["enemy not moving", "monster stuck", "ai not working", "monster does nothing", "auto play", "enemy ai"],
+      "summary": "Monsters don't act by themselves at the table yet: the DM moves and attacks for them. The enemy AI is coming.",
+      "steps": [
+        "Check whose turn it is in the panel's header; the monster only acts when you play it.",
+        "Move its token on the map, then tick a target and press its attack.",
+        "Read \"Tactics (only you see this)\" in its Turn tab for ideas.",
+        "Press \"Next turn  ▶\" when it's done."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.run_monster", "combat.ai_modes"]
+    },
+    {
+      "id": "combat.ai_modes",
+      "title": "Enemy AI: Auto, Suggest or Manual",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["enemy ai", "auto", "suggest", "manual", "ai mode", "pause ai", "monster ai", "automate monsters"],
+      "summary": "An \"Enemy AI\" panel will let the AI play enemies (Auto), propose their turns (Suggest) or stay out (Manual), with \"Pause AI\".",
+      "steps": [
+        "Meanwhile, every monster is played by hand: see running a monster's turn.",
+        "Planned: a \"Battle:\" switch for every enemy in the fight (Auto, Suggest or Manual).",
+        "Planned: \"Pause AI\" to stop every AI turn where it is.",
+        "Heroes are never played by the AI."
+      ],
+      "where": "Table ▸ battle panel (coming)",
+      "status": "coming",
+      "see_also": ["combat.run_monster", "combat.ai_one_creature", "combat.ai_plan"]
+    },
+    {
+      "id": "combat.ai_one_creature",
+      "title": "Set the AI for one creature or its group",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["ai per creature", "one monster manual", "group ai", "follow battle", "boss manual", "ai profile"],
+      "summary": "Coming: each enemy will get its own Auto / Suggest / Manual buttons, \"Whole group\", \"Follow battle\" and a profile (brute, kiter…).",
+      "steps": [
+        "Meanwhile, play the creature yourself from its Turn tab.",
+        "Planned: click a creature in the order to see its mode and switch it on its own.",
+        "Planned: \"Whole group\" gives its group the same mode; \"Follow battle\" drops its own setting."
+      ],
+      "where": "Table ▸ battle panel (coming)",
+      "status": "coming",
+      "see_also": ["combat.ai_modes"]
+    },
+    {
+      "id": "combat.ai_plan",
+      "title": "Approve, change or skip the AI's plan",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["approve ai", "run plan", "hold", "skip ai turn", "other target", "another idea", "morale"],
+      "summary": "Coming: under Suggest, the AI shows its plan and reasons; you press \"Run\", \"Skip\", \"Other target\" or \"Another idea\", and \"Hold\" to take over.",
+      "steps": [
+        "Meanwhile, decide the monster's turn yourself (its \"Tactics\" card helps).",
+        "Planned: \"Run\" plays the plan step by step, and undo works on every step.",
+        "Planned: \"Hold\" stops before the next step; \"Skip\" lets you play this turn yourself."
+      ],
+      "where": "Table ▸ battle panel (coming)",
+      "status": "coming",
+      "see_also": ["combat.ai_modes", "combat.tactics"]
+    },
+    {
+      "id": "combat.tactics",
+      "title": "Tactics hints for a monster",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["tactics", "monster tactics", "how does it fight", "hints", "monster tips", "nimble escape"],
+      "summary": "A monster's Turn tab shows \"Tactics (only you see this)\": short tips from its traits, like hit-and-run with Nimble Escape.",
+      "steps": [
+        "Click the monster's name in the order.",
+        "Read the \"Tactics (only you see this)\" card above its stat block.",
+        "Players never see it."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.run_monster", "combat.stat_block"]
+    },
+    {
+      "id": "combat.stat_block",
+      "title": "Read a monster's stat block in the fight",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["stat block", "monster stats", "abilities", "traits", "monster actions", "senses", "saves"],
+      "summary": "Click the monster in the order: its Turn tab shows AC, HP now, speed, abilities, traits and every action as a button.",
+      "steps": [
+        "Click the monster's name in the order.",
+        "Read its numbers; \"Hit Points\" shows \"now / max\" and AC shows changes from the stat block.",
+        "Hover an ability score for its modifier; traits and actions are listed under it.",
+        "Actions with an attack or save are buttons; limited ones show \"· 2 left\" or \"· used\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "tip": "\"No stat block: a creature the DM runs by hand\" means a token that matched no SRD monster: use the damage box.",
+      "status": "ready",
+      "see_also": ["combat.multiattack", "combat.recharge"]
+    },
+    {
+      "id": "combat.recharge",
+      "title": "Recharge abilities (Recharge 5–6)",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["recharge", "recharge 5-6", "breath recharge", "d6 recharge", "ability used", "roll recharge"],
+      "summary": "A used recharge ability is rolled for at the start of the monster's turn; you can also press \"Roll recharge for <ability>\".",
+      "steps": [
+        "After use, the action button shows \"· used\" and is greyed.",
+        "When the monster's turn starts, a d6 is rolled for it; on its number it shows \"· ready\" again.",
+        "To roll by hand, press \"Roll recharge for <ability>\" under it."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.monster_save_action"]
+    },
+    {
+      "id": "combat.legendary",
+      "title": "Legendary actions and Legendary Resistance",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["legendary actions", "legendary resistance", "boss", "dragon", "legendary", "use one"],
+      "summary": "Legendary actions are buttons \"<name> (costs N)\" with dots for what's left; \"Use one\" turns a failed save into a success.",
+      "steps": [
+        "Click the legendary creature in the order.",
+        "Under \"Legendary actions\", the dots show what's left (\"2 of 3 left\"); they come back at the start of its turn.",
+        "Press an action \"(costs N)\" after another creature's turn to spend it.",
+        "\"Legendary Resistance: N of M left today\": press \"Use one\" when it fails a save."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.lair_actions", "combat.stat_block"]
+    },
+    {
+      "id": "combat.remove_combatant",
+      "title": "Take a creature out of the fight",
+      "roles": "dm",
+      "category": "Monsters and AI",
+      "keywords": ["remove combatant", "remove from fight", "flee", "ran away", "delete monster", "take out of order"],
+      "summary": "Click its name and press \"Remove from fight\" in its Turn tab; Undo brings it back.",
+      "steps": [
+        "Click the creature's name in the order.",
+        "Press \"Remove from fight\" at the end of its DM tools.",
+        "It leaves the order. Changed your mind? Press \"Undo\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.undo", "combat.end_fight"]
+    },
+    {
+      "id": "combat.undo",
+      "title": "Undo a hit or the last step",
+      "roles": "dm",
+      "category": "Rewind and fixes",
+      "keywords": ["undo", "undo hit", "wrong target", "take back", "mistake", "redo", "ctrl z", "oops"],
+      "summary": "Press \"Undo\" in the battle panel's tool row (or Ctrl+Z): a whole step, like an attack with its damage, goes back at once.",
+      "steps": [
+        "Press \"Undo\" in the panel's second row, next to \"End fight\".",
+        "One press takes back one whole step: the attack roll, its damage, the death saves and the log line.",
+        "Press again to go further back, or use ⟲ on a log line to jump.",
+        "Undid too much? Redo with Ctrl+Y."
+      ],
+      "where": "Table ▸ battle panel ▸ Undo",
+      "keys": "Ctrl+Z",
+      "status": "ready",
+      "see_also": ["combat.rewind", "combat.player_mistake"]
+    },
+    {
+      "id": "combat.rewind",
+      "title": "Rewind the fight to a moment in the log",
+      "roles": "dm",
+      "category": "Rewind and fixes",
+      "keywords": ["rewind", "go back", "log", "undo several", "time travel", "restore", "before that hit"],
+      "summary": "In the Log, press \"⟲\" on a line: a confirm lists every step it takes back; press \"Rewind N steps\".",
+      "steps": [
+        "Open the \"Log\" tab of the battle panel.",
+        "Find the step you want to undo and press \"⟲\" on its line.",
+        "\"Rewind the fight?\" lists every step it takes back, newest first.",
+        "Press \"Rewind N steps\". Redo brings them back if you change your mind."
+      ],
+      "where": "Table ▸ battle panel ▸ Log",
+      "status": "ready",
+      "see_also": ["combat.undo", "combat.log"]
+    },
+    {
+      "id": "combat.player_mistake",
+      "title": "I clicked the wrong thing (player)",
+      "roles": "player",
+      "category": "Rewind and fixes",
+      "keywords": ["clicked wrong", "mistake", "undo player", "wrong button", "sent wrong plan", "oops", "take back"],
+      "summary": "Click a pip again to give it back, send a new plan to replace the old one, or ask the DM to undo a fight step.",
+      "steps": [
+        "Marked an action or reaction by mistake? Click the same pip in the Turn tab to give it back.",
+        "Sent the wrong plan? Fix it and press \"Send to the DM\" again: it replaces the one waiting.",
+        "Wrong roll or wrong hit in the fight? Only the DM can undo fight steps: ask them."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "status": "ready",
+      "see_also": ["combat.undo", "combat.plan_turn"]
+    },
+    {
+      "id": "combat.end_fight",
+      "title": "End the fight and see the summary",
+      "roles": "dm",
+      "category": "Rewind and fixes",
+      "keywords": ["end fight", "end combat", "stop fight", "victory", "combat over", "summary", "who did most damage"],
+      "summary": "Press \"End fight\": everyone sees \"The fight is over\" with rounds, damage dealt and taken, critical hits and who was downed.",
+      "steps": [
+        "Press \"End fight\" in the battle panel's tool row.",
+        "A note says \"The fight is over.\" with \"Undo\", in case it was too soon.",
+        "The summary lists each combatant: damage dealt, damage taken, critical hits, downed.",
+        "Press \"Set up a new fight\" for the next one."
+      ],
+      "where": "Table ▸ battle panel ▸ End fight",
+      "show_me": {"screen": "table", "control": "EndFight"},
+      "status": "ready",
+      "see_also": ["combat.xp", "combat.start_fight"]
+    },
+    {
+      "id": "combat.xp",
+      "title": "Give XP after a fight",
+      "roles": "dm",
+      "category": "Rewind and fixes",
+      "keywords": ["xp", "experience", "award xp", "after fight", "level up", "encounter xp", "share xp"],
+      "summary": "The summary tells you the XP (\"N XP from the defeated, N each\"); award it with \"Award XP…\" on a hero's sheet or the party screen.",
+      "steps": [
+        "End the fight and read \"N XP from the defeated, N each for N in the party.\"",
+        "Open a hero's sheet (\"Sheet\" in the top right list) and go to the \"XP\" tab.",
+        "Press \"Award XP…\", type the amount, pick \"Combat\" as the reason and press \"Everyone\".",
+        "Tick \"Share it out\" to split the total, or leave it off so each gets the amount. Press \"Award …\"."
+      ],
+      "where": "Sheet ▸ XP ▸ Award XP…",
+      "tip": "Milestone table? Use \"Grant a level\" instead.",
+      "status": "ready",
+      "see_also": ["combat.end_fight", "combat.difficulty"]
+    },
+    {
+      "id": "combat.messages",
+      "title": "The fight said no: what the messages mean",
+      "roles": "both",
+      "category": "Rewind and fixes",
+      "keywords": ["error", "it says", "only the dm can", "not your turn", "can't do that", "refused", "warning"],
+      "summary": "Most refusals tell you the fix: whose turn it is, a target to tick first, or someone no longer in the fight.",
+      "steps": [
+        "\"It's X's turn: only they or the DM can end it.\": wait for your turn.",
+        "\"Tick one or more creatures in the order first.\": tick a target box, then press again.",
+        "\"Nobody left in the fight can act…\": end the fight, or bring someone back.",
+        "\"Spectators watch the fight; they can't change it.\": you joined as a spectator.",
+        "\"… isn't in the fight any more.\": someone removed it; pick another."
+      ],
+      "where": "Table ▸ notices above the dice tray",
+      "status": "ready",
+      "see_also": ["combat.pick_targets", "combat.end_my_turn"]
+    },
+    {
+      "id": "combat.log",
+      "title": "Read the combat log",
+      "roles": "both",
+      "category": "Rewind and fixes",
+      "keywords": ["combat log", "what happened", "log", "history", "who hit who", "rolls in fight"],
+      "summary": "The \"Log\" tab lists every step of the fight in plain words, round by round, newest at the bottom.",
+      "steps": [
+        "Open the \"Log\" tab of the battle panel.",
+        "Each round starts with \"— Round N —\"; whose turn it was is highlighted.",
+        "Players see what the table saw; the DM also sees hidden steps, marked \"🔒\"."
+      ],
+      "where": "Table ▸ battle panel ▸ Log",
+      "status": "ready",
+      "see_also": ["combat.rewind"]
+    },
+    {
+      "id": "combat.plan_turn",
+      "title": "Plan my turn and send it to the DM",
+      "roles": "player",
+      "category": "Declaring turns",
+      "keywords": ["declare", "plan turn", "send to dm", "what i do", "+ move", "+ action", "turn plan", "turns drawer"],
+      "summary": "In the Turns drawer, write how you approach it, add steps with \"+ Move\", \"+ Action\", \"+ Bonus\", \"+ Say\", \"+ Other\", then \"Send to the DM\".",
+      "steps": [
+        "Open the Turns drawer on the left (the \"Turns\" button at the top right shows or hides it).",
+        "Write one line on how you approach it, e.g. \"Sneak round the crates and surprise the guard\".",
+        "Fill in the steps; add more with \"+ Move\", \"+ Action\", \"+ Bonus\", \"+ Say\", \"+ Other\"; \"×\" removes one.",
+        "Press \"Send to the DM\". You'll see \"Sent. Waiting for the DM…\"."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "show_me": {"screen": "table", "control": "SendTurn"},
+      "tip": "Orange advice like \"2 actions: a turn normally has one\" is a hint; the DM decides.",
+      "status": "ready",
+      "see_also": ["combat.dm_answer", "combat.secret_plan", "combat.send_greyed"]
+    },
+    {
+      "id": "combat.secret_plan",
+      "title": "Keep my plan secret from the other players",
+      "roles": "player",
+      "category": "Declaring turns",
+      "keywords": ["secret action", "only the dm", "private plan", "hidden action", "sneaky", "steal", "betray"],
+      "summary": "Tick \"Only the DM sees this\" before \"Send to the DM\": other players' PCs never receive it.",
+      "steps": [
+        "Plan your turn in the Turns drawer.",
+        "Tick \"Only the DM sees this\" next to \"Send to the DM\".",
+        "Send it. The DM's card says \"only you see this\"."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["combat.plan_turn"]
+    },
+    {
+      "id": "combat.dm_answer",
+      "title": "What the DM's answer to my plan means",
+      "roles": "player",
+      "category": "Declaring turns",
+      "keywords": ["approved", "declined", "rethink", "dm answer", "changes", "on hold", "go ahead"],
+      "summary": "Under your plan you'll see Approved, Approved with changes, rethink it, Declined, or on hold, with the DM's note.",
+      "steps": [
+        "\"✓  Approved… Go ahead!\": it happens as you planned.",
+        "\"✓  Approved with changes: …\": the DM's version is shown; that's what happens.",
+        "\"The DM asks you to rethink it…\": change the steps and send it again.",
+        "\"Declined…\": it can't happen; read the note. \"The DM is holding your turn…\": wait.",
+        "\"The DM asks for a … roll\": press the big \"🎲  Roll\" button that appears."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["combat.plan_turn", "combat.roll_for_it"]
+    },
+    {
+      "id": "combat.send_greyed",
+      "title": "\"Send to the DM\" is greyed out",
+      "roles": "player",
+      "category": "Declaring turns",
+      "keywords": ["can't send", "send greyed", "not my turn", "plan ahead", "declarations off", "send disabled"],
+      "summary": "At tables set to \"Only on their turn in combat\", you can plan ahead but only send on your turn.",
+      "steps": [
+        "Hover the button: \"It isn't your turn yet: plan ahead, and send it when it is.\"",
+        "Keep your plan; send it when your hero's turn comes up in the order.",
+        "\"The DM isn't using turn declarations at this table\" means just tell the DM what you do."
+      ],
+      "where": "Table ▸ Turns drawer",
+      "status": "ready",
+      "see_also": ["combat.declare_setting", "combat.my_turn"]
+    },
+    {
+      "id": "combat.dm_queue",
+      "title": "Rule on a player's declared turn",
+      "roles": "dm",
+      "category": "Declaring turns",
+      "keywords": ["approve turn", "declared turns", "just do it", "change", "clarify", "can't", "decline", "queue"],
+      "summary": "Each plan is a card under \"Declared turns\": \"Just do it\", \"Change…\", \"Roll for it…\", \"Contested…\", \"Clarify\", \"Can't\" or \"Hold\".",
+      "steps": [
+        "Open the Turns drawer (\"Turns\" at the top right); new plans arrive as cards with a notice.",
+        "Optionally type a note for the player in the card.",
+        "\"Just do it\" approves; \"Change…\" lets you edit the steps and \"Approve my version\".",
+        "\"Clarify\" sends it back to rethink; \"Can't\" declines; \"Hold\" parks it.",
+        "Once it has happened, press \"Done: it happened\"."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Declared turns",
+      "show_me": {"screen": "table", "control": "TurnQueue"},
+      "status": "ready",
+      "see_also": ["combat.roll_for_it", "combat.spotlight"]
+    },
+    {
+      "id": "combat.roll_for_it",
+      "title": "Ask a player to roll for their plan",
+      "roles": "dm",
+      "category": "Declaring turns",
+      "keywords": ["roll for it", "ask for check", "dc", "contested", "advantage reasons", "success", "failure"],
+      "summary": "On the card press \"Roll for it…\": pick the check, DC and any advantage, then \"Ask for the roll\"; after they roll press \"Success\" or \"Failure\".",
+      "steps": [
+        "Press \"Roll for it…\" on the player's card.",
+        "Pick the \"Check\", set \"DC (0 = none)\", keep \"Keep the DC secret\" if you like.",
+        "Write reasons in \"Advantage\" or \"Disadvantage\" (comma separated), then \"Ask for the roll\".",
+        "When it says \"rolled: your call\", press \"Success\" or \"Failure\"; the player is told.",
+        "\"Contested…\" rolls their side against an opponent's bonus that you roll secretly."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Declared turns",
+      "show_me": {"screen": "table", "control": "RollForIt"},
+      "status": "ready",
+      "see_also": ["combat.dm_queue"]
+    },
+    {
+      "id": "combat.spotlight",
+      "title": "\"Whose turn:\" and the Combat switch",
+      "roles": "dm",
+      "category": "Declaring turns",
+      "keywords": ["whose turn", "spotlight", "combat switch", "who can declare", "turn order declarations", "anyone out of combat"],
+      "summary": "\"Whose turn:\" picks the player who may declare; during a fight it follows the initiative order by itself.",
+      "steps": [
+        "In the Turns drawer, set \"Whose turn:\" to a player, or \"Anyone (out of combat)\".",
+        "Switch \"Combat\" on so only that player can declare; off, anyone can, any time.",
+        "While a fight runs, both follow the battle: the player whose hero is up gets the spotlight."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Declared turns",
+      "show_me": {"screen": "table", "control": "Spotlight"},
+      "status": "ready",
+      "see_also": ["combat.declare_setting"]
+    },
+    {
+      "id": "combat.play_as",
+      "title": "Play a hero for an absent player",
+      "roles": "both",
+      "category": "Declaring turns",
+      "keywords": ["playing as", "stand in", "absent player", "afk", "play another hero", "pilot hero"],
+      "summary": "Pick the hero in \"Playing as\" at the top of the planner; the DM has a second planner, \"Play a hero\", under the queue.",
+      "steps": [
+        "Standing in for someone? \"Playing as\" appears in your Turns drawer; pick their hero.",
+        "Plan and send the turn as usual; it's marked as theirs.",
+        "DM: scroll below \"Declared turns\" to \"Play a hero\" and pick any hero there."
+      ],
+      "where": "Table ▸ Turns drawer ▸ Playing as",
+      "show_me": {"screen": "table", "control": "PlayingAs"},
+      "status": "ready",
+      "see_also": ["combat.plan_turn"]
+    },
+    {
+      "id": "combat.declare_setting",
+      "title": "Turn declarations on, off, or only in combat",
+      "roles": "dm",
+      "category": "Declaring turns",
+      "keywords": ["declarations setting", "turn declarations off", "only in combat", "approval", "table setup", "edit setup"],
+      "summary": "In the lobby, \"Edit setup\" ▸ At the table ▸ Turns: \"Players declare their turn for your approval\" (Always, Only on their turn in combat, Off).",
+      "steps": [
+        "In the lobby, press \"Edit setup\" and open \"At the table\".",
+        "Under \"Turns\", pick \"Always (in and out of combat)\", \"Only on their turn in combat\" or \"Off\".",
+        "Off hides the players' planner: they just say what they do."
+      ],
+      "where": "Lobby ▸ Edit setup ▸ At the table ▸ Turns",
+      "status": "ready",
+      "see_also": ["combat.spotlight", "combat.send_greyed"]
+    },
+    {
+      "id": "combat.advantage",
+      "title": "Advantage and disadvantage in a fight",
+      "roles": "both",
+      "category": "Rules",
+      "keywords": ["advantage", "disadvantage", "roll twice", "prone", "invisible", "restrained", "why disadvantage"],
+      "summary": "Attacks in the battle panel get advantage or disadvantage from conditions and states (prone, restrained, dodging, hidden, helped…) by themselves.",
+      "steps": [
+        "Conditions and states on the attacker and the target are checked on every attack.",
+        "The note after the attack says why, e.g. \"advantage: Prone target\".",
+        "For checks, the DM adds reasons in \"Roll for it…\" under \"Advantage\" or \"Disadvantage\".",
+        "Rolling from your sheet? Right-click the number and pick \"Roll with advantage\"."
+      ],
+      "where": "Table ▸ battle panel",
+      "status": "ready",
+      "see_also": ["combat.condition_rules", "combat.standard_actions"]
+    },
+    {
+      "id": "combat.cover",
+      "title": "Cover from walls",
+      "roles": "both",
+      "category": "Rules",
+      "keywords": ["cover", "half cover", "three quarters cover", "total cover", "behind a wall", "ac bonus", "line of sight"],
+      "summary": "Walls on the map give cover automatically: half cover +2 AC, three-quarters +5, total cover can't be targeted.",
+      "steps": [
+        "Each attack checks lines from the attacker's corner to the target's corners against the map's walls.",
+        "One or two lines blocked: half cover (+2 AC). Three: three-quarters (+5). All four: total cover.",
+        "The attack note says so, e.g. \"Half cover: walls block 2 of 4 lines\".",
+        "Total cover: \"a wall is in the way. Move, or pick another target.\" Open doors don't block."
+      ],
+      "where": "Table ▸ battle panel",
+      "status": "ready",
+      "see_also": ["combat.dm_attack"]
+    },
+    {
+      "id": "combat.oa_rules",
+      "title": "When does moving provoke an opportunity attack?",
+      "roles": "both",
+      "category": "Rules",
+      "keywords": ["opportunity attack rules", "leave reach", "reach weapon", "disengage", "provoke", "moving past enemies"],
+      "summary": "Leaving an enemy's reach (5 ft, or more with a reach weapon) lets it attack once with its reaction; Disengage stops that.",
+      "steps": [
+        "Moving out of an enemy's melee reach provokes; moving around inside it doesn't.",
+        "The enemy needs its reaction and mustn't be incapacitated, dying or defeated.",
+        "A creature that took the Disengage action provokes nothing this turn.",
+        "Heroes get a ⚡ prompt; for monsters the DM gets a note with \"Attack\"."
+      ],
+      "where": "Table ▸ map",
+      "status": "ready",
+      "see_also": ["combat.oa_hero", "combat.oa_monster", "combat.standard_actions"]
+    },
+    {
+      "id": "combat.crits",
+      "title": "Critical hits and natural 1s",
+      "roles": "both",
+      "category": "Rules",
+      "keywords": ["critical hit", "crit", "natural 20", "nat 20", "natural 1", "fumble", "double damage"],
+      "summary": "A natural 20 (or your crit range) always hits and crits, a natural 1 always misses; on a crit the damage dice are rolled twice.",
+      "steps": [
+        "Natural 20, or 19-20 with a feature that says so: a hit and a critical hit.",
+        "Natural 1: always a miss.",
+        "A hit from within 5 ft on a paralysed or unconscious creature is a critical hit too.",
+        "On a critical hit the damage dice are doubled; Sneak Attack and smite dice too."
+      ],
+      "where": "Table ▸ battle panel",
+      "status": "ready",
+      "see_also": ["combat.dm_attack", "combat.sneak_smite"]
+    },
+    {
+      "id": "combat.speed_movement",
+      "title": "How far can I move this turn?",
+      "roles": "both",
+      "category": "Rules",
+      "keywords": ["movement", "speed", "how far", "feet", "move token", "dash", "ft left"],
+      "summary": "Your speed is in the Turn tab (\"Speed\"); the hero bar shows your movement for the turn, and Dash adds your speed again.",
+      "steps": [
+        "Read \"Speed\" in your Turn tab, e.g. \"30 ft.\".",
+        "The feet next to your pips (\"30 ft\") are your movement for this turn; Dash adds your speed.",
+        "Use the \"Ruler\" tool (key 3) to measure before you move.",
+        "Moving out of an enemy's reach can provoke an opportunity attack."
+      ],
+      "where": "Table ▸ battle panel ▸ Turn tab",
+      "keys": "3",
+      "status": "ready",
+      "see_also": ["combat.whats_left", "combat.oa_rules"]
+    }
+  ]
+}

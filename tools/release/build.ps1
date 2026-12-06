@@ -33,7 +33,13 @@ param(
   [string]$OutDir = "",
   [string]$Godot = $env:LANTERN_GODOT,
   [string]$Tests = "test_release",
-  [switch]$SkipInstaller
+  [switch]$SkipInstaller,
+  # The private mirror's name (tools/dev/mirror_test.sh <name>): the 30-minute publish cycle uses its own,
+  # "publish", so it never collides with a hand-run build in "release_build".
+  [string]$MirrorName = "release_build",
+  # Skip step 1 (mirror copy + tests): the caller (tools/release/publish_cycle.sh) just synced the mirror
+  # named -MirrorName and ran its own gate tests in it.
+  [switch]$NoTests
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -130,8 +136,8 @@ if ($OutDir.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { Fail "Ch
 
 $mirrors = if ($env:LANTERN_MIRRORS) { $env:LANTERN_MIRRORS } else { Join-Path $env:TEMP "lantern_mirrors" }
 $env:LANTERN_MIRRORS = $mirrors -replace '\\', '/'
-$mirror = Join-Path $mirrors "release_build"
-$stageRoot = Join-Path $mirrors "release_stage"
+$mirror = Join-Path $mirrors $MirrorName
+$stageRoot = Join-Path $mirrors ($(if ($MirrorName -eq "release_build") { "release_stage" } else { "$($MirrorName)_stage" }))
 $stage = Join-Path $stageRoot "Lantern"
 Write-Host "Lantern $version (Windows file version $winVersion)"
 Write-Host "Mirror: $mirror"
@@ -141,15 +147,20 @@ Step "1/5 Private mirror and tests ($Tests)"
 # The mirror holds a copy of assets/ and its imported versions. Full-resolution library textures (assets/hq/)
 # grow when Godot compresses them for the GPU: a 4K JPEG of a few MB becomes a 21 MB BPTC texture, an 8K one
 # about 85 MB. The estimate below allows for 8K.
+if ($NoTests) {
+  if (-not (Test-Path (Join-Path $mirror ".godot\imported"))) { Fail "-NoTests needs a synced, imported mirror at $mirror." }
+  Write-Host "Skipped: the caller synced $mirror and ran its gate tests."
+} else {
 if (-not (Test-Path (Join-Path $mirror ".godot\imported"))) {
   $hqBytes = Folder-Bytes (Join-Path $root "assets\hq")
   $otherBytes = (Folder-Bytes (Join-Path $root "assets")) - $hqBytes
   Need-Space $mirrors ($hqBytes * 12 + $otherBytes * 3 + 2GB) "A fresh mirror"
 }
-$mirrorArgs = @("$($root -replace '\\', '/')/tools/dev/mirror_test.sh", "release_build", "--with=assets,world,showcase")
+$mirrorArgs = @("$($root -replace '\\', '/')/tools/dev/mirror_test.sh", $MirrorName, "--with=assets,world,showcase")
 if ($Tests -and $Tests -ne "all") { $mirrorArgs += "--filter=$Tests" }
 $p = Start-Process -FilePath $bash -ArgumentList (($mirrorArgs | ForEach-Object { Quote $_ }) -join " ") -NoNewWindow -Wait -PassThru
 if ($p.ExitCode -ne 0) { Fail "the tests in the mirror failed (exit $($p.ExitCode)); see above." }
+}
 
 # ---------------------------------------------------------------------------------------------- 2. second guard
 Step "2/5 Private folders out of the mirror"

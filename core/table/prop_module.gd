@@ -8,7 +8,8 @@ extends RefCounted
 ## (game/table/data/props.json): its footprint in cells, whether it blocks movement and/or sight (its
 ## footprint's outline then counts as walls for VisionQuery and TableMovement), and an optional light.
 ##   {id, def, label, x, y (cells, centre), rot (degrees, clockwise seen from above), scale,
-##    size [w, d] (cells at scale 1), blocks_move, blocks_sight, light {bright, dim, color} | {}, color, seed}
+##    size [w, d] (cells at scale 1), blocks_move, blocks_sight, light {bright, dim, color} | {}, color, seed,
+##    charred? (burnt by a fire), flammable? (overrides FireModule's guess)}
 
 const CREATE := &"table.prop.create"
 const UPDATE := &"table.prop.update"
@@ -41,6 +42,11 @@ static func sanitize(raw: Dictionary, id: String, map: Dictionary) -> Result:
 		"blocks_move": bool(raw.get("blocks_move", false)), "blocks_sight": bool(raw.get("blocks_sight", false)),
 		"color": TableModule.text(raw.get("color"), 16), "seed": int(TableModule.number(raw.get("seed"), 0.0, 0.0, 1.0e6)),
 		"light": {}}
+	# burnt by a fire (FireModule); "flammable" overrides the fire rules' guess from the prop's kind
+	if bool(raw.get("charred", false)):
+		out["charred"] = true
+	if raw.get("flammable") is bool:
+		out["flammable"] = raw["flammable"]
 	var l: Variant = raw.get("light", {})
 	if l is Dictionary and float((l as Dictionary).get("dim", 0)) > 0.0:
 		var dim := TableModule.number((l as Dictionary).get("dim"), 0.0, 0.0, 500.0)

@@ -5,13 +5,21 @@ extends Control
 ## Join glide it to the table (`glide_to_table`, then `arrived`), and coming back to the menu glides it back to
 ## the room (`return_to_room`). While hidden it draws nothing, plays nothing and gives the menu music back to the
 ## Audio director. Purely decorative: it never takes the mouse.
+##
+## The cabin's library files load on threads (a few seconds); until it is built the menu's night scene
+## (MenuBackdrop) shows in its place, and the cabin fades in over it.
 
 signal arrived
 signal returned
 
+const FADE_IN := 0.8
+
 var scene: CabinScene
 var viewport: SubViewport
+## The night scene shown while the cabin loads (null once the cabin is in).
+var night: MenuBackdrop
 
+var _view: CinematicView
 var _shade: TextureRect
 
 
@@ -19,22 +27,25 @@ func _init() -> void:
 	name = "Backdrop"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var view := SubViewportContainer.new()
-	view.name = "View"
-	view.stretch = true
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	night = MenuBackdrop.new()
+	night.name = "WhileLoading"
+	add_child(night)
+	var view := CinematicView.new()  # the cabin in a 2:1 band; the whole view, bars too, fades in
+	view.container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.modulate.a = 0.0
 	add_child(view)
-	viewport = SubViewport.new()
+	_view = view
+	viewport = view.viewport
 	viewport.name = "Cabin"
 	viewport.own_world_3d = true
 	viewport.audio_listener_enable_3d = true
 	viewport.handle_input_locally = false
 	viewport.gui_disable_input = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	view.add_child(viewport)
 	scene = CabinScene.new()
+	scene.fade_on_load = false   # the backdrop fades the whole view in instead
 	viewport.add_child(scene)
+	scene.loaded.connect(_on_loaded)
 	scene.arrived.connect(_on_arrived)
 	scene.returned.connect(_on_returned)
 	_shade = _overlay(_left_shade())
@@ -65,6 +76,22 @@ func glide_to_table() -> void:
 ## Back to the room view; `returned` follows.
 func return_to_room() -> void:
 	scene.return_to_room()
+
+
+## The cabin is built: fade it in over the night scene, then let the night scene go.
+func _on_loaded() -> void:
+	if scene.still or not is_inside_tree():
+		_show_cabin(1.0)
+		return
+	var t := create_tween()
+	t.tween_method(_show_cabin, 0.0, 1.0, FADE_IN)
+
+
+func _show_cabin(k: float) -> void:
+	_view.modulate.a = k
+	if k >= 1.0 and night != null:
+		night.queue_free()
+		night = null
 
 
 func _on_arrived() -> void:

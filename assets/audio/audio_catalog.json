@@ -29,7 +29,9 @@
     0.06,
     0.06,
     0.06
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_hover (seed 1001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.click",
@@ -52,7 +54,9 @@
     0.3,
     0.3,
     0.3
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_click (seed 1002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.toggle",
@@ -71,7 +75,9 @@
    ],
    "seconds": [
     0.165
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_toggle (seed 1003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.toggle_off",
@@ -90,7 +96,9 @@
    ],
    "seconds": [
     0.165
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_toggle (seed 1004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.open",
@@ -109,7 +117,9 @@
    ],
    "seconds": [
     0.32
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_panel (seed 1005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.close",
@@ -128,7 +138,9 @@
    ],
    "seconds": [
     0.32
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_panel (seed 1006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.tab",
@@ -148,7 +160,9 @@
    "seconds": [
     0.255,
     0.255
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_tab (seed 1007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.toast",
@@ -167,7 +181,9 @@
    ],
    "seconds": [
     1.221
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_toast (seed 1008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.error",
@@ -186,7 +202,9 @@
    ],
    "seconds": [
     0.56
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_error (seed 1009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.success",
@@ -205,7 +223,9 @@
    ],
    "seconds": [
     1.27
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_success (seed 1010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.notify",
@@ -225,7 +245,9 @@
    ],
    "seconds": [
     1.9
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_notify (seed 1011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.type",
@@ -249,7 +271,9 @@
     0.03,
     0.03,
     0.03
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_type (seed 1012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.drag",
@@ -268,7 +292,9 @@
    ],
    "seconds": [
     0.1
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_drag (seed 1013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "ui.drop",
@@ -287,7 +313,9 @@
    ],
    "seconds": [
     0.15
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ui_drag (seed 1014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "dice.roll",
@@ -314,7 +342,9 @@
     0.97,
     0.901,
     0.992
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py dice_roll (seed 2001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "dice.roll_many",
@@ -337,7 +367,9 @@
     1.947,
     1.936,
     1.951
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py dice_roll_many (seed 2002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "dice.settle",
@@ -360,7 +392,9 @@
     0.535,
     0.523,
     0.506
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py dice_settle (seed 2003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "dice.crit",
@@ -380,7 +414,9 @@
    ],
    "seconds": [
     2.494
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py dice_crit (seed 2004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "dice.fumble",
@@ -399,7 +435,109 @@
    ],
    "seconds": [
     2.381
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py dice_fumble (seed 2005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "dice.roll_success",
+   "category": "dice",
+   "files": [
+    "res://assets/audio/sfx/dice/dice_roll_success_01.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_success_02.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_success_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Dice",
+   "tags": [
+    "dice",
+    "result",
+    "success",
+    "chime"
+   ],
+   "seconds": [
+    1.358,
+    1.358,
+    1.358
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py roll_success (seed 151)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "dice.roll_fail",
+   "category": "dice",
+   "files": [
+    "res://assets/audio/sfx/dice/dice_roll_fail_01.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_fail_02.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_fail_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Dice",
+   "tags": [
+    "dice",
+    "result",
+    "fail",
+    "thud"
+   ],
+   "seconds": [
+    0.958,
+    0.958,
+    0.958
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py roll_fail (seed 152)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "dice.roll_nat20",
+   "category": "dice",
+   "files": [
+    "res://assets/audio/sfx/dice/dice_roll_nat20_01.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_nat20_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Dice",
+   "tags": [
+    "dice",
+    "result",
+    "natural 20",
+    "fanfare"
+   ],
+   "seconds": [
+    1.458,
+    1.458
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py roll_nat20 (seed 153)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "dice.roll_nat1",
+   "category": "dice",
+   "files": [
+    "res://assets/audio/sfx/dice/dice_roll_nat1_01.ogg",
+    "res://assets/audio/sfx/dice/dice_roll_nat1_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Dice",
+   "tags": [
+    "dice",
+    "result",
+    "natural 1",
+    "comic"
+   ],
+   "seconds": [
+    1.458,
+    1.458
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py roll_nat1 (seed 154)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.token_pick_wood",
@@ -422,7 +560,9 @@
     0.203,
     0.206,
     0.207
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py token_pick (seed 3001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.token_place_wood",
@@ -445,7 +585,9 @@
     0.621,
     0.632,
     0.628
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py token_place (seed 3002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.token_pick_stone",
@@ -466,7 +608,9 @@
    "seconds": [
     0.19,
     0.19
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py token_pick (seed 3003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.token_place_stone",
@@ -489,7 +633,9 @@
     0.622,
     0.64,
     0.637
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py token_place (seed 3004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.ping",
@@ -510,7 +656,9 @@
    "seconds": [
     1.991,
     1.965
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py map_ping (seed 3005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.ruler_tick",
@@ -533,7 +681,9 @@
     0.04,
     0.04,
     0.04
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py ruler_tick (seed 3006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.door_open",
@@ -554,7 +704,9 @@
    "seconds": [
     1.536,
     1.534
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py door_open (seed 3007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.door_close",
@@ -575,7 +727,9 @@
    "seconds": [
     2.0,
     2.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py door_close (seed 3008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.door_locked",
@@ -596,7 +750,9 @@
    "seconds": [
     1.012,
     1.246
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py door_locked (seed 3009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.chest_open",
@@ -617,7 +773,9 @@
    "seconds": [
     2.59,
     2.55
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py chest_open (seed 3010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.page_turn",
@@ -641,7 +799,9 @@
     0.532,
     0.435,
     0.524
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py page_turn (seed 3011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.map_unfurl",
@@ -662,7 +822,9 @@
    "seconds": [
     1.176,
     1.278
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py map_unfurl (seed 3012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.coins",
@@ -686,7 +848,9 @@
     1.627,
     1.728,
     1.617
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py coin_jingle (seed 3013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "table.equip",
@@ -709,7 +873,9 @@
     0.96,
     0.99,
     1.02
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py item_equip (seed 3014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.sword_swing",
@@ -734,7 +900,9 @@
     0.379,
     0.349,
     0.42
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py sword_swing (seed 4001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.sword_hit",
@@ -759,7 +927,9 @@
     0.67,
     0.67,
     0.67
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py sword_hit (seed 4002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.sword_clash",
@@ -784,7 +954,9 @@
     1.315,
     1.307,
     1.315
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py sword_clash (seed 4003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.axe_chop",
@@ -807,7 +979,9 @@
     1.12,
     1.12,
     1.12
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py axe_chop (seed 4004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.mace_thud",
@@ -831,7 +1005,9 @@
     1.14,
     0.79,
     0.781
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py mace_thud (seed 4005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.bow_draw",
@@ -851,7 +1027,9 @@
    "seconds": [
     0.914,
     0.921
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py bow_draw (seed 4006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.bow_release",
@@ -874,7 +1052,9 @@
     0.5,
     0.5,
     0.5
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py bow_release (seed 4007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.arrow_whoosh",
@@ -897,7 +1077,9 @@
     0.313,
     0.314,
     0.298
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py arrow_whoosh (seed 4008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.arrow_hit",
@@ -920,7 +1102,9 @@
     0.455,
     0.455,
     0.455
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py arrow_hit (seed 4009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.shield_block",
@@ -942,7 +1126,9 @@
     1.42,
     1.42,
     1.42
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py shield_block (seed 4010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.punch",
@@ -965,7 +1151,9 @@
     0.32,
     0.32,
     0.32
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py punch (seed 4011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.crit_impact",
@@ -986,7 +1174,9 @@
    "seconds": [
     1.765,
     1.674
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py crit_impact (seed 4012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.miss",
@@ -1009,7 +1199,9 @@
     0.513,
     0.599,
     0.527
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py miss_whoosh (seed 4013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "combat.body_fall",
@@ -1033,7 +1225,36 @@
     1.7,
     1.7,
     1.7
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py body_fall (seed 4014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "combat.claw_hit",
+   "category": "combat",
+   "files": [
+    "res://assets/audio/sfx/combat/combat_claw_hit_01.ogg",
+    "res://assets/audio/sfx/combat/combat_claw_hit_02.ogg",
+    "res://assets/audio/sfx/combat/combat_claw_hit_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.06,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "claw",
+    "hit",
+    "rake",
+    "slashing",
+    "monster"
+   ],
+   "seconds": [
+    0.815,
+    0.531,
+    0.815
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py claw_hit (seed 4101)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "foot.grass",
@@ -1057,7 +1278,9 @@
     0.22,
     0.22,
     0.22
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py footstep (seed 5001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "foot.stone",
@@ -1082,7 +1305,9 @@
     0.272,
     0.451,
     0.463
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py footstep (seed 5002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "foot.wood",
@@ -1108,7 +1333,9 @@
     0.71,
     0.71,
     0.71
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py footstep (seed 5003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "foot.snow",
@@ -1132,7 +1359,9 @@
     0.3,
     0.3,
     0.3
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py footstep (seed 5004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "foot.mud",
@@ -1157,7 +1386,9 @@
     0.4,
     0.4,
     0.4
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py footstep (seed 5005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.fire",
@@ -1178,7 +1409,9 @@
    "seconds": [
     1.683,
     1.705
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_fire (seed 6001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.cold",
@@ -1200,7 +1433,9 @@
    "seconds": [
     2.018,
     1.989
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_cold (seed 6002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.lightning",
@@ -1221,7 +1456,9 @@
    "seconds": [
     2.06,
     2.06
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_lightning (seed 6003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.thunder",
@@ -1242,7 +1479,9 @@
    "seconds": [
     2.997,
     2.88
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_thunder (seed 6004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.acid",
@@ -1263,7 +1502,9 @@
    "seconds": [
     1.564,
     1.567
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_acid (seed 6005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.poison",
@@ -1284,7 +1525,9 @@
    "seconds": [
     2.164,
     2.219
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_poison (seed 6006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.necrotic",
@@ -1305,7 +1548,9 @@
    "seconds": [
     2.781,
     2.85
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_necrotic (seed 6007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.radiant",
@@ -1327,7 +1572,9 @@
    "seconds": [
     2.763,
     2.752
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_radiant (seed 6008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.force",
@@ -1348,7 +1595,9 @@
    "seconds": [
     0.963,
     0.993
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_force (seed 6009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.psychic",
@@ -1369,7 +1618,9 @@
    "seconds": [
     2.619,
     2.639
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_psychic (seed 6010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.heal",
@@ -1390,7 +1641,9 @@
    "seconds": [
     3.477,
     3.521
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py heal_shimmer (seed 6011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.buff",
@@ -1411,7 +1664,9 @@
    "seconds": [
     2.082,
     1.971
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py buff_rise (seed 6012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.debuff",
@@ -1433,7 +1688,9 @@
    "seconds": [
     1.725,
     1.806
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py debuff_fall (seed 6013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.fizzle",
@@ -1454,7 +1711,9 @@
    "seconds": [
     0.9,
     0.9
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py spell_fizzle (seed 6014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "magic.concentration_break",
@@ -1475,7 +1734,9 @@
    "seconds": [
     1.664,
     1.574
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py concentration_break (seed 6015)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "moment.initiative",
@@ -1496,7 +1757,9 @@
    "seconds": [
     2.2,
     2.2
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py moment_initiative (seed 7001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "moment.your_turn",
@@ -1517,7 +1780,9 @@
    "seconds": [
     2.4,
     2.4
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py moment_your_turn (seed 7002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "moment.round_start",
@@ -1538,7 +1803,9 @@
    "seconds": [
     2.6,
     2.6
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py moment_round_start (seed 7003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "creature.growl_small",
@@ -1561,7 +1828,9 @@
     0.913,
     0.835,
     0.815
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py growl (seed 8001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "creature.growl_medium",
@@ -1584,7 +1853,9 @@
     1.541,
     1.868,
     1.811
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py growl (seed 8002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "creature.growl_huge",
@@ -1609,7 +1880,9 @@
     2.805,
     2.814,
     3.022
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py growl (seed 8003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "creature.wings",
@@ -1632,7 +1905,807 @@
     0.95,
     1.177,
     1.459
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_sfx.py wing_flap (seed 8004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.ghoul_hiss",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_ghoul_hiss_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_hiss_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_hiss_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "ghoul",
+    "undead",
+    "hiss",
+    "idle"
+   ],
+   "seconds": [
+    1.747,
+    1.771,
+    1.766
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py ghoul_hiss (seed 8101)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.ghoul_screech",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_ghoul_screech_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_screech_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_screech_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "ghoul",
+    "undead",
+    "screech",
+    "attack"
+   ],
+   "seconds": [
+    2.266,
+    1.729,
+    1.869
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py ghoul_screech (seed 8102)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.ghoul_hurt",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_ghoul_hurt_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_hurt_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.06,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "ghoul",
+    "undead",
+    "hurt",
+    "pain"
+   ],
+   "seconds": [
+    1.073,
+    0.857
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py ghoul_hurt (seed 8103)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.ghoul_death",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_ghoul_death_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_death_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "ghoul",
+    "undead",
+    "death",
+    "rattle"
+   ],
+   "seconds": [
+    2.631,
+    2.418
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py ghoul_death (seed 8104)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.ghoul_feed",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_ghoul_feed_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_ghoul_feed_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "ghoul",
+    "undead",
+    "feeding",
+    "gnawing"
+   ],
+   "seconds": [
+    3.419,
+    3.054
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py ghoul_feed (seed 8105)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.rustle_approach",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_rustle_approach_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_rustle_approach_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "grass",
+    "rustle",
+    "approach",
+    "hidden",
+    "stalking"
+   ],
+   "seconds": [
+    5.779,
+    5.642
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py rustle_approach (seed 8106)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.wolf_howl",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_wolf_howl_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_wolf_howl_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_wolf_howl_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "wolf",
+    "howl",
+    "night"
+   ],
+   "seconds": [
+    5.349,
+    5.67,
+    6.043
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py wolf_howl (seed 8111)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.wolf_snarl",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_wolf_snarl_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_wolf_snarl_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_wolf_snarl_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "wolf",
+    "snarl",
+    "growl"
+   ],
+   "seconds": [
+    1.769,
+    1.966,
+    1.768
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py wolf_snarl (seed 8112)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.wolf_yelp",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_wolf_yelp_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_wolf_yelp_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "wolf",
+    "yelp",
+    "hurt"
+   ],
+   "seconds": [
+    2.135,
+    2.08
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py wolf_yelp (seed 8113)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.boar_squeal",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_boar_squeal_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_boar_squeal_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "boar",
+    "squeal",
+    "hurt"
+   ],
+   "seconds": [
+    1.283,
+    1.427
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py boar_squeal (seed 8114)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.boar_charge",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_boar_charge_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_boar_charge_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "boar",
+    "charge",
+    "hooves",
+    "grunt"
+   ],
+   "seconds": [
+    4.839,
+    5.021
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py boar_charge (seed 8115)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.cat_snarl",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_cat_snarl_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_cat_snarl_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "beast",
+    "big cat",
+    "snarl",
+    "hiss"
+   ],
+   "seconds": [
+    2.064,
+    1.775
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py cat_snarl (seed 8116)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.goblin_cackle",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_goblin_cackle_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_cackle_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_cackle_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "goblin",
+    "laugh",
+    "cackle"
+   ],
+   "seconds": [
+    1.374,
+    1.726,
+    1.693
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py goblin_cackle (seed 8121)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.goblin_chatter",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_goblin_chatter_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_chatter_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_chatter_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "goblin",
+    "chatter",
+    "talk"
+   ],
+   "seconds": [
+    2.875,
+    2.844,
+    3.885
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py goblin_chatter (seed 8122)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.goblin_warcry",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_goblin_warcry_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_warcry_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_warcry_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "goblin",
+    "war cry",
+    "attack"
+   ],
+   "seconds": [
+    2.487,
+    2.48,
+    1.882
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py goblin_warcry (seed 8123)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.goblin_hurt",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_goblin_hurt_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_hurt_02.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_hurt_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.06,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "goblin",
+    "hurt",
+    "pain"
+   ],
+   "seconds": [
+    0.854,
+    0.566,
+    0.776
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py goblin_hurt (seed 8124)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.goblin_death",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_goblin_death_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_goblin_death_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.05,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "goblin",
+    "death"
+   ],
+   "seconds": [
+    1.673,
+    1.652
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py goblin_death (seed 8125)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.specter_shriek",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_specter_shriek_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_specter_shriek_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "specter",
+    "ghost",
+    "undead",
+    "shriek"
+   ],
+   "seconds": [
+    6.54,
+    6.85
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py specter_shriek (seed 8131)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "creature.specter_moan",
+   "category": "creature",
+   "files": [
+    "res://assets/audio/sfx/creatures/creature_specter_moan_01.ogg",
+    "res://assets/audio/sfx/creatures/creature_specter_moan_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "monster",
+    "specter",
+    "ghost",
+    "undead",
+    "moan"
+   ],
+   "seconds": [
+    6.282,
+    6.147
+   ],
+   "source": "procedural: tools/audio/lantern_creatures.py specter_moan (seed 8132)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.chair_smash",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_chair_smash_01.ogg",
+    "res://assets/audio/sfx/foley/foley_chair_smash_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "brawl",
+    "chair",
+    "wood",
+    "break",
+    "tavern"
+   ],
+   "seconds": [
+    1.931,
+    1.895
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py chair_smash (seed 11001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.bottle_break",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_bottle_break_01.ogg",
+    "res://assets/audio/sfx/foley/foley_bottle_break_02.ogg",
+    "res://assets/audio/sfx/foley/foley_bottle_break_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "brawl",
+    "bottle",
+    "glass",
+    "break",
+    "tavern"
+   ],
+   "seconds": [
+    1.062,
+    1.053,
+    1.097
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py bottle_break (seed 11002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.mug_clank",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_mug_clank_01.ogg",
+    "res://assets/audio/sfx/foley/foley_mug_clank_02.ogg",
+    "res://assets/audio/sfx/foley/foley_mug_clank_03.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "tavern",
+    "mug",
+    "tankard",
+    "toast",
+    "cheers"
+   ],
+   "seconds": [
+    0.884,
+    0.749,
+    1.005
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py mug_clank (seed 11003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.crowd_cheer",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_crowd_cheer_01.ogg",
+    "res://assets/audio/sfx/foley/foley_crowd_cheer_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.02,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "crowd",
+    "cheer",
+    "tavern",
+    "brawl"
+   ],
+   "seconds": [
+    2.966,
+    3.046
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py crowd_cheer (seed 11004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.crowd_jeer",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_crowd_jeer_01.ogg",
+    "res://assets/audio/sfx/foley/foley_crowd_jeer_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.02,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "crowd",
+    "jeer",
+    "boo",
+    "tavern"
+   ],
+   "seconds": [
+    2.84,
+    2.779
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py crowd_jeer (seed 11005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.crowd_panic",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_crowd_panic_01.ogg",
+    "res://assets/audio/sfx/foley/foley_crowd_panic_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.02,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "crowd",
+    "panic",
+    "fire",
+    "alarm"
+   ],
+   "seconds": [
+    3.632,
+    4.929
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py crowd_panic (seed 11006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.fire_ignite",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_fire_ignite_01.ogg",
+    "res://assets/audio/sfx/foley/foley_fire_ignite_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "fire",
+    "ignite",
+    "whoosh",
+    "burn"
+   ],
+   "seconds": [
+    2.301,
+    2.656
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py fire_ignite (seed 11007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.fire_extinguish",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_fire_extinguish_01.ogg",
+    "res://assets/audio/sfx/foley/foley_fire_extinguish_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "fire",
+    "extinguish",
+    "water",
+    "steam",
+    "hiss"
+   ],
+   "seconds": [
+    3.019,
+    2.559
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py fire_extinguish (seed 11008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.gong",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_gong_01.ogg",
+    "res://assets/audio/sfx/foley/foley_gong_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.02,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "alarm",
+    "gong",
+    "goblin",
+    "metal"
+   ],
+   "seconds": [
+    5.652,
+    5.579
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py gong (seed 11009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.war_horn",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_war_horn_01.ogg",
+    "res://assets/audio/sfx/foley/foley_war_horn_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.02,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "horn",
+    "war",
+    "goblin",
+    "signal"
+   ],
+   "seconds": [
+    4.941,
+    5.239
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py war_horn (seed 11010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.pit_collapse",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_pit_collapse_01.ogg",
+    "res://assets/audio/sfx/foley/foley_pit_collapse_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.03,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "trap",
+    "pit",
+    "collapse",
+    "fall"
+   ],
+   "seconds": [
+    2.0,
+    2.0
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py pit_collapse (seed 11012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.snare_snap",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_snare_snap_01.ogg",
+    "res://assets/audio/sfx/foley/foley_snare_snap_02.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.04,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "trap",
+    "snare",
+    "rope",
+    "snap"
+   ],
+   "seconds": [
+    0.733,
+    0.735
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py snare_snap (seed 11013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "foley.bell_toll",
+   "category": "foley",
+   "files": [
+    "res://assets/audio/sfx/foley/foley_bell_toll.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Effects",
+   "tags": [
+    "bell",
+    "toll",
+    "town",
+    "alarm"
+   ],
+   "seconds": [
+    9.832
+   ],
+   "source": "procedural: tools/audio/lantern_foley.py bell_toll (seed 11011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "sting.victory",
@@ -1651,7 +2724,9 @@
    ],
    "seconds": [
     8.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py sting_victory (seed 108)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "sting.defeat",
@@ -1670,7 +2745,9 @@
    ],
    "seconds": [
     11.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py sting_defeat (seed 109)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "sting.level_up",
@@ -1689,7 +2766,76 @@
    ],
    "seconds": [
     6.5
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py sting_level_up (seed 110)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.horror",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_horror.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "horror",
+    "ambush",
+    "scare"
+   ],
+   "seconds": [
+    5.508
+   ],
+   "source": "procedural: tools/audio/lantern_music2.py sting_horror (seed 113)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.dramatic",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_dramatic.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "dramatic",
+    "hit",
+    "reveal"
+   ],
+   "seconds": [
+    6.508
+   ],
+   "source": "procedural: tools/audio/lantern_music2.py sting_dramatic (seed 114)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "sting.victory_small",
+   "category": "sting",
+   "files": [
+    "res://assets/audio/stings/sting_victory_small.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": false,
+   "bus": "Music",
+   "tags": [
+    "sting",
+    "victory",
+    "win",
+    "minor",
+    "small"
+   ],
+   "seconds": [
+    4.208
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py sting_victory_small (seed 147)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.menu",
@@ -1708,7 +2854,9 @@
    ],
    "seconds": [
     176.842
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py menu (seed 101)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.explore_1",
@@ -1728,7 +2876,9 @@
    ],
    "seconds": [
     160.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py explore_1 (seed 102)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.explore_2",
@@ -1748,7 +2898,9 @@
    ],
    "seconds": [
     160.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py explore_2 (seed 103)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.town",
@@ -1768,7 +2920,9 @@
    ],
    "seconds": [
     120.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py town (seed 104)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.dungeon",
@@ -1787,7 +2941,9 @@
    ],
    "seconds": [
     152.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py dungeon (seed 105)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.combat",
@@ -1806,7 +2962,9 @@
    ],
    "seconds": [
     118.261
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py combat (seed 106)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "music.boss",
@@ -1825,7 +2983,243 @@
    ],
    "seconds": [
     121.905
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_music.py boss (seed 107)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.tension",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_tension.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "tension",
+    "dread",
+    "horror",
+    "subtle"
+   ],
+   "seconds": [
+    120.0
+   ],
+   "source": "procedural: tools/audio/lantern_music2.py tension (seed 111)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.tavern",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_tavern.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "tavern",
+    "reel",
+    "fiddle",
+    "inn"
+   ],
+   "seconds": [
+    139.636
+   ],
+   "source": "procedural: tools/audio/lantern_music2.py tavern (seed 112)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "layer",
+    "intensity",
+    "low hp"
+   ],
+   "seconds": [
+    118.261
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_hi (seed 131)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.boss_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_boss_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "boss",
+    "layer",
+    "intensity",
+    "boss turn"
+   ],
+   "seconds": [
+    121.905
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py boss_hi (seed 132)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_undead",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_undead.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "undead",
+    "horror",
+    "ambush",
+    "ghoul"
+   ],
+   "seconds": [
+    109.091
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_undead (seed 141)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_undead_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_undead_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "undead",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    109.091
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_undead_hi (seed 142)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_beasts",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_beasts.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "beasts",
+    "wolves",
+    "boar",
+    "wild"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_beasts (seed 143)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_beasts_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_beasts_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "beasts",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    106.667
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_beasts_hi (seed 144)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_brawl",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_brawl.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "brawl",
+    "tavern",
+    "fiddle",
+    "light"
+   ],
+   "seconds": [
+    107.586
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_brawl (seed 145)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "music.combat_brawl_hi",
+   "category": "music",
+   "files": [
+    "res://assets/audio/music/music_combat_brawl_hi.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Music",
+   "tags": [
+    "music",
+    "combat",
+    "brawl",
+    "layer",
+    "intensity"
+   ],
+   "seconds": [
+    107.586
+   ],
+   "source": "procedural: tools/audio/lantern_music3.py combat_brawl_hi (seed 146)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.meadow_day",
@@ -1845,7 +3239,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py meadow_day (seed 9001)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.forest_day",
@@ -1865,7 +3261,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py forest_day (seed 9002)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.forest_night",
@@ -1885,7 +3283,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py forest_night (seed 9003)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.mountain_wind",
@@ -1904,7 +3304,9 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py mountain_wind (seed 9004)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.blizzard",
@@ -1924,7 +3326,9 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py blizzard (seed 9005)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.rain_light",
@@ -1943,7 +3347,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py rain_light (seed 9006)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.storm",
@@ -1964,7 +3370,9 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py storm (seed 9007)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.sea_shore",
@@ -1984,7 +3392,9 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py sea_shore (seed 9008)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.river",
@@ -2003,7 +3413,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py river (seed 9009)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.town_crowd",
@@ -2023,7 +3435,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py town_crowd (seed 9010)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.tavern",
@@ -2043,7 +3457,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py tavern (seed 9011)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.campfire",
@@ -2063,7 +3479,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py campfire (seed 9012)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.cave_drips",
@@ -2083,7 +3501,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py cave_drips (seed 9013)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.dungeon",
@@ -2102,7 +3522,9 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py dungeon (seed 9014)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.swamp",
@@ -2122,7 +3544,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py swamp (seed 9015)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.lava",
@@ -2142,7 +3566,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py lava (seed 9016)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.arcane_hum",
@@ -2162,7 +3588,9 @@
    ],
    "seconds": [
     64.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py arcane_hum (seed 9017)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   },
   {
    "id": "amb.ruins_wind",
@@ -2181,7 +3609,150 @@
    ],
    "seconds": [
     72.0
-   ]
+   ],
+   "source": "procedural: tools/audio/lantern_ambience.py ruins_wind (seed 9018)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.meadow_night",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_meadow_night.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "outdoor",
+    "night",
+    "meadow",
+    "crickets",
+    "owl"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py meadow_night (seed 9101)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.meadow_hush",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_meadow_hush.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "outdoor",
+    "night",
+    "meadow",
+    "wind",
+    "silence",
+    "dread"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py meadow_hush (seed 9102)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.grass_rustle",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_grass_rustle.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Effects",
+   "tags": [
+    "grass",
+    "rustle",
+    "hidden",
+    "creature",
+    "positional"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py grass_rustle (seed 9103)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.fire_large",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_fire_large.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "fire",
+    "burning",
+    "building",
+    "blaze"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py fire_large (seed 9104)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.cottage",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_cottage.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "indoor",
+    "cottage",
+    "hearth",
+    "quiet"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py cottage (seed 9105)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
+  },
+  {
+   "id": "amb.goblin_camp",
+   "category": "ambience",
+   "files": [
+    "res://assets/audio/ambience/amb_goblin_camp.ogg"
+   ],
+   "volume_db": 0.0,
+   "pitch_variation": 0.0,
+   "loop": true,
+   "bus": "Ambience",
+   "tags": [
+    "ambience",
+    "goblin",
+    "camp",
+    "lair",
+    "cave"
+   ],
+   "seconds": [
+    64.0
+   ],
+   "source": "procedural: tools/audio/lantern_ambience2.py goblin_camp (seed 9106)",
+   "licence": "Lantern original: synthesized in code, no third-party material"
   }
  ]
 }

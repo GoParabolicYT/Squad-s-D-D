@@ -274,10 +274,11 @@
    ],
    "url": "https://polyhaven.com/a/brown_planks_03",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (cottage walls; ship walls)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (cottage walls; ship walls)"
   },
   {
    "source": "polyhaven",
@@ -308,10 +309,11 @@
    ],
    "url": "https://polyhaven.com/a/cobblestone_floor_04",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (dungeon floors; sewer floors)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (dungeon floors; sewer floors)"
   },
   {
    "source": "polyhaven",
@@ -418,10 +420,11 @@
    ],
    "url": "https://polyhaven.com/a/dirt_floor",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (cave floors; lair floors)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (cave floors; lair floors)"
   },
   {
    "source": "polyhaven",
@@ -452,10 +455,11 @@
    ],
    "url": "https://polyhaven.com/a/forest_ground_04",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (any gate floors; any yard floors)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (any gate floors; any yard floors)"
   },
   {
    "source": "polyhaven",
@@ -565,10 +569,11 @@
    ],
    "url": "https://polyhaven.com/a/monastery_stone_floor",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (hall floors; keep floors; temple floors)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (hall floors; keep floors; temple floors)"
   },
   {
    "source": "polyhaven",
@@ -626,10 +631,11 @@
    ],
    "url": "https://polyhaven.com/a/plastered_stone_wall",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (house walls; inn walls; interior walls; other walls; shop walls; tavern walls)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (house walls; inn walls; interior walls; other walls; shop walls; tavern walls)"
   },
   {
    "source": "polyhaven",
@@ -716,10 +722,11 @@
    ],
    "url": "https://polyhaven.com/a/rock_wall_10",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (cave walls; lair walls)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (cave walls; lair walls)"
   },
   {
    "source": "polyhaven",
@@ -835,10 +842,11 @@
    ],
    "url": "https://polyhaven.com/a/rustic_stone_wall_02",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (hall walls; keep walls; temple walls; tower walls)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (hall walls; keep walls; temple walls; tower walls)"
   },
   {
    "source": "polyhaven",
@@ -973,10 +981,11 @@
    ],
    "url": "https://polyhaven.com/a/stone_wall",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (any vault walls; dungeon walls; vault walls)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (any vault walls; dungeon walls; vault walls)"
   },
   {
    "source": "polyhaven",
@@ -1061,10 +1070,11 @@
    ],
    "url": "https://polyhaven.com/a/weathered_planks",
    "used_in": [
-    "interiors: game/interiors/data/interior_surfaces.json (cottage floors; house floors; interior floors; other floors; ship floors; shop floors; tower floors)"
+    "game/interiors/data/interior_surfaces.json"
    ],
    "added_by": "interiors stream",
-   "added": "2026-12-06"
+   "added": "2026-12-06",
+   "used_for": "game/interiors/data/interior_surfaces.json (cottage floors; house floors; interior floors; other floors; ship floors; shop floors; tower floors)"
   },
   {
    "source": "polyhaven",

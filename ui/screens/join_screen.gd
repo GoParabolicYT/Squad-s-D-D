@@ -24,6 +24,7 @@ var state := State.EMPTY
 var code: InviteCode = null
 
 var name_field: LineEdit
+var name_picks: NamePicks  # one-tap names from this PC's list (QA roster spec)
 var cancel_button: Button
 var rejoin_button: Button
 var connecting := false
@@ -81,6 +82,14 @@ func _init() -> void:
 	name_field.text = PlayerIdentity.display_name()
 	name_field.tooltip_text = "Your name at the table. If the DM reserved a seat under this name, you get it automatically."
 	_row(box, name_field)
+	name_picks = NamePicks.new()
+	name_picks.picked.connect(func(n: String) -> void:
+		if not name_field.editable:
+			return
+		name_field.text = n
+		name_field.caret_column = n.length()
+		UiFeedback.play(&"ui.click"))
+	_row(box, name_picks)
 
 	_row(box, _caption("JOIN CODE", "The code from your DM's invite. It tells Lantern how to reach the DM's PC, and nothing else."))
 	var code_row := HBoxContainer.new()
@@ -298,6 +307,7 @@ func _set_connecting(on: bool) -> void:
 	join_button.text = "Connecting…" if on else "Join the table"
 	field.editable = not on
 	name_field.editable = not on
+	name_picks.visible = not on
 	if on:
 		journey.reset()
 		journey.visible = true

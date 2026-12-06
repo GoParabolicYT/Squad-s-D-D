@@ -21,6 +21,8 @@
 #      assets/hq/manifest.json is rebuilt first from the per-folder sidecars (tools/qa/hq_manifest_merge.py); g2 needs every folder to have its asset.json.
 #   h) days 1-3 readiness (owner rule 10): P0/P1 counts from `tools/story/plan_check.py --counts` (SKIP while the script or
 #      campaign/plan/days_1_3.json does not exist; WARN while any P0 is open; counts only, detail stays in docs/qa/private/)
+#   r) dress-rehearsal readiness (plan item D2-SYS-66): step counts from `tools/qa/rehearsal_matrix.py --counts` (SKIP while the
+#      script, campaign/plan/days_1_3.json or docs/qa/private/rehearsal_steps.json is missing; WARN until every step has a passed live run)
 # Writes docs/qa/gate_<label>_<date>.md and exits 0 only when nothing FAILED (WARN does not fail the gate).
 # Never opens campaign/ files and never pushes anything. Does not need Godot to run checks b to e.
 set -u
@@ -219,6 +221,117 @@ else:
 PY
     IFS=$'\t' read -r HST HTITLE < "$WORK/plan_row.txt"; row h "${HST:-WARN}" "${HTITLE:-Days 1-3 readiness: no result}"
   fi
+fi
+
+# --- r) dress-rehearsal readiness (plan item D2-SYS-66; counts only: the matrix reads the private steps file itself, this gate never does) ---
+# `python -I tools/qa/rehearsal_matrix.py --counts` prints ONE JSON object of integers only (steps, built, partial, not_built, live_pass,
+# live_fail, blocking_items, unknown_items). Anything else is refused here, so no story text can reach a committed report. WARN until every
+# step has a recorded live run that passed; the detail (step titles, item names) stays in the git-ignored docs/qa/private/.
+if [ ! -f tools/qa/rehearsal_matrix.py ]; then
+  row r SKIP "Dress rehearsal readiness: not run (tools/qa/rehearsal_matrix.py does not exist yet)"
+elif [ ! -f campaign/plan/days_1_3.json ] || [ ! -f docs/qa/private/rehearsal_steps.json ]; then
+  row r SKIP "Dress rehearsal readiness: not run (needs campaign/plan/days_1_3.json and docs/qa/private/rehearsal_steps.json, both git-ignored: only the live project folder has them)"
+else
+  python -I tools/qa/rehearsal_matrix.py --counts > "$WORK/reh.json" 2> "$WORK/reh.err"; RRC=$?
+  if [ $RRC -ne 0 ]; then
+    row r FAIL "Dress rehearsal readiness: rehearsal_matrix.py failed (exit $RRC); its message is on screen only"; tail -3 "$WORK/reh.err" | cut -c1-160 >&2
+  else
+    python -I - "$WORK/reh.json" > "$WORK/reh_row.txt" <<'PY'
+import json, sys
+KEYS = ("steps", "built", "partial", "not_built", "live_pass", "live_fail", "blocking_items", "unknown_items")
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    ok = isinstance(d, dict) and set(d) == set(KEYS) and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in d.values())
+except Exception:
+    ok = False
+if not ok:
+    print("WARN\tDress rehearsal readiness: rehearsal_matrix.py --counts is not in the counts-only shape; nothing was copied into this report")
+else:
+    status = "PASS" if d["live_pass"] == d["steps"] and d["unknown_items"] == 0 else "WARN"
+    print("%s\tDress rehearsal readiness: %d steps: %d built, %d partial, %d not built; live runs %d passed, %d failed; %d distinct blocking items (counts only; detail in the git-ignored docs/qa/private/)" % (
+        status, d["steps"], d["built"], d["partial"], d["not_built"], d["live_pass"], d["live_fail"], d["blocking_items"]))
+PY
+    IFS=$'\t' read -r RST RTITLE < "$WORK/reh_row.txt"; row r "${RST:-WARN}" "${RTITLE:-Dress rehearsal readiness: no result}"
+  fi
+fi
+
+# --- s) story conformance (owner order 2026-12-06; counts only: the checker reads the private campaign/ data itself, this gate never does) ---
+# `python -I tools/qa/story_conformance.py --counts` prints ONE JSON object of integers and small dicts of integers (no names, no story text).
+# Anything else is refused here. WARN while any P0 or P1 flag is open (day 2 content = P0, day 3 and the model checks = P1); the detail
+# (areas, enemies, counts per scene) stays in the git-ignored docs/qa/private/story_conformance.json.
+if [ ! -f tools/qa/story_conformance.py ]; then
+  row s SKIP "Story conformance: not run (tools/qa/story_conformance.py does not exist yet)"
+elif [ ! -d campaign ]; then
+  row s SKIP "Story conformance: not run (needs the git-ignored campaign/ folder: only the live project folder has it)"
+else
+  python -I tools/qa/story_conformance.py --counts > "$WORK/story.json" 2> "$WORK/story.err"; SRC=$?
+  if [ $SRC -gt 1 ]; then
+    row s FAIL "Story conformance: story_conformance.py failed (exit $SRC); its message is on screen only"; tail -3 "$WORK/story.err" | cut -c1-160 >&2
+  else
+    python -I - "$WORK/story.json" > "$WORK/story_row.txt" <<'PY'
+import json, sys
+def flat_ints(v):
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return v >= 0
+    if isinstance(v, dict):
+        return all(isinstance(k, str) and len(k) < 24 and flat_ints(x) for k, x in v.items())
+    return False
+NEED = ("chapters_checked", "chapters_with_an_interior", "monster_models_checked", "monster_models_complete", "enemy_groups_checked",
+        "enemy_groups_exact", "enemy_tokens_without_pose", "npc_tokens_still_placeholder", "flags_open", "flags_signed_off", "open_by_severity")
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    ok = isinstance(d, dict) and all(k in d for k in NEED) and all(flat_ints(v) for k, v in d.items() if k != "generated")
+except Exception:
+    ok = False
+if not ok:
+    print("WARN\tStory conformance: story_conformance.py --counts is not in the counts-only shape; nothing was copied into this report")
+else:
+    sev = d["open_by_severity"]
+    status = "PASS" if sev.get("P0", 0) == 0 and sev.get("P1", 0) == 0 else "WARN"
+    print("%s\tStory conformance: %d open flags (P0 %d, P1 %d, P2 %d), %d signed off; %d of %d enemy groups exact; %d of %d enemy models complete; %d enemy tokens with no pose; %d NPC tokens still placeholder (counts only; detail in the git-ignored docs/qa/private/)" % (
+        status, d["flags_open"], sev.get("P0", 0), sev.get("P1", 0), sev.get("P2", 0), d["flags_signed_off"], d["enemy_groups_exact"], d["enemy_groups_checked"],
+        d["monster_models_complete"], d["monster_models_checked"], d["enemy_tokens_without_pose"], d["npc_tokens_still_placeholder"]))
+PY
+    IFS=$'\t' read -r SST STITLE < "$WORK/story_row.txt"; row s "${SST:-WARN}" "${STITLE:-Story conformance: no result}"
+  fi
+fi
+
+# --- o) combat rules oracle (owner/orchestrator: an independent check of the 5e rules; mismatches must be 0) ---
+# tools/qa/rules_oracle.ps1 runs tools/qa/rules_oracle.tscn headless in its own private copy. It writes docs/qa/rules_oracle_counts.json (integers
+# only). The full output (it can name SRD monsters and the starter heroes) goes to the git-ignored docs/qa/private/rules_oracle.txt, never here.
+if [ ! -f tools/qa/rules_oracle.ps1 ]; then
+  row o SKIP "Combat rules oracle: not run (tools/qa/rules_oracle.ps1 does not exist yet)"
+else
+  rm -f docs/qa/rules_oracle_counts.json
+  LANTERN_GODOT="$GODOT" timeout 1200 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w tools/qa/rules_oracle.ps1)" -Counts > "$WORK/oracle.txt" 2>&1
+  OC=$?
+  python -I - "docs/qa/rules_oracle_counts.json" "$OC" > "$WORK/oracle_row.txt" <<'PY'
+import json, sys
+def flat_ints(v):
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return v >= 0
+    if isinstance(v, dict):
+        return all(isinstance(k, str) and len(k) < 24 and flat_ints(x) for k, x in v.items())
+    return False
+NEED = ("ran", "checks", "mismatches", "notes", "harness_failures", "script_errors", "mismatches_by_stream")
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    ok = isinstance(d, dict) and all(k in d for k in NEED) and all(flat_ints(v) for k, v in d.items() if k != "generated")
+except Exception:
+    ok = False
+if not ok:
+    print("FAIL\tCombat rules oracle: did not produce its counts (exit %s); the run's own lines are on screen only" % sys.argv[2])
+else:
+    s = d["mismatches_by_stream"]
+    bad = d["mismatches"] or d["harness_failures"] or d["script_errors"] or not d["ran"]
+    print("%s\tCombat rules oracle: %d checks, %d mismatches (battle %d, rules %d, content %d, character %d), %d notes, %d harness failures, %d script errors; the mismatch lines are in the git-ignored docs/qa/private/rules_oracle.txt" % (
+        "FAIL" if bad else "PASS", d["checks"], d["mismatches"], s.get("battle", 0), s.get("rules", 0), s.get("content", 0), s.get("character", 0), d["notes"], d["harness_failures"], d["script_errors"]))
+PY
+  IFS=$'\t' read -r OST OTITLE < "$WORK/oracle_row.txt"; row o "${OST:-FAIL}" "${OTITLE:-Combat rules oracle: no result}"
 fi
 
 # --- report ---------------------------------------------------------------------------------------------------------

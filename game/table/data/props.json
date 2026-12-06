@@ -3897,7 +3897,7 @@
      ],
      "color": "d8cfb8",
      "surface": "bone",
-     "squash": 3.5
+     "squash": 0.45
     },
     {
      "shape": "sphere",

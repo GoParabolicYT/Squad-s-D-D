@@ -38,7 +38,17 @@ ASSETS = os.path.join(ROOT, "assets", "audio")
 RECIPES = os.path.join(HERE, "recipes.json")
 CATALOG = os.path.join(ASSETS, "audio_catalog.json")
 BUILD = os.environ.get("LANTERN_AUDIO_BUILD") or os.path.join(tempfile.gettempdir(), "lantern_audio_build")
-MODULES = {"sfx": "lantern_sfx.py", "moment": "lantern_music.py", "music": "lantern_music.py", "amb": "lantern_ambience.py"}
+MODULES = {"sfx": "lantern_sfx.py", "moment": "lantern_music.py", "music": "lantern_music.py", "amb": "lantern_ambience.py",
+           "crea": "lantern_creatures.py", "foley": "lantern_foley.py", "amb2": "lantern_ambience2.py",
+           "music2": "lantern_music2.py", "music3": "lantern_music3.py", "music4": "lantern_music4.py",
+           "amb3": "lantern_ambience3.py", "spot": "lantern_ambience3.py"}
+# modules a generator module imports helpers from (their code changes the sound too)
+DEPS = {"amb": ["lantern_sfx.py"], "crea": ["lantern_sfx.py"], "foley": ["lantern_sfx.py", "lantern_creatures.py"],
+        "amb2": ["lantern_sfx.py", "lantern_ambience.py", "lantern_creatures.py"], "music2": ["lantern_music.py"],
+        "music3": ["lantern_music.py", "lantern_music2.py"], "music4": ["lantern_music.py", "lantern_music2.py"],
+        "amb3": ["lantern_sfx.py", "lantern_ambience.py", "lantern_ambience2.py", "lantern_creatures.py"],
+        "spot": ["lantern_sfx.py", "lantern_ambience.py", "lantern_ambience2.py", "lantern_creatures.py"]}
+LICENCE = "Lantern original: synthesized in code, no third-party material"
 SHARED = ["lantern_dsp.py", "lantern_instruments.py", "build_audio.py"]
 
 
@@ -62,7 +72,7 @@ def source_hash(recipe: dict, cats: dict, peaks: dict) -> str:
     h = hashlib.sha256()
     h.update(json.dumps([recipe, cats[recipe["category"]], peaks], sort_keys=True).encode())
     mod = recipe["gen"].split(":")[0]
-    files = SHARED + [MODULES[mod]] + (["lantern_sfx.py"] if mod == "amb" else [])
+    files = SHARED + [MODULES[mod]] + DEPS.get(mod, [])
     for f in files:
         with open(os.path.join(HERE, f), "rb") as fh:
             h.update(fh.read())
@@ -88,6 +98,31 @@ def render(recipe: dict, v: int) -> tuple[np.ndarray, bool]:
     if mod == "amb":
         import lantern_ambience
         return lantern_ambience.AMBIENCES[fn](np.random.default_rng(seed), **params), True
+    if mod == "crea":
+        import lantern_creatures
+        x = lantern_creatures.CREATURES[fn](np.random.default_rng(seed), v + int(recipe.get("v_offset", 0)), **params)
+        return x, False
+    if mod == "foley":
+        import lantern_foley
+        x = lantern_foley.FOLEY[fn](np.random.default_rng(seed), v + int(recipe.get("v_offset", 0)), **params)
+        return x, False
+    if mod == "amb2":
+        import lantern_ambience2
+        return lantern_ambience2.AMBIENCES[fn](np.random.default_rng(seed), **params), True
+    if mod == "music2":
+        import lantern_music2
+        return lantern_music2.TRACKS[fn](seed=int(recipe["seed"]))
+    if mod in ("music3", "music4"):
+        import importlib
+        tracks = importlib.import_module("lantern_" + mod).TRACKS
+        return tracks[fn](seed=seed, v=v + int(recipe.get("v_offset", 0)))
+    if mod == "amb3":
+        import lantern_ambience3
+        return lantern_ambience3.AMBIENCES[fn](np.random.default_rng(seed), **params), True
+    if mod == "spot":
+        import lantern_ambience3
+        x = lantern_ambience3.SPOTS[fn](np.random.default_rng(seed), v + int(recipe.get("v_offset", 0)), **params)
+        return x, False
     raise ValueError(f"unknown generator {recipe['gen']}")
 
 
@@ -203,6 +238,14 @@ def build_one(recipe: dict, cats: dict, peaks: dict) -> dict:
 
 # ----------------------------------------------------------------------------------------------- catalog
 
+def source_of(recipe: dict) -> str:
+    """Where a sound comes from: every Lantern sound is rendered by a function in tools/audio."""
+    if "source" in recipe:
+        return recipe["source"]
+    mod, fn = recipe["gen"].split(":")
+    return f"procedural: tools/audio/{MODULES[mod]} {fn} (seed {recipe['seed']})"
+
+
 def write_catalog(recipes: dict, built: dict) -> None:
     cats = recipes["categories"]
     sounds = []
@@ -221,6 +264,8 @@ def write_catalog(recipes: dict, built: dict) -> None:
             "bus": r.get("bus", cat["bus"]),
             "tags": r.get("tags", []),
             "seconds": b.get("seconds", []),
+            "source": source_of(r),
+            "licence": r.get("licence", LICENCE),
         })
     out = {
         "version": 1,

@@ -37,6 +37,11 @@ const PATH_HIDDEN := Color(0.6, 0.38, 0.3)  ## a faint red cast: the DM's not-ye
 ## The far LOD that stands in for a near kind beyond its range.
 const FAR_OF := {"broadleaf": "broadleaf_far", "pine": "pine_far", "dead_tree": "dead_far", "spiky_dead": "dead_far"}
 
+## Far LOD kinds that also get one whole-cell batch (HLOD, see merge_subcells): far from a cell its far trees
+## draw in one call instead of sixteen; nearer, the sub-cell pieces take over so the near/far switch stays
+## close to the camera.
+const HLOD_KINDS := ["broadleaf_far", "pine_far", "dead_far"]
+
 
 ## KINDS with the overrides from streaming.json "vegetation.kinds" applied.
 static func kind_specs(data: WorldData) -> Dictionary:
@@ -64,6 +69,25 @@ static func sub_offset(key: String, cell: float, sub: float) -> Vector3:
 	var n := maxi(1, int(round(cell / sub)))
 	var i := int(key.get_slice("#", 1))
 	return Vector3((i % n + 0.5) * sub - cell * 0.5, 0.0, (floori(float(i) / float(n)) + 0.5) * sub - cell * 0.5)
+
+
+## The sub-cell batches of `kinds` merged into one whole-cell batch per kind, positions made relative to the
+## cell centre: {kind: PackedFloat32Array}. The sub-cell batches stay as they are. Worker-thread safe.
+static func merge_subcells(batches: Dictionary, kinds: Array, cell: float, sub: float) -> Dictionary:
+	var out := {}
+	for key: String in batches:
+		var kind := key.get_slice("#", 0)
+		if not key.contains("#") or not kind in kinds:
+			continue
+		var off := sub_offset(key, cell, sub)
+		var merged: PackedFloat32Array = out.get(kind, PackedFloat32Array())
+		var start := merged.size()
+		merged.append_array(batches[key] as PackedFloat32Array)
+		for i: int in range(start, merged.size(), 16):
+			merged[i + 3] += off.x
+			merged[i + 11] += off.z
+		out[kind] = merged
+	return out
 
 
 ## Pushes an instance of a sub-celled kind: position relative to its sub-cell centre.
@@ -179,7 +203,8 @@ static func push(batches: Dictionary, kind: String, b: Basis, p: Vector3, c: Col
 
 ## The cell at grid (cx, cz). Returns {"key", "x", "z" (centre, world m), "batches": {kind: PackedFloat32Array}}.
 ## `routes` (WorldSecrets.routes_in_metres; DM view, or revealed ones) are laid as path tiles.
-static func build(data: WorldData, styles: Dictionary, cx: int, cz: int, routes: Array = []) -> Dictionary:
+## `extra_clear`: more clearings, [x, z, r] (the campaign's sites, which data.sites doesn't list).
+static func build(data: WorldData, styles: Dictionary, cx: int, cz: int, routes: Array = [], extra_clear: Array = []) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var content: Dictionary = data.tune.get("content", {})
 	var veg: Dictionary = data.tune.get("vegetation", {})
@@ -192,6 +217,11 @@ static func build(data: WorldData, styles: Dictionary, cx: int, cz: int, routes:
 	rng.seed = hash(Vector2i(cx, cz)) ^ 0x5EED
 	var batches := {}
 	var clear := clearings_near(data, x0, z0, size, float(veg.get("site_clear_margin_m", 25.0)))
+	for c: Variant in extra_clear:
+		var cc: Array = c
+		var r := float(cc[2])
+		if float(cc[0]) + r >= x0 and float(cc[0]) - r <= x0 + size and float(cc[1]) + r >= z0 and float(cc[1]) - r <= z0 + size:
+			clear.append([float(cc[0]), float(cc[1]), r])
 	for r: Dictionary in routes:  # keep paths free of trees and rocks
 		var xs: PackedFloat64Array = r["xs"]
 		var zs: PackedFloat64Array = r["zs"]

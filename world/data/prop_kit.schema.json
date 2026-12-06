@@ -29,7 +29,9 @@
       "properties": {
         "kind": {"enum": ["tower", "keep", "house", "hall", "tavern", "wall_segment", "gate", "ruin_wall", "broken_column", "statue", "obelisk",
           "shrine", "altar", "standing_stones", "monolith", "camp", "bonfire", "well", "cart", "dock", "ship", "ship_wreck", "cave_mouth",
-          "bridge", "crystal_cluster", "portal_ring", "great_tree", "banner_pole", "grave_field", "windmill", "lighthouse"]},
+          "bridge", "crystal_cluster", "portal_ring", "great_tree", "banner_pole", "grave_field", "windmill", "lighthouse",
+          "bedroll", "pack", "sack", "stain", "flowers", "tree", "rowboat", "net_rack", "stall", "bunting", "hay_bale", "herb_garden",
+          "signpost", "notice_board", "lantern_post", "palisade", "watchtower", "crypt_door", "rock_outcrop", "firewood", "barrels"]},
         "offset_m": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "default": [0, 0]},
         "rot_deg": {"type": "number", "default": 0},
         "scale": {"type": "number", "exclusiveMinimum": 0, "default": 1},

@@ -275,7 +275,15 @@
         "druid",
         "ranger"
       ],
-      "summary": "A willing creature's skin becomes rough and bark-like, so its AC can't be less than 16 whatever armor it wears."
+      "summary": "A willing creature's skin becomes rough and bark-like, so its AC can't be less than 16 whatever armor it wears.",
+      "effects": [
+        {
+          "target": "ac",
+          "op": "min",
+          "value": 16,
+          "text": "AC can't be less than 16 (concentration, up to 1 hour)."
+        }
+      ]
     },
     {
       "id": "blindness_deafness",

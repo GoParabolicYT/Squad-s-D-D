@@ -15,6 +15,7 @@ extends Node3D
 
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
 const ROOM_SKY_SHADER := preload("res://game/dice/shaders/board_room_sky.gdshader")
+const VIGNETTE_SHADER := preload("res://game/dice/shaders/board_vignette.gdshader")
 
 var tray: DiceTray
 var camera: Camera3D
@@ -26,6 +27,7 @@ var rim_light: DirectionalLight3D
 var lamp: SpotLight3D
 var probe: ReflectionProbe   # local reflections for brass, varnish and dice (Medium and up)
 var attributes: CameraAttributesPractical
+var vignette: ColorRect      # a soft darkening toward the corners, in display space (Field Manual O09)
 var lighting: Dictionary = {}   # dice_board.json "lighting"
 var orbit_speed := 0.0      # radians per second (Workshop turntable)
 var forced_tier := ""       # set before adding to the tree, or call apply_quality() after
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_lights()
 	_build_probe()
+	_build_vignette()
 	var cam := _section("camera")
 	camera = Camera3D.new()
 	camera.name = "Camera"
@@ -99,8 +102,14 @@ func apply_quality() -> void:
 	probe.visible = bool(t.get("reflection_probe", false))
 	# What this scene asks for; Graphics then scales it for its settings.
 	_apply_env_wishes()
+	# Contact shadows under the dice (O18), warm bounce from the wood and the room (A016), the dice mirrored in
+	# the varnished rim (O22; the probe, O21, covers what the screen can't see).
 	env.ssao_enabled = bool(t.get("ssao", true))
+	env.ssil_enabled = bool(t.get("ssil", false))
+	env.ssr_enabled = bool(t.get("ssr", false))
 	env.volumetric_fog_enabled = haze
+	if vignette != null:
+		vignette.visible = bool(t.get("vignette", true))
 	var dof := bool(t.get("dof", true))
 	var gfx := _graphics()
 	if forced_tier.is_empty() and gfx != null:
@@ -243,6 +252,16 @@ func _build_environment() -> void:
 	env.ssao_horizon = _f(ssao, "horizon", 0.06)
 	env.ssao_sharpness = _f(ssao, "sharpness", 0.98)
 	env.ssao_light_affect = _f(ssao, "light_affect", 0.0)
+	var ssil: Dictionary = e.get("ssil_settings", {})
+	env.ssil_radius = _f(ssil, "radius", 5.0)
+	env.ssil_intensity = _f(ssil, "intensity", 1.0)
+	env.ssil_sharpness = _f(ssil, "sharpness", 0.98)
+	env.ssil_normal_rejection = _f(ssil, "normal_rejection", 1.0)
+	var ssr: Dictionary = e.get("ssr_settings", {})
+	env.ssr_max_steps = int(ssr.get("max_steps", 64))
+	env.ssr_fade_in = _f(ssr, "fade_in", 0.15)
+	env.ssr_fade_out = _f(ssr, "fade_out", 2.0)
+	env.ssr_depth_tolerance = _f(ssr, "depth_tolerance", 0.2)
 	# Depth fog: the far end of the table fades into the dark room.
 	var fog: Dictionary = e.get("fog", {})
 	env.fog_enabled = true
@@ -383,6 +402,28 @@ func _build_lights() -> void:
 	lamp.position = _vec3(s.get("position"), Vector3(0, 8, 0))
 	add_child(lamp)
 	lamp.look_at(_vec3(s.get("aim"), Vector3.ZERO), Vector3.FORWARD)
+
+
+## A gentle vignette over this stage's view (its own CanvasLayer, so it frames whichever viewport the stage is in).
+func _build_vignette() -> void:
+	var v := _section("environment").get("vignette", {}) as Dictionary
+	if v == null or float(v.get("strength", 0.0)) <= 0.0:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Vignette"
+	layer.layer = -1   # under any UI the scene adds
+	vignette = ColorRect.new()
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = VIGNETTE_SHADER
+	mat.set_shader_parameter("strength", float(v.get("strength", 0.3)))
+	mat.set_shader_parameter("inner", float(v.get("inner", 0.4)))
+	mat.set_shader_parameter("outer", float(v.get("outer", 0.95)))
+	mat.set_shader_parameter("tint", _col(v.get("tint"), Color(0.02, 0.012, 0.04)))
+	vignette.material = mat
+	layer.add_child(vignette)
+	add_child(layer)
 
 
 ## Local reflections of the tray, the candles and the table, captured once.

@@ -7,6 +7,7 @@ const PARTY_CLOTH := Color(0.55, 0.08, 0.1)
 const PING_DM := Color(0.86, 0.34, 0.29)
 const PING_PLAYER := Color(0.5, 0.64, 0.92)
 const RULER := Color(0.98, 0.84, 0.42, 0.95)
+const TRAIL := Color(0.93, 0.55, 0.3, 0.85)  ## where the party has been
 
 
 ## The party: a little banner on a bronze base, about 2.4 m tall (the screen scales it up as the view zooms out).
@@ -112,7 +113,7 @@ static func _part(root: Node3D, mesh: Mesh, mat: Material, at: Vector3) -> MeshI
 ## The ruler's line through world points (metres), hugging the ground a little above it. Vertices are relative
 ## to the first point (keeps 32-bit precision), so the caller places the mesh at that point. Dashed, drawn over
 ## the terrain.
-static func ruler_mesh(data: WorldData, xs: PackedFloat64Array, zs: PackedFloat64Array, mat: ShaderMaterial) -> ArrayMesh:
+static func ruler_mesh(data: WorldData, xs: PackedFloat64Array, zs: PackedFloat64Array, mat: ShaderMaterial, colour: Color = RULER) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -134,11 +135,11 @@ static func ruler_mesh(data: WorldData, xs: PackedFloat64Array, zs: PackedFloat6
 			if not first:
 				verts.append(prev)
 				uvs.append(Vector2(along, 0.0))
-				cols.append(RULER)
+				cols.append(colour)
 				along += Vector2(p.x - prev.x, p.z - prev.z).length()
 				verts.append(p)
 				uvs.append(Vector2(along, 0.0))
-				cols.append(RULER)
+				cols.append(colour)
 			prev = p
 			first = false
 	var am := ArrayMesh.new()

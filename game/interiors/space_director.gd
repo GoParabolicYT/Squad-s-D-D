@@ -22,6 +22,8 @@ var link: TableLink
 ## The hero this screen plays ("" for the DM or a spectator): for "following <name>'s turn" captions.
 var hero: String = ""
 var enabled: bool = true
+## Show "You are now in <place>" once the travelling screen fades (PlaceBanner).
+var show_banner: bool = true
 var _shown: String = ""
 var _screen: SceneLoadingScreen = null
 var _count: int = 0
@@ -32,6 +34,7 @@ func watch(table_link: TableLink, my_hero: String = "") -> void:
 	hero = my_hero
 	_shown = link.map_id()
 	link.changed.connect(_on_changed)
+	_apply_sound(_shown)
 
 
 func _exit_tree() -> void:
@@ -49,11 +52,28 @@ func progress(f: float) -> void:
 		_screen.set_progress(f, "")
 
 
-## The new place is ready: fill the bar and fade the screen out.
+## The new place is ready: fill the bar and fade the screen out, then say where you are (PlaceBanner).
 func loaded() -> void:
 	if _screen != null:
+		var place := banner_text(link.state(), _shown) if link != null else ""
+		if show_banner and not place.is_empty():
+			_screen.finished.connect(_banner.bind(place), CONNECT_ONE_SHOT)
 		_screen.finish()
 		_screen = null
+
+
+## The "You are now in" line for a place: its player-safe name ("The Great Hall", "The open road").
+static func banner_text(state: Dictionary, map_id: String) -> String:
+	var n := InteriorModule.space_name(state, map_id)
+	return n.left(1).to_upper() + n.substr(1)
+
+
+func _banner(place: String) -> void:
+	if not is_inside_tree():
+		return
+	var b := PlaceBanner.new()
+	b.open_in(get_tree())
+	b.show_place(place)
 
 
 func _on_changed(_path: String) -> void:
@@ -63,6 +83,7 @@ func _on_changed(_path: String) -> void:
 	if _shown.is_empty() or not enabled or not is_inside_tree():
 		_shown = want
 		swap.emit(want)
+		_apply_sound(want)
 		return
 	_count += 1
 	var dest := destination(link.state(), want, hero, link.is_dm, _count)
@@ -73,6 +94,29 @@ func _on_changed(_path: String) -> void:
 	# the place may have changed again while the screen faded in: go to the latest
 	_shown = link.map_id()
 	swap.emit(_shown)
+	_apply_sound(_shown)
+
+
+## What a place sounds like: {"ambience": an ambience scene of assets/audio/audio_mix.json ("tavern",
+## "camp_night"...) or "", "music": a music state ("town", "dungeon"...) or "", "emitters": [{at, sound,
+## radius}] point sounds on the map (a river, a forge) for a positional player}. Pure, so it can be tested.
+static func sound_for(state: Dictionary, map_id: String) -> Dictionary:
+	var space: Dictionary = InteriorModule.spaces(state).get(map_id, {})
+	return {"ambience": String(space.get("ambience", "")), "music": String(space.get("music", "")),
+		"emitters": (space.get("emitters", []) as Array).duplicate(true) if space.get("emitters") is Array else []}
+
+
+## Crossfades this PC's ambience (and music, unless a fight is on: the battle owns the music then) to the
+## shown place's. Places without a sound of their own leave whatever is playing alone.
+func _apply_sound(map_id: String) -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio == null or link == null or map_id.is_empty():
+		return
+	var s := sound_for(link.state(), map_id)
+	if not String(s["ambience"]).is_empty() and audio.has_method(&"set_ambience_scene"):
+		audio.call(&"set_ambience_scene", String(s["ambience"]))
+	if not String(s["music"]).is_empty() and audio.has_method(&"set_music") and not CombatState.is_active(link.state()):
+		audio.call(&"set_music", StringName(String(s["music"])))
 
 
 ## What the loading screen says for a move to `map_id` (SceneLoadingScreen.show_destination's dictionary).
@@ -106,7 +150,10 @@ static func destination(state: Dictionary, map_id: String, my_hero: String, is_d
 		tips.append("cave")
 	elif kind in ["dungeon", "vault", "cellar", "sewer"]:
 		tips.append("dungeon")
+	elif kind in ["village", "outdoors"]:
+		tips.append("travel")
 	if mode == "focus" or is_dm:
 		tips.append("dm")
 	return {"title": InteriorModule.space_name(state, map_id), "subtitle": String(space.get("subtitle", "")), "mode": mode,
-		"who": who, "art_tags": art, "tips_tags": tips, "seed": shuffle}
+		"who": who, "art_tags": art, "tips_tags": tips, "seed": shuffle,
+		"tips": (space.get("tips", []) as Array).duplicate(true) if space.get("tips") is Array else []}

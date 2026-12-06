@@ -47,9 +47,17 @@ func _ready() -> void:
 	Bus.back_requested.connect(_on_back_requested)
 	Bus.screen_replace_requested.connect(func(id: StringName, params: Dictionary) -> void: router.replace(id, params))
 	Bus.home_requested.connect(router.home)
+	router.screen_changed.connect(_on_screen_changed)
 	Bus.diagnostics_toggled.connect(diagnostics.toggle)
 	Settings.changed.connect(_on_setting_changed)
 	_boot()
+
+
+## Every table screen gets the DM's world powers (core/powers): the effects for everyone, the palette for the DM.
+func _on_screen_changed(_id: StringName) -> void:
+	var s := router.current()
+	if s is TableScreen:
+		PowersHooks.attach(s)
 
 
 func apply_theme() -> void:
@@ -59,7 +67,11 @@ func apply_theme() -> void:
 
 func _register_screens() -> void:
 	router.register(&"menu", func() -> Screen: return MainMenu.new())
-	router.register(&"table", func() -> Screen: return TableDemo.new())
+	# The game table: the 3D board, the battle, turns and the frame (GameTableScreen). Its practice table when
+	# nothing is hosted.
+	router.register(&"table", func() -> Screen: return GameTableScreen.new())
+	# Phase 1's counter demo (host on this PC, test players, undo), for tests and tours.
+	router.register(&"counter_demo", func() -> Screen: return TableDemo.new())
 	router.register(&"join", func() -> Screen: return JoinScreen.new())
 	router.register(&"host", func() -> Screen: return HostSetupScreen.new())
 	router.register(&"campaigns", func() -> Screen: return CampaignsScreen.new())  # Phase 2: pick or create, then Host

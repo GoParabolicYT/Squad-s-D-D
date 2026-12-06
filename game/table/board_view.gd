@@ -19,7 +19,9 @@ var mpc := 1.524
 
 
 ## Rebuilds the board for a map. `tex` is the map image (null = a plain board).
-func build(map: Dictionary, tex: Texture2D) -> void:
+## `floor_set`: an interior's floor material (InteriorSurfaces.set_info) used when there's no map image;
+## {} (or a set whose files aren't on this PC) keeps the plain board.
+func build(map: Dictionary, tex: Texture2D, floor_set: Dictionary = {}) -> void:
 	for c in get_children():
 		c.queue_free()
 	var grid: Dictionary = map.get("grid", {})
@@ -37,6 +39,13 @@ func build(map: Dictionary, tex: Texture2D) -> void:
 	board_mat.set_shader_parameter("grid_origin", Vector2.ZERO)
 	var gtype := {TableGrid.SQUARE: 0, TableGrid.HEX: 1, TableGrid.GRIDLESS: 2}
 	board_mat.set_shader_parameter("grid_type", int(gtype.get(TableGrid.type_of(grid), 0)))
+	var maps := TableSurfaces.textures(floor_set)
+	board_mat.set_shader_parameter("has_floor", tex == null and not maps.is_empty())
+	if not maps.is_empty():
+		board_mat.set_shader_parameter("floor_albedo", maps["albedo"])
+		board_mat.set_shader_parameter("floor_normal", maps["normal"])
+		board_mat.set_shader_parameter("floor_arm", maps["arm"])
+		board_mat.set_shader_parameter("floor_tile_m", float(floor_set.get("tile_m", 2.0)))
 	var plane := PlaneMesh.new()
 	plane.size = world_rect.size + Vector2(0.1, 0.1)
 	plane.material = board_mat

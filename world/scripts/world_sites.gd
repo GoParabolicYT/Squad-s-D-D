@@ -4,7 +4,15 @@ extends RefCounted
 ## the prop kit on a worker thread, then turned into nodes on the main thread by apply_extras(). Also the
 ## Drakonian great wall (a line, built cell by cell) and DM-only prop sites from campaign/iknoxia_props.json.
 
-const MESH_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "plane", "tent", "ring", "arch", "hull", "sail", "flagq", "ribbon", "crystal", "crystal_single", "boulder", "broadleaf", "pine"]
+const MESH_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "plane", "tent", "ring", "arch", "hull", "sail", "flagq", "ribbon", "crystal", "crystal_single", "boulder", "broadleaf", "pine", "tall_grass", "tall_grass_far", "river"]
+## How site kinds draw where the default (all distances, casting shadows) is wrong: meadows switch to a light
+## far LOD of the same clumps (same tiles, so the switch leaves no gap), and neither grass nor water casts
+## sun shadows.
+const SITE_KINDS := {
+	"tall_grass": {"range": [0.0, 260.0], "shadow": false},
+	"tall_grass_far": {"range": [240.0, 1400.0], "shadow": false},
+	"river": {"range": [0.0, 6000.0], "shadow": false},
+}
 const CAMPAIGN_PROPS := "campaign/iknoxia_props.json"  ## found like WorldSecrets.path(): user data, then the project
 const CHUNK_INSTANCES := 2500  ## batches bigger than this are split into tiles
 const CHUNK_TILE_M := 256.0
@@ -66,8 +74,10 @@ static func build(data: WorldData, styles: Dictionary, site: Dictionary) -> Dict
 			_ruined_tower(o, p, rng, pal)
 		"waterfall":
 			_waterfall(o, p, rng, pal)
-		"props":
-			pass
+		"meadow", "props":
+			_meadow(o, p, rng, pal)
+		"river_village":
+			_river_village(o, p, rng, pal)
 	for prop: Variant in site.get("props", []):
 		var pd: Dictionary = prop
 		var off: Array = pd.get("offset_m", [0, 0])
@@ -613,6 +623,307 @@ static func _waterfall(o: WorldPropKit.Out, p: Dictionary, rng: RandomNumberGene
 
 ## Wall pieces and towers of every line (the great wall) that pass through a cell, appended to `batches`
 ## relative to the cell centre (mx, mz). Worker-thread safe.
+# ------------------------------------------------------------------------------------------------ campaign layouts
+
+## Ground-hugging strips (roads, rivers): pieces every `step` metres along site-local `pts`, each tilted to the
+## ground's slope with its top `lift` above the surface, so they neither float nor vanish.
+static func _strip(o: WorldPropKit.Out, pts: Array, kind: String, width: float, lift: float, depth: float, c: Color, step: float = 2.0) -> void:
+	for i: int in pts.size() - 1:
+		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+		var length := a.distance_to(b)
+		if length < 0.5:
+			continue
+		var dir := Vector3((b.x - a.x) / length, 0.0, (b.y - a.y) / length)
+		var t := step * 0.5
+		while t < length + step * 0.5:
+			var q := a.lerp(b, minf(t, length) / length)
+			t += step
+			var h := o.ground(q.x, q.y)
+			var up := Vector3(o.ground(q.x - 1.0, q.y) - o.ground(q.x + 1.0, q.y), 2.0, o.ground(q.x, q.y - 1.0) - o.ground(q.x, q.y + 1.0)).normalized()
+			var fwd := (dir - up * dir.dot(up)).normalized()
+			var right := up.cross(fwd).normalized()
+			var basis := Basis(right * width, up * maxf(depth, 0.01), fwd * (step + 0.6))
+			var pos := Vector3(q.x, h, q.y) - up * (depth - lift)
+			WorldCellBuilder.push(o.batches, kind, basis, pos, c)
+
+
+## Water along site-local `pts`: level across the stream and sloping only along it, each piece from one
+## sample point to the next, so neighbouring pieces meet edge to edge instead of tilting into steps. The
+## level at a point is the ground there, raised to the banks' near ground so neither shore cuts through.
+static func _water(o: WorldPropKit.Out, pts: Array, width: float, lift: float, step: float) -> void:
+	for i: int in pts.size() - 1:
+		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+		var length := a.distance_to(b)
+		if length < 0.5:
+			continue
+		var dir := (b - a) / length
+		var side := Vector2(-dir.y, dir.x) * width * 0.3
+		var right := Vector3.UP.cross(Vector3(dir.x, 0.0, dir.y)).normalized()
+		var n := maxi(1, ceili(length / step))
+		var prev := Vector3.ZERO
+		for k: int in n + 1:
+			var q := a.lerp(b, float(k) / n)
+			var h := maxf(o.ground(q.x, q.y), minf(o.ground(q.x + side.x, q.y + side.y), o.ground(q.x - side.x, q.y - side.y))) + lift
+			var here := Vector3(q.x, h, q.y)
+			if k > 0:
+				var along := here - prev
+				var fwd := along.normalized()
+				var up := fwd.cross(right).normalized()
+				var basis := Basis(right * width, up * 0.01, fwd * (along.length() + 0.5))
+				WorldCellBuilder.push(o.batches, "river", basis, (here + prev) * 0.5, Color(1, 1, 1, 0.0))
+			prev = here
+
+
+## A river through the site: water that follows the ground, with reeds along both banks.
+static func _river(o: WorldPropKit.Out, pts: Array, width: float, rng: RandomNumberGenerator) -> void:
+	_water(o, pts, width, 0.12, 3.0)
+	_strip(o, pts, "path_tile", width + 3.0, 0.03, 0.4, Color(0.3, 0.26, 0.2, 0.601), 3.0)  # muddy banks under it
+	for i: int in pts.size() - 1:
+		var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+		var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+		var length := a.distance_to(b)
+		var dir := (b - a) / maxf(length, 0.01)
+		var side := Vector2(-dir.y, dir.x)
+		var n := int(length / 2.5)
+		for k: int in n:
+			for sgn: float in [-1.0, 1.0]:
+				if rng.randf() < 0.45:
+					continue
+				var q := a + dir * (k * 2.5 + rng.randf() * 2.0) + side * sgn * (width * 0.5 + rng.randf_range(-0.6, 1.4))
+				var sc := rng.randf_range(0.7, 1.3)
+				_grass(o, Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc * 1.3, sc * 1.4, sc * 1.3)), Vector3(q.x, o.ground(q.x, q.y) - 0.1, q.y), Color(0.36, 0.5, 0.26))
+
+
+## One tall-grass clump and its far LOD (WorldMeshes "tall_grass" / "tall_grass_far").
+static func _grass(o: WorldPropKit.Out, basis: Basis, pos: Vector3, c: Color) -> void:
+	WorldCellBuilder.push(o.batches, "tall_grass", basis, pos, c)
+	WorldCellBuilder.push(o.batches, "tall_grass_far", basis, pos, c)
+
+
+## Tall meadow grass (well above a person's waist, up to head height and more) over `zones` ([x, z, r]),
+## thinner toward the edges, never in `clear` ([x, z, r]) and trampled flat along `paths`.
+static func _tall_grass(o: WorldPropKit.Out, g: Dictionary, rng: RandomNumberGenerator) -> void:
+	var zones: Array = g.get("zones", [[0.0, 0.0, float(g.get("radius", 100.0))]])
+	var clear: Array = g.get("clear", [])
+	var paths: Array = g.get("paths", [])
+	var pw := float(g.get("path_width", 1.6))
+	var spacing := float(g.get("spacing", 1.3))
+	var hmin := float(g.get("min_height", 1.5))
+	var hmax := float(g.get("max_height", 2.5))
+	var col := WorldPropKit.col(g, "color", Color(0.64, 0.6, 0.36))
+	for zone: Variant in zones:
+		var zc := Vector2(float((zone as Array)[0]), float((zone as Array)[1]))
+		var r := float((zone as Array)[2])
+		var x := -r
+		while x <= r:
+			var z := -r
+			while z <= r:
+				var q := zc + Vector2(x + rng.randf_range(-0.45, 0.45) * spacing, z + rng.randf_range(-0.45, 0.45) * spacing)
+				z += spacing * (1.0 if Vector2(x, z).length() < r * 0.55 else 1.6)
+				var d := q.distance_to(zc)
+				var edge := r * (0.82 + 0.18 * sin(atan2(q.y - zc.y, q.x - zc.x) * 5.0 + r))
+				if d > edge or (d > r * 0.6 and rng.randf() < 0.35):
+					continue
+				var cleared := false
+				for c: Variant in clear:
+					var cc := Vector2(float((c as Array)[0]), float((c as Array)[1]))
+					if q.distance_to(cc) < float((c as Array)[2]) * (0.85 + 0.3 * rng.randf()):
+						cleared = true
+						break
+				if cleared:
+					continue
+				var trodden := false
+				for path: Variant in paths:
+					var pts: Array = path
+					for i: int in pts.size() - 1:
+						var a: Array = pts[i]
+						var b: Array = pts[i + 1]
+						if _near_segment(q.x, q.y, float(a[0]), float(a[1]), float(b[0]), float(b[1])) < pw * 0.5 + rng.randf() * 0.5:
+							trodden = true
+							break
+					if trodden:
+						break
+				var tint := col * rng.randf_range(0.82, 1.12)
+				var y := o.ground(q.x, q.y)
+				if trodden:
+					if rng.randf() < 0.5:
+						var flat := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, 1.35)
+						_grass(o, flat.scaled(Vector3(1.6, 1.4, 1.6)), Vector3(q.x, y + 0.02, q.y), Color(tint.r * 0.8, tint.g * 0.75, tint.b * 0.6))
+					continue
+				var h := rng.randf_range(hmin, hmax) * (1.0 if d < r * 0.75 else 0.85)
+				var w := rng.randf_range(1.5, 2.1)
+				_grass(o, Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(w, h, w)), Vector3(q.x, y - 0.08, q.y), tint)
+			x += spacing
+	if g.has("turf"):
+		_turf(o, zones, paths, pw, WorldPropKit.col(g, "turf", Color(0.45, 0.43, 0.24)), rng)
+
+
+## Meadow ground under tall grass ("turf": a colour): thatch-textured tiles that follow the ground, every 3 m
+## over the zones, so bare rock on a hillside reads as matted grass between the clumps. Never on the trodden
+## paths, whose own tiles lie there.
+static func _turf(o: WorldPropKit.Out, zones: Array, paths: Array, pw: float, c: Color, rng: RandomNumberGenerator) -> void:
+	const STEP := 3.0
+	for zone: Variant in zones:
+		var zc := Vector2(float((zone as Array)[0]), float((zone as Array)[1]))
+		var r := float((zone as Array)[2]) * 0.92
+		var x := -r
+		while x <= r:
+			var z := -r
+			while z <= r:
+				var q := zc + Vector2(x, z)
+				z += STEP
+				if q.distance_to(zc) > r:
+					continue
+				var on_path := false
+				for path: Variant in paths:
+					var pts: Array = path
+					for i: int in pts.size() - 1:
+						var a: Array = pts[i]
+						var b: Array = pts[i + 1]
+						if _near_segment(q.x, q.y, float(a[0]), float(a[1]), float(b[0]), float(b[1])) < pw * 0.5 + 2.2:
+							on_path = true
+							break
+					if on_path:
+						break
+				if on_path:
+					continue
+				var h := o.ground(q.x, q.y)
+				var up := Vector3(o.ground(q.x - 1.0, q.y) - o.ground(q.x + 1.0, q.y), 2.0, o.ground(q.x, q.y - 1.0) - o.ground(q.x, q.y + 1.0)).normalized()
+				var fwd := (Vector3.FORWARD - up * Vector3.FORWARD.dot(up)).normalized()
+				var right := up.cross(fwd).normalized()
+				var tint := c * rng.randf_range(0.85, 1.12)
+				WorldCellBuilder.push(o.batches, "path_tile", Basis(right * 3.4, up * 0.3, fwd * 3.4), Vector3(q.x, h, q.y) - up * (0.3 - 0.015), Color(tint.r, tint.g, tint.b, 0.701))
+			x += STEP
+
+
+## A meadow site: tall grass (params "tall_grass") around whatever props the campaign file sets in it.
+static func _meadow(o: WorldPropKit.Out, p: Dictionary, rng: RandomNumberGenerator, pal: Dictionary) -> void:
+	var river: Array = p.get("river", [])
+	if river.size() >= 2:
+		_river(o, river, float(p.get("river_width", 6.0)), rng)
+	if p.get("tall_grass") is Dictionary:
+		_tall_grass(o, p["tall_grass"] as Dictionary, rng)
+	for r: Variant in p.get("roads", []):
+		_strip(o, r as Array, "path_tile", float(p.get("road_width", 3.0)), 0.03, 0.35, Color(0.42, 0.34, 0.24, 0.601))
+
+
+## A river village behind a palisade: params
+##   "river": [[x, z], ...] and "river_width"; "roads": [[[x, z], ...], ...] and "road_width";
+##   "palisade": {"centre": [x, z], "radius", "height", "gates": [degrees, ...], "ditch": bool};
+##   "houses", "houses_in": [x, z, r] (where houses go), "keep_clear": [[x, z, r], ...] (landmarks' plots);
+##   "tall_grass" (as a meadow). Landmarks (hall, tavern, bridge, tower...) come as the site's props.
+static func _river_village(o: WorldPropKit.Out, p: Dictionary, rng: RandomNumberGenerator, pal: Dictionary) -> void:
+	var river: Array = p.get("river", [])
+	var rw := float(p.get("river_width", 8.0))
+	if river.size() >= 2:
+		_river(o, river, rw, rng)
+	var roads: Array = p.get("roads", [])
+	var road_w := float(p.get("road_width", 3.5))
+	for r: Variant in roads:
+		_strip(o, r as Array, "path_tile", road_w, 0.03, 0.35, Color(0.45, 0.37, 0.27, 0.601))
+	var sp := Spacer.new()
+	for c: Variant in p.get("keep_clear", []):
+		sp.add(float((c as Array)[0]), float((c as Array)[1]), float((c as Array)[2]))
+	var pal_d: Dictionary = p.get("palisade", {})
+	var pc := Vector2.ZERO
+	var pr := 0.0
+	if not pal_d.is_empty():
+		pc = Vector2(float((pal_d.get("centre", [0, 0]) as Array)[0]), float((pal_d.get("centre", [0, 0]) as Array)[1]))
+		pr = float(pal_d.get("radius", 250.0))
+		_ring_palisade(o, pal_d, pc, pr, river, rw, rng)
+	# houses inside the walls, off the roads and the river, facing the nearest road
+	var area: Array = p.get("houses_in", [pc.x, pc.y, maxf(60.0, pr - 18.0)])
+	var ac := Vector2(float(area[0]), float(area[1]))
+	var ar := float(area[2])
+	var want := int(p.get("houses", 60))
+	var placed := 0
+	var tries := 0
+	while placed < want and tries < want * 12:
+		tries += 1
+		var q := ac + Vector2.from_angle(rng.randf() * TAU) * ar * sqrt(rng.randf())
+		if not sp.free_at(q.x, q.y, 7.0) or _near_line(q, river) < rw * 0.5 + 9.0:
+			continue
+		var best := INF
+		var face := 0.0
+		for r: Variant in roads:
+			var pts: Array = r
+			for i: int in pts.size() - 1:
+				var a := Vector2(float((pts[i] as Array)[0]), float((pts[i] as Array)[1]))
+				var b := Vector2(float((pts[i + 1] as Array)[0]), float((pts[i + 1] as Array)[1]))
+				var d := _near_segment(q.x, q.y, a.x, a.y, b.x, b.y)
+				if d < best:
+					best = d
+					var ab := b - a
+					var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.01), 0.0, 1.0)
+					var at := a + ab * t
+					face = atan2(at.x - q.x, at.y - q.y)
+		if best < road_w * 0.5 + 6.0:
+			continue
+		WorldPropKit.build(o, "house", {"seed": rng.randi(), "rot_deg": rad_to_deg(face) + rng.randf_range(-6.0, 6.0)}, q.x, q.y, pal)
+		sp.add(q.x, q.y, 7.5)
+		placed += 1
+	if p.get("tall_grass") is Dictionary:
+		_tall_grass(o, p["tall_grass"] as Dictionary, rng)
+
+
+## A ring of stakes (with a ditch outside it) around `pc`, open at the gates and where the river runs through.
+static func _ring_palisade(o: WorldPropKit.Out, d: Dictionary, pc: Vector2, pr: float, river: Array, rw: float, rng: RandomNumberGenerator) -> void:
+	var h := float(d.get("height", 4.6))
+	var gates: Array = d.get("gates", [])
+	var seg := 8.0
+	var n := maxi(12, int(TAU * pr / seg))
+	var wood := Color(0.4, 0.29, 0.18)
+	for i: int in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var mid := pc + Vector2.from_angle((a0 + a1) * 0.5) * pr
+		var at_gate := false
+		for g: Variant in gates:
+			if absf(angle_difference(deg_to_rad(float(g)), (a0 + a1) * 0.5)) * pr < seg * 0.6:
+				at_gate = true
+		if at_gate:
+			_ring_gate(o, mid, (a0 + a1) * 0.5, seg - 1.5, h, wood)
+			continue
+		if river.size() >= 2 and _near_line(mid, river) < rw * 0.5 + 2.0:
+			continue
+		var a := pc + Vector2.from_angle(a0) * pr
+		var b := pc + Vector2.from_angle(a1) * pr
+		WorldCampKit.stakes(o, rng, a, b, h, wood)
+		if bool(d.get("ditch", true)):
+			var da := pc + Vector2.from_angle(a0) * (pr + 3.2)
+			var db := pc + Vector2.from_angle(a1) * (pr + 3.2)
+			_strip(o, [[da.x, da.y], [db.x, db.y]], "path_tile", 2.6, 0.02, 0.5, Color(0.24, 0.19, 0.14, 0.601), 4.0)
+
+
+## A timber gateway in a ring palisade at angle `theta` (the gap is `width` wide): two tall posts, a lintel,
+## the two gate leaves swung open outward.
+static func _ring_gate(o: WorldPropKit.Out, mid: Vector2, theta: float, width: float, h: float, wood: Color) -> void:
+	var tangent := Vector2(-sin(theta), cos(theta))
+	var out := Vector2(cos(theta), sin(theta))
+	for side: float in [-1.0, 1.0]:
+		var q := mid + tangent * side * (width * 0.5 + 0.4)
+		o.place_low(q.x, q.y, 0.0, 0.4, 0.4)
+		o.prim("cyl", Vector3(0.65, h + 2.8, 0.65), Vector3(0, -1.0, 0), wood * 0.85, WorldPropKit.S_WOOD)
+		o.prim("cone", Vector3(0.65, 0.7, 0.65), Vector3(0, h + 1.8, 0), wood * 0.8, WorldPropKit.S_WOOD)
+		var leaf := q - tangent * side * 0.3 + out * (width * 0.25)
+		o.place_low(leaf.x, leaf.y, -theta - PI * 0.5 + side * 1.2, width * 0.25, 0.15)
+		o.box(Vector3(width * 0.48, h * 0.85, 0.22), Vector3(0, -0.1, 0), wood * 0.95, WorldPropKit.S_WOOD)
+	o.place(mid.x, mid.y, -theta - PI * 0.5, width * 0.5 + 0.6, 0.5, 0.0)
+	o.box(Vector3(width + 1.8, 0.5, 0.55), Vector3(0, h + 1.0, 0), wood * 0.8, WorldPropKit.S_WOOD)
+
+
+## Distance from q to a polyline of [x, z] pairs (INF for none).
+static func _near_line(q: Vector2, pts: Array) -> float:
+	var best := INF
+	for i: int in pts.size() - 1:
+		var a: Array = pts[i]
+		var b: Array = pts[i + 1]
+		best = minf(best, _near_segment(q.x, q.y, float(a[0]), float(a[1]), float(b[0]), float(b[1])))
+	return best
+
+
 static func build_lines_in_cell(data: WorldData, x0: float, z0: float, size: float, mx: float, mz: float, batches: Dictionary) -> void:
 	for l in data.lines:
 		var xs: PackedFloat64Array = l["xs"]
@@ -653,44 +964,84 @@ static func build_lines_in_cell(data: WorldData, x0: float, z0: float, size: flo
 
 # ------------------------------------------------------------------------------------------------ campaign props
 
-## DM view only: campaign/iknoxia_props.json sites (see PROP_KIT.md). Nothing is read, printed or logged
-## from the file except to build it; if it doesn't exist, nothing happens.
+## DM view: the campaign file's sites (campaign/iknoxia_props.json, see PROP_KIT.md), built like the public
+## ones. Nothing from the file is printed or logged; without the file there are none.
 static func load_campaign_props(data: WorldData) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+	return sites_from_specs(campaign_specs(data), data)
+
+
+## The campaign file's sites by key (the place id they dress, else "site_<n>"): each entry as written, with its
+## centre resolved to "x_m" / "z_m" (world metres) from "pos" (map pixels), else its place: a public site or
+## place, or a hidden place in the DM's secrets file. {} without the file.
+static func campaign_specs(data: WorldData) -> Dictionary:
+	var out := {}
 	var file := WorldSecrets.campaign_path(CAMPAIGN_PROPS)
 	if file.is_empty():
 		return out
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 	if not parsed is Dictionary:
 		return out
+	var hidden := {}
+	for pl in WorldSecrets.places(WorldSecrets.read(), true):
+		hidden[String(pl["id"])] = pl["pos"]
 	var i := 0
 	for s: Variant in (parsed as Dictionary).get("sites", []):
 		if not s is Dictionary:
 			continue
-		var sd: Dictionary = s
-		var site := {"id": "dm_%d" % i, "layout": "props", "props": sd.get("props", []), "radius_m": float(sd.get("radius_m", 120.0)), "params": {"seed": i}}
+		var sd: Dictionary = (s as Dictionary).duplicate(true)
+		var key := String(sd.get("place_id", "site_%d" % i))
 		i += 1
-		if sd.has("place_id"):
-			var base := data.site(String(sd["place_id"]))
-			if base.is_empty():
-				var pl := data.place(String(sd["place_id"]))
-				if pl.is_empty():
-					continue
+		var at: Variant = null
+		if sd.get("pos") is Array and (sd["pos"] as Array).size() >= 2:
+			at = Vector2(float((sd["pos"] as Array)[0]), float((sd["pos"] as Array)[1])) * data.m_per_px
+		elif sd.has("place_id"):
+			var base := data.site(key)
+			var pl := data.place(key)
+			if not base.is_empty():
+				at = Vector2(float(base["x"]), float(base["z"]))
+			elif not pl.is_empty():
 				var pp: Array = pl.get("pos", [0, 0])
-				site["x"] = float(pp[0]) * data.m_per_px
-				site["z"] = float(pp[1]) * data.m_per_px
-			else:
-				site["x"] = float(base["x"])
-				site["z"] = float(base["z"])
-		elif sd.has("pos"):
-			var pp: Array = sd["pos"]
-			site["x"] = float(pp[0]) * data.m_per_px
-			site["z"] = float(pp[1]) * data.m_per_px
-		else:
+				at = Vector2(float(pp[0]), float(pp[1])) * data.m_per_px
+			elif hidden.has(key):
+				at = (hidden[key] as Vector2) * data.m_per_px
+		if at == null:
 			continue
-		site["region"] = data.region_at(float(site["x"]), float(site["z"]))
-		out.append(site)
+		var v: Vector2 = at
+		sd["x_m"] = float(v.x)
+		sd["z_m"] = float(v.y)
+		out[key] = sd
 	return out
+
+
+## Site dicts (as WorldContent builds them) from campaign specs ({key: spec with "x_m", "z_m"}).
+static func sites_from_specs(specs: Dictionary, data: WorldData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for key: Variant in specs:
+		var sd: Variant = specs[key]
+		if not (sd is Dictionary) or not (sd as Dictionary).has("x_m"):
+			continue
+		var spec: Dictionary = sd
+		var params: Dictionary = (spec.get("params", {}) as Dictionary).duplicate(true) if spec.get("params") is Dictionary else {}
+		if not params.has("seed"):
+			params["seed"] = hash(String(key)) % 100000
+		var x := float(spec["x_m"])
+		var z := float(spec["z_m"])
+		var radius := float(spec.get("radius_m", 120.0))
+		var off: Array = spec.get("clear_offset_m", [0.0, 0.0]) if spec.get("clear_offset_m") is Array else [0.0, 0.0]
+		out.append({"id": "camp_" + String(key), "layout": String(spec.get("layout", "props")), "props": spec.get("props", []), "radius_m": radius,
+			"clear_m": float(spec.get("clear_radius_m", radius)), "clear_x": x + float(off[0]), "clear_z": z + float(off[1]),
+			"params": params, "x": x, "z": z, "region": data.region_at(x, z)})
+	return out
+
+
+## The campaign sites a player's screen may build: those the host sent with revealed places (the "site" of a
+## place in WorldSecrets.from_reveals()).
+static func sites_from_doc(doc: Dictionary, data: WorldData) -> Array[Dictionary]:
+	var specs := {}
+	for e: Variant in doc.get("places", []):
+		if e is Dictionary and (e as Dictionary).get("site") is Dictionary:
+			specs[String((e as Dictionary).get("id", ""))] = (e as Dictionary)["site"]
+	return sites_from_specs(specs, data)
 
 
 # ------------------------------------------------------------------------------------------------ main thread

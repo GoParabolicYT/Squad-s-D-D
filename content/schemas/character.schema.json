@@ -76,6 +76,7 @@
           "attuned": {"title": "attuned", "type": "boolean"},
           "two_handed": {"title": "held in two hands", "description": "For versatile weapons.", "type": "boolean"},
           "container": {"title": "inside container", "description": "uid of the container holding it.", "type": "string"},
+          "note": {"title": "item note", "description": "What the table knows about this particular item (\"glows near undead\").", "type": "string"},
           "effects": {"$ref": "common.schema.json#/$defs/effect_list"}
         },
         "required": ["item"],
@@ -174,6 +175,22 @@
     },
     "inspiration": {"title": "inspiration", "type": "boolean"},
     "xp": {"title": "experience points", "type": "integer", "minimum": 0},
+    "xp_log": {
+      "title": "XP awards",
+      "description": "Every award the DM made, newest last (character.xp.award).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "amount": {"title": "XP", "type": "integer"},
+          "reason": {"title": "reason", "type": "string"},
+          "by": {"title": "awarded by", "type": "string"},
+          "at": {"title": "when (ms)", "type": "integer"}
+        },
+        "required": ["amount"],
+        "additionalProperties": false
+      }
+    },
     "details": {
       "title": "details",
       "type": "object",

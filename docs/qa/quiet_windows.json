@@ -1,0 +1,11 @@
+{
+  "about": "Times when NO windowed Godot may start on this PC: a window shares the GPU with the performance soak and spoils its frame times. Headless jobs are fine, at most 6 at once. tools/qa/run_qa.ps1 reads this file and skips its windowed parts (UI tour, windowed table scan) from 5 minutes before a window until it ends; any session about to open a window (screenshots, table demo, showcase) should read it too. Times are ISO 8601 with the offset; the orchestrator sets them, QA relays them.",
+  "windows": [
+    {
+      "from": "2026-12-06T04:00:00-05:00",
+      "to": "2026-12-06T04:40:00-05:00",
+      "why": "the clean 30-minute performance soak (plan item D2-SYS-65), on the owner's GPU",
+      "set_by": "orchestrator, 2026-12-06 03:2x; relayed to every Lantern chat by QA"
+    }
+  ]
+}

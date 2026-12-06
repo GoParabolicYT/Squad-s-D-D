@@ -48,6 +48,13 @@ static func project(state: Dictionary, _viewer: Dictionary) -> Dictionary:
 const EVENTS_CARRY_VIS := true
 
 
+## The firewall's per-player copy of a presence event: the event itself (status, typing and away notes are
+## for the whole table). Without this, every "is typing" sent every player a whole new snapshot: 798 of the
+## 1740 snapshots in the stress campaign's first run (tools/dev/stress/resync_census.gd).
+static func project_event(e: Dictionary, _viewer: Dictionary, _state: Dictionary) -> Dictionary:
+	return e
+
+
 static func data() -> Dictionary:
 	var r := JsonUtil.read_file(DATA_PATH)
 	return r.value if r.ok and r.value is Dictionary else {}
@@ -126,10 +133,10 @@ static func row(person: Dictionary, state: Dictionary, now_ms: int, ping_ms: int
 static func _handle_status(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
 	if ctx.role == CommandContext.SPECTATOR:
 		return Result.fail(&"spectator", _say("spectator"))
-	var status := String(cmd.payload.get("status", "here"))
+	var status := ChatModule.text_of(cmd.payload.get("status", "here"))  # stress campaign: no script errors from odd values
 	if not (data().get("statuses", {}) as Dictionary).has(status):
 		return Result.fail(&"bad_status", _say("bad_status"))
-	var note := String(cmd.payload.get("note", "")).strip_edges()
+	var note := ChatModule.text_of(cmd.payload.get("note", "")).strip_edges()
 	var max_note := int(data().get("max_note", 60))
 	if note.length() > max_note:
 		return Result.fail(&"note_too_long", _say("note_too_long", {"max": max_note}))
@@ -140,7 +147,8 @@ static func _handle_status(state: Dictionary, cmd: Command, ctx: CommandContext)
 
 
 static func _handle_typing(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
-	var on := bool(cmd.payload.get("on", true))
+	var on_raw: Variant = cmd.payload.get("on", true)
+	var on: bool = on_raw if on_raw is bool else true
 	var before := of(state, ctx.actor)
 	var was := int(before["typing_at"])
 	if not on and was == 0:

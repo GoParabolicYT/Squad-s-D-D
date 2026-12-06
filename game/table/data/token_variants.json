@@ -1,0 +1,48 @@
+{
+ "about": "Looks for tokens that share a base model (campaign/interiors/MODELS_TODO.md section 2: commoner_m, commoner_f, guard, hunter, clerk). A token's \"variant\" is a name from 'variants', or words joined by '+' (a colour from 'colours' tints the outfit, a word from 'hand' puts that in the right hand, 'hair:<colour>' tints the hair), or {tint, hair, hand}. The tint goes on the materials whose names hold a 'tint_materials' word (outfit, shirt, tabard...); a model with none of those is tinted lightly all over (whole_model_strength). Hand props are simple shapes, length along the hand bone's Y axis then turned by 'rot' (degrees). Anything unknown is skipped, so a missing variant shows the plain model.",
+ "tint_materials": ["cloth", "outfit", "shirt", "tunic", "dress", "coat", "tabard", "robe", "vest", "apron", "cloak", "jerkin", "gambeson", "bodice", "trousers", "pants", "hood"],
+ "hair_materials": ["hair", "beard"],
+ "whole_model_strength": 0.35,
+ "colours": {
+  "red": "8e2b23", "crimson": "6e1a1a", "blue": "2c4a7a", "navy": "1f2b45", "green": "3d5a2e", "forest": "2b3d22",
+  "brown": "6b4a2e", "tan": "a08060", "grey": "6a6a6a", "black": "222222", "white": "d8d2c4", "yellow": "b8962e",
+  "ochre": "9a7428", "purple": "5a3a6e", "teal": "2e6a66", "silverstream": "3b5f8a", "society": "6e2a4a",
+  "blond": "c8a860", "auburn": "7a3a1e", "dark": "2a2018", "silver": "b8b8b8"
+ },
+ "hand": {
+  "lantern": {"parts": [["box", [0.12, 0.16, 0.12], "2a2622", [0, 0.1, 0]], ["glow", [0.09, 0.12, 0.09], "ffc070", [0, 0.1, 0]], ["torus", [0.05, 0.012], "2a2622", [0, 0.2, 0]]], "rot": [0, 0, 0], "light": true},
+  "mug": {"parts": [["cyl", [0.045, 0.11], "6b4a2e", [0, 0.06, 0.03]], ["cyl", [0.047, 0.012], "8a8a8a", [0, 0.11, 0.03]]], "rot": [0, 0, 0]},
+  "tankard": {"parts": [["cyl", [0.05, 0.13], "7a7a7a", [0, 0.07, 0.03]]], "rot": [0, 0, 0]},
+  "spear": {"parts": [["cyl", [0.018, 2.0], "6b4a2e", [0, 0.2, 0]], ["cone", [0.035, 0.22], "9a9a9a", [0, 1.3, 0]]], "rot": [90, 0, 0]},
+  "pitchfork": {"parts": [["cyl", [0.018, 1.6], "6b4a2e", [0, 0.2, 0]], ["box", [0.2, 0.02, 0.02], "5a5a5a", [0, 1.0, 0]], ["cyl", [0.008, 0.25], "5a5a5a", [-0.08, 1.12, 0]], ["cyl", [0.008, 0.25], "5a5a5a", [0, 1.12, 0]], ["cyl", [0.008, 0.25], "5a5a5a", [0.08, 1.12, 0]]], "rot": [90, 0, 0]},
+  "staff": {"parts": [["cyl", [0.022, 1.7], "5a3c22", [0, 0.25, 0]]], "rot": [90, 0, 0]},
+  "fishing_rod": {"parts": [["cyl", [0.012, 1.8], "7a5a32", [0, 0.6, 0]]], "rot": [60, 0, 0]},
+  "torch": {"parts": [["cyl", [0.025, 0.5], "4a2e18", [0, 0.1, 0]], ["glow", [0.05, 0.1, 0.05], "ffa040", [0, 0.38, 0]]], "rot": [90, 0, 0], "light": true},
+  "hammer": {"parts": [["cyl", [0.015, 0.35], "6b4a2e", [0, 0.05, 0]], ["box", [0.12, 0.05, 0.05], "4a4a4a", [0, 0.22, 0]]], "rot": [90, 0, 0]},
+  "knife": {"parts": [["box", [0.02, 0.1, 0.03], "3a2a1a", [0, 0.04, 0]], ["box", [0.006, 0.16, 0.03], "b0b0b0", [0, 0.16, 0]]], "rot": [90, 0, 0]},
+  "ledger": {"parts": [["box", [0.2, 0.03, 0.26], "5a2e1e", [0, 0.02, 0.06]]], "rot": [0, 0, 0]},
+  "quill": {"parts": [["cone", [0.012, 0.22], "e8e2d4", [0, 0.1, 0]]], "rot": [60, 0, 0]},
+  "basket": {"parts": [["cyl", [0.14, 0.14], "a07848", [0, -0.08, 0.06]], ["torus", [0.12, 0.012], "a07848", [0, 0.06, 0.06]]], "rot": [0, 0, 0]},
+  "tray": {"parts": [["cyl", [0.2, 0.015], "6b4a2e", [0, 0.0, 0.12]]], "rot": [0, 0, 0]},
+  "herbs": {"parts": [["cone", [0.06, 0.2], "4a6a2e", [0, 0.1, 0]]], "rot": [0, 0, 0]},
+  "bow": {"parts": [["torus", [0.55, 0.012], "5a3c22", [0, 0, 0]]], "rot": [0, 90, 0], "half_ring": true},
+  "sword": {"parts": [["box", [0.03, 0.12, 0.03], "3a2a1a", [0, 0.05, 0]], ["box", [0.14, 0.02, 0.03], "6a6a6a", [0, 0.12, 0]], ["box", [0.045, 0.8, 0.008], "c0c0c0", [0, 0.53, 0]]], "rot": [90, 0, 0]},
+  "shield": {"parts": [["cyl", [0.3, 0.03], "6b4a2e", [0, 0, -0.08]]], "rot": [0, 0, 90]}
+ },
+ "variants": {
+  "innkeeper": {"tint": "brown", "hand": "mug"},
+  "barmaid": {"tint": "red", "hand": "tray"},
+  "farmer": {"tint": "tan", "hand": "pitchfork"},
+  "fisherman": {"tint": "teal", "hand": "fishing_rod"},
+  "smith": {"tint": "black", "hand": "hammer"},
+  "militia": {"tint": "silverstream", "hand": "spear"},
+  "society_guard": {"tint": "society", "hand": "spear"},
+  "watchman": {"tint": "silverstream", "hand": "lantern"},
+  "hunter": {"tint": "forest", "hand": "bow"},
+  "skinner": {"tint": "brown", "hand": "knife"},
+  "clerk": {"tint": "navy", "hand": "ledger"},
+  "scholar": {"tint": "purple", "hand": "quill"},
+  "healer": {"tint": "green", "hand": "herbs"},
+  "sleeping_guest": {"tint": "white"}
+ }
+}

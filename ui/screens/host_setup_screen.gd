@@ -23,6 +23,8 @@ const TAB_TIPS := {
 	"Connection": "How friends reach this PC: the port, asking your router to open it, and which address goes in the join code.",
 }
 const RULES_CHIP_TIP := "One of the table's rules. Click to open the Rules tab."
+## The narrowest a setup dropdown gets once its text is trimmed (fit_choices).
+const CHOICE_MIN_WIDTH := 220.0
 
 var tabs: TabContainer
 var host_button: Button
@@ -148,7 +150,12 @@ func default_focus() -> Control:
 ## Starts from a built-in starting point.
 func load_preset(id: StringName) -> void:
 	profile_id = ""
-	_show(TableSetup.preset(id))
+	var v := TableSetup.preset(id)
+	# This PC's usual DM name (NamePicks' local list), for a new table that still says "DM".
+	var names := NamePicks.defaults()
+	if bool(names["from_file"]) and String(v.get("table/dm_name", "")).strip_edges() in ["", NamePicks.DM_PLACEHOLDER]:
+		v["table/dm_name"] = String(names["dm"])
+	_show(v)
 	_select("Preset_" + String(id))
 	for p: Dictionary in TableSetup.presets():
 		if p["id"] == id:
@@ -205,6 +212,7 @@ func ask_story() -> void:
 	var form := SetupForm.new("Story", values)
 	form.custom_minimum_size.x = 860
 	form.value_changed.connect(_on_value_changed)
+	fit_choices(form)
 	m.body.add_child(form)
 	var go := m.add_button("Host this table", true, &"PrimaryButton", true)
 	go.name = "HostConfirmed"
@@ -248,6 +256,7 @@ func _show(v: Dictionary) -> void:
 		pad.add_child(form)
 		_forms.append(form)
 		tabs.add_child(scroll)
+	fit_choices(tabs)
 	var bar := tabs.get_tab_bar()
 	for i in range(tabs.get_tab_count()):
 		bar.set_tab_tooltip(i, String(TAB_TIPS.get(tabs.get_tab_title(i), "")))
@@ -361,6 +370,26 @@ static func _crest(title: String) -> String:
 		if title.contains(year):
 			return year.right(2)
 	return title.substr(0, 1).to_upper()
+
+
+## Keeps setup dropdowns from widening the screen. A dropdown asks for room for its chosen words, and
+## "Continue where we left off (I'll update each hero's sheet to catch up)" made the setup column wider
+## than the 1280 x 720 room every screen must fit (SettingsSchema.MIN_ROOM). Here the words are trimmed to
+## the room the row gives, ending in "…". A dropdown with no hover text of its own (the chapter picker)
+## shows its full choice on hover; the others already spell out every option in theirs.
+## Runs on every dropdown under `root`, once each (setup_form.gd is Phase 1's; this works from outside).
+static func fit_choices(root: Node) -> void:
+	for n: Node in root.find_children("*", "OptionButton", true, false):
+		var o := n as OptionButton
+		if o.has_meta(&"fit_choice"):
+			continue
+		o.set_meta(&"fit_choice", true)
+		o.fit_to_longest_item = false
+		o.clip_text = true
+		o.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		o.custom_minimum_size.x = maxf(o.custom_minimum_size.x, CHOICE_MIN_WIDTH)
+		if o.tooltip_text.is_empty():
+			o.mouse_entered.connect(func() -> void: o.tooltip_text = o.get_item_text(o.selected) if o.selected >= 0 else "")
 
 
 func _banner(text: String, tip: String) -> Label:

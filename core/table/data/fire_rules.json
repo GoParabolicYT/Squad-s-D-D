@@ -1,0 +1,12 @@
+{
+ "about": "Fire on the battle map (core/table/fire_module.gd). A prop burns when its kind or label holds a 'flammable' word and no 'not_flammable' one (a prop's own 'flammable' field wins). Each Spread (the DM's button, normally once a round) every fire burns one round longer and sets alight the flammable props within spread_cells squares, edge to edge; after burn_rounds a burning prop burns out and is left charred. 'explosive' props go up with a burst when they catch. damage is the DM's suggested fire damage for a creature that enters the flames or starts its turn there (the DM's call: Lantern never applies it by itself).",
+ "flammable": ["wood", "wooden", "crate", "barrel", "keg", "cask", "table", "chair", "bench", "stool", "bed", "cot", "bedroll", "banner", "flag", "tent", "cart", "wagon", "shelf", "book", "scroll", "hay", "straw", "palisade", "fence", "door", "cabinet", "wardrobe", "chest", "basket", "sack", "rug", "carpet", "curtain", "tapestry", "log", "firewood", "woodpile", "throne", "loom", "spinning", "cradle", "rack", "barricade", "scaffold", "ladder", "boat", "totem", "beam", "trophy", "dummy", "stall", "awning", "hut", "shack", "bush", "tree", "grass", "herb", "map_table", "notice", "desk", "counter", "bar_", "drying", "bunk", "pallet", "plank", "hide", "fur", "rope", "net", "broom", "trough", "spit", "bundle", "brush", "thatch", "kindling", "oil", "powder"],
+ "not_flammable": ["stone", "iron", "anvil", "well", "statue", "pillar", "forge", "cauldron", "rock", "boulder", "gong", "cage", "charred", "scorch", "fountain", "grave", "tomb", "altar", "brazier", "campfire", "fire_pit", "hearth", "fireplace", "metal", "steel", "bronze", "marble", "brick"],
+ "explosive": ["powder", "oil_barrel", "oil_jar", "alchemist"],
+ "burn_rounds": 4,
+ "spread_cells": 1.0,
+ "square_size_ft": 4,
+ "light_color": "ff9a4a",
+ "damage": "1d10",
+ "charred_color": "2b2520"
+}

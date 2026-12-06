@@ -69,6 +69,8 @@ static func opportunity_attacks(state: Dictionary, mover_id: String, path: Array
 	var mover := CombatState.combatant(state, mover_id)
 	if mover.is_empty() or path.size() < 2 or not CombatState.is_active(state):
 		return out
+	if CombatState.has_state(mover, "disengaged"):
+		return out  # Disengage (D2-SYS-52): no opportunity attacks, the heroes' reaction prompts included
 	for c: Dictionary in CombatState.in_order(state):
 		if String(c["id"]) == mover_id or not _hostile(mover, c) or CombatState.is_defeated(state, c) or CombatState.is_dying(state, c):
 			continue

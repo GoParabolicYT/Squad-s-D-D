@@ -163,12 +163,11 @@ func test_a_real_throw_lands_on_the_host_numbers() -> void:
 	var landed: Array[int] = []
 	tray.die_landed.connect(func(_i: int, v: int) -> void: landed.append(v))
 	var impacts: Array[float] = []
-	tray.impact.connect(func(s: float, _p: Vector3, _snd: String) -> void: impacts.append(s))
+	tray.impact.connect(func(s: float, _p: Vector3, _snd: String, _cup: bool) -> void: impacts.append(s))
 	tray.roll_result(res, DiceSet.preset("ivory_scholar"))
-	var waited := 0
-	while tray.busy and waited < 2400:
+	var deadline := Time.get_ticks_msec() + 25000
+	while tray.busy and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
-		waited += 1
 	assert_false(tray.busy, "the throw finished")
 	assert_eq(landed, tray.values, "every die shows the host's number on top")
 	assert_eq(tray.values.size(), 9, "the d100 is two dice")
@@ -179,7 +178,7 @@ func test_a_real_throw_lands_on_the_host_numbers() -> void:
 		assert_true(absf(p.x) < size.x * 0.5 and absf(p.z) < size.y * 0.5 and p.y > 0.0 and p.y < 1.0, "the %s rests inside the tray (%s)" % [v.kind, p])
 		var up_local := (v.global_transform.basis * v.pivot.basis.orthonormalized()).inverse() * Vector3.UP
 		assert_true(DieGeometry.rest_quality(v.table, up_local) > 0.97, "the %s rests flat, not on an edge" % v.kind)
-	assert_eq(Engine.time_scale, 1.0, "the hidden fast run puts the engine's speed back")
+	assert_eq(Engine.time_scale, 1.0, "the hidden run never changes the game's clock (the live table keeps its pace)")
 	assert_eq(Engine.physics_ticks_per_second, 60)
 	tray.queue_free()
 	await tree.process_frame
@@ -197,3 +196,50 @@ func test_fast_dice_skip_the_throw() -> void:
 		assert_eq(int(tray.dice[i].top_entry()["value"]), tray.values[i])
 	tray.queue_free()
 	await tree.process_frame
+
+
+func test_many_rollers_share_the_tray_in_lanes() -> void:
+	var tray := DiceTray.new()
+	tray.throw_seed = 77
+	tree.root.add_child(tray)
+	tray.set_lanes(["aria", "bram", "dm"])
+	var started: Array[String] = []
+	var finished: Dictionary = {}
+	var glowing: Array[bool] = []  # one per settled die (lambdas capture ints by value, arrays by reference)
+	var cups: Array[bool] = []  # whether each shake came with a real cup node
+	var rattles: Array[float] = []
+	tray.shake_started.connect(func(_id: String, cup: Node3D) -> void: cups.append(cup != null and cup.is_inside_tree()))
+	tray.impact.connect(func(s: float, _p: Vector3, _snd: String, in_cup: bool) -> void:
+		if in_cup:
+			rattles.append(s))
+	tray.throw_started.connect(func(id: String, _d: Array) -> void: started.append(id))
+	tray.throw_finished.connect(func(id: String, vals: Array) -> void: finished[id] = vals)
+	tray.die_settled.connect(func(die: DieVisual, _v: int) -> void: glowing.append(die.glows))
+	tray.throw_for("aria", [{"sides": 20, "value": 17}], DiceSet.preset("jade_temple"), {"label": "Aria"})
+	tray.throw_for("bram", [{"sides": 20, "value": 3}, {"sides": 20, "value": 12, "kept": false}], DiceSet.preset("frost_crystal"), {"label": "Bram"})
+	tray.throw_for("dm", [{"sides": 6, "value": 6}, {"sides": 6, "value": 1}], DiceSet.dm_default(), {"label": "DM", "glows": true})
+	assert_true(tray.busy)
+	assert_eq(tray.rollers().size(), 3)
+	var deadline := Time.get_ticks_msec() + 25000
+	while tray.busy and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+	assert_false(tray.busy, "every throw finished")
+	assert_eq(started.size(), 3, "each roller's dice leave the hand once")
+	assert_eq(cups.size(), 3, "each roller shakes a cup first")
+	assert_eq(cups.count(true), 3, "a real cup in the tray for the effects to follow")
+	assert_true(rattles.size() >= 6, "the dice rattle in the cups (%d rattles)" % rattles.size())
+	assert_eq(finished.get("aria"), [17], "Aria's d20 shows 17")
+	assert_eq(finished.get("bram"), [3, 12], "Bram's two d20s show the host's numbers, the dropped one too")
+	assert_eq(finished.get("dm"), [6, 1])
+	assert_eq(glowing.size(), 5, "every die reports where it settled")
+	assert_eq(glowing.count(true), 2, "only the DM's dice glow")
+	for id: String in ["aria", "bram", "dm"]:
+		for v: DieVisual in tray.dice_of(id):
+			var base := v.global_position.y + v.lowest_offset(v.global_transform.basis)
+			assert_true(base > -0.05 and base < 0.02, "the %s rests on the felt (base %.3f): nothing floats" % [v.kind, base])
+	tray.screen_roll("dm")
+	assert_true(tray.dice_of("dm").is_empty(), "a roll the viewer may not see leaves no dice")
+	assert_eq(finished.get("dm"), [], "and reports no values")
+	tray.queue_free()
+	await tree.process_frame
+
