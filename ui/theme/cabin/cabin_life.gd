@@ -128,7 +128,7 @@ func _door_lantern() -> void:
 	var glow := box.get_center() + Vector3(0, (at.y - 0.05) - box.end.y, 0)
 	var fm := ShaderMaterial.new()
 	fm.shader = BOARD_FLAME
-	fm.set_shader_parameter(&"energy", 3.5)
+	fm.set_shader_parameter(&"energy", 4.5)
 	fm.set_shader_parameter(&"flicker_seed", 7.1)
 	scene.add_motion(fm)
 	var q := QuadMesh.new()
@@ -144,13 +144,13 @@ func _door_lantern() -> void:
 	var l := OmniLight3D.new()
 	l.name = "DoorLanternLight"
 	l.light_color = Color(1.0, 0.62, 0.3)
-	l.light_energy = 1.6
-	l.omni_range = 2.6 * CabinScene.UNIT
-	l.omni_attenuation = 1.3
+	l.light_energy = 3.2
+	l.omni_range = 3.2 * CabinScene.UNIT
+	l.omni_attenuation = 1.0
 	l.shadow_enabled = false
 	l.light_volumetric_fog_energy = 0.0
 	l.set_meta(&"no_haze", true)
-	l.position = glow * CabinScene.UNIT
+	l.position = (glow + Vector3(0.06, 0.0, 0.0)) * CabinScene.UNIT   # just in front of the glass, out from the wall
 	scene.fx.add_child(l)
 	scene.add_flicker(l, 0.08, 0.85)
 
@@ -509,7 +509,7 @@ func _table_things() -> void:
 	# The rule book: a thick leather tome, gilt on the cover.
 	var book := Node3D.new()
 	book.name = "RuleBook"
-	book.position = Vector3(-0.6, top, -1.18)
+	book.position = Vector3(-0.72, top, -1.1)   # by the DM screen, clear of the far friend's mug (-0.48, -1.14)
 	book.rotation.y = deg_to_rad(-78.0)
 	t.add_child(book)
 	var cover := kit.pbr("brown_leather", {"triplanar": true, "tile": 0.25, "tint": Color(0.55, 0.2, 0.16), "fallback": Color(0.3, 0.08, 0.06)})

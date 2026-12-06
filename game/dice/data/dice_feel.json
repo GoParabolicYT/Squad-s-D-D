@@ -8,7 +8,7 @@
   },
   "trail": {"min_speed": 1.6, "stop_speed": 0.9},
   "shadow": {"opacity": 0.5, "size": 2.7, "fade_height": 4.0, "clear_opacity": 0.45, "clear_lightness": 0.35},
-  "caustic": {"energy": 0.8, "size_radii": 2.8, "offset_radii": 0.9, "spread_per_height": 0.6, "drift_per_radian": 0.8},
+  "caustic": {"energy": 1.15, "size_radii": 2.8, "offset_radii": 0.9, "spread_per_height": 0.6, "drift_per_radian": 0.8},
   "hit": {"flourish_wait_ms": 120},
   "settle_glow": {"_doc": "DM dice only", "amount": 0.6, "seconds": 0.8},
   "popup": {"font_size": 44, "crit_scale": 1.45, "rise_px": 46, "pop": 0.18, "hold": 0.5, "fly": 0.55, "dropped_alpha": 0.45},

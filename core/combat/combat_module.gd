@@ -1375,8 +1375,17 @@ static func _h_damage(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 			detail.append("Defences: %s" % o["explain"])
 		var dm_detail := detail.duplicate()
 		dm_detail.append(String(o["status_dm"]))
+		if not String(cmd.payload.get("roll_text", "")).is_empty():
+			detail.push_front("Damage: %s" % _text(cmd.payload.get("roll_text"), 200))
+			dm_detail.push_front(detail[0])
 		_log(tx, "damage", line + tail, line + " (%s)%s %s" % [o["explain"], tail, o["status_dm"]], bool(c.get("hidden", false)),
 			{"target": str(id), "fx": fx, "detail": detail, "dm_detail": dm_detail})
+		# A fall (D2-SYS-81) ends prone, unless the creature is already down.
+		if bool(cmd.payload.get("prone", false)) and not bool(o["dropped"]) and not CombatState.is_defeated(tx.sim, _c(tx, str(id))):
+			var pr := _add_condition(tx, str(id), "prone", label, 0)
+			if pr.ok:
+				_log(tx, "condition", "%s lands prone." % _name(tx, str(id)), "", bool(c.get("hidden", false)),
+					{"target": str(id), "fx": {"kind": "condition", "target": str(id), "condition": "prone"}})
 	return tx.done()
 
 

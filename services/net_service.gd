@@ -219,6 +219,7 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 	table_id = String(saved.value) if saved.ok else ""
 	if not table_id.is_empty():
 		_secrets[table_id] = lobby.secret  # a restart of this table (by its id) keeps the friends' invite working
+		TableProfiles.keep_secret(table_id, lobby.secret.hex_encode())  # and so does an app restart
 	_saved_setup_hash = JSON.stringify(cleaned).hash()
 	lobby.changed.connect(_on_lobby_changed)  # from here on, setup edits in the lobby are saved
 	hosting_started.emit()
@@ -228,8 +229,11 @@ func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = fa
 ## A new join code: the old one stops working for newcomers (people already in, and anyone reconnecting
 ## with their resume token, are unaffected).
 func _secret_for(table: String) -> PackedByteArray:
+	if table.is_empty():
+		return InviteCode.new_secret()  # a new, unsaved table: its own secret (kept once it has an id)
 	if not _secrets.has(table):
-		_secrets[table] = InviteCode.new_secret()
+		var kept := TableProfiles.secret_of(table)  # the saved table's own, after an app restart
+		_secrets[table] = kept.hex_decode() if not kept.is_empty() else InviteCode.new_secret()
 	return _secrets[table]
 
 
@@ -238,6 +242,7 @@ func new_code() -> void:
 		return
 	lobby.secret = InviteCode.new_secret()
 	_secrets[table_id] = lobby.secret
+	TableProfiles.keep_secret(table_id, lobby.secret.hex_encode())  # a new code retires the old secret for good
 	_make_code()
 
 

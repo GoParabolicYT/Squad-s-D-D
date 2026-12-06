@@ -38,11 +38,12 @@ const MAX_SINK := 0.045
 const LOD_MIN_TRIS := 300
 ## Physics layer of "box" colliders (layer 5, "environment"), unless params say otherwise.
 const COLLISION_LAYER := 1 << 4
+## "lod" scales every LOD bias: Low and Medium switch the film-dense Poly Haven trees to coarser LODs sooner.
 const TIERS := {
-	"low": {"density": 0.45, "range": 0.6, "shadows": false},
-	"medium": {"density": 0.7, "range": 0.8, "shadows": false},
-	"high": {"density": 1.0, "range": 1.0, "shadows": true},
-	"ultra": {"density": 1.25, "range": 1.4, "shadows": true},
+	"low": {"density": 0.45, "range": 0.6, "shadows": false, "lod": 0.5},
+	"medium": {"density": 0.7, "range": 0.8, "shadows": false, "lod": 0.75},
+	"high": {"density": 1.0, "range": 1.0, "shadows": true, "lod": 1.0},
+	"ultra": {"density": 1.25, "range": 1.4, "shadows": true, "lod": 1.3},
 }
 
 ## Shared wind: x, z direction, strength (0 calm .. 1 breezy .. 3 storm), gust amount.
@@ -519,7 +520,7 @@ static func _dress(inst: Node3D, d: Dictionary, v: Dictionary, params: Dictionar
 	for mi: MeshInstance3D in _meshes(inst):
 		if not keep_shadows:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.lod_bias = float(lod.get("bias", 1.0))
+		mi.lod_bias = float(lod.get("bias", 1.0)) * float(t.get("lod", 1.0))
 		var end := float(lod.get("end", 0.0)) * float(t["range"])
 		if end > 0.0:
 			mi.visibility_range_begin = float(lod.get("begin", 0.0))
@@ -633,7 +634,7 @@ static func scatter(kind: String, points: Array, params: Dictionary = {}) -> Mul
 		if end > 0.0:
 			mmi.visibility_range_end = end
 			mmi.visibility_range_end_margin = float(lod.get("margin", end * 0.1))
-		mmi.lod_bias = float(lod.get("bias", 1.0))
+		mmi.lod_bias = float(lod.get("bias", 1.0)) * float(t.get("lod", 1.0))
 		if bool(d.get("wind", false)):
 			var box: AABB = (m["mesh"] as Mesh).get_aabb()
 			mmi.set_instance_shader_parameter(&"sway_range", Vector2(box.position.y, maxf(box.size.y, 0.01)))

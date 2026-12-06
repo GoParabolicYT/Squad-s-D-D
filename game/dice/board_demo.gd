@@ -9,6 +9,7 @@ extends Node
 ##   ... -- --size 2560x1440              (default 1366x768)
 ##   ... -- --perf                        8 sets x 5 dice; prints GPU/CPU/frame times (and writes them with --render)
 ##   ... -- --perf --rolling              the same while six players throw at once, again and again
+##   ... -- --frames 720                  how many frames --perf measures (default 240)
 ##   ... -- --shots felt,macro            only these shots (default: all of SHOTS)
 ##   ... -- --roll <absolute folder>      six players throw at once; writes a frame sequence there, then quits
 ##   ... -- --roll-view tray|felt         where the camera is for --roll (default tray)
@@ -325,7 +326,7 @@ func _perf(rolling: bool = false) -> void:
 		await get_tree().process_frame
 	var gpu := 0.0
 	var cpu := 0.0
-	var frames := 240
+	var frames := maxi(int(_arg(OS.get_cmdline_user_args(), "--frames", "240")), 30)
 	var start := Time.get_ticks_usec()
 	var worst := 0.0
 	var last := start
@@ -334,7 +335,10 @@ func _perf(rolling: bool = false) -> void:
 	var round_index := 0
 	var thrown_at := start
 	var throw_ms := 0.0                    # the longest _throw_six call (building six players' dice)
+	var throws: Array[float] = []          # every _throw_six call's time (ms)
 	var hitches: Array[String] = []        # frames over 50 ms: "at s / ms after the last throw / ms"
+	var physics_ms: Array[float] = []      # the engine's own process and physics time per frame (CPU)
+	var process_ms: Array[float] = []
 	for i in range(frames):
 		if rolling and Time.get_ticks_usec() - thrown_at > 3500000:
 			round_index += 1
@@ -342,6 +346,7 @@ func _perf(rolling: bool = false) -> void:
 			_throw_six(round_index)
 			thrown_at = Time.get_ticks_usec()
 			throw_ms = maxf(throw_ms, (thrown_at - t0) / 1000.0)
+			throws.append(snappedf((thrown_at - t0) / 1000.0, 0.1))
 		await get_tree().process_frame
 		var g := RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		gpu += g
@@ -350,12 +355,16 @@ func _perf(rolling: bool = false) -> void:
 		var now := Time.get_ticks_usec()
 		worst = maxf(worst, (now - last) / 1000.0)
 		times.append((now - last) / 1000.0)
-		if (now - last) / 1000.0 > 50.0:
+		physics_ms.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		process_ms.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+		if (now - last) / 1000.0 > 50.0 and hitches.size() < 40:
 			hitches.append("%.1f s / %d ms / %d ms" % [(now - start) / 1000000.0, (now - thrown_at) / 1000.0, (now - last) / 1000.0])
 		last = now
 	var frame_ms := (Time.get_ticks_usec() - start) / 1000.0 / frames
 	times.sort()
 	gpus.sort()
+	physics_ms.sort()
+	process_ms.sort()
 	var dice := _held.get_child_count()
 	if rolling:
 		dice = 0
@@ -367,7 +376,9 @@ func _perf(rolling: bool = false) -> void:
 		"frame_p99_ms": snappedf(times[int(times.size() * 0.99)], 0.01),
 		"gpu_ms": snappedf(gpu / frames, 0.01), "render_cpu_ms": snappedf(cpu / frames, 0.01),
 		"frame_ms": snappedf(frame_ms, 0.01), "worst_frame_ms": snappedf(worst, 0.01),
-		"throw_ms": snappedf(throw_ms, 0.01), "hitches": hitches,
+		"physics_p95_ms": snappedf(physics_ms[int(physics_ms.size() * 0.95)], 0.01), "physics_max_ms": snappedf(physics_ms[-1], 0.01),
+		"process_p95_ms": snappedf(process_ms[int(process_ms.size() * 0.95)], 0.01), "process_max_ms": snappedf(process_ms[-1], 0.01),
+		"throw_ms": snappedf(throw_ms, 0.01), "throws_ms": throws, "hitches": hitches,
 		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
 		"texture_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"adapter": RenderingServer.get_video_adapter_name(),

@@ -50,6 +50,9 @@ func _init(combat_link: CombatLink) -> void:
 	r2.add_child(dmg)
 	r2.add_child(CombatUi.button("Heal", &"", _heal, "Heal every target (a dying PC wakes up)."))
 	r2.add_child(CombatUi.button("Temp HP", &"FlatButton", _temp, "Temporary HP don't stack: the higher number stays."))
+	var fall := CombatUi.button("Fall", &"FlatButton", _fall, "A fall: the number is the feet fallen. 1d6 bludgeoning per 10 feet (at most 20d6), and it lands prone.")
+	fall.name = "Fall"
+	r2.add_child(fall)
 
 	# Conditions
 	add_child(HSeparator.new())
@@ -152,6 +155,14 @@ func _heal() -> void:
 	if not _need_targets() or not amount.commit():
 		return
 	link.request(CombatModule.HEAL, {"targets": targets.duplicate(), "amount": amount.value})
+
+
+func _fall() -> void:
+	if not _need_targets() or not amount.commit():
+		return
+	for t: Variant in targets:
+		if not link.check(link.runner.fall(String(t), amount.value)).ok:
+			return
 
 
 func _temp() -> void:

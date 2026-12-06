@@ -78,8 +78,8 @@ func _render(folder: String) -> void:
 		await get_tree().process_frame
 	await _frames(40)
 	_save(folder, "%s_4_at_rest" % tag)
-	var frame_ms := _frame_ms(60)
-	print("dice_table_demo: frame time with the tray open %.2f ms" % await frame_ms)
+	var frame_ms: float = await _frame_ms(60)  # a coroutine: awaited here (the 07:04 export refused the old form)
+	print("dice_table_demo: frame time with the tray open %.2f ms" % frame_ms)
 	get_tree().quit()
 
 

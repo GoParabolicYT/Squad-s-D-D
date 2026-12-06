@@ -2913,6 +2913,10 @@
      "doc": "Uses a class feature on a target: Sneak Attack or Divine Smite (rolls the extra damage, doubled dice on a"
     },
     {
+     "sig": "fall(target_id: String, feet: int) -> Result",
+     "doc": "A fall (D2-SYS-81): 1d6 bludgeoning per 10 feet fallen (at most 20d6), and the creature lands prone."
+    },
+    {
      "sig": "cast(caster_id: String, spell_id: String, level: int, targets: Array, opts: Dictionary = {}) -> Result",
      "doc": "Casts a spell (D2-SYS-13): rolls what it needs and sends combat.cast, the slot, the action, concentration"
     },
@@ -4592,6 +4596,13 @@
     {
      "sig": "static save(setup: Dictionary, id: String = \"\") -> Result",
      "doc": "Saves under `id` (made from the campaign name when empty). Ok: the id."
+    },
+    {
+     "sig": "static secret_of(id: String) -> String",
+     "doc": "The table's join secret (hex), kept beside its setup so friends' saved invites still work after the DM's"
+    },
+    {
+     "sig": "static keep_secret(id: String, secret_hex: String) -> bool"
     },
     {
      "sig": "static delete(id: String) -> bool"
@@ -10403,7 +10414,7 @@
     "requests: DiceRequestCard"
    ],
    "extends": "Control",
-   "doc": "Dice cards demo: the table as one player (Itachi) sees it while the party rolls at once. The DM's request cards (a Perception check with advantage, a group Constitution save with disadvantage), then a burst of live roll cards: a natural 20 attack, a natural 1 save, a group Dexterity save filling in "
+   "doc": "Dice cards demo: the table as one player (Rook) sees it while the party rolls at once. The DM's request cards (a Perception check with advantage, a group Constitution save with disadvantage), then a burst of live roll cards: a natural 20 attack, a natural 1 save, a group Dexterity save filling in as"
   },
   "game/dice/cards/dice_request_card.gd": {
    "signals": [
@@ -10575,7 +10586,7 @@
     },
     {
      "sig": "texts() -> PackedStringArray",
-     "doc": "Each card's text, top (newest) first: \"Itachi · Dex save · 7 · failed\", \"DM rolls behind the screen\"."
+     "doc": "Each card's text, top (newest) first: \"Rook · Dex save · 7 · failed\", \"DM rolls behind the screen\"."
     },
     {
      "sig": "visible_count() -> int"
@@ -10629,7 +10640,7 @@
    ],
    "class_name": "DiceRollCards",
    "extends": "Control",
-   "doc": "Live roll cards at the table: a compact card for every roll anyone makes, so each seat sees what the others are doing as it lands. \"Itachi · Dex save · 7 · failed\", with the roll's icon and the roller's lobby colour as an accent stripe. - A natural 20 gets a gold border and a sparkle; a natural 1 cr"
+   "doc": "Live roll cards at the table: a compact card for every roll anyone makes, so each seat sees what the others are doing as it lands. \"Rook · Dex save · 7 · failed\", with the roll's icon and the roller's lobby colour as an accent stripe. - A natural 20 gets a gold border and a sparkle; a natural 1 crac"
   },
   "game/dice/cards/dice_roll_icons.gd": {
    "consts": [
@@ -16041,6 +16052,18 @@
     {
      "sig": "static press_or_guide(control_name: String, topic: String) -> Callable",
      "doc": "Presses the button called `control_name` where it shows (the table or the lobby use the same names), else"
+    },
+    {
+     "sig": "static show_on(screen: String, control_name: String, caption: String) -> Callable",
+     "doc": "Opens `screen` if it isn't the one showing, then rings `control_name` there (HelpLayer.show_me)."
+    },
+    {
+     "sig": "static open_dm_panel(panel: StringName) -> void",
+     "doc": "Opens the DM's Command Center (if it isn't showing) with one of its panels open (\"soundboard\", \"npcs\"…)."
+    },
+    {
+     "sig": "static overland(method: StringName) -> Callable",
+     "doc": "Calls a method of the world map screen (overland_screen.gd) when it's the one showing."
     },
     {
      "sig": "static ring_or_guide(control_name: String, caption: String, topic: String) -> Callable",
@@ -24889,7 +24912,7 @@
  },
  "tests": {
   "files": {
-   "tests/unit/test_action_catalog.gd": 9,
+   "tests/unit/test_action_catalog.gd": 10,
    "tests/unit/test_ambient_undo.gd": 3,
    "tests/unit/test_app_boot.gd": 5,
    "tests/unit/test_appearance.gd": 7,
@@ -24931,7 +24954,7 @@
    "tests/unit/test_combat_reach.gd": 4,
    "tests/unit/test_combat_reactions.gd": 3,
    "tests/unit/test_combat_riders.gd": 9,
-   "tests/unit/test_combat_rules_edges.gd": 6,
+   "tests/unit/test_combat_rules_edges.gd": 8,
    "tests/unit/test_combat_rules_matrix.gd": 12,
    "tests/unit/test_combat_rules_matrix_more.gd": 12,
    "tests/unit/test_combat_rules_matrix_sheet.gd": 3,
@@ -24956,9 +24979,9 @@
    "tests/unit/test_death.gd": 8,
    "tests/unit/test_declarations_table.gd": 1,
    "tests/unit/test_dice_board.gd": 12,
-   "tests/unit/test_dice_cards.gd": 16,
+   "tests/unit/test_dice_cards.gd": 17,
    "tests/unit/test_dice_fairness.gd": 10,
-   "tests/unit/test_dice_feel.gd": 21,
+   "tests/unit/test_dice_feel.gd": 22,
    "tests/unit/test_dice_notation.gd": 13,
    "tests/unit/test_dice_packs.gd": 6,
    "tests/unit/test_dice_rolls.gd": 11,
@@ -24999,8 +25022,8 @@
    "tests/unit/test_leak.gd": 6,
    "tests/unit/test_levelup.gd": 6,
    "tests/unit/test_loading_screen.gd": 20,
-   "tests/unit/test_lobby.gd": 22,
-   "tests/unit/test_looks.gd": 16,
+   "tests/unit/test_lobby.gd": 23,
+   "tests/unit/test_looks.gd": 17,
    "tests/unit/test_loopback.gd": 11,
    "tests/unit/test_main_menu_build.gd": 2,
    "tests/unit/test_map.gd": 7,
@@ -25015,7 +25038,7 @@
    "tests/unit/test_monster_panel.gd": 7,
    "tests/unit/test_movement.gd": 10,
    "tests/unit/test_navgrid.gd": 13,
-   "tests/unit/test_net_stress.gd": 7,
+   "tests/unit/test_net_stress.gd": 8,
    "tests/unit/test_net_stress_big.gd": 5,
    "tests/unit/test_netbench.gd": 4,
    "tests/unit/test_npc.gd": 7,
@@ -25075,7 +25098,7 @@
    "tests/unit/test_tooltips.gd": 5,
    "tests/unit/test_track.gd": 8,
    "tests/unit/test_turns.gd": 26,
-   "tests/unit/test_ui_chrome.gd": 19,
+   "tests/unit/test_ui_chrome.gd": 20,
    "tests/unit/test_undo_depth.gd": 8,
    "tests/unit/test_undo_redo.gd": 9,
    "tests/unit/test_vault_atomic.gd": 6,
@@ -25101,6 +25124,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1701
+  "total_test_functions": 1710
  }
 }

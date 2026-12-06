@@ -38,6 +38,22 @@ served through env_nature's EnvLibrary.
   The 49 kinds other streams own are listed in the test's `NOT_MINE` (nature, architecture, tavern and home furniture).
 - Downloads: 33 Poly Haven folders (about 317 MB, 2K, sidecars `downloaded_by: env_props`); Blender outputs in assets/hq/envprops (108 models, 19 MB).
 
+## Contact sheets (06:52, checked by eye)
+- `env_props_demo.tscn -- --render=<dir>`: 20 overview pages, plus one table-height side view per kind with that row alone in view (98 JPGs at 1080p).
+- They were in the session scratchpad, which is temporary; regenerate them with the command in the pipeline above.
+- Every kind stands on the ground with no daylight under it, at a believable size next to its shape-built version, and with its flames lit.
+- Fixed after the sheets: urns were real-size vases (0.2–0.35 m), now 0.5–0.75 m; crates were low and flat, now stacked pairs; rug colours.
+
+## Cost (RTX 4070, window 3840x2160, all 141 variants at once from a tabletop camera)
+| Tier | Frame avg / median / p95 | Draw calls | Primitives | Texture memory |
+|---|---|---|---|---|
+| High (MSAA 2x, SSAO, glow, shadows) | 14.6 / 11.9 / 20.4 ms (68 fps) | 643 | 445k | 2.33 GB |
+| Low (0.67 scale, no shadows, SSAO or glow, LOD threshold 4) | 13.5 / 13.4 / 15.7 ms (74 fps) | 640 | 371k | 1.90 GB |
+| High, shape-built versions included | 12.9 ms avg | 1023 | 526k | 2.34 GB |
+- Caveat: the GPU was shared with the other sessions (100 % busy, 9.6–11.5 of 12 GB VRAM in use), so these are upper bounds. Low hardly beats High because the contention dominates.
+- One uncapped High run under VRAM pressure averaged 279 ms and was discarded. Re-measure on a quiet PC with `-- --perf=high|low --render=<dir>`.
+- All 78 kinds at once is far more than any map holds: a map uses 10–25 kinds, and texture memory grows with the number of distinct kinds on screen.
+
 ## Open items
 
 ### 1. The table still draws its shapes until PropBuilder delegates

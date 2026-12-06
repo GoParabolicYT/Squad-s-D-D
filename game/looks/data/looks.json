@@ -18,7 +18,7 @@
     "sky_glow_width": 0.25, "sky_energy": 1.0, "stars": 0.0, "aurora": 0.0, "aurora_color": [0.3, 1.0, 0.6],
     "cloud_cover": 0.35, "cloud_lit": [1.0, 0.98, 0.95], "cloud_shade": [0.6, 0.66, 0.78], "cloud_scale": 1.0,
     "background": "sky", "bg_color": [0.0, 0.0, 0.0],
-    "ambient_color": [0.62, 0.7, 0.9], "ambient_energy": 0.9, "ambient_sky": 1.0,
+    "ambient_color": [0.62, 0.7, 0.9], "ambient_energy": 0.9, "ambient_sky": 1.0, "min_ambient": 0.11,
     "fog_color": [0.66, 0.75, 0.88], "fog_density": 0.002, "fog_aerial": 0.55, "fog_sky_affect": 0.2, "fog_sun_scatter": 0.25,
     "fog_height": 0.0, "fog_height_density": 0.0,
     "vol_density": 0.003, "vol_albedo": [0.9, 0.92, 0.98], "vol_anisotropy": 0.6, "vol_length": 64.0, "vol_ambient_inject": 0.1,
@@ -44,7 +44,7 @@
     }},
     "day": {"set": {}},
     "dusk": {"set": {
-      "night": 0.45, "sun_elevation": 6.0, "sun_azimuth": 265.0, "light_color": [1.0, 0.6, 0.34], "light_energy": 1.25, "light_angular": 1.4,
+      "night": 0.45, "sun_elevation": 6.0, "sun_azimuth": 265.0, "light_color": [1.0, 0.66, 0.42], "light_energy": 1.25, "light_angular": 1.4,
       "disc_color": [1.0, 0.62, 0.36], "disc_energy": 12.0, "disc_size": 0.028, "disc_glow": 0.6,
       "sky_zenith": [0.18, 0.2, 0.42], "sky_horizon": [1.0, 0.52, 0.32], "sky_ground": [0.15, 0.1, 0.12], "sky_glow": [1.0, 0.44, 0.22], "sky_glow_width": 0.7,
       "stars": 0.12, "cloud_cover": 0.4, "cloud_lit": [1.0, 0.62, 0.42], "cloud_shade": [0.36, 0.26, 0.38],
@@ -52,7 +52,7 @@
       "fog_color": [0.78, 0.52, 0.46], "fog_density": 0.004, "fog_aerial": 0.6, "fog_sky_affect": 0.25, "fog_sun_scatter": 0.6,
       "fog_height": 0.4, "fog_height_density": 0.012,
       "vol_density": 0.006, "vol_albedo": [1.0, 0.86, 0.76],
-      "exposure": 1.2, "saturation": 1.1, "glow_intensity": 0.7,
+      "exposure": 1.2, "saturation": 1.0, "glow_intensity": 0.7,
       "grade_black": [0.04, 0.022, 0.07], "grade_shadow": [0.2, 0.17, 0.25], "grade_high": [1.0, 0.94, 0.86]
     }},
     "night": {"set": {
@@ -117,7 +117,7 @@
     "cave": {
       "_doc": "A cave or dungeon: no sky and no sun, a dim cool ambient so torches and braziers carry the scene (leased lights, ART_DIRECTION section 7), damp close-range murk and dust that catches torchlight. The time of day stops mattering; the region still tints it.",
       "set": {"background": "color", "bg_color": [0.004, 0.004, 0.008], "light_energy": 0.0, "disc_energy": 0.0, "stars": 0.0, "aurora": 0.0, "cloud_shadows": 0.0, "cookie": "", "cookie_strength": 0.0,
-              "ambient_color": [0.3, 0.3, 0.46], "ambient_energy": 0.22, "ambient_sky": 0.0,
+              "ambient_color": [0.3, 0.3, 0.46], "ambient_energy": 0.22, "min_ambient": 0.05, "ambient_sky": 0.0,
               "fog_color": [0.03, 0.03, 0.05], "fog_density": 0.018, "fog_aerial": 0.0, "fog_sky_affect": 0.0, "fog_sun_scatter": 0.0, "fog_height_density": 0.0,
               "vol_density": 0.018, "vol_albedo": [0.62, 0.57, 0.52], "vol_ambient_inject": 0.25, "vol_anisotropy": 0.5,
               "exposure": 1.4, "contrast": 1.08, "saturation": 0.92, "glow_intensity": 0.8,

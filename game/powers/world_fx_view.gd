@@ -26,6 +26,11 @@ var _queue: Array[Dictionary] = []      # {"t": ms, "step": {...}}
 var _weather: Dictionary = {}
 var _weather_nodes: Array[GPUParticles3D] = []
 var _next_lightning := 0
+## The table's VfxPlayer draws the weather when there is one (start_weather: retuned live, its own strikes and
+## ground flashes); the particles below are the fallback for a view without one.
+var _wx := 0
+var _wx_area := Rect2()
+var _thunder_wired := false
 var _light: Dictionary = {}
 var _applied_preset := ""
 var _light_dirty := false
@@ -61,6 +66,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_stop_vfx_weather(true)
 	_unwire()
 	if _flash_tween != null:
 		_flash_tween.kill()
@@ -72,6 +78,9 @@ func _process(_delta: float) -> void:
 	if vfx == null:
 		var v: Variant = view.get("vfx")
 		vfx = v if v is VfxPlayer else null
+	if vfx != null and not _thunder_wired:
+		_thunder_wired = true
+		vfx.lightning_struck.connect(_on_lightning)
 	var l: Variant = view.get("link")
 	var link: TableLink = l if l is TableLink else null
 	if link != _link:
@@ -82,6 +91,7 @@ func _process(_delta: float) -> void:
 		_refresh_all()
 	var shown := String(view.call("shown_map")) if view.has_method("shown_map") else ""
 	if shown != _map_id:
+		_stop_vfx_weather(true)  # a new map: the old weather vanishes at once, the new one starts
 		_map_id = shown
 		_refresh_all()
 	_keep_light()
@@ -94,6 +104,9 @@ func _process(_delta: float) -> void:
 		_fire(_queue.pop_front()["step"])
 	_tick_zones(now)
 	_tick_storm(now)
+	if _wx != 0 and vfx != null and _area() != _wx_area:
+		_wx_area = _area()
+		vfx.set_weather_area(_wx, _wx_area)
 
 
 func _unwire() -> void:
@@ -368,6 +381,9 @@ static func wind_for(w: Dictionary) -> Dictionary:
 func _set_weather(w: Dictionary) -> void:
 	var air := wind_for(w)
 	EnvLibrary.set_wind(Vector2(0.8, 0.6), float(air["strength"]), float(air["gust"]))
+	if vfx != null:
+		_set_vfx_weather(w)
+		return
 	if JsonUtil.round_trip(w) == JsonUtil.round_trip(_weather) and (w.is_empty() == _weather_nodes.is_empty()):
 		return  # the same weather: keep the particles falling
 	_weather = w.duplicate(true)
@@ -508,7 +524,36 @@ func _add_motes(amount: int, colour: Color) -> void:
 	p.draw_pass_1 = _particle_mesh(Vector2(0.06, 0.06), colour, true, false)
 
 
-## A storm's own lightning: a far strike, a flash and thunder now and then.
+func _set_vfx_weather(w: Dictionary) -> void:
+	var kind := String(w.get("kind", ""))
+	if JsonUtil.round_trip(w) == JsonUtil.round_trip(_weather) and (_wx != 0) == (not kind.is_empty()):
+		return  # the same weather: let it keep falling
+	_weather = w.duplicate(true)
+	_next_lightning = 0  # strikes come from the VFX weather itself
+	for n in _weather_nodes:
+		n.queue_free()  # the fallback's particles, if it ran before the table's VfxPlayer was there
+	_weather_nodes.clear()
+	if kind.is_empty():
+		_stop_vfx_weather(false)
+	elif _wx != 0:
+		_wx = vfx.set_weather(_wx, w)
+	else:
+		_wx_area = _area()
+		_wx = vfx.start_weather(_wx_area, w)
+
+
+func _stop_vfx_weather(now: bool) -> void:
+	if _wx != 0 and vfx != null and is_instance_valid(vfx):
+		vfx.stop_weather(_wx, now)
+	_wx = 0
+
+
+## A VFX strike (its own bolt, ground flash and light): the thunder follows a moment later.
+func _on_lightning(_at: Vector3) -> void:
+	_queue_step(Time.get_ticks_msec() + _rng.randi_range(300, 1400), {"sound": "magic.thunder"})
+
+
+## The fallback storm's lightning (no VfxPlayer): a far strike, a flash and thunder now and then.
 func _tick_storm(now: int) -> void:
 	if _next_lightning == 0 or now < _next_lightning:
 		return
@@ -522,6 +567,8 @@ func _tick_storm(now: int) -> void:
 
 
 func weather_emitters() -> int:
+	if _wx != 0 and vfx != null and vfx.weather != null:
+		return (vfx.weather.state_of(_wx).get("emitters", []) as Array).size()
 	return _weather_nodes.size()
 
 

@@ -79,7 +79,7 @@ func _stage() -> void:
 	add_child(_sun)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(400, 400)
+	pm.size = Vector2(1200, 1200)   # 78 rows run about 300 m deep
 	ground.mesh = pm
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.32, 0.29, 0.25)
@@ -89,7 +89,7 @@ func _stage() -> void:
 	add_child(ground)
 	_cam = Camera3D.new()
 	_cam.fov = 45.0
-	_cam.far = 500.0
+	_cam.far = 1500.0
 	add_child(_cam)
 	_cam.make_current()
 
@@ -244,6 +244,9 @@ func _save(path: String) -> void:
 
 
 func _measure() -> void:
+	# uncapped: the settings autoload caps the frame rate (display/max_fps 60, vsync) at start-up
+	await get_tree().process_frame
+	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var vp := get_viewport()
 	if _perf == "low":
@@ -265,11 +268,15 @@ func _measure() -> void:
 	# a tabletop camera over the whole set: high and oblique, as the DM sees a busy map
 	_cam.position = centre + Vector3(0, maxf(w, zmax) * 0.55, maxf(w, zmax) * 0.45)
 	_cam.look_at(centre)
-	for _f in 90:
+	# warm up by time as well as frames: pipeline compiles and texture streaming finish in the first seconds
+	var warm := Time.get_ticks_msec()
+	var wf := 0
+	while wf < 120 or Time.get_ticks_msec() - warm < 5000:
 		await get_tree().process_frame
+		wf += 1
 	var times: Array[float] = []
 	var t0 := Time.get_ticks_usec()
-	for _f in 240:
+	for _f in 300:
 		await get_tree().process_frame
 		var t1 := Time.get_ticks_usec()
 		times.append(float(t1 - t0) / 1000.0)
@@ -282,6 +289,7 @@ func _measure() -> void:
 	var res := {
 		"tier": _perf, "kinds": _rows.size(), "frame_ms_avg": snappedf(avg, 0.01),
 		"frame_ms_p95": snappedf(times[int(times.size() * 0.95)], 0.01), "fps_avg": snappedf(1000.0 / avg, 0.1),
+		"frame_ms_median": snappedf(times[times.size() / 2], 0.01),
 		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		"primitives": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		"texture_mem_mb": snappedf(float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)) / 1048576.0, 0.1),

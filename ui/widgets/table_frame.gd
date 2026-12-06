@@ -26,6 +26,7 @@ var is_dm := true  # a practice table makes you the DM
 var online := false
 
 var _tool_panel: PanelContainer
+var _tools: CenterContainer  # the toolbar's centred row ("Tools")
 var _role_badge: PanelContainer
 var _menu_button: Button
 
@@ -82,13 +83,14 @@ func _init() -> void:
 	_menu_button.tooltip_text = "Settings, the compendium and the way out (Esc)."
 	quick.add_child(_menu_button)
 
-	# The toolbar, centred over everything else.
+	# The toolbar, centred over everything else (scaled down to fit a narrow room: _fit_tools).
 	var centre := CenterContainer.new()
 	centre.name = "Tools"
 	centre.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	centre.offset_top = UiTokens.SPACE_3
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
+	_tools = centre
 	_tool_panel = _bar("ToolBar")
 	_tool_panel.visible = false  # until a toolbar arrives
 	centre.add_child(_tool_panel)
@@ -120,6 +122,25 @@ func _init() -> void:
 	side_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(side_slot)
 	_show_quick()
+	resized.connect(_fit_tools)
+	_tool_panel.minimum_size_changed.connect(_fit_tools)
+	_tool_panel.visibility_changed.connect(_fit_tools)
+
+
+## The toolbar keeps to the window: when its row is wider than the room (a big interface size on a small window,
+## e.g. 150 % at 1080p leaves 1280 px), the whole row is scaled down just enough to fit, still centred, instead of
+## running off both edges. At 1.0 it is laid out as before. Its width is never taken from its own current width.
+func _fit_tools() -> void:
+	if _tools == null or size.x <= 0.0:
+		return
+	var room := size.x - 2.0 * UiTokens.SPACE_3
+	var need := _tool_panel.get_combined_minimum_size().x if _tool_panel.visible else 0.0
+	var k := 1.0
+	if need > room and room > 0.0:
+		k = room / need
+	_tools.scale = Vector2(k, k)
+	# Laid out 1/k as wide as the frame, so once scaled it spans the frame exactly and its toolbar stays centred.
+	_tools.offset_right = size.x / k - size.x
 
 
 func _ready() -> void:

@@ -85,3 +85,24 @@ func test_a_poisoned_monster_rolls_its_contest_with_disadvantage() -> void:
 	# The fighter's Athletics: 10 + 5 = 15. The goblin's Acrobatics (+2) with disadvantage: 18 and 2, so 4.
 	assert_ok(Kit.runner(s, [10, 18, 2]).contest(_cid(pc), gob, "shove_prone"))
 	assert_true(CombatState.has_condition(s.state, Kit.named(s, "Goblin"), "prone"), "without the disadvantage its 20 would have won")
+
+
+func test_a_fall_deals_1d6_per_10_feet_and_lands_prone() -> void:
+	assert_ok(Kit.runner(s, [2, 3, 4]).fall(_cid(pc), 30))
+	assert_eq(int(Kit.hp(s, "Test Fighter")["cur"]), 28 - 9, "3d6: 2 + 3 + 4")
+	assert_true(CombatState.has_condition(s.state, Kit.named(s, "Test Fighter"), "prone"))
+	assert_has(String(Kit.last_log(s)["text"]), "lands prone")
+	assert_err(Kit.runner(s).fall(_cid(pc), 5), &"too_short")
+
+
+func test_unarmed_strikes_and_improvised_weapons_are_always_there() -> void:
+	var by := {}
+	for a: Dictionary in CombatRunner.actions_for(s.state, Kit.named(s, "Test Fighter")):
+		by[String(a["name"])] = a
+	assert_true(by.has("Unarmed strike") and by.has("Improvised weapon"))
+	assert_eq(int(by["Unarmed strike"]["attack"]["bonus"]), 5, "Str +3 and proficiency")
+	assert_eq(String(by["Unarmed strike"]["damage"][0]["formula"]), "4", "1 + Str")
+	assert_eq(int(by["Improvised weapon"]["attack"]["bonus"]), 3, "no proficiency")
+	assert_eq(String(by["Improvised weapon"]["damage"][0]["formula"]), "1d4+3")
+	assert_ok(Kit.runner(s, [15, 2]).attack(_cid(pc), Kit.id_of(s, "Goblin"), by["Improvised weapon"]))
+	assert_eq(int(Kit.hp(s, "Goblin")["cur"]), 7 - 5, "15 + 3 hits AC 15: 1d4 (2) + 3")

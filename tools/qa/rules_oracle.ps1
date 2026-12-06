@@ -17,6 +17,7 @@ param(
   [int]$TimeoutSeconds = 600,
   [int]$LockWaitMinutes = 15,           # how long to wait for another oracle run to finish before giving up (exit 2)
   [switch]$Counts,
+  [switch]$SkipImport,                  # only when the private copy was imported before and only scripts changed since (an import takes 1 to 8 minutes on a busy machine)
   [string]$Godot = $env:LANTERN_GODOT
 )
 $ErrorActionPreference = "Continue"
@@ -56,7 +57,8 @@ if ($LASTEXITCODE -ge 8) { Write-Error "mirror copy failed (robocopy $LASTEXITCO
 if (-not (Test-Path (Join-Path $Mirror "tools\qa\rules_oracle.tscn"))) { Write-Error "tools/qa/rules_oracle.tscn is not in the copy"; exit 2 }
 # The import goes through the machine-wide limiter (tools/qa/godot_import.ps1: two imports at a time), so a run never adds to an import storm.
 $limiter = Join-Path $PSScriptRoot "godot_import.ps1"
-if (Test-Path $limiter) { & $limiter -Project $Mirror -Godot $GodotConsole 2>&1 | Out-Null }
+if ($SkipImport) { Write-Host "Combat rules oracle: import skipped (-SkipImport)" }
+elseif (Test-Path $limiter) { & $limiter -Project $Mirror -Godot $GodotConsole 2>&1 | Out-Null }
 else { & $GodotConsole --headless --path $Mirror --import 2>&1 | Out-Null }
 
 $err = New-TemporaryFile

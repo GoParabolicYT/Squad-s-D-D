@@ -91,7 +91,7 @@ Measured first, per the Field Manual (p.57: "benchmark Jolt, navigation and rend
 Lantern uses no NavigationServer (its paths are a GDScript grid A*, `core/interiors` NavGrid), so the
 `navigation/*` thread settings change nothing. No change.
 
-## Lines for project.godot (sent to the orchestrator)
+## Lines for project.godot (sent to the orchestrator; in project.godot since 06:30)
 
 ```ini
 [threading]

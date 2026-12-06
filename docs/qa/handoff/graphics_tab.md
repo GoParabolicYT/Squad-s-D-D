@@ -1,6 +1,6 @@
 # Handoff: Graphics tab (side session of ui_shell)
 
-Format: docs/data/phases_11_15.json, "handoff_file_format". State as of 2026-12-06 07:15. The work tools are shelved
+Format: docs/data/phases_11_15.json, "handoff_file_format". State as of 2026-12-06 06:56 (machine clock). The work tools are shelved
 in `docs/qa/private/shelf/graphics_tab/ux_tour_kit/` (git-ignored; its README has the exact steps).
 
 ## Done and landed

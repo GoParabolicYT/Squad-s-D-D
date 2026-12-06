@@ -5,4 +5,4 @@
 [node name="urn_brass" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56965e-05, -0.000843971, 1.43629e-05)
+transform = Transform3D(2.99447, 0, 0, 0, 2.99447, 0, 0, 0, 2.99447, 4.70028e-05, -0.00252725, 4.30092e-05)

@@ -113,3 +113,20 @@ func test_seat_and_door_actions_press_the_real_buttons_or_explain() -> void:
 	assert_false(Actions.press("Hand"), "no Raise hand button showing here")
 	ActionSeed.press_or_guide("Hand", "setup.lobby_raise_hand").call()
 	ActionSeed.ring_or_guide("Door", "Latecomers wait here", "setup.lobby_let_in").call()
+
+
+## The world map (overland_screen.gd): travel, pace, atlas and journey for everyone; reveals, road encounters,
+## rations and moving the banner for the DM only.
+func test_world_map_actions_are_in_both_trees() -> void:
+	var c := Actions.catalog()
+	for path: String in ["Places and doors/World map: travel somewhere", "Look around/World map: travel somewhere",
+			"Look around/World map: set the pace and hours", "Places and doors/World map: reveal what the party knows"]:
+		assert_false(c.find(path).is_empty(), path)
+	assert_eq(String(c.find("Places and doors/World map: reveal a hidden place or road").get("roles", "")), "dm")
+	var p := c.listed("player").map(func(a: Dictionary) -> String: return String(a["path"]))
+	assert_false(p.has("Places and doors/World map: road encounters"), "the DM's road settings stay the DM's")
+	var trip := c.search("travel to a place", "player").map(func(a: Dictionary) -> String: return String(a["path"]))
+	assert_true(trip.has("Look around/World map: travel somewhere"), str(trip))
+	assert_false(ActionCatalog.available(c.find("Look around/World map: find the party"), {"role": "player", "screen": "table"}),
+		"the map's own buttons wait for the map")
+	ActionSeed.overland(&"focus_party").call()

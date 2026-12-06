@@ -73,6 +73,12 @@ How to test:
     step.
   - **Traps:** a trap that is sprung plays the pit collapse when it drops someone, else the snare.
   - Fire and trap sounds only play on the map this PC hears.
+- **Dice outcome reveals** (game/dice/data/dice_feel.json "cues") resolve through mix moments:
+  - roll.success → dice.roll_success, roll.fail → dice.roll_fail, roll.nat20 → dice.roll_nat20, roll.nat1 →
+    dice.roll_nat1;
+  - each is under 1.5 s, on the Dice bus, at -25 to -28 LUFS;
+  - test_audio_director checks all four.
+  - "MAX" asks for dice.max, which isn't built, and falls back to dice.crit (the dice stream's own fallback).
 - **Spots** ("ambience_spots") are random one-shots on top of a bed: an owl, a far wolf, a dog, drips, chains... They
   play in 3D around the active camera, or flat and quieter when there is no camera.
 

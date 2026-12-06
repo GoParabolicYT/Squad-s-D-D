@@ -11,7 +11,7 @@ open net's Connection Doctor on the matching fix.
 |---|---|
 | `ui/help/action_catalog.gd` (ActionCatalog) | The action list: paths, roles, keywords, shortcut, when, help topic, status, search |
 | `ui/help/actions.gd` (Actions) | Static facade every stream calls: `Actions.add`, `Actions.run`, `Actions.context()`, `when_*` gates, helpers to reach the table screen, tools, powers tabs, controls |
-| `ui/help/action_seed.gd` (ActionSeed) | The ~95 built-in actions (DM: 12 categories, players: 8), the 8 Fix it actions and the fix_it case map (`CASES`, `fix_path`, `doctor`) |
+| `ui/help/action_seed.gd` (ActionSeed) | About 130 built-in actions (DM: 12 categories, players: 8), the 8 Fix it actions and the fix_it case map (`CASES`, `fix_path`, `doctor`); helpers `guide`, `table`, `route`, `pick_tool`, `key`, `press_or_guide`, `ring_or_guide`, `show_on`, `overland` |
 | `ui/help/help_text.gd` (HelpText) | Word splitting, stop words, stemming, synonyms (pm → whisper, hp → hit points, teleport → move/portal), typo distance |
 | `ui/help/help_index.gd` (HelpIndex) | Loads `content/help/*.json`, scores a query, role filter (players never see "dm" topics), suggestions per screen (`SUGGEST`) |
 | `ui/help/help_prefs.gd` (HelpPrefs) | `user://help.cfg`: hints on/off, tours done, muted hints |
@@ -22,7 +22,7 @@ open net's Connection Doctor on the matching fix.
 | `ui/widgets/help_bar.gd` (HelpBar) | The F1 window: search, results, guide view, Show me, Do it, Tour, Hints switch |
 | `ui/widgets/action_tree.gd` (ActionTree) | The F2 drawer: search plus collapsible categories, a tooltip and shortcut chip on every row |
 | `ui/widgets/coach_ribbon.gd` (CoachRibbon) | The hint ribbon: Do it, How?, ✕ (right-click ✕ mutes that hint for good); rate limits |
-| `ui/help/preview/ux_tour.gd/.tscn` | Windowed screenshot tour for the audit (not run yet, see item 3) |
+| `ui/help/preview/ux_tour.gd/.tscn` | Windowed screenshot tour for the audit (not run yet, see item 1) |
 | `content/help/*.json` | 566 topics in 9 files (setup 78, settings 41, table 88, world 55, combat 94, dice 45, heroes 85, story 72, fixit 8); 31 marked "coming" |
 | `tests/unit/test_help.gd`, `test_action_catalog.gd`, `test_coach.gd`, `test_tooltips.gd` | The gates |
 | `docs/qa/ux/audit.md` | The UX audit: P0/P1/P2 tables with file:line and owner |
@@ -86,7 +86,7 @@ Dice, Look around, Connection, Settings, Help.
 - Next step: none. If F1 does nothing in the game, check that line first.
 - Test: `tests/unit/test_coach.gd` (F1/F2/Esc through the layer), then open the game and press F1.
 
-## 2. Verification run
+## 3. Verification runs
 
 - What: the gate for everything above.
 - Where: `bash tools/dev/mirror_test.sh ux "--filter=test_help|test_action_catalog|test_coach|test_tooltips|test_game_table|test_ui_chrome|test_settings"`
@@ -134,7 +134,19 @@ The P0 list (mount, sheet rolls, Answer toggling the battle panel, turn cue on t
 teleport, portal minis' owner, DM Table panel, X-card at the table, Let in mid-session) and the P1 list are
 in `docs/qa/ux/audit.md` with file:line and owner; sent to the orchestrator 05:50.
 
-## 7. Latest additions (06:10-06:20)
+## 7. Latest additions (06:10-07:00)
+
+- World map (the world helper's request, 06:55): `ActionSeed._world_map` adds the overland screen's controls.
+  Both trees ("Places and doors/World map: …" for the DM, "Look around/World map: …" for players): travel
+  somewhere, set the pace and hours, find the party (F), the painted atlas (Tab), clear the ruler (Esc), the
+  journey report. DM only: reveal a hidden place or road, reveal what the party knows, let players travel,
+  road encounters, food and rations, put the party at the ruler's end. Rows that ring a control (`show_on`)
+  open the world map first; rows that call the screen (`overland`, `key`) wait until it's showing (`when`).
+  No change to `overland_screen.gd`. If its node names change (`Destination`, `Pace`, `Journey`, `DmTray`,
+  `Encounters`), update `_world_map`. Test: `test_action_catalog.gd::test_world_map_actions_are_in_both_trees`.
+- Run 8 (07:01, lean: no assets, `--filter=test_help|test_action_catalog|test_coach|test_tooltips`): 38
+  passed, 0 failed, 0 controls without a tooltip on every screen. It covers the world map rows, the seat and
+  door rows, the AI guides and the heroes tips. The lean mirror was deleted afterwards; ux holds no mirror.
 
 - Action tree: "Talk/Raise your hand", "Talk/Step away", "Talk/The X-card" (players) and "Party/Let a latecomer
   in", "Connection/Copy the join code" (DM) press ui_table's new buttons (SeatTools `Hand` / `Away` / `XCard`,
@@ -153,7 +165,7 @@ in `docs/qa/ux/audit.md` with file:line and owner; sent to the orchestrator 05:5
 - Sheet rolls (audit P0 2) fixed by sheet_ui at 06:20: the workaround tips in heroes.death_saves,
   heroes.short_rest, heroes.hit_dice and heroes.level_up_hp now describe the real wait ("Rolling on the DM's
   table…", "Finish the rest" / "Level up" wait for the dice). That closes section 3 of `help_heroes.md`.
-  Tip text only, JSON re-parsed; not yet in a test run (run 6 was the tour). Next run: `--filter=test_help`.
+  Tip text only; verified in run 8.
 
 ## Proposals for integration files (not ux's)
 

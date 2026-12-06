@@ -21,6 +21,7 @@ class FakeTray:
 	signal outcome_revealed(roller_id: String, outcome: Dictionary, dice: Array)
 	var fx_root: Node3D
 	var reduced_motion := false
+	var board: DiceBoard
 
 	func _init() -> void:
 		fx_root = Node3D.new()
@@ -501,6 +502,36 @@ func test_dm_asked_and_combat_rolls_are_marked() -> void:
 	fx = reveal({"kind": "custom"}, [make_die("d6", "jade_temple")])
 	assert_eq(feel.last_reveal["context"], "other")
 	assert_false("DmSeal" in fx or "CombatRing" in fx, "other rolls stay clean: %s" % [fx])
+
+
+func test_floor_effects_sit_on_the_felt_pile() -> void:
+	assert_almost(feel._floor_y(), 0.0, 0.0001, "flat cloth: the floor itself")
+	var board := DiceBoard.new()
+	board.pile = MeshInstance3D.new()
+	board.set("_pile_shells", 6)
+	board.pile_material = ShaderMaterial.new()
+	board.pile_material.shader = DiceBoard.PILE_SHADER
+	board.pile_material.set_shader_parameter("pile", 0.03)
+	fake.board = board
+	await wait_frames(1)
+	assert_almost(feel._floor_y(), 0.03, 0.001, "on a pile, the tips of the fibres")
+	var die := make_die("d20", "jade_temple")
+	fake.throw_started.emit("p1", [die])
+	await wait_frames(2)
+	var shadow: MeshInstance3D = null
+	for c: Node in fake.fx_root.get_children():
+		if String(c.name).begins_with("ContactShadow"):
+			shadow = c
+	assert_true(shadow.global_position.y > 0.028, "the shadow lies on top of the pile, not among its fibres")
+	var fx := reveal({"result": "success", "kind": "check"}, [die])
+	var ring: Node3D = null
+	for c: Node in fake.fx_root.get_children():
+		if String(c.name).begins_with("SuccessRing"):
+			ring = c
+	assert_true(ring != null and ring.global_position.y > 0.03, "and so do the outcome rings: %s" % [fx])
+	fake.board = null
+	board.pile.free()
+	board.free()
 
 
 func test_sound_is_throttled_and_missing_ids_are_silent() -> void:

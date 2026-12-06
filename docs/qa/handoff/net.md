@@ -151,12 +151,24 @@ Measured over ENet + DTLS on this PC: a 3.5 MB welcome joins in 2.5 s and 20 MB 
 Kim, 20 s cut: the line came back, but ENet had backed off its retransmits during the cut, so nothing moved for
 45 s until the peer timeout (PEER_TIMEOUT_MAX_MS 45000) dropped him. Then he rejoined at once.
 
-Tickets (phase1):
-- `enet_transport.gd:24` PEER_TIMEOUT_MAX_MS 45000 -> 30000. This still covers test_online's 10 s stall.
-- A ClientSession/Net watchdog: no table traffic for N s while the DM is playing -> reconnect with resume.
+Why: ENet doubles a lost packet's resend delay on every try. On a 300 ms line that's about 3, 6, 12, 24 s, so
+the first packet lost in the cut isn't sent again until long after the line is back. Everything after it waits
+behind it, because channel 0 is reliable and ordered, until the peer timeout gives up.
 
-After the DM's save and resume, every auto-rejoin first hit "That join code isn't current any more" (T4: the
-secret is regenerated on host_online), then got in with the new code in 10-16 s.
+Still open (phase1 kept PEER_TIMEOUT at 20-45 s on purpose, for load stalls): PEER_TIMEOUT_MAX_MS 45000 -> 30000
+would cap that freeze at 30 s, and it still covers test_online's 10 s stall. Phase1's call.
+
+Client watchdog ("no table traffic -> resume"): not built, on purpose. From the client, a friend stuck behind
+a hole looks like a friend on a slow line downloading a big snapshot. In both, their seq stands still while the
+DM's moves on, and raw bytes keep arriving (ENet still delivers the later packets, it just holds them). Lee's
+24 KB/s line needs 10-40 s for one snapshot, so any timer short enough to help Kim would reconnect Lee in a loop.
+A safe version needs the host to say what it has sent and not had acknowledged (ENet doesn't expose that), or a
+heartbeat on channel 1 (T11 makes channel 1 real) carrying the host's seq *and* the bytes it has queued for that
+friend. Only then can the client tell "behind a hole" from "still downloading". Measure Kim's case first in
+campaign run 4, with the new "longest_stall" check.
+
+The stale code after a DM restart is fixed (phase1, 07:04): the join secret is saved with the table
+(`TableProfiles.secret_of` / `keep_secret`).
 
 ## 8. DTLS -30464
 

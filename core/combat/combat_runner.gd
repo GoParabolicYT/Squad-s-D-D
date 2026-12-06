@@ -313,6 +313,19 @@ static func actions_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
 				"damage": dmg, "crit_on": int(ad.get("crit_on", 20)), "bonus_text": (atk as Breakdown).explain() if atk is Breakdown else "",
 				"bonus_parts": _parts_of(atk), "properties": (ad.get("properties", []) as Array).duplicate(),
 				"summary": "%s to hit · %s %s" % [CombatRules.mod_text(bonus), ad.get("damage", ""), ad.get("damage_type", "")]})
+		# Unarmed strike (proficient: 1 + Str bludgeoning) and an improvised weapon (a chair, a bottle: 1d4 + Str,
+		# no proficiency), always there (D2-SYS-81).
+		var str_mod := CombatState.ability_mod(state, c, "str", d)
+		var prof := (d["proficiency"] as Breakdown).total() if d.get("proficiency") is Breakdown else 2
+		var plus := ("+%d" % str_mod) if str_mod > 0 else (("-%d" % -str_mod) if str_mod < 0 else "")
+		out.append({"key": "pc_unarmed_strike", "name": "Unarmed strike", "list": "weapons",
+			"attack": {"kind": "melee_weapon", "bonus": str_mod + prof, "reach": 5}, "damage": [{"formula": str(maxi(1, 1 + str_mod)), "type": "bludgeoning"}],
+			"bonus_parts": [{"label": "Str", "value": str_mod}, {"label": "proficiency", "value": prof}], "properties": [],
+			"summary": "%s to hit · %d bludgeoning" % [CombatRules.mod_text(str_mod + prof), maxi(1, 1 + str_mod)]})
+		out.append({"key": "pc_improvised", "name": "Improvised weapon", "list": "weapons",
+			"attack": {"kind": "melee_weapon", "bonus": str_mod, "reach": 5}, "damage": [{"formula": "1d4" + plus, "type": "bludgeoning"}],
+			"bonus_parts": [{"label": "Str", "value": str_mod}], "properties": [],
+			"summary": "%s to hit (not proficient) · 1d4%s bludgeoning" % [CombatRules.mod_text(str_mod), plus]})
 		# Two-weapon fighting: with a light melee weapon in each hand, a bonus-action attack with the other one,
 		# without the ability modifier on its damage unless it's negative (the Two-Weapon Fighting style adds it).
 		var light: Array[Dictionary] = []
@@ -806,6 +819,27 @@ func feature(kind: String, actor_id: String, target_id: String, opts: Dictionary
 				payload["save"] = (sr.value as RollResult).to_dict()
 			return _send(CombatModule.FEATURE, payload)
 	return Result.fail(&"unknown", "Lantern doesn't know that feature.")
+
+
+## A fall (D2-SYS-81): 1d6 bludgeoning per 10 feet fallen (at most 20d6), and the creature lands prone.
+## Rolled with the table's dice, sent as one step (one Undo).
+func fall(target_id: String, feet: int) -> Result:
+	var state := _state()
+	var t := CombatState.combatant(state, target_id)
+	if t.is_empty():
+		return Result.fail(&"no_combatant", "Pick who falls.")
+	var dice_n := clampi(floori(feet / 10.0), 0, 20)
+	if dice_n <= 0:
+		return Result.fail(&"too_short", "A fall of less than 10 feet does no damage.")
+	var hidden := String(t.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
+	var req := RollRequest.new(&"damage", "Falling %d ft" % feet, "%dd6" % dice_n)
+	req.damage_type = "bludgeoning"
+	var r := dice.roll(req, hidden)
+	if not r.ok:
+		return r
+	var res: RollResult = r.value
+	return _send(CombatModule.DAMAGE, {"targets": [target_id], "amount": maxi(1, res.total), "type": "bludgeoning",
+		"label": "a %d-foot fall" % feet, "prone": true, "roll_text": res.breakdown})
 
 
 # ------------------------------------------------------------------------------------------------ spells

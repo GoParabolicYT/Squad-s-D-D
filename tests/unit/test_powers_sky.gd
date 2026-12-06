@@ -118,8 +118,11 @@ func test_the_hosts_sky_clock_follows_the_story_the_calendar_and_time() -> void:
 		Net.tick_sky(Net.SKY_TICK_S)
 	var w: Dictionary = PowersModule.sky(Net.host_store.state, "clear")["weather"]
 	assert_eq(String(w.get("kind", "")), "storm", "the storm broke")
-	for i in 6:
+	# As NetService's frame does: the host ticks (a player's due snapshot goes out at most every 250 ms) and polls.
+	for i in 12:
+		Net.host.tick()
 		Net.poll()
+		OS.delay_msec(40)
 	var theirs := PowersModule.sky(sam.store.state, "clear")
 	assert_eq(String((theirs["weather"] as Dictionary).get("kind", "")), "storm", "Sam's PC has the same sky")
 	assert_false(JSON.stringify(sam.store.state.get(PowersModule.ROOT, {})).contains("DM-ONLY-NOTE"), "and no DM notes")

@@ -5,4 +5,7 @@
 [node name="crate_lidded" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(0.795088, 0, 0, 0, 0.795088, 0, 0, 0, 0.795088, 0, 0, 0)
+transform = Transform3D(0.77437, 0, 0, 0, 0.77437, 0, 0, 0, 0.77437, 0, 0, 0)
+
+[node name="Part1" parent="." instance=ExtResource("1_m")]
+transform = Transform3D(0.772483, 0, 0.0540173, 0, 0.77437, 0, -0.0540173, 0, 0.772483, 0, 0.359939, 0)

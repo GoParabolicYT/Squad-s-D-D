@@ -44,8 +44,35 @@ static func load_setup(id: String) -> Result:
 static func save(setup: Dictionary, id: String = "") -> Result:
 	if id.is_empty():
 		id = make_id(str(setup.get("table/campaign_name", "table")))
-	var w := AtomicFile.write_json(_path(id), {"version": TableSetup.VERSION, "used_at": int(Time.get_unix_time_from_system()), "setup": setup})
+	var data := {"version": TableSetup.VERSION, "used_at": int(Time.get_unix_time_from_system()), "setup": setup}
+	var secret := secret_of(id)
+	if not secret.is_empty():
+		data["secret"] = secret  # saving the setup never forgets the table's join secret
+	var w := AtomicFile.write_json(_path(id), data)
 	return Result.success(id) if w.ok else w
+
+
+## The table's join secret (hex), kept beside its setup so friends' saved invites still work after the DM's
+## app restarts (Net T4). "" when the table has none yet.
+static func secret_of(id: String) -> String:
+	if id.is_empty() or not FileAccess.file_exists(_path(id)):
+		return ""
+	var r := JsonUtil.read_file(_path(id))
+	if not r.ok or not (r.value is Dictionary):
+		return ""
+	var hex := str((r.value as Dictionary).get("secret", ""))
+	return hex if hex.length() % 2 == 0 and hex.is_valid_hex_number() else ""
+
+
+static func keep_secret(id: String, secret_hex: String) -> bool:
+	if id.is_empty() or not FileAccess.file_exists(_path(id)):
+		return false
+	var r := JsonUtil.read_file(_path(id))
+	if not r.ok or not (r.value is Dictionary):
+		return false
+	var data := r.value as Dictionary
+	data["secret"] = secret_hex
+	return AtomicFile.write_json(_path(id), data).ok
 
 
 static func delete(id: String) -> bool:

@@ -1,7 +1,7 @@
 class_name DiceRollCards
 extends Control
 ## Live roll cards at the table: a compact card for every roll anyone makes, so each seat sees what the others
-## are doing as it lands. "Itachi · Dex save · 7 · failed", with the roll's icon and the roller's lobby colour
+## are doing as it lands. "Rook · Dex save · 7 · failed", with the roll's icon and the roller's lobby colour
 ## as an accent stripe.
 ## - A natural 20 gets a gold border and a sparkle; a natural 1 cracks, dark red. A success glows soft gold, a
 ##   failure is muted ember. Damage is tinted by its type, with CRIT or MAX badges. The DM's secret rolls carry
@@ -170,7 +170,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _external:
 		for card: Dictionary in _cards:
 			var slot: Variant = card.get("slot")
-			if slot is Node and is_instance_valid(slot):
+			if is_instance_valid(slot) and slot is Node:  # validity first: `is` on a freed instance logs an error
 				(slot as Node).queue_free()
 		if is_instance_valid(more_label):
 			more_label.queue_free()
@@ -298,7 +298,7 @@ func clear() -> void:
 
 # ------------------------------------------------------------------------------------------------ reading (tests, tools)
 
-## Each card's text, top (newest) first: "Itachi · Dex save · 7 · failed", "DM rolls behind the screen".
+## Each card's text, top (newest) first: "Rook · Dex save · 7 · failed", "DM rolls behind the screen".
 func texts() -> PackedStringArray:
 	var out := PackedStringArray()
 	for card: Dictionary in _cards:
@@ -1101,6 +1101,8 @@ func _drop_overflow() -> void:
 
 
 func _update_more() -> void:
+	if not is_instance_valid(more_label) or not is_instance_valid(column):
+		return
 	more_label.visible = _overflow > 0
 	more_label.text = "+%d more" % _overflow if _overflow > 0 else ""
 	column.move_child(more_label, -1)
@@ -1164,9 +1166,10 @@ func _leave(card: Dictionary, quick: bool) -> void:
 
 func _drop_now(card: Dictionary) -> void:
 	card["leaving"] = true
-	var slot: Control = card["slot"]
-	if not is_instance_valid(slot):
+	var v: Variant = card.get("slot")
+	if not is_instance_valid(v):  # the column's owner may have freed it already
 		return
+	var slot := v as Control
 	if slot.get_parent() != null:
 		slot.get_parent().remove_child(slot)
 	slot.queue_free()
@@ -1186,7 +1189,7 @@ func _intro(card: Dictionary) -> void:
 	if reduce_motion():
 		return
 	var tag: Variant = card.get("tag")
-	if tag is Control:
+	if is_instance_valid(tag) and tag is Control:
 		_pop(tag as Control, 0.14)  # the DM ASKED / COMBAT tag stamps in just after the card
 	body.modulate.a = 0.0
 	var tw := body.create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -1300,13 +1303,14 @@ func _add_crack(card: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(card["key"]))
 	var main := PackedVector2Array()
-	var x := 0.86
+	var x := 0.875  # in the gap between the outcome word and a two-digit total, so no text is crossed
 	for i in range(7):
-		var jitter := rng.randf_range(-0.025, 0.025) if i > 0 and i < 6 else 0.0
+		var jitter := rng.randf_range(-0.01, 0.01) if i > 0 and i < 6 else 0.0
 		main.append(Vector2(x + jitter, float(i) / 6.0))
-		x -= 0.01
-	var b := main[2]
-	var branch := PackedVector2Array([b, b + Vector2(-0.05, 0.14), b + Vector2(-0.04, 0.27), b + Vector2(-0.08, 0.38)])
+		x -= 0.003
+	var b := main[5]
+	# The branch splits off near the bottom and runs into the card's bottom margin, clear of the text.
+	var branch := PackedVector2Array([b, b + Vector2(-0.03, 0.09), b + Vector2(-0.05, 0.15), b + Vector2(-0.09, 0.2)])
 	var st := {"t": 1.0, "main": main, "branch": branch}
 	var fx := _overlay(card, "Crack")
 	fx.draw.connect(_draw_crack.bind(fx, st))

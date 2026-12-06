@@ -54,11 +54,11 @@ void fragment() {
 		float e2 = cell_edges(p * 1.8 + vec2(7.3, 1.7), t * 1.4 + 2.0);
 		lines = lines * 0.65 + 0.35 * exp(-e2 * e2 * 160.0);
 	}
-	lines *= fall * fall;
+	lines *= fall;
 	// The focus: a tight bright spot inside a soft pool of tinted light.
-	float core = exp(-d * d * 12.0) * 0.55;
-	float pool = exp(-d * d * 3.0) * 0.14;
+	float core = exp(-d * d * 10.0) * 0.8;
+	float pool = exp(-d * d * 3.0) * 0.18;
 	// Focused light is brighter than the body colour it passed through: lean toward white where it's strongest.
 	vec3 col = mix(tint, vec3(1.0), clamp(0.3 * lines + 0.35 * core, 0.0, 1.0));
-	ALBEDO = col * (lines * 0.55 + core + pool) * fall * strength;
+	ALBEDO = col * (lines * 0.75 + core + pool) * fall * strength;
 }

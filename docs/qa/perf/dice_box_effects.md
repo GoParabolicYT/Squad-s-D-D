@@ -71,8 +71,20 @@ Decisions:
   keeps 16 for close-ups.
 - SSIL and SSR only from High: together about 0.6 ms and the difference is small at Medium's resolution.
 - Low stays under 5 ms with six players rolling: no shells, no screen-space effects, no volumetrics.
-- The single 279 ms frame on High while rolling did not appear on Low; it needs a second run to tell a one-time
-  shader compile for a new dice material from noise on the shared machine (see the handoff).
+- The 280 ms frame while rolling is not the board's. `--perf --rolling --frames 1200` times every throw (`throws_ms`)
+  and lists frames over 50 ms (`hitches`). Building six players' throws (24 dice, `DiceTray.throw_for` x 6) costs
+  250-450 ms on the main thread every time, on every tier (Low: 255-448 ms over 16 throws), with the fur on or off.
+  Physics stays at 2.6 ms and render CPU under 1 ms. A few 50-130 ms frames follow about 2.7-3.1 s after each
+  throw, as the dice settle (Low too). Both are for the dice stream (see the handoff).
+
+Owner's default (Ultra, FSR 2.2 Quality, 2560x1440; 16 shells), measured while the machine was busy with other
+streams' renders, so read these as upper bounds:
+
+| Run | GPU ms | Frame p95 | Frame p99 |
+|---|---|---|---|
+| Ultra + FSR2, 6 players rolling | 11.2 | 13.5 | 15.3 |
+| Ultra + FSR2, 40 dice at rest | 27.5 (contended run) | 40.2 | 42.7 |
+| High + FSR2, 6 players rolling | 14.6 (contended run) | 28.2 | 29.8 |
 
 ## Shimmer and FSR
 
@@ -87,4 +99,10 @@ Decisions:
 `docs/qa/dice/2026-12-06/board/`: `high_felt.jpg`, `high_macro.jpg`, `high_corner.jpg` (close-ups),
 `felt_high_medium_low_fsr2.jpg` (the same crop on High, Medium, Low and High+FSR2),
 `roll_six_players_high.jpg` and `roll_six_players_high_fsr2.jpg` (rolling sequences),
-`dm_numbers_locked_vs_now.jpg` (the DM's glowing numbers: locked shot left, now right).
+`dm_numbers_locked_vs_now.jpg` (the DM's glowing numbers: locked shot left, now right) and
+`dm_numbers_high_2560.jpg`. The board demo had stopped passing `may_glow` for the DM's showcase dice after the
+owner's glow rule landed (only the DM's dice glow); fixed in `board_demo.gd`, the game's own path was never affected.
+
+The dice audit under the board's light (every set; table distance, close, three orbit frames) is in
+`docs/qa/dice/2026-12-06/`: `audit_table_distance.jpg`, `audit_close.jpg`, `numbers_speckle_8_sets.jpg`,
+`numbers_speckle_frost_d12.jpg`.

@@ -90,6 +90,29 @@ func test_the_frame_has_its_slots_from_the_start() -> void:
 	assert_eq(f.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the board stays clickable")
 
 
+func test_a_toolbar_wider_than_the_room_is_scaled_to_fit() -> void:
+	var f := TableFrame.new()
+	_made.append(f)
+	tree.root.add_child(f)
+	f.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	f.size = Vector2(1280, 720)  # 1080p at a 150 % interface
+	var toolbar := Control.new()
+	toolbar.custom_minimum_size = Vector2(600, 40)
+	f.tool_slot.add_child(toolbar)
+	await wait_frames(2)
+	var tools := f.tool_slot.get_parent().get_parent() as Control
+	assert_eq(tools.scale, Vector2.ONE, "a toolbar that fits is left as it is")
+	toolbar.custom_minimum_size = Vector2(1480, 40)
+	await wait_frames(2)
+	assert_true(tools.scale.x < 1.0, "a wider one is scaled down")
+	var bar := (f.tool_slot.get_parent() as Control).get_global_rect()
+	assert_true(bar.position.x >= 0.0 and bar.end.x <= 1280.0 + 0.5, "all of it is on screen: %s" % bar)
+	assert_almost(bar.get_center().x, 640.0, 1.0, "and still centred")
+	f.size = Vector2(1920, 1080)
+	await wait_frames(2)
+	assert_eq(tools.scale, Vector2.ONE, "with room again it is full size")
+
+
 func test_the_frame_shows_the_session_role_and_who_is_here() -> void:
 	var f := TableFrame.new()
 	_made.append(f)

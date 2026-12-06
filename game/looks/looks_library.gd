@@ -419,6 +419,17 @@ static func _mix_raw(cur: Variant, target: Variant, a: float) -> Variant:
 
 ## Raw JSON values -> Godot values, plus "source_dir".
 static func _finish(raw: Dictionary) -> Dictionary:
+	# The table stays readable at any hour and in any weather: the ambient light's brightness (energy x the colour's
+	# luminance) never drops below "min_ambient" (night is blue and dim, never black). The DM's darkness powers
+	# dim the look after this (from_sky_state), so they still can.
+	var floor_lum := float(raw.get("min_ambient", 0.0))
+	var amb: Variant = raw.get("ambient_color")
+	if floor_lum > 0.0 and amb is Array and (amb as Array).size() == 3:
+		var c: Array = amb
+		var lum := 0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])
+		var energy := float(raw.get("ambient_energy", 0.0))
+		if lum > 0.001 and energy * lum < floor_lum:
+			raw["ambient_energy"] = floor_lum / lum
 	var out: Dictionary = {}
 	for key: Variant in raw.keys():
 		var v: Variant = raw[key]

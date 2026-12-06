@@ -3,8 +3,19 @@
 Story-free. The campaign's own items (which maps, which enemies, the story checks) are in the DM's private
 `campaign/plan/handoff/interiors.md`.
 
-**Status at the 08:00 stop (written 06:05):** all landed work is verified by the tests below; nothing is left only in a
-private copy. Open items for other streams are under each section's "Next step".
+**Status at the 08:00 stop (final pass 07:10):** all landed work is verified (test_interiors 15/15, test_interior_pack
+6/6 and test_interior_tour 1/1 at 07:05, 0 failed); nothing is left only in a private copy, and this stream's test
+mirror is deleted. Open items for other streams are under each section's "Next step".
+
+**Open for the next shift (this stream):**
+- Outdoor path ends sit on a map's outer row, so arriving heroes stand at the board's edge with half the view off
+  the map. Move them 1-2 squares in, the way `step_inside()` does for doors.
+- The day-3 maps haven't been walked yet (QA order QO-006 covered day 2). Run the tour with `--chapters=d3`, in an
+  already-imported copy only while disk is short.
+- Re-walk the large hall from its front doors (the tour picked the back door there).
+
+**Open for the table stream (DM-only, cosmetic):** labels of tokens or doors at the same spot draw on top of each
+other (two doors with the same hover text, a patrol of three, two stairs side by side).
 
 What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading/`, `tools/interiors/scene_kit.py`,
 `docs/INTERIORS.md`, and the campaign's private interior pack (`campaign/interiors/`, built by its own script).
@@ -75,7 +86,9 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
   Run it windowed in a private copy with the campaign:
   `bash tools/dev/mirror_test.sh interiors --with=campaign --scene=res://tools/interiors/interior_tour.tscn -- --profile=tour-interiors --out=<folder> --chapters=d2`
 - Without `--with=assets` the surface textures and hero art are missing, so the walk judges layout, enemies,
-  fog, lighting and labels only.
+  fog, lighting and labels only. Pictures are 1080p JPGs. `--headless` gives a dry run with no pictures, which still
+  checks that every map loads and that a player sees no hidden token.
+- **Done 07:02:** the day-2 walk (18 maps, 0 hidden tokens seen). Notes are in the campaign's private QA folder.
 
 ## 2. Ground and water kinds (for env_nature's renderer)
 
@@ -127,6 +140,8 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
   from the wall the fireplace stands on inside, turned by the front door's side), `ground_h` for the tall halls, and
   per-map `structures`: `bridges` [{a, b, width_cells}], `docks` [{footprint, water_side}], `fences` and `walls` as
   {lines: [{a, b, kind, label}]} (cells, x east, y south). Bridge parapets are part of the bridge, not fences.
+- **07:00:** buildings on an abandoned street map carry `"lived_in": false` (no chimney smoke, no lit windows) and a
+  looted kind. They come from the generator's list of abandoned maps, so a rebuild keeps them.
 - **Next step:** env_buildings' follow-ups, if any (interior window positions were not asked for yet).
 
 ## 6. Townsfolk bodies (QA order QO-007, step 1)

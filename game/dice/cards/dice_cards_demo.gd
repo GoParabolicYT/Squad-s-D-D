@@ -1,5 +1,5 @@
 extends Control
-## Dice cards demo: the table as one player (Itachi) sees it while the party rolls at once. The DM's request
+## Dice cards demo: the table as one player (Rook) sees it while the party rolls at once. The DM's request
 ## cards (a Perception check with advantage, a group Constitution save with disadvantage), then a burst of
 ## live roll cards: a natural 20 attack, a natural 1 save, a group Dexterity save filling in as three people
 ## roll (and failing), a max fire damage roll, the DM rolling behind the screen, an initiative, and one more
@@ -9,7 +9,7 @@ extends Control
 ##
 ## --render saves three frames (early, mid-animation, settled) plus close-ups of the settled cards, then quits.
 
-const NAMES := {"dm": "DM", "p1": "Itachi", "p2": "Aria", "p3": "Bram", "p4": "Cleo"}
+const NAMES := {"dm": "DM", "p1": "Rook", "p2": "Aria", "p3": "Bram", "p4": "Cleo"}
 const COLORS := {"p1": Color("e2735f"), "p2": Color("7f9fe0"), "p3": Color("86c48f"), "p4": Color("d9a6e8")}
 
 var cards: DiceRollCards
@@ -98,12 +98,12 @@ func _on_roll(id: String) -> void:
 
 func _perception_call() -> Dictionary:
 	return {"id": "call_%d_a" % _round, "label": "Perception", "dice": "1d20", "dc": 15, "dc_hidden": false, "group": false, "bonus": 0,
-		"advantage": ["Keen Senses"], "disadvantage": [], "status": "open", "targets": [{"actor": "p1", "name": "Itachi"}]}
+		"advantage": ["Keen Senses"], "disadvantage": [], "status": "open", "targets": [{"actor": "p1", "name": "Rook"}]}
 
 
 func _con_save_call() -> Dictionary:
 	return {"id": "call_%d_b" % _round, "label": "Con save", "dice": "1d20", "dc_hidden": true, "group": true, "bonus": 0,
-		"advantage": [], "disadvantage": ["Poisoned"], "status": "open", "targets": [{"actor": "p1", "name": "Itachi"}]}
+		"advantage": [], "disadvantage": ["Poisoned"], "status": "open", "targets": [{"actor": "p1", "name": "Rook"}]}
 
 
 func _group_call() -> Dictionary:
@@ -224,22 +224,21 @@ func _render(folder: String) -> void:
 			burst_ms = float(Time.get_ticks_msec() - t0) / float(maxi(1, Engine.get_frames_drawn() - f0))
 		_save(folder, str(m[1]))
 	var img := get_viewport().get_texture().get_image()
-	_crop(img, Rect2i(24, 24, 380, 560), folder.path_join("dice_cards_3_settled_cards.png"))
-	var req := requests.get_global_rect()
-	_crop(img, Rect2i(int(req.position.x) - 24, int(req.position.y) - 24, int(req.size.x) + 48, int(req.size.y) + 48), folder.path_join("dice_cards_3_settled_requests.png"))
-	var gallery := get_node(^"Gallery") as Control
-	var g := gallery.get_global_rect()
-	_crop(img, Rect2i(int(g.position.x), int(g.position.y), int(g.size.x), int(g.size.y)), folder.path_join("dice_cards_icons.png"))
+	# The window may be scaled (content scale), so canvas rects are mapped to image pixels.
+	var k := Vector2(img.get_size()) / get_viewport().get_visible_rect().size
+	_crop(img, cards.column.get_global_rect().grow(16.0), k, folder.path_join("dice_cards_3_settled_cards.png"))
+	_crop(img, requests.get_global_rect().grow(24.0), k, folder.path_join("dice_cards_3_settled_requests.png"))
+	_crop(img, (get_node(^"Gallery") as Control).get_global_rect(), k, folder.path_join("dice_cards_icons.png"))
 	print("dice_cards_demo: %.2f ms a frame during the burst" % burst_ms)
 	get_tree().quit()
 
 
-func _crop(img: Image, rect: Rect2i, path: String) -> void:
-	var r := rect.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
+func _crop(img: Image, area: Rect2, k: Vector2, path: String) -> void:
+	var px := Rect2i(Vector2i((area.position * k).floor()), Vector2i((area.size * k).ceil()))
+	var r := px.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 	if r.size.x <= 0 or r.size.y <= 0:
 		return
 	var part := img.get_region(r)
-	part.resize(r.size.x * 2, r.size.y * 2, Image.INTERPOLATE_LANCZOS)
 	part.save_png(path)
 	print("dice_cards_demo: saved ", path.get_file())
 

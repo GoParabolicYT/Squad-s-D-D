@@ -12,9 +12,15 @@ Godot frame: x east, y up, z south = the prop's front. Flames from a Blender mod
 KINDS = {
     # ------------------------------------------------------------------------------------------ containers
     "crate": {"yaw": "flip", "variants": [
-        {"id": "plank", "parts": [{"model": "polyhaven/wooden_crate_01"}]},
+        {"id": "plank", "parts": [
+            {"model": "polyhaven/wooden_crate_01"},
+            {"model": "polyhaven/wooden_crate_01", "on": 0, "yaw": 86},
+        ]},
         {"id": "marked", "parts": [{"model": "polyhaven/wooden_crate_02"}]},
-        {"id": "lidded", "parts": [{"model": "polyhaven/wooden_military_crate"}]},
+        {"id": "lidded", "parts": [
+            {"model": "polyhaven/wooden_military_crate"},
+            {"model": "polyhaven/wooden_military_crate", "on": 0, "yaw": 4},
+        ]},
     ]},
     "crate_stack": {"variants": [
         {"id": "three", "parts": [
@@ -47,10 +53,10 @@ KINDS = {
         {"id": "travel", "parts": [{"model": "polyhaven/wooden_military_crate"}]},
     ]},
     "urn": {"yaw": "random", "variants": [
-        {"id": "clay", "parts": [{"model": "polyhaven/planter_pot_clay"}]},
-        {"id": "crock", "parts": [{"model": "polyhaven/ceramic_vase_02"}]},
-        {"id": "jug", "parts": [{"model": "polyhaven/ceramic_vase_04"}]},
-        {"id": "brass", "parts": [{"model": "polyhaven/brass_vase_03"}]},
+        {"id": "clay", "parts": [{"model": "polyhaven/planter_pot_clay", "height": 0.5}]},
+        {"id": "crock", "parts": [{"model": "polyhaven/ceramic_vase_02", "height": 0.7}]},
+        {"id": "jug", "parts": [{"model": "polyhaven/ceramic_vase_04", "height": 0.75}]},
+        {"id": "brass", "parts": [{"model": "polyhaven/brass_vase_03", "height": 0.6}]},
     ]},
     # ------------------------------------------------------------------------------------------------ lights
     "lantern_post": {"overhang": True, "variants": [

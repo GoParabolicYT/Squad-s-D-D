@@ -428,7 +428,7 @@ static func _cover(areas: Array[Dictionary], layers: Array[String], maps: Dictio
 					(sets["field"] as Array).append(Vector3(p.x, 0.0, p.y))
 				else:
 					(sets["under"] as Array).append(Vector3(p.x, 0.0, p.y))
-					if rng.randf() < 0.07:
+					if rng.randf() < 0.025:   # saplings are 0.1 M-triangle models: a few go a long way
 						(sets["sapling"] as Array).append(Vector3(p.x, 0.0, p.y))
 					if rng.randf() < 0.35:
 						(sets["field"] as Array).append(Vector3(p.x, 0.0, p.y))

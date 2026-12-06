@@ -5,7 +5,7 @@ extends Node
 ## when this PC has the ground textures (else a plain demo ground).
 ##
 ##   Godot --path <repo> res://game/env/buildings/demo/buildings_demo.tscn -- --render <absolute folder>
-##   ... --sheets kinds,angles,states,maps,perf   which sheets (default kinds,angles,states)
+##   ... --sheets kinds,angles,states,checks,maps,perf   which sheets (default kinds,angles,states); JPG
 ##   ... --tier low|medium|high|ultra             (default high)
 ##   ... --cell 480x300                           one picture's size
 ##   ... --recipes a,b                            the rows of the angles sheet (default: the village set)
@@ -212,6 +212,8 @@ func _render_all(out: String) -> void:
 		await _sheet_angles(out, args)
 	if kinds.has("states"):
 		await _sheet_states(out)
+	if kinds.has("checks"):
+		await _sheet_checks(out)
 	if kinds.has("maps"):
 		await _sheet_maps(out, args)
 	if kinds.has("perf"):
@@ -320,6 +322,37 @@ func _sheet_states(out: String) -> void:
 		labels.append("barn doors %d%% (west side)" % int(amount * 100.0))
 	_clear()
 	await _sheet(out.path_join("states_%s.png" % tier), "Seeds, states, weather and doors", cells, labels, 8)
+
+
+## A small sheet of single checks (3 per row): barn doors swinging out, the door lantern at night, looted
+## debris, and an abandoned house at dusk (no lit windows, no smoke).
+func _sheet_checks(out: String) -> void:
+	var cells: Array = []
+	var labels: Array = []
+	# [label, recipe, params, seed, time, lit, door amount (-1 = leave), yaw, elevation]
+	var shots: Array = [["barn doors 0% (west)", "barn_planks", {}, 2, "day", 0.0, 0.0, -70.0, 14.0],
+		["barn doors 100% (west)", "barn_planks", {}, 2, "day", 0.0, 1.0, -70.0, 14.0],
+		["boards barn doors 60%", "barn_boards", {}, 3, "day", 0.0, 0.6, -70.0, 14.0],
+		["tavern lantern, night", "tavern_large", {}, 5, "night", 1.0, -1.0, 20.0, 12.0],
+		["looted cottage debris", "cottage_looted", {}, 9, "day", 0.0, -1.0, 25.0, 26.0],
+		["abandoned cottage, dusk", "cottage_timber_thatch", {"lived_in": false}, 6, "dusk", 1.0, -1.0, 38.0, 20.0]]
+	for s: Array in shots:
+		_clear()
+		_light(String(s[4]))
+		var n := _place(String(s[1]), (s[2] as Dictionary).duplicate(true), int(s[3]))
+		if n == null:
+			continue
+		n.set_lit(float(s[5]))
+		if float(s[6]) >= 0.0:
+			for id: String in n.door_ids():
+				n.set_door_open(id, float(s[6]))
+		await get_tree().process_frame
+		_frame(_bounds(n), float(s[7]), float(s[8]), 0.8)
+		cells.append(await _capture())
+		labels.append(String(s[0]))
+	_clear()
+	_light("day")
+	await _sheet(out.path_join("checks_%s.png" % tier), "Checks: doors, lantern, debris, abandoned", cells, labels, 3)
 
 
 # ------------------------------------------------------------------------------------------------ maps
@@ -480,7 +513,7 @@ func _perf(out: String, args: PackedStringArray) -> void:
 		d["draw_calls_buildings"] = int(full["draw_calls"]) - int(empty["draw_calls"])
 		views[String(v[0])] = d
 		var img: Image = await _capture()
-		img.save_png(out.path_join("perf_%s_%s.png" % [String(v[0]), tier]))
+		img.save_jpg(out.path_join("perf_%s_%s.jpg" % [String(v[0]), tier]), 0.88)
 	report["views"] = views
 	report["video_mem_mb"] = snappedf(float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / 1048576.0, 0.1)
 	report["texture_mem_mb"] = snappedf(float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)) / 1048576.0, 0.1)
@@ -556,6 +589,8 @@ func _sheet(path: String, title: String, cells: Array, labels: Array, per_row: i
 		vp.add_child(l)
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	vp.get_texture().get_image().save_png(path)
-	print("buildings_demo: wrote ", path)
+	# Sheets are written as JPG (a tenth of the PNG size); a ".png" name becomes ".jpg".
+	var jpg := path.get_basename() + ".jpg" if path.get_extension() == "png" else path
+	vp.get_texture().get_image().save_jpg(jpg, 0.88)
+	print("buildings_demo: wrote ", jpg)
 	vp.queue_free()

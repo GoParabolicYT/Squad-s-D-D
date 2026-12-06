@@ -5,4 +5,4 @@
 [node name="urn_crock" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.45058e-09, -0.00114359, -1.49012e-08)
+transform = Transform3D(2.26402, 0, 0, 0, 2.26402, 0, 0, 0, 2.26402, -1.68682e-08, -0.0025891, -3.37365e-08)

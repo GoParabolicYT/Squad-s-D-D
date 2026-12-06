@@ -276,7 +276,7 @@ func _firs() -> void:
 			var cone := kit.cylinder(tree, r, tier_h, Vector3(0, y + tier_h * 0.5, 0), needles, 10, 0.0)
 			cone.rotation.y = rng.randf() * TAU
 			cone.rotation.z = rng.randf_range(-0.05, 0.05)
-	_autumn_trees()
+	# (_autumn_trees() is off: in the 06:59 audit render the oaks hid the mountains and the castle below the circle.)
 	_layers(root)
 
 

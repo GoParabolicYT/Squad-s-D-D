@@ -105,11 +105,11 @@ func test_every_icon_draws_without_errors() -> void:
 func test_card_text_for_success_and_failure() -> void:
 	var c := _cards()
 	c.show_entry(_e("Aria", "p2", "Stealth", "skill", 21, 18, "success"))
-	c.show_entry(_e("Itachi", "p1", "Dex save", "save", 7, 4, "failure"))
+	c.show_entry(_e("Rook", "p1", "Dex save", "save", 7, 4, "failure"))
 	c.show_entry(_e("Bram", "p3", "Longsword", "attack", 17, 12, "success"))
 	var t := c.texts()
 	assert_eq(t[0], "Bram · Longsword · 17 · hit", "attacks hit or miss; newest on top")
-	assert_eq(t[1], "Itachi · Dex save · 7 · failed")
+	assert_eq(t[1], "Rook · Dex save · 7 · failed")
 	assert_eq(t[2], "Aria · Stealth · 21 · success")
 	assert_eq(str(c.card_info(1)["tone"]), "failure")
 	assert_eq(str(c.card_info(2)["tone"]), "success")
@@ -149,7 +149,7 @@ func test_natural_20_natural_1_and_damage_cards() -> void:
 	var c := _cards()
 	var outcomes: Array[StringName] = []
 	c.roll_shown.connect(func(_e: Dictionary, outcome: StringName, _origin: String) -> void: outcomes.append(outcome))
-	c.show_entry(_e("Itachi", "p1", "Longsword", "attack", 26, 20, "success", {"key": "a"}))
+	c.show_entry(_e("Rook", "p1", "Longsword", "attack", 26, 20, "success", {"key": "a"}))
 	c.show_entry(_e("Aria", "p2", "Wis save", "save", 3, 1, "failure", {"key": "b"}))
 	var sixes: Array = []
 	for i in range(8):
@@ -201,6 +201,20 @@ func test_cards_go_straight_into_a_slot_the_screen_made() -> void:
 	c.free()
 	await wait_frames(1)
 	assert_eq(slot.get_child_count(), 0, "the cards go with it")
+
+
+## The screen closing frees its column, cards and helper together, in any order: no "previously freed" errors
+## (an error anywhere fails the running test).
+func test_the_screen_can_free_the_column_with_everything_in_it() -> void:
+	var slot := VBoxContainer.new()
+	_root.add_child(slot)
+	var c := DiceRollCards.attach(slot, _no_net)
+	c.show_entry(_e("Aria", "p2", "Stealth", "skill", 21, 18, "success"))
+	c.show_entry(_e("Bram", "p3", "Perception", "skill", 14, 11, ""))
+	slot.move_child(c, 0)  # Godot frees children from the last one: the cards go before the helper
+	slot.free()
+	await wait_frames(2)
+	assert_false(is_instance_valid(c), "the helper went with the column")
 
 
 func test_cards_fade_after_their_time() -> void:
@@ -391,13 +405,13 @@ func test_nothing_is_left_behind() -> void:
 	host.size = Vector2(1600, 900)
 	tree.root.add_child(host)
 	var c := DiceRollCards.attach(host, _no_net)  # with motion: tweens, sparkles, cracks, slides
-	c.show_entry(_e("Itachi", "p1", "Longsword", "attack", 26, 20, "success", {"key": "a"}))
+	c.show_entry(_e("Rook", "p1", "Longsword", "attack", 26, 20, "success", {"key": "a"}))
 	c.show_entry(_e("Aria", "p2", "Wis save", "save", 3, 1, "failure", {"key": "b"}))
 	c.show_entry(_e("Bram", "p3", "Initiative", "initiative", 17, 14, "", {"key": "c"}))
 	c.show_entry(_e("Cleo", "p4", "Death save", "save", 12, 12, "success", {"key": "d"}))
-	c.show_call({"id": "g", "label": "Dex save", "group": true, "status": "open", "targets": [{"actor": "p1", "name": "Itachi"}, {"actor": "p2", "name": "Aria"}]})
+	c.show_call({"id": "g", "label": "Dex save", "group": true, "status": "open", "targets": [{"actor": "p1", "name": "Rook"}, {"actor": "p2", "name": "Aria"}]})
 	c.show_call({"id": "g", "label": "Dex save", "group": true, "status": "closed",
-		"targets": [{"actor": "p1", "name": "Itachi", "result": {"total": 9}, "beats_dc": false}, {"actor": "p2", "name": "Aria", "result": {"total": 15}, "beats_dc": true}]})
+		"targets": [{"actor": "p1", "name": "Rook", "result": {"total": 9}, "beats_dc": false}, {"actor": "p2", "name": "Aria", "result": {"total": 15}, "beats_dc": true}]})
 	for i in range(8):
 		c.show_entry(_e("P%d" % i, "p%d" % i, "Roll", "check", 10, 5, "", {"key": "x%d" % i}))
 	var stack := DiceRequestCard.attach_requests(host, _no_net) as DiceRequestCard

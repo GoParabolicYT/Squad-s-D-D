@@ -5,4 +5,4 @@
 [node name="urn_clay" type="Node3D"]
 
 [node name="Part0" parent="." instance=ExtResource("1_m")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0010078, -0.000401994, -0.0114487)
+transform = Transform3D(2.25357, 0, 0, 0, 2.25357, 0, 0, 0, 2.25357, 0.00227114, -0.000905921, -0.0258005)

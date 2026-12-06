@@ -797,13 +797,13 @@ func _day_of(mid: String) -> String:
 
 
 ## The damage the hit of an attack deals, from a stat block text: after "Hit:", to the end of that sentence, cut before a variant clause.
-func _hit_text(text: String) -> String:
+func _hit_text(text: String, with_save_rider: bool = false) -> String:   # with_save_rider: keep the next sentence too ("taking 24 (7d6) poison damage on a failed save"), for attacks whose data has a save
 	var at := text.find("Hit:")
 	if at < 0:
 		return text
 	var rest := text.substr(at + 4)
 	var sentence_end := RegEx.create_from_string("\\.(?=\\s+[A-Z])").search(rest)
-	if sentence_end != null:
+	if sentence_end != null and not with_save_rider:
 		rest = rest.substr(0, sentence_end.get_start())
 	var variant := RegEx.create_from_string(",? or \\d+ \\(").search(rest)
 	if variant != null:
@@ -871,7 +871,7 @@ func _section_monsters() -> void:
 			if not matches:
 				_note("%s: attack bonus %+d is not proficiency %d + any ability modifier (best melee %+d, best spell %+d): an SRD oddity or a typo" % [aid, b, pb, spent, caster_best])
 			# The damage text ("9 (2d6 + 2) piercing damage") against the data's formulas, and the average against the formula.
-			var texts: Array = hit_re.search_all(_hit_text(text))   # only the damage of the hit itself (not later riders, not "or ..." variants)
+			var texts: Array = hit_re.search_all(_hit_text(text, ad.has("save")))   # only the damage of the hit itself (not later riders, not "or ..." variants)
 			var dmg: Array = ad.get("damage", [])
 			if not dmg.is_empty() and not texts.is_empty():
 				_eq("content", aid + " damage parts in text against data", texts.size(), dmg.size())
@@ -946,6 +946,9 @@ func _final_abilities(sheet: Dictionary) -> Dictionary:
 	if _race_rows.is_empty():
 		_race_rows = _content_rows("res://content/srd51/races.json")
 		_subrace_rows = _content_rows("res://content/srd51/subraces.json")
+		# The project's own species and subspecies (homebrew, e.g. avian: +2 Dex, +1 Wis) add to the SRD ones; a file that is not there is skipped.
+		if FileAccess.file_exists("res://content/lantern_extras/races.json"): _race_rows.merge(_content_rows("res://content/lantern_extras/races.json"))
+		if FileAccess.file_exists("res://content/lantern_extras/subraces.json"): _subrace_rows.merge(_content_rows("res://content/lantern_extras/subraces.json"))
 	var race: Dictionary = _race_rows.get(String(sheet.get("species", "")), {})
 	var sub: Dictionary = _subrace_rows.get(String(sheet.get("subspecies", "")), {})
 	var base: Dictionary = sheet.get("abilities", {})

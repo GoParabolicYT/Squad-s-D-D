@@ -1,7 +1,7 @@
 # Handoff: stream ui_shell
 
 Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). State as of
-2026-12-06 07:00. Items 1-9 are this stream's own; the sessions it started today each have a section under
+2026-12-06 07:10. Items 1-9 are this stream's own; the sessions it started today each have a section under
 "Started sessions".
 
 ## Tools (run only in a mirror)
@@ -52,7 +52,7 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 ### 3. Cinematic bars: look at each screen
 
 - **State:** `ui/widgets/cinematic_view.gd` (CinematicView) and the setting graphics/cinematic_bars (On by default)
-  are done; test_cinematic_view passes 10/10. Tickets T1-T4 have landed: table_screen.gd, table_camera.gd,
+  are done; test_cinematic_view passes 11/11. Tickets T1-T4 have landed: table_screen.gd, table_camera.gd,
   table_controller.gd, table_view.gd, overland_screen.gd, cabin_backdrop.gd and cabin_scene.gd all use it. No one in
   ui_shell has looked at the screens yet.
   - Since 04:20 the HUD can follow the bars' live size: the signal `bands_changed(fraction)`, `fraction()`, and the
@@ -144,16 +144,19 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
 
 ### 8. Tooltips and the action tree in ui_shell's screens (Phase 13 P0)
 
-- **State:** not started. Phase 13 asks that every control have a tooltip and every action sit in the categorized
-  action tree.
-- **Where:** the main menu (`ui/screens/main_menu.gd`) and the other screens this stream owns. The Host, lobby and
-  pause screens are being restyled by a started session; see its section below. The tree is
-  `ui/widgets/action_tree.gd`, fed by `ui/help/action_catalog.gd` (ux's files).
-- **Next step:** walk each screen's tree after `_ready` and list the Buttons and other controls with an empty
-  `tooltip_text`. Give each a tooltip that says what it does and its shortcut. Then check that each action has a
-  catalog entry; ask ux before adding entries.
-- **Test:** a unit test that builds each screen and fails on any visible control with no tooltip.
-- **Must not break:** the 1280 x 720 fit (item 1).
+- **State:** done at 07:10.
+  - Main menu (`ui/screens/main_menu.gd`): the seven list buttons had no tooltip, and each has a short one now.
+    They are Continue, Characters, Compendium, Homebrew, Practice table, Settings and Quit. Host, Join and "About
+    and credits" already had theirs.
+  - Settings, including the Graphics tab's cinematic and quality controls: nothing was missing. ux's
+    test_tooltips already held SettingsScreen at 0.
+  - Action tree: "Settings/Cinematic bars" switches the bars on or off. Each CinematicView offers it when it opens
+    (`CinematicView._offer_action()`, in ui_shell's file, since ux was editing `ui/help/action_seed.gd`). Graphics
+    quality is ux's existing "Settings/Graphics".
+- **Test:** `tests/unit/test_tooltips.gd` now builds the main menu (`test_the_main_menu`, ceiling 0).
+  `tests/unit/test_cinematic_view.gd`'s `test_the_action_tree_switches_the_bars` covers the new action.
+- **Must not break:** a new control on these screens needs a tooltip, or test_tooltips fails. Keep the copy lean:
+  what the control does, plus its shortcut if it has one.
 
 ### 9. Phase 14: room for net's Fix-it button
 

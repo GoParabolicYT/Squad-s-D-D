@@ -63,6 +63,8 @@ var _pending: Dictionary = {}          # die instance id -> {"die", "due"}: numb
 var _played: Dictionary = {}           # die instance id -> the variant its number hit played (&"" plain)
 var _celebrated: Dictionary = {}       # die instance id -> true once its crit / fumble celebration ran
 var _has_outcomes := false             # the tray sends outcome_revealed (which then plays the stings)
+var _pile_frame := -1                  # _pile_top() cache: the frame it was read in, and the height
+var _pile_height := 0.0
 static var _tokens_flashes := -1        # whether UiTokens has reduce_flashes(): -1 unknown, 0 no, 1 yes
 var _hits: Array[Array] = []           # live number hits (each the nodes it made)
 var _one_shots: Array[Node] = []
@@ -980,8 +982,30 @@ func _moving_dice() -> int:
 	return n
 
 
+## Where floor effects lie: the tray floor, lifted to the tips of the felt's pile when the board shows one (among
+## the fibres a shadow, ring or caustic is cut into grain that shimmers as the camera moves).
 func _floor_y() -> float:
-	return tray.global_position.y if tray != null and tray.is_inside_tree() else 0.0
+	if tray == null or not tray.is_inside_tree():
+		return 0.0
+	return tray.global_position.y + _pile_top()
+
+
+## Height of the felt's pile (DiceBoard, Medium and up), looked up once a frame; 0 for flat cloth.
+func _pile_top() -> float:
+	var frame := Engine.get_process_frames()
+	if frame == _pile_frame:
+		return _pile_height
+	_pile_frame = frame
+	_pile_height = 0.0
+	var b: Variant = tray.get("board")
+	if b is DiceBoard and is_instance_valid(b) and (b as DiceBoard).pile_layers() > 0:
+		_pile_height = 0.024
+		var m: Variant = (b as DiceBoard).get("pile_material")
+		if m is ShaderMaterial:
+			var h: Variant = (m as ShaderMaterial).get_shader_parameter("pile")
+			if h is float:
+				_pile_height = float(h)
+	return _pile_height
 
 
 ## The direction the key light shines in: the stage's key light when the tray sits in a DiceStage, else the

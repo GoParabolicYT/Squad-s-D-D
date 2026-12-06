@@ -47,6 +47,8 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
   (`CombatState.movement_left`, battle's: the budget less what the token walked).
 - Game Log: `net.root` (a catch-up of the shared state) and `chat.log.trimmed` are in `GameLog.SKIP_TYPES`, so
   players no longer see "The table caught up." after every camera move or note.
+- `TableFrame._fit_tools()`: the table's toolbar row is scaled down just enough to fit when it is wider than the
+  window (150 % at 1080p leaves 1280 px; the DM's row needs 1477), still centred; full size whenever it fits.
 
 ## 1. The AI preview's target ring (rest of D2-AI-01)
 
@@ -68,10 +70,13 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
 - **battle:** with the battle panel closed, the table plays only "turn.yours". The fight's other sounds and its
   music come from the battle's own presenter.
 - **table:** UX audit P0 #8 (table's part). `table_screen.gd`'s DM panel needs a scroll at 720 px tall and actor
-  names instead of raw ids (around line 430).
-- **phase1:** `HostSetupScreen.fit_choices()` is a stopgap that trims setup dropdowns after the form is built.
-  The proper fix is in `setup_form.gd` (`fit_to_longest_item = false` and a fixed minimum width where the
-  dropdowns are made); then `fit_choices` can go.
+  names instead of raw ids (around line 430). The UI tour shows it: at 150 % on 1080p the panel (`Hud/DmTable`) is
+  1025 px tall in a 720 px room, runs off the top and bottom, and covers the left end of the toolbar.
+- **help:** the DM's first-visit tour card (`ui/help/help_layer.gd`, "You run the table") is never ended when the
+  screen changes: it stays over Host, Lobby, Settings and the DM's pause menu (above the Modal), and its see-through
+  box lets the text under it show. Seen in the 06:5x UI tour; sent to the orchestrator.
+- `SetupForm` now trims its own dropdowns (phase1, 06:20); `HostSetupScreen.fit_choices()` stays as the safety
+  net and is a no-op on its rows.
 
 ## Must not break
 

@@ -21,6 +21,7 @@ static func register(c: ActionCatalog) -> void:
 	_my_turn(c)
 	_talk(c)
 	_look(c)
+	_world_map(c)
 	_connection(c)
 	_settings(c)
 	_help(c)
@@ -52,6 +53,36 @@ static func press_or_guide(control_name: String, topic: String) -> Callable:
 static func _press_or_guide(control_name: String, topic: String) -> void:
 	if not Actions.press(control_name):
 		Actions.open_help(topic)
+
+
+## Opens `screen` if it isn't the one showing, then rings `control_name` there (HelpLayer.show_me).
+static func show_on(screen: String, control_name: String, caption: String) -> Callable:
+	return func() -> void: HelpLayer.call_on_layer(&"show_me", [{"show_me": {"screen": screen, "control": control_name}, "where": caption}])
+
+
+## Opens the DM's Command Center (if it isn't showing) with one of its panels open ("soundboard", "npcs"…).
+static func open_dm_panel(panel: StringName) -> void:
+	if Actions.current_id() != &"dm":
+		Bus.go(&"dm")
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree == null:
+			return
+		await tree.process_frame
+	var s := Actions.current_screen()
+	var dock: Variant = s.get("dock") if s != null else null
+	if dock is Object and (dock as Object).has_method(&"open_panel"):
+		(dock as Object).call(&"open_panel", panel)
+
+
+## Calls a method of the world map screen (overland_screen.gd) when it's the one showing.
+static func overland(method: StringName) -> Callable:
+	return func() -> void: _overland_call(method)
+
+
+static func _overland_call(method: StringName) -> void:
+	var s := Actions.current_screen()
+	if s != null and s.screen_id == &"overland" and s.has_method(method):
+		s.call(method)
 
 
 ## Rings the control called `control_name` in gold where it shows, else opens the guide.
@@ -199,10 +230,11 @@ static func _places(c: ActionCatalog) -> void:
 		dm.merged({"keywords": ["overland", "world", "travel", "atlas", "outside"], "help": "world.open_world_map"}))
 	c.add("Places and doors/Travel the party", "Plan a trip on the world map and see how long it takes.", guide("world.travel_there"),
 		dm.merged({"keywords": ["travel", "journey", "move party", "road"], "help": "world.travel_there"}))
-	c.add("Places and doors/Teleport the party", "One click to put the whole party somewhere else. Until then, move their tokens or use a door.",
-		guide("world.teleport_party"), dm.merged({"keywords": ["teleport", "move party", "warp", "send players"], "help": "world.teleport_party", "status": "coming"}))
-	c.add("Places and doors/Put one hero on another map", "Split the party across maps. Until then, move the token through a door.",
-		guide("world.move_one_player"), dm.merged({"keywords": ["teleport player", "move player", "split party"], "help": "world.move_one_player", "status": "coming"}))
+	# At a table the interiors and powers streams replace these two with the real thing (same paths).
+	c.add("Places and doors/Teleport the party", "The Table panel's \"Send heroes…\": everyone to another map, a door or stair there, or the world map.",
+		guide("world.teleport_party"), dm.merged({"keywords": ["teleport", "move party", "warp", "send players"], "help": "world.teleport_party", "when": Actions.when_table()}))
+	c.add("Places and doors/Put one hero on another map", "Select the hero's token, then \"Send … to…\" in the Table panel: the party can split across maps.",
+		guide("world.move_one_player"), dm.merged({"keywords": ["teleport player", "move player", "split party"], "help": "world.move_one_player", "when": Actions.when_table()}))
 
 
 static func _party(c: ActionCatalog) -> void:
@@ -279,17 +311,19 @@ static func _sky(c: ActionCatalog) -> void:
 		dm.merged({"keywords": ["clear weather", "reset sky", "sunny"], "help": "world.clear_weather", "when": Actions.when_table()}))
 	c.add("Sky/How dark it is here", "Bright, dim or dark: decides who can see (darkvision, torches).", guide("table.darkness_darkvision"),
 		dm.merged({"keywords": ["dark", "darkness", "darkvision", "dim light"], "help": "table.darkness_darkvision"}))
-	c.add("Sky/Day and night cycle", "Let time of day follow the clock by itself.", guide("world.day_night_cycle"),
-		dm.merged({"keywords": ["cycle", "day night", "automatic time"], "help": "world.day_night_cycle", "status": "coming"}))
-	c.add("Sky/Weather cycle", "Let the weather change by itself over time.", guide("world.weather_cycle"),
-		dm.merged({"keywords": ["weather cycle", "automatic weather"], "help": "world.weather_cycle", "status": "coming"}))
+	c.add("Sky/Day and night cycle", "World powers ▸ Sky ▸ Time passes: let the hours go by while you play.", func() -> void: Actions.open_powers("Sky"),
+		dm.merged({"keywords": ["cycle", "day night", "automatic time", "time passes"], "help": "world.day_night_cycle", "when": Actions.when_table()}))
+	c.add("Sky/Weather cycle", "World powers ▸ Sky ▸ Pattern: weather that changes by itself while you play.", func() -> void: Actions.open_powers("Sky"),
+		dm.merged({"keywords": ["weather cycle", "automatic weather", "storm building"], "help": "world.weather_cycle", "when": Actions.when_table()}))
 
 
 static func _sound(c: ActionCatalog) -> void:
-	c.add("Sound/Play a sound (soundboard)", "One-press sound cues from the Command Center.", guide("story.play_sound"),
-		{"roles": "dm", "keywords": ["sound", "sfx", "soundboard", "effect"], "help": "story.play_sound", "status": "coming"})
-	c.add("Sound/Change the music", "Pick the music for the moment.", guide("story.change_music"),
-		{"roles": "dm", "keywords": ["music", "song", "soundtrack"], "help": "story.change_music", "status": "coming"})
+	c.add("Sound/Play a sound (soundboard)", "The Command Center's Soundboard: one press plays a cue for everyone (thunder, door slam, wolf howl…).",
+		func() -> void: open_dm_panel(&"soundboard"),
+		{"roles": "dm", "keywords": ["sound", "sfx", "soundboard", "effect", "ambience"], "help": "story.play_sound"})
+	c.add("Sound/Change the music", "The Soundboard's \"Music (this place)\": Explore, Tension, Combat, Boss… or Stop music.",
+		func() -> void: open_dm_panel(&"soundboard"),
+		{"roles": "dm", "keywords": ["music", "song", "soundtrack", "stop music"], "help": "story.change_music"})
 	c.add("Sound/Volumes", "Settings ▸ Audio: music, ambience, effects, interface and dice.", route(&"settings", {"tab": "Audio"}),
 		{"roles": "both", "keywords": ["volume", "loud", "quiet", "mute", "sound"], "help": "settings.volume_overall"})
 
@@ -370,6 +404,49 @@ static func _talk(c: ActionCatalog) -> void:
 		{"roles": "player", "keywords": ["away", "afk", "brb", "break", "step away"], "help": "setup.lobby_step_away"})
 	c.add("Talk/The X-card", "Tap it whenever something isn't OK. The DM never learns who.", press_or_guide("XCard", "story.x_card"),
 		{"roles": "player", "keywords": ["x card", "safety", "uncomfortable", "stop"], "help": "story.x_card"})
+
+
+## The world map (overland_screen.gd): travel, pace, the atlas, the journey, and the DM's reveals, road
+## encounters and rations. The DM's rows sit under "Places and doors", the players' under "Look around".
+static func _world_map(c: ActionCatalog) -> void:
+	var on_map := Actions.when_screen("overland")
+	for side: Array in [["Places and doors/World map: ", "dm"], ["Look around/World map: ", "player"]]:
+		var at := String(side[0])
+		var base := {"roles": String(side[1])}
+		c.add(at + "travel somewhere", "Pick a place under Destination: the ruler shows the way, the miles and the days. Then press Travel there.",
+			show_on("overland", "Destination", "Pick where to go, then press Travel there"),
+			base.merged({"keywords": ["travel", "journey", "go to", "destination", "route", "road", "walk to", "ride to"], "help": "world.travel_there"}))
+		c.add(at + "set the pace and hours", "Slow, normal or fast, and how many hours a day (past 8 is a forced march).",
+			show_on("overland", "Pace", "The pace and the hours a day"),
+			base.merged({"keywords": ["pace", "speed", "fast", "slow", "forced march", "hours", "stealth travel"], "help": "world.pace_hours"}))
+		c.add(at + "find the party", "Bring the view back to the party's banner.", overland(&"focus_party"),
+			base.merged({"keywords": ["find party", "where are we", "banner", "center view"], "shortcut": "F", "help": "world.world_map_controls", "when": on_map}))
+		c.add(at + "the painted atlas", "The painted map of the whole land.", key(&"lantern_atlas"),
+			base.merged({"keywords": ["atlas", "painted map", "whole map", "overview"], "shortcut": "Tab", "help": "world.atlas", "when": on_map}))
+		c.add(at + "clear the ruler", "Remove the measuring line.", overland(&"clear_ruler"),
+			base.merged({"keywords": ["clear ruler", "cancel route", "remove line"], "shortcut": "Esc", "help": "world.travel_there", "when": on_map}))
+		c.add(at + "the journey report", "Days, miles, food and what happened on the road.",
+			show_on("overland", "Journey", "The journey report"),
+			base.merged({"keywords": ["journey report", "how long", "days travelled", "what happened"], "help": "world.journey_report"}))
+	var dm := {"roles": "dm"}
+	c.add("Places and doors/World map: reveal a hidden place or road", "Pick it in the DM tray's list, then press Reveal (press again to hide it).",
+		show_on("overland", "DmTray", "Pick a hidden place or road, then Reveal"),
+		dm.merged({"keywords": ["reveal", "hidden place", "secret road", "show place", "discover", "uncover"], "help": "world.dm_reveal_places"}))
+	c.add("Places and doors/World map: reveal what the party knows", "Shows players every place and road the campaign file marks as known (Undo hides them).",
+		overland(&"reveal_known"),
+		dm.merged({"keywords": ["known places", "reveal known", "what they know", "starting map"], "help": "world.dm_reveal_places", "when": on_map}))
+	c.add("Places and doors/World map: let players travel", "Let players set the pace and start journeys themselves; you still see every encounter roll.",
+		show_on("overland", "DmTray", "Players may move the party"),
+		dm.merged({"keywords": ["players travel", "players move party", "let players", "player control"], "help": "world.let_players_travel"}))
+	c.add("Places and doors/World map: road encounters", "How often the road brings an encounter: a secret d20 for each day.",
+		show_on("overland", "Encounters", "How often encounters happen"),
+		dm.merged({"keywords": ["random encounter", "road encounter", "wandering monsters", "encounter chance"], "help": "world.road_encounters"}))
+	c.add("Places and doors/World map: food and rations", "Days of food the party carries, and how many travellers eat from it.",
+		show_on("overland", "DmTray", "Rations and travellers"),
+		dm.merged({"keywords": ["food", "rations", "supplies", "starving", "hunger"], "help": "world.food_rations"}))
+	c.add("Places and doors/World map: put the party at the ruler's end", "Click the map where they should be, then this: the banner moves there without travel time.",
+		overland(&"put_party_here"),
+		dm.merged({"keywords": ["move party", "place party", "set party position", "no travel time", "start somewhere"], "help": "world.move_party_instantly", "when": on_map}))
 
 
 static func _look(c: ActionCatalog) -> void:

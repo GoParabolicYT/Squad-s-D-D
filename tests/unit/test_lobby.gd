@@ -262,3 +262,17 @@ func test_the_dm_removes_a_character_from_the_table_cleanly() -> void:
 	assert_eq(lobby.person("c_sam00000001")["seat"], "", "Sam stands up")
 	assert_false(JSON.stringify(lobby.setup["seats"]).contains("\"s1\""), "the seat is gone")
 	assert_eq(notices.filter(func(n: Dictionary) -> bool: return n["to"] == "c_sam00000001").size(), 1, "and Sam is told")
+
+
+func test_a_saved_table_keeps_its_join_secret_across_restarts() -> void:
+	var setup := TableSetup.preset(TableSetup.PRESET_STANDARD_2014)
+	setup["table/campaign_name"] = "Secret keeping test"
+	var saved := TableProfiles.save(setup)
+	assert_ok(saved)
+	var id := String(saved.value)
+	assert_eq(TableProfiles.secret_of(id), "", "a new table has no secret yet")
+	assert_true(TableProfiles.keep_secret(id, "0a0b0c0d"))
+	assert_eq(TableProfiles.secret_of(id), "0a0b0c0d", "kept beside the setup")
+	assert_ok(TableProfiles.save(setup, id))
+	assert_eq(TableProfiles.secret_of(id), "0a0b0c0d", "saving the setup again doesn't forget it")
+	TableProfiles.delete(id)
