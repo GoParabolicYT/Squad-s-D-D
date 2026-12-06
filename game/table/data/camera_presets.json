@@ -1,0 +1,12 @@
+{
+ "about": "Table camera feel (Phase 7.10). Angles in degrees, distances in metres (one 5 ft square = 1.524 m). damping = how fast the camera catches up (higher = snappier); 'look_here_seconds' is how long the DM's Look here glide takes.",
+ "orbit": {"pitch_default": -52.0, "pitch_min": -88.0, "pitch_max": -12.0, "yaw_default": 0.0, "distance_default": 22.0, "distance_min": 3.0, "distance_max": 70.0},
+ "tactical": {"pitch": -89.0, "fov": 32.0, "distance_scale": 1.15},
+ "damping": {"move": 9.0, "rotate": 10.0, "zoom": 8.0},
+ "speeds": {"orbit_deg_per_px": 0.28, "pan_keys_m_per_s": 14.0, "zoom_step": 0.13, "rotate_keys_deg_per_s": 90.0},
+ "fov": 42.0,
+ "look_here_seconds": 1.1,
+ "follow_offset_m": [0.0, 0.0, 0.0],
+ "dof": {"play_far_start_scale": 1.25, "play_far_transition_scale": 1.6, "play_amount": 0.06, "photo_far_start_scale": 1.02, "photo_far_transition_scale": 0.45, "photo_near_scale": 0.6, "photo_amount": 0.2},
+ "photo": {"fov": 30.0, "pitch_min": -88.0, "pitch_max": -3.0, "distance_min": 1.2}
+}

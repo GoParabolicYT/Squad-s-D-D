@@ -1,0 +1,23 @@
+{
+ "about": "How sight works on the battle map (PHB ch.8 'Vision and Light'). Ranges are in feet. The DM can override any of these per map or per token.",
+ "ambient_levels": {"bright": 2, "dim": 1, "dark": 0},
+ "senses": ["darkvision", "blindsight", "tremorsense", "truesight"],
+ "rules": {
+  "darkvision": "Within range, dim light counts as bright and darkness as dim. Can't see through magical darkness.",
+  "blindsight": "Within range, perceives without sight: ignores light and magical darkness, still blocked by total cover (walls).",
+  "tremorsense": "Within range, senses creatures touching the same ground: ignores light, blocked by walls; flying creatures are not sensed.",
+  "truesight": "Within range, sees in normal and magical darkness."
+ },
+ "explored_samples_per_cell": 2,
+ "token_sample_inset": 0.3,
+ "unlimited_sight_cells": 1000.0,
+ "default_light_color": "ffb46b",
+ "light_presets": {
+  "candle": {"bright": 5, "dim": 10, "color": "ffc27a"},
+  "torch": {"bright": 20, "dim": 40, "color": "ffa552"},
+  "lamp": {"bright": 15, "dim": 45, "color": "ffc77d"},
+  "hooded_lantern": {"bright": 30, "dim": 60, "color": "ffcf8a"},
+  "light_cantrip": {"bright": 20, "dim": 40, "color": "dfe9ff"},
+  "daylight_spell": {"bright": 60, "dim": 120, "color": "fff6e0"}
+ }
+}

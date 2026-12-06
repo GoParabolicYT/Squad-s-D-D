@@ -1,0 +1,15 @@
+{
+ "about": "Starting rules for a new table. Every one is the DM's to change at the table (MASTER_PLAN pillar 3).",
+ "settings": {
+  "dm_approves_moves": false,
+  "enforce_movement": false,
+  "shared_vision": false,
+  "players_draw": true,
+  "players_ping": true,
+  "temporary_drawing_seconds": 12,
+  "max_pings_kept": 8
+ },
+ "token_defaults": {"speed": 30, "hp_visible": "owner", "size": "medium"},
+ "hp_visibility": ["dm", "owner", "party", "all"],
+ "limits": {"name": 64, "text": 2000, "path_points": 256, "drawing_points": 512, "walls_per_command": 256}
+}

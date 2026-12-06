@@ -1,0 +1,11 @@
+{
+ "about": "Grid presets offered by the map import dialog. cell_px is the usual cell size of battle maps exported at that density.",
+ "presets": [
+  {"id": "square_5ft", "label": "Square, 5 ft", "grid": {"type": "square", "feet": 5, "diagonal": "5e"}},
+  {"id": "square_5ft_alt", "label": "Square, 5 ft, 5/10 diagonals", "grid": {"type": "square", "feet": 5, "diagonal": "alternate"}},
+  {"id": "hex_5ft", "label": "Hex, 5 ft", "grid": {"type": "hex", "feet": 5, "diagonal": "5e"}},
+  {"id": "gridless", "label": "Gridless", "grid": {"type": "gridless", "feet": 5, "diagonal": "euclidean"}},
+  {"id": "square_10ft", "label": "Square, 10 ft (large areas)", "grid": {"type": "square", "feet": 10, "diagonal": "5e"}}
+ ],
+ "common_cell_px": [50, 70, 100, 128, 140, 200, 256, 300]
+}

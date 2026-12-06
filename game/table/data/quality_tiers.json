@@ -1,0 +1,11 @@
+{
+ "about": "Quality tiers Low / Medium / High / Ultra for the table (docs/ART_DIRECTION.md section 4). Low keeps the art identity and cuts secondary effects. 'auto' picks by GPU vendor and VRAM where the engine reports them.",
+ "default": "high",
+ "order": ["low", "medium", "high", "ultra"],
+ "tiers": {
+  "low": {"ssao": false, "ssil": false, "sdfgi": false, "ssr": false, "volumetric_fog": false, "glow": true, "dof": false, "msaa": 0, "fxaa": true, "shadow_size": 2048, "light_shadows": 0, "particles": 0.25, "scale_3d": 0.85, "fog_mask_px_per_cell": 8},
+  "medium": {"ssao": true, "ssao_quality": 1, "ssil": false, "sdfgi": false, "ssr": false, "volumetric_fog": false, "glow": true, "dof": true, "msaa": 2, "fxaa": true, "shadow_size": 4096, "light_shadows": 2, "particles": 0.5, "scale_3d": 1.0, "fog_mask_px_per_cell": 12},
+  "high": {"ssao": true, "ssao_quality": 2, "ssil": true, "sdfgi": false, "ssr": false, "volumetric_fog": true, "glow": true, "dof": true, "msaa": 2, "fxaa": false, "shadow_size": 4096, "light_shadows": 4, "particles": 0.75, "scale_3d": 1.0, "fog_mask_px_per_cell": 16},
+  "ultra": {"ssao": true, "ssao_quality": 3, "ssil": true, "sdfgi": false, "ssr": true, "volumetric_fog": true, "glow": true, "dof": true, "msaa": 4, "fxaa": false, "shadow_size": 8192, "light_shadows": 8, "particles": 1.0, "scale_3d": 1.0, "fog_mask_px_per_cell": 24}
+ }
+}

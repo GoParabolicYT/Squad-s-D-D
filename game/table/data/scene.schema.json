@@ -1,0 +1,118 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "lantern/game/table/data/scene.schema.json",
+ "title": "Lantern table scene",
+ "description": "A saved tabletop scene: one map with its walls and doors, lights, difficult terrain, props and creatures. Written by TableSceneIO.save_file and read by TableSceneIO.load_file (game/table/scene_io.gd) from any path, so scenes can live outside the repo (for example a private campaign folder). Positions are in grid cells (x east, y south; a cell's centre is n + 0.5). Distances for lights and senses are in feet. Loading turns the file into ordinary table commands, so everything is validated, undoable and synced.",
+ "type": "object",
+ "required": ["format", "version", "map"],
+ "properties": {
+  "format": {"const": "lantern.scene"},
+  "version": {"type": "integer", "minimum": 1, "maximum": 1},
+  "name": {"type": "string", "maxLength": 64},
+  "map": {
+   "type": "object",
+   "properties": {
+    "cols": {"type": "integer", "minimum": 1, "maximum": 400},
+    "rows": {"type": "integer", "minimum": 1, "maximum": 400},
+    "grid": {
+     "type": "object",
+     "properties": {
+      "type": {"enum": ["square", "hex", "gridless"]},
+      "cell_px": {"type": "number", "exclusiveMinimum": 0, "description": "Image pixels per cell."},
+      "offset_px": {"$ref": "#/$defs/point", "description": "Image pixels from the corner to the first grid line."},
+      "feet": {"type": "number", "exclusiveMinimum": 0},
+      "diagonal": {"enum": ["5e", "alternate", "euclidean"]}
+     }
+    },
+    "ambient": {"enum": ["bright", "dim", "dark"]},
+    "environment": {"type": "string", "description": "An id from game/table/data/environment_presets.json."},
+    "image": {"type": "string", "description": "The battle-map picture: res://, user://, an absolute path, or a path relative to the scene file. Files outside res:// and user:// are copied into user://maps/ when loaded."},
+    "image_size": {"$ref": "#/$defs/point"}
+   }
+  },
+  "walls": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["a", "b"],
+    "properties": {
+     "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,48}$", "description": "Kept when loading, so doors can be referred to."},
+     "a": {"$ref": "#/$defs/point"},
+     "b": {"$ref": "#/$defs/point"},
+     "kind": {"enum": ["wall", "window", "door", "secret", "one_way", "invisible", "curtain"]},
+     "move": {"type": "boolean"}, "sight": {"type": "boolean"}, "light": {"type": "boolean"},
+     "door": {"type": "object", "properties": {"open": {"type": "boolean"}, "locked": {"type": "boolean"}}},
+     "revealed_to": {"type": "array", "items": {"type": "string"}},
+     "blocks_from": {"enum": ["left", "right"]},
+     "height": {"type": "number"}
+    }
+   }
+  },
+  "lights": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "x": {"type": "number"}, "y": {"type": "number"},
+     "bright": {"type": "number", "minimum": 0}, "dim": {"type": "number", "exclusiveMinimum": 0},
+     "preset": {"type": "string", "description": "A light preset from core/table/data/vision_rules.json (torch, candle, lamp...)."},
+     "color": {"type": "string"}, "label": {"type": "string"}, "enabled": {"type": "boolean"},
+     "darkness": {"type": "boolean", "description": "Magical darkness instead of light."}
+    }
+   }
+  },
+  "terrain": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["poly"],
+    "properties": {
+     "poly": {"type": "array", "items": {"$ref": "#/$defs/point"}, "minItems": 3},
+     "cost": {"type": "number", "minimum": 1, "maximum": 10, "description": "Movement cost multiplier (2 = difficult terrain)."},
+     "label": {"type": "string"}
+    }
+   }
+  },
+  "props": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["def", "x", "y"],
+    "properties": {
+     "def": {"type": "string", "description": "A prop id from game/table/data/props.json."},
+     "label": {"type": "string"},
+     "x": {"type": "number"}, "y": {"type": "number"},
+     "rot": {"type": "number", "description": "Degrees, clockwise seen from above."},
+     "scale": {"type": "number", "minimum": 0.25, "maximum": 4},
+     "size": {"$ref": "#/$defs/point", "description": "Footprint in cells at scale 1 (used for snapping and blocking)."},
+     "blocks_move": {"type": "boolean"}, "blocks_sight": {"type": "boolean"},
+     "light": {"type": "object", "properties": {"bright": {"type": "number"}, "dim": {"type": "number"}, "color": {"type": "string"}}},
+     "color": {"type": "string", "description": "Optional tint, \"rrggbb\"."},
+     "seed": {"type": "integer", "minimum": 0}
+    }
+   }
+  },
+  "tokens": {
+   "type": "array",
+   "description": "Creatures placed with the scene (party tokens are left out unless saved with include_party).",
+   "items": {
+    "type": "object",
+    "required": ["name", "at"],
+    "properties": {
+     "name": {"type": "string"}, "at": {"$ref": "#/$defs/point"},
+     "size": {"enum": ["tiny", "small", "medium", "large", "huge", "gargantuan"]},
+     "model": {"type": "string"}, "color": {"type": "string"}, "owner": {"type": "string"},
+     "hp": {"type": "object", "properties": {"cur": {"type": "integer"}, "max": {"type": "integer"}, "temp": {"type": "integer"}}},
+     "hp_visible": {"enum": ["dm", "owner", "party", "all"]},
+     "hidden": {"type": "boolean"}, "facing": {"type": "number"}, "elevation": {"type": "number"},
+     "conditions": {"type": "array", "items": {"type": "string"}},
+     "light": {"description": "A light preset name or {bright, dim, color}."},
+     "vision": {"type": "object"}, "speed": {"type": "number"}
+    }
+   }
+  }
+ },
+ "$defs": {
+  "point": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+ }
+}

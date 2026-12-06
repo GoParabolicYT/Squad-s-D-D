@@ -1,0 +1,12 @@
+{
+ "about": "5e size categories (PHB p.191). footprint = squares per side on the grid; base_cells = the round base's diameter in cells (tiny creatures share a square); height_m = the default model height when a token has none.",
+ "sizes": {
+  "tiny": {"label": "Tiny", "footprint": 1, "base_cells": 0.5, "height_m": 0.6},
+  "small": {"label": "Small", "footprint": 1, "base_cells": 0.8, "height_m": 0.95},
+  "medium": {"label": "Medium", "footprint": 1, "base_cells": 0.84, "height_m": 1.8},
+  "large": {"label": "Large", "footprint": 2, "base_cells": 1.8, "height_m": 3.0},
+  "huge": {"label": "Huge", "footprint": 3, "base_cells": 2.8, "height_m": 5.0},
+  "gargantuan": {"label": "Gargantuan", "footprint": 4, "base_cells": 3.8, "height_m": 8.0}
+ },
+ "default": "medium"
+}

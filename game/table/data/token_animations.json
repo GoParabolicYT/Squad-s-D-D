@@ -1,0 +1,18 @@
+{
+ "about": "Which Mixamo clips play a token's idle, walk and run, per animation set (docs/ANIMATION_LIBRARY.md). Clips are looked up by file name in clip_dirs (the clips are never in git: Mixamo licence). The first clip found wins; a set without a slot falls back to 'fallback'. With no clips at all a token stands as a static miniature: the static_pose frame if that clip exists, else its rest pose with the arms lowered.",
+ "clip_dirs": ["res://showcase/mixamo_local/", "user://mixamo/"],
+ "fallback": "base_m",
+ "sets": {
+  "base_m": {
+   "idle": ["locomotion_pack_idle", "pro_melee_axe_pack_unarmed_idle_looking_ver_1", "action_adventure_pack_idle"],
+   "walk": ["locomotion_pack_walking"],
+   "run": ["locomotion_pack_running"]
+  },
+  "sword_shield": {"idle": ["sword_and_shield_pack_sword_and_shield_idle"]},
+  "caster": {"idle": ["pro_magic_pack_standing_idle"]},
+  "adventure": {"idle": ["action_adventure_pack_idle"]},
+  "axe_1h": {"idle": ["pro_melee_axe_pack_unarmed_idle_looking_ver_1"]}
+ },
+ "static_pose": {"clip": "action_adventure_pack_idle", "t": 0.5},
+ "speeds": {"walk_mps": 1.35, "run_mps": 3.9, "reference_height_m": 1.8, "move_walk_mps": 2.4, "move_run_mps": 5.2, "run_from_cells": 3}
+}

@@ -1,0 +1,415 @@
+class_name TableView
+extends Node3D
+## The 3D tabletop (Phase 7): one map shown as a lit diorama, kept in step with the table state.
+##
+## Add it to a 3D world (or a SubViewport), call `bind(link)`, and it builds the board, walls, lights,
+## tokens, overlays, fog and camera for the map the link's viewer is on, then follows every change: tokens
+## walk their paths, doors swing, the fog opens up, pings ring out and the DM's "Look here" glides
+## everyone's camera (unless `follow_look_here` is off). Input lives in TableController.
+
+signal selection_changed(ids: Array[String])
+signal message(text: String, kind: StringName)
+signal map_changed(map_id: String)
+signal prep_changed(on: bool)
+
+var link: TableLink
+var quality_name := ""
+var quality: Dictionary = {}
+var follow_look_here := true
+var env_node: TableEnvironment
+var board: BoardView
+var walls: WallsView
+var lights: LightsView
+var props: PropsView
+var tokens_root: Node3D
+var overlay: OverlayView
+var fog: FogView
+var camera: TableCamera
+var rig: TokenRig
+var controller: TableController
+var tokens: Dictionary = {}          # id -> TokenView
+var selected: Array[String] = []
+var map_id := ""
+var mpc := 1.524
+var visible_tokens: Dictionary = {}  # id -> true, for a player's view
+## Scene prep (the lobby phase "prep"): players see the table with the map shrouded while the DM builds.
+var prep := false
+var _dirty := false
+var _built_sig := ""
+var _textures: Dictionary = {}
+var _declutter_t := 0.0
+
+
+func _ready() -> void:
+	rig = TokenRig.new()
+	rig.name = "Rig"
+	add_child(rig)
+	env_node = TableEnvironment.new()
+	env_node.name = "Environment"
+	add_child(env_node)
+	board = BoardView.new()
+	board.name = "Board"
+	add_child(board)
+	walls = WallsView.new()
+	walls.name = "Walls"
+	add_child(walls)
+	lights = LightsView.new()
+	lights.name = "Lights"
+	add_child(lights)
+	props = PropsView.new()
+	props.name = "Props"
+	add_child(props)
+	tokens_root = Node3D.new()
+	tokens_root.name = "Tokens"
+	add_child(tokens_root)
+	overlay = OverlayView.new()
+	overlay.name = "Overlay"
+	add_child(overlay)
+	fog = FogView.new()
+	fog.name = "Fog"
+	add_child(fog)
+	camera = TableCamera.new()
+	camera.name = "CameraRig"
+	add_child(camera)
+	controller = TableController.new()
+	controller.name = "Controller"
+	controller.view = self
+	add_child(controller)
+
+
+func bind(l: TableLink) -> void:
+	if link != null:
+		link.changed.disconnect(_on_changed)
+		link.events_applied.disconnect(_on_events)
+	link = l
+	link.changed.connect(_on_changed)
+	link.events_applied.connect(_on_events)
+	rebuild()
+
+
+func unbind() -> void:
+	if link != null:
+		link.changed.disconnect(_on_changed)
+		link.events_applied.disconnect(_on_events)
+		link = null
+
+
+func set_quality(name: String) -> void:
+	quality_name = name
+	rebuild()
+
+
+func state() -> Dictionary:
+	return link.state() if link != null else {}
+
+
+func map() -> Dictionary:
+	return TableData.map_of(state(), map_id)
+
+
+## Scene prep on or off (fed from the lobby's phase by the screen, or any provider). Players see the map
+## fully shrouded and no tokens, lights or marks; the DM sees and edits everything as usual.
+func set_prep(on: bool) -> void:
+	if on == prep:
+		return
+	prep = on
+	prep_changed.emit(on)
+	_on_changed("")
+
+
+## True when this screen shows the shrouded prep view (a player, or the DM previewing a player).
+func shrouded() -> bool:
+	return prep and link != null and not link.eyes().is_empty()
+
+
+## Shows a player's view on the DM's screen ("" = the DM's own view).
+func set_view_as(actor: String) -> void:
+	link.view_as = actor
+	rebuild()
+
+
+# ------------------------------------------------------------------------------------------------ building
+
+func rebuild() -> void:
+	if link == null:
+		return
+	quality = TableQuality.tier(quality_name)
+	map_id = link.map_id()
+	var m := map()
+	for c in tokens_root.get_children():
+		c.queue_free()
+	tokens.clear()
+	selected.clear()
+	_built_sig = ""
+	if m.is_empty():
+		board.build({"cols": 20, "rows": 14, "grid": TableGrid.default_grid()}, null)
+		env_node.apply("dungeon_torchlight", quality, board.world_rect)
+		camera.frame_rect(board.world_rect)
+		camera.snap_now()
+		fog.set_enabled(false)
+		map_changed.emit("")
+		return
+	mpc = TableGrid.meters_per_cell(m.get("grid", {}))
+	_build_static(m)
+	camera.frame_rect(board.world_rect)
+	camera.snap_now()
+	_sync()
+	map_changed.emit(map_id)
+
+
+func _build_static(m: Dictionary) -> void:
+	board.build(m, _texture(String(m.get("image", ""))))
+	env_node.apply(String(m.get("environment", "")), quality, board.world_rect, String(m.get("ambient", "")))
+	camera.dof_allowed = bool(quality.get("dof", true))
+	_built_sig = _static_sig(m)
+
+
+func _static_sig(m: Dictionary) -> String:
+	return JsonUtil.stringify([m.get("image"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name])
+
+
+## The map image: res:// paths through the resource loader, others (user://, absolute) read as images.
+func _texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if _textures.has(path):
+		return _textures[path]
+	var tex: Texture2D = null
+	if path.begins_with("res://") and ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null and not img.is_empty():
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
+	if tex == null and path == SampleDungeon.IMAGE:
+		_paint_sample()
+		return null
+	if tex == null:
+		message.emit("The map image couldn't be loaded (%s). Showing a plain board." % path.get_file(), &"warning")
+	_textures[path] = tex
+	return tex
+
+
+## The sample dungeon's image is painted on each PC the first time it's needed, then the board rebuilds.
+func _paint_sample() -> void:
+	if has_node("SamplePainter"):
+		return
+	var painter := DungeonPainter.new()
+	painter.name = "SamplePainter"
+	add_child(painter)
+	painter.paint(SampleDungeon.IMAGE)
+	var result: Array = await painter.painted
+	provide_texture(String(result[0]), result[1] as Texture2D)
+	painter.queue_free()
+	_built_sig = ""
+	_on_changed("")
+
+
+## Lets a freshly made image stand in for a path (the sample dungeon paints its own map).
+func provide_texture(path: String, tex: Texture2D) -> void:
+	_textures[path] = tex
+
+
+func _on_changed(_path: String) -> void:
+	if not _dirty:
+		_dirty = true
+		_sync.call_deferred()
+
+
+func _sync() -> void:
+	_dirty = false
+	if link == null:
+		return
+	var want := link.map_id()
+	if want != map_id:
+		rebuild()
+		return
+	var m := map()
+	if m.is_empty():
+		return
+	if _static_sig(m) != _built_sig:
+		_build_static(m)
+	var eyes := link.eyes()
+	var dm_view := eyes.is_empty()
+	var shroud := shrouded()
+	walls.sync(m, eyes if not dm_view else link.actor, dm_view)
+	lights.sync(m, quality, float((env_node.preset).get("torch_flicker", 1.0)))
+	props.sync(m, quality)
+	props.visible = not shroud
+	_sync_tokens(m, eyes, dm_view)
+	var colors := {}
+	for id: String in TableData.items(m, "tokens"):
+		var t: Dictionary = TableData.item(m, "tokens", id)
+		if not String(t.get("owner", "")).is_empty():
+			colors[String(t["owner"])] = String(t.get("color", "ffd27a"))
+	overlay.sync_items(m, link.actor, link.is_dm, colors)
+	overlay.visible = not shroud
+	lights.visible = not shroud
+	fog.set_enabled(not dm_view)
+	if not dm_view:
+		fog.redraw(state(), m, eyes, quality, shroud)
+	controller.on_state_changed()
+
+
+func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
+	var toks := TableData.items(m, "tokens")
+	visible_tokens.clear()
+	if not dm_view and not shrouded():
+		for id: Variant in VisionQuery.visible_ids(state(), map_id, eyes)["tokens"]:
+			visible_tokens[String(id)] = true
+	for id: String in toks:
+		var t: Dictionary = toks[id]
+		var tv: TokenView = tokens.get(id, null)
+		if tv == null:
+			tv = TokenView.new()
+			tokens_root.add_child(tv)
+			tv.setup(t, m.get("grid", {}), rig)
+			tokens[id] = tv
+		else:
+			tv.refresh(t, link.actor if not link.is_dm else "", link.is_dm)
+		tv.visible = dm_view or visible_tokens.has(id)
+		if bool(t.get("hidden", false)) and dm_view:
+			tv.name_label.modulate = Color(0.75, 0.7, 1.0, 0.6)
+	for id: String in tokens.keys():
+		if not toks.has(id):
+			(tokens[id] as TokenView).queue_free()
+			tokens.erase(id)
+			selected.erase(id)
+
+
+func _on_events(evts: Array[GameEvent]) -> void:
+	for e in evts:
+		if e.type == TokenModule.MOVED and String(e.payload.get("map", "")) == map_id:
+			var tv: TokenView = tokens.get(String(e.payload.get("id", "")), null)
+			if tv == null:
+				continue
+			var pts: Array[Vector3] = []
+			for p: Variant in e.payload.get("path", []):
+				var c := TableData.vec(p)
+				pts.append(Vector3(c.x * mpc, 0, c.y * mpc))
+			var to: Dictionary = e.payload.get("to", {})
+			tv.tok["facing"] = to.get("facing", tv.tok.get("facing", 90.0))
+			tv.tok["x"] = to.get("x", tv.tok.get("x"))
+			tv.tok["y"] = to.get("y", tv.tok.get("y"))
+			if not pts.is_empty():
+				tv.walk_path(pts, pts.size())
+		elif e.type == TableModule.LOOK_REQUESTED and follow_look_here and String(e.payload.get("map", "")) == map_id:
+			camera.look_at_point(Vector3(float(e.payload.get("x", 0.0)) * mpc, 0, float(e.payload.get("y", 0.0)) * mpc), float(e.payload.get("zoom", 0.0)))
+			if e.actor != link.actor:
+				message.emit("The DM asks you to look here.", &"info")
+
+
+# ------------------------------------------------------------------------------------------------ nameplates
+
+func _process(delta: float) -> void:
+	_declutter_t -= delta
+	if _declutter_t <= 0.0:
+		_declutter_t = 0.1
+		declutter_names()
+
+
+## Hides nameplates that would overprint a more important one (selected/hovered, then your own tokens, then
+## other player characters, then the rest; nearer first), so crowded groups stay readable from any angle.
+func declutter_names() -> void:
+	if camera == null or camera.cam == null or tokens.is_empty():
+		return
+	var cam := camera.cam
+	var vp_h := get_viewport().get_visible_rect().size.y
+	var k := vp_h / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+	var order: Array[Dictionary] = []
+	for id: String in tokens:
+		var tv: TokenView = tokens[id]
+		if not tv.visible or tv.name_label == null or tv.name_label.text.is_empty():
+			continue
+		var p := tv.name_label.global_position
+		if cam.is_position_behind(p):
+			continue
+		var rank := 0
+		if tv.selected or tv.hovered:
+			rank = 3
+		elif link != null and String(tv.tok.get("owner", "")) == link.actor:
+			rank = 2
+		elif not String(tv.tok.get("owner", "")).is_empty():
+			rank = 1
+		order.append({"tv": tv, "rank": rank, "dist": cam.global_position.distance_to(p), "id": id})
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["rank"]) != int(b["rank"]):
+			return int(a["rank"]) > int(b["rank"])
+		if not is_equal_approx(float(a["dist"]), float(b["dist"])):
+			return float(a["dist"]) < float(b["dist"])
+		return String(a["id"]) < String(b["id"]))
+	var taken: Array[Rect2] = []
+	for o: Dictionary in order:
+		var tv: TokenView = o["tv"]
+		var lbl := tv.name_label
+		var font: Font = lbl.font if lbl.font != null else ThemeDB.fallback_font
+		var size := font.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lbl.font_size) * lbl.pixel_size * k
+		var sp := cam.unproject_position(lbl.global_position)
+		var r := Rect2(sp.x - size.x * 0.5, sp.y - size.y, size.x, size.y).grow(2.0)
+		var free := true
+		for t: Rect2 in taken:
+			if t.intersects(r):
+				free = false
+				break
+		lbl.visible = free
+		if free:
+			taken.append(r)
+
+
+# ------------------------------------------------------------------------------------------------ helpers
+
+func cell_of(world: Vector3) -> Vector2:
+	return Vector2(world.x, world.z) / mpc
+
+
+func world_of(cell: Vector2) -> Vector3:
+	return Vector3(cell.x * mpc, 0, cell.y * mpc)
+
+
+## The token under a screen position (nearest along the ray), or "".
+func token_at(screen: Vector2) -> String:
+	var from := camera.cam.project_ray_origin(screen)
+	var dir := camera.cam.project_ray_normal(screen)
+	var best := ""
+	var best_t := INF
+	for id: String in tokens:
+		var tv: TokenView = tokens[id]
+		if not tv.visible:
+			continue
+		var t := tv.hit_distance(from, dir)
+		if t < best_t:
+			best_t = t
+			best = id
+	return best
+
+
+func select(ids: Array[String]) -> void:
+	for id in selected:
+		if tokens.has(id):
+			(tokens[id] as TokenView).set_selected(false)
+	selected = ids.duplicate()
+	for id in selected:
+		if tokens.has(id):
+			(tokens[id] as TokenView).set_selected(true)
+	selection_changed.emit(selected)
+
+
+## May this viewer move this token? (the host checks again; this only shapes the UI)
+func can_control(id: String) -> bool:
+	if link.is_dm:
+		return true
+	return String(TableData.token(state(), map_id, id).get("owner", "")) == link.actor
+
+
+func request(type: StringName, payload: Dictionary) -> Result:
+	var r := link.request(type, payload)
+	if not r.ok and r.code != &"no_change":
+		message.emit(r.message, &"warning")
+	return r
+
+
+## Frames a world point (used by follow-my-token and double-click).
+func focus_token(id: String) -> void:
+	if tokens.has(id):
+		camera.look_at_point((tokens[id] as TokenView).position)

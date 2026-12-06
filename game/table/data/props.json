@@ -1,0 +1,5679 @@
+{
+ "about": "The DM scene builder's prop catalogue (Phase 7 scene builder). Each prop is built from parts: primitive shapes in metres, standing on the floor at y = 0, centred on the prop (x east, z south). 'size' is the footprint in cells [w, d] at scale 1, used for snapping and, when blocks_move / blocks_sight are set, as the outline that stops movement / sight (VisionQuery treats it like walls). 'light' (feet) makes the prop a light source for the vision rules and on screen. Shapes: box {size [w,h,d]}, cyl {r, h, r2 (bottom radius, default r; 0 at the top makes a cone), sides}, sphere {r, scale}, capsule {r, h}, torus {r, t}, flame {size}, scatter {n, r [min,max], area [w,d], squash} (seeded stones, bones, grass). Surfaces: wood, bark, stone, rock, metal, gold, cloth, leaf, paper, plaster, bone, glass, water, glow, dark. Extra props can be added here without code.",
+ "version": 1,
+ "categories": [
+  {
+   "id": "dungeon",
+   "label": "Dungeon"
+  },
+  {
+   "id": "tavern",
+   "label": "Tavern & interior"
+  },
+  {
+   "id": "town",
+   "label": "Town"
+  },
+  {
+   "id": "forest",
+   "label": "Forest & wilderness"
+  },
+  {
+   "id": "cave",
+   "label": "Cave"
+  },
+  {
+   "id": "ruins",
+   "label": "Ruins"
+  },
+  {
+   "id": "camp",
+   "label": "Camp"
+  },
+  {
+   "id": "magical",
+   "label": "Magical"
+  },
+  {
+   "id": "furniture",
+   "label": "Furniture"
+  },
+  {
+   "id": "containers",
+   "label": "Containers"
+  },
+  {
+   "id": "lights",
+   "label": "Lights"
+  }
+ ],
+ "props": {
+  "crate": {
+   "label": "Crate",
+   "category": "containers",
+   "size": [
+    0.6,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "color": "8a6a44",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.84,
+      0.08,
+      0.84
+     ],
+     "at": [
+      0,
+      0.39999999999999997,
+      0
+     ],
+     "color": "5e4430",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.84,
+      0.08,
+      0.84
+     ],
+     "at": [
+      0,
+      0.06,
+      0
+     ],
+     "color": "5e4430",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.8,
+      0.86
+     ],
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "color": "5e4430",
+     "surface": "wood",
+     "rot": [
+      0,
+      45,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "box",
+    "supplies"
+   ]
+  },
+  "crate_stack": {
+   "label": "Stack of crates",
+   "category": "containers",
+   "size": [
+    1.2,
+    0.7
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "at": [
+      -0.42,
+      0.4,
+      0
+     ],
+     "color": "8a6a44",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "at": [
+      0.42,
+      0.4,
+      0.05
+     ],
+     "color": "7d5f3d",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.75
+     ],
+     "at": [
+      0.0,
+      1.175,
+      0.02
+     ],
+     "color": "8f6e48",
+     "surface": "wood",
+     "rot": [
+      0,
+      12,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "boxes",
+    "warehouse"
+   ]
+  },
+  "barrel": {
+   "label": "Barrel",
+   "category": "containers",
+   "size": [
+    0.5,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.33,
+     "h": 0.9,
+     "at": [
+      0,
+      0.45,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.3
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.3,
+     "h": 0.02,
+     "at": [
+      0,
+      0.91,
+      0
+     ],
+     "color": "5e4430",
+     "surface": "wood",
+     "sides": 16
+    }
+   ],
+   "tags": [
+    "ale",
+    "water",
+    "keg"
+   ]
+  },
+  "barrels": {
+   "label": "Barrels",
+   "category": "containers",
+   "size": [
+    1.0,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.33,
+     "h": 0.9,
+     "at": [
+      -0.36,
+      0.45,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.3
+    },
+    {
+     "shape": "cyl",
+     "r": 0.33,
+     "h": 0.9,
+     "at": [
+      0.36,
+      0.45,
+      0.05
+     ],
+     "color": "6d4a2c",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.3
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      -0.36,
+      0.25,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      0.36,
+      0.25,
+      0.05
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      -0.36,
+      0.7,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "torus",
+     "r": 0.335,
+     "t": 0.025,
+     "at": [
+      0.36,
+      0.7,
+      0.05
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    }
+   ],
+   "tags": [
+    "ale",
+    "storage"
+   ]
+  },
+  "chest": {
+   "label": "Chest",
+   "category": "containers",
+   "size": [
+    0.7,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      0.5,
+      0.55
+     ],
+     "at": [
+      0,
+      0.25,
+      0
+     ],
+     "color": "5e3a1e",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.275,
+     "h": 0.9,
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "color": "643f20",
+     "surface": "wood",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.82,
+      0.58
+     ],
+     "at": [
+      0.3,
+      0.41,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.82,
+      0.58
+     ],
+     "at": [
+      -0.3,
+      0.41,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.12,
+      0.14,
+      0.04
+     ],
+     "at": [
+      0,
+      0.49,
+      0.29
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    }
+   ],
+   "tags": [
+    "treasure",
+    "loot"
+   ]
+  },
+  "sack": {
+   "label": "Sacks",
+   "category": "containers",
+   "size": [
+    0.6,
+    0.5
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "sphere",
+     "r": 0.3,
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "b39a6b",
+     "surface": "cloth",
+     "scale": [
+      1,
+      1.2,
+      0.9
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.26,
+     "at": [
+      0.35,
+      0.24,
+      0.12
+     ],
+     "color": "a68d5f",
+     "surface": "cloth",
+     "scale": [
+      1,
+      1.1,
+      0.9
+     ]
+    }
+   ],
+   "tags": [
+    "grain",
+    "flour",
+    "bag"
+   ]
+  },
+  "urn": {
+   "label": "Urn",
+   "category": "containers",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.18,
+     "h": 0.1,
+     "at": [
+      0,
+      0.05,
+      0
+     ],
+     "color": "9a6a48",
+     "surface": "plaster",
+     "sides": 16,
+     "r2": 0.14
+    },
+    {
+     "shape": "sphere",
+     "r": 0.26,
+     "at": [
+      0,
+      0.38,
+      0
+     ],
+     "color": "a8734d",
+     "surface": "plaster",
+     "scale": [
+      1,
+      1.15,
+      1
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.12,
+     "h": 0.16,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "color": "9a6a48",
+     "surface": "plaster",
+     "sides": 16,
+     "r2": 0.15
+    }
+   ],
+   "tags": [
+    "pot",
+    "vase",
+    "jar"
+   ]
+  },
+  "table": {
+   "label": "Table",
+   "category": "furniture",
+   "size": [
+    1.2,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.6,
+      0.08,
+      1.0
+     ],
+     "at": [
+      0,
+      0.76,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.72,
+     "at": [
+      -0.74,
+      0.36,
+      -0.44
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.72,
+     "at": [
+      -0.74,
+      0.36,
+      0.44
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.72,
+     "at": [
+      0.74,
+      0.36,
+      -0.44
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.72,
+     "at": [
+      0.74,
+      0.36,
+      0.44
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    }
+   ],
+   "tags": [
+    "dining",
+    "desk"
+   ]
+  },
+  "round_table": {
+   "label": "Round table",
+   "category": "furniture",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.7,
+     "h": 0.07,
+     "at": [
+      0,
+      0.755,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 24
+    },
+    {
+     "shape": "cyl",
+     "r": 0.08,
+     "h": 0.72,
+     "at": [
+      0,
+      0.36,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.35,
+     "h": 0.05,
+     "at": [
+      0,
+      0.025,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 12
+    }
+   ],
+   "tags": [
+    "tavern"
+   ]
+  },
+  "chair": {
+   "label": "Chair",
+   "category": "furniture",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.46,
+      0.06,
+      0.46
+     ],
+     "at": [
+      0,
+      0.48,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.46,
+      0.55,
+      0.06
+     ],
+     "at": [
+      0,
+      0.755,
+      -0.2
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.45,
+     "at": [
+      -0.19,
+      0.225,
+      -0.19
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.45,
+     "at": [
+      -0.19,
+      0.225,
+      0.19
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.45,
+     "at": [
+      0.19,
+      0.225,
+      -0.19
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.45,
+     "at": [
+      0.19,
+      0.225,
+      0.19
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    }
+   ],
+   "tags": [
+    "seat"
+   ]
+  },
+  "stool": {
+   "label": "Stool",
+   "category": "furniture",
+   "size": [
+    0.3,
+    0.3
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.2,
+     "h": 0.05,
+     "at": [
+      0,
+      0.525,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 12
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.5,
+     "at": [
+      0.12,
+      0.25,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.5,
+     "at": [
+      -0.06,
+      0.25,
+      0.1
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.5,
+     "at": [
+      -0.06,
+      0.25,
+      -0.1
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 6
+    }
+   ],
+   "tags": [
+    "seat",
+    "bar"
+   ]
+  },
+  "bench": {
+   "label": "Bench",
+   "category": "furniture",
+   "size": [
+    1.2,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.7,
+      0.07,
+      0.36
+     ],
+     "at": [
+      0,
+      0.485,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.45,
+     "at": [
+      -0.75,
+      0.225,
+      -0.07999999999999999
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.45,
+     "at": [
+      -0.75,
+      0.225,
+      0.07999999999999999
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.45,
+     "at": [
+      0.75,
+      0.225,
+      -0.07999999999999999
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.45,
+     "at": [
+      0.75,
+      0.225,
+      0.07999999999999999
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    }
+   ],
+   "tags": [
+    "seat"
+   ]
+  },
+  "bed": {
+   "label": "Bed",
+   "category": "furniture",
+   "size": [
+    1.4,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.0,
+      0.3,
+      1.0
+     ],
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.9,
+      0.16,
+      0.92
+     ],
+     "at": [
+      0,
+      0.53,
+      0
+     ],
+     "color": "d8cdb4",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.1,
+      0.7
+     ],
+     "at": [
+      -0.7,
+      0.65,
+      0
+     ],
+     "color": "ece3d0",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.06,
+      0.94
+     ],
+     "at": [
+      0.3,
+      0.5700000000000001,
+      0
+     ],
+     "color": "7a2e2a",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.08,
+      0.8,
+      1.0
+     ],
+     "at": [
+      -1.0,
+      0.4,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    }
+   ],
+   "tags": [
+    "sleep",
+    "inn"
+   ]
+  },
+  "bookshelf": {
+   "label": "Bookshelf",
+   "category": "furniture",
+   "size": [
+    1.0,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      2.0,
+      0.4
+     ],
+     "at": [
+      0,
+      1.0,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.3,
+      0.04,
+      0.36
+     ],
+     "at": [
+      0,
+      0.47000000000000003,
+      0.0
+     ],
+     "color": "3a2618",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.3,
+      0.04,
+      0.36
+     ],
+     "at": [
+      0,
+      0.92,
+      0.0
+     ],
+     "color": "3a2618",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.3,
+      0.04,
+      0.36
+     ],
+     "at": [
+      0,
+      1.37,
+      0.0
+     ],
+     "color": "3a2618",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.32,
+      0.28
+     ],
+     "at": [
+      0,
+      0.24,
+      0.04
+     ],
+     "color": "6b2b2b",
+     "surface": "paper"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.32,
+      0.28
+     ],
+     "at": [
+      0,
+      0.67,
+      0.04
+     ],
+     "color": "2f4a6b",
+     "surface": "paper"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.32,
+      0.28
+     ],
+     "at": [
+      0,
+      1.1199999999999999,
+      0.04
+     ],
+     "color": "4d5a2b",
+     "surface": "paper"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.32,
+      0.28
+     ],
+     "at": [
+      0,
+      1.5699999999999998,
+      0.04
+     ],
+     "color": "6b4a2b",
+     "surface": "paper"
+    }
+   ],
+   "tags": [
+    "library",
+    "books",
+    "study"
+   ]
+  },
+  "desk": {
+   "label": "Desk",
+   "category": "furniture",
+   "size": [
+    1.0,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.3,
+      0.08,
+      0.7
+     ],
+     "at": [
+      0,
+      0.78,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.7,
+      0.66
+     ],
+     "at": [
+      0.42,
+      0.38999999999999996,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.3,
+      0.04,
+      0.22
+     ],
+     "at": [
+      -0.2,
+      0.8,
+      0
+     ],
+     "color": "e8dcc0",
+     "surface": "paper"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.1,
+     "at": [
+      -0.45,
+      0.8300000000000001,
+      0.15
+     ],
+     "color": "222",
+     "surface": "metal",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 0.74,
+     "at": [
+      -0.6,
+      0.37,
+      -0.3
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 0.74,
+     "at": [
+      -0.6,
+      0.37,
+      0.3
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 8
+    }
+   ],
+   "tags": [
+    "study",
+    "writing"
+   ]
+  },
+  "wardrobe": {
+   "label": "Wardrobe",
+   "category": "furniture",
+   "size": [
+    1.0,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      2.1,
+      0.6
+     ],
+     "at": [
+      0,
+      1.05,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.02,
+      1.9,
+      0.02
+     ],
+     "at": [
+      0,
+      1.05,
+      0.31
+     ],
+     "color": "2a1a10",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.12,
+      0.04
+     ],
+     "at": [
+      0.08,
+      1.06,
+      0.31
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.12,
+      0.04
+     ],
+     "at": [
+      -0.08,
+      1.06,
+      0.31
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    }
+   ],
+   "tags": [
+    "cupboard",
+    "closet"
+   ]
+  },
+  "throne": {
+   "label": "Throne",
+   "category": "furniture",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.25,
+      1.2
+     ],
+     "at": [
+      0,
+      0.125,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      0.5,
+      0.8
+     ],
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "color": "6b1f2a",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      1.6,
+      0.14
+     ],
+     "at": [
+      0,
+      1.05,
+      -0.38
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.12,
+      0.4,
+      0.8
+     ],
+     "at": [
+      0.45,
+      0.7,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.12,
+      0.4,
+      0.8
+     ],
+     "at": [
+      -0.45,
+      0.7,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    }
+   ],
+   "tags": [
+    "king",
+    "court",
+    "seat"
+   ]
+  },
+  "rug": {
+   "label": "Rug",
+   "category": "furniture",
+   "size": [
+    2.0,
+    1.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      0.02,
+      2.1
+     ],
+     "at": [
+      0,
+      0.01,
+      0
+     ],
+     "color": "7a2a24",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.6,
+      0.022,
+      1.7
+     ],
+     "at": [
+      0,
+      0.011,
+      0
+     ],
+     "color": "a0642c",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.3,
+      0.024,
+      1.4
+     ],
+     "at": [
+      0,
+      0.012,
+      0
+     ],
+     "color": "6e2420",
+     "surface": "cloth"
+    }
+   ],
+   "tags": [
+    "carpet"
+   ]
+  },
+  "fireplace": {
+   "label": "Fireplace",
+   "category": "tavern",
+   "size": [
+    1.4,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.0,
+      1.6,
+      0.7
+     ],
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "color": "6e675d",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.0,
+      0.9,
+      0.5
+     ],
+     "at": [
+      0,
+      0.45,
+      0.12
+     ],
+     "color": "1a1412",
+     "surface": "dark"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.2,
+      0.14,
+      0.8
+     ],
+     "at": [
+      0,
+      1.52,
+      0.04
+     ],
+     "color": "5a5248",
+     "surface": "stone"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 0.7,
+     "at": [
+      -0.15,
+      0.1,
+      0.15
+     ],
+     "color": "5a3d26",
+     "surface": "wood",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "shape": "flame",
+     "size": 0.9,
+     "at": [
+      0,
+      0.12,
+      0.18
+     ]
+    }
+   ],
+   "light": {
+    "bright": 15,
+    "dim": 30,
+    "color": "ff9a4a"
+   },
+   "tags": [
+    "hearth",
+    "fire",
+    "warm"
+   ]
+  },
+  "bar_counter": {
+   "label": "Bar counter",
+   "category": "tavern",
+   "size": [
+    2.0,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      1.05,
+      0.7
+     ],
+     "at": [
+      0,
+      0.525,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.1,
+      0.06,
+      0.8
+     ],
+     "at": [
+      0,
+      1.08,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.9,
+      0.08,
+      0.05
+     ],
+     "at": [
+      0,
+      0.14,
+      0.36
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    }
+   ],
+   "tags": [
+    "bar",
+    "inn",
+    "counter"
+   ]
+  },
+  "keg_rack": {
+   "label": "Keg rack",
+   "category": "tavern",
+   "size": [
+    1.4,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.9,
+      0.5,
+      0.7
+     ],
+     "at": [
+      0,
+      0.25,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.28,
+     "h": 0.7,
+     "at": [
+      -0.6,
+      0.78,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.26,
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.28,
+     "h": 0.7,
+     "at": [
+      0,
+      0.78,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.26,
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.28,
+     "h": 0.7,
+     "at": [
+      0.6,
+      0.78,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "sides": 16,
+     "r2": 0.26,
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "ale",
+    "beer",
+    "barrel"
+   ]
+  },
+  "hanging_sign": {
+   "label": "Tavern sign",
+   "category": "tavern",
+   "size": [
+    0.6,
+    0.3
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      0,
+      1.1,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      0.06,
+      0.06
+     ],
+     "at": [
+      0.4,
+      2.1799999999999997,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.7,
+      0.5,
+      0.05
+     ],
+     "at": [
+      0.5,
+      1.8,
+      0
+     ],
+     "color": "8a6a44",
+     "surface": "wood"
+    }
+   ],
+   "tags": [
+    "inn"
+   ]
+  },
+  "market_stall": {
+   "label": "Market stall",
+   "category": "town",
+   "size": [
+    1.6,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.2,
+      0.9,
+      0.9
+     ],
+     "at": [
+      0,
+      0.45,
+      0.1
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      -1.05,
+      1.1,
+      -0.45
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      -1.05,
+      1.1,
+      0.45
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      1.05,
+      1.1,
+      -0.45
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      1.05,
+      1.1,
+      0.45
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.4,
+      0.05,
+      1.3
+     ],
+     "at": [
+      0,
+      2.225,
+      0
+     ],
+     "color": "b34a3a",
+     "surface": "cloth",
+     "rot": [
+      12,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.14,
+     "at": [
+      -0.5,
+      1.0,
+      0.1
+     ],
+     "color": "c94a2a",
+     "surface": "leaf"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.14,
+     "at": [
+      -0.25,
+      1.0,
+      0.15
+     ],
+     "color": "d9a12b",
+     "surface": "leaf"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.14,
+     "at": [
+      0.3,
+      1.0,
+      0.1
+     ],
+     "color": "6b9a3a",
+     "surface": "leaf"
+    }
+   ],
+   "tags": [
+    "shop",
+    "market",
+    "merchant"
+   ]
+  },
+  "cart": {
+   "label": "Cart",
+   "category": "town",
+   "size": [
+    1.6,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.8,
+      0.12,
+      1.1
+     ],
+     "at": [
+      0,
+      0.6599999999999999,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.8,
+      0.4,
+      0.06
+     ],
+     "at": [
+      0,
+      0.8600000000000001,
+      0.53
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.8,
+      0.4,
+      0.06
+     ],
+     "at": [
+      0,
+      0.8600000000000001,
+      -0.53
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "torus",
+     "r": 0.42,
+     "t": 0.06,
+     "at": [
+      0.2,
+      0.45,
+      0.62
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "torus",
+     "r": 0.42,
+     "t": 0.06,
+     "at": [
+      0.2,
+      0.45,
+      -0.62
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.05,
+      0.05
+     ],
+     "at": [
+      -1.4,
+      0.5750000000000001,
+      0.25
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.05,
+      0.05
+     ],
+     "at": [
+      -1.4,
+      0.5750000000000001,
+      -0.25
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.3,
+     "at": [
+      0.3,
+      0.95,
+      0
+     ],
+     "color": "c7a85a",
+     "surface": "cloth",
+     "scale": [
+      1.6,
+      0.6,
+      1.1
+     ]
+    }
+   ],
+   "tags": [
+    "wagon"
+   ]
+  },
+  "well": {
+   "label": "Well",
+   "category": "town",
+   "size": [
+    1.2,
+    1.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.75,
+     "h": 0.8,
+     "at": [
+      0,
+      0.4,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 20
+    },
+    {
+     "shape": "cyl",
+     "r": 0.6,
+     "h": 0.02,
+     "at": [
+      0,
+      0.81,
+      0
+     ],
+     "color": "0d1418",
+     "surface": "water",
+     "sides": 20
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 1.6,
+     "at": [
+      0.65,
+      1.6,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 1.6,
+     "at": [
+      -0.65,
+      1.6,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.8,
+      0.08,
+      1.4
+     ],
+     "at": [
+      0,
+      2.49,
+      0
+     ],
+     "color": "6b3a28",
+     "surface": "wood",
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 1.3,
+     "at": [
+      0,
+      2.1,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "water",
+    "village square"
+   ]
+  },
+  "fountain": {
+   "label": "Fountain",
+   "category": "town",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 1.4,
+     "h": 0.5,
+     "at": [
+      0,
+      0.25,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 28
+    },
+    {
+     "shape": "cyl",
+     "r": 1.25,
+     "h": 0.03,
+     "at": [
+      0,
+      0.485,
+      0
+     ],
+     "color": "3a6f8f",
+     "surface": "water",
+     "sides": 28
+    },
+    {
+     "shape": "cyl",
+     "r": 0.25,
+     "h": 1.2,
+     "at": [
+      0,
+      1.0,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 12
+    },
+    {
+     "shape": "cyl",
+     "r": 0.55,
+     "h": 0.15,
+     "at": [
+      0,
+      1.4749999999999999,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 16,
+     "r2": 0.3
+    }
+   ],
+   "tags": [
+    "plaza",
+    "water"
+   ]
+  },
+  "lamp_post": {
+   "label": "Street lamp",
+   "category": "lights",
+   "size": [
+    0.3,
+    0.3
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 2.6,
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.15,
+     "h": 0.12,
+     "at": [
+      0,
+      0.06,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.3,
+      0.36,
+      0.3
+     ],
+     "at": [
+      0,
+      2.7800000000000002,
+      0
+     ],
+     "color": "2a2a30",
+     "surface": "metal"
+    },
+    {
+     "shape": "flame",
+     "size": 0.35,
+     "at": [
+      0,
+      2.62,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 15,
+    "dim": 30,
+    "color": "ffc070"
+   },
+   "tags": [
+    "light",
+    "street",
+    "lantern"
+   ]
+  },
+  "signpost": {
+   "label": "Signpost",
+   "category": "town",
+   "size": [
+    0.3,
+    0.3
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 2.0,
+     "at": [
+      0,
+      1.0,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.8,
+      0.2,
+      0.04
+     ],
+     "at": [
+      0.3,
+      1.8,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "rot": [
+      0,
+      0,
+      4
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.7,
+      0.2,
+      0.04
+     ],
+     "at": [
+      -0.25,
+      1.5,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood",
+     "rot": [
+      0,
+      30,
+      -3
+     ]
+    }
+   ],
+   "tags": [
+    "road",
+    "direction"
+   ]
+  },
+  "fence": {
+   "label": "Fence",
+   "category": "town",
+   "size": [
+    2.0,
+    0.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 1.0,
+     "at": [
+      -1.45,
+      0.5,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 1.0,
+     "at": [
+      -0.5,
+      0.5,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 1.0,
+     "at": [
+      0.5,
+      0.5,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 1.0,
+     "at": [
+      1.45,
+      0.5,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      0.08,
+      0.05
+     ],
+     "at": [
+      0,
+      0.49,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      0.08,
+      0.05
+     ],
+     "at": [
+      0,
+      0.8400000000000001,
+      0
+     ],
+     "color": "7a5534",
+     "surface": "wood"
+    }
+   ],
+   "tags": [
+    "farm",
+    "pen"
+   ]
+  },
+  "hay_bale": {
+   "label": "Hay bale",
+   "category": "town",
+   "size": [
+    1.0,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.2,
+      0.6,
+      0.7
+     ],
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "c7a85a",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.22,
+      0.03,
+      0.72
+     ],
+     "at": [
+      0,
+      0.21500000000000002,
+      0
+     ],
+     "color": "8a6a30",
+     "surface": "cloth"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.22,
+      0.03,
+      0.72
+     ],
+     "at": [
+      0,
+      0.435,
+      0
+     ],
+     "color": "8a6a30",
+     "surface": "cloth"
+    }
+   ],
+   "tags": [
+    "farm",
+    "barn"
+   ]
+  },
+  "statue": {
+   "label": "Statue",
+   "category": "town",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.0,
+      0.6,
+      1.0
+     ],
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone"
+    },
+    {
+     "shape": "capsule",
+     "r": 0.24,
+     "h": 1.3,
+     "at": [
+      0,
+      1.25,
+      0
+     ],
+     "color": "9a948a",
+     "surface": "stone"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.17,
+     "at": [
+      0,
+      2.05,
+      0
+     ],
+     "color": "9a948a",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.12,
+      0.9,
+      0.12
+     ],
+     "at": [
+      0.33,
+      1.45,
+      0.05
+     ],
+     "color": "9a948a",
+     "surface": "stone",
+     "rot": [
+      0,
+      0,
+      -15
+     ]
+    }
+   ],
+   "tags": [
+    "monument",
+    "hero"
+   ]
+  },
+  "tree_oak": {
+   "label": "Oak tree",
+   "category": "forest",
+   "size": [
+    1.6,
+    1.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.22,
+     "h": 2.2,
+     "at": [
+      0,
+      1.1,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "bark",
+     "sides": 10,
+     "r2": 0.32
+    },
+    {
+     "shape": "sphere",
+     "r": 1.1,
+     "at": [
+      0,
+      3.0,
+      0
+     ],
+     "color": "3f6b34",
+     "surface": "leaf",
+     "scale": [
+      1,
+      0.8,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.8,
+     "at": [
+      0.6,
+      2.6,
+      0.3
+     ],
+     "color": "4a7a3a",
+     "surface": "leaf"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.75,
+     "at": [
+      -0.55,
+      2.7,
+      -0.35
+     ],
+     "color": "365e2e",
+     "surface": "leaf"
+    }
+   ],
+   "tags": [
+    "tree",
+    "wood",
+    "forest"
+   ]
+  },
+  "tree_pine": {
+   "label": "Pine tree",
+   "category": "forest",
+   "size": [
+    1.2,
+    1.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.16,
+     "h": 1.0,
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "bark",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.3,
+     "at": [
+      0,
+      1.35,
+      0
+     ],
+     "color": "2e5230",
+     "surface": "leaf",
+     "sides": 10,
+     "r2": 0.95
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.3,
+     "at": [
+      0,
+      2.1,
+      0
+     ],
+     "color": "2e5230",
+     "surface": "leaf",
+     "sides": 10,
+     "r2": 0.73
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.3,
+     "at": [
+      0,
+      2.85,
+      0
+     ],
+     "color": "2e5230",
+     "surface": "leaf",
+     "sides": 10,
+     "r2": 0.51
+    }
+   ],
+   "tags": [
+    "tree",
+    "conifer"
+   ]
+  },
+  "bush": {
+   "label": "Bush",
+   "category": "forest",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": false,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "sphere",
+     "r": 0.5,
+     "at": [
+      0,
+      0.35,
+      0
+     ],
+     "color": "3c6a30",
+     "surface": "leaf",
+     "scale": [
+      1,
+      0.75,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.38,
+     "at": [
+      0.35,
+      0.3,
+      0.15
+     ],
+     "color": "467a36",
+     "surface": "leaf"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.34,
+     "at": [
+      -0.3,
+      0.28,
+      -0.1
+     ],
+     "color": "325a28",
+     "surface": "leaf"
+    }
+   ],
+   "tags": [
+    "shrub",
+    "hedge",
+    "cover"
+   ]
+  },
+  "log": {
+   "label": "Fallen log",
+   "category": "forest",
+   "size": [
+    1.6,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.26,
+     "h": 2.2,
+     "at": [
+      0,
+      0.24,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "bark",
+     "sides": 10,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.2,
+     "h": 0.02,
+     "at": [
+      1.1,
+      0.24,
+      0
+     ],
+     "color": "a8835a",
+     "surface": "wood",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "tree",
+    "trunk"
+   ]
+  },
+  "stump": {
+   "label": "Stump",
+   "category": "forest",
+   "size": [
+    0.5,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.32,
+     "h": 0.45,
+     "at": [
+      0,
+      0.225,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "bark",
+     "sides": 10,
+     "r2": 0.4
+    },
+    {
+     "shape": "cyl",
+     "r": 0.3,
+     "h": 0.02,
+     "at": [
+      0,
+      0.46,
+      0
+     ],
+     "color": "a8835a",
+     "surface": "wood",
+     "sides": 10
+    }
+   ],
+   "tags": [
+    "tree"
+   ]
+  },
+  "boulder": {
+   "label": "Boulder",
+   "category": "forest",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "sphere",
+     "r": 0.7,
+     "at": [
+      0,
+      0.45,
+      0
+     ],
+     "color": "6e6a64",
+     "surface": "rock",
+     "scale": [
+      1.1,
+      0.75,
+      0.9
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.4,
+     "at": [
+      0.5,
+      0.25,
+      0.3
+     ],
+     "color": "7a756d",
+     "surface": "rock",
+     "scale": [
+      1,
+      0.7,
+      1
+     ]
+    }
+   ],
+   "tags": [
+    "rock",
+    "stone",
+    "cover"
+   ]
+  },
+  "tall_grass": {
+   "label": "Tall grass",
+   "category": "forest",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "scatter",
+     "n": 14,
+     "r": [
+      0.08,
+      0.16
+     ],
+     "area": [
+      1.4,
+      1.4
+     ],
+     "color": "6b8a3a",
+     "surface": "leaf",
+     "squash": 3.0
+    }
+   ],
+   "tags": [
+    "grass",
+    "meadow"
+   ]
+  },
+  "flowers": {
+   "label": "Flowers",
+   "category": "forest",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "scatter",
+     "n": 10,
+     "r": [
+      0.06,
+      0.1
+     ],
+     "area": [
+      1.3,
+      1.3
+     ],
+     "color": "c95a8a",
+     "surface": "leaf",
+     "squash": 1.0
+    },
+    {
+     "shape": "scatter",
+     "n": 8,
+     "r": [
+      0.05,
+      0.09
+     ],
+     "area": [
+      1.3,
+      1.3
+     ],
+     "color": "e0c64a",
+     "surface": "leaf",
+     "squash": 1.0
+    }
+   ],
+   "tags": [
+    "meadow",
+    "garden"
+   ]
+  },
+  "stalagmite": {
+   "label": "Stalagmites",
+   "category": "cave",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.6,
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "color": "756e66",
+     "surface": "rock",
+     "sides": 8,
+     "r2": 0.32
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.0,
+     "at": [
+      0.35,
+      0.5,
+      0.2
+     ],
+     "color": "6a645d",
+     "surface": "rock",
+     "sides": 7,
+     "r2": 0.2
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.7,
+     "at": [
+      -0.3,
+      0.35,
+      -0.2
+     ],
+     "color": "6a645d",
+     "surface": "rock",
+     "sides": 7,
+     "r2": 0.16
+    }
+   ],
+   "tags": [
+    "rock",
+    "spike"
+   ]
+  },
+  "crystal_cluster": {
+   "label": "Glowing crystals",
+   "category": "cave",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 1.2,
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "color": "7fd0ff",
+     "surface": "glow",
+     "sides": 6,
+     "r2": 0.16,
+     "rot": [
+      8,
+      0,
+      5
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.8,
+     "at": [
+      0.28,
+      0.4,
+      0.1
+     ],
+     "color": "9fe0ff",
+     "surface": "glow",
+     "sides": 6,
+     "r2": 0.12,
+     "rot": [
+      -14,
+      0,
+      20
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.7,
+     "at": [
+      -0.25,
+      0.35,
+      0.12
+     ],
+     "color": "6ac0f0",
+     "surface": "glow",
+     "sides": 6,
+     "r2": 0.11,
+     "rot": [
+      10,
+      0,
+      -22
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.3,
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "color": "5a5550",
+     "surface": "rock",
+     "scale": [
+      1.3,
+      0.4,
+      1.1
+     ]
+    }
+   ],
+   "light": {
+    "bright": 5,
+    "dim": 15,
+    "color": "7fd0ff"
+   },
+   "tags": [
+    "gem",
+    "magic",
+    "light"
+   ]
+  },
+  "rock_pile": {
+   "label": "Rock pile",
+   "category": "cave",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "scatter",
+     "n": 9,
+     "r": [
+      0.12,
+      0.32
+     ],
+     "area": [
+      1.2,
+      1.2
+     ],
+     "color": "6e6a64",
+     "surface": "rock",
+     "squash": 0.7
+    }
+   ],
+   "tags": [
+    "rubble",
+    "stones"
+   ]
+  },
+  "pool": {
+   "label": "Pool",
+   "category": "cave",
+   "size": [
+    2.0,
+    1.6
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 1.3,
+     "h": 0.03,
+     "at": [
+      0,
+      0.015,
+      0
+     ],
+     "color": "10222c",
+     "surface": "water",
+     "sides": 28
+    },
+    {
+     "shape": "sphere",
+     "r": 0.2,
+     "at": [
+      1.2,
+      0.08,
+      0.4
+     ],
+     "color": "6e6a64",
+     "surface": "rock",
+     "scale": [
+      1.2,
+      0.5,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.25,
+     "at": [
+      -1.1,
+      0.08,
+      -0.5
+     ],
+     "color": "6e6a64",
+     "surface": "rock",
+     "scale": [
+      1.2,
+      0.5,
+      1
+     ]
+    }
+   ],
+   "tags": [
+    "water",
+    "lake",
+    "spring"
+   ]
+  },
+  "glow_mushrooms": {
+   "label": "Glowing mushrooms",
+   "category": "cave",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.3,
+     "at": [
+      0,
+      0.15,
+      0
+     ],
+     "color": "d8d0c0",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.3,
+     "at": [
+      0.25,
+      0.15,
+      0.15
+     ],
+     "color": "d8d0c0",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.3,
+     "at": [
+      -0.2,
+      0.15,
+      0.2
+     ],
+     "color": "d8d0c0",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.3,
+     "at": [
+      0.1,
+      0.15,
+      -0.25
+     ],
+     "color": "d8d0c0",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "sphere",
+     "r": 0.18,
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "color": "8a5cff",
+     "surface": "glow",
+     "scale": [
+      1,
+      0.45,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.13,
+     "at": [
+      0.25,
+      0.3,
+      0.15
+     ],
+     "color": "8a5cff",
+     "surface": "glow",
+     "scale": [
+      1,
+      0.45,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.12,
+     "at": [
+      -0.2,
+      0.3,
+      0.2
+     ],
+     "color": "8a5cff",
+     "surface": "glow",
+     "scale": [
+      1,
+      0.45,
+      1
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.14,
+     "at": [
+      0.1,
+      0.3,
+      -0.25
+     ],
+     "color": "8a5cff",
+     "surface": "glow",
+     "scale": [
+      1,
+      0.45,
+      1
+     ]
+    }
+   ],
+   "light": {
+    "bright": 0,
+    "dim": 10,
+    "color": "a07cff"
+   },
+   "tags": [
+    "fungus",
+    "magic",
+    "light"
+   ]
+  },
+  "pillar": {
+   "label": "Pillar",
+   "category": "dungeon",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.4,
+     "h": 0.25,
+     "at": [
+      0,
+      0.125,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "sides": 12,
+     "r2": 0.46
+    },
+    {
+     "shape": "cyl",
+     "r": 0.32,
+     "h": 2.6,
+     "at": [
+      0,
+      1.55,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 14
+    },
+    {
+     "shape": "cyl",
+     "r": 0.46,
+     "h": 0.25,
+     "at": [
+      0,
+      2.975,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "sides": 12,
+     "r2": 0.38
+    }
+   ],
+   "tags": [
+    "column",
+    "temple"
+   ]
+  },
+  "broken_column": {
+   "label": "Broken column",
+   "category": "ruins",
+   "size": [
+    1.4,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.4,
+     "h": 0.25,
+     "at": [
+      0,
+      0.125,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "sides": 12,
+     "r2": 0.46
+    },
+    {
+     "shape": "cyl",
+     "r": 0.32,
+     "h": 1.1,
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 14
+    },
+    {
+     "shape": "cyl",
+     "r": 0.32,
+     "h": 0.7,
+     "at": [
+      0.9,
+      0.3,
+      0.2
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 14,
+     "rot": [
+      0,
+      30,
+      90
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.32,
+     "h": 0.5,
+     "at": [
+      -0.8,
+      0.3,
+      -0.3
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 14,
+     "rot": [
+      0,
+      -20,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "column",
+    "ancient"
+   ]
+  },
+  "ruin_wall": {
+   "label": "Ruined wall",
+   "category": "ruins",
+   "size": [
+    2.0,
+    0.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      1.2,
+      0.45
+     ],
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "color": "7d776c",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.6,
+      0.8,
+      0.45
+     ],
+     "at": [
+      -0.7,
+      1.6,
+      0
+     ],
+     "color": "736d62",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.6,
+      0.5,
+      0.45
+     ],
+     "at": [
+      -1.2,
+      2.25,
+      0
+     ],
+     "color": "7d776c",
+     "surface": "stone"
+    },
+    {
+     "shape": "scatter",
+     "n": 5,
+     "r": [
+      0.12,
+      0.22
+     ],
+     "area": [
+      2.6,
+      0.9
+     ],
+     "color": "736d62",
+     "surface": "stone",
+     "squash": 0.8
+    }
+   ],
+   "tags": [
+    "wall",
+    "ancient",
+    "cover"
+   ]
+  },
+  "rubble": {
+   "label": "Rubble",
+   "category": "ruins",
+   "size": [
+    1.2,
+    1.2
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "scatter",
+     "n": 12,
+     "r": [
+      0.08,
+      0.26
+     ],
+     "area": [
+      1.6,
+      1.6
+     ],
+     "color": "7d776c",
+     "surface": "stone",
+     "squash": 0.6
+    }
+   ],
+   "tags": [
+    "debris",
+    "stones"
+   ]
+  },
+  "arch": {
+   "label": "Stone arch",
+   "category": "ruins",
+   "size": [
+    2.2,
+    0.5
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.55,
+      2.4,
+      0.55
+     ],
+     "at": [
+      -1.25,
+      1.2,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.55,
+      2.4,
+      0.55
+     ],
+     "at": [
+      1.25,
+      1.2,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.1,
+      0.5,
+      0.6
+     ],
+     "at": [
+      0,
+      2.65,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone"
+    }
+   ],
+   "tags": [
+    "gate",
+    "doorway",
+    "ancient"
+   ]
+  },
+  "coffin": {
+   "label": "Coffin",
+   "category": "dungeon",
+   "size": [
+    1.4,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.0,
+      0.5,
+      0.7
+     ],
+     "at": [
+      0,
+      0.25,
+      0
+     ],
+     "color": "3a2a20",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.04,
+      0.08,
+      0.74
+     ],
+     "at": [
+      0,
+      0.54,
+      0
+     ],
+     "color": "2e2018",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.08,
+      0.02,
+      0.4
+     ],
+     "at": [
+      0.3,
+      0.59,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "metal"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.02,
+      0.08
+     ],
+     "at": [
+      0.3,
+      0.59,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "metal"
+    }
+   ],
+   "tags": [
+    "crypt",
+    "undead",
+    "grave"
+   ]
+  },
+  "sarcophagus": {
+   "label": "Sarcophagus",
+   "category": "dungeon",
+   "size": [
+    1.6,
+    0.8
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.4,
+      0.9,
+      1.1
+     ],
+     "at": [
+      0,
+      0.45,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      0.15,
+      1.2
+     ],
+     "at": [
+      0,
+      0.975,
+      0
+     ],
+     "color": "7a7468",
+     "surface": "stone"
+    },
+    {
+     "shape": "capsule",
+     "r": 0.22,
+     "h": 1.6,
+     "at": [
+      0,
+      1.15,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      90
+     ],
+     "color": "9a948a",
+     "surface": "stone"
+    }
+   ],
+   "tags": [
+    "crypt",
+    "tomb",
+    "undead"
+   ]
+  },
+  "bones": {
+   "label": "Bones",
+   "category": "dungeon",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "scatter",
+     "n": 9,
+     "r": [
+      0.04,
+      0.08
+     ],
+     "area": [
+      1.2,
+      1.2
+     ],
+     "color": "d8cfb8",
+     "surface": "bone",
+     "squash": 3.5
+    },
+    {
+     "shape": "sphere",
+     "r": 0.11,
+     "at": [
+      0.15,
+      0.1,
+      -0.1
+     ],
+     "color": "d8cfb8",
+     "surface": "bone",
+     "scale": [
+      1,
+      0.9,
+      1.1
+     ]
+    }
+   ],
+   "tags": [
+    "skeleton",
+    "remains",
+    "undead"
+   ]
+  },
+  "cell_bars": {
+   "label": "Iron bars",
+   "category": "dungeon",
+   "size": [
+    2.0,
+    0.2
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -1.4,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -1.2,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -0.9999999999999999,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -0.7999999999999998,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -0.5999999999999999,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -0.3999999999999999,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      -0.19999999999999973,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      2.220446049250313e-16,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      0.20000000000000018,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      0.40000000000000013,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      0.6000000000000001,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      0.8000000000000003,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      1.0000000000000004,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      1.2000000000000002,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 2.4,
+     "at": [
+      1.4000000000000004,
+      1.2,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      0.08,
+      0.08
+     ],
+     "at": [
+      0,
+      0.24000000000000002,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.0,
+      0.08,
+      0.08
+     ],
+     "at": [
+      0,
+      2.24,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    }
+   ],
+   "tags": [
+    "prison",
+    "cage",
+    "jail"
+   ]
+  },
+  "spike_trap": {
+   "label": "Spike trap",
+   "category": "dungeon",
+   "size": [
+    1.0,
+    1.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.04,
+      1.4
+     ],
+     "at": [
+      0,
+      0.02,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.45,
+      0.13,
+      -0.45
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.45,
+      0.13,
+      -0.15000000000000002
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.45,
+      0.13,
+      0.14999999999999997
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.45,
+      0.13,
+      0.4499999999999999
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.15000000000000002,
+      0.13,
+      -0.45
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.15000000000000002,
+      0.13,
+      -0.15000000000000002
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.15000000000000002,
+      0.13,
+      0.14999999999999997
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      -0.15000000000000002,
+      0.13,
+      0.4499999999999999
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.14999999999999997,
+      0.13,
+      -0.45
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.14999999999999997,
+      0.13,
+      -0.15000000000000002
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.14999999999999997,
+      0.13,
+      0.14999999999999997
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.14999999999999997,
+      0.13,
+      0.4499999999999999
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.4499999999999999,
+      0.13,
+      -0.45
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.4499999999999999,
+      0.13,
+      -0.15000000000000002
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.4499999999999999,
+      0.13,
+      0.14999999999999997
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    },
+    {
+     "shape": "cyl",
+     "r": 0.0,
+     "h": 0.18,
+     "at": [
+      0.4499999999999999,
+      0.13,
+      0.4499999999999999
+     ],
+     "color": "9a9aa0",
+     "surface": "metal",
+     "sides": 5,
+     "r2": 0.04
+    }
+   ],
+   "tags": [
+    "trap",
+    "hazard"
+   ]
+  },
+  "stairs_down": {
+   "label": "Stairs down",
+   "category": "dungeon",
+   "size": [
+    1.0,
+    1.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.5,
+      0.02,
+      2.0
+     ],
+     "at": [
+      0,
+      0.01,
+      0
+     ],
+     "color": "0a0908",
+     "surface": "dark"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.06,
+      0.3
+     ],
+     "at": [
+      0,
+      0.03,
+      0.85
+     ],
+     "color": "3a3630",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.06,
+      0.3
+     ],
+     "at": [
+      0,
+      0.03,
+      0.53
+     ],
+     "color": "3a3630",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.06,
+      0.3
+     ],
+     "at": [
+      0,
+      0.03,
+      0.20999999999999996
+     ],
+     "color": "3a3630",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.06,
+      0.3
+     ],
+     "at": [
+      0,
+      0.03,
+      -0.10999999999999999
+     ],
+     "color": "3a3630",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.4,
+      0.06,
+      0.3
+     ],
+     "at": [
+      0,
+      0.03,
+      -0.43000000000000005
+     ],
+     "color": "3a3630",
+     "surface": "stone"
+    }
+   ],
+   "tags": [
+    "exit",
+    "descend",
+    "stairway"
+   ]
+  },
+  "lever": {
+   "label": "Lever",
+   "category": "dungeon",
+   "size": [
+    0.3,
+    0.3
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.3,
+      0.3,
+      0.2
+     ],
+     "at": [
+      0,
+      1.05,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.5,
+     "at": [
+      0,
+      1.3,
+      0.1
+     ],
+     "color": "5a5a60",
+     "surface": "metal",
+     "sides": 6,
+     "rot": [
+      35,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "sphere",
+     "r": 0.05,
+     "at": [
+      0,
+      1.28,
+      0.25
+     ],
+     "color": "8a2a2a",
+     "surface": "metal"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 0.9,
+     "at": [
+      0,
+      0.45,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "sides": 8
+    }
+   ],
+   "tags": [
+    "switch",
+    "mechanism",
+    "trap"
+   ]
+  },
+  "tent": {
+   "label": "Tent",
+   "category": "camp",
+   "size": [
+    1.6,
+    1.4
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 1.05,
+     "h": 2.0,
+     "at": [
+      0,
+      0.52,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "a08a5e",
+     "surface": "cloth",
+     "sides": 3
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 1.4,
+     "at": [
+      0,
+      0.7,
+      1.0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 1.4,
+     "at": [
+      0,
+      0.7,
+      -1.0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 6
+    }
+   ],
+   "tags": [
+    "shelter",
+    "camp"
+   ]
+  },
+  "campfire": {
+   "label": "Campfire",
+   "category": "camp",
+   "size": [
+    0.8,
+    0.8
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "torus",
+     "r": 0.5,
+     "t": 0.1,
+     "at": [
+      0,
+      0.05,
+      0
+     ],
+     "color": "6e6a64",
+     "surface": "rock"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 0.7,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "wood",
+     "sides": 6,
+     "rot": [
+      0,
+      0,
+      82
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 0.7,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "wood",
+     "sides": 6,
+     "rot": [
+      0,
+      60,
+      82
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.06,
+     "h": 0.7,
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "wood",
+     "sides": 6,
+     "rot": [
+      0,
+      120,
+      82
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.3,
+     "h": 0.03,
+     "at": [
+      0,
+      0.035,
+      0
+     ],
+     "color": "2a1510",
+     "surface": "dark",
+     "sides": 16
+    },
+    {
+     "shape": "flame",
+     "size": 0.85,
+     "at": [
+      0,
+      0.08,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 20,
+    "dim": 40,
+    "color": "ffa04a"
+   },
+   "tags": [
+    "fire",
+    "light",
+    "cook"
+   ]
+  },
+  "bedroll": {
+   "label": "Bedroll",
+   "category": "camp",
+   "size": [
+    0.6,
+    1.2
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.7,
+      0.08,
+      1.7
+     ],
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "color": "5a6b4a",
+     "surface": "cloth"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.14,
+     "h": 0.7,
+     "at": [
+      0,
+      0.14,
+      -0.75
+     ],
+     "color": "6b5a3a",
+     "surface": "cloth",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "sleep",
+    "rest"
+   ]
+  },
+  "log_seat": {
+   "label": "Log seat",
+   "category": "camp",
+   "size": [
+    1.2,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.2,
+     "h": 1.7,
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "bark",
+     "sides": 10,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "seat",
+    "bench"
+   ]
+  },
+  "supplies": {
+   "label": "Supplies",
+   "category": "camp",
+   "size": [
+    0.8,
+    0.6
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.55,
+      0.45,
+      0.45
+     ],
+     "at": [
+      -0.2,
+      0.225,
+      0
+     ],
+     "color": "8a6a44",
+     "surface": "wood"
+    },
+    {
+     "shape": "sphere",
+     "r": 0.28,
+     "at": [
+      0.3,
+      0.28,
+      0.05
+     ],
+     "color": "8a7a5a",
+     "surface": "cloth",
+     "scale": [
+      1,
+      1.1,
+      0.9
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 0.12,
+     "h": 0.5,
+     "at": [
+      0.05,
+      0.45,
+      -0.05
+     ],
+     "color": "6b3a28",
+     "surface": "cloth",
+     "sides": 16,
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   ],
+   "tags": [
+    "pack",
+    "bags",
+    "provisions"
+   ]
+  },
+  "magic_circle": {
+   "label": "Magic circle",
+   "category": "magical",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "torus",
+     "r": 1.35,
+     "t": 0.035,
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "color": "b48cff",
+     "surface": "glow"
+    },
+    {
+     "shape": "torus",
+     "r": 1.05,
+     "t": 0.025,
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "color": "b48cff",
+     "surface": "glow"
+    },
+    {
+     "shape": "cyl",
+     "r": 1.0,
+     "h": 0.01,
+     "at": [
+      0,
+      0.02,
+      0
+     ],
+     "color": "b48cff",
+     "surface": "glow",
+     "sides": 3
+    },
+    {
+     "shape": "cyl",
+     "r": 1.0,
+     "h": 0.01,
+     "at": [
+      0,
+      0.021,
+      0
+     ],
+     "rot": [
+      0,
+      180,
+      0
+     ],
+     "color": "b48cff",
+     "surface": "glow",
+     "sides": 3
+    }
+   ],
+   "light": {
+    "bright": 0,
+    "dim": 15,
+    "color": "b48cff"
+   },
+   "tags": [
+    "ritual",
+    "summoning",
+    "rune"
+   ]
+  },
+  "portal": {
+   "label": "Portal",
+   "category": "magical",
+   "size": [
+    1.6,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "torus",
+     "r": 1.2,
+     "t": 0.16,
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "rot": [
+      90,
+      0,
+      0
+     ]
+    },
+    {
+     "shape": "cyl",
+     "r": 1.06,
+     "h": 0.02,
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "rot": [
+      90,
+      0,
+      0
+     ],
+     "color": "6ad6ff",
+     "surface": "glow",
+     "sides": 32
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.6,
+      0.2,
+      0.5
+     ],
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone"
+    }
+   ],
+   "light": {
+    "bright": 10,
+    "dim": 20,
+    "color": "6ad6ff"
+   },
+   "tags": [
+    "gate",
+    "teleport",
+    "planar"
+   ]
+  },
+  "altar": {
+   "label": "Altar",
+   "category": "magical",
+   "size": [
+    1.2,
+    0.7
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1.7,
+      0.9,
+      0.9
+     ],
+     "at": [
+      0,
+      0.45,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone"
+    },
+    {
+     "shape": "box",
+     "size": [
+      1.9,
+      0.12,
+      1.0
+     ],
+     "at": [
+      0,
+      0.96,
+      0
+     ],
+     "color": "7a7468",
+     "surface": "stone"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.25,
+     "at": [
+      -0.6,
+      1.145,
+      0.2
+     ],
+     "color": "efe2c2",
+     "surface": "plaster",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 0.2,
+     "at": [
+      0.6,
+      1.12,
+      0.2
+     ],
+     "color": "efe2c2",
+     "surface": "plaster",
+     "sides": 8
+    },
+    {
+     "shape": "flame",
+     "size": 0.18,
+     "at": [
+      -0.6,
+      1.27,
+      0.2
+     ]
+    },
+    {
+     "shape": "flame",
+     "size": 0.18,
+     "at": [
+      0.6,
+      1.22,
+      0.2
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.6,
+      0.04,
+      0.4
+     ],
+     "at": [
+      0,
+      1.04,
+      -0.1
+     ],
+     "color": "6b1f2a",
+     "surface": "cloth"
+    }
+   ],
+   "light": {
+    "bright": 5,
+    "dim": 15,
+    "color": "ffc27a"
+   },
+   "tags": [
+    "temple",
+    "shrine",
+    "ritual",
+    "candles"
+   ]
+  },
+  "orb_pedestal": {
+   "label": "Crystal orb",
+   "category": "magical",
+   "size": [
+    0.6,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.22,
+     "h": 1.0,
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "color": "8a8478",
+     "surface": "stone",
+     "sides": 10,
+     "r2": 0.3
+    },
+    {
+     "shape": "cyl",
+     "r": 0.3,
+     "h": 0.08,
+     "at": [
+      0,
+      1.04,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "sides": 10
+    },
+    {
+     "shape": "sphere",
+     "r": 0.22,
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "color": "9fd4ff",
+     "surface": "glow"
+    }
+   ],
+   "light": {
+    "bright": 5,
+    "dim": 15,
+    "color": "9fd4ff"
+   },
+   "tags": [
+    "scrying",
+    "magic",
+    "light"
+   ]
+  },
+  "runestone": {
+   "label": "Runestone",
+   "category": "magical",
+   "size": [
+    0.7,
+    0.5
+   ],
+   "blocks_move": true,
+   "blocks_sight": true,
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.7,
+      2.0,
+      0.4
+     ],
+     "at": [
+      0,
+      1.0,
+      0
+     ],
+     "color": "5a5650",
+     "surface": "stone",
+     "rot": [
+      0,
+      0,
+      3
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.08,
+      1.2,
+      0.02
+     ],
+     "at": [
+      0,
+      1.0,
+      0.21
+     ],
+     "color": "7fd0ff",
+     "surface": "glow"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.06,
+      0.02
+     ],
+     "at": [
+      0,
+      1.1300000000000001,
+      0.21
+     ],
+     "color": "7fd0ff",
+     "surface": "glow"
+    }
+   ],
+   "tags": [
+    "standing stone",
+    "rune",
+    "ancient"
+   ]
+  },
+  "torch_stand": {
+   "label": "Torch stand",
+   "category": "lights",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.04,
+     "h": 1.4,
+     "at": [
+      0,
+      0.7,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.15,
+     "h": 0.05,
+     "at": [
+      0,
+      0.025,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.07,
+     "h": 0.25,
+     "at": [
+      0,
+      1.525,
+      0
+     ],
+     "color": "5a3d26",
+     "surface": "wood",
+     "sides": 8,
+     "r2": 0.04
+    },
+    {
+     "shape": "flame",
+     "size": 0.5,
+     "at": [
+      0,
+      1.62,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 20,
+    "dim": 40,
+    "color": "ffa552"
+   },
+   "tags": [
+    "torch",
+    "fire",
+    "light"
+   ]
+  },
+  "brazier": {
+   "label": "Brazier",
+   "category": "lights",
+   "size": [
+    0.6,
+    0.6
+   ],
+   "blocks_move": true,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.42,
+     "h": 0.28,
+     "at": [
+      0,
+      0.79,
+      0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 14,
+     "r2": 0.2
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.7,
+     "at": [
+      0.2,
+      0.35,
+      0.0
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.7,
+     "at": [
+      -0.1,
+      0.35,
+      0.17320000000000002
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.035,
+     "h": 0.7,
+     "at": [
+      -0.1,
+      0.35,
+      -0.17320000000000002
+     ],
+     "color": "3a3a40",
+     "surface": "metal",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.36,
+     "h": 0.03,
+     "at": [
+      0,
+      0.915,
+      0
+     ],
+     "color": "3a1408",
+     "surface": "dark",
+     "sides": 14
+    },
+    {
+     "shape": "flame",
+     "size": 0.95,
+     "at": [
+      0,
+      0.92,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 20,
+    "dim": 40,
+    "color": "ff9a4a"
+   },
+   "tags": [
+    "fire",
+    "light"
+   ]
+  },
+  "candelabra": {
+   "label": "Candelabra",
+   "category": "lights",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.03,
+     "h": 1.3,
+     "at": [
+      0,
+      0.65,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold",
+     "sides": 8
+    },
+    {
+     "shape": "cyl",
+     "r": 0.15,
+     "h": 0.05,
+     "at": [
+      0,
+      0.025,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold",
+     "sides": 10
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.6,
+      0.03,
+      0.03
+     ],
+     "at": [
+      0,
+      1.315,
+      0
+     ],
+     "color": "c9a25e",
+     "surface": "gold"
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.16,
+     "at": [
+      -0.28,
+      1.3900000000000001,
+      0
+     ],
+     "color": "efe2c2",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.16,
+     "at": [
+      0,
+      1.3900000000000001,
+      0
+     ],
+     "color": "efe2c2",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "cyl",
+     "r": 0.025,
+     "h": 0.16,
+     "at": [
+      0.28,
+      1.3900000000000001,
+      0
+     ],
+     "color": "efe2c2",
+     "surface": "plaster",
+     "sides": 6
+    },
+    {
+     "shape": "flame",
+     "size": 0.16,
+     "at": [
+      -0.28,
+      1.48,
+      0
+     ]
+    },
+    {
+     "shape": "flame",
+     "size": 0.16,
+     "at": [
+      0,
+      1.48,
+      0
+     ]
+    },
+    {
+     "shape": "flame",
+     "size": 0.16,
+     "at": [
+      0.28,
+      1.48,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 5,
+    "dim": 10,
+    "color": "ffc98a"
+   },
+   "tags": [
+    "candles",
+    "light"
+   ]
+  },
+  "lantern_post": {
+   "label": "Hanging lantern",
+   "category": "lights",
+   "size": [
+    0.4,
+    0.4
+   ],
+   "blocks_move": false,
+   "blocks_sight": false,
+   "parts": [
+    {
+     "shape": "cyl",
+     "r": 0.05,
+     "h": 2.2,
+     "at": [
+      0,
+      1.1,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood",
+     "sides": 8
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.6,
+      0.05,
+      0.05
+     ],
+     "at": [
+      0.28,
+      2.175,
+      0
+     ],
+     "color": "4a3020",
+     "surface": "wood"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.2,
+      0.28,
+      0.2
+     ],
+     "at": [
+      0.5,
+      1.94,
+      0
+     ],
+     "color": "2a2a30",
+     "surface": "metal"
+    },
+    {
+     "shape": "flame",
+     "size": 0.25,
+     "at": [
+      0.5,
+      1.8,
+      0
+     ]
+    }
+   ],
+   "light": {
+    "bright": 15,
+    "dim": 30,
+    "color": "ffc070"
+   },
+   "tags": [
+    "lantern",
+    "light"
+   ]
+  }
+ }
+}
