@@ -7,7 +7,8 @@ extends Screen
 ## typed and plainly once it's complete, so a typo is caught before anything tries to connect. Pasting
 ## the DM's whole invite message works too.
 ##
-## Phase 1 stops at "the code checks out": Phase 3 connects to the DM's PC.
+## Join the table: connects straight to the DM's PC (Net.join), showing each step in words ("Reaching the
+## DM's PC…", "At the door…"), with Cancel, and plain reasons when it fails. Once in, the lobby opens.
 
 enum State { EMPTY, TYPING, VALID, INVALID }
 
@@ -18,6 +19,12 @@ var status: Label
 var notice: PanelContainer
 var state := State.EMPTY
 var code: InviteCode = null
+
+var name_field: LineEdit
+var cancel_button: Button
+var rejoin_button: Button
+var connecting := false
+var doctor_button: Button  # Phase 3: shown when joining fails
 
 var _notice_text: Label
 var _last_error := ""
@@ -36,6 +43,14 @@ func _init() -> void:
 
 	box.add_child(label("Join a game", &"H1"))
 	box.add_child(label("Paste the join code your DM sent you. That's all you need: no account, no setup.", &"Muted", true))
+	box.add_child(label("YOUR NAME", &"Caption"))
+	name_field = LineEdit.new()
+	name_field.name = "YourName"
+	name_field.placeholder_text = "What the table calls you, e.g. your character's player name"
+	name_field.max_length = TableLobby.MAX_NAME
+	name_field.text = PlayerIdentity.display_name()
+	name_field.tooltip_text = "If the DM reserved a seat under this name, you get it automatically."
+	box.add_child(name_field)
 
 	var caption := label("JOIN CODE", &"Caption")
 	box.add_child(caption)
@@ -74,6 +89,22 @@ func _init() -> void:
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(actions)
+	rejoin_button = button("", &"FlatButton", rejoin_last)
+	rejoin_button.name = "Rejoin"
+	rejoin_button.visible = false
+	actions.add_child(rejoin_button)
+	# Phase 3: when joining fails, the Connection Doctor checks each step from this side.
+	doctor_button = button("Open Connection Doctor", &"FlatButton", open_doctor)
+	doctor_button.name = "Doctor"
+	doctor_button.visible = false
+	actions.add_child(doctor_button)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
+	cancel_button = button("Cancel", &"FlatButton", cancel_join)
+	cancel_button.name = "Cancel"
+	cancel_button.visible = false
+	actions.add_child(cancel_button)
 	join_button = button("Join the table", &"PrimaryButton", try_join)
 	join_button.name = "JoinButton"
 	join_button.custom_minimum_size = Vector2(220, 52)
@@ -85,7 +116,26 @@ func _init() -> void:
 
 
 func on_enter() -> void:
+	Net.join_state_changed.connect(_on_join_state)
+	var last := PlayerIdentity.last_table()
+	if not str(last.get("code", "")).is_empty():
+		rejoin_button.text = "↺  Rejoin %s" % (str(last.get("name", "")) if not str(last.get("name", "")).is_empty() else "your last table")
+		rejoin_button.tooltip_text = "Uses the code that worked last time: %s" % str(last.get("code", ""))
+		rejoin_button.visible = true
 	fill_from_clipboard()
+
+
+func on_exit() -> void:
+	Net.join_state_changed.disconnect(_on_join_state)
+	if connecting:
+		Net.cancel_join()
+
+
+func handle_back() -> bool:
+	if connecting:
+		cancel_join()
+		return true
+	return false
 
 
 func on_resume() -> void:
@@ -131,12 +181,71 @@ func set_code_text(text: String) -> void:
 
 
 func try_join() -> void:
+	if connecting:
+		return
 	if state != State.VALID:
 		if state != State.INVALID:
 			_set_status("Paste the join code first. It looks like %s." % InviteCode.EXAMPLE, UiTokens.WARNING)
 		field.grab_focus()
 		return
-	_notice_text.text = "The code checks out: it points to your DM's PC. Connecting to it arrives in Phase 3 (The Table), so this early build stops here."
+	var who := name_field.text.strip_edges()
+	if who.is_empty():
+		_show_notice("Type your name first, so the table knows who's joining.", UiTokens.WARNING)
+		name_field.grab_focus()
+		return
+	PlayerIdentity.set_display_name(who)
+	var r := Net.join(code, who)
+	if r.ok:
+		_set_connecting(true)
+
+
+## Joins the table that worked last time (the same code; your seat comes back with you).
+func rejoin_last() -> void:
+	set_code_text(str(PlayerIdentity.last_table().get("code", "")))
+	try_join()
+
+
+## Phase 3: the Connection Doctor, player side, with the code that didn't get through.
+func open_doctor() -> void:
+	Bus.go(&"doctor", {"side": "player", "context": {"code_text": field.text.strip_edges()}})
+
+
+func cancel_join() -> void:
+	Net.cancel_join()
+	_set_connecting(false)
+	_show_notice("Cancelled. Press Join the table to try again.", UiTokens.TEXT_MUTED)
+
+
+func _on_join_state(s: StringName, text: String) -> void:
+	match s:
+		&"connecting", &"hello", &"reconnecting":
+			_show_notice(text, UiTokens.INFO)
+		&"waiting":
+			_show_notice("You're at the door. The DM will let you in shortly.", UiTokens.INFO)
+		&"joined":
+			_set_connecting(false)
+			Bus.replace(&"lobby")
+		&"failed":
+			_set_connecting(false)
+			_show_notice(text, UiTokens.DANGER)
+			doctor_button.visible = true  # Phase 3
+		&"left":
+			_set_connecting(false)
+
+
+func _set_connecting(on: bool) -> void:
+	connecting = on
+	cancel_button.visible = on
+	doctor_button.visible = doctor_button.visible and not on  # Phase 3: a new try hides it
+	join_button.disabled = on or state != State.VALID
+	join_button.text = "Connecting…" if on else "Join the table"
+	field.editable = not on
+	name_field.editable = not on
+
+
+func _show_notice(text: String, color: Color) -> void:
+	_notice_text.text = text
+	_notice_text.add_theme_color_override("font_color", color)
 	notice.visible = true
 
 

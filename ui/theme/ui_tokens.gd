@@ -22,6 +22,18 @@ const ACCENT_HOVER := Color("f2c27a")
 const ACCENT_PRESSED := Color("c28d42")
 const ON_ACCENT := Color("1c1409")
 const FOCUS := Color("f6d9a2")
+# Gilt and leather: the tabletop materials. Gold leaf trims frames and dividers; leather is the HUD's
+# bars and trays. The DM's chrome is ember crimson, the players' is arcane blue, so a glance tells you
+# whose screen you're looking at (each also carries a written badge, never colour alone).
+const GOLD := Color("c9a25e")
+const GOLD_BRIGHT := Color("f3d48f")
+const GOLD_DEEP := Color("7d6236")
+const LEATHER := Color("1d1520")
+const LEATHER_RAISED := Color("2a1f2c")
+const PARCHMENT := Color("e9dcc0")
+const INK := Color("2a1d14")
+const DM := Color("c8564b")
+const PLAYER := Color("7f9fe0")
 # Status
 const SUCCESS := Color("86c48f")
 const WARNING := Color("e8b64f")
@@ -69,6 +81,8 @@ static func palette(high_contrast: bool = false) -> Dictionary[String, Color]:
 		"text": Color("ffffff"), "text_muted": Color("e0d9ca"), "text_faint": Color("b4adbf"),
 		"accent": Color("ffc169"), "accent_hover": Color("ffd28f"), "accent_pressed": Color("e8a64a"), "on_accent": Color("000000"),
 		"focus": Color("ffffff"), "success": Color("9be3a5"), "warning": Color("ffd166"), "danger": Color("ff8a75"), "info": Color("a9ccff"),
+		"gold": Color("ffd27a"), "gold_bright": Color("ffe7b0"), "gold_deep": Color("b8904a"), "leather": Color("0c0a0e"), "leather_raised": Color("1a161e"),
+		"dm": Color("ff8577"), "player": Color("a9c3ff"),
 	}
 	var normal: Dictionary[String, Color] = {
 		"bg": BG, "surface_sunken": SURFACE_SUNKEN, "surface": SURFACE, "surface_raised": SURFACE_RAISED,
@@ -76,6 +90,8 @@ static func palette(high_contrast: bool = false) -> Dictionary[String, Color]:
 		"text": TEXT, "text_muted": TEXT_MUTED, "text_faint": TEXT_FAINT,
 		"accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_pressed": ACCENT_PRESSED, "on_accent": ON_ACCENT,
 		"focus": FOCUS, "success": SUCCESS, "warning": WARNING, "danger": DANGER, "info": INFO,
+		"gold": GOLD, "gold_bright": GOLD_BRIGHT, "gold_deep": GOLD_DEEP, "leather": LEATHER, "leather_raised": LEATHER_RAISED,
+		"dm": DM, "player": PLAYER,
 	}
 	return hc if high_contrast else normal
 
@@ -122,6 +138,19 @@ static func display_font() -> Font:
 	v.base_font = heading_font()
 	v.spacing_glyph = 10
 	return v
+
+
+## Small capitals for section banners ("GRAPHICS", "THE TABLE"): the heading face, letter-spaced.
+static func banner_font() -> Font:
+	var v := FontVariation.new()
+	v.base_font = heading_font()
+	v.spacing_glyph = 3
+	return v
+
+
+## The accent colour for a seat at the table: the DM's crimson or the players' blue.
+static func role_color(role: StringName) -> Color:
+	return DM if role == &"dm" else PLAYER
 
 
 ## Seconds for an animation, or 0 when the player asked for reduced motion.

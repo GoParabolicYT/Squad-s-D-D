@@ -13,6 +13,15 @@ static func encode(kind: StringName, body: Dictionary = {}) -> String:
 	return JsonUtil.stringify({"v": VERSION, "kind": String(kind), "body": body})
 
 
+## The raw message without the version check, for the few messages every version must understand
+## (a hello from another version, and the "join_refused" answer to it). {} when unreadable.
+static func peek(text: String) -> Dictionary:
+	if text.length() > MAX_BYTES:
+		return {}
+	var parsed := JsonUtil.parse_object(text)
+	return parsed.value if parsed.ok else {}
+
+
 ## Result.value = {"kind": StringName, "body": Dictionary}
 static func decode(text: String) -> Result:
 	if text.length() > MAX_BYTES:

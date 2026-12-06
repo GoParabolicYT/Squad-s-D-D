@@ -22,6 +22,16 @@ var _reducers: Dictionary[StringName, Callable] = {}
 var _inverses: Dictionary[StringName, Callable] = {}
 var _describers: Dictionary[StringName, Callable] = {}
 var _guards: Dictionary[StringName, Callable] = {}
+var _ambient: Dictionary[StringName, bool] = {}  # Phase 3: chatter that undo and redo step over
+
+
+## Phase 3 spoiler firewall: every registry knows the placeholder a player is sent instead of an event
+## they may not see (core/net/visibility.gd). It changes nothing; it only keeps the sequence numbers.
+const HIDDEN_EVENT := &"net.hidden"
+
+
+func _init() -> void:
+	_reducers[HIDDEN_EVENT] = _reduce_nothing
 
 
 func command(type: StringName, handler: Callable) -> ActionRegistry:
@@ -40,6 +50,19 @@ func event(type: StringName, reducer: Callable, inverse: Callable = Callable(), 
 	if guard.is_valid():
 		_guards[type] = guard
 	return self
+
+
+## Phase 3: marks event types as table chatter (chat lines, typing): they're applied and kept like any
+## event, but Undo and Redo step over them, so Ctrl+Z after "move a token, then say something" undoes the
+## move. Opt-in, per event type.
+func ambient(types: Array[StringName]) -> ActionRegistry:
+	for t in types:
+		_ambient[t] = true
+	return self
+
+
+func is_ambient(type: StringName) -> bool:
+	return _ambient.has(type)
 
 
 func has_command(type: StringName) -> bool:
@@ -77,3 +100,7 @@ func command_types() -> Array[StringName]:
 
 func event_types() -> Array[StringName]:
 	return _reducers.keys()
+
+
+static func _reduce_nothing(_state: Dictionary, _e: GameEvent) -> PackedStringArray:
+	return PackedStringArray()

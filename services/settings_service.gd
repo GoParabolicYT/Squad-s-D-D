@@ -6,7 +6,8 @@ extends Node
 signal changed(key: String, value: Variant)
 
 const SAVE_DELAY := 0.5
-const BUSES := ["Music", "Ambience", "Effects", "Interface"]
+## Volume setting -> audio bus. The bus names are AudioDirector's (the `Audio` autoload).
+const BUSES := {"audio/master": "Master", "audio/music": "Music", "audio/ambience": "Ambience", "audio/effects": "Effects", "audio/interface": "Interface"}
 const ACTIONS := {"input/undo": &"lantern_undo", "input/redo": &"lantern_redo", "input/fullscreen": &"lantern_fullscreen", "input/diagnostics": &"lantern_diagnostics"}
 
 var file_path := AppPaths.settings_file()
@@ -16,6 +17,7 @@ var load_problem := ""       # plain English, shown once by the app when the fil
 var _values: Dictionary = SettingsSchema.defaults()
 var _dirty := false
 var _save_timer: Timer
+var _last_fullscreen := "borderless"  # which full screen F11 returns to
 
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	add_child(_save_timer)
 	load_from_disk()
 	apply_all()
+	get_tree().root.size_changed.connect(_on_window_resized)
 
 
 func _exit_tree() -> void:
@@ -104,15 +107,39 @@ func load_from_disk() -> Result:
 	return Result.success(_values)
 
 
+## The interface size in use. Automatic picks it from the monitor, then shrinks it to fit a small window
+## (SettingsSchema.fit_ui_scale); a size the player chose is used as it is.
 func effective_ui_scale() -> float:
 	if bool(get_value("display/ui_scale_auto")):
 		var screen := DisplayServer.window_get_current_screen()
-		return SettingsSchema.auto_ui_scale(DisplayServer.screen_get_dpi(screen), DisplayServer.screen_get_size(screen).y)
+		var auto := SettingsSchema.auto_ui_scale(DisplayServer.screen_get_dpi(screen), DisplayServer.screen_get_size(screen).y)
+		var window := get_tree().root.size if is_inside_tree() else Vector2i.ZERO
+		return SettingsSchema.fit_ui_scale(auto, window)
 	return float(get_value("display/ui_scale"))
+
+
+## The window was resized (or moved to another monitor): the automatic size follows it.
+func _on_window_resized() -> void:
+	if not apply_to_engine or not bool(get_value("display/ui_scale_auto")):
+		return
+	var scale := effective_ui_scale()
+	if absf(get_tree().root.content_scale_factor - scale) > 0.001:
+		get_tree().root.content_scale_factor = scale
 
 
 func shortcut_text(action_key: String) -> String:
 	return String(get_value(action_key))
+
+
+## F11: windowed <-> full screen. Coming back from full screen gives a window; going to full screen picks
+## windowed full screen unless the player chose exclusive before.
+func toggle_fullscreen() -> void:
+	var mode := String(get_value("display/window_mode"))
+	if mode == "windowed":
+		set_value("display/window_mode", _last_fullscreen)
+	else:
+		_last_fullscreen = mode
+		set_value("display/window_mode", "windowed")
 
 
 func apply_all() -> void:
@@ -132,30 +159,27 @@ func _apply(key: String) -> void:
 	if not apply_to_engine or not is_inside_tree():
 		return
 	var headless := DisplayServer.get_name() == "headless"
+	# Window mode, resolution and every graphics/* key are applied by GraphicsService (the `Graphics`
+	# autoload), which listens to `changed`, so one place owns the window and the renderer.
 	match key:
 		"display/ui_scale", "display/ui_scale_auto":
 			get_tree().root.content_scale_factor = effective_ui_scale()
-		"display/window_mode":
-			if not headless:
-				match String(get_value(key)):
-					"fullscreen":
-						DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-					"maximized":
-						DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
-					_:
-						DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		"display/vsync":
 			if not headless:
 				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(get_value(key)) else DisplayServer.VSYNC_DISABLED)
 		"display/max_fps":
 			Engine.max_fps = int(get_value(key))
-		"audio/master":
-			_set_volume("Master", float(get_value(key)))
-		"audio/music", "audio/ambience", "audio/effects", "audio/interface":
-			_set_volume(key.get_slice("/", 1).capitalize(), float(get_value(key)))
+		"audio/master", "audio/music", "audio/ambience", "audio/effects", "audio/interface":
+			_set_volume(String(BUSES[key]), float(get_value(key)))
 
 
+## Volumes go through AudioDirector when it's running (it owns the buses and their mix); otherwise
+## straight to AudioServer, creating the bus if needed.
 func _set_volume(bus_name: String, linear: float) -> void:
+	var director := get_node_or_null(^"/root/Audio")
+	if director != null and director.has_method(&"set_bus_volume_linear"):
+		director.call(&"set_bus_volume_linear", bus_name, linear)
+		return
 	var idx := AudioServer.get_bus_index(bus_name)
 	if idx == -1:
 		idx = AudioServer.bus_count

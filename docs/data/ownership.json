@@ -1,0 +1,205 @@
+{
+ "about": "Who may edit what while several helpers work in the same folder. A helper edits only the paths it owns; integration files belong to the orchestrator. Update when a stream starts or ends.",
+ "integration_files_owned_by_orchestrator": [
+  "project.godot",
+  "core/modules.gd",
+  "ui/router.gd",
+  ".gitignore",
+  "docs/MASTER_PLAN.md",
+  "docs/data/*.json (except code_map.json, which is generated)"
+ ],
+ "never_edit": [
+  "tests/framework/** (unless you own Phase 1)",
+  "campaign/** (spoiler-isolated helpers only)",
+  "assets/characters/** (read only)"
+ ],
+ "streams": [
+  {
+   "id": "phase1",
+   "what": "Phase 1 Bedrock + Phase 3 core networking/lobby + declarations (its own session, at the user's request)",
+   "owns": [
+    "core/{app_info,commands,events,state,util,settings,demo}/**",
+    "core/net/**",
+    "core/save/atomic_file.gd",
+    "core/rules/breakdown.gd",
+    "services/**",
+    "ui/**",
+    "tests/framework/**",
+    "tests/unit/test_{store,undo_redo,loopback,settings,services,primitives,invite_code,conventions,app_boot,theme,widgets}.gd",
+    "core/lobby/**",
+    "core/turns/** (or core/declarations/**)",
+    "ui/screens/declarations/**",
+    "core/net/{enet_transport,mux_transport,host_key,net_addresses,port_opener,player_identity}.gd",
+    "ui/widgets/{setup_form,seats_editor}.gd",
+    "tests/unit/test_{online,lobby,table_setup,turns,declarations}*.gd",
+    "tools/dev/net_smoke.ps1",
+    "core/heroes/** (lobby 'Choose your hero' flow only; character data via core/character)",
+    "showcase/**",
+    "ui/screens/{host_setup_screen,join_screen,table_demo}.gd"
+   ],
+   "note": "Owns the table phase (prep/setting the scene/live/paused), seats, roles, X-card, per-player projection, and the whole declaration system (turn steps + Phase 6.5 intent queue). Handed to ui_shell 2026-12-06: ui/screens/lobby_screen.gd (casting board); the lobby model ops stay in core/lobby."
+  },
+  {
+   "id": "vault",
+   "what": "Phase 2 The Vault",
+   "owns": [
+    "core/save/** (new files)",
+    "core/campaign/**",
+    "services/vault_service.gd",
+    "ui/screens/vault/**",
+    "tests/unit/test_{vault,journal,snapshot,migration,bundle,recovery,backup}*.gd",
+    "tests/fixtures/saves/**"
+   ],
+   "status": "done 2026-12-05 23:30: 67 tests + 1000-kill torture pass; Vault autoload registered; net_service hooks + app.gd routes handed to phase1; Host tile to ui_shell. Further Vault changes go through the orchestrator."
+  },
+  {
+   "id": "rules",
+   "what": "Phase 4 The Rules + SRD 5.1 content",
+   "owns": [
+    "core/rules/** (new files)",
+    "core/content/**",
+    "content/**",
+    "ui/screens/compendium/**",
+    "ui/screens/homebrew/**",
+    "tests/unit/test_{rules,formula,content,golden}*.gd"
+   ],
+   "status": "done 2026-12-06 ~00:00: 67 tests; SRD pack 593 entries (spells to 3rd, monsters to CR 10); Content autoload + compendium/homebrew routes integrated. Further rules changes go through the orchestrator."
+  },
+  {
+   "id": "dice",
+   "what": "Phase 6 dice engine, 3D dice, dice customization",
+   "owns": [
+    "core/dice/**",
+    "game/dice/**",
+    "assets/dice/**",
+    "tests/unit/test_dice*.gd"
+   ]
+  },
+  {
+   "id": "world",
+   "what": "Iknoxia streaming 3D world + prop kit",
+   "owns": [
+    "world/**",
+    "tools/world/**",
+    "tests/unit/test_world*.gd",
+    "ui/screens/overland/**",
+    "core/overland/**",
+    "tests/unit/test_overland*.gd"
+   ],
+   "status": "world done 2026-12-06 00:00 (15 tests; 60 fps target met except dense ground forest ~51-58); now building the Overland screen + OverlandModule (shared party travel)."
+  },
+  {
+   "id": "audio",
+   "what": "SFX, ambience, music, audio director",
+   "owns": [
+    "tools/audio/**",
+    "assets/audio/**",
+    "game/audio/**",
+    "tests/unit/test_audio*.gd"
+   ],
+   "status": "done 2026-12-06 ~00:00: 102 sound ids / 209 OGG files / 32.5 MB; Audio autoload registered; buses Music, Ambience, Effects, Interface, Dice; 13 tests pass. Further audio changes go through the orchestrator."
+  },
+  {
+   "id": "net",
+   "what": "Phase 3 extras: router door (UPnP/CGNAT/guide), connection doctor, lossy test bench + soak, chat, presence, leak test",
+   "owns": [
+    "core/net/{router_door,net_doctor,lossy_transport}.gd",
+    "core/net/schemas/**",
+    "core/net/data/**",
+    "core/chat/**",
+    "core/presence/**",
+    "ui/screens/doctor/**",
+    "tests/unit/test_{router_door,doctor,chat,presence,netbench,leak}*.gd"
+   ],
+   "status": "done 2026-12-06 00:10: spoiler leak fixed (6 leak tests), per-viewer projection in core/net/visibility.gd, ambient undo, RouterDoor, Connection Doctor, ChatPanel widget. HMAC handshake deferred (copies in the scratchpad's withdrawn/)."
+  },
+  {
+   "id": "table",
+   "what": "Phase 7 tabletop: maps, tokens, movement, vision, camera",
+   "owns": [
+    "core/table/**",
+    "core/vision/**",
+    "game/table/**",
+    "ui/screens/table/**",
+    "tests/unit/test_{table,map,token,vision,fog,movement,template}*.gd",
+    "game/table/props/**",
+    "game/table/data/**"
+   ],
+   "note": "Also: player blackout fog during prep, and the DM scene builder with a full prop palette (scene format game/table/data/scene.schema.json)."
+  },
+  {
+   "id": "story",
+   "what": "Phase 9 The Storyteller: codex, NPCs, handouts, quests, Tracks, calendar, random tables, session tools, DM command center",
+   "owns": [
+    "core/story/**",
+    "core/tracks/**",
+    "core/calendar/**",
+    "core/random_tables/**",
+    "core/session/**",
+    "content/random_tables/**",
+    "ui/screens/dm/**",
+    "ui/screens/codex/**",
+    "ui/screens/handouts/**",
+    "tests/unit/test_{codex,npc,handout,quest,track,clock,faction,calendar,random_table,session,safety,recap}*.gd"
+   ],
+   "note": "Reads the table phase and X-card from core/lobby (phase1); owns the Tracks engine (core/lobby only holds setup toggles).",
+   "status": "done 2026-12-06 ~00:00: 82 tests; all 9 modules have project(); StoryModules registered; dm/journal/handouts routes integrated."
+  },
+  {
+   "id": "ui_shell",
+   "what": "Main menu, pause menu, table frame, settings + Graphics tab (a separate session the user started)",
+   "owns": [
+    "ui/theme/**",
+    "ui/screens/main_menu.gd",
+    "ui/screens/settings_screen.gd",
+    "core/settings/settings_schema.gd",
+    "services/settings_service.gd",
+    "services/graphics_service.gd",
+    "services/ui_sound_service.gd (thin layer over the Audio director; no own sound assets)",
+    "ui/widgets/pause_menu.gd",
+    "ui/widgets/table_frame*.gd or table_hud*.gd (the frame only; the tool palette belongs to 'table')",
+    "ui/screens/lobby_screen.gd",
+    "ui/widgets/{hero_select,hero_card,cast_chip}.gd",
+    "tests/unit/test_hero_select.gd"
+   ],
+   "note": "Shares ui/theme and settings with phase1 until Phase 1 reports done. Menu entries for new screens are routed through this stream."
+  },
+  {
+   "id": "heroes",
+   "what": "Phase 5 The Heroes: character model, builder, sheets, inventory, 3D appearance",
+   "owns": [
+    "core/character/**",
+    "game/character/**",
+    "ui/screens/sheet/**",
+    "ui/screens/builder/**",
+    "content/characters/**",
+    "tests/unit/test_{character,sheet,builder,inventory,levelup,rest,appearance}*.gd"
+   ],
+   "note": "Owns the one character model. Exposes DM 'catch up' (direct edits with audit + undo) and 'start over' (rebuild, old version restorable) for the lobby's hero picker (phase1, core/heroes)."
+  },
+  {
+   "id": "monsters",
+   "what": "Spoiler-isolated helpers: story monsters, story outline (days/chapters), areas to prepare",
+   "owns": [
+    "campaign/bestiary.json",
+    "campaign/monsters/**",
+    "campaign/story_outline.json",
+    "campaign/areas_todo.json",
+    "campaign/areas/** (later)"
+   ]
+  },
+  {
+   "id": "battle",
+   "what": "Phase 8 The Battle: initiative, turn engine, attacks/damage/resistances, conditions with durations, monster panels, death saves, combat log with rewind, encounter builder",
+   "owns": [
+    "core/combat/**",
+    "core/encounter/**",
+    "ui/screens/combat/**",
+    "game/combat/**",
+    "tests/unit/test_{combat,initiative,attack,damage,death,encounter,monster_panel,concentration}*.gd"
+   ],
+   "note": "Builds on core/rules, core/dice, core/table (tokens) and core/turns without editing them: API changes are requested through the orchestrator. HP has one home: characters (core/character) for PCs, tokens/combatants for monsters; combat issues commands, never keeps a second copy."
+  }
+ ],
+ "testing": "Never run Godot against the shared folder while others work: use tools/dev/mirror_test.sh <name> (a private copy with its own .godot cache)."
+}

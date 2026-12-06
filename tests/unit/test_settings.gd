@@ -32,7 +32,7 @@ func test_every_setting_has_words_for_people() -> void:
 		assert_true(String(e["label"]).length() > 2, "%s has a label" % e["key"])
 		assert_true(e.has("help"), "%s has help (empty is fine)" % e["key"])
 		assert_ok(SettingsSchema.check(String(e["key"]), e["default"]), "%s's default is valid" % e["key"])
-	assert_eq(SettingsSchema.sections(), PackedStringArray(["Display", "Audio", "Controls", "Accessibility"]))
+	assert_eq(SettingsSchema.sections(), PackedStringArray(["Display", "Graphics", "Audio", "Controls", "Accessibility"]))
 
 
 func test_numbers_are_clamped_and_snapped() -> void:
@@ -47,8 +47,23 @@ func test_numbers_are_clamped_and_snapped() -> void:
 func test_choices_accept_json_numbers() -> void:
 	assert_eq(SettingsSchema.check("display/max_fps", 60.0).value, 60, "60.0 from JSON is the option 60")
 	assert_err(SettingsSchema.check("display/max_fps", 61), &"bad_value")
-	assert_eq(SettingsSchema.check("display/window_mode", "fullscreen").value, "fullscreen")
+	assert_eq(SettingsSchema.check("display/window_mode", "exclusive").value, "exclusive")
 	assert_err(SettingsSchema.check("display/window_mode", "tiny"), &"bad_value")
+	assert_eq(SettingsSchema.check("graphics/msaa", 4.0).value, 4)
+	assert_err(SettingsSchema.check("graphics/msaa", 2), &"bad_value", "MSAA offers 8x and 4x only")
+
+
+func test_window_modes_from_older_versions_still_load() -> void:
+	assert_eq(SettingsSchema.check("display/window_mode", "fullscreen").value, "borderless")
+	assert_eq(SettingsSchema.check("display/window_mode", "maximized").value, "windowed")
+
+
+func test_f11_switches_between_a_window_and_the_last_full_screen() -> void:
+	settings.set_value("display/window_mode", "exclusive")
+	settings.toggle_fullscreen()
+	assert_eq(settings.get_value("display/window_mode"), "windowed")
+	settings.toggle_fullscreen()
+	assert_eq(settings.get_value("display/window_mode"), "exclusive", "back to the full screen the player chose")
 
 
 func test_shortcuts_read_like_people_write_them() -> void:
@@ -103,8 +118,8 @@ func test_one_bad_value_doesnt_lose_the_others() -> void:
 	AtomicFile.write_json(path, {"format": 1, "values": {"audio/music": 0.25, "display/window_mode": "huge", "made/up": 1}})
 	assert_ok(settings.load_from_disk())
 	assert_almost(float(settings.get_value("audio/music")), 0.25)
-	assert_eq(settings.get_value("display/window_mode"), "maximized")
-	assert_has(settings.load_problem, "Window")
+	assert_eq(settings.get_value("display/window_mode"), "borderless")
+	assert_has(settings.load_problem, "Display mode")
 
 
 func test_reset_section() -> void:
@@ -124,3 +139,13 @@ func test_automatic_interface_size() -> void:
 	assert_eq(SettingsSchema.auto_ui_scale(144, 2160), 1.5, "4K at 150% Windows scaling")
 	assert_eq(SettingsSchema.auto_ui_scale(192, 2160), 2.0)
 	assert_eq(SettingsSchema.auto_ui_scale(0, 0), 1.0, "unknown screens get 100%")
+
+
+## QA-002: a 4K monitor's 150% in a laptop-sized window pushed buttons off the bottom of the screen.
+func test_the_automatic_size_fits_the_window() -> void:
+	assert_eq(SettingsSchema.fit_ui_scale(1.5, Vector2i(3840, 2160)), 1.5, "full screen on 4K: unchanged")
+	assert_eq(SettingsSchema.fit_ui_scale(1.5, Vector2i(1920, 1080)), 1.5, "a 1080p window still has 1280 × 720 of room")
+	assert_eq(SettingsSchema.fit_ui_scale(1.5, Vector2i(1366, 768)), 1.05, "1366 × 768: shrunk to fit")
+	assert_eq(SettingsSchema.fit_ui_scale(1.0, Vector2i(1024, 600)), 0.8, "smaller than the room: smaller than 100%")
+	assert_eq(SettingsSchema.fit_ui_scale(1.0, Vector2i(400, 300)), 0.75, "never below the smallest size")
+	assert_eq(SettingsSchema.fit_ui_scale(1.25, Vector2i.ZERO), 1.25, "no window yet: unchanged")

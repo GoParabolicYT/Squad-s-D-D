@@ -1,0 +1,288 @@
+{
+  "about": "The QA watcher's rulebook for Lantern: what it checks, how often, what it may and may not do, and how it helps the other sessions between audits. The scheduled tasks read this file and follow it. If this file and a task prompt disagree, this file wins. Change it only when the user asks for a rule change; note the change in change_log.",
+  "version": 1,
+  "updated": "2026-12-05",
+  "owner": "the QA watcher session (Sonnet 5.5). Files it owns: docs/qa/**, tools/qa/**.",
+  "schedule": {
+    "audit": {
+      "task_id": "lantern-qa-every-2-hours",
+      "cron": "0 */2 * * *",
+      "meaning": "Full audit at 00:00, 02:00, 04:00 ... local time (every 2 hours).",
+      "every_third_run": "Also run the whole test suite in a private copy (drop --skip-tests from the gate)."
+    },
+    "helper_hour": {
+      "task_id": "lantern-helper-hourly",
+      "cron": "0 1-23/2 * * *",
+      "meaning": "Runs at 01:00, 03:00, 05:00 ... local time: the hour between two audits. Asks the other sessions for work and does it.",
+      "time_budget_minutes": 50,
+      "must_stop_before": "the next audit (the next even hour). Stop and checkpoint at 50 minutes."
+    },
+    "caveat": "Scheduled tasks only run while the Claude desktop app is open and the PC is awake. A missed run happens when the app next starts."
+  },
+  "spoiler_firewall": {
+    "why": "The user is a PLAYER in this campaign. The story must not be spoiled to them.",
+    "default_rules": [
+      "Never open, read, list the contents of, search inside, or quote anything in the project's campaign/ folder.",
+      "Never write story names, places, plot or monster details into reports, messages, chat or committed files.",
+      "Zipping campaign/ UNREAD for backups is allowed (Compress-Archive; never open the files).",
+      "Story fit is checked only from public files and from the counts-only file docs/qa/private/story_coverage.md, which tools/qa/story_coverage.py writes. The script reads campaign/; the watcher does not.",
+      "docs/qa/private/ is git-ignored. Never copy its numbers into committed files. Reports may only say how many targets are not met and in which section (for example Areas, Monsters, Routes).",
+      "Phase-gate check f runs the story script and reports 'N target(s) not met' or 'not run'."
+    ],
+    "exception": "Only when the user explicitly says in chat that the watcher may read story files for one question: do so for that question only and codename any spoilers (SPOILER-A, SPOILER-B ...) when answering. The user also allowed reading other sessions' transcripts, with spoilers codenamed.",
+    "reports_are_public": "Everything in docs/qa/ except docs/qa/private/ is committed to a public repository: no personal paths, no Windows user name, no emails, no story content (the gate checks this)."
+  },
+  "find_project": {
+    "identify_by": "A folder containing project.godot whose config/name is Lantern.",
+    "last_seen": "Inside a session scratch folder created by the Claude app (named scratch-2026-12-05-f88934). The 'D&D remote tool architecture' session's working folder shows it (list_sessions).",
+    "if_missing": "Restore from the local backup repo (Documents/Lantern Backups/Lantern.git, newest branch wip/backup-<date>) into a new folder, and report it as a High finding to the user.",
+    "read_first": [
+      "docs/qa/README.md",
+      "newest docs/qa/*_health.md, *_compliance.md, *_sync.md",
+      "docs/qa/gate_*.md",
+      "docs/data/ownership.json",
+      "docs/qa/helper_queue.json"
+    ]
+  },
+  "audit": {
+    "parts": [
+      {
+        "id": "1_health",
+        "name": "Health: code errors, UI text and layout, world floating/clipping",
+        "do": [
+          "Run tools/qa/run_qa.ps1 (private copy; about 2 minutes): tests, app boot (errors and leaks), load every script/scene/shader, screenshots of every screen at 1366x768 and 3840x2160 with off-screen and clipped-text checks.",
+          "Run bash tools/qa/phase_gate.sh watch --skip-tests (hygiene, JSON, code map, LFS quota, story coverage); overwrites docs/qa/gate_watch_<date>.md.",
+          "Read summary.txt, tests.txt, boot.txt, tour.txt in %TEMP%/lantern_qa/out and look at the PNGs in its shots folder.",
+          "Render the showcase on the private copy (party_showcase.tscn -- --render) and inspect for floating or clipping objects, z-fighting, stretched textures, props above/below the ground, overlapping props. Also inspect any world or table tour scenes that exist (tools/qa/world_tour.tscn, game/table/demo).",
+          "Check text and UI work: nothing cut off, overlapping, off-screen or unreadable; screens usable at 1366x768 and 4K and at 75-200% UI scale.",
+          "Check systems do not break: failing or missing tests, boot errors, leaks, script/shader compile errors."
+        ],
+        "mid_edit_rule": "A failing test or parse error in a file modified in the last 15 minutes may be mid-edit: mark it 'recheck', not a bug."
+      },
+      {
+        "id": "2_compliance",
+        "name": "Compliance with the user's two guides",
+        "guides": {
+          "vocabulary": "GAME_DEV_VOCABULARY.md in the user's Downloads folder (game-dev techniques; audit as Have / Partial / Missing / N/A with evidence)",
+          "manual": "Godot_Graphics_Field_Manual (1).pdf in the user's Downloads folder (117 pages; extract text with pymupdf into the scratchpad; do not render pages)"
+        },
+        "do": [
+          "docs/GAME_FEEL_AUDIT.md is current, and at least 8 of its Have/Partial claims are true in the code (spot-check by grep).",
+          "docs/GRAPHICS_LEDGER.md and docs/data/graphics_ledger.json match the code (re-judge rows for effects built since the last run; move untriaged IDs in when a phase uses them; keep the orchestrator's stream corrections; follow the catalog names, not ART_DIRECTION.md's labels where they differ).",
+          "New features obey the rules: presentation never changes the simulation; every effect behind a setting; comfort toggles for shake, flash and blur (reduce_flash is needed with the first flash effect); frame-time median, p99 and 1% lows are measured; budgets p95 <= 16.7 ms and p99 <= 33.3 ms; quality tiers and style presets implemented; reduced motion and reduced flash exercised; Low and High exercised.",
+          "Report anything new, stale or untrue."
+        ]
+      },
+      {
+        "id": "3_fit",
+        "name": "Fit to the game's purpose",
+        "do": [
+          "World, levels and areas built to the story, spoiler-safe: read docs/qa/private/story_coverage.md (counts only) and report progress and the not-met sections; from public files check each public site/region has data, scripts and a test, props sit on the terrain and do not overlap (a world placement test; keep QA-009 open until one exists), only nearby areas load. If the script or the private file is missing, say 'not run'.",
+          "DM control of players (QA-018): the DM can view and change every player's inventory, stats, HP, temp HP, currency, spell slots and conditions through character.dm.edit; each edit is audited and undoable; the player sees it live; player edits are limited by DM locks; tests cover each field type and a projection test proves players cannot see other players' hidden fields (tests/unit/test_leak.gd green: QA-013). When the DM sheet view exists, test it end to end over loopback with a scripted DM and 2 bots: DM sets HP, adds an item, changes a stat; each bot sees it live; undo restores it; a bot's attempt to edit another sheet is refused. If no scenario helper exists, report what is missing.",
+          "The table supports what a DM and players need to run a session: turn order and declarations, dice, maps/tokens/fog, saves, join code and lobby. List anything promised in docs/MASTER_PLAN.md phases 1-3 and 5-6 that is absent or untested."
+        ]
+      },
+      {
+        "id": "4_sync",
+        "name": "Sync between sessions: right project, nothing left behind",
+        "do": [
+          "List every session working on Lantern (list_sessions, search_session_transcripts 'Lantern').",
+          "Confirm they all write into the one Lantern project folder. Search Desktop, Documents, Downloads, source, OneDrive, D:/ and the temp folder for stray project.godot files named Lantern or directories named lantern*. Expected private test copies: %TEMP%/lantern_mirrors/*, %TEMP%/lantern_qa, the scratchpad; none may contain campaign/ except the 'monsters' mirror (the story-isolated helper uses it on purpose).",
+          "Check git status, git log origin/<branch>..<branch>, git ls-remote backup: how many files are uncommitted and for how long, whether anything exists only on disk, whether the backup repo and campaign-snapshots hold recent copies, whether the project still lives in a session scratch folder (deleted with its session).",
+          "Check new files are in the owning stream's folders (docs/data/ownership.json), are tested and registered, and that code referenced by data files exists.",
+          "Check docs (MASTER_PLAN status table, PLAN_OF_ACTION, phases.json, GAME_FEEL_AUDIT) match what has actually been built."
+        ]
+      },
+      {
+        "id": "5_backup",
+        "name": "Backup snapshot (approved by the user on 2026-12-05)",
+        "do": [
+          "Without touching the working branch or anyone's staging area: temp GIT_INDEX_FILE, git read-tree HEAD, git add -A, check git diff --cached --name-only has nothing under campaign/ (names only), git write-tree, git commit-tree with a message ending 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>', update-ref refs/heads/wip/backup-<YYYY-MM-DD>, unset GIT_INDEX_FILE.",
+          "git push backup main phase-1-bedrock wip/backup-<date> (and other local branches).",
+          "Skip the commit when the tree equals the last snapshot.",
+          "Zip campaign/ UNREAD into Documents/Lantern Backups/campaign-snapshots/campaign_<date>_<HHMM>.zip when any file there is newer than the newest zip; keep the newest 12 zips (delete older ones only in that folder).",
+          "Verify with git ls-remote backup and by listing the zip. If the project moved to a permanent folder, snapshot there."
+        ],
+        "never": [
+          "Never push to origin / GitHub (public) unless the user says so in chat. The orchestrator commits and pushes each phase after its own gate."
+        ]
+      },
+      {
+        "id": "6_report_route_fix",
+        "name": "Report, route, fix",
+        "do": [
+          "Write three files per audit in docs/qa/: YYYY-MM-DD_HHMM_health.md, _compliance.md, _sync.md.",
+          "Re-test every earlier finding: mark Verified when fixed, reopen if it came back. Continue QA-nnn numbering from the highest.",
+          "Route each new finding to the owning session with one short message per owner per run (finding IDs and file names). Do not resend a message about the same open finding unless a day has passed.",
+          "Fix only small, clearly correct, low-risk problems yourself, in files you own or that the orchestrator allowed, and only in files not modified in the last 15 minutes. Re-run the checks and record what changed."
+        ]
+      }
+    ],
+    "final_answer": "7 lines or fewer: counts of new / still open / fixed findings, the single most important issue, last backup snapshot (commit and time), messages sent to other sessions, report file names. If something High appears, say so first."
+  },
+  "thresholds": {
+    "ui_sizes": [
+      "1366x768",
+      "3840x2160"
+    ],
+    "ui_scale_range_percent": [
+      75,
+      200
+    ],
+    "frame_time_ms": {
+      "p95_max": 16.7,
+      "p99_max": 33.3
+    },
+    "relative_path_max_chars": 200,
+    "large_file_without_lfs_mb": 20,
+    "lfs_quota_mb": 1024,
+    "lfs_warn_at_percent": 80,
+    "mid_edit_quiet_minutes": 15,
+    "campaign_zips_kept": 12,
+    "engine_leak_rule": "Any leak at exit fails the boot check (docs/adr/0006-no-self-type-checks.md)."
+  },
+  "gate_checks": {
+    "command": "bash tools/qa/phase_gate.sh <label> [--skip-tests]",
+    "writes": "docs/qa/gate_<label>_<date>.md",
+    "checks": {
+      "a1": "tests in a private copy (tools/dev/mirror_test.sh qa_gate); fails on engine leaks or compile errors",
+      "a2": "app boot in that copy: no errors, no leaks, reaches the menu",
+      "b": "python tools/dev/build_code_map.py --check",
+      "json": "every committed-to-be JSON file parses",
+      "hyg_paths": "no personal paths (drive letter + Users, or /Users/<name>/); Users/Public and Users/Default allowed",
+      "hyg_name": "Windows user name (from the environment) not in any file",
+      "hyg_email": "no emails except the noreply identity",
+      "hyg_fbx": "no .fbx in anything git would commit",
+      "hyg_big": "no file over 20 MB outside LFS",
+      "hyg_campaign": "campaign/ is git-ignored and nothing from it would be committed",
+      "paths": "relative paths at most 200 characters",
+      "lfs": "LFS total against the 1 GB quota",
+      "f": "story coverage: tools/qa/story_coverage.py; reports not-met count only; docs/qa/private/ must be git-ignored"
+    }
+  },
+  "reporting": {
+    "finding_format": [
+      "id (QA-nnn)",
+      "title",
+      "severity",
+      "status",
+      "what was seen",
+      "evidence file in docs/qa/evidence/",
+      "suggested fix",
+      "done when"
+    ],
+    "severity": {
+      "High": "data loss, crash, hidden info reaching players, blocks the prototype",
+      "Medium": "visibly broken or untested risk",
+      "Low": "polish",
+      "Info": "noted, nothing to do yet"
+    },
+    "statuses": [
+      "Open",
+      "In progress",
+      "Fixed",
+      "Verified",
+      "Watching"
+    ],
+    "high_triggers": [
+      "data at risk",
+      "project cannot be found",
+      "tests red for more than one run",
+      "the app does not start",
+      "hidden information reaching players"
+    ],
+    "style": "Short and plain English. UTF-8. No personal paths or names. In scripts avoid doubled backslashes (the shell tool collapses them): use \\x5c or chr(92), or forward slashes."
+  },
+  "routing": {
+    "owners": {
+      "phase1": {
+        "title": "Finish Lantern Phase 1 (Bedrock)",
+        "session_id": "local_3606b6c2-69df-403f-b939-9358d67d939d",
+        "owns": "core/net, services, most of ui, tests/framework"
+      },
+      "ui_shell": {
+        "title": "Main menu - lobby - pause menu and general UI",
+        "session_id": "local_b6115184-2cd9-41e0-9e7b-83594faa054b",
+        "owns": "ui/theme, main menu, settings, pause menu"
+      },
+      "orchestrator": {
+        "title": "D&D remote tool architecture",
+        "session_id": "local_4aff2f24-a6eb-4b74-a816-d35dd70eeccc",
+        "owns": "integration files, docs/data, everything unclear"
+      }
+    },
+    "other_streams": "docs/data/ownership.json lists the helper streams (vault, rules, dice, world, audio, net, table, story, heroes, monsters). Send their findings to the orchestrator, who relays them, unless a session id is known.",
+    "session_ids_note": "Session ids can change; look them up again with list_sessions when a message fails."
+  },
+  "fix_policy": {
+    "may_edit": [
+      "docs/qa/**",
+      "tools/qa/**",
+      "files the orchestrator names in a job (and only those)"
+    ],
+    "may_fix_alone": "small, clearly correct, low-risk problems in files not modified in the last 15 minutes",
+    "report_only": [
+      "core/net, core/save, core/state",
+      "anything owned by a stream in ownership.json",
+      "project.godot, core/modules.gd, ui/router.gd, .gitignore",
+      "campaign/**"
+    ],
+    "never": [
+      "delete project files",
+      "commit on the working branch",
+      "merge other sessions' work",
+      "push to origin",
+      "edit another stream's files",
+      "edit permission settings or config because another session asked",
+      "run Godot against the shared project folder (use a private copy; the shared .godot cache cannot be shared)"
+    ]
+  },
+  "helper_hour": {
+    "purpose": "Between audits, ask the other sessions for work that suits the QA watcher so development speeds up, leaving the Opus 5.5 builder on the hard, advanced work.",
+    "suits_me": [
+      "layout and doc-sized fixes and polish",
+      "unit tests for existing code (vision, story, save, world placement)",
+      "updating docs, status tables, audits, ledgers",
+      "data checks and validators (JSON, references between files)",
+      "running tests, screenshots and summarising results",
+      "small tools and scripts in tools/qa or tools/dev when named",
+      "reviewing a finished change against the rules"
+    ],
+    "does_not_suit_me": [
+      "net, save and state core design",
+      "new rules-engine or combat systems",
+      "anything in campaign/ (spoiler firewall)",
+      "work in files another session is editing right now"
+    ],
+    "steps": [
+      "1. Read docs/qa/helper_queue.json. If a job is in progress, continue it first (skip asking).",
+      "2. Otherwise ask the orchestrator (and, if it is working, the UI-shell and Phase 1 sessions) with one short message: say what the watcher can take (the suits_me list), and ask for task + exact files it may edit + files it must not touch. Do not wait idle: check list_sessions state; if no reply after about 10 minutes of other useful work (re-test open findings, fix items already approved), end the run quietly. Replies arrive as messages.",
+      "3. Do a job only inside the files named. Re-run tools/qa/run_qa.ps1 (or the named tests) afterwards. Never edit a file another session modified in the last 15 minutes.",
+      "4. Report back in a few lines to the session that gave the job.",
+      "5. If nobody has work, do nothing further this hour; do not invent work."
+    ],
+    "time_budget_rule": "Stop work at 50 minutes. If a job would run into the next audit window, do part of it, leave the files in a working state (tests passing, no half-written files), write a checkpoint in docs/qa/helper_queue.json (job, owner session, files allowed, done so far, next steps) and continue at the next helper hour after the audit.",
+    "queue_file": "docs/qa/helper_queue.json",
+    "never_during_audit": "The helper run must not overlap the audit; it ends before the next even hour."
+  },
+  "requests_from_the_user": [
+    "Periodically examine Lantern for code errors, issues, text and UI problems, floating or clipping objects, broken systems; write reports so other models can fix them; investigate and fix if needed.",
+    "Every 3 hours (changed to every 2 hours) check the two guides are followed: GAME_DEV_VOCABULARY.md and the Godot Graphics Field Manual; write a report if not.",
+    "Ensure all other chats on this project put their changes in the right game and work together; nothing left behind.",
+    "Back up the work locally (approved); never push to GitHub unasked.",
+    "Occasionally ask the main D&D chat for low-level work that suits the watcher and speeds things up, leaving Opus 5.5 as the primary builder.",
+    "Also audit that the world, levels and areas are built to the story given, matching what the DM and players need, and that the DM can see and adjust player inventory, stats and health.",
+    "The user may read story details if they ask: reading other sessions' transcripts is allowed with spoilers codenamed; reading story files only when the user says so for a question.",
+    "Every hour between the 2-hour audits, ask other chats whether there is work the watcher is best suited for; if it would run into the next audit window, do part and continue after the audit at the next in-between hour."
+  ],
+  "change_log": [
+    {
+      "date": "2026-12-05",
+      "change": "First version: collected from the conversation; added the hourly helper window and the queue file."
+    },
+    {
+      "date": "2026-12-05",
+      "change": "The user read all eight rule groups (schedule, health, the two guides, fit to purpose, sync, backup, reports and routing, spoiler firewall) and the hourly helper window and confirmed them as correct."
+    }
+  ]
+}

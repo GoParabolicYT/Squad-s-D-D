@@ -20,8 +20,13 @@ boot_splash/bg_color=Color(0.055, 0.05, 0.07, 1)
 Log="*res://services/log_service.gd"
 Bus="*res://services/bus.gd"
 Settings="*res://services/settings_service.gd"
+Audio="*res://game/audio/audio_director.gd"
 Store="*res://services/store_service.gd"
+Vault="*res://services/vault_service.gd"
+Content="*res://services/content_service.gd"
 Net="*res://services/net_service.gd"
+Graphics="*res://services/graphics_service.gd"
+UiFeedback="*res://ui/theme/ui_feedback.gd"
 
 [debug]
 

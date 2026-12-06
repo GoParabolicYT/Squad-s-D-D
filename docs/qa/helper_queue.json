@@ -1,0 +1,20 @@
+{
+  "about": "State of the QA watcher's side jobs for the other sessions (see docs/qa/audit_rules.json, helper_hour). Updated by the watcher at the end of every helper run.",
+  "current": null,
+  "checkpoint_format": {
+    "job": "short title",
+    "given_by": "session id and title",
+    "files_allowed": ["exact paths or globs"],
+    "files_forbidden": ["exact paths or globs"],
+    "done_so_far": "what is finished and working",
+    "next_steps": ["what to do at the next helper hour"],
+    "state": "tests passing and no half-written files before stopping"
+  },
+  "asked": [
+    {"date": "2026-12-05", "to": "orchestrator", "result": "gave two jobs: phase gate script and graphics ledger; QA routing"}
+  ],
+  "done": [
+    {"date": "2026-12-05", "job": "tools/qa/phase_gate.sh (+ story coverage check)", "given_by": "orchestrator"},
+    {"date": "2026-12-05", "job": "docs/GRAPHICS_LEDGER.md + docs/data/graphics_ledger.json, with the orchestrator's plan corrections", "given_by": "orchestrator"}
+  ]
+}

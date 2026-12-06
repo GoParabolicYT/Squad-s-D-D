@@ -45,3 +45,14 @@ Patterns can't be listed exhaustively, so `tools/test.ps1` now:
 - fails if that boot logs any error.
 
 The regex test stays as the fast, specific check. The leak gate is the safety net.
+
+## Second follow-up (2026-12-06): the static-factory form, found by bisecting the boot
+Once several streams' modules and screens were compiled together, the app leaked at exit again: about 40 scripts, among them `result.gd`, `command.gd`, `state_store.gd`, the table and story modules, `table_setup.gd` and `hero_sheet.gd`. It happened even with zero tests run.
+
+How it was bisected:
+- **Autoloads were ruled out.** An empty main scene with the same autoloads exits clean.
+- **The trigger was in the routes.** `app.gd` with only the menu route exits clean. Adding the table, lobby *or* settings route leaks.
+- **The common factor** of those three screens was `ConfirmDialog.ask()`: a static function in `confirm_dialog.gd` that builds its own class, while `ConfirmDialog` extends another script class (`Modal`). That's the same shape as the `PlaceholderScreen.make()` case above (`extends Screen`).
+- **Static self-factories in scripts that extend a built-in class are unaffected.** `Result.success()` and `Command.create()` are examples.
+
+Fix: the factory moved to its own helper, `Confirm.ask()` in `ui/widgets/confirm.gd`. `tests/unit/test_conventions.gd` now flags any script that extends a script class and constructs itself inside a static function.

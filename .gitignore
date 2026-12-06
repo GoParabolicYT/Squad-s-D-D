@@ -31,3 +31,12 @@ assets/characters/*/*_rm.png.import
 *_8k.glb.import
 *_8k.glb.preview.jpg*
 assets/characters/*/*_8k_*
+
+# The DM's full world data (places the party hasn't found yet). Never in git: this repo is public.
+campaign/
+
+# Counts-only reports built from campaign/ (kept off GitHub)
+docs/qa/private/
+
+# The DM's original map art: the tools build the game's atlas from it. Backed up locally with campaign/, never public.
+world/reference/

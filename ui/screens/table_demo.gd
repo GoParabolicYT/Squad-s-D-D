@@ -27,6 +27,18 @@ var code_label: Label
 var invite: InviteCode = null
 var test_seat: ClientSession = null
 
+var phase_label: Label
+var turn_slot: VBoxContainer
+var demo_note: Label
+var counter_panel: Control
+var scene_veil: PanelContainer
+var scene_text: Label
+var scene_button: Button
+var invite_panel: Control
+var test_area: Control
+## True when this table is a real hosted or joined one (Net), false for the demo table on this PC alone.
+var online := false
+
 var _waiting_for := 0.0
 var _leaving := false
 
@@ -34,9 +46,17 @@ var _leaving := false
 func _init() -> void:
 	super()
 	var column := layout_with_bar("Your table", "Main menu")
+	phase_label = label("", &"H3")
+	phase_label.visible = false
+	bar_row.add_child(phase_label)
 	sending = label("Sending…", &"Muted")
 	sending.visible = false
 	bar_row.add_child(sending)
+	scene_button = button("Set the scene", &"", _toggle_scene)
+	scene_button.name = "SetScene"
+	scene_button.tooltip_text = "Hide the table from players while you build the next area. They can still talk and check their sheets."
+	scene_button.visible = false
+	bar_row.add_child(scene_button)
 	undo_button = button("Undo", &"", _undo)
 	undo_button.name = "Undo"
 	bar_row.add_child(undo_button)
@@ -62,8 +82,22 @@ func _init() -> void:
 	right.add_theme_constant_override("separation", UiTokens.SPACE_5)
 	cols.add_child(right)
 
-	left.add_child(panel_of(_counter_card()))
-	left.add_child(panel_of(_invite_card()))
+	counter_panel = panel_of(_counter_card())
+	left.add_child(counter_panel)
+	invite_panel = panel_of(_invite_card())
+	left.add_child(invite_panel)
+	# While the DM sets the scene, players see this instead of the map; they can still use the side panels.
+	scene_veil = PanelContainer.new()
+	scene_veil.theme_type_variation = &"Sunken"
+	scene_veil.visible = false
+	scene_text = label("", &"H2", true)
+	scene_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	scene_veil.add_child(scene_text)
+	left.add_child(scene_veil)
+	left.move_child(scene_veil, 0)
+	turn_slot = card("")
+	panel_of(turn_slot).visible = false
+	right.add_child(panel_of(turn_slot))
 	right.add_child(panel_of(_people_card()))
 	var hist := _history_card()
 	panel_of(hist).size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -118,7 +152,8 @@ func _invite_card() -> VBoxContainer:
 	row.add_child(button("Copy code", &"PrimaryButton", copy_code))
 	row.add_child(button("Copy invite", &"", copy_invite))
 	row.add_child(button("New code", &"FlatButton", new_code))
-	c.add_child(label("Preview: friends can join from Phase 3. This build makes the code from this PC's home-network address; Phase 3 uses the public one your router reports.", &"Caption", true))
+	demo_note = label("This demo table is only on this PC. To play with friends, go back and choose Host a game.", &"Caption", true)
+	c.add_child(demo_note)
 	return c
 
 
@@ -126,14 +161,16 @@ func _people_card() -> VBoxContainer:
 	var c := card("At the table")
 	people = VBoxContainer.new()
 	c.add_child(people)
+	test_area = VBoxContainer.new()
+	c.add_child(test_area)
 	test_toggle = CheckButton.new()
 	test_toggle.name = "TestPlayer"
 	test_toggle.text = "Add a test player (Avander) to see a player's view"
 	test_toggle.toggled.connect(set_test_player)
-	c.add_child(test_toggle)
+	test_area.add_child(test_toggle)
 	test_panel = VBoxContainer.new()
 	test_panel.visible = false
-	c.add_child(test_panel)
+	test_area.add_child(test_panel)
 	test_view = label("", &"")
 	test_panel.add_child(test_view)
 	var row := HBoxContainer.new()
@@ -168,8 +205,24 @@ func on_enter() -> void:
 	Store.refused.connect(_on_refused)
 	Net.player_joined.connect(_on_player_joined)
 	Net.player_left.connect(_on_player_left)
-	Store.open(Net.host_local("DM"))
-	new_code(false)
+	Net.lobby_changed.connect(_on_lobby)
+	online = Net.is_at_table()
+	if online:
+		invite_panel.visible = Net.is_online_host()
+		demo_note.visible = false
+		test_area.visible = Net.is_online_host()
+		_set_title("%s · Session %d" % [_setup().get("table/campaign_name", "Your table"), int(_setup().get("table/session_number", 1))])
+		if Net.invite != null:
+			invite = Net.invite
+			code_label.text = invite.text()
+		if Net.seat != null:
+			panel_of(turn_slot).visible = true
+			turn_slot.add_child(TurnQueue.new(Net.seat) if Net.seat.is_dm() else TurnPlanner.new(Net.seat))
+			scene_button.visible = Net.seat.is_dm()
+			_on_lobby(Net.seat.lobby)
+	else:
+		Store.open(Net.host_local("DM"))
+		new_code(false)
 	refresh_all()
 
 
@@ -181,14 +234,29 @@ func on_exit() -> void:
 	Store.refused.disconnect(_on_refused)
 	Net.player_joined.disconnect(_on_player_joined)
 	Net.player_left.disconnect(_on_player_left)
-	Store.close()
-	Net.stop()
+	Net.lobby_changed.disconnect(_on_lobby)
+	if not online:
+		Store.close()
+		Net.stop()
 
 
 func handle_back() -> bool:
 	if _leaving:
 		return false
-	var d := ConfirmDialog.ask("Leave the table?", "Everyone at the table will be disconnected. This demo table isn't saved: saving arrives in Phase 2.", "Leave", true, "Stay")
+	if online:
+		if not Net.is_at_table():
+			return false
+		if Net.seat != null and Net.seat.is_dm():
+			var back := Confirm.ask("Back to the lobby?", "Everyone goes back to the lobby with you. The table stays as it is.", "Back to the lobby", false, "Stay")
+			back.confirmed.connect(func() -> void: Net.seat.lobby_request("back_to_lobby"))
+		else:
+			var leave := Confirm.ask("Leave the table?", "You can come back any time with the same code: your seat is kept.", "Leave", true, "Stay")
+			leave.confirmed.connect(func() -> void:
+				_leaving = true
+				Net.leave()
+				Bus.home())
+		return true
+	var d := Confirm.ask("Leave the table?", "Everyone at the table will be disconnected. This demo table isn't saved: saving arrives in Phase 2.", "Leave", true, "Stay")
 	d.confirmed.connect(func() -> void:
 		_leaving = true
 		Bus.back())
@@ -260,7 +328,65 @@ func copy_invite() -> void:
 	Bus.toast("Invite copied: install steps and the code, ready to paste into Discord.", Bus.SUCCESS)
 
 
+## Follows the session: a break shows in the bar, and "back to the lobby" takes everyone there.
+func _on_lobby(v: Dictionary) -> void:
+	var phase := String(v.get("phase", "lobby"))
+	phase_label.visible = phase == "break"
+	if phase == "break":
+		var left_min := maxi(0, int(ceil((int(v.get("break_until_ms", 0)) - Time.get_unix_time_from_system() * 1000.0) / 60000.0)))
+		phase_label.text = "Break · back in %d min" % left_min
+	var prep := phase == "prep"
+	var dm := Net.seat != null and Net.seat.is_dm()
+	scene_veil.visible = prep
+	counter_panel.visible = not prep or dm  # players don't see the table while the DM builds it
+	if prep:
+		var note := String(v.get("scene_note", ""))
+		scene_text.text = ("You're setting the scene. Players see this message until you press Reveal." if Net.seat != null and Net.seat.is_dm() else "The DM is setting the scene…") + ("
+" + note if not note.is_empty() else "")
+	if scene_button != null:
+		scene_button.text = "Reveal the scene" if prep else "Set the scene"
+	if online:
+		_refresh_people()
+	if phase == "lobby" and online and not _leaving and is_visible_in_tree():
+		_leaving = true
+		Bus.back()
+
+
+func _toggle_scene() -> void:
+	if Net.seat == null:
+		return
+	if String(Net.seat.lobby.get("phase", "")) == "prep":
+		Net.seat.lobby_request("reveal_scene")
+		return
+	var m := Modal.new()
+	m.set_title("Set the scene")
+	m.set_message("Players see a waiting message instead of the table until you press Reveal. They can still talk, read their sheets and sort their inventory.")
+	var note := LineEdit.new()
+	note.placeholder_text = "Optional note for the players, e.g. \"Two minutes: building the harbour\""
+	note.max_length = 140
+	m.body.add_child(note)
+	var go := m.add_button("Hide the table", true, &"PrimaryButton", true)
+	m.add_button("Cancel", false)
+	go.pressed.connect(func() -> void: Net.seat.lobby_request("set_scene", {"note": note.text}))
+	m.open()
+
+
+func _setup() -> Dictionary:
+	return (Net.seat.lobby.get("setup", {}) as Dictionary) if Net.seat != null else {}
+
+
+func _set_title(text: String) -> void:
+	(bar_row.get_child(1) as Label).text = text
+
+
 func new_code(announce: bool = true) -> void:
+	if online:
+		Net.new_code()
+		invite = Net.invite
+		code_label.text = invite.text()
+		if announce:
+			Bus.toast("New join code made. The old one won't work for newcomers any more.", Bus.SUCCESS)
+		return
 	var r := InviteCode.create(_local_address())
 	if not r.ok:
 		Bus.toast(r.message, Bus.ERROR)
@@ -412,6 +538,11 @@ func _refresh_history() -> void:
 func _refresh_people() -> void:
 	for child in people.get_children():
 		child.queue_free()
+	if online and Net.seat != null:
+		for p: Variant in Net.seat.lobby.get("people", []):
+			var who := p as Dictionary
+			people.add_child(label("%s  ·  %s%s" % [String(who.get("name", "?")), TableLobby.role_name(who.get("role", "")), "  ·  away" if String(who.get("status", "")) == "away" else ""]))
+		return
 	if not Net.is_hosting():
 		return
 	for p in Net.host.people():
@@ -429,6 +560,10 @@ func _refresh_test_view() -> void:
 func _name_of(actor: String) -> String:
 	if actor == HostSession.DM_ACTOR:
 		return "DM"
+	if Net.seat != null:
+		for p: Variant in Net.seat.lobby.get("people", []):
+			if String((p as Dictionary).get("actor", "")) == actor:
+				return String((p as Dictionary).get("name", actor))
 	if Net.is_hosting():
 		for p in Net.host.people():
 			if String(p.get("actor", "")) == actor:

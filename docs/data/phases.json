@@ -1,0 +1,954 @@
+{
+ "about": "Phase tracker. Source of truth for status; MASTER_PLAN.md holds the prose. Update a step's status as it lands (todo / building / done / deferred) and fill each phase's gate when it passes.",
+ "deadline": {
+  "prototype": "2026-12-06T15:00 local",
+  "note": "prototype_cut is what must work by the deadline; the rest of each phase continues after, in order"
+ },
+ "status_values": [
+  "todo",
+  "building",
+  "finishing",
+  "done",
+  "deferred"
+ ],
+ "phases": [
+  {
+   "phase": 0,
+   "name": "Pre-production",
+   "title": "Pre-production",
+   "goal": "decide what we're building and prove the look before writing the app.",
+   "status": "done",
+   "branch": "main",
+   "prototype_cut": [],
+   "steps": [],
+   "ships": "",
+   "done_when": "",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 1,
+   "name": "Bedrock",
+   "title": "Bedrock: project, architecture, core loop",
+   "goal": "an empty but correct skeleton where every later feature already has a place to go.",
+   "status": "finishing",
+   "branch": "phase-1-bedrock",
+   "prototype_cut": [],
+   "steps": [
+    {
+     "id": "1.1",
+     "title": "Create the Godot 4.7.2 project",
+     "status": "todo"
+    },
+    {
+     "id": "1.2",
+     "title": "Git repo, `.gitignore`, `.gitattributes` (LFS for models and audio), branch-per-phase convention, `docs/adr/` for decisi",
+     "status": "todo"
+    },
+    {
+     "id": "1.3",
+     "title": "Coding standards",
+     "status": "todo"
+    },
+    {
+     "id": "1.4",
+     "title": "Test harness",
+     "status": "todo"
+    },
+    {
+     "id": "1.5",
+     "title": "Core primitives",
+     "status": "todo"
+    },
+    {
+     "id": "1.6",
+     "title": "Command/Event framework",
+     "status": "todo"
+    },
+    {
+     "id": "1.7",
+     "title": "Undo/redo through compensating events, with an undo stack per actor",
+     "status": "todo"
+    },
+    {
+     "id": "1.8",
+     "title": "Loopback transport, so the DM's UI runs through the networked path from day one",
+     "status": "todo"
+    },
+    {
+     "id": "1.9",
+     "title": "Logging & diagnostics",
+     "status": "todo"
+    },
+    {
+     "id": "1.10",
+     "title": "Settings service (graphics, audio, controls, accessibility) that applies changes live and has a reset",
+     "status": "todo"
+    },
+    {
+     "id": "1.11",
+     "title": "UI foundation",
+     "status": "todo"
+    },
+    {
+     "id": "1.12",
+     "title": "App shell",
+     "status": "todo"
+    }
+   ],
+   "ships": "the app launches to a polished main menu. A demo \"counter\" command runs Command → Event → Reducer → UI, with undo and redo.",
+   "done_when": "all tests pass headless; a cold start takes under 3 s; there are zero untyped-code warnings.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 2,
+   "name": "The Vault",
+   "title": "The Vault: saves, data integrity, content packs *top priority*",
+   "goal": "make data loss structurally impossible, and make old saves load forever.",
+   "status": "finishing",
+   "branch": "phase-2",
+   "prototype_cut": [
+    "journal + hash chain",
+    "snapshots",
+    "crash recovery",
+    "rolling backups",
+    "checkpoints",
+    "Campaigns screen",
+    "basic Time Machine",
+    "export/import bundles"
+   ],
+   "steps": [
+    {
+     "id": "2.1",
+     "title": "Campaign folder spec + manifest + a `schema_version` in every file",
+     "status": "todo"
+    },
+    {
+     "id": "2.2",
+     "title": "Atomic writer",
+     "status": "todo"
+    },
+    {
+     "id": "2.3",
+     "title": "Journal",
+     "status": "todo"
+    },
+    {
+     "id": "2.4",
+     "title": "Snapshots",
+     "status": "todo"
+    },
+    {
+     "id": "2.5",
+     "title": "The journal is the autosave",
+     "status": "todo"
+    },
+    {
+     "id": "2.6",
+     "title": "Recovery",
+     "status": "todo"
+    },
+    {
+     "id": "2.7",
+     "title": "Rolling backups",
+     "status": "todo"
+    },
+    {
+     "id": "2.8",
+     "title": "Migrations",
+     "status": "todo"
+    },
+    {
+     "id": "2.9",
+     "title": "Time Machine UI: a timeline of sessions, checkpoints and key events",
+     "status": "todo"
+    },
+    {
+     "id": "2.10",
+     "title": "Campaign bundles",
+     "status": "todo"
+    },
+    {
+     "id": "2.11",
+     "title": "Character portability",
+     "status": "todo"
+    },
+    {
+     "id": "2.12",
+     "title": "Content packs",
+     "status": "todo"
+    },
+    {
+     "id": "2.13",
+     "title": "Torture tests",
+     "status": "todo"
+    }
+   ],
+   "ships": "create and open campaigns that are always saved, the Time Machine, export/import.",
+   "done_when": "killing the app at any random moment and reopening it loses zero confirmed actions, and every past save version loads.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   },
+   "note": "Built by the vault helper (67 tests, torture 1000 kills, 200k-event journal opens in 39 ms). Waiting on Phase 1 hooks (net_service attach, app.gd routes), then the gate. Not built yet: content packs (2.12); character reconcile not wired to joining; fsync on power loss; LOCK heartbeat."
+  },
+  {
+   "phase": 3,
+   "name": "The Table",
+   "title": "The Table: networking, lobby, roles, spoiler firewall",
+   "goal": "the DM clicks Host on their own PC, friends paste the DM's invite code, and everyone's in. No outside server is involved at any point ([ADR 0007](adr/0007-self-hosted-no-third-party.md)).",
+   "status": "building",
+   "branch": "phase-3",
+   "prototype_cut": [
+    "host + join over the internet (UPnP + manual guide)",
+    "lobby",
+    "chat with rolls",
+    "presence",
+    "roles",
+    "visibility filtering of hidden tokens and DM notes",
+    "reconnect"
+   ],
+   "steps": [
+    {
+     "id": "3.1",
+     "title": "`Transport` interface + implementations",
+     "status": "todo"
+    },
+    {
+     "id": "3.2",
+     "title": "Opening the door, automatically and locally",
+     "status": "todo"
+    },
+    {
+     "id": "3.3",
+     "title": "Protocol",
+     "status": "todo"
+    },
+    {
+     "id": "3.4",
+     "title": "Network safety",
+     "status": "todo"
+    },
+    {
+     "id": "3.5",
+     "title": "Join by code, the whole flow (the user's brief",
+     "status": "todo"
+    },
+    {
+     "id": "3.6",
+     "title": "Roles",
+     "status": "todo"
+    },
+    {
+     "id": "3.7",
+     "title": "Visibility projection (the spoiler firewall, §4.5) + the automated leak test",
+     "status": "todo"
+    },
+    {
+     "id": "3.8",
+     "title": "Late join & reconnect",
+     "status": "todo"
+    },
+    {
+     "id": "3.9",
+     "title": "Asset streaming",
+     "status": "todo"
+    },
+    {
+     "id": "3.10",
+     "title": "Chat",
+     "status": "todo"
+    },
+    {
+     "id": "3.11",
+     "title": "Presence",
+     "status": "todo"
+    },
+    {
+     "id": "3.12",
+     "title": "Connection doctor",
+     "status": "todo"
+    },
+    {
+     "id": "3.13",
+     "title": "Absent players",
+     "status": "todo"
+    },
+    {
+     "id": "3.14",
+     "title": "Network test bench",
+     "status": "todo"
+    }
+   ],
+   "ships": "a working multiplayer lobby, chat and presence on top of the Phase 2 campaign.",
+   "done_when": "the DM + 5 remote friends join within 60 s, with no router changes on a UPnP router; a player's cable can be pulled and reconnected without disruption; the leak test finds zero hidden IDs; a packet capture shows no traffic to anything except the DM's PC and the DM's router.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 4,
+   "name": "The Rules",
+   "title": "The Rules: 5e engine, compendium, homebrew",
+   "goal": "all of 5e as data. The engine computes it and explains it, and the DM can override it.",
+   "status": "finishing",
+   "branch": "phase-4",
+   "prototype_cut": [
+    "rules engine (formulas, modifiers, conditions, derived stats)",
+    "SRD 5.1 core data",
+    "compendium"
+   ],
+   "steps": [
+    {
+     "id": "4.1",
+     "title": "Ruleset model",
+     "status": "todo"
+    },
+    {
+     "id": "4.2",
+     "title": "Content schemas",
+     "status": "todo"
+    },
+    {
+     "id": "4.3",
+     "title": "SRD importer (`tools/`)",
+     "status": "todo"
+    },
+    {
+     "id": "4.4",
+     "title": "Formula engine",
+     "status": "todo"
+    },
+    {
+     "id": "4.5",
+     "title": "Effect & modifier pipeline, the heart of the engine",
+     "status": "todo"
+    },
+    {
+     "id": "4.6",
+     "title": "Conditions engine",
+     "status": "todo"
+    },
+    {
+     "id": "4.7",
+     "title": "Action model",
+     "status": "todo"
+    },
+    {
+     "id": "4.8",
+     "title": "Automation levels, set per category (attacks, damage, saves, conditions, resources, movement)",
+     "status": "todo"
+    },
+    {
+     "id": "4.9",
+     "title": "Compendium browser",
+     "status": "todo"
+    },
+    {
+     "id": "4.10",
+     "title": "Homebrew editor",
+     "status": "todo"
+    },
+    {
+     "id": "4.11",
+     "title": "Golden tests",
+     "status": "todo"
+    }
+   ],
+   "ships": "compendium + homebrew editor + a rules engine that computes any SRD build.",
+   "done_when": "every golden test passes on both rulesets, and a homebrew species, spell and item can each be created in under 5 minutes and behave mechanically.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   },
+   "note": "Built (67 tests, SRD 593 entries). Integrated: Content autoload, compendium + homebrew routes. Gaps: spells above 3rd, monsters above CR 10, third-caster data, weapon mastery; homebrew forms for spells/monsters/items only."
+  },
+  {
+   "phase": 5,
+   "name": "The Heroes",
+   "title": "The Heroes: sheets, builder, progression, 3D appearance",
+   "goal": "every player builds their real character in under 15 minutes, and the sheet is the best thing on their screen.",
+   "status": "building",
+   "branch": "phase-5",
+   "prototype_cut": [
+    "the four party characters playable on full sheets",
+    "builder for new characters",
+    "3D models linked"
+   ],
+   "steps": [
+    {
+     "id": "5.1",
+     "title": "Builder wizard with Quick and Guided modes",
+     "status": "todo"
+    },
+    {
+     "id": "5.2",
+     "title": "Sheet tabs",
+     "status": "todo"
+    },
+    {
+     "id": "5.3",
+     "title": "Everything is a button",
+     "status": "todo"
+    },
+    {
+     "id": "5.4",
+     "title": "HP tools",
+     "status": "todo"
+    },
+    {
+     "id": "5.5",
+     "title": "Resources",
+     "status": "todo"
+    },
+    {
+     "id": "5.6",
+     "title": "Spellcasting",
+     "status": "todo"
+    },
+    {
+     "id": "5.7",
+     "title": "Inventory",
+     "status": "todo"
+    },
+    {
+     "id": "5.8",
+     "title": "Level-up wizard that shows exactly what's new",
+     "status": "todo"
+    },
+    {
+     "id": "5.9",
+     "title": "Rest flows",
+     "status": "todo"
+    },
+    {
+     "id": "5.10",
+     "title": "Bio & roleplay",
+     "status": "todo"
+    },
+    {
+     "id": "5.11",
+     "title": "3D appearance",
+     "status": "todo"
+    },
+    {
+     "id": "5.12",
+     "title": "Sheet permissions",
+     "status": "todo"
+    },
+    {
+     "id": "5.13",
+     "title": "Character import/export (Lantern JSON) + a print-friendly sheet view",
+     "status": "todo"
+    }
+   ],
+   "ships": "character creation, sheets, levelling, rests and 3D looks.",
+   "done_when": "each player in your group builds their actual campaign character with the guided builder, and the DM confirms every number.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 6,
+   "name": "Dice & Declarations",
+   "title": "Dice & Declarations: the core loop *first real-session milestone*",
+   "goal": "the core of the brief: \"explain what you're going to do before you do it, and the DM requires the rolls.\"",
+   "status": "building",
+   "branch": "phase-6",
+   "prototype_cut": [
+    "Declare -> Rule -> Roll -> Resolve loop",
+    "3D dice with deep customization (Dice Workshop, presets, share codes, per-die overrides)",
+    "roll requests + secret rolls",
+    "roll log"
+   ],
+   "steps": [
+    {
+     "id": "6.1",
+     "title": "Dice notation",
+     "status": "todo"
+    },
+    {
+     "id": "6.2",
+     "title": "Host-side RNG from cryptographic random bytes",
+     "status": "todo"
+    },
+    {
+     "id": "6.3",
+     "title": "3D physics dice",
+     "status": "todo"
+    },
+    {
+     "id": "6.4",
+     "title": "Roll context",
+     "status": "todo"
+    },
+    {
+     "id": "6.5",
+     "title": "THE DECLARATION SYSTEM",
+     "status": "todo"
+    },
+    {
+     "id": "6.6",
+     "title": "DM-initiated rolls",
+     "status": "todo"
+    },
+    {
+     "id": "6.7",
+     "title": "Reaction prompts",
+     "status": "todo"
+    },
+    {
+     "id": "6.8",
+     "title": "Roll log",
+     "status": "todo"
+    },
+    {
+     "id": "6.9",
+     "title": "DM transparency setting",
+     "status": "todo"
+    }
+   ],
+   "ships": "the full Declare → Rule → Roll → Resolve loop, 3D dice and the roll log. Together with Phases 1–5, your group can now run a real theater-of-the-mind session in the app. That's the first real-world test: play a session, gather feedback, adjust.",
+   "done_when": "a complete non-combat scene runs entirely on declarations and roll requests, and nobody types a number by hand.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 7,
+   "name": "The World",
+   "title": "The World: 3D tabletop, maps, vision, the HD look",
+   "goal": "the 2D + 3D + HD combination, with scenes that look beautiful, build quickly and run fast.",
+   "status": "building",
+   "branch": "phase-7",
+   "prototype_cut": [
+    "battlemap import with grid",
+    "3D tokens with drag-to-move, distance, snapping",
+    "walls + basic fog/vision",
+    "ruler + templates",
+    "camera modes, pings",
+    "the HD look",
+    "overland world map"
+   ],
+   "steps": [
+    {
+     "id": "7.1",
+     "title": "Scene model",
+     "status": "todo"
+    },
+    {
+     "id": "7.2",
+     "title": "Three ways to build a map",
+     "status": "todo"
+    },
+    {
+     "id": "7.3",
+     "title": "Grid",
+     "status": "todo"
+    },
+    {
+     "id": "7.4",
+     "title": "Walls & doors as gameplay data",
+     "status": "todo"
+    },
+    {
+     "id": "7.5",
+     "title": "Vision & fog of war",
+     "status": "todo"
+    },
+    {
+     "id": "7.6",
+     "title": "Tokens",
+     "status": "todo"
+    },
+    {
+     "id": "7.7",
+     "title": "Animation system",
+     "status": "todo"
+    },
+    {
+     "id": "7.8",
+     "title": "Movement",
+     "status": "todo"
+    },
+    {
+     "id": "7.9",
+     "title": "Measuring & templates",
+     "status": "todo"
+    },
+    {
+     "id": "7.10",
+     "title": "Camera",
+     "status": "todo"
+    },
+    {
+     "id": "7.11",
+     "title": "Pings (Alt+click), drawings (temporary or permanent, per DM rule), markers, sticky notes",
+     "status": "todo"
+    },
+    {
+     "id": "7.12",
+     "title": "Environment",
+     "status": "todo"
+    },
+    {
+     "id": "7.13",
+     "title": "The HD diorama stack",
+     "status": "todo"
+    },
+    {
+     "id": "7.14",
+     "title": "Performance tiers",
+     "status": "todo"
+    }
+   ],
+   "ships": "map building and exploration with fog, vision, light and animated 3D characters.",
+   "done_when": "the DM builds a 3-room dungeon in 10 minutes, players explore it with correct fog and vision, and it runs at 60 fps on a mid-range GPU and 30+ on a low-end laptop.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 8,
+   "name": "The Battle",
+   "title": "The Battle: combat & encounters",
+   "goal": "tactical 5e combat that runs itself as much as the DM wants, and can be undone at any step.",
+   "status": "building",
+   "branch": "phase-8",
+   "prototype_cut": [
+    "initiative tracker + turn engine",
+    "attacks and damage with resistances",
+    "conditions with durations",
+    "monster stat panels",
+    "death saves",
+    "combat undo"
+   ],
+   "steps": [
+    {
+     "id": "8.1",
+     "title": "Encounter builder",
+     "status": "todo"
+    },
+    {
+     "id": "8.2",
+     "title": "Initiative",
+     "status": "todo"
+    },
+    {
+     "id": "8.3",
+     "title": "Turn engine",
+     "status": "todo"
+    },
+    {
+     "id": "8.4",
+     "title": "Attack flow",
+     "status": "todo"
+    },
+    {
+     "id": "8.5",
+     "title": "Spells in combat",
+     "status": "todo"
+    },
+    {
+     "id": "8.6",
+     "title": "Monsters",
+     "status": "todo"
+    },
+    {
+     "id": "8.7",
+     "title": "Death & dying",
+     "status": "todo"
+    },
+    {
+     "id": "8.8",
+     "title": "DM combat tools",
+     "status": "todo"
+    },
+    {
+     "id": "8.9",
+     "title": "Combat log + rewind",
+     "status": "todo"
+    },
+    {
+     "id": "8.10",
+     "title": "After the fight",
+     "status": "todo"
+    },
+    {
+     "id": "8.11",
+     "title": "◆ Tactics assistant (DM only)",
+     "status": "todo"
+    }
+   ],
+   "ships": "complete combat.",
+   "done_when": "a 4-vs-6 fight against a spellcasting boss (legendary actions, lair actions, AoE, concentration, a downed PC) runs entirely in the app, and the DM can undo any single action.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  },
+  {
+   "phase": 9,
+   "name": "The Storyteller",
+   "title": "The Storyteller: DM command center, world tools, campaign layer",
+   "goal": "the DM never needs another app (apart from Discord for voice).",
+   "status": "finishing",
+   "branch": "phase-9",
+   "prototype_cut": [
+    "command center (intent queue, initiative, vitals, notes, soundboard)",
+    "codex with reveals",
+    "NPCs",
+    "handouts",
+    "Tracks (influence, clocks)",
+    "travel on the world map",
+    "recap"
+   ],
+   "steps": [
+    {
+     "id": "9.1",
+     "title": "Prep mode vs Live mode",
+     "status": "todo"
+    },
+    {
+     "id": "9.2",
+     "title": "DM command center",
+     "status": "todo"
+    },
+    {
+     "id": "9.3",
+     "title": "Lore codex / campaign wiki",
+     "status": "todo"
+    },
+    {
+     "id": "9.4",
+     "title": "NPC manager",
+     "status": "todo"
+    },
+    {
+     "id": "9.5",
+     "title": "Handouts",
+     "status": "todo"
+    },
+    {
+     "id": "9.6",
+     "title": "Quests & objectives (shared, personal or secret) and factions & reputation (see the campaign layer, §6)",
+     "status": "todo"
+    },
+    {
+     "id": "9.7",
+     "title": "Calendar & world clock",
+     "status": "todo"
+    },
+    {
+     "id": "9.8",
+     "title": "Exploration & travel",
+     "status": "todo"
+    },
+    {
+     "id": "9.9",
+     "title": "Random tables engine",
+     "status": "todo"
+    },
+    {
+     "id": "9.10",
+     "title": "Economy",
+     "status": "todo"
+    },
+    {
+     "id": "9.11",
+     "title": "Audio director",
+     "status": "todo"
+    },
+    {
+     "id": "9.12",
+     "title": "Cinematics",
+     "status": "todo"
+    },
+    {
+     "id": "9.13",
+     "title": "Session lifecycle",
+     "status": "todo"
+    },
+    {
+     "id": "9.14",
+     "title": "Safety tools",
+     "status": "todo"
+    },
+    {
+     "id": "9.15",
+     "title": "Customization center",
+     "status": "todo"
+    },
+    {
+     "id": "9.16",
+     "title": "Triggers & automations, safe and data-only",
+     "status": "todo"
+    },
+    {
+     "id": "9.17",
+     "title": "The Campaign Pack",
+     "status": "todo"
+    },
+    {
+     "id": "9.18",
+     "title": "Tracks engine + dashboards",
+     "status": "todo"
+    },
+    {
+     "id": "9.19",
+     "title": "Contest events",
+     "status": "todo"
+    }
+   ],
+   "ships": "the full DM toolkit and the campaign layer.",
+   "done_when": "the DM runs a whole session, from prep to recap, with only Lantern and Discord voice.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   },
+   "note": "Built (82 tests). Integrated: StoryModules, dm/journal/handouts routes. Gaps: forms for new tracks, faction links, codex template fields, custom calendars, own random tables; pop-outs not checked on two real monitors."
+  },
+  {
+   "phase": 10,
+   "name": "The Shine",
+   "title": "The Shine: effects, styles, accessibility, performance, release",
+   "goal": "from \"works great\" to \"truly incredible\", then v1.0.",
+   "status": "todo",
+   "branch": "phase-10",
+   "prototype_cut": [
+    "VFX for common spells and attacks",
+    "Parchment theme polished",
+    "accessibility basics",
+    "installer",
+    "player quick-start"
+   ],
+   "steps": [
+    {
+     "id": "10.1",
+     "title": "Data-driven VFX library",
+     "status": "todo"
+    },
+    {
+     "id": "10.2",
+     "title": "Combat feel",
+     "status": "todo"
+    },
+    {
+     "id": "10.3",
+     "title": "Style system",
+     "status": "todo"
+    },
+    {
+     "id": "10.4",
+     "title": "UX polish",
+     "status": "todo"
+    },
+    {
+     "id": "10.5",
+     "title": "Accessibility",
+     "status": "todo"
+    },
+    {
+     "id": "10.6",
+     "title": "Performance pass",
+     "status": "todo"
+    },
+    {
+     "id": "10.7",
+     "title": "Reliability pass",
+     "status": "todo"
+    },
+    {
+     "id": "10.8",
+     "title": "Packaging",
+     "status": "todo"
+    },
+    {
+     "id": "10.9",
+     "title": "Guides",
+     "status": "todo"
+    },
+    {
+     "id": "10.10",
+     "title": "✧ Stretch",
+     "status": "todo"
+    },
+    {
+     "id": "10.11",
+     "title": "Release gate",
+     "status": "todo"
+    }
+   ],
+   "ships": "v1.0.",
+   "done_when": "the release gate passes.",
+   "gate": {
+    "tests": null,
+    "visual_tour": null,
+    "systems_audit": null,
+    "performance": null,
+    "game_feel_audit": null,
+    "backup_github": null,
+    "backup_local": null
+   }
+  }
+ ]
+}

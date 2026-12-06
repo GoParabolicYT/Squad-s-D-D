@@ -1,0 +1,83 @@
+{
+ "about": "RouterDoor (core/net/router_door.gd): asking the DM's own router to forward Lantern's port over UPnP, reading the router's outside address, and explaining in plain words when that doesn't work (ADR 0007, MASTER_PLAN 3.2). Placeholders in {braces} are filled in by the code.",
+ "schema": 1,
+ "tunables": {
+  "discover_timeout_ms": 2000,
+  "discover_ttl": 2,
+  "lease_seconds": 14400,
+  "protocol": "UDP",
+  "mapping_description": "Lantern"
+ },
+ "codes": {
+  "ok": "The router agreed.",
+  "no_router": "No router on this network answered Lantern's UPnP request.",
+  "no_upnp": "This copy of Lantern was built without UPnP support.",
+  "not_authorized": "The router turned the request down: UPnP may be switched off or limited to some devices.",
+  "conflict": "Another device in your home already has port {port} forwarded to it.",
+  "only_permanent": "The router only accepts permanent forwards.",
+  "refused": "The router refused to forward port {port}.",
+  "not_found": "The router had no forward for port {port} to remove.",
+  "error": "The router gave an unexpected answer."
+ },
+ "verdicts": {
+  "open": {
+   "headline": "Your table is open to the internet.",
+   "message": "Your router forwards UDP port {port} to this PC, and its outside address is {external}. Friends can join with your code."
+  },
+  "no_router": {
+   "headline": "Lantern couldn't find your router.",
+   "message": "No router answered Lantern's request to open the door. Most routers can do this automatically once UPnP is switched on. Until then, forward the port by hand with the guide below."
+  },
+  "refused": {
+   "headline": "Your router said no.",
+   "message": "{reason} Forward UDP port {port} to this PC by hand with the guide below, then friends can join."
+  },
+  "cgnat": {
+   "headline": "Your internet provider shares your address.",
+   "message": "Your router's outside address ({external}) is a shared one (carrier-grade NAT): your provider puts several homes behind one address, so no router setting can let friends in. Options: use IPv6 if both sides have it, ask your provider for a public IPv4 address (often free, sometimes a small fee), or join a virtual LAN your group already trusts."
+  },
+  "double_nat": {
+   "headline": "Your router is behind another router.",
+   "message": "Your router's outside address ({external}) is a private one, so another box (often the provider's modem) sits between it and the internet. Put that box in bridge mode, or forward UDP port {port} on both of them."
+  },
+  "mismatch": {
+   "headline": "Two different outside addresses.",
+   "message": "Your router says its outside address is {external}, but you entered {typed}. If {typed} is right, something between your router and the internet (carrier-grade NAT or a second router) changes the address, and friends may not get through. Use the address your router shows, or run the Connection Doctor."
+  },
+  "no_address": {
+   "headline": "The router didn't say its outside address.",
+   "message": "The port is forwarded, but the router didn't report its outside address. Look it up on the router's status page and type it in under Connection."
+  }
+ },
+ "messages": {
+  "closed": "Closed the door: your router no longer forwards port {port}.",
+  "nothing_to_close": "Lantern hadn't opened a door on the router, so there was nothing to close.",
+  "close_failed": "Lantern couldn't remove the forward for port {port} ({reason}). It ends by itself within {hours} hours, or you can delete it on the router's page.",
+  "close_failed_permanent": "Lantern couldn't remove the forward for port {port} ({reason}). Delete it on the router's page when you're done hosting.",
+  "bad_port": "The port must be a number from 1024 to 65535. Pick another under Connection.",
+  "ipv6_hint": "This PC also has a public IPv6 address ({v6}). Friends who have IPv6 can join through it with no router change."
+ },
+ "address_kinds": {
+  "public": "a public address",
+  "private": "a private (home network) address",
+  "cgnat": "a shared provider address (carrier-grade NAT)",
+  "loopback": "this PC only",
+  "link_local": "a link-local address (this cable or Wi-Fi only)",
+  "unspecified": "no address",
+  "other": "a special-purpose address",
+  "invalid": "not an IP address"
+ },
+ "guide": {
+  "title": "Forward a port by hand",
+  "intro": "Lantern needs your router to send UDP port {port} to this PC ({lan_ip}). It's a one-time change.",
+  "steps": [
+   "Open your router's settings page in a browser: {router_page}. The login is often printed on a sticker on the router.",
+   "Easiest fix: find UPnP (often under Advanced, NAT or WAN), switch it on, save, then press Host again in Lantern.",
+   "Or add a port-forwarding rule (sometimes called Virtual Server or Applications): protocol UDP, outside port {port}, inside port {port}, device or IP {lan_ip}.",
+   "Save the rule, then open the Connection Doctor in Lantern to check it.",
+   "So the forward keeps working, give this PC a fixed address on the router (often called DHCP reservation)."
+  ],
+  "router_page_unknown": "usually http://192.168.0.1 or http://192.168.1.1",
+  "lan_ip_unknown": "this PC's address, shown in Windows network settings"
+ }
+}

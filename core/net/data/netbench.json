@@ -1,0 +1,19 @@
+{
+ "about": "Network conditions for LossyTransport (core/net/lossy_transport.gd) and the test bench (tests/unit/test_netbench.gd). Times are one-way, in milliseconds. reliable=true behaves like ENet's reliable channel (a lost packet is resent, order is kept, it just arrives later); reliable=false drops and reorders for real.",
+ "presets": {
+  "same_pc": {"latency_ms": 0, "jitter_ms": 0, "loss": 0.0, "reorder": 0.0, "duplicate": 0.0, "reliable": true},
+  "home_lan": {"latency_ms": 2, "jitter_ms": 1, "loss": 0.0, "reorder": 0.0, "duplicate": 0.0, "reliable": true},
+  "good_internet": {"latency_ms": 30, "jitter_ms": 10, "loss": 0.005, "reorder": 0.0, "duplicate": 0.0, "reliable": true},
+  "bench": {"latency_ms": 200, "jitter_ms": 40, "loss": 0.05, "reorder": 0.0, "duplicate": 0.0, "reliable": true},
+  "bad_wifi": {"latency_ms": 120, "jitter_ms": 80, "loss": 0.08, "reorder": 0.0, "duplicate": 0.0, "reliable": true},
+  "raw_udp_storm": {"latency_ms": 80, "jitter_ms": 60, "loss": 0.1, "reorder": 0.2, "duplicate": 0.05, "reliable": false}
+ },
+ "retransmit_extra_ms": 30,
+ "bench": {
+  "clients": 8,
+  "simulated_minutes": 2,
+  "step_ms": 20,
+  "command_every_ms": 250,
+  "seed": 20261205
+ }
+}

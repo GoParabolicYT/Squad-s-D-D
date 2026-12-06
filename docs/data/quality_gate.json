@@ -1,0 +1,17 @@
+{
+ "about": "The checklist every phase passes before it is committed and backed up (docs/PLAN_OF_ACTION.md section 1). Record each phase's results in docs/data/phases.json -> gate.",
+ "checks": [
+  {"id": "tests", "how": "tools/test.ps1 (or tools/dev/mirror_test.sh) -> all pass, zero engine errors, zero untyped-code warnings; golden tests for rules math; fixture tests for every save version"},
+  {"id": "code_map", "how": "python tools/dev/build_code_map.py -> docs/data/code_map.json regenerated"},
+  {"id": "visual_tour", "how": "screenshots of every new screen/scene at 1366x768 and 3840x2160; checked by eye for layout, theme, legibility, and anything floating, clipping, z-fighting, stretched or flickering"},
+  {"id": "systems_audit", "how": "scripted DM + 3 bot players over loopback exercise every new feature end to end; undo works; survives save/reload; the leak check finds no hidden data in what players receive"},
+  {"id": "performance", "how": "median / p99 / 1% low frame times, draw calls, memory, compared with the previous phase; budgets in docs/data/art_direction.json"},
+  {"id": "game_feel_audit", "how": "docs/GAME_FEEL_AUDIT.md updated for the terms the phase touched"},
+  {"id": "ux_rules", "how": "Golden UX rules: 2-click actions, undo everything, every number explains itself, plain-English errors, readable at 1366x768 and 75-200% UI scale, empty screens teach, same place same thing"},
+  {"id": "repo_hygiene", "how": "git config user.email is the noreply address; grep staged files for personal paths, emails and campaign content; no Mixamo FBX; big generated assets ignored"},
+  {"id": "backup_github", "how": "commit on phase-<n>, merge to main, git push origin main phase-<n> (LFS objects included)"},
+  {"id": "backup_local", "how": "git push backup --all; zip campaign/ into Documents\\Lantern Backups\\campaign-snapshots\\campaign_phase<n>_<date>.zip"},
+  {"id": "status", "how": "docs/MASTER_PLAN.md status table + docs/data/phases.json updated; short changelog in the commit message"}
+ ],
+ "never_ship": ["a stub that pretends to work", "a feature that can lose data", "story content in a committed file", "an effect without a toggle when it can cause discomfort"]
+}

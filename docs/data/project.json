@@ -1,0 +1,62 @@
+{
+ "about": "Lantern's fixed facts in one place, for people and helpers. Prose lives in README.md and docs/MASTER_PLAN.md; this file is the short version. Keep it in sync when a decision changes (and record the change in docs/adr/).",
+ "name": "Lantern",
+ "what": "A 3D virtual tabletop for D&D 5e for a private friend group: the DM hosts on their own PC, players join with an invite code, voice stays on Discord. 'A tool more than a game.'",
+ "repo": {"github": "https://github.com/GoParabolicYT/Squad-s-D-D", "visibility": "public", "lfs": ["*.glb", "*.fbx", "audio"], "default_branch": "main", "branch_per_phase": "phase-<n>", "author": "repo-local noreply identity only"},
+ "engine": {"godot": "4.7.2-stable", "renderer": "forward_plus", "physics": "Jolt", "language": "typed GDScript", "untyped_declaration": "error", "find_godot": "env LANTERN_GODOT, else the team's usual install folder (tools/test.ps1)"},
+ "priorities_ranked": ["Never lose anything", "Effortless (join and roll within 2 minutes)", "The DM is in charge (every automation can be off, every number overridden)", "Declare -> Rule -> Roll -> Resolve", "Spoiler firewall", "Beautiful (stylized painted-miniature look)", "Complete (Feature Bible + homebrew)"],
+ "user_brief": {
+  "self_hosted": "No third parties at runtime: no relay, cloud, accounts, store, launcher, update server or Discord SDK (ADR 0007).",
+  "join": "The DM's lobby shows a join code; a friend pastes it into a big Join box.",
+  "installer": "Lantern's own Inno Setup installer, built offline.",
+  "rules": "Standard 5e, fully customisable; the campaign reads as 2014 rules (default), with 2024 toggles.",
+  "look": "Detailed, gorgeous and charming in its own D&D way, yet stylized and simple to keep file size and performance in check, using the full graphics stack (docs/ART_DIRECTION.md).",
+  "world": "Large and immersive; only areas the party is in are loaded; everything else is super-low LOD with no AI and nothing loaded.",
+  "audio": "Clean, accurate SFX for everything; ambience that's never overbearing (storms loud only when the story calls); themed music for the menu, subtle in play, driving in combat.",
+  "dice": "Lots of cosmetic dice customization players can choose and share.",
+  "stability": "Stability first, then performance, then looks."
+ },
+ "locked_decisions": {
+  "state_model": "Event-sourced: Command -> validate -> Event -> pure reducer -> Store (ADR 0002)",
+  "authority": "Host-authoritative; the DM's PC owns the save",
+  "save_format": "JSON + zstd snapshots, schema-versioned; never load .tres/.res from outside the project",
+  "wire_format": "JSON envelopes; never var_to_bytes network data (ADR 0005)",
+  "network": "ENet over UDP direct to the DM's PC, UPnP on the DM's router, loopback for prep and tests",
+  "dice_rng": "Host-side cryptographic RNG with commit-reveal receipts",
+  "tonemapper": "AgX for every preset",
+  "tests": "In-house headless runner (ADR 0003) + Godot Playtest Kit for visual runs",
+  "content": "SRD 5.1 (CC-BY-4.0) built in; everything else via homebrew packs"
+ },
+ "commands": {
+  "tests": "powershell tools/test.ps1 [-Filter <text>]",
+  "tests_in_private_copy": "bash tools/dev/mirror_test.sh <name> [--filter=<text>] [--with=assets,world]",
+  "run_scene_in_private_copy": "bash tools/dev/mirror_test.sh <name> --scene=res://path.tscn -- <args>",
+  "code_map": "python tools/dev/build_code_map.py   (regenerates docs/data/code_map.json)",
+  "world_build": "python tools/world/build_world.py all --esrgan <folder>",
+  "showcase_render": "Godot --path . res://showcase/party_showcase.tscn -- --render"
+ },
+ "rules_for_contributors": [
+  "Type everything; never type-check a class against itself inside its own script (ADR 0006).",
+  "core/ is pure logic: no Nodes, no autoloads, deterministic reducers.",
+  "Functions that can fail return Result with a plain-English message.",
+  "Every effect behind a setting; presentation never changes the simulation.",
+  "Tests for every core class; a test fails on any engine error.",
+  "No personal paths, names, emails or campaign story in committed files; campaign/ is git-ignored. One deliberate exception, at the owner's request: the creator credit (\"made_by\") in ui/theme/credits.json, shown by ui/widgets/credits_view.gd; the QA gate allows exactly those strings in that one file.",
+  "Mixamo FBX never committed (showcase/mixamo_local/ is git-ignored); big generated assets stay out of git."
+ ],
+ "spoilers": {
+  "rule": "The repo holds zero campaign content. The user is a player in the campaign.",
+  "private_folder": "campaign/ (git-ignored, backed up only locally)",
+  "how": "DM documents are read only by isolated helpers that write into campaign/ and report counts, never names or plot."
+ },
+ "backups": {
+  "github": "origin (public): commit + merge to main + push after every phase gate",
+  "local": "remote 'backup' = a bare mirror in the user's Documents\\Lantern Backups\\Lantern.git, plus campaign/ zips in Documents\\Lantern Backups\\campaign-snapshots"
+ },
+ "party": [
+  {"id": "avander", "note": "the user's character"},
+  {"id": "itachi"},
+  {"id": "greythorn", "name": "Fahlawn'mi Greythorn"},
+  {"id": "brisky", "height_m": 0.914, "note": "a 3 ft gnome"}
+ ]
+}

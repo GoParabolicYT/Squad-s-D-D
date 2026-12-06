@@ -1,0 +1,24 @@
+{
+ "about": "The spoiler firewall (MASTER_PLAN 4.5, core/net/visibility.gd). HostSession sends every player a projection of the state and of each event, never the DM's own copy. Each module projects its own part of the state with a static project(state, viewer) next to its ROOT; objects anywhere else that carry a \"vis\" rule (core/story/vis.gd form, or the short forms below) are removed for anyone the rule doesn't name.",
+ "short_rules": {
+  "public / everyone": "everyone",
+  "dm_only": "the DM and co-DMs",
+  "party": "players (not spectators)",
+  "{\"players\": [actor, ...]}": "those actors",
+  "{\"if_seen\": id}": "whoever's visibility/seen/<actor> list holds id",
+  "{\"if_known\": key}": "whoever's visibility/known list (party or own) holds key",
+  "{\"if_language\": lang}": "whoever speaks it (session roster languages)",
+  "{\"any\": [...]} / {\"all\": [...]}": "combinations",
+  "anything else": "the DM only (fail closed)"
+ },
+ "public_roots": ["format", "demo"],
+ "dm_only_roots": ["visibility"],
+ "snapshot_history": 200,
+ "hidden_event_type": "net.hidden",
+ "resync_flag": "vis_changed",
+ "table": {
+  "about": "Used until TableModule has its own project(): hidden tokens, DM-only notes and markers, unfound secret doors and the map's DM notes are removed; token HP follows hp_visible.",
+  "dm_only_map_fields": ["notes_dm"],
+  "sensitive_change_keys": ["hidden", "hp_visible", "owner", "dm_only", "kind", "revealed_to"]
+ }
+}

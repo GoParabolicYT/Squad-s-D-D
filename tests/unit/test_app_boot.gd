@@ -116,3 +116,52 @@ func test_a_full_round_at_the_demo_table() -> void:
 	await _settle(6)
 	assert_eq(app.router.current_id(), &"menu")
 	assert_false(Net.is_hosting(), "the table closed")
+
+
+func test_a_dm_hosts_from_the_setup_screen_and_runs_the_lobby() -> void:
+	Bus.go(&"host")
+	await _settle()
+	var setup := app.router.current() as HostSetupScreen
+	assert_not_null(setup)
+	if setup == null:
+		return
+	assert_eq(setup.tabs.get_tab_count(), TableSetup.SECTIONS.size(), "a tab per section")
+	setup.load_preset(TableSetup.PRESET_OUR_CAMPAIGN)
+	assert_true(bool(setup.values["campaign/influence"]), "our campaign's systems start switched on")
+	setup.values["connection/address"] = "this_pc"
+	setup.values["connection/port"] = 24996
+	setup.host_now()
+	await _settle(2)
+	var prompt := tree.get_nodes_in_group(Modal.OPEN_GROUP)
+	assert_eq(prompt.size(), 1, "hosting first asks where the story stands")
+	if prompt.size() == 1:
+		assert_not_null((prompt[0] as Node).find_child("ChapterPick", true, false), "with the chapter picker")
+		((prompt[0] as Node).find_child("HostConfirmed", true, false) as Button).pressed.emit()
+	await _settle(8)
+	var lobby_screen := app.router.current() as LobbyScreen
+	assert_not_null(lobby_screen, "hosting opens the lobby")
+	if lobby_screen == null:
+		return
+	assert_true(lobby_screen.is_dm)
+	assert_true(lobby_screen.code_label.text.length() >= 19, "the join code is shown: " + lobby_screen.code_label.text)
+	assert_eq(lobby_screen.reach_label.text, "Testing mode: only this PC can join.")
+	Net.add_test_player("Test player 1")
+	await _settle(4)
+	assert_eq(lobby_screen.people_list.get_child_count(), 2, "the DM and the test player")
+	lobby_screen._ask("start")
+	await _settle(8)
+	assert_eq(app.router.current_id(), &"table", "starting the session takes the DM to the table")
+	var t := app.router.current() as TableDemo
+	assert_true(t != null and t.online, "the table uses the hosted session, not a demo of its own")
+	Net.seat.lobby_request("back_to_lobby")
+	await _settle(8)
+	assert_eq(app.router.current_id(), &"lobby", "back to the lobby together")
+	assert_true(lobby_screen.handle_back(), "stopping asks first")
+	var dialogs := tree.get_nodes_in_group(Modal.OPEN_GROUP)
+	if dialogs.size() == 1:
+		(dialogs[0] as ConfirmDialog).confirm_button.pressed.emit()
+	await _settle(6)
+	assert_eq(app.router.current_id(), &"menu")
+	assert_false(Net.is_hosting())
+	for saved in TableProfiles.list():
+		TableProfiles.delete(String(saved["id"]))

@@ -1,0 +1,1371 @@
+{
+ "about": "Per-ID ledger of the Godot Graphics Field Manual's 197 catalog entries (manual universal prompt, step 2). 'triaged' = IDs referenced in docs/ART_DIRECTION.md, judged against the code. 'untriaged' = the other IDs, not yet judged. Statuses: Have, Partial, Missing, N/A. Same content as docs/GRAPHICS_LEDGER.md.",
+ "updated": "2026-12-05",
+ "judged_against": "code read-only at the time of writing; Phase 1 in progress",
+ "counts": {
+  "Partial": 17,
+  "Missing": 23,
+  "Have": 12
+ },
+ "triaged": [
+  {
+   "id": "A001",
+   "name": "Adaptive exposure",
+   "asks": "Smooth transitions between bright outdoor areas and dark rooms. Bound camera adaptation between authored dark and light limits; replay a doorway crossing and a burst at dusk.",
+   "lower_cost_route": "Lock exposure for tactical cameras; avoid an extra luminance pass on low tiers.",
+   "status": "Partial",
+   "evidence": "auto exposure off, locked (showcase/party_showcase.gd:163); no cap for flash adaptation because there are no flashes yet",
+   "tier": "all",
+   "plan": "Phase 10 VFX library with the first flash effect; reduce_flash setting from ui_shell",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A005",
+   "name": "Temporal anti-aliasing",
+   "asks": "Reduces shimmering and flickering during movement. Compare a slow camera pan over grass against a fast-moving thin projectile and check for ghost trails.",
+   "lower_cost_route": "Use MSAA or cheaper edge filtering where temporal history is a poor fit.",
+   "status": "Missing",
+   "evidence": "TAA not enabled; MSAA 2x + debanding in project.godot",
+   "tier": "Medium+",
+   "plan": "decide in the Phase 10 AA comparison",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A006",
+   "name": "MSAA",
+   "asks": "Alternative edge smoothing that may better preserve retro textures. Compare available MSAA samples on a jagged hull against a shimmering alpha-cutout canopy.",
+   "lower_cost_route": "Use the lowest sample count that passes the camera route; tune mipmaps separately.",
+   "status": "Have",
+   "evidence": "msaa_3d=2 in project.godot; showcase uses MSAA 4x",
+   "tier": "all",
+   "plan": "keep; make it a quality-tier setting",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A007",
+   "name": "Temporal upscaling",
+   "asks": "Improves GPU performance at higher output resolutions. Compare native output with a supported temporal scaler at the same display size. Inspect disocclusions and thin trails.",
+   "lower_cost_route": "Choose a lower input scale only when GPU-bound; use spatial scaling if history fails.",
+   "status": "Missing",
+   "evidence": "no FSR/TAAU render scale setting",
+   "tier": "Low (render scale first)",
+   "plan": "stream: ui_shell (graphics_service)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A011",
+   "name": "Color separation",
+   "asks": "Improves differentiation between terrain, allies and enemies. Choose distinct luminance and silhouettes for teams. Check grayscale and common color-deficiency simulations.",
+   "lower_cost_route": "Encode shape or a small glyph in the base asset; no screen pass is needed.",
+   "status": "Missing",
+   "evidence": "no colour-blind check or glyph markers for faction/health/danger colours",
+   "tier": "all",
+   "plan": "Phase 7 (stream: table) token conditions; accessibility work in Phase 10",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A012",
+   "name": "Selective edge enhancement",
+   "asks": "Improves silhouette definition without outlining everything. Detect selected object boundaries through a mask or depth/normal discontinuities. Compare thin distant edges.",
+   "lower_cost_route": "Outline only selected objects with an extra mesh or sprite silhouette.",
+   "status": "Missing",
+   "evidence": "no selected-token outline yet",
+   "tier": "all",
+   "plan": "Phase 7 (stream: table); mask/edge method, not an inverted hull",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A014",
+   "name": "Exposure compensation",
+   "asks": "Prevents explosions from temporarily darkening the entire battlefield. Choose an exposure offset with a gray card, then cap adaptation during a brief flash. Static compensation alone cannot stop pumping.",
+   "lower_cost_route": "Use a locked scene exposure and author flash intensity against it.",
+   "status": "Missing",
+   "evidence": "no exposure cap during flashes; exposure is simply locked",
+   "tier": "all",
+   "plan": "Phase 10 VFX library with the first flash effect; reduce_flash setting from ui_shell",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A015",
+   "name": "Highlight roll-off",
+   "asks": "Preserves detail in very bright effects instead of turning them solid white. Check a multistep bright ramp through the selected tone mapper. Retain color on hot highlights.",
+   "lower_cost_route": "Use a native curve or pregraded sprite ramp in an LDR project.",
+   "status": "Have",
+   "evidence": "AgX keeps hot highlights coloured: tonemap_agx_white 8.0, contrast 1.2-1.3",
+   "tier": "all",
+   "plan": "keep",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A016",
+   "name": "Screen-space indirect lighting (SSIL)",
+   "asks": "Adds localized indirect lighting to detailed and moving geometry. Compare SSIL on/off underneath moving geometry against the same baked base. Check screen-edge disappearance.",
+   "lower_cost_route": "Use as a high-tier complement; baked AO and bounce carry the base look.",
+   "status": "Have",
+   "evidence": "SSIL on: env.ssil_enabled in showcase/party_showcase.gd:222; ssil quality 3 in project.godot",
+   "tier": "High+ (SSIL) / Ultra",
+   "plan": "keep; tier switch in game/table/table_quality.gd",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A017",
+   "name": "SDFGI or VoxelGI",
+   "asks": "Potential real-time bounced lighting in appropriate environments. Trial SDFGI for large mostly static geometry and VoxelGI for a bounded scene. Compare light leaks and moving-object response.",
+   "lower_cost_route": "Select one justified GI path; use LightmapGI with probes or authored fill.",
+   "status": "Have",
+   "evidence": "same as A016 (SDFGI only)",
+   "tier": "Ultra",
+   "plan": "keep",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A026",
+   "name": "Light cookies",
+   "asks": "Projects patterns from windows, blinds, fences and other objects. Share the projector implementation with the original light-projector feature. Test moving blinds on the receiving wall.",
+   "lower_cost_route": "Bake static windows; share one mask atlas for moving patterns.",
+   "status": "Missing",
+   "evidence": "no canopy light cookies",
+   "tier": "High+",
+   "plan": "Phase 10 woods region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A027",
+   "name": "Moving cloud shadows",
+   "asks": "Makes outdoor levels feel less static. Scroll one low-frequency cloud mask across world coordinates. Align speed with visible cloud motion.",
+   "lower_cost_route": "Update a shared shader input slowly; skip dynamic shadow-map rendering.",
+   "status": "Missing",
+   "evidence": "no cloud shadows",
+   "tier": "High+",
+   "plan": "Phase 10 pastoral region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A029",
+   "name": "Dynamic lightning illumination",
+   "asks": "Briefly lights entire areas during thunderstorms. Drive the sky, a directional light and affected materials from one short storm curve.",
+   "lower_cost_route": "Use one global tint change; honor reduced-flash settings on all tiers.",
+   "status": "Missing",
+   "evidence": "no lightning effect and no reduced-flash setting (settings_schema has reduce_motion only)",
+   "tier": "all",
+   "plan": "Phase 10 VFX library with the first flash effect; reduce_flash setting from ui_shell",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A031",
+   "name": "Localized fog volumes",
+   "asks": "Creates ground mist, pond fog and atmospheric pockets. Bound a FogVolume around the pond, then cross the edge and look for abrupt transitions.",
+   "lower_cost_route": "Use a localized mist mesh or height-fog blend in the absence of volume support.",
+   "status": "Partial",
+   "evidence": "FogVolume pockets in the showcase ruins; not yet in the live world",
+   "tier": "High+",
+   "plan": "Phase 10 regional lighting",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A036",
+   "name": "Clearcoat",
+   "asks": "Produces attractive glossy finishes on painted toys. Add a second glossy lobe to lacquered paint. Compare against bare wood under the same light.",
+   "lower_cost_route": "Keep clearcoat for prominent assets; approximate it with base roughness elsewhere.",
+   "status": "Missing",
+   "evidence": "no clear-coat gold material",
+   "tier": "Medium+",
+   "plan": "Phase 10 industrial region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A039",
+   "name": "Edge wear",
+   "asks": "Shows deterioration along toy corners and edges. Place wear along authored exposed edges and handles, using a mask to reveal the substrate.",
+   "lower_cost_route": "Share a curvature-derived mask, then paint exceptions into the atlas.",
+   "status": "Missing",
+   "evidence": "no edge-wear mask in world/shaders/building.gdshader (stone.gdshader is weathered but has no separate edge mask)",
+   "tier": "all",
+   "plan": "Phase 7: table prop kit (stream: table); also the world prop kit (stream: world) for terrain and overland use",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A046",
+   "name": "Triplanar mapping",
+   "asks": "Reduces obvious texture stretching on terrain and rocks. Project terrain textures on three axes where UVs stretch, then blend by geometric normal.",
+   "lower_cost_route": "Use regular UVs on distant slopes or triplanar mapping only on the dominant problem surface.",
+   "status": "Partial",
+   "evidence": "showcase/shaders/stone.gdshader is triplanar; world/shaders/building.gdshader is not",
+   "tier": "Medium+",
+   "plan": "Phase 7: table prop kit (stream: table); also the world prop kit (stream: world) for terrain and overland use",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A049",
+   "name": "Dissolve shaders",
+   "asks": "Attractive destruction and disappearance effects. Threshold stable object-space noise for a toy teleport or disappearance. Give the boundary a narrow glow band.",
+   "lower_cost_route": "Share a binary dither/alpha-scissor variant; stop drawing it at completion.",
+   "status": "Missing",
+   "evidence": "no dissolve shader for summons/despawn",
+   "tier": "all",
+   "plan": "Phase 8 hook (death dissolve via the combat_fx signal), then the Phase 10 VFX library",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A053",
+   "name": "Team-color masks",
+   "asks": "Changes faction colors without duplicating entire texture sets. Tint only the faction mask and preserve neutral details; add a shape marker for identification.",
+   "lower_cost_route": "Pass per-instance color or atlas index; avoid cloning one material per unit.",
+   "status": "Partial",
+   "evidence": "world/shaders/figure.gdshader is shared; per-instance ownership tint not yet verified",
+   "tier": "all",
+   "plan": "Phase 7 (stream: table); add a test that tokens share one material",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A054",
+   "name": "Fresnel reflections",
+   "asks": "Water becomes more reflective at shallow viewing angles. Blend sky or probe color into the grazing angle of a puddle. Compare a top view and a low side view.",
+   "lower_cost_route": "Use a cheap cubemap and Fresnel term for small surfaces.",
+   "status": "Have",
+   "evidence": "world/shaders/ocean.gdshader: fresnel sheen toward the sky colour",
+   "tier": "High+",
+   "plan": "stream: world",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A055",
+   "name": "Depth-based absorption",
+   "asks": "Deeper water appears darker and more saturated. Compute thickness from linearized opaque scene depth and the water surface. Tune shallow and deep colors at equal exposure.",
+   "lower_cost_route": "Author a depth ramp in a texture/vertex channel on low tiers.",
+   "status": "Have",
+   "evidence": "world/shaders/ocean.gdshader: depth tint from scene depth near the camera, height map far away",
+   "tier": "High+",
+   "plan": "stream: world",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A056",
+   "name": "Animated surface normals",
+   "asks": "Creates realistic-looking small waves. Scroll two normal fields at contrasting scales to break tiling in a lake. Check the horizon for shimmer.",
+   "lower_cost_route": "Use one mipmapped normal or painted wave lines on distant water.",
+   "status": "Have",
+   "evidence": "world/shaders/ocean.gdshader: two scrolling normal layers that fade with distance",
+   "tier": "High+",
+   "plan": "Phase 10 harbour region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A057",
+   "name": "Shoreline wetness",
+   "asks": "Produces a natural transition between water and dry ground. Blend bank roughness and color from an authored waterline or signed distance mask.",
+   "lower_cost_route": "Bake the damp band and drive only its intensity.",
+   "status": "Partial",
+   "evidence": "world/shaders/ocean.gdshader has a shoreline foam band; no bank roughness/colour blend on the land side",
+   "tier": "all",
+   "plan": "stream: world (water): shore foam exists; bank wetness missing",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A072",
+   "name": "Gust propagation",
+   "asks": "Wind visibly travels across fields of vegetation. Advect low-frequency wind noise across world positions so a gust passes through nearby clumps in sequence.",
+   "lower_cost_route": "Share wind uniforms with all vegetation; avoid a script on each plant.",
+   "status": "Missing",
+   "evidence": "no gust propagation (wind is a sine of time)",
+   "tier": "High+",
+   "plan": "Phase 10 pastoral region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A078",
+   "name": "Pollen particles",
+   "asks": "Adds subtle movement to peaceful outdoor environments. Drift sparse pollen with wind and soft brightness variation around quiet garden areas.",
+   "lower_cost_route": "Keep it camera-local with a low emitter count and small screen coverage.",
+   "status": "Missing",
+   "evidence": "no pollen particles",
+   "tier": "High+",
+   "plan": "Phase 10",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A079",
+   "name": "Floating dust motes",
+   "asks": "Makes indoor sunlight particularly attractive. Scatter slow motes within a window shaft. Their movement should reveal depth without veiling text.",
+   "lower_cost_route": "Reuse one small atlas and cull the emitter outside the room.",
+   "status": "Missing",
+   "evidence": "no dust shafts/motes outside the showcase embers",
+   "tier": "High+",
+   "plan": "Phase 10 underground region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A089",
+   "name": "Ground mist",
+   "asks": "Beautiful low-lying fog around grass, rocks and puddles. Concentrate fog near low terrain and pond edges; verify that low camera views retain visibility.",
+   "lower_cost_route": "Use a height-based fog gradient or limited mist cards.",
+   "status": "Partial",
+   "evidence": "ground mist via FogVolumes in the showcase only",
+   "tier": "High+",
+   "plan": "Phase 10 woods region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A090",
+   "name": "Layered distance fog",
+   "asks": "Creates a greater sense of scale and environmental depth. Author foreground, midground and horizon extinction. Move the camera over a ridge to find hard bands.",
+   "lower_cost_route": "Use native depth fog or prebaked parallax color bands.",
+   "status": "Partial",
+   "evidence": "same as A089; depth-fog fallback exists (env.fog_*)",
+   "tier": "Low/Medium fallback",
+   "plan": "tier switch",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A101",
+   "name": "Indoor dust shafts",
+   "asks": "Floating particles become visible within sunlight beams. Reveal slow motes in a window beam. Verify the beam ends at the wall behind it.",
+   "lower_cost_route": "Use a baked shaft with a small local emitter.",
+   "status": "Missing",
+   "evidence": "no sunbeam dust motes indoors; note: the leased-light pool that ART_DIRECTION cites under A101 is not this entry",
+   "tier": "all (shadowless on Low)",
+   "plan": "Phase 7/10: light pool (stream: table); dust motes with the Phase 10 regional looks",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A111",
+   "name": "Procedural lightning meshes",
+   "asks": "Unique electrical arcs that change with each attack. Build a seeded jagged polyline between sockets and update branches at a controlled cadence.",
+   "lower_cost_route": "Reduce segments with projected length and use one unbranched arc at range.",
+   "status": "Missing",
+   "evidence": "no lightning arc effect",
+   "tier": "all (respects reduce_flash)",
+   "plan": "Phase 10 VFX library, triggered by Phase 8 combat_fx",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A112",
+   "name": "Ribbon trails",
+   "asks": "Smooth missile, aircraft and projectile trails. Emit trail points by traveled distance and fade by age. Reset the strip at teleports or pooled reuse.",
+   "lower_cost_route": "Cap vertices and lifetime, then use a short streak for small projectiles.",
+   "status": "Missing",
+   "evidence": "no ribbon trails",
+   "tier": "Medium+",
+   "plan": "Phase 10 VFX library, triggered by Phase 8 combat_fx",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A124",
+   "name": "Ground impact rings",
+   "asks": "Communicates the size and force of powerful attacks. Expand a terrain-conforming ring with a thin leading edge. Keep any gameplay danger radius independently correct.",
+   "lower_cost_route": "Use one pooled ground mesh or a size-animated 2D sprite.",
+   "status": "Partial",
+   "evidence": "core/table/area_template.gd draws rule areas exactly, independent of VFX; no VFX layer yet",
+   "tier": "all",
+   "plan": "Phase 10 VFX library, triggered by Phase 8 combat_fx; rule areas stay exact (core/table/area_template.gd)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A127",
+   "name": "Animated shield effects",
+   "asks": "Makes armored or special enemies more expressive. Pulse a Fresnel edge or impact ripple on the shield surface. Test against a busy background.",
+   "lower_cost_route": "Use an outline ring and local flash with a clear hit direction.",
+   "status": "Missing",
+   "evidence": "no Fresnel/dissolve for necrotic/radiant",
+   "tier": "Medium+",
+   "plan": "Phase 10 VFX library, triggered by Phase 8 combat_fx",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A136",
+   "name": "Flag and banner physics",
+   "asks": "Brings headquarters and defensive positions to life. Pin the mast side and let shared wind animate flag vertices. Use cloth simulation only for a hero flag when justified.",
+   "lower_cost_route": "Use a vertex animation or sprite loop on the rest.",
+   "status": "Partial",
+   "evidence": "world/shaders/flag.gdshader ripples on the shared wind (global uniform world_wind); no rigging",
+   "tier": "all",
+   "plan": "Phase 10 harbour region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "A143",
+   "name": "Occluding scenery fading",
+   "asks": "Large foreground objects stop obstructing gameplay. Fade or dither the foreground prop that blocks the controlled unit. Test interaction and camera cuts.",
+   "lower_cost_route": "Use a simple hide group or silhouette indicator on constrained renderers.",
+   "status": "Missing",
+   "evidence": "no wall fade/dither for hidden tokens",
+   "tier": "all",
+   "plan": "Phase 7: table prop kit (stream: table); also the world prop kit (stream: world) for terrain and overland use",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O02",
+   "name": "Tilt-shift focus",
+   "asks": "Diorama photography aesthetic. Compute distance to a tilted focus plane in view space. Keep the build grid inside the sharp band throughout zoom.",
+   "lower_cost_route": "Use simple authored background layers on 2D or low tiers.",
+   "status": "Missing",
+   "evidence": "native DOF only: showcase/party_showcase.gd (CameraAttributesPractical dof_blur, bokeh Circle/High in project.godot)",
+   "tier": "High+ (play: subtle)",
+   "plan": "Phase 7 'The World' (stream: table); spike for a CompositorEffect tilt-shift",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O03",
+   "name": "Bloom",
+   "asks": "Explosions, muzzle flashes and bright sunlight. Set emission on a small bright core, then adjust Environment glow against a gray reference. Keep the fireball silhouette visible.",
+   "lower_cost_route": "Reduce glow levels/resolution where available, or use one prepainted halo sprite.",
+   "status": "Have",
+   "evidence": "showcase/party_showcase.gd env.glow_* (hdr threshold, luminance cap 6.0, softlight); world/scripts/world_atmosphere.gd",
+   "tier": "Low: fewer levels",
+   "plan": "keep; Low tier needs fewer glow levels (stream: ui_shell, graphics_service)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O05",
+   "name": "Heat distortion",
+   "asks": "Hot gun barrels, engines and fires. Offset the opaque screen color with scrolling noise on a bounded exhaust card. Check the barrel against sky and smoke.",
+   "lower_cost_route": "Pool close-up cards; replace distant ones with a tinted wisp.",
+   "status": "Missing",
+   "evidence": "no heat-haze shader found",
+   "tier": "High+",
+   "plan": "Phase 10 'The Shine' (forge/fire regions)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O06",
+   "name": "Color grading",
+   "asks": "Distinct atmospheric identity for each level. Grade neutral daylight first, then build a dusk LUT. Compare faction swatches and health markers side by side.",
+   "lower_cost_route": "Use one shared grade per view or pregrade the background artwork.",
+   "status": "Partial",
+   "evidence": "AgX grade exists (adjustments) in showcase; no colour-correction LUT file or faction/health colour side-by-side check",
+   "tier": "all",
+   "plan": "Phase 10 style presets",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O07",
+   "name": "HDR tonemapping",
+   "asks": "Balanced bright effects and dark shadows. Set reference gray, then tune the tone curve with an emissive ramp. Preserve hue and shape in the brightest band.",
+   "lower_cost_route": "Keep one stable native tone mapper; bake the intended ramp into LDR art where necessary.",
+   "status": "Have",
+   "evidence": "AgX in showcase/party_showcase.gd:203 and world/scripts/world_atmosphere.gd:29; project.json locks AgX for every preset",
+   "tier": "all",
+   "plan": "keep; add a test that every preset uses AgX",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O09",
+   "name": "Vignette",
+   "asks": "Subtle cinematic framing. Use a soft radial falloff in display space and anchor it to the viewport center. Inspect corners at ultrawide aspect.",
+   "lower_cost_route": "Use a single CanvasItem overlay; skip when intensity is zero.",
+   "status": "Have",
+   "evidence": "showcase/shaders/vignette.gdshader (CanvasItem overlay)",
+   "tier": "all (off in Classic Tabletop)",
+   "plan": "wire to style presets, Phase 10",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O13",
+   "name": "Shockwave refraction",
+   "asks": "Large explosions and boss attacks. Use a world-anchored expanding annulus, smooth falloff and foreground rejection. Check two simultaneous impacts.",
+   "lower_cost_route": "Batch capped centers in one pass or draw one ring mesh without refraction.",
+   "status": "Missing",
+   "evidence": "no shockwave/ground ring shader",
+   "tier": "Medium+",
+   "plan": "Phase 10 VFX library (hit feedback from dice and combat events)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O15",
+   "name": "Contact darkening",
+   "asks": "Grounded miniature objects. Darken the base of a sandbag or wheel at contact. Orbit it to expose halos and detached blobs.",
+   "lower_cost_route": "Bake contact into static textures or use small ground patches.",
+   "status": "Partial",
+   "evidence": "contact-shadow decals for characters (showcase/party_showcase.gd: CHARACTER_LAYER comment); not yet in the real table",
+   "tier": "all",
+   "plan": "Phase 7 table tokens (stream: table)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O16",
+   "name": "Directional sunlight",
+   "asks": "Natural illumination across outdoor battlefields. Aim a single DirectionalLight3D to separate the lane from the backdrop; compare noon and golden hour.",
+   "lower_cost_route": "Shorten shadow distance and prioritize the camera's playable zone.",
+   "status": "Partial",
+   "evidence": "directional shadow 8192, soft filter quality 4 (project.godot); not yet trimmed to board distance in the table",
+   "tier": "all",
+   "plan": "game/table/table_environment.gd (stream: table)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O17",
+   "name": "Soft shadows",
+   "asks": "Grounded miniature objects. Tune source size, filtering, bias and shadow resolution against a moving wheel and fence.",
+   "lower_cost_route": "Reduce filter quality or use baked penumbrae for fixed props.",
+   "status": "Partial",
+   "evidence": "same as O16",
+   "tier": "all",
+   "plan": "stream: table",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O18",
+   "name": "Ambient occlusion (SSAO)",
+   "asks": "Depth between sandbags, toys and environmental objects. Test SSAO radius at the scale of toy joints. Pan past a thin antenna to spot halos or pulsing.",
+   "lower_cost_route": "Reduce AO quality on supported renderers; bake cavity detail into assets.",
+   "status": "Have",
+   "evidence": "ssao_enabled with radius/intensity tuned (showcase/party_showcase.gd:214-221); quality 3 in project.godot",
+   "tier": "Medium+ (off on Low)",
+   "plan": "game/table/table_quality.gd should switch it by tier",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O23",
+   "name": "Volumetric fog",
+   "asks": "Atmospheric depth, smoke-filled environments and light shafts. Add local density around a garden lamp. Check silhouette visibility where many lights cross the volume.",
+   "lower_cost_route": "Trim the fog range and volume resolution; use depth fog or a few soft cards.",
+   "status": "Have",
+   "evidence": "fog + volumetric fog + FogVolume mist pockets (showcase/party_showcase.gd:248-258, showcase/ruins_set.gd:774)",
+   "tier": "High+ (Low/Medium: height fog)",
+   "plan": "tier switch in table_quality.gd",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O24",
+   "name": "God rays",
+   "asks": "Sunlight penetrating trees, windows and vegetation. Let shadowed light pass through a window into fog. Orbit the camera to verify the beam stays attached.",
+   "lower_cost_route": "Use a bounded, tapered mesh or baked shaft with a soft intersection.",
+   "status": "Partial",
+   "evidence": "volumetric fog with anisotropy 0.6 gives moon shafts in the showcase; no dedicated god-ray control",
+   "tier": "High+",
+   "plan": "Phase 10 regional lighting",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O25",
+   "name": "HDR sky lighting",
+   "asks": "Natural outdoor color and brightness. Choose a sky with a readable horizon and control its contribution to ambient and reflected light separately.",
+   "lower_cost_route": "Cache static skies; use a low-frequency ambient gradient on constrained devices.",
+   "status": "Partial",
+   "evidence": "ambient low and cool from sky (showcase/party_showcase.gd:197); sky/reflection split not parameterised per region",
+   "tier": "all",
+   "plan": "Phase 10 regional lighting identities",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O29",
+   "name": "Rim lighting",
+   "asks": "Improved unit and enemy silhouettes. Use a grazing-angle term or an authored rim to distinguish units against a dark shelf.",
+   "lower_cost_route": "Use one shared material with per-instance tint or a painted edge in 2D.",
+   "status": "Partial",
+   "evidence": "world/shaders/figure.gdshader has RIM and RIM_TINT; not yet one shared token material with per-instance ownership tint",
+   "tier": "all",
+   "plan": "Phase 7 tokens (stream: table) and heroes (appearance)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O30",
+   "name": "Animated lighting",
+   "asks": "Flickering lamps, fires and electrical equipment. Drive lamp and emissive bulb from the same smooth curve. Observe the result in a crowded room.",
+   "lower_cost_route": "Animate emission on distant bulbs and reserve real light changes for nearby fixtures.",
+   "status": "Missing",
+   "evidence": "no forge flicker/heat shader (the ruins set has flickering OmniLights only)",
+   "tier": "Medium+",
+   "plan": "Phase 10, industrial region",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  },
+  {
+   "id": "O31",
+   "name": "Puddle water",
+   "asks": "Reflections, ripples, transparency and shallow-water coloring. Lay a thin masked surface in a ground depression. Tune shallow tint, a sky/probe reflection and impact rings.",
+   "lower_cost_route": "Use an opaque colored patch and sprite ripples; avoid scene-color reads.",
+   "status": "Partial",
+   "evidence": "world/shaders/ocean.gdshader exists; board water overlay for 2D maps not built",
+   "tier": "all",
+   "plan": "Phase 7 maps (stream: table)",
+   "referenced_in": "docs/ART_DIRECTION.md"
+  }
+ ],
+ "untriaged": [
+  {
+   "id": "O01",
+   "name": "Depth of field",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O04",
+   "name": "Radial blur",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O08",
+   "name": "Chromatic aberration",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O10",
+   "name": "Motion blur",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O11",
+   "name": "Lens flare",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O12",
+   "name": "Film grain",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O14",
+   "name": "Atmospheric perspective",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O19",
+   "name": "Indirect lighting",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O20",
+   "name": "Baked lightmaps",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O21",
+   "name": "Reflection probes",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O22",
+   "name": "Screen-space reflections",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O26",
+   "name": "Dynamic explosion lights",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O27",
+   "name": "Muzzle-flash lights",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O28",
+   "name": "Light projector textures",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O32",
+   "name": "Pond water",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O33",
+   "name": "Flowing water",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O34",
+   "name": "Waterfalls",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O35",
+   "name": "Water caustics",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O36",
+   "name": "Wet surfaces",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O37",
+   "name": "Grass",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O38",
+   "name": "Trees",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O39",
+   "name": "Fire",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O40",
+   "name": "Smoke",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O41",
+   "name": "Clouds",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O42",
+   "name": "Dust",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O43",
+   "name": "Rain",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O44",
+   "name": "Snow",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O45",
+   "name": "Electricity",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O46",
+   "name": "Destruction",
+   "status": "Untriaged"
+  },
+  {
+   "id": "O47",
+   "name": "Plastic damage",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A002",
+   "name": "Cinematic bokeh",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A003",
+   "name": "Local contrast enhancement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A004",
+   "name": "Adaptive sharpening",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A008",
+   "name": "Anamorphic bloom",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A009",
+   "name": "Lens dirt",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A010",
+   "name": "Lens distortion",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A013",
+   "name": "Directional motion blur",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A018",
+   "name": "Light probes",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A019",
+   "name": "Subsurface scattering",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A020",
+   "name": "Backlit foliage",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A021",
+   "name": "Specular highlights",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A022",
+   "name": "Specular occlusion",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A023",
+   "name": "Variable shadow softness",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A024",
+   "name": "Colored atmospheric scattering",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A025",
+   "name": "Volumetric spotlights",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A028",
+   "name": "Emissive bounce lighting",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A030",
+   "name": "Light temperature variation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A032",
+   "name": "Time-of-day transitions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A033",
+   "name": "Baked and dynamic lighting hybrids",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A034",
+   "name": "Detail normal mapping",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A035",
+   "name": "Roughness variation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A037",
+   "name": "Fresnel shading",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A038",
+   "name": "Molded seam details",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A040",
+   "name": "Scratch accumulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A041",
+   "name": "Dirt accumulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A042",
+   "name": "Mud splatter",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A043",
+   "name": "Iridescence",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A044",
+   "name": "Fabric sheen",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A045",
+   "name": "Translucency approximation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A047",
+   "name": "Vertex color blending",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A048",
+   "name": "Parallax mapping",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A050",
+   "name": "Damage-mask blending",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A051",
+   "name": "Dust and snow masks",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A052",
+   "name": "Animated texture atlases",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A058",
+   "name": "Interactive ripple propagation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A059",
+   "name": "Floating debris",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A060",
+   "name": "Buoyancy animation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A061",
+   "name": "Water displacement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A062",
+   "name": "Water impact crowns",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A063",
+   "name": "Underwater distortion",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A064",
+   "name": "Underwater fog",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A065",
+   "name": "Planar reflections",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A066",
+   "name": "Soap bubble shaders",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A067",
+   "name": "Mud and slime shaders",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A068",
+   "name": "Surface tension effects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A069",
+   "name": "Droplet trails",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A070",
+   "name": "Melting snow transitions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A071",
+   "name": "Individual grass blade sway",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A073",
+   "name": "Explosion displacement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A074",
+   "name": "Infantry movement disturbances",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A075",
+   "name": "Vehicle vegetation flattening",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A076",
+   "name": "Leaf translucency",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A077",
+   "name": "Leaf shedding",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A080",
+   "name": "Flower petal animation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A081",
+   "name": "Procedural grass variation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A082",
+   "name": "Terrain texture blending",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A083",
+   "name": "Dynamic ground disturbance",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A084",
+   "name": "Terrain discoloration",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A085",
+   "name": "Procedural footprint decals",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A086",
+   "name": "Tire and tank-track impressions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A087",
+   "name": "Ambient wildlife",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A088",
+   "name": "Hanging-object sway",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A091",
+   "name": "Procedural cloud movement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A092",
+   "name": "Dynamic thunderstorms",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A093",
+   "name": "Wind-driven rain",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A094",
+   "name": "Rain splash particles",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A095",
+   "name": "Water droplets on models",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A096",
+   "name": "Puddle accumulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A097",
+   "name": "Progressive wetness",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A098",
+   "name": "Snow accumulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A099",
+   "name": "Falling leaves",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A100",
+   "name": "Dust storms",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A102",
+   "name": "Atmospheric insects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A103",
+   "name": "Morning dew",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A104",
+   "name": "Volumetric smoke pockets",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A105",
+   "name": "Environmental transitions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A106",
+   "name": "Rainbow effects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A107",
+   "name": "Soft particles",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A108",
+   "name": "Lit smoke",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A109",
+   "name": "Particle subemitters",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A110",
+   "name": "Flipbook fireballs",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A113",
+   "name": "Volumetric-looking explosions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A114",
+   "name": "Surface-specific impacts",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A115",
+   "name": "Ricochet effects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A116",
+   "name": "Impact decals",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A117",
+   "name": "Airburst explosions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A118",
+   "name": "Secondary explosions",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A119",
+   "name": "Persistent wreckage smoke",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A120",
+   "name": "Barrel overheating",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A121",
+   "name": "Propeller blur",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A122",
+   "name": "Rotating barrel effects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A123",
+   "name": "Shockwave debris displacement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A125",
+   "name": "Destruction mesh swapping",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A126",
+   "name": "Procedural debris variation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A128",
+   "name": "Armor penetration effects",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A129",
+   "name": "Missile exhaust illumination",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A130",
+   "name": "Battlefield dust accumulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A131",
+   "name": "Toy manufacturing seams",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A132",
+   "name": "Visible toy articulation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A133",
+   "name": "Winding key animation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A134",
+   "name": "Moving suspension",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A135",
+   "name": "Track and wheel animation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A137",
+   "name": "Antenna movement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A138",
+   "name": "Animated mechanical gears",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A139",
+   "name": "Construction animations",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A140",
+   "name": "Upgrade transformation animations",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A141",
+   "name": "Dynamic camouflage coloring",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A142",
+   "name": "Terrain-conforming foundations",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A144",
+   "name": "Animated battlefield maps",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A145",
+   "name": "Environmental parallax",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A146",
+   "name": "Procedural background activity",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A147",
+   "name": "Distant household movement",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A148",
+   "name": "Plastic stress whitening",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A149",
+   "name": "Toy part separation",
+   "status": "Untriaged"
+  },
+  {
+   "id": "A150",
+   "name": "Animated miniature flags",
+   "status": "Untriaged"
+  }
+ ],
+ "page_guidance": [
+  {
+   "fm": "pp.58-59",
+   "asks": "Frame budgets at 60 Hz; gate p95 <= 16.7 ms, p99 <= 33.3 ms",
+   "status": "Partial",
+   "evidence": "budgets in docs/data/art_direction.json; ui/widgets/diagnostics_overlay.gd shows median and worst of 2 s only; no p95/p99 capture",
+   "plan": "performance gate in every phase; stream: ui_shell"
+  },
+  {
+   "fm": "pp.61, 116",
+   "asks": "In-game benchmark recommends a quality tier; tiers scale shadows, fog, reflections, particles, lights, AO, internal resolution",
+   "status": "Partial",
+   "evidence": "game/table/table_quality.gd and services/graphics_service.gd exist; not verified against all four tiers",
+   "plan": "stream: ui_shell + table"
+  },
+  {
+   "fm": "pp.63, 65",
+   "asks": "VFX event contract (publish once, clients dedupe by id) and a pooled critical reserve (16 slots, 4 reserved)",
+   "status": "Missing",
+   "evidence": "no VFX pool yet",
+   "plan": "Phase 9"
+  },
+  {
+   "fm": "pp.74, 105",
+   "asks": "Precompile pipelines on load; chunked instancing; occlusion culling",
+   "status": "Partial",
+   "evidence": "MultiMesh in showcase and world/shaders/building.gdshader; no shader warm-up on the loading screen",
+   "plan": "Phase 8 (loading screen warm-up)"
+  },
+  {
+   "fm": "p.85-87",
+   "asks": "Reverse-Z in custom depth shaders; shared wind/time/weather via global shader uniforms; UI at native resolution outside the post stack",
+   "status": "Partial",
+   "evidence": "global uniform world_wind in world/shaders/flag.gdshader; UI is a separate CanvasLayer tree",
+   "plan": "verify reverse-Z when the tilt-shift effect is written"
+  },
+  {
+   "fm": "p.100, 114",
+   "asks": "Three independent axes: quality tier x style preset x comfort settings; comfort always wins",
+   "status": "Partial",
+   "evidence": "only comfort (reduce_motion, high_contrast) exists in core/settings/settings_schema.gd",
+   "plan": "Phase 10 style presets; stream: ui_shell"
+  },
+  {
+   "fm": "universal prompt step 7",
+   "asks": "Same-seed before/after captures, frame-time percentiles, Low and High exercised, reduced flash and reduced motion tested",
+   "status": "Partial",
+   "evidence": "showcase/renders and docs/qa/evidence hold captures; no percentile capture; reduced flash missing",
+   "plan": "tools/qa can record p99 once a table scene exists"
+  }
+ ],
+ "phase_numbering": {
+  "7": "The World: tabletop, maps, tokens, props, lights (stream table; overland 3D is stream world)",
+  "8": "The Battle: combat; emits combat_fx, builds no visuals",
+  "9": "The Storyteller: DM tools",
+  "10": "The Shine: data-driven VFX library and regional looks"
+ },
+ "notes": [
+  "docs/ART_DIRECTION.md cites A016, A046, A056, A057 and A101 with meanings that differ from the manual's catalog names (for example it uses A056/A057 for flags and rigging, which the catalog lists under A136). The ledger follows the catalog; the art direction should be corrected."
+ ]
+}

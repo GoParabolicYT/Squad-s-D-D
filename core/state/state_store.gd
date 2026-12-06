@@ -220,6 +220,8 @@ func _index(e: GameEvent) -> void:
 			t["undone"] = false
 			var stack: Array = _redo.get_or_add(e.actor, [])
 			stack.erase(e.redoes)
+	elif registry.is_ambient(e.type) or e.type == ActionRegistry.HIDDEN_EVENT:
+		return  # Phase 3: chatter (and hidden placeholders) are never what Undo or Redo acts on
 	else:
 		if not _txs.has(e.tx):
 			_txs[e.tx] = {"tx": e.tx, "actor": e.actor, "role": e.role, "events": [], "undone": false, "seq": e.seq}

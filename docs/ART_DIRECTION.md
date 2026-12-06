@@ -33,7 +33,7 @@ Volumetric fog, SSR, SSIL, SDFGI and VoxelGI are Forward+ only (FM p.7). Lantern
 | Rim | Grazing-angle term in one shared token material, per-instance tint | Cool sky rim | (FM O29). Never clone materials per token (FM A053). |
 | Ambient | Sky contribution split from reflection | Low, cool | (FM O25). |
 | AO | `ssao_enabled` | On from Medium | Radius at joint scale; watch thin parts for halos (FM O18). |
-| GI | `ssil_enabled` (High+), `sdfgi_enabled` (Ultra) | SSIL as complement | Choose SDFGI *or* VoxelGI, never both (FM A016, A017). Lantern builds maps at runtime and LightmapGI bakes in the editor, so the manual's lightmap foundation (p.81) doesn't fit us. **(Lantern; verify.)** |
+| GI | `ssil_enabled` (High+), `sdfgi_enabled` (Ultra) | SSIL as complement (FM A016) | Choose SDFGI *or* VoxelGI, never both (FM A017). Lantern builds maps at runtime and LightmapGI bakes in the editor, so the manual's lightmap foundation (p.81) doesn't fit us. **(Lantern; verify.)** |
 | Glow | `glow_enabled`, small bright cores | Controlled | Tune against a grey reference; fewer levels on Low (FM O03). |
 | Fog | `volumetric_fog_enabled` + `FogVolume` pockets, height mist | Local density near lamps | Fallback: depth fog or cards (FM O23, A031, A089, A090). God rays (FM O24). |
 | **Depth of field** | `CameraAttributesPractical.dof_blur_far/near_*` + Project Settings `rendering/camera/depth_of_field/depth_of_field_bokeh_shape = Circle`, `…bokeh_quality = High` | Subtle in play, **bokeh in photo/cinematic** | True **tilt-shift** needs a custom shader or `CompositorEffect` that measures distance to a tilted focus plane and keeps the grid sharp at every zoom (FM O02, pp.13, 81). Never just blur the top and bottom thirds; no blur while the camera moves (FM p.86). |
@@ -72,13 +72,13 @@ One tonemapper (AgX) for all; presets vary only grade, glow, fog, DOF and extras
 
 ## 6. Map types
 - **2D painted battlemaps:** pre-grade the art and bake its contact shadows (FM O06, O15). Align the sun with the painted shadows. Contact decals under tokens. Turn SSAO/SSIL off per map (a flat plane gains nothing). Water: animated overlay or sprite ripples (FM O31).
-- **3D GridMap kits:** shared materials, chunked instancing, occlusion culling in dungeons (FM pp.74, 105). Triplanar mapping and edge wear (FM A039, A046). Walls that hide a token fade or dither (FM A143).
+- **3D GridMap kits:** shared materials, chunked instancing, occlusion culling in dungeons (FM pp.74, 105). Triplanar mapping and edge wear (FM A046, A039). Walls that hide a token fade or dither (FM A143).
 - **Hybrid:** billboard foliage (fixed-Y, alpha scissor) on shared wind globals in MultiMesh chunks. Wind starter: vertex red 0 at roots and 1 at tips, `wind_strength 0.07`, `wind_speed 1.4` (FM p.64). Lit sprites with contact shadows or shadow proxies (FM pp.110–111).
 
 ## 7. Regional lighting identities (player-known regions only)
 | Region | Key light | Signature effects |
 |---|---|---|
-| Harbour trading kingdom | Golden hour | Fresnel water, depth tint, shoreline wetness; flags and rigging on shared wind (FM A054–A057, A136) |
+| Harbour trading kingdom | Golden hour | Fresnel water, depth tint, animated normals, shoreline wetness (FM A054–A057); flags and rigging on shared wind (FM A136) |
 | Pastoral countryside | Soft high sun | Gust propagation, pollen, cloud shadows (FM A072, A078, A027) |
 | Dark woods and ruins | Low, filtered | Ground mist, FogVolumes, canopy cookies, god rays (FM A089, A031, A026, O24) |
 | Industrial empire (stone, crimson, gold) | Forge-lit | Clearcoat gold, stone edge wear, forge flicker, heat haze (FM A036, A039, O30, O05). Crimson clashes with fire and danger markers, so markers carry glyphs as well as colour (FM A011). |

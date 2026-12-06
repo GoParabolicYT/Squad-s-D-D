@@ -2,28 +2,57 @@ class_name ClientSession
 extends RefCounted
 ## One seat at the table (the DM's own screen included). Keeps a replica of the state that only changes
 ## when the host sends events; sending a command is a request the host may refuse.
+##
+## Joining: hello carries this install's client id, the join secret from the code (or the resume token
+## from an earlier welcome, when reconnecting), and the app version. The host answers with welcome,
+## waiting (at the door), or join_refused with a plain reason.
 
 signal joined(actor: String, role: StringName)
 signal refused(command_type: StringName, code: StringName, message: String)
 signal left
 signal problem(message: String)
+signal lobby_changed(view: Dictionary)
+signal waiting_at_door(message: String)
+signal join_refused(code: StringName, message: String)
+signal kicked(message: String)
+signal notice(text: String, kind: StringName)
+signal turns_changed(view: Dictionary)
 
 var store: StateStore
 var transport: Transport
 var display_name: String
 var actor := ""
 var role: StringName = &""
+var lobby_role: StringName = &""
 var host_peer := -1
+var client_id := ""
+var secret_hex := ""
+## Given by the host in welcome; lets this seat back in after a dropped connection, even with a new code.
+var resume := ""
+var host_app := ""
+var app_version := AppInfo.version()
+## The latest lobby view from the host (TableLobby.view_for).
+var lobby: Dictionary = {}
+## The latest turn-declarations view from the host (TurnDesk.view_for).
+var turns: Dictionary = {}
+## True once the host turned this seat away or removed it: don't try to reconnect.
+var sent_away := false
 
 var _dm_key: String
 var _waiting: Dictionary[String, StringName] = {}  # command id -> type, until the host answers
 
 
-func _init(replica: StateStore, t: Transport, name_to_show: String, dm_key: String = "") -> void:
+## `join` may carry "client_id", "secret" (hex) and "resume"; a missing client id gets a fresh one.
+func _init(replica: StateStore, t: Transport, name_to_show: String, dm_key: String = "", join: Dictionary = {}) -> void:
 	store = replica
 	transport = t
 	display_name = name_to_show
 	_dm_key = dm_key
+	client_id = str(join.get("client_id", ""))
+	if client_id.is_empty():
+		client_id = "c_" + Crypto.new().generate_random_bytes(8).hex_encode()
+	secret_hex = str(join.get("secret", ""))
+	resume = str(join.get("resume", ""))
 	transport.peer_connected.connect(_on_connected)
 	transport.peer_disconnected.connect(_on_disconnected)
 	transport.message_received.connect(_on_message)
@@ -56,6 +85,25 @@ func request(command_type: StringName, payload: Dictionary = {}) -> Result:
 	return send(Command.create(command_type, payload))
 
 
+## Turn declarations (TurnDesk): "submit", "withdraw"; for the DM "approve", "change", "revise", "decline",
+## "done", "spotlight".
+func turn_request(op: String, args: Dictionary = {}) -> Result:
+	if not is_joined():
+		return Result.fail(&"not_joined", "Still connecting to the table. Try again in a moment.")
+	if not transport.send(host_peer, Envelope.encode(&"turn", {"op": op, "args": args})):
+		return Result.fail(&"not_connected", "Lost the connection to the table.")
+	return Result.success()
+
+
+## Asks the lobby for something (TableLobby.handle): "ready", "claim_seat", "let_in", "start"...
+func lobby_request(op: String, args: Dictionary = {}) -> Result:
+	if not is_joined():
+		return Result.fail(&"not_joined", "Still connecting to the table. Try again in a moment.")
+	if not transport.send(host_peer, Envelope.encode(&"lobby", {"op": op, "args": args})):
+		return Result.fail(&"not_connected", "Lost the connection to the table.")
+	return Result.success()
+
+
 func undo() -> Result:
 	return request(StateStore.UNDO)
 
@@ -82,7 +130,11 @@ func leave() -> void:
 
 func _on_connected(peer: int) -> void:
 	host_peer = peer
-	var hello := {"name": display_name}
+	var hello := {"name": display_name, "client_id": client_id, "app": app_version, "protocol": Envelope.VERSION}
+	if not secret_hex.is_empty():
+		hello["secret"] = secret_hex
+	if not resume.is_empty():
+		hello["resume"] = resume
 	if not _dm_key.is_empty():
 		hello["dm_key"] = _dm_key
 	transport.send(peer, Envelope.encode(&"hello", hello))
@@ -99,7 +151,13 @@ func _on_disconnected(peer: int) -> void:
 func _on_message(_peer: int, text: String) -> void:
 	var decoded := Envelope.decode(text)
 	if not decoded.ok:
-		problem.emit(decoded.message)
+		var raw := Envelope.peek(text)
+		if str(raw.get("kind", "")) == "join_refused" and raw.get("body") is Dictionary:
+			var b := raw["body"] as Dictionary
+			sent_away = true
+			join_refused.emit(StringName(str(b.get("code", "version"))), str(b.get("message", decoded.message)))
+		else:
+			problem.emit(decoded.message)
 		return
 	var msg: Dictionary = decoded.value
 	var body: Dictionary = msg["body"]
@@ -107,16 +165,56 @@ func _on_message(_peer: int, text: String) -> void:
 		&"welcome":
 			var loaded := _load(body.get("snapshot", {}))
 			if loaded:
-				actor = String(body.get("actor", ""))
-				role = StringName(String(body.get("role", "")))
+				actor = str(body.get("actor", ""))
+				role = StringName(str(body.get("role", "")))
+				lobby_role = StringName(str(body.get("lobby_role", "")))
+				resume = str(body.get("resume", resume))
+				host_app = str(body.get("host_app", ""))
+				var named := str(body.get("name", ""))
+				if not named.is_empty():
+					display_name = named
+				_take_lobby(body.get("lobby", {}))
+				_take_turns(body.get("turns", {}))
 				joined.emit(actor, role)
+		&"waiting":
+			waiting_at_door.emit(str(body.get("message", "")))
+		&"join_refused":
+			sent_away = true
+			join_refused.emit(StringName(str(body.get("code", ""))), str(body.get("message", "")))
+		&"kicked":
+			sent_away = true
+			kicked.emit(str(body.get("message", "")))
+		&"lobby":
+			_take_lobby(body.get("lobby", {}))
+		&"turns":
+			_take_turns(body.get("turns", {}))
+		&"notice":
+			notice.emit(str(body.get("text", "")), StringName(str(body.get("kind", "info"))))
 		&"snapshot":
 			_load(body.get("snapshot", {}))
 		&"events":
 			_on_events(body.get("events", []))
 		&"rejected":
-			_waiting.erase(String(body.get("id", "")))
-			refused.emit(StringName(String(body.get("type", ""))), StringName(String(body.get("code", ""))), String(body.get("message", "")))
+			_waiting.erase(str(body.get("id", "")))
+			refused.emit(StringName(str(body.get("type", ""))), StringName(str(body.get("code", ""))), str(body.get("message", "")))
+
+
+func _take_lobby(raw: Variant) -> void:
+	if not (raw is Dictionary):
+		return
+	lobby = raw as Dictionary
+	var you: Variant = lobby.get("you", {})
+	if you is Dictionary and not (you as Dictionary).is_empty():
+		lobby_role = StringName(str((you as Dictionary).get("role", lobby_role)))
+		role = TableLobby.command_role(lobby_role)
+		display_name = str((you as Dictionary).get("name", display_name))
+	lobby_changed.emit(lobby)
+
+
+func _take_turns(raw: Variant) -> void:
+	if raw is Dictionary and not (raw as Dictionary).is_empty():
+		turns = raw as Dictionary
+		turns_changed.emit(turns)
 
 
 func _load(snapshot: Variant) -> bool:

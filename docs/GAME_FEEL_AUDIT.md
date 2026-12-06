@@ -75,10 +75,10 @@ What doesn't apply:
 
 | Term | Status | Evidence / plan |
 |---|---|---|
-| Easing curves | Have | Every tween uses cubic/quart ease-out (`UiTokens.tween`); none are linear. |
+| Easing curves | Have | Every tween uses a cubic ease-out (`UiTokens.tween`); none are linear. |
 | Juice | Partial | The counter value pops on change and toasts slide in. Dice and spell effects come in Phase 6. |
 | Feedback layering | Partial | Visual only. Interface sounds come once the Interface bus has sounds (Phase 2 asset pass). |
-| Animation principles | Partial | The counter pop uses overshoot (`TRANS_BACK`). Character animations: showcase poses (retargeted). |
+| Animation principles | Partial | No overshoot yet: the counter changes with a plain cubic ease-out (anticipation and overshoot are a Phase 10 polish item). Character animations: showcase poses (retargeted). |
 | Screen shake / trauma | Missing | Optional crit shake in Phase 6, behind a setting (off with reduce motion). |
 | Camera damping / smoothing | Missing | Phase 4 table camera. |
 | Readability / telegraphing | Missing | Phase 6: area-of-effect templates and turn indicators. |

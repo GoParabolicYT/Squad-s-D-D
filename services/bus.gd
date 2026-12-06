@@ -6,6 +6,8 @@ extends Node
 signal toast_requested(text: String, kind: StringName, action_label: String, action: Callable)
 signal screen_requested(screen: StringName, params: Dictionary)
 signal back_requested
+signal screen_replace_requested(screen: StringName, params: Dictionary)
+signal home_requested
 signal diagnostics_toggled
 
 const INFO := &"info"
@@ -25,3 +27,13 @@ func go(screen: StringName, params: Dictionary = {}) -> void:
 
 func back() -> void:
 	back_requested.emit()
+
+
+## Swaps the current screen for another (Host setup → Lobby, so Back from the lobby goes to the menu).
+func replace(screen: StringName, params: Dictionary = {}) -> void:
+	screen_replace_requested.emit(screen, params)
+
+
+## Back to the main menu, closing every screen above it.
+func home() -> void:
+	home_requested.emit()

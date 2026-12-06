@@ -152,7 +152,17 @@ Each phase lists its **focus**, the **deep systems** that should impress a veter
 - **Deep systems:**
   - Full dice notation: keep/drop, rerolls, exploding dice, labels.
   - Host-side crypto RNG with **fairness receipts** anyone can verify.
-  - **3D physics dice** that land on the host's result. Skins: bone, metal, gem, arcane, obsidian. Crit and fumble flourishes.
+  - **3D physics dice** that land on the host's result. Crit and fumble flourishes.
+  - **Deep dice customization** (added at your request; cosmetic only, it never changes a result):
+    - materials: resin, gem, metal, wood, bone, stone, glass, obsidian, arcane glow;
+    - patterns: marble, galaxy, glitter, inclusions, wood grain, two-tone;
+    - colours and number ink, finish sliders, number fonts and styles, edge rounding and size;
+    - roll trails, landing effects, crit/fumble effects, and the clatter sound per material;
+    - per-die overrides, so you can have a special d20;
+    - a **Dice Workshop** with a live 3D preview, presets, Randomize and saved sets;
+    - share codes to swap sets with friends;
+    - everyone sees each player's own dice;
+    - a DM rule to force uniform dice.
   - The **Declaration system:**
     1. A player declares.
     2. The DM's Intent Queue answers with one click: Just do it / Roll for it / Contested / Clarify / Can't / Hold.

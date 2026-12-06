@@ -34,6 +34,16 @@ func disconnect_peer(_peer: int) -> void:
 	pass
 
 
+## Round-trip time to `peer` in ms: 0 in the same process, -1 when unknown.
+func ping(peer: int) -> int:
+	return 0 if peers().has(peer) else -1
+
+
+## Where `peer` connects from ("" in the same process).
+func address_of(_peer: int) -> String:
+	return ""
+
+
 func close() -> void:
 	for p in peers():
 		disconnect_peer(p)

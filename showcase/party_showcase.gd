@@ -7,6 +7,10 @@ extends Node
 ##        ... -- --render --4k                                                   (native 3840x2160 into renders/4k/)
 ## Add --tex4k to use the 4K-texture models even where an 8K copy (<model>_8k.glb, tools/upscale_textures.py) exists.
 ## The Mixamo clips are read from showcase/mixamo_local/ (not in git: Mixamo licence). See README.md.
+##
+## Embedded (the lobby's "Choose your hero", ui/widgets/hero_stage.gd): set `embedded = true` before adding
+## it. It then ignores command-line flags, titles itself for the pick, and offers focus(), overview() and
+## set_plate(). Without the Mixamo clips (an installed copy of Lantern), heroes stand in their rest pose.
 
 const Retarget := preload("res://showcase/pose_retarget.gd")
 const RuinsSet := preload("res://showcase/ruins_set.gd")
@@ -60,11 +64,14 @@ var out_dir := OUT_DIR
 var use_8k_textures := true
 var orbit := {"yaw": 0.0, "pitch": -0.12, "dist": 10.0, "target": Vector3(0, 1.0, -0.2)}
 var _t := 0.0
+## Set before _ready to show the party as the lobby's hero select instead of a photo-mode test scene.
+var embedded := false
+var _orbit_goal := {}
 
 
 func _ready() -> void:
 	roster = _load_roster()
-	var args := OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args() if not embedded else PackedStringArray()
 	if "--4k" in args:
 		ui_scale = 2
 		out_dir = OUT_DIR + "4k/"
@@ -85,6 +92,10 @@ func _ready() -> void:
 		var info: Dictionary = roster.get(spec.id, {})
 		actors.append(_spawn_actor(spec, spec.clip, spec.t, info.get("name", spec.id), _class_line(info)))
 	_add_magic(actors[2])
+	if embedded:
+		(title_plate.get_child(0).get_child(0) as Label).text = "✦  CHOOSE YOUR HERO  ✦"
+		title_sub.text = "Pick yours below. Drag to look around."
+		fx_badge.visible = false
 	if "--render" in args:
 		rendering = true
 		await _render_all()
@@ -356,7 +367,8 @@ func _spawn_actor(spec: Dictionary, clip: String, t: float, name_text: String, c
 	holder.transform = Transform3D(Basis(Vector3.UP, ang0) * Basis.from_scale(Vector3.ONE * k), spec.pos)
 	holder.position.y -= floor_y * k
 	var feet_rest := _feet_y(skel)
-	retarget.apply(skel, CLIP_DIR + String(clip) + ".fbx", float(t), clip_holder)
+	if ResourceLoader.exists(CLIP_DIR + String(clip) + ".fbx"):
+		retarget.apply(skel, CLIP_DIR + String(clip) + ".fbx", float(t), clip_holder)  # else: rest pose
 	holder.position.y -= _feet_y(skel) - feet_rest
 	holder.basis = Basis(Vector3.UP, ang0 + face) * Basis.from_scale(Vector3.ONE * k)
 	# token base ring in the player's colour
@@ -553,7 +565,7 @@ func _process(delta: float) -> void:
 		for f: Array in flickers:
 			var l: OmniLight3D = f[0]
 			l.light_energy = f[1] * (0.86 + 0.1 * sin(_t * 11.0 + f[2]) + 0.06 * sin(_t * 23.7 + f[2] * 2.0))
-		_update_orbit()
+		_update_orbit(delta)
 	title_plate.reset_size()
 	title_plate.position = Vector2((LAYOUT.x - title_plate.size.x) * 0.5, 26)
 	fx_badge.reset_size()
@@ -605,8 +617,8 @@ func _set_shot(s: Dictionary) -> void:
 	labels_on = s.get("labels", true)
 	label_scale = s.get("label_scale", 1.0)
 	title_plate.visible = s.get("title", true)
-	fx_badge.visible = s.get("badge", true)
-	title_sub.text = "Lantern test scene · " + String(s.get("caption", ""))
+	fx_badge.visible = s.get("badge", true) and not embedded
+	title_sub.text = "Pick yours below. Drag to look around." if embedded else "Lantern test scene · " + String(s.get("caption", ""))
 
 
 func _capture(s: Dictionary) -> Image:
@@ -736,9 +748,15 @@ func _pose_test() -> void:
 
 # ----------------------------------------------------------------------------------------------- orbit
 
-func _update_orbit() -> void:
+func _update_orbit(delta: float = 1.0 / 60.0) -> void:
 	if rendering:
 		return
+	if not _orbit_goal.is_empty():
+		var k := clampf(delta * 3.0, 0.0, 1.0)
+		orbit.target = (orbit.target as Vector3).lerp(_orbit_goal["target"], k)
+		orbit.dist = lerpf(float(orbit.dist), float(_orbit_goal["dist"]), k)
+		orbit.pitch = lerpf(float(orbit.pitch), float(_orbit_goal["pitch"]), k)
+		orbit.yaw = lerp_angle(float(orbit.yaw), float(_orbit_goal["yaw"]), k)
 	var o := orbit
 	var dir := Vector3(sin(o.yaw) * cos(o.pitch), -sin(o.pitch), cos(o.yaw) * cos(o.pitch))
 	cam.global_position = o.target + dir * float(o.dist)
@@ -748,8 +766,31 @@ func _update_orbit() -> void:
 	attrs.dof_blur_far_transition = 6.0
 
 
+## Glides the camera to one hero (by roster id), or back to the whole party with overview().
+func focus(id: String) -> void:
+	for a: Dictionary in actors:
+		if String((a["spec"] as Dictionary)["id"]) == id:
+			var pos: Vector3 = (a["holder"] as Node3D).global_position
+			var h := float((a["spec"] as Dictionary)["head_h"])
+			_orbit_goal = {"target": pos + Vector3(0, h * 0.62, 0), "dist": 2.2 + h * 1.4, "yaw": orbit.yaw, "pitch": -0.1}
+			return
+
+
+func overview() -> void:
+	_orbit_goal = {"target": Vector3(0, 1.0, -0.2), "dist": 10.0, "yaw": 0.0, "pitch": -0.12}
+
+
+## The second line of a hero's name plate ("Played by Sam", "Free").
+func set_plate(id: String, text: String) -> void:
+	for a: Dictionary in actors:
+		if String((a["spec"] as Dictionary)["id"]) == id:
+			var plate := a["label"] as PanelContainer
+			(plate.get_child(0).get_child(2) as Label).text = text
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		_orbit_goal = {}  # the player takes the camera
 		orbit.yaw -= e.relative.x * 0.005
 		orbit.pitch = clampf(orbit.pitch + e.relative.y * 0.004, -1.2, 0.3)
 	elif e is InputEventMouseButton and e.pressed:

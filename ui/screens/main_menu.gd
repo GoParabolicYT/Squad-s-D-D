@@ -1,71 +1,106 @@
 class_name MainMenu
 extends Screen
-## The first thing everyone sees. Two big choices, Host (the DM) and Join (everyone else), because those
-## are what people come here to do. The rest sits in a quieter row below (Hick's law: fewer equal choices).
+## The first thing everyone sees: a night scene with a gilt banner hanging on the left. Two big choices,
+## Host (the DM) and Join (everyone else), because those are what people come here to do; the rest is a
+## quieter list below (Hick's law: fewer equal choices). The banner's contents arrive one after another,
+## and a "table tip" in the corner teaches the shortcuts while people wait for their group.
+
+const TIP_SECONDS := 9.0
 
 var host_tile: Button
 var join_tile: Button
+var banner: PanelContainer
+var _column: VBoxContainer
+var _tip: Label
+var _tip_index := 0
+var _tip_timer: Timer
+var _entered := false
 
 
 func _init() -> void:
 	super()
-	add_child(Backdrop.new())
+	add_child(MenuBackdrop.new())
+
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_8 + UiTokens.SPACE_5)
-	for side: String in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_7)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", UiTokens.SPACE_8)
+	margin.add_theme_constant_override("margin_top", UiTokens.SPACE_6)
+	margin.add_theme_constant_override("margin_bottom", UiTokens.SPACE_6)
+	margin.add_theme_constant_override("margin_right", UiTokens.SPACE_6)
 	add_child(margin)
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_theme_constant_override("separation", UiTokens.SPACE_4)
-	margin.add_child(column)
 
-	var spacer_top := Control.new()
-	spacer_top.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(spacer_top)
-	column.add_child(label("LANTERN", &"Display"))
-	var tagline := label("A table for your D&D group. The DM hosts on their own PC; friends join with a code.", &"Muted", true)
-	tagline.custom_minimum_size.x = 520
-	column.add_child(tagline)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = UiTokens.SPACE_4
-	column.add_child(gap)
+	# The banner: a gilt-edged hanging panel.
+	banner = PanelContainer.new()
+	banner.name = "Banner"
+	banner.theme_type_variation = &"Ornate"
+	banner.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	banner.custom_minimum_size.x = 520
+	margin.add_child(banner)
+	# Sized to fit the smallest window Lantern allows (1280 x 720) without scrolling.
+	_column = VBoxContainer.new()
+	_column.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	banner.add_child(_column)
+	banner.add_child(OrnateFrame.new(true))
 
-	host_tile = _tile("Host a game", "You're the DM. Your PC runs the table and gives you a join code.", &"table")
+	_column.add_child(_spacer(true))
+	var mark := label("LANTERN", &"Display")
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_column.add_child(mark)
+	var tagline := label("A TABLE FOR YOUR ADVENTURING PARTY", &"Banner")
+	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_column.add_child(tagline)
+	_column.add_child(OrnateDivider.new())
+	_column.add_child(_gap(UiTokens.SPACE_1))
+
+	host_tile = _tile("Host a game", "You're the DM. Set up your table, and your PC gives you a join code.", &"host")
 	host_tile.name = "Host"
-	column.add_child(host_tile)
+	_column.add_child(host_tile)
 	join_tile = _tile("Join a game", "Got a code from your DM? Paste it here.", &"join")
 	join_tile.name = "Join"
-	column.add_child(join_tile)
+	_column.add_child(join_tile)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	column.add_child(row)
-	for item: Array in [["Characters", &"characters"], ["Content", &"content"], ["Settings", &"settings"]]:
-		var b := button(String(item[0]), &"FlatButton", Bus.go.bind(StringName(item[1]), {}))
+	_column.add_child(OrnateDivider.new(false, UiTokens.GOLD_DEEP))
+	var items := VBoxContainer.new()
+	items.add_theme_constant_override("separation", 0)
+	_column.add_child(items)
+	for item: Array in [["Characters", &"characters"], ["Content", &"content"], ["Demo table", &"table"], ["Settings", &"settings"]]:
+		var b := MenuItemButton.new(String(item[0]))
 		b.name = String(item[0])
-		row.add_child(b)
-	var quit := button("Quit", &"FlatButton", _quit)
+		b.pressed.connect(Bus.go.bind(StringName(item[1]), {}))
+		items.add_child(b)
+	var quit := MenuItemButton.new("Quit")
 	quit.name = "Quit"
-	row.add_child(quit)
+	quit.pressed.connect(_quit)
+	items.add_child(quit)
+	_column.add_child(_spacer(true))
 
-	var spacer_bottom := Control.new()
-	spacer_bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(spacer_bottom)
-	column.add_child(label("No accounts and no outside servers: your table runs on your own computers.", &"Caption"))
-	column.add_child(label(AppInfo.summary(), &"Caption"))
+	_build_tip()
+
+
+func on_enter() -> void:
+	_entrance()
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio != null and audio.has_method(&"set_music"):
+		audio.call(&"set_music", &"menu")
+
+
+func on_resume() -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio != null and audio.has_method(&"set_music"):
+		audio.call(&"set_music", &"menu")
 
 
 func default_focus() -> Control:
 	return host_tile
 
 
+# ------------------------------------------------------------------------------------------------ building
+
 func _tile(title_text: String, subtitle: String, target: StringName) -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"MenuTile"
-	b.custom_minimum_size = Vector2(500, 92)
+	b.custom_minimum_size = Vector2(0, 80)
 	b.pressed.connect(Bus.go.bind(target, {}))
 	b.tooltip_text = subtitle
 	var inner := MarginContainer.new()
@@ -82,10 +117,113 @@ func _tile(title_text: String, subtitle: String, target: StringName) -> Button:
 	var heading := label(title_text, &"H3")
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(heading)
-	var sub := label(subtitle, &"Muted")
+	var sub := label(subtitle, &"Muted", true)
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(sub)
 	return b
+
+
+## A rotating tip in the bottom-right corner: shortcuts and how the table works (never campaign content).
+func _build_tip() -> void:
+	var anchor := MarginContainer.new()
+	anchor.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	anchor.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	anchor.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	anchor.add_theme_constant_override("margin_right", UiTokens.SPACE_6)
+	anchor.add_theme_constant_override("margin_bottom", UiTokens.SPACE_6)
+	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(anchor)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", UiTokens.SPACE_3)
+	anchor.add_child(stack)
+	var card := PanelContainer.new()
+	card.name = "Tip"
+	card.theme_type_variation = &"Sunken"
+	card.custom_minimum_size.x = 400
+	card.modulate = Color(1, 1, 1, 0.92)
+	stack.add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", UiTokens.SPACE_1)
+	card.add_child(col)
+	col.add_child(label("TABLE TIP", &"Banner"))
+	_tip = label(_tips()[0], &"Muted", true)
+	_tip.custom_minimum_size.x = 360
+	col.add_child(_tip)
+	# What Lantern is, and its version, quietly under the tip.
+	var about := label("No accounts and no outside servers: your table runs on your own computers.\n" + AppInfo.summary(), &"Caption", true)
+	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	about.custom_minimum_size.x = 400
+	stack.add_child(about)
+	_tip_timer = Timer.new()
+	_tip_timer.wait_time = TIP_SECONDS
+	_tip_timer.timeout.connect(_next_tip)
+	_tip_timer.autostart = true
+	add_child(_tip_timer)
+
+
+func _tips() -> PackedStringArray:
+	return PackedStringArray([
+		"Esc always goes back. During a game it opens the table menu.",
+		"%s switches between a window and full screen." % Settings.shortcut_text("input/fullscreen"),
+		"%s takes back your last action. The DM can take back anyone's." % Settings.shortcut_text("input/undo"),
+		"Settings ▸ Graphics has one-click presets for slower PCs. They only change how your own screen looks.",
+		"%s shows performance, and a report you can copy into a bug report." % Settings.shortcut_text("input/diagnostics"),
+		"Voice stays in Discord. Lantern handles the table, the dice and the map.",
+	])
+
+
+func _next_tip() -> void:
+	var tips := _tips()
+	_tip_index = (_tip_index + 1) % tips.size()
+	var t := UiTokens.dur(UiTokens.DUR_SLOW)
+	if t <= 0.0:
+		_tip.text = tips[_tip_index]
+		return
+	var tw := UiTokens.tween(_tip)
+	tw.tween_property(_tip, "modulate:a", 0.0, t * 0.5)
+	tw.tween_callback(func() -> void: _tip.text = tips[_tip_index])
+	tw.tween_property(_tip, "modulate:a", 1.0, t * 0.5)
+
+
+## The banner slides in, then its rows rise into place one after another.
+func _entrance() -> void:
+	if _entered or UiTokens.reduce_motion():
+		return
+	_entered = true
+	banner.modulate.a = 0.0
+	var tw := UiTokens.tween(banner)
+	tw.tween_property(banner, "modulate:a", 1.0, 0.35)
+	var delay := 0.08
+	var rows: Array[Node] = []
+	for child in _column.get_children():
+		if child is VBoxContainer:
+			rows.append_array(child.get_children())  # the menu items, one by one
+		else:
+			rows.append(child)
+	for child in rows:
+		var c := child as Control
+		if c == null:
+			continue
+		c.modulate.a = 0.0
+		var row := c.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		row.tween_interval(delay)
+		row.tween_property(c, "modulate:a", 1.0, 0.3)
+		delay += 0.035
+
+
+static func _gap(height: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size.y = height
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+static func _spacer(expand: bool) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if expand:
+		c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return c
 
 
 func _quit() -> void:

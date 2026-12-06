@@ -44,12 +44,15 @@ func _ready() -> void:
 	Bus.toast_requested.connect(_on_toast_requested)
 	Bus.screen_requested.connect(_on_screen_requested)
 	Bus.back_requested.connect(_on_back_requested)
+	Bus.screen_replace_requested.connect(func(id: StringName, params: Dictionary) -> void: router.replace(id, params))
+	Bus.home_requested.connect(router.home)
 	Bus.diagnostics_toggled.connect(diagnostics.toggle)
 	Settings.changed.connect(_on_setting_changed)
 	_boot()
 
 
 func apply_theme() -> void:
+	RenderingServer.set_default_clear_color(UiTokens.BG)  # behind every screen, instead of the engine's grey
 	get_tree().root.theme = ThemeFactory.build(bool(Settings.get_value("access/high_contrast")))
 
 
@@ -57,11 +60,20 @@ func _register_screens() -> void:
 	router.register(&"menu", func() -> Screen: return MainMenu.new())
 	router.register(&"table", func() -> Screen: return TableDemo.new())
 	router.register(&"join", func() -> Screen: return JoinScreen.new())
+	router.register(&"host", func() -> Screen: return HostSetupScreen.new())
+	router.register(&"lobby", func() -> Screen: return LobbyScreen.new())
 	router.register(&"settings", func() -> Screen: return SettingsScreen.new())
 	router.register(&"characters", func() -> Screen: return PlaceholderScreen.new(), {"title": "Characters", "phase": "Phase 5 (The Heroes)",
 		"text": "Build and keep your characters on full 5e sheets, with their 3D looks. Your characters stay on your own PC and come with you to any table."})
-	router.register(&"content", func() -> Screen: return PlaceholderScreen.new(), {"title": "Content", "phase": "Phases 2 and 4",
-		"text": "Campaign files you can back up and move (Phase 2), the 5e rules compendium, and homebrew for any rule, spell, item or creature (Phase 4)."})
+	# Phase 4: the rules compendium and the homebrew editor (the compendium's "Duplicate & edit" opens homebrew).
+	router.register(&"content", func() -> Screen: return CompendiumScreen.new())
+	router.register(&"homebrew", func() -> Screen: return HomebrewScreen.new())
+	# Phase 3: the Connection Doctor (Join opens it when joining fails; params in doctor_screen.gd).
+	router.register(&"doctor", func() -> Screen: return DoctorScreen.new())
+	# Phase 9: the DM command center, the players' journal and the handouts gallery.
+	router.register(&"dm", func() -> Screen: return DmCommandCenter.new())
+	router.register(&"journal", func() -> Screen: return PlayerJournalScreen.new())
+	router.register(&"handouts", func() -> Screen: return HandoutGalleryScreen.new())
 
 
 ## Start-up in small steps, one frame each, so the progress bar moves and the window never looks frozen.
@@ -102,8 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _pressed(event, &"lantern_diagnostics"):
 		diagnostics.toggle()
 	elif _pressed(event, &"lantern_fullscreen"):
-		var full := String(Settings.get_value("display/window_mode")) == "fullscreen"
-		Settings.set_value("display/window_mode", "maximized" if full else "fullscreen")
+		Settings.toggle_fullscreen()
 	elif _pressed(event, &"lantern_undo"):
 		if Store.seat != null:
 			var r := Store.undo()

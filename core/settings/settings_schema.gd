@@ -18,15 +18,39 @@ static func entries() -> Array[Dictionary]:
 		{"key": "display/ui_scale", "section": "Display", "type": "float", "default": 1.0, "min": 0.75, "max": 2.0, "step": 0.05, "percent": true,
 			"label": "Interface size",
 			"help": "Makes all text and buttons bigger or smaller. Used when automatic sizing is off."},
-		{"key": "display/window_mode", "section": "Display", "type": "choice", "default": "maximized",
-			"options": ["windowed", "maximized", "fullscreen"], "option_labels": ["Window", "Maximized window", "Full screen"],
-			"label": "Window", "help": "Full screen hides the taskbar. F11 switches at any time."},
 		{"key": "display/vsync", "section": "Display", "type": "bool", "default": true,
 			"label": "Match the monitor's refresh rate (V-Sync)",
 			"help": "Stops the picture tearing when the camera moves. Leave it on unless the table feels sluggish."},
 		{"key": "display/max_fps", "section": "Display", "type": "choice", "default": 0,
 			"options": [0, 30, 60, 120, 144, 240], "option_labels": ["No limit", "30", "60", "120", "144", "240"],
 			"label": "Frame rate limit", "help": "A lower limit keeps a laptop cooler and quieter."},
+		# Graphics (the Settings screen draws this section itself: see SettingsGraphicsTab; GraphicsService applies it)
+		{"key": "display/window_mode", "section": "Graphics", "type": "choice", "default": "borderless",
+			"options": ["windowed", "borderless", "exclusive"], "option_labels": ["Windowed", "Windowed full screen", "Exclusive full screen"],
+			"aliases": {"maximized": "windowed", "fullscreen": "borderless"},  # values written by earlier versions
+			"label": "Display mode",
+			"help": "Windowed full screen fills the screen and still lets you Alt+Tab to Discord instantly. Exclusive full screen can have a little less input lag. F11 switches at any time."},
+		{"key": "display/resolution", "section": "Graphics", "type": "choice", "default": "auto",
+			"options": ["auto", "1080p", "1440p", "2160p"], "option_labels": ["Match my monitor", "1080p", "1440p", "4K"],
+			"label": "Resolution",
+			"help": "In a window this is the window's size. In full screen the 3D table renders at this resolution and is scaled to your screen, while text and menus stay sharp."},
+		{"key": "graphics/upscaler", "section": "Graphics", "type": "choice", "default": "off",
+			"options": ["off", "ultra_quality", "quality", "balanced", "performance"],
+			"option_labels": ["Off", "Ultra quality", "Quality", "Medium", "Low"],
+			"label": "AMD FSR 2.2 upscaling",
+			"help": "Renders the 3D table at a lower resolution and rebuilds a sharp image from several frames. Lower settings run faster but look softer. FSR does its own anti-aliasing, so MSAA turns off."},
+		{"key": "graphics/msaa", "section": "Graphics", "type": "choice", "default": 8,
+			"options": [8, 4], "option_labels": ["8×", "4×"],
+			"label": "Anti-aliasing (MSAA)",
+			"help": "Smooths jagged edges on tokens and walls. Available when FSR is off. 4× is faster."},
+		{"key": "graphics/post", "section": "Graphics", "type": "choice", "default": "high",
+			"options": ["high", "low", "off"], "option_labels": ["High", "Low", "Off"],
+			"label": "Post-processing",
+			"help": "Glow, ambient shadows in corners, bounce light, reflections, volumetric fog, depth of field and the colour grade. Low dials them all back a lot. Off removes them completely."},
+		{"key": "graphics/quality", "section": "Graphics", "type": "choice", "default": "high",
+			"options": ["high", "medium", "low"], "option_labels": ["High", "Medium", "Low"],
+			"label": "Base quality",
+			"help": "Shadows, texture sharpness, detail at a distance and particles. Each step down cuts about 30 % to help slower PCs."},
 		# Audio
 		{"key": "audio/master", "section": "Audio", "type": "float", "default": 0.8, "min": 0.0, "max": 1.0, "step": 0.05, "percent": true,
 			"label": "Overall volume", "help": "Everything Lantern plays. Voice chat stays in Discord."},
@@ -97,6 +121,9 @@ static func check(key: String, value: Variant) -> Result:
 		"choice":
 			var options: Array = e["options"]
 			var wanted: Variant = JsonUtil.restore_ints(value)
+			var aliases: Dictionary = e.get("aliases", {})
+			if wanted is String and aliases.has(wanted):
+				wanted = aliases[wanted]
 			for o: Variant in options:
 				if typeof(o) == typeof(wanted) and o == wanted:
 					return Result.success(o)
@@ -114,3 +141,16 @@ static func auto_ui_scale(dpi: int, screen_height: int) -> float:
 	var by_dpi := dpi / 96.0 if dpi > 0 else 1.0
 	var by_size := screen_height / 1440.0
 	return clampf(snappedf(maxf(by_dpi, by_size), 0.05), 1.0, 2.0)
+
+
+## The smallest room, in interface pixels, that every screen is laid out for.
+const MIN_ROOM := Vector2(1280, 720)
+
+
+## The automatic size made to fit the window: never so large that the interface has less than MIN_ROOM.
+## (A 4K monitor's 150% in a 1366 × 768 window would push buttons off the bottom.) Rounded down to 5 %.
+static func fit_ui_scale(scale: float, window: Vector2i) -> float:
+	if window.x <= 0 or window.y <= 0:
+		return scale
+	var room := minf(window.x / MIN_ROOM.x, window.y / MIN_ROOM.y)
+	return clampf(minf(scale, floorf(room * 20.0 + 0.0001) / 20.0), 0.75, 2.0)

@@ -1,0 +1,45 @@
+{
+ "about": "Table chat (core/chat): kinds of message, slash commands, reactions and limits (the log length, 300, is ChatModule.MAX_LOG: reducers never read files). Chat works in every phase of the table, including while the DM sets the scene (TableLobby prep), so players can always talk.",
+ "limits": {"max_text": 500, "max_whisper_targets": 8, "max_dice": 100, "max_sides": 1000, "max_terms": 12, "max_modifier": 1000},
+ "kinds": {
+  "say": {"label": "In character", "short": "IC", "color": "text"},
+  "ooc": {"label": "Out of character", "short": "OOC", "color": "text_muted"},
+  "emote": {"label": "Action", "short": "ME", "color": "accent"},
+  "whisper": {"label": "Whisper", "short": "W", "color": "info"},
+  "broadcast": {"label": "From the DM", "short": "DM", "color": "warning"},
+  "roll": {"label": "Roll", "short": "R", "color": "success"}
+ },
+ "spectator_kinds": ["ooc"],
+ "commands": [
+  {"names": ["r", "roll"], "usage": "/r 1d20+5", "help": "Roll dice for everyone to see.", "kind": "roll"},
+  {"names": ["gr", "dmroll"], "usage": "/gr 1d20+5", "help": "Roll dice only you and the DM see.", "kind": "roll", "hidden": true},
+  {"names": ["w", "whisper", "tell"], "usage": "/w Name message", "help": "Whisper to someone: only they, you and the DM see it.", "kind": "whisper"},
+  {"names": ["dm"], "usage": "/dm message", "help": "Whisper to the DM.", "kind": "whisper", "to_dm": true},
+  {"names": ["me", "em"], "usage": "/me draws a sword", "help": "Describe what your character does.", "kind": "emote"},
+  {"names": ["ooc"], "usage": "/ooc brb, getting snacks", "help": "Talk as yourself, not your character.", "kind": "ooc"},
+  {"names": ["ic", "say"], "usage": "/ic Hold the door!", "help": "Speak as your character.", "kind": "say"},
+  {"names": ["b", "broadcast", "announce"], "usage": "/b Ten minute break!", "help": "DM only: a message everyone notices.", "kind": "broadcast", "dm_only": true},
+  {"names": ["help", "?"], "usage": "/help", "help": "Show these commands.", "kind": "help"}
+ ],
+ "reactions": ["👍", "😂", "😮", "❤️", "🎲", "🔥", "😱", "👀"],
+ "text": {
+  "empty": "Type a message first.",
+  "too_long": "That message is too long ({count} characters). Keep it under {max}.",
+  "unknown_command": "Lantern doesn't know /{name}. Type /help to see the commands.",
+  "needs_text": "Add a message after /{name}, like: {usage}",
+  "needs_dice": "Add the dice after /{name}, like: {usage}",
+  "no_such_person": "There's nobody called \"{name}\" at the table. You can whisper to: {names}.",
+  "whisper_self": "That's you! Whisper to someone else.",
+  "dm_only": "Only the DM can do that.",
+  "spectator": "Spectators can chat out of character only. Start your message with /ooc.",
+  "bad_kind": "Lantern couldn't tell what kind of message that is.",
+  "no_one_to_whisper": "Choose who to whisper to.",
+  "bad_dice": "\"{expr}\" isn't a dice roll Lantern understands. Try something like 1d20+5 or 2d6+1d4.",
+  "too_many_dice": "That's a lot of dice! Roll at most {max} at once.",
+  "no_roller": "Dice aren't set up at this table yet.",
+  "no_message": "That message isn't in the chat any more.",
+  "not_yours": "You can only delete your own messages. The DM can delete any.",
+  "bad_reaction": "That reaction isn't available.",
+  "cant_see": "That message isn't in the chat any more."
+ }
+}

@@ -15,3 +15,13 @@
 *.tscn text eol=lf
 *.tres text eol=lf
 *.godot text eol=lf
+*.jsonl text eol=lf
+
+# Lantern save data: never touch line endings
+*.zst binary
+*.lantern binary
+
+# World textures and height data: large binaries, kept in LFS
+world/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+world/**/*.png filter=lfs diff=lfs merge=lfs -text
+world/**/*.bin filter=lfs diff=lfs merge=lfs -text

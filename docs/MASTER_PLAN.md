@@ -18,15 +18,15 @@
 | # | Phase | What you can do when it's done | Status |
 |---|---|---|---|
 | 0 | **Pre-production** | Plan, rules map, art direction, party models, animation library, look test | ✅ |
-| 1 | **Bedrock** | The app launches; the core engine works and is tested | ◐ in progress (`phase-1-bedrock`) |
-| 2 | **The Vault** ⭐ | Create a campaign that *cannot* lose data; rewind time | ☐ |
-| 3 | **The Table** | The DM hosts on their own PC; friends paste the DM's invite code and are in within 60 s; chat and presence | ☐ |
-| 4 | **The Rules** | Full 5e rules engine + compendium + homebrew editor | ☐ |
-| 5 | **The Heroes** | Build and play your real characters on full sheets with 3D looks | ☐ |
-| 6 | **Dice & Declarations** ⭐ | **Run a real theater-of-the-mind session.** First real-use milestone | ☐ |
-| 7 | **The World** | Explore 2D/3D/HD maps with fog, light and animated minis | ☐ |
-| 8 | **The Battle** | Full tactical combat: initiative, AoE, reactions, undo | ☐ |
-| 9 | **The Storyteller** | DM command center: lore, NPCs, influence, audio, cinematics | ☐ |
+| 1 | **Bedrock** | The app launches; the core engine works and is tested | ◐ built and verified; gate and commit 2026-12-06 (`phase-1-bedrock`) |
+| 2 | **The Vault** ⭐ | Create a campaign that *cannot* lose data; rewind time | ◐ built (67 tests, crash torture); hooked into hosting by Phase 1 |
+| 3 | **The Table** | The DM hosts on their own PC; friends paste the DM's invite code and are in within 60 s; chat and presence | ◐ built ahead of schedule: 3.1 direct + loopback (DTLS), 3.2 UPnP (RouterDoor), 3.4 flood and size limits, 3.5 join by code end to end, 3.6 roles incl. co-DM and spectator, 3.8 reconnect with resume tokens, 3.11 ready/hand/away/ping; chat, presence, Connection Doctor, lossy test bench; spoiler firewall (per-viewer projection) in progress |
+| 4 | **The Rules** | Full 5e rules engine + compendium + homebrew editor | ◐ built: engine, SRD pack (593 entries), compendium, homebrew (spells/monsters/items) |
+| 5 | **The Heroes** | Build and play your real characters on full sheets with 3D looks | ◐ building |
+| 6 | **Dice & Declarations** ⭐ | **Run a real theater-of-the-mind session.** First real-use milestone | ◐ declarations built (Phase 1 session); dice engine + 3D dice + shared rolls and cups building |
+| 7 | **The World** | Explore 2D/3D/HD maps with fog, light and animated minis | ◐ building (tabletop + Iknoxia 3D) |
+| 8 | **The Battle** | Full tactical combat: initiative, AoE, reactions, undo | ◐ building |
+| 9 | **The Storyteller** | DM command center: lore, NPCs, influence, audio, cinematics | ◐ built: command center, codex, NPCs, handouts, quests, Tracks, calendar, random tables, session tools; 9.1 prep mode (set the scene) built by Phase 1 |
 | 10 | **The Shine** | VFX, styles, accessibility, performance, installer → **v1.0** | ☐ |
 
 Phases 1–3 are the foundation and stay invisible; everything later stands on them. Graphics polish comes late on purpose: the brief ranks **saves and ease of use first**, then graphics, effects and styles, so the phase order does too.

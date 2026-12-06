@@ -132,7 +132,7 @@ func test_toasts_fade_after_their_time() -> void:
 
 func test_a_confirm_dialog_reports_the_choice() -> void:
 	var answers: Array[String] = []
-	var d := ConfirmDialog.ask("Leave the table?", "Everyone will be disconnected.", "Leave", true)
+	var d := Confirm.ask("Leave the table?", "Everyone will be disconnected.", "Leave", true)
 	_made.append(d)
 	d.confirmed.connect(func() -> void: answers.append("yes"))
 	d.cancelled.connect(func() -> void: answers.append("no"))
@@ -146,7 +146,7 @@ func test_a_confirm_dialog_reports_the_choice() -> void:
 
 
 func test_esc_cancels_a_dialog() -> void:
-	var d := ConfirmDialog.ask("Reset?", "", "Reset")
+	var d := Confirm.ask("Reset?", "", "Reset")
 	_made.append(d)
 	var answers: Array[String] = []
 	d.cancelled.connect(func() -> void: answers.append("no"))

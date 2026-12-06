@@ -1,0 +1,24 @@
+{
+ "about": "Presence (core/presence): what TableLobby doesn't already track (it has ready, raised hand, away, colour and ping). Here: a status with a short note, who is typing, and the connection-quality badge graded from ping and packet loss. Colours are UiTokens names.",
+ "statuses": {
+  "here": {"label": "Here", "icon": "●", "color": "success"},
+  "brb": {"label": "Back soon", "icon": "◐", "color": "warning"},
+  "afk": {"label": "Away from keyboard", "icon": "○", "color": "text_faint"},
+  "busy": {"label": "Busy (on the phone, cooking...)", "icon": "◑", "color": "info"}
+ },
+ "max_note": 60,
+ "typing_expires_ms": 6000,
+ "typing_resend_ms": 3000,
+ "quality": [
+  {"level": "good", "label": "Good connection", "max_ping_ms": 120, "max_loss": 0.01, "color": "success", "bars": 3},
+  {"level": "fair", "label": "Some lag", "max_ping_ms": 250, "max_loss": 0.05, "color": "warning", "bars": 2},
+  {"level": "poor", "label": "Laggy: actions may take a moment", "max_ping_ms": 100000, "max_loss": 1.0, "color": "danger", "bars": 1}
+ ],
+ "quality_unknown": {"level": "unknown", "label": "Connecting...", "color": "text_faint", "bars": 0},
+ "quality_local": {"level": "local", "label": "On the DM's PC", "color": "success", "bars": 3},
+ "text": {
+  "bad_status": "That isn't a status Lantern knows.",
+  "note_too_long": "Keep the note under {max} characters.",
+  "spectator": "Spectators don't have a status at the table."
+ }
+}

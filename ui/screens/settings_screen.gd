@@ -15,8 +15,11 @@ var _dragging := false
 
 func _init() -> void:
 	super()
+	add_child(MenuBackdrop.new())  # the night scene behind the settings too, dimmed by the panels over it
 	var column := layout_with_bar("Settings", "Back")
-	bar_row.add_child(label("Changes save automatically.", &"Caption"))
+	var saved := label("Changes apply and save straight away.", &"Caption")
+	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar_row.add_child(saved)
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
@@ -26,13 +29,19 @@ func _init() -> void:
 	tabs.name = "Tabs"
 	margin.add_child(tabs)
 	for section in SettingsSchema.sections():
-		tabs.add_child(_section(section))
+		# Graphics has its own page: grouped choices with a live summary of what the GPU will draw.
+		tabs.add_child(SettingsGraphicsTab.new() if section == "Graphics" else _section(section))
 	tabs.add_child(_about())
 
 
+## params: {"tab": "Graphics"} opens on that tab (the pause menu's Graphics shortcut uses it).
 func on_enter() -> void:
 	Settings.changed.connect(_on_setting_changed)
 	_refresh_all()
+	var wanted := String(params.get("tab", ""))
+	for i in range(tabs.get_tab_count()):
+		if tabs.get_tab_control(i).name == wanted:
+			tabs.current_tab = i
 
 
 func on_exit() -> void:
@@ -164,7 +173,7 @@ func _about() -> ScrollContainer:
 	row.add_child(button("Show performance overlay (%s)" % Settings.shortcut_text("input/diagnostics"), &"FlatButton", Bus.diagnostics_toggled.emit))
 	list.add_child(HSeparator.new())
 	var reset_all := button("Reset every setting", &"DangerButton", func() -> void:
-		var d := ConfirmDialog.ask("Reset every setting?", "Display, audio, controls and accessibility all go back to their defaults. Your campaigns and characters aren't touched.", "Reset everything", true)
+		var d := Confirm.ask("Reset every setting?", "Display, audio, controls and accessibility all go back to their defaults. Your campaigns and characters aren't touched.", "Reset everything", true)
 		d.confirmed.connect(func() -> void:
 			Settings.reset_all()
 			Bus.toast("Every setting is back to its default.", Bus.SUCCESS)))

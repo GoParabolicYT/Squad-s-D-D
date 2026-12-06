@@ -1,0 +1,162 @@
+{
+ "about": "The Connection Doctor (core/net/net_doctor.gd, MASTER_PLAN 3.12): the checks, in order, for each side, and what to say for every outcome. A step's outcome picks one entry under 'outcomes': its status (pass / warn / fail / skip / unknown), what Lantern found, and how to fix it. Placeholders in {braces} are filled in by the code. All checks run on this PC; the only machines contacted are this PC's router and, on the player side, the DM's PC.",
+ "schema": 1,
+ "tunables": {
+  "reach_timeout_ms": 4000,
+  "firewall_rule_name": "Lantern",
+  "unknown_gateway": "address not reported"
+ },
+ "status_labels": {
+  "pass": "Passed",
+  "warn": "Warning",
+  "fail": "Failed",
+  "skip": "Skipped",
+  "unknown": "Unknown",
+  "running": "Checking",
+  "waiting": "Waiting"
+ },
+ "sides": {
+  "dm": {
+   "title": "Hosting from this PC",
+   "intro": "Checks whether friends can reach the game you host. Everything runs on this PC and talks only to your own router.",
+   "pass_headline": "Everything checks out.",
+   "pass_text": "Friends can join with your code."
+  },
+  "player": {
+   "title": "Joining a game",
+   "intro": "Checks the join code and whether the DM's PC answers. Nothing is contacted except the DM's PC.",
+   "pass_headline": "Everything checks out.",
+   "pass_text": "You can join the DM's game."
+  }
+ },
+ "summary": {
+  "warn_one": "It should work. One thing to look at.",
+  "warn_many": "It should work. {count} things to look at.",
+  "warn_text": "First: “{title}”. {fix}",
+  "fail_headline": "Step {n} of {total} didn't pass: “{title}”",
+  "fail_text": "{found} {fix}",
+  "report_title": "Lantern Connection Doctor: {side}",
+  "report_fix": "How to fix: {fix}"
+ },
+ "steps": {
+  "dm": [
+   {
+    "id": "network",
+    "title": "This PC is on a network",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "Connected. This PC's address on your network is {lan_ip}.", "fix": ""},
+     "none": {"status": "fail", "found": "This PC has no network connection.", "fix": "Connect to Wi-Fi or plug in the network cable, then run the checks again."}
+    }
+   },
+   {
+    "id": "local_port",
+    "title": "Lantern can use port {port}",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "Port {port} is free on this PC.", "fix": ""},
+     "hosting": {"status": "pass", "found": "Lantern is listening on port {port} right now.", "fix": ""},
+     "in_use": {"status": "fail", "found": "Another program on this PC is already using port {port}.", "fix": "Close any other copy of Lantern (or the program using the port), or pick a different port under Connection, then press Host again."}
+    }
+   },
+   {
+    "id": "firewall",
+    "title": "The firewall lets Lantern in",
+    "outcomes": {
+     "present": {"status": "pass", "found": "Windows Firewall has a rule for Lantern.", "fix": ""},
+     "missing": {"status": "warn", "found": "Windows Firewall has no rule named \"{rule}\" yet.", "fix": "The first time you host, Windows asks whether Lantern may use the network: tick both Private and Public, then click Allow. Reinstalling Lantern also adds the rule."},
+     "unknown": {"status": "unknown", "found": "Lantern can't check the firewall on this system.", "fix": "If friends can't connect, make sure your firewall lets Lantern receive connections on UDP port {port}."}
+    }
+   },
+   {
+    "id": "router",
+    "title": "Your router answers",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "Found your router ({gateway}). It accepts UPnP requests.", "fix": ""},
+     "no_router": {"status": "fail", "found": "No router answered Lantern's UPnP request.", "fix": "Switch on UPnP in your router's settings (often under Advanced, NAT or WAN), then run the checks again. Or forward the port by hand with the guide.", "guide": true},
+     "no_upnp": {"status": "unknown", "found": "This copy of Lantern can't talk to routers (UPnP is missing).", "fix": "Forward the port by hand with the guide.", "guide": true}
+    }
+   },
+   {
+    "id": "mapping",
+    "title": "Port {port} is open on the router",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "Your router agreed to forward UDP port {port} to this PC.", "fix": ""},
+     "hosting": {"status": "pass", "found": "Your router forwards UDP port {port} to this PC while you host.", "fix": ""},
+     "refused": {"status": "fail", "found": "Your router wouldn't forward port {port}. {reason}", "fix": "Forward UDP port {port} to {lan_ip} by hand: the guide shows how. Then run the checks again.", "guide": true},
+     "conflict": {"status": "fail", "found": "Another device in your home already has port {port} forwarded to it.", "fix": "Pick a different port under Connection (any number from 1024 to 65535), or remove the old forward on the router's page."},
+     "skipped": {"status": "skip", "found": "Skipped: Lantern couldn't reach your router.", "fix": ""}
+    }
+   },
+   {
+    "id": "outside",
+    "title": "Friends can reach your outside address",
+    "outcomes": {
+     "open": {"status": "pass", "found": "Your router's outside address is {external}, a public address. Friends can reach it.", "fix": ""},
+     "cgnat": {"status": "fail", "found": "Your outside address ({external}) is shared by your internet provider with other homes (carrier-grade NAT).", "fix": "No router setting can fix this. Use IPv6 if you and your friends have it, ask your provider for a public IPv4 address, or use a virtual LAN your group trusts."},
+     "double_nat": {"status": "fail", "found": "Your router's outside address ({external}) is a private one, so it sits behind a second box (often the provider's modem).", "fix": "Put the provider's box in bridge mode, or forward UDP port {port} on both boxes.", "guide": true},
+     "mismatch": {"status": "warn", "found": "Your router says its outside address is {external}, but you entered {typed}.", "fix": "Use the address your router reports. If friends still can't connect, ask your provider whether you're behind carrier-grade NAT."},
+     "no_address": {"status": "unknown", "found": "Your router didn't say what its outside address is.", "fix": "Find the outside (WAN) address on your router's status page and type it in under Connection."},
+     "skipped": {"status": "skip", "found": "Skipped: the router step didn't pass.", "fix": ""}
+    }
+   },
+   {
+    "id": "ipv6",
+    "title": "IPv6, a second way in",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "This PC has a public IPv6 address ({v6}). Friends with IPv6 can join without any router change.", "fix": ""},
+     "none_ok": {"status": "skip", "found": "No public IPv6 address. That's fine while IPv4 works.", "fix": ""},
+     "none_needed": {"status": "fail", "found": "No public IPv6 address, and IPv4 is blocked (see above).", "fix": "Ask your internet provider to switch on IPv6, or to give you a public IPv4 address."}
+    }
+   }
+  ],
+  "player": [
+   {
+    "id": "code",
+    "title": "The join code checks out",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "The code points to {address}, port {port}.", "fix": ""},
+     "bad": {"status": "fail", "found": "{error}", "fix": "Copy the code again from the DM's message and paste it into the Join box."}
+    }
+   },
+   {
+    "id": "network",
+    "title": "This PC is on a network",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "Connected. This PC's address on your network is {lan_ip}.", "fix": ""},
+     "none": {"status": "fail", "found": "This PC has no network connection.", "fix": "Connect to Wi-Fi or plug in the network cable, then run the checks again."},
+     "no_code": {"status": "skip", "found": "Skipped: the code didn't check out.", "fix": ""}
+    }
+   },
+   {
+    "id": "reach_v4",
+    "title": "The DM's PC answers over IPv4",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "The DM's PC answered from {address} in {ms} ms.", "fix": ""},
+     "timeout": {"status": "fail", "found": "No answer from {address} on port {port} within {seconds} s.", "fix": "Make sure the DM is hosting right now. If they are, ask them to open the Connection Doctor on their PC: their router or firewall is probably blocking port {port}."},
+     "refused": {"status": "fail", "found": "{address} answered, but Lantern isn't listening on port {port} there.", "fix": "Ask the DM whether Lantern is hosting right now. If they pressed New code, ask for the new one."},
+     "error": {"status": "fail", "found": "Something went wrong while connecting to {address}.", "fix": "Check your own connection, then run the checks again."},
+     "bad_address": {"status": "fail", "found": "{address} isn't an address Lantern can connect to.", "fix": "Ask the DM for a fresh join code."},
+     "no_address": {"status": "skip", "found": "The DM's code holds no IPv4 address.", "fix": ""},
+     "no_code": {"status": "skip", "found": "Skipped: the code didn't check out.", "fix": ""},
+     "no_network": {"status": "skip", "found": "Skipped: this PC isn't on a network.", "fix": ""},
+     "other_works": {"status": "warn", "found": "", "fix": "You can still join: the DM's PC answers over IPv6."}
+    }
+   },
+   {
+    "id": "reach_v6",
+    "title": "The DM's PC answers over IPv6",
+    "outcomes": {
+     "pass": {"status": "pass", "found": "The DM's PC answered from {address} in {ms} ms.", "fix": ""},
+     "timeout": {"status": "fail", "found": "No answer from {address} on port {port} within {seconds} s.", "fix": "Make sure the DM is hosting right now. If they are, ask them to open the Connection Doctor on their PC: their firewall is probably blocking port {port}."},
+     "refused": {"status": "fail", "found": "{address} answered, but Lantern isn't listening on port {port} there.", "fix": "Ask the DM whether Lantern is hosting right now. If they pressed New code, ask for the new one."},
+     "error": {"status": "fail", "found": "Something went wrong while connecting to {address}.", "fix": "Check your own connection, then run the checks again."},
+     "bad_address": {"status": "fail", "found": "{address} isn't an address Lantern can connect to.", "fix": "Ask the DM for a fresh join code."},
+     "no_local_v6": {"status": "fail", "found": "This PC has no public IPv6 address, so it can't reach the DM over IPv6.", "fix": "Ask the DM for an IPv4 join code, or ask your internet provider about IPv6."},
+     "no_address": {"status": "skip", "found": "The DM's code holds no IPv6 address.", "fix": ""},
+     "no_code": {"status": "skip", "found": "Skipped: the code didn't check out.", "fix": ""},
+     "no_network": {"status": "skip", "found": "Skipped: this PC isn't on a network.", "fix": ""},
+     "other_works": {"status": "warn", "found": "", "fix": "You can still join: the DM's PC answers over IPv4."}
+    }
+   }
+  ]
+ }
+}

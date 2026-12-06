@@ -1,0 +1,73 @@
+{
+ "about": "Settings > Graphics: what each setting does, and example pictures. Pictures are crops of the party showcase rendered through GraphicsService (tools/ui/capture_graphics_examples.gd), cut by tools/ui/crop_graphics_examples.py using 'crop' (x, y, w, h in the 3840x2160 capture) and 'size' (output pixels). 'images' maps each option to the capture it comes from; the picture file is <slug>__<option>.webp. 'cost' is the performance impact from 1 (small) to 5 (the biggest).",
+ "capture_size": [3840, 2160],
+ "settings": {
+  "display/resolution": {
+   "slug": "resolution",
+   "title": "Resolution",
+   "explain": "How many pixels Lantern draws. More pixels show finer detail in faces, armour and the map grid, but the graphics card has to fill every one of them: 4K is 2.25 times the pixels of 1440p and 4 times 1080p. In full screen only the 3D table changes; text and menus always stay sharp at your monitor's own resolution.",
+   "look_for": "Look at the paladin's teeth and lips, the strands of his hair, and the engraving on his armour.",
+   "cost": 5,
+   "crop": [500, 700, 480, 270], "size": [960, 540],
+   "images": {"2160p": "base", "1440p": "res_1440p", "1080p": "res_1080p"},
+   "labels": {"2160p": "4K", "1440p": "1440p", "1080p": "1080p"},
+   "lowest": "1080p", "highest": "2160p",
+   "note": "A close-up from a 4K screen, enlarged 2 times so you can see the pixels."
+  },
+  "display/window_mode": {
+   "slug": "window_mode",
+   "title": "Display mode",
+   "explain": "Windowed is a normal window you can move and resize. Windowed full screen is a borderless window that covers the screen: switching to Discord or a browser is instant. Exclusive full screen hands the whole display to Lantern, which can shave a few milliseconds of input lag; Alt+Tab is slower and the screen may flash when you switch.",
+   "look_for": "All three look exactly the same; they only change how the window behaves.",
+   "cost": 1
+  },
+  "graphics/upscaler": {
+   "slug": "upscaler",
+   "title": "AMD FSR 2.2 upscaling",
+   "explain": "AMD FidelityFX Super Resolution 2.2 draws the 3D table at a lower resolution, then rebuilds a full-resolution picture from several previous frames and how things moved. It works on any modern graphics card (NVIDIA, AMD or Intel). Ultra quality draws 77 % of the width and height (59 % of the pixels), Quality 67 % (44 %), Medium 59 % (35 %) and Low 50 % (25 %). It smooths edges by itself, so MSAA switches off.",
+   "look_for": "Each step softens fine detail a little more: the hair, the lips, the armour's engraving. A faint halo can appear where hair meets the sky, and thin lines can shimmer while the camera moves.",
+   "cost": 4,
+   "crop": [500, 700, 480, 270], "size": [960, 540],
+   "images": {"off": "base", "ultra_quality": "fsr_ultra_quality", "quality": "fsr_quality", "balanced": "fsr_balanced", "performance": "fsr_performance"},
+   "labels": {"off": "Off (native)", "ultra_quality": "Ultra quality", "quality": "Quality", "balanced": "Medium", "performance": "Low"},
+   "lowest": "performance", "highest": "off",
+   "note": "The same close-up as Resolution, enlarged 2 times. Off draws every pixel; the others rebuild them from fewer."
+  },
+  "graphics/msaa": {
+   "slug": "msaa",
+   "title": "Anti-aliasing (MSAA)",
+   "explain": "Multisample anti-aliasing smooths the jagged 'staircase' along the edges of models by checking each edge pixel several times: 8 times at 8×, 4 times at 4×. It doesn't blur textures or text. It's used only while FSR is off, because FSR smooths edges itself.",
+   "look_for": "The difference is subtle: look for little steps along the curved gold ring and the edges of the boots.",
+   "cost": 2,
+   "crop": [470, 1560, 320, 180], "size": [960, 540],
+   "images": {"8": "base", "4": "msaa_4"},
+   "labels": {"8": "8×", "4": "4×"},
+   "lowest": "4", "highest": "8",
+   "note": "The glowing ring at the paladin's feet, from a 4K screen, enlarged 3 times."
+  },
+  "graphics/post": {
+   "slug": "post",
+   "title": "Post-processing",
+   "explain": "The finishing effects that give each place its mood: soft shadows in corners and under feet (ambient occlusion), light bouncing between surfaces, reflections in puddles, glow around fire and magic, volumetric fog and light shafts, depth of field, and the colour grade. High uses everything the location was designed with. Low keeps the mood with thinner fog, softer glow and lighter ambient occlusion, and turns off the costliest effects (bounce light, reflections and depth of field). Off removes them completely: flatter, but the fastest.",
+   "look_for": "Watch the haze and light shafts, the glow of the fire, and how grounded the characters look.",
+   "cost": 4,
+   "crop": [0, 0, 3840, 2160], "size": [960, 540],
+   "images": {"high": "base", "low": "post_low", "off": "post_off"},
+   "labels": {"high": "High", "low": "Low", "off": "Off"},
+   "lowest": "off", "highest": "high",
+   "note": "The whole scene, scaled down."
+  },
+  "graphics/quality": {
+   "slug": "quality",
+   "title": "Base quality",
+   "explain": "What the world itself costs to draw: how sharp shadows are and how far they reach, how sharp textures look, how soon distant objects switch to simpler versions, how many particles there are, and large-scale bounce lighting (SDFGI). Each step down is about 30 % lighter than the one above.",
+   "look_for": "On High the blue magic light bounces onto the rogue and the wall behind him (that's SDFGI). Lower down, shadows and stone textures get softer.",
+   "cost": 3,
+   "crop": [960, 540, 1920, 1080], "size": [960, 540],
+   "images": {"high": "base", "medium": "quality_medium", "low": "quality_low"},
+   "labels": {"high": "High", "medium": "Medium", "low": "Low"},
+   "lowest": "low", "highest": "high",
+   "note": "The middle of the scene, scaled down."
+  }
+ }
+}
