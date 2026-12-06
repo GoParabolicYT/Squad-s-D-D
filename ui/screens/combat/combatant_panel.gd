@@ -80,6 +80,14 @@ func refresh() -> void:
 		add_child(CombatUi.label("An object: it never takes a turn, and poison and psychic damage do nothing to it%s. Tick it in the order and attack it; at 0 HP it breaks%s." % [
 			(", nor does a blow under %d damage (its damage threshold)" % th) if th > 0 else "",
 			" and its door or prop leaves the map" if c.get("link") is Dictionary else ""], &"", true))
+		var shot := CombatObjects.engine_action(c)
+		if dm and not shot.is_empty() and not CombatState.is_defeated(state, c):
+			var eng: Dictionary = c["engine"]
+			var fire := CombatUi.button("Fire: %s (%+d, %s %s)" % [eng["name"], int(eng["bonus"]), eng["damage"], eng["type"]], &"FlatButton",
+				func() -> void: action_chosen.emit(id, shot),
+				"A crew member's action loads and fires it (range %s). Tick the target in the order first." % String(eng.get("range", "")))
+			fire.name = "EngineFire"
+			add_child(fire)
 		if dm:
 			_dm_tools(c)
 		return
@@ -257,6 +265,28 @@ func _dm_tools(c: Dictionary) -> void:
 			"Everyone in its group (%s) who is hidden joins the fight openly, and every sleeper in it wakes." % group)
 		alarm.name = "Alarm"
 		r.add_child(alarm)
+	# Mounted combat (D7-SYS-09): what it rides, and whether that mount is controlled.
+	if not bool(c.get("object", false)) and not bool(c.get("lair", false)) and String(c.get("ridden_by", "")).is_empty():
+		var ride := OptionButton.new()
+		ride.name = "Rides"
+		ride.tooltip_text = "Mounted combat: a controlled mount moves on its rider's turn (Dash, Disengage or Dodge only); an independent one keeps its own turn."
+		ride.add_item("On foot")
+		ride.set_item_metadata(0, "")
+		for o: Dictionary in CombatState.in_order(link.state()):
+			if String(o["id"]) != id and not bool(o.get("object", false)) and not bool(o.get("lair", false)) and String(o.get("rides", "")).is_empty():
+				ride.add_item("Rides %s" % o["name"])
+				ride.set_item_metadata(ride.item_count - 1, String(o["id"]))
+				if String(o["id"]) == String(c.get("rides", "")):
+					ride.select(ride.item_count - 1)
+		ride.item_selected.connect(func(i: int) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"rides": String(ride.get_item_metadata(i))}}))
+		r.add_child(ride)
+		if not String(c.get("rides", "")).is_empty():
+			var ctl := CheckBox.new()
+			ctl.name = "ControlledMount"
+			ctl.text = "Controlled mount"
+			ctl.button_pressed = bool(CombatState.combatant(link.state(), String(c["rides"])).get("controlled", false))
+			ctl.toggled.connect(func(on: bool) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"controlled": on}}))
+			r.add_child(ctl)
 	if String(c.get("kind", "")) != "pc":
 		var show_hp := CheckBox.new()
 		show_hp.text = "Players see its HP"
@@ -298,6 +328,21 @@ func _dm_tools(c: Dictionary) -> void:
 			turn.tooltip_text = "0: no next phase. Otherwise the boss changes when its HP falls this low: everyone sees it change, and the log tells you to switch its tactics or stat block."
 			turn.submitted.connect(func(v: int) -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"phase_hp": v}}))
 			r.add_child(turn)
+			# Shapechanging (D7-SYS-23): another stat block at its full HP; its own comes back at 0 HP or on Own form.
+			var into := LineEdit.new()
+			into.name = "ShapeInto"
+			into.placeholder_text = "wolf, brown bear…"
+			into.custom_minimum_size = Vector2(140, UiTokens.TARGET_MIN)
+			into.tooltip_text = "An SRD monster to turn into: its stat block at full HP. At 0 HP it drops back into its own form, and the rest of the blow carries over."
+			r.add_child(into)
+			var swap := CombatUi.button("Change shape", &"", func() -> void: link.request(CombatModule.SHAPE, {"op": "swap", "id": id, "monster": _monster_id(into.text)}))
+			swap.name = "ShapeSwap"
+			r.add_child(swap)
+			if c.get("shape_from") is Dictionary:
+				var own := CombatUi.button("Own form", &"", func() -> void: link.request(CombatModule.SHAPE, {"op": "revert", "id": id}),
+					"Back to its own stat block, at the HP it had when it changed.")
+				own.name = "ShapeRevert"
+				r.add_child(own)
 	# A bout (D4-SYS-17, a non-lethal fight): yielding or a ring-out takes it out; its turns pass it by.
 	if bool(CombatState.setting(link.state(), "nonlethal")) and not bool(c.get("object", false)) and not bool(c.get("lair", false)):
 		if c.has("out"):
@@ -350,6 +395,7 @@ func _actions(state: Dictionary, c: Dictionary, dm: bool) -> void:
 		var lr := stat_panel.legendary_resist_row(c)
 		if lr != null:
 			add_child(lr)
+		_spells(state, c, dm)  # a caster monster's spells and slots (D2-SYS-13)
 		return
 	if dm:
 		_after_hit()
@@ -531,3 +577,15 @@ func _contests() -> void:
 		var b := CombatUi.button(label_text, &"FlatButton", func() -> void: action_chosen.emit(id, {"contest": k, "name": label_text}), tip)
 		b.name = "Contest_" + k
 		r.add_child(b)
+
+
+## An SRD monster's id from what the DM typed: its id ("brown_bear") or its name ("Brown Bear").
+static func _monster_id(text: String) -> String:
+	var t := text.strip_edges().to_lower()
+	var guess := t.replace(" ", "_").replace("-", "_")
+	if not MonsterStats.entry(guess).is_empty():
+		return guess
+	for e: Dictionary in MonsterStats.catalog():
+		if String(e["name"]).to_lower() == t:
+			return String(e["id"])
+	return guess

@@ -21,8 +21,10 @@ const ROOTS: Array[String] = [CombatState.ROOT]
 const ROOT_FIELDS: Array[String] = ["active", "ended", "id", "name", "round", "settings"]
 ## Any visible combatant (the initiative number only when monsters' rolls aren't hidden).
 const PUBLIC_FIELDS: Array[String] = ["id", "kind", "name", "group", "delayed", "dead", "lair", "token", "character", "owner", "surprised",
-	"object", "out", "ally", "phase"]  # "object": a door or crate to break (D3-SYS-05); "out": yielded or rung out of a bout (D4-SYS-17);
-#   "ally": a monster or NPC on the heroes' side (D6-SYS-03); "phase": a boss's phase, announced when it changes (D7-SYS-08)
+	"object", "out", "ally", "phase", "form", "rides", "ridden_by", "controlled"]  # "object": a door or crate to break (D3-SYS-05); "out": yielded or rung out of a bout (D4-SYS-17);
+#   "ally": a monster or NPC on the heroes' side (D6-SYS-03); "phase": a boss's phase, announced when it changes (D7-SYS-08);
+#   "form": the shape it has taken (D7-SYS-23), announced when it changes; "rides" / "ridden_by" / "controlled":
+#   who's mounted on what (D7-SYS-09)
 ## A PC, or a creature the viewer plays: theirs (or the party's) to know.
 const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac", "ac_text", "speed", "hp", "hp_visible", "economy", "ready",
 	"concentration", "stats", "monster", "stat", "uses", "legendary", "legendary_resist", "knock_out"]

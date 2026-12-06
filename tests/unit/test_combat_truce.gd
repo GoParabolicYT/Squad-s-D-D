@@ -92,3 +92,10 @@ func test_the_tracker_flags_the_aggressor() -> void:
 		on_row = on_row or (l as Label).text == "broke the truce"
 	assert_true(on_row)
 	tracker.queue_free()
+
+
+func test_a_shove_breaks_it_too() -> void:
+	var me := String(CombatState.by_character(s.state, pc)["id"])
+	assert_ok(Kit.runner(s, [12, 9]).contest(me, Kit.id_of(s, "Goblin"), "shove_prone"))
+	assert_false(bool(CombatState.setting(s.state, "truce")))
+	assert_eq(String((CombatState.root(s.state)["truce_broken"] as Dictionary)["name"]), "Test Fighter")

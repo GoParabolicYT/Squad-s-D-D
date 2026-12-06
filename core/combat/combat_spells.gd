@@ -20,7 +20,7 @@ const PREPARES := ["cleric", "druid", "paladin", "wizard"]
 static func spells_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if CombatState.home(state, c) != CombatState.HOME_CHARACTER:
-		return out
+		return _monster_spells(c)
 	var sheet: Dictionary = CombatState.character_of(state, c).get("sheet", {})
 	var sc: Dictionary = sheet.get("spellcasting", {}) if sheet.get("spellcasting") is Dictionary else {}
 	var known: Array = sc.get("known", []) if sc.get("known") is Array else []
@@ -56,6 +56,51 @@ static func spells_for(state: Dictionary, c: Dictionary) -> Array[Dictionary]:
 	return out
 
 
+## A caster monster's spells (D2-SYS-13): its stat block's "spellcasting" lists them by level, with its slots;
+## the slots it has spent this fight are its row's "slots_used" {level: n}.
+static func _monster_spells(c: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var sc := monster_casting(c)
+	var by_level: Dictionary = sc.get("spells", {}) if sc.get("spells") is Dictionary else {}
+	var free := monster_free_slots(c)
+	for lv: Variant in by_level:
+		for v: Variant in (by_level[lv] if by_level[lv] is Array else []):
+			var e := RulesAdapter.entry("spell", String(v))
+			if e.is_empty():
+				continue
+			var lvl := int(e.get("level", 0))
+			var slots: Array[int] = []
+			for f: int in free:
+				if f >= lvl and lvl > 0:
+					slots.append(f)
+			out.append({"spell": String(v), "name": String(e.get("name", v)), "level": lvl, "kind": kind_of(e), "casting": casting_of(e),
+				"concentration": bool(e.get("concentration", false)), "slots": slots, "summary": String(e.get("summary", ""))})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["level"]) != int(b["level"]):
+			return int(a["level"]) < int(b["level"])
+		return String(a["name"]) < String(b["name"]))
+	return out
+
+
+## A monster's spellcasting block ({ability, dc, attack, caster_level, slots: {"1": n}, spells: {"0": [ids]}}), or {}.
+static func monster_casting(c: Dictionary) -> Dictionary:
+	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
+	return st.get("spellcasting", {}) if st.get("spellcasting") is Dictionary else {}
+
+
+## The slot levels a caster monster still has this fight, lowest first.
+static func monster_free_slots(c: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	var sc := monster_casting(c)
+	var slots: Dictionary = sc.get("slots", {}) if sc.get("slots") is Dictionary else {}
+	var used: Dictionary = c.get("slots_used", {}) if c.get("slots_used") is Dictionary else {}
+	for k: Variant in slots:
+		if int(slots[k]) - int(used.get(str(k), 0)) > 0:
+			out.append(str(k).to_int())
+	out.sort()
+	return out
+
+
 static func kind_of(e: Dictionary) -> String:
 	var id := String(e.get("id", ""))
 	if id == "sleep":
@@ -83,6 +128,14 @@ static func casting_of(e: Dictionary) -> String:
 
 ## The caster's spellcasting numbers: {"ability", "mod", "dc", "attack"} (the first spellcasting class).
 static func numbers(state: Dictionary, c: Dictionary) -> Dictionary:
+	if CombatState.home(state, c) != CombatState.HOME_CHARACTER:
+		var sc := monster_casting(c)  # a caster monster's own numbers
+		if sc.is_empty():
+			return {}
+		var ab := String(sc.get("ability", "int"))
+		var score := int(((c.get("stat", {}) as Dictionary).get("abilities", {}) as Dictionary).get(ab, 10))
+		return {"ability": ab, "mod": floori((score - 10) / 2.0), "dc": int(sc.get("dc", 10)), "attack": int(sc.get("attack", 0)),
+			"attack_parts": [], "caster_level": int(sc.get("caster_level", 1))}
 	var d := CombatState.derived(state, c)
 	var rows: Array = d.get("spellcasting", []) if d.get("spellcasting") is Array else []
 	if rows.is_empty():

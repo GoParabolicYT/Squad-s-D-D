@@ -247,7 +247,7 @@ func plan_next_turn() -> Result:
 	var first_round := CombatState.round_number(state) <= 1
 	var skip := func(id: String) -> bool:
 		var c := CombatState.combatant(state, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") \
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.carried(state, c) \
 				or (CombatState.is_defeated(state, c) and not bool(c.get("regen_down", false))):
 			return true
 		return first_round and bool(c.get("surprised", false)) and order.find(id) > turn  # as CombatModule._skipper
@@ -873,7 +873,7 @@ func cast(caster_id: String, spell_id: String, level: int, targets: Array, opts:
 		nums["attack"] = int(opts["attack"])
 		nums["attack_parts"] = []
 	var mod := int(nums.get("mod", 0))
-	var char_level := int(CombatState.derived(state, c).get("level", 1)) if CombatState.home(state, c) == CombatState.HOME_CHARACTER else int(opts.get("caster_level", 1))
+	var char_level := int(CombatState.derived(state, c).get("level", 1)) if CombatState.home(state, c) == CombatState.HOME_CHARACTER else int(opts.get("caster_level", nums.get("caster_level", 1)))
 	var who: Array = targets.duplicate()
 	if who.is_empty() and kind in ["buff", "heal", "utility"]:
 		who = [caster_id]

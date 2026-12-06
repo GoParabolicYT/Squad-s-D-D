@@ -288,6 +288,14 @@ static func concentration(state: Dictionary, c: Dictionary) -> String:
 
 ## Out of the fight: dead, or a monster at 0 HP (knocked out counts too). A dying PC is not: they still
 ## make death saves on their turn.
+## A controlled mount (D7-SYS-09) moves on its rider's turn: its own turn passes while its rider is up.
+static func carried(state: Dictionary, c: Dictionary) -> bool:
+	if not bool(c.get("controlled", false)) or String(c.get("ridden_by", "")).is_empty():
+		return false
+	var r := combatant(state, String(c["ridden_by"]))
+	return not r.is_empty() and not is_defeated(state, r)
+
+
 static func is_defeated(state: Dictionary, c: Dictionary) -> bool:
 	if home(state, c) == HOME_CHARACTER:
 		return bool(CharacterData.read(character_of(state, c), "sheet/flags/dead", false))

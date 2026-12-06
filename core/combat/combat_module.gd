@@ -25,7 +25,8 @@ extends RefCounted
 ##   combat.combatant.update {id, patch: {name, hidden, ac, ac_hidden, hp_visible, init, knock_out, concentration,
 ##                         objective_hp (a set piece ends when its HP falls to this: D5-SYS-04; 0 = none),
 ##                         phase_hp (a boss changes when its HP falls to this: D7-SYS-08; 0 = none; "phase" counts up),
-##                         ally (a monster or NPC on the heroes' side, D6-SYS-03: sides change mid-fight)}}
+##                         ally (a monster or NPC on the heroes' side, D6-SYS-03: sides change mid-fight),
+##                         rides (a mount's id, "" to get down: D7-SYS-09), controlled (the mount moves on its rider's turn)}}
 ##   combat.order.move     {id, delta: -1 | 1}
 ##   combat.turn.next      {expect?, rolls?: {recharge: {id: {key: d6}}, saves: {timer: roll}, death_save: {id: roll}}}
 ##                         (the DM, or the owner of whoever's turn it is)
@@ -126,7 +127,16 @@ const BOUT := &"combat.bout"
 ## Clocks (D5-SYS-10, CombatClocks): {op: "add", name, stages (1-12), every? (rounds per stage, 1), effects?:
 ## [what each stage brings], visible?: bool (players read its lines)} | {op: "push", id, by: -1 (disrupted: back a
 ## stage) or +1} | {op: "remove", id}. Each new round moves every running clock on.
+## Skill challenges (D5-SYS-03) ride on the clocks: {op: "add", kind: "challenge", name, need (successes, 1-12),
+## fails (failures it can take, 1-12), visible?} and {op: "mark", id, result: "success" | "failure"}.
 const CLOCK := &"combat.clock"
+## Shapechanging (D7-SYS-23): {op: "swap", id, monster} gives a monster or NPC another stat block at that form's
+## full HP (its own is kept in "shape_from"); {op: "revert", id} puts its own back at the HP it had. At 0 HP in
+## another form it drops back into its own, and the rest of the blow carries over. The DM's; heroes' Wild Shape
+## lives on their sheets.
+const SHAPE := &"combat.shape"
+## What a form changes (a combatant's stat-block fields).
+const FORM_FIELDS: Array[String] = ["monster", "stat", "ac", "ac_text", "dex", "speed", "uses", "legendary", "legendary_resist"]
 const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
@@ -153,7 +163,7 @@ static func register(reg: ActionRegistry) -> void:
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
 		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard, CAST: _h_cast,
-		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award, CHASE: _h_chase, BOUT: _h_bout, CLOCK: _h_clock,
+		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award, CHASE: _h_chase, BOUT: _h_bout, CLOCK: _h_clock, SHAPE: _h_shape,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -492,6 +502,9 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 		rec["threshold"] = clampi(_int(spec, "threshold"), 0, 100)
 		if not (lk.value as Dictionary).is_empty():
 			rec["link"] = lk.value
+		var eng := CombatObjects.clean_engine(spec.get("engine"))
+		if not eng.is_empty():
+			rec["engine"] = eng  # a siege engine (D6-SYS-08): the DM fires it for its crew
 		rec["init"] = 0
 		rec["init_text"] = "An object: it never takes a turn."
 		rec["tiebreak"] = -2000
@@ -971,6 +984,14 @@ static func _h_remove(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 			_put(tx, "prompts/%s" % pid, null)
 	order.erase(id)
 	_put(tx, "order", order)
+	# A rider or a mount that leaves takes the pairing with it (D7-SYS-09).
+	var rider := String(c.get("ridden_by", ""))
+	if not rider.is_empty() and not _c(tx, rider).is_empty():
+		_cput(tx, rider, "rides", null)
+	var mount := String(c.get("rides", ""))
+	if not mount.is_empty() and not _c(tx, mount).is_empty():
+		_cput(tx, mount, "ridden_by", null)
+		_cput(tx, mount, "controlled", null)
 	_put(tx, "combatants/%s" % id, null)
 	# "Remove with its token" (a monster's token goes too; a hero's never does).
 	if bool(cmd.payload.get("remove_token", false)) and String(c.get("kind", "")) != "pc":
@@ -1059,6 +1080,13 @@ static func _h_update(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 				var mx := clampi(int(v) if (v is int or v is float) else 1, 1, 99999)
 				var h := CombatState.hp(tx.sim, c)
 				_cput(tx, id, "hp", {"cur": mini(int(h["cur"]), mx) if int(h["cur"]) > 0 else 0, "max": mx, "temp": int(h["temp"])})
+			"rides":
+				var rode := _ride(tx, c, str(v) if v is String else "", bool(patch.get("controlled", true)))
+				if not rode.ok:
+					return rode
+			"controlled":
+				if not patch.has("rides") and not String(c.get("rides", "")).is_empty():
+					_cput(tx, String(c["rides"]), "controlled", bool(v))
 			_:
 				return Result.fail(&"bad_field", "Combatants don't have a \"%s\" you can change here." % key)
 	if resort:
@@ -1106,7 +1134,7 @@ static func _skipper(tx: CombatTx) -> Callable:
 	var order := CombatState.order(tx.sim)
 	return func(id: String) -> bool:
 		var c := CombatState.combatant(tx.sim, id)
-		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") \
+		if c.is_empty() or bool(c.get("delayed", false)) or bool(c.get("object", false)) or c.has("out") or CombatState.carried(tx.sim, c) \
 				or (CombatState.is_defeated(tx.sim, c) and not bool(c.get("regen_down", false))):  # a troll down at 0 HP still gets its turn
 			return true
 		# A surprised creature's first turn (later in round 1 than whoever acts now) passes it by.
@@ -1593,6 +1621,15 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 			res["dropped"] = false
 			_cput(tx, id, "relentless_used", true)
 			out["status"] = "%s is Relentless: it stays up with 1 hit point." % c["name"]
+		# Another form (D7-SYS-23) gives out at 0 HP: back to its own, at the HP it had, less what's left of the blow.
+		if bool(res["dropped"]) and c.get("shape_from") is Dictionary:
+			var own: Dictionary = (c["shape_from"] as Dictionary).get("hp", {})
+			var excess := maxi(0, dealt - int(before["cur"]) - int(before.get("temp", 0)))
+			hp_after = {"cur": maxi(0, int(own.get("cur", 1)) - excess), "max": int(own.get("max", 1)), "temp": int(own.get("temp", 0))}
+			res["dropped"] = int(hp_after["cur"]) <= 0
+			_restore_form(tx, c)
+			_log(tx, "shape", "%s drops back into its own form%s." % [c["name"], (" (%d damage carries over)" % excess) if excess > 0 else ""], "",
+				bool(c.get("hidden", false)), {"target": id})
 		if home == CombatState.HOME_TOKEN:
 			var ref := CombatState.token_ref(c)
 			tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": hp_after}))
@@ -2486,6 +2523,13 @@ static func _h_cast(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 		var slot := tx.sub(CharacterModule.SLOT_USE, {"id": c["character"], "level": lvl})
 		if not slot.ok:
 			return slot
+	elif base > 0 and not CombatSpells.monster_casting(c).is_empty():
+		# A caster monster's slots (D2-SYS-13): counted on its row for this fight.
+		if not CombatSpells.monster_free_slots(c).has(lvl):
+			return Result.fail(&"no_slot", "%s has no %s-level slot left." % [c["name"], _ordinal(lvl)])
+		var used: Dictionary = (c["slots_used"] as Dictionary).duplicate() if c.get("slots_used") is Dictionary else {}
+		used[str(lvl)] = int(used.get(str(lvl), 0)) + 1
+		_cput(tx, cid, "slots_used", used)
 	var note := _spend(tx, _c(tx, cid), {"spend": str(cmd.payload.get("spend", CombatSpells.casting_of(e)))})
 	if bool(e.get("concentration", false)):
 		if not CombatState.concentration(tx.sim, _c(tx, cid)).is_empty():
@@ -3242,6 +3286,128 @@ static func _h_settings(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 	return tx.done()
 
 
+# ------------------------------------------------------------------------------------------------ mounts
+
+## Mounted combat (D7-SYS-09): `c` rides `mount_id` ("" gets it down). A controlled mount moves on its rider's
+## turn (its own turn passes: CombatState.carried) and can only Dash, Disengage or Dodge; an independent one keeps
+## its own turn. Moving the mount's token with its rider's is the table's.
+static func _ride(tx: CombatTx, c: Dictionary, mount_id: String, controlled: bool) -> Result:
+	var id := String(c["id"])
+	var was := String(c.get("rides", ""))
+	if not was.is_empty() and was != mount_id:
+		_cput(tx, was, "ridden_by", null)
+		_cput(tx, was, "controlled", null)
+		_cput(tx, id, "rides", null)
+		if mount_id.is_empty():
+			_mount_cost(tx, c)
+			_log(tx, "mount", "%s gets down from %s." % [c["name"], _name(tx, was)], "", bool(c.get("hidden", false)), {"actor": id})
+	if mount_id.is_empty():
+		return Result.success()
+	var m := _c(tx, mount_id)
+	if m.is_empty() or mount_id == id or bool(m.get("object", false)) or bool(m.get("lair", false)):
+		return Result.fail(&"bad_mount", "Pick a creature to ride.")
+	var other := String(m.get("ridden_by", ""))
+	if not other.is_empty() and other != id:
+		return Result.fail(&"mount_taken", "%s already carries %s." % [m["name"], _name(tx, other)])
+	if not String(c.get("ridden_by", "")).is_empty() or not String(m.get("rides", "")).is_empty():
+		return Result.fail(&"bad_mount", "A rider can't be a mount at the same time.")
+	_cput(tx, id, "rides", mount_id)
+	_cput(tx, mount_id, "ridden_by", id)
+	_cput(tx, mount_id, "controlled", controlled)
+	if was != mount_id:
+		_mount_cost(tx, c)
+	var how := (": it moves on %s's turn and can only Dash, Disengage or Dodge." % c["name"]) if controlled else " (it acts on its own turn)."
+	_log(tx, "mount", "%s mounts %s%s" % [c["name"], m["name"], how], "", bool(c.get("hidden", false)), {"actor": id, "target": mount_id})
+	return Result.success()
+
+
+## Getting on or off a mount on your own turn costs half your speed.
+static func _mount_cost(tx: CombatTx, c: Dictionary) -> void:
+	var id := String(c["id"])
+	if CombatState.current_id(tx.sim) != id:
+		return
+	var eco: Dictionary = c.get("economy", {}) if c.get("economy") is Dictionary else {}
+	_cput(tx, id, "economy/movement", maxi(0, int(eco.get("movement", 0)) - floori(CombatState.speed(tx.sim, c) / 2.0)))
+
+
+# ------------------------------------------------------------------------------------------------ shapes
+
+static func _h_shape(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "change a creature's shape")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var fc := _combatant_or_fail(state, cmd.payload.get("id"), "The creature")
+	if not fc.ok:
+		return fc
+	var c: Dictionary = fc.value
+	var id := String(c["id"])
+	if CombatState.home(state, c) == CombatState.HOME_CHARACTER or String(c.get("kind", "")) == "pc":
+		return Result.fail(&"pc_shape", "A hero's Wild Shape or Polymorph lives on their sheet: change it there.")
+	if bool(c.get("object", false)) or bool(c.get("lair", false)):
+		return Result.fail(&"bad_target", "Only a creature can change its shape.")
+	var op := str(cmd.payload.get("op", ""))
+	var tx := _begin(state, cmd, ctx, w)
+	if op == "swap":
+		var mid := _text(cmd.payload.get("monster"), 64)
+		var e := MonsterStats.entry(mid)
+		if e.is_empty():
+			return Result.fail(&"no_monster", "There's no monster called '%s' in the loaded content." % mid)
+		var st := MonsterStats.snapshot(e)
+		if not (c.get("shape_from") is Dictionary):
+			var keep := {"hp": CombatState.hp(state, c)}
+			for k: String in FORM_FIELDS:
+				keep[k] = c.get(k)
+			_cput(tx, id, "shape_from", keep)
+		_cput(tx, id, "monster", mid)
+		_cput(tx, id, "stat", st)
+		_cput(tx, id, "ac", MonsterStats.ac_value(st))
+		_cput(tx, id, "ac_text", MonsterStats.ac_text(st))
+		_cput(tx, id, "dex", int((st.get("abilities", {}) as Dictionary).get("dex", 10)))
+		var spd: Dictionary = st.get("speed", {}) if st.get("speed") is Dictionary else {}
+		_cput(tx, id, "speed", maxi(MonsterStats.walk_speed(st), int(spd.get("fly", 0))))
+		_cput(tx, id, "uses", MonsterStats.uses(st))
+		_cput(tx, id, "legendary", MonsterStats.legendary(st))
+		_cput(tx, id, "legendary_resist", MonsterStats.legendary_resistance(st))
+		var full := maxi(1, MonsterStats.hp_average(st))
+		_set_hp(tx, c, {"cur": full, "max": full, "temp": 0})
+		var form := String(st.get("name", mid))
+		_cput(tx, id, "form", form)
+		_log(tx, "shape", "%s turns into %s %s!" % [c["name"], "an" if "aeiou".contains(form.left(1).to_lower()) else "a", form.to_lower()], "",
+			bool(c.get("hidden", false)), {"target": id})
+	elif op == "revert":
+		if not (c.get("shape_from") is Dictionary):
+			return Result.fail(&"not_shaped", "%s is in its own form." % c["name"])
+		var own: Dictionary = (c["shape_from"] as Dictionary).get("hp", {})
+		_set_hp(tx, c, {"cur": int(own.get("cur", 1)), "max": int(own.get("max", 1)), "temp": int(own.get("temp", 0))})
+		_restore_form(tx, c)
+		_log(tx, "shape", "%s returns to its own form." % c["name"], "", bool(c.get("hidden", false)), {"target": id})
+	else:
+		return Result.fail(&"bad_op", "Swap or revert.")
+	return tx.done()
+
+
+## Puts a shapechanged creature's own stat block back (its HP is the caller's to set).
+static func _restore_form(tx: CombatTx, c: Dictionary) -> void:
+	var id := String(c["id"])
+	var keep: Dictionary = c.get("shape_from", {})
+	for k: String in FORM_FIELDS:
+		_cput(tx, id, k, keep.get(k))
+	_cput(tx, id, "shape_from", null)
+	_cput(tx, id, "form", null)
+
+
+## A combatant's HP where it lives: its token's, or the combat row's.
+static func _set_hp(tx: CombatTx, c: Dictionary, hp: Dictionary) -> void:
+	if CombatState.home(tx.sim, c) == CombatState.HOME_TOKEN:
+		var ref := CombatState.token_ref(c)
+		tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": hp}))
+	else:
+		_cput(tx, String(c["id"]), "hp", hp)
+
+
 # ------------------------------------------------------------------------------------------------ truce
 
 ## A truce (D6-SYS-02, the "truce" setting): the first attack or spell at someone on the other side breaks it.
@@ -3274,6 +3440,22 @@ static func _h_clock(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 		return on
 	var op := str(cmd.payload.get("op", ""))
 	var tx := _begin(state, cmd, ctx, w)
+	if op == "add" and str(cmd.payload.get("kind", "")) == "challenge":
+		var cn := _text(cmd.payload.get("name"), 48)
+		if cn.is_empty():
+			return Result.fail(&"no_name", "Name the challenge: the climb, the chase through the market, the talks.")
+		var need := clampi(_int(cmd.payload, "need", 4), 1, CombatClocks.MAX_NEED)
+		var fails := clampi(_int(cmd.payload, "fails", 3), 1, CombatClocks.MAX_NEED)
+		var seen := bool(cmd.payload.get("visible", true))
+		var chid := tx.new_id("clk_")
+		var ch := {"id": chid, "name": cn, "kind": "challenge", "need": need, "fails": fails, "ok": 0, "bad": 0, "visible": seen, "done": false}
+		if CombatState.root(tx.sim).get("clocks") is Dictionary:
+			_put(tx, "clocks/%s" % chid, ch)
+		else:
+			_put(tx, "clocks", {chid: ch})
+		_log(tx, "clock", "A challenge starts: %s (%d success%s before %d failure%s)." % [cn, need, "" if need == 1 else "es", fails, "" if fails == 1 else "s"],
+			"", not seen)
+		return tx.done()
 	if op == "add":
 		var nm := _text(cmd.payload.get("name"), 48)
 		if nm.is_empty():
@@ -3300,7 +3482,27 @@ static func _h_clock(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 	if clk.is_empty():
 		return Result.fail(&"no_clock", "That clock isn't running any more.")
 	var secret := not bool(clk.get("visible", false))
+	if CombatClocks.is_challenge(clk) and op == "push":
+		return Result.fail(&"bad_op", "A challenge moves on successes and failures: mark one.")
 	match op:
+		"mark":
+			if not CombatClocks.is_challenge(clk):
+				return Result.fail(&"bad_op", "Only a challenge takes successes and failures.")
+			if bool(clk.get("done", false)):
+				return Result.fail(&"no_change", "%s is over." % clk["name"])
+			var good := str(cmd.payload.get("result", "")) == "success"
+			if not good and str(cmd.payload.get("result", "")) != "failure":
+				return Result.fail(&"bad_result", "A success or a failure.")
+			var now := clk.duplicate()
+			now["ok" if good else "bad"] = int(clk.get("ok" if good else "bad", 0)) + 1
+			var won := int(now["ok"]) >= int(now["need"])
+			var lost := int(now["bad"]) >= int(now["fails"])
+			_put(tx, "clocks/%s/%s" % [cid, "ok" if good else "bad"], int(now["ok" if good else "bad"]))
+			if won or lost:
+				_put(tx, "clocks/%s/done" % cid, true)
+				_log(tx, "clock", ("%s: success! (%s)" if won else "%s: it fails. (%s)") % [clk["name"], CombatClocks.tally(now)], "", secret)
+			else:
+				_log(tx, "clock", "%s: a %s (%s)." % [clk["name"], "success" if good else "failure", CombatClocks.tally(now)], "", secret)
 		"push":
 			var by := clampi(_int(cmd.payload, "by", -1), -CombatClocks.MAX_STAGES, CombatClocks.MAX_STAGES)
 			var stages := int(clk["stages"])
@@ -3316,7 +3518,7 @@ static func _h_clock(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 			_put(tx, "clocks/%s" % cid, null)
 			_log(tx, "clock", "%s stops." % clk["name"], "", secret)
 		_:
-			return Result.fail(&"bad_op", "Pick add, push or remove.")
+			return Result.fail(&"bad_op", "Pick add, push, mark or remove.")
 	return tx.done()
 
 
@@ -3325,7 +3527,7 @@ static func _tick_clocks(tx: CombatTx) -> void:
 	var all := CombatClocks.clocks(tx.sim)
 	for k: Variant in all.keys():
 		var clk: Dictionary = all[k]
-		if bool(clk.get("done", false)):
+		if bool(clk.get("done", false)) or CombatClocks.is_challenge(clk):
 			continue
 		var rounds := int(clk.get("rounds", 0)) + 1
 		if rounds < int(clk.get("every", 1)):
@@ -3486,6 +3688,8 @@ static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 		skill = "athletics"
 	var won := int(ra["total"]) > int(rd["total"])  # a tie leaves things as they were
 	var tx := _begin(state, cmd, ctx, w)
+	if kind == "grapple" or kind.begins_with("shove"):
+		_truce_check(tx, a, [String(t["id"])])  # laying hands on the other side breaks a truce too
 	var pay := {"spend": "action"} if kind == "intimidate" else {"spend": "attack", "attacks_per_action": int(cmd.payload.get("attacks_per_action", 1))}
 	var spent := _spend(tx, a, pay)
 	var verb := String(CONTEST_KINDS[kind])

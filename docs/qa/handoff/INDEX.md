@@ -12,9 +12,9 @@ Every stream writes its own `docs/qa/handoff/<stream>.md` (story items: `campaig
 
 | Stream | Handoff file | Status | Top open item |
 |---|---|---|---|
-| net (kept to 09:45) | net.md | running: 08:00 batches T9/T11/player history keep | report after batch 2; then cycle 6 ships it |
-| perf (kept to 09:45) | perf.md | running | PERF-018 exit-leak fix landed 07:46 (0 leaks); PERF-016 cabin 2K limit undone, owner decision |
-| battle (kept to 09:45) | battle.md | running | all 7 story looks moved to the own models (07:34-07:46); 23/23 |
+| net | net.md | stopped 08:07 (batches T9, T11, player history keep landed, 262/0) | T2 InteriorModule.project_event (portal/map changes send full snapshots: the last host freezes, p99 127 ms); T3 Calendar; D2-SYS-76 host-restart losses |
+| perf | perf.md | stopped 08:10 | overland 2.8 GB textures of unknown source (7b); building sets at 2K (dry run 971 to 259 MB); PERF-016 owner decision; exit crash 139 re-check after PERF-018 |
+| battle | battle.md | stopped 09:15 (459/0) | lines waiting on other owners (battle.md): table (token delete, movement at token_module.gd:232, PropModule.sanitize keeps cover, a rider carries its mount), ui_table (player_hud.gd:192 movement label), monster_ai (skip owned summons, walls-only cover), audio (new log kinds); weakest: _apply_damage rule combinations, the crowded DM row at 1366x768/4K |
 | dice | dice.md | stopped 07:40 | P0 glyph fit per face + bounds test; P0 Emberfire pack edge seams; audio ids dice.shake/cup/land.*/max, roll.success/fail have no sounds |
 | dice cards | dice_cards.md | finished | request cards now live at the table (ui_table 07:39) |
 | board / looks | looks.md | stopped 07:27 | tickets T1-T4 (table_environment, world_atmosphere, overland, shader globals); throw hitch 250-450 ms per round of 24 dice |
@@ -23,9 +23,9 @@ Every stream writes its own `docs/qa/handoff/<stream>.md` (story items: `campaig
 | monsters | monsters.md (private detail: campaign/plan/handoff/monsters.md) | stopped 07:36 | 4 later-story models not rigged (20, 21, 22, 24); monster_01 walk seam 8.7 cm; monster_29 death travel and idle seam (P3); NPC QO-007 10 of ~21 |
 | interiors | interiors.md | stopped 07:47 | inn brightness on screen; great hall re-walk from the front doors; day-3 walks (ghast extra and ghast seam: DONE 07:46 and 07:49) |
 | QA | qa.md | stopped 07:50 | Phase 15 rehearsal; --perf/--menu on a quiet PC; 3D glitch sweep; T3 and the posed-monster re-check |
-| phase1 | phase1.md | stopped 07:52 | test_runner skips headless dummy-renderer errors (landed); powers actions link to ux guides |
-| ui_shell (mirror skip, host probe, delete/undo) | ui_shell.md | stopping 08:00 | CinematicView reads the root window's scale (2x in a SubViewport), needs one look at 100 %/150 %; the owner's 2-click host decision |
-| ui_table | ui_table.md | stopping 08:00 | AI target ring; help tour card stays on screen after leaving the table; #8 raw-id names |
+| phase1 | phase1.md | stopped 08:00 | test_runner skips headless dummy-renderer errors (landed); powers actions link to ux guides |
+| ui_shell (mirror skip, host probe, delete/undo) | ui_shell.md | stopped 07:57 | CinematicView reads the root window's scale (2x in a SubViewport), needs one look at 100 %/150 %; the owner's 2-click host decision |
+| ui_table | ui_table.md | stopped 07:57 | QA watcher's lobby 4/5/6-seat fit check (queued); AI target ring; help tour card stays on screen after leaving the table; #8 raw-id names |
 | ux | ux.md | finished | see file |
 | audio / audio_synth | audio.md, audio_synth.md | finished | music loudness +4 dB is an owner decision |
 | env_buildings / env_nature / env_props | env_*.md | finished | building shells at the table (table T-items) |
@@ -38,7 +38,9 @@ Every stream writes its own `docs/qa/handoff/<stream>.md` (story items: `campaig
 
 - 07:38: build 07:05 (dcc8783) shipped with `--ship-built` after cycle 4 went red only on "ObjectDB leaked at exit".
 - 07:52: **cycle 5 green, build 07:41 (5a708ef)**, gate 159/0, smoke test clean, DM pack rebuilt.
-- Cycle 6 (net batches, PERF-018, test_runner fix) and the 09:13 final save follow.
+- 08:17: **cycle 6 green, build 08:08 (be08de7)**: net batches, PERF-018 (no exit-leak line in the installed game), test_runner fix, story-name scan 0 hits.
+- 08:55: **cycle 7 green, build 08:47 (e8e52c9)**, gate 159/0.
+- 09:13: final save started (battle lands, last cycle, full private backup zip).
 
 ## Waiting for the owner
 

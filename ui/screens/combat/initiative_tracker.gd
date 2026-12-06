@@ -140,6 +140,13 @@ func _row(state: Dictionary, c: Dictionary, is_current: bool) -> Control:
 			"Members still fighting: one attack each", UiTokens.INFO))
 	if bool(c.get("ally", false)):
 		info.add_child(CombatUi.chip("ally", "On the heroes' side", UiTokens.SUCCESS))
+	if not String(c.get("rides", "")).is_empty():
+		info.add_child(CombatUi.chip("riding %s" % CombatState.name_of(state, String(c["rides"])), "Mounted", UiTokens.INFO))
+	if not String(c.get("ridden_by", "")).is_empty():
+		info.add_child(CombatUi.chip("carries %s" % CombatState.name_of(state, String(c["ridden_by"])),
+			"Controlled: it moves on its rider's turn (Dash, Disengage or Dodge only)" if bool(c.get("controlled", false)) else "Independent: it keeps its own turn", UiTokens.INFO))
+	if not String(c.get("form", "")).is_empty() and not defeated:
+		info.add_child(CombatUi.chip("as %s" % String(c["form"]).to_lower(), "Shapechanged: at 0 HP it drops back into its own form", UiTokens.INFO))
 	if int(c.get("phase", 1)) > 1 and not defeated:
 		info.add_child(CombatUi.chip("phase %d" % int(c["phase"]), "A boss in a later phase: it has changed", UiTokens.WARNING))
 	var truce: Variant = CombatState.root(state).get("truce_broken")

@@ -14,7 +14,15 @@ const PRESETS: Array[Dictionary] = [
 	{"id": "window", "name": "Window", "ac": 13, "hp": 9, "threshold": 0},
 	{"id": "statue", "name": "Statue", "ac": 17, "hp": 27, "threshold": 0},
 	{"id": "wall_stone", "name": "Stone wall (a 10-foot section)", "ac": 17, "hp": 27, "threshold": 10},
+	{"id": "gate_wood", "name": "Wooden gate", "ac": 15, "hp": 50, "threshold": 5},
+	# Siege engines (D6-SYS-08): objects with a shot the DM fires for its crew (ticked targets, "Fire" on its panel).
+	{"id": "ballista", "name": "Ballista", "ac": 15, "hp": 50, "threshold": 0,
+		"engine": {"name": "Ballista bolt", "bonus": 6, "damage": "3d10", "type": "piercing", "range": "120/480 ft"}},
+	{"id": "catapult", "name": "Catapult", "ac": 15, "hp": 100, "threshold": 0,
+		"engine": {"name": "Catapult stone", "bonus": 5, "damage": "5d10", "type": "bludgeoning", "range": "200/800 ft, not within 60 ft"}},
 ]
+## What an engine's shot may deal.
+const ENGINE_TYPES: Array[String] = ["bludgeoning", "piercing", "slashing", "fire", "acid", "cold", "lightning", "thunder", "force"]
 const IMMUNE: Array[String] = ["poison", "psychic"]
 const LINK_COLLS: Array[String] = ["props", "walls"]
 
@@ -64,7 +72,30 @@ static func spec(p: Dictionary, link: Dictionary = {}, object_name: String = "")
 		"ac": int(p.get("ac", 15)), "hp": maxi(1, int(p.get("hp", 1))), "threshold": maxi(0, int(p.get("threshold", 0))), "init": 0}
 	if not link.is_empty():
 		out["link"] = {"map": String(link.get("map", "")), "coll": String(link.get("coll", "")), "id": String(link.get("id", ""))}
+	if p.get("engine") is Dictionary:
+		out["engine"] = (p["engine"] as Dictionary).duplicate()
 	return out
+
+
+## A siege engine's shot as an attack action for the turn panel's flow ({} for an object that doesn't shoot).
+static func engine_action(c: Dictionary) -> Dictionary:
+	var e: Dictionary = c.get("engine", {}) if c.get("engine") is Dictionary else {}
+	if e.is_empty():
+		return {}
+	return {"name": String(e.get("name", "Shot")), "key": "engine", "attack": {"kind": "ranged_weapon", "bonus": int(e.get("bonus", 0))},
+		"damage": [{"formula": String(e.get("damage", "1d10")), "type": String(e.get("type", "bludgeoning"))}], "list": ""}
+
+
+## A clean engine block from a spec ({} for none).
+static func clean_engine(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return {}
+	var r: Dictionary = raw
+	var dmg := String(r.get("damage", "")).strip_edges()
+	if dmg.is_empty() or not ENGINE_TYPES.has(String(r.get("type", ""))):
+		return {}
+	return {"name": String(r.get("name", "Shot")).left(48), "bonus": clampi(int(r.get("bonus", 0)), -5, 20), "damage": dmg.left(24),
+		"type": String(r["type"]), "range": String(r.get("range", "")).left(48)}
 
 
 ## A clean link ({} for none), or a failure when it names something that isn't a door or prop on that map.

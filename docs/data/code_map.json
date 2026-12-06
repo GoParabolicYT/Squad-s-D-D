@@ -2405,9 +2405,17 @@
   "core/combat/combat_clocks.gd": {
    "consts": [
     "MAX_STAGES",
-    "MAX_EVERY"
+    "MAX_EVERY",
+    "MAX_NEED"
    ],
    "funcs": [
+    {
+     "sig": "static is_challenge(clk: Dictionary) -> bool"
+    },
+    {
+     "sig": "static tally(clk: Dictionary) -> String",
+     "doc": "A challenge's tally for the log and the panel: \"2 of 4 successes, 1 of 3 failures\"."
+    },
     {
      "sig": "static clocks(state: Dictionary) -> Dictionary"
     },
@@ -2648,6 +2656,8 @@
     "CHASE",
     "BOUT",
     "CLOCK",
+    "SHAPE",
+    "FORM_FIELDS",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -2707,6 +2717,7 @@
   "core/combat/combat_objects.gd": {
    "consts": [
     "PRESETS",
+    "ENGINE_TYPES",
     "IMMUNE",
     "LINK_COLLS"
    ],
@@ -2721,6 +2732,14 @@
     {
      "sig": "static spec(p: Dictionary, link: Dictionary = {}, object_name: String = \"\") -> Dictionary",
      "doc": "A combatant spec for an object from a preset (or {ac, hp, threshold, name}); `link`: {map, coll, id} of the"
+    },
+    {
+     "sig": "static engine_action(c: Dictionary) -> Dictionary",
+     "doc": "A siege engine's shot as an attack action for the turn panel's flow ({} for an object that doesn't shoot)."
+    },
+    {
+     "sig": "static clean_engine(raw: Variant) -> Dictionary",
+     "doc": "A clean engine block from a spec ({} for none)."
     },
     {
      "sig": "static check_link(state: Dictionary, raw: Variant) -> Result",
@@ -3109,6 +3128,14 @@
      "doc": "The spells this hero can cast now: [{spell, name, level, kind, casting, concentration, slots: [levels],"
     },
     {
+     "sig": "static monster_casting(c: Dictionary) -> Dictionary",
+     "doc": "A monster's spellcasting block ({ability, dc, attack, caster_level, slots: {\"1\": n}, spells: {\"0\": [ids]}}), or {}."
+    },
+    {
+     "sig": "static monster_free_slots(c: Dictionary) -> Array[int]",
+     "doc": "The slot levels a caster monster still has this fight, lowest first."
+    },
+    {
      "sig": "static kind_of(e: Dictionary) -> String"
     },
     {
@@ -3284,8 +3311,11 @@
      "doc": "The spell a creature is concentrating on (\"\" when none)."
     },
     {
-     "sig": "static is_defeated(state: Dictionary, c: Dictionary) -> bool",
+     "sig": "static carried(state: Dictionary, c: Dictionary) -> bool",
      "doc": "Out of the fight: dead, or a monster at 0 HP (knocked out counts too). A dying PC is not: they still"
+    },
+    {
+     "sig": "static is_defeated(state: Dictionary, c: Dictionary) -> bool"
     },
     {
      "sig": "static is_dying(state: Dictionary, c: Dictionary) -> bool"
@@ -16810,7 +16840,10 @@
     "clock_name: LineEdit",
     "stages: NumberField",
     "every: NumberField",
-    "visible_check: CheckBox"
+    "visible_check: CheckBox",
+    "challenge_name: LineEdit",
+    "need: NumberField",
+    "fails: NumberField"
    ],
    "funcs": [
     {
@@ -25223,16 +25256,20 @@
    "tests/unit/test_combat_award.gd": 3,
    "tests/unit/test_combat_away_turn.gd": 3,
    "tests/unit/test_combat_bouts.gd": 7,
+   "tests/unit/test_combat_challenges.gd": 4,
    "tests/unit/test_combat_chase.gd": 9,
    "tests/unit/test_combat_clocks.gd": 6,
    "tests/unit/test_combat_conditions.gd": 7,
    "tests/unit/test_combat_cover.gd": 5,
+   "tests/unit/test_combat_engines.gd": 4,
    "tests/unit/test_combat_features.gd": 4,
    "tests/unit/test_combat_grapple_escape.gd": 8,
    "tests/unit/test_combat_incorporeal.gd": 4,
    "tests/unit/test_combat_intimidate.gd": 5,
    "tests/unit/test_combat_kit.gd": 0,
    "tests/unit/test_combat_log_detail.gd": 7,
+   "tests/unit/test_combat_monster_spells.gd": 4,
+   "tests/unit/test_combat_mounts.gd": 5,
    "tests/unit/test_combat_movement.gd": 3,
    "tests/unit/test_combat_net.gd": 2,
    "tests/unit/test_combat_nonlethal.gd": 4,
@@ -25254,6 +25291,7 @@
    "tests/unit/test_combat_rules_matrix_wave3.gd": 6,
    "tests/unit/test_combat_screen.gd": 5,
    "tests/unit/test_combat_sentries.gd": 5,
+   "tests/unit/test_combat_shapes.gd": 6,
    "tests/unit/test_combat_sides.gd": 6,
    "tests/unit/test_combat_sleepers.gd": 6,
    "tests/unit/test_combat_spell_screen.gd": 2,
@@ -25265,7 +25303,7 @@
    "tests/unit/test_combat_tokens.gd": 7,
    "tests/unit/test_combat_traits.gd": 6,
    "tests/unit/test_combat_troops.gd": 4,
-   "tests/unit/test_combat_truce.gd": 8,
+   "tests/unit/test_combat_truce.gd": 9,
    "tests/unit/test_combat_tx.gd": 4,
    "tests/unit/test_combat_view.gd": 8,
    "tests/unit/test_concentration.gd": 5,
@@ -25427,6 +25465,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1844
+  "total_test_functions": 1868
  }
 }

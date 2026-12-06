@@ -8,6 +8,18 @@ extends RefCounted
 
 const MAX_STAGES := 12
 const MAX_EVERY := 10
+## Skill challenges (D5-SYS-03) are clocks of kind "challenge": {need, fails, ok, bad} and no rounds: N successes
+## before M failures, each marked by the DM after a check ("mark" success | failure); the round doesn't move them.
+const MAX_NEED := 12
+
+
+static func is_challenge(clk: Dictionary) -> bool:
+	return String(clk.get("kind", "")) == "challenge"
+
+
+## A challenge's tally for the log and the panel: "2 of 4 successes, 1 of 3 failures".
+static func tally(clk: Dictionary) -> String:
+	return "%d of %d successes, %d of %d failures" % [int(clk.get("ok", 0)), int(clk.get("need", 1)), int(clk.get("bad", 0)), int(clk.get("fails", 1))]
 
 
 static func clocks(state: Dictionary) -> Dictionary:
@@ -36,6 +48,10 @@ static func stage_line(clk: Dictionary, stage: int) -> String:
 
 ## How the clock stands, for the DM's panel: "Stage 2 of 4 · next in 1 round" (or "complete").
 static func status(clk: Dictionary) -> String:
+	if is_challenge(clk):
+		if bool(clk.get("done", false)):
+			return "succeeded" if int(clk.get("ok", 0)) >= int(clk.get("need", 1)) else "failed"
+		return tally(clk)
 	var stages := int(clk.get("stages", 1))
 	var stage := int(clk.get("stage", 0))
 	if bool(clk.get("done", false)) or stage >= stages:
