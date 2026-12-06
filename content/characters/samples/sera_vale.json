@@ -1,0 +1,223 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A generic, fully filled sample character for previews, screenshots and tests. Not part of any campaign.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Sera Vale",
+      "ruleset": "2014",
+      "species": "half_elf",
+      "background": "acolyte",
+      "species_choices": {
+        "abilities": [
+          "str",
+          "con"
+        ],
+        "skills": [
+          "perception",
+          "persuasion"
+        ]
+      },
+      "abilities": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 8,
+        "wis": 12,
+        "cha": 15
+      },
+      "ability_increases": {
+        "cha": 2
+      },
+      "classes": [
+        {
+          "id": "paladin",
+          "level": 5,
+          "subclass": "devotion"
+        }
+      ],
+      "choices": {
+        "fighting_style": [
+          "defense"
+        ]
+      },
+      "proficiencies": {
+        "skills": [
+          "athletics",
+          "medicine"
+        ],
+        "languages": [
+          "common",
+          "elvish",
+          "celestial",
+          "dwarvish"
+        ]
+      },
+      "inventory": [
+        {
+          "uid": "itm_s01",
+          "item": "chain_mail",
+          "equipped": true
+        },
+        {
+          "uid": "itm_s02",
+          "item": "shield",
+          "equipped": true
+        },
+        {
+          "uid": "itm_s03",
+          "item": "longsword",
+          "equipped": true
+        },
+        {
+          "uid": "itm_s04",
+          "item": "javelin",
+          "qty": 5
+        },
+        {
+          "uid": "itm_s05",
+          "item": "backpack"
+        },
+        {
+          "uid": "itm_s06",
+          "item": "bedroll",
+          "container": "itm_s05"
+        },
+        {
+          "uid": "itm_s07",
+          "item": "rations",
+          "qty": 8,
+          "container": "itm_s05"
+        },
+        {
+          "uid": "itm_s08",
+          "item": "torch",
+          "qty": 6,
+          "container": "itm_s05"
+        },
+        {
+          "uid": "itm_s09",
+          "item": "waterskin",
+          "container": "itm_s05"
+        },
+        {
+          "uid": "itm_s10",
+          "item": "hempen_rope",
+          "container": "itm_s05"
+        },
+        {
+          "uid": "itm_s11",
+          "item": "potion_of_healing",
+          "qty": 2
+        },
+        {
+          "uid": "itm_s12",
+          "item": "amulet",
+          "name": "Silver holy symbol",
+          "equipped": true
+        },
+        {
+          "uid": "itm_s13",
+          "item": "prayer_book"
+        }
+      ],
+      "currency": {
+        "cp": 34,
+        "sp": 12,
+        "ep": 0,
+        "gp": 87,
+        "pp": 1
+      },
+      "hp": {
+        "current": 38,
+        "temp": 0
+      },
+      "hit_dice_spent": {
+        "10": 1
+      },
+      "death_saves": {
+        "successes": 0,
+        "failures": 0
+      },
+      "conditions": [],
+      "resources": {
+        "divine_sense": {
+          "max": 4,
+          "used": 1,
+          "recharge": "long_rest"
+        },
+        "lay_on_hands": {
+          "max": 25,
+          "used": 10,
+          "recharge": "long_rest"
+        }
+      },
+      "spellcasting": {
+        "slots_used": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "pact_slots_used": 0,
+        "known": [],
+        "prepared": [
+          "bless",
+          "cure_wounds",
+          "command",
+          "divine_favor",
+          "aid",
+          "lesser_restoration"
+        ],
+        "concentrating_on": "bless"
+      },
+      "inspiration": true,
+      "xp": 7200,
+      "details": {
+        "alignment": "Lawful good",
+        "age": "26",
+        "height": "5 ft 8 in",
+        "weight": "150 lb",
+        "personality_traits": "(Sample text) Calm in a crisis; quotes old proverbs at the worst moments.",
+        "ideals": "(Sample text) Protect those who can't protect themselves.",
+        "bonds": "(Sample text) The temple that raised her.",
+        "flaws": "(Sample text) Trusts authority a little too readily.",
+        "appearance": "(Sample text) Tall, silver-trimmed armour, a scar across one eyebrow.",
+        "backstory": "(Sample text) A generic sample character for trying out the sheet."
+      }
+    },
+    "meta": {
+      "appearance": {
+        "model": "greythorn",
+        "height_m": 1.75,
+        "scale": 1.0,
+        "tint": "#e8dcc8",
+        "tint_strength": 0.15,
+        "hue_shift": 0.0
+      },
+      "counters": {
+        "lucky_coin": {
+          "label": "Lucky coin",
+          "max": 3,
+          "used": 1,
+          "recharge": "dawn"
+        }
+      },
+      "bio": {
+        "allies": "(Sample text) The Order of the Lantern.",
+        "organizations": ""
+      },
+      "notes": {
+        "private": "(Sample text) Remember to ask about the old map.",
+        "share_with_dm": false
+      },
+      "status": "approved"
+    }
+  }
+}

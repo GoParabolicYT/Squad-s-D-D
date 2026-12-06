@@ -1,0 +1,95 @@
+{
+  "about": "A character record at the table: {id, sheet, meta}. 'sheet' is the rules data (content/schemas/character.schema.json, owned by the rules stream); every derived number comes from core/rules/character_rules.gd. 'meta' is Lantern's own: who owns it, its approval status, 3D appearance, custom counters, notes, DM locks, pending approval requests and the audit trail. These are the defaults CharacterData.normalize() fills in.",
+  "sheet": {
+    "schema_version": 1,
+    "name": "",
+    "ruleset": "2014",
+    "abilities": {
+      "str": 10,
+      "dex": 10,
+      "con": 10,
+      "int": 10,
+      "wis": 10,
+      "cha": 10
+    },
+    "classes": [],
+    "proficiencies": {},
+    "inventory": [],
+    "currency": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "temp": 0
+    },
+    "hit_dice_spent": {},
+    "death_saves": {
+      "successes": 0,
+      "failures": 0
+    },
+    "conditions": [],
+    "flags": {},
+    "resources": {},
+    "spellcasting": {
+      "slots_used": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pact_slots_used": 0,
+      "known": [],
+      "prepared": [],
+      "concentrating_on": null
+    },
+    "inspiration": false,
+    "xp": 0,
+    "details": {}
+  },
+  "meta": {
+    "owner": "",
+    "status": "draft",
+    "source": "",
+    "version": 1,
+    "hints": {},
+    "appearance": {
+      "model": "neutral",
+      "scale": 1.0,
+      "height_m": 0.0,
+      "tint": "#ffffff",
+      "tint_strength": 0.0,
+      "hue_shift": 0.0,
+      "accent": "#c9a25e",
+      "portrait": ""
+    },
+    "counters": {},
+    "bio": {
+      "allies": "",
+      "organizations": ""
+    },
+    "notes": {
+      "private": "",
+      "share_with_dm": false
+    },
+    "locks": [],
+    "pending": [],
+    "audit": [],
+    "review_note": "",
+    "dm_notes": "",
+    "lock_notes": {}
+  },
+  "status_labels": {
+    "draft": "Being built",
+    "pending": "Waiting for the DM",
+    "approved": "Ready to play",
+    "sent_back": "Sent back by the DM"
+  }
+}

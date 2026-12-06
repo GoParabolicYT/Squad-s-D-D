@@ -1,0 +1,3 @@
+{"format": "lantern.dice_set", "version": 1, "name": "Stardust Glitter", "model": "",
+ "style": {"material": "resin", "pattern": "speckle", "primary": "#16213f", "secondary": "#d6e0ff", "ink": "#ffd98a", "finish": "gloss", "metallic": 0.0, "roughness": 0.15, "pattern_scale": 1.0, "font": "modern", "numbers": "painted", "rounding": 0.55, "size": 1.0, "glow": 0.0, "glow_color": "#fff0b0", "tint": "#ffffff"},
+ "effects": {"trail": "sparks", "landing": "sparks", "crit": "fireworks", "fumble": "fizzle"}, "sound": "stone"}

@@ -1,0 +1,316 @@
+class_name CombatState
+extends RefCounted
+## Readers for the battle's state (Phase 8). Pure functions over the JSON-shaped table state; nothing here
+## changes anything.
+##
+## state["combat"] = {
+##   "active": bool, "ended": bool, "id": encounter id, "name": String,
+##   "round": int (0 before the first turn), "turn": index into "order" (-1 = nobody yet),
+##   "order": [combatant ids, initiative order], "combatants": {id: combatant},
+##   "log": [log entries, oldest first], "prompts": {id: prompt}, "settings": {...}
+## }
+##
+## A combatant: {id, name, kind ("pc" | "monster" | "npc"), character (PC: character id), monster (SRD id),
+##   token {map, id} or {}, owner (actor id, "" = the DM), group, hidden (not yet revealed to players),
+##   init, dex, tiebreak, init_text, ac, ac_text, ac_hidden, hp {cur, max, temp} (only when the combatant itself is
+##   the HP home), hp_visible (dm | owner | party | all), conditions [{id, source, level}] (only when it is the
+##   home), timers [condition durations], economy {action, bonus_action, reaction, movement, object_interaction,
+##   attacks_left}, speed, delayed, ready (trigger text), knock_out (drops unconscious instead of dying), dead,
+##   uses {key: limited use}, legendary {max, used}, legendary_resist {max, used}, concentration (spell),
+##   stat (the monster's stat block, snapshotted when it joined), stats {dealt, taken, crits, downed}}
+##
+## HP and conditions have ONE home each (docs/data/ownership.json, battle):
+##   "character": a PC's sheet (core/character), changed only through CharacterModule's commands;
+##   "token":     a monster's token on the map (core/table), when it has one;
+##   "self":      the combatant record, for a monster without a token.
+
+const ROOT := "combat"
+const HOME_CHARACTER := "character"
+const HOME_TOKEN := "token"
+const HOME_SELF := "self"
+const KINDS: Array[String] = ["pc", "monster", "npc"]
+const DEFAULT_SETTINGS := {"hide_monster_ac": true, "hide_monster_rolls": true, "hide_monster_hp": true}
+
+
+static func blank() -> Dictionary:
+	return {"active": false, "ended": false, "id": "", "name": "", "round": 0, "turn": -1, "order": [], "combatants": {},
+		"log": [], "prompts": {}, "settings": DEFAULT_SETTINGS.duplicate()}
+
+
+static func root(state: Dictionary) -> Dictionary:
+	var c: Variant = state.get(ROOT, {})
+	return c if c is Dictionary else {}
+
+
+static func is_active(state: Dictionary) -> bool:
+	return bool(root(state).get("active", false))
+
+
+static func combatants(state: Dictionary) -> Dictionary:
+	var c: Variant = root(state).get("combatants", {})
+	return c if c is Dictionary else {}
+
+
+static func combatant(state: Dictionary, id: String) -> Dictionary:
+	var c: Variant = combatants(state).get(id, {})
+	return c if c is Dictionary else {}
+
+
+static func order(state: Dictionary) -> Array:
+	var o: Variant = root(state).get("order", [])
+	return o if o is Array else []
+
+
+static func round_number(state: Dictionary) -> int:
+	return int(root(state).get("round", 0))
+
+
+## The combatant whose turn it is ({} between fights or before the first turn).
+static func current(state: Dictionary) -> Dictionary:
+	var o := order(state)
+	var i := int(root(state).get("turn", -1))
+	if i < 0 or i >= o.size():
+		return {}
+	return combatant(state, String(o[i]))
+
+
+static func current_id(state: Dictionary) -> String:
+	return String(current(state).get("id", ""))
+
+
+static func setting(state: Dictionary, key: String) -> Variant:
+	var s: Dictionary = root(state).get("settings", {})
+	return s.get(key, DEFAULT_SETTINGS.get(key))
+
+
+static func log_entries(state: Dictionary) -> Array:
+	var l: Variant = root(state).get("log", [])
+	return l if l is Array else []
+
+
+static func prompts(state: Dictionary) -> Dictionary:
+	var p: Variant = root(state).get("prompts", {})
+	return p if p is Dictionary else {}
+
+
+## Combatants in initiative order, as records.
+static func in_order(state: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: Variant in order(state):
+		var c := combatant(state, String(id))
+		if not c.is_empty():
+			out.append(c)
+	return out
+
+
+# ------------------------------------------------------------------------------------------------ homes
+
+## Where this combatant's HP and conditions live: HOME_CHARACTER, HOME_TOKEN or HOME_SELF.
+static func home(state: Dictionary, c: Dictionary) -> String:
+	if String(c.get("kind", "")) == "pc" and not String(c.get("character", "")).is_empty():
+		if not CharacterModule.record(state, String(c["character"])).is_empty():
+			return HOME_CHARACTER
+	if not token_of(state, c).is_empty():
+		return HOME_TOKEN
+	return HOME_SELF
+
+
+static func token_ref(c: Dictionary) -> Dictionary:
+	var t: Variant = c.get("token", {})
+	return t if t is Dictionary else {}
+
+
+## The combatant's token on the map ({} when it has none, or it was removed).
+static func token_of(state: Dictionary, c: Dictionary) -> Dictionary:
+	var ref := token_ref(c)
+	if ref.is_empty():
+		return {}
+	return TableData.token(state, String(ref.get("map", "")), String(ref.get("id", "")))
+
+
+static func character_of(state: Dictionary, c: Dictionary) -> Dictionary:
+	return CharacterModule.record(state, String(c.get("character", "")))
+
+
+## Every derived number for a PC's sheet (CharacterRules through the heroes' adapter), or {}.
+static func derived(state: Dictionary, c: Dictionary) -> Dictionary:
+	var rec := character_of(state, c)
+	if rec.is_empty():
+		return {}
+	return RulesAdapter.derive(rec.get("sheet", {}))
+
+
+## {cur, max, temp} from the combatant's HP home. `d` (optional) is derived(), when the caller has it already.
+static func hp(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Dictionary:
+	match home(state, c):
+		HOME_CHARACTER:
+			var rec := character_of(state, c)
+			var dd := d if not d.is_empty() else derived(state, c)
+			return {"cur": CharacterOps.hp_current(rec, dd), "max": CharacterOps.hp_max(dd), "temp": CharacterOps.hp_temp(rec)}
+		HOME_TOKEN:
+			var h: Dictionary = token_of(state, c).get("hp", {})
+			return {"cur": int(h.get("cur", 0)), "max": int(h.get("max", 0)), "temp": int(h.get("temp", 0))}
+	var own: Dictionary = c.get("hp", {})
+	return {"cur": int(own.get("cur", 0)), "max": int(own.get("max", 0)), "temp": int(own.get("temp", 0))}
+
+
+## Active conditions from the home, as [{id, source?, level?}].
+static func conditions(state: Dictionary, c: Dictionary) -> Array:
+	var out: Array = []
+	match home(state, c):
+		HOME_CHARACTER:
+			for v: Variant in (character_of(state, c).get("sheet", {}) as Dictionary).get("conditions", []):
+				if v is Dictionary:
+					out.append((v as Dictionary).duplicate())
+		HOME_TOKEN:
+			for v: Variant in token_of(state, c).get("conditions", []):
+				out.append({"id": String(v)})
+		_:
+			for v: Variant in c.get("conditions", []):
+				if v is Dictionary:
+					out.append((v as Dictionary).duplicate())
+	return out
+
+
+static func has_condition(state: Dictionary, c: Dictionary, cid: String) -> bool:
+	for v: Variant in conditions(state, c):
+		if String((v as Dictionary).get("id", "")) == cid:
+			return true
+	return false
+
+
+## Every rules effect on the creature: a PC's whole pipeline (items, features, conditions), or a monster's
+## conditions.
+static func effects(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Array:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		return dd.get("effects", [])
+	return Conditions.effects_of(conditions(state, c), RulesAdapter.library(), RulesAdapter.ruleset())
+
+
+## Armour class as a number (PC: the sheet's derived AC; others: the stat block's or the DM's).
+static func ac(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		var b: Variant = dd.get("ac")
+		return (b as Breakdown).total() if b is Breakdown else int(c.get("ac", 10))
+	return int(c.get("ac", 10))
+
+
+## {resist, immune, vulnerable} lists for RulesMath.apply_defenses.
+static func defenses(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> Dictionary:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		return {"resist": dd.get("resistances", []), "immune": dd.get("immunities", []),
+			"vulnerable": Effects.values(dd.get("effects", []), "damage", "vulnerable", {})}
+	var st: Dictionary = c.get("stat", {})
+	var resist: Array = (st.get("damage_resistances", []) as Array).duplicate()
+	for e: Variant in Effects.values(effects(state, c), "damage", "resist", {}):
+		resist.append(e)
+	return {"resist": resist, "immune": st.get("damage_immunities", []), "vulnerable": st.get("damage_vulnerabilities", [])}
+
+
+## The spell a creature is concentrating on ("" when none).
+static func concentration(state: Dictionary, c: Dictionary) -> String:
+	if home(state, c) == HOME_CHARACTER:
+		var v: Variant = CharacterData.read(character_of(state, c), "sheet/spellcasting/concentrating_on")
+		return "" if v == null else String(v)
+	return String(c.get("concentration", ""))
+
+
+## Out of the fight: dead, or a monster at 0 HP (knocked out counts too). A dying PC is not: they still
+## make death saves on their turn.
+static func is_defeated(state: Dictionary, c: Dictionary) -> bool:
+	if home(state, c) == HOME_CHARACTER:
+		return bool(CharacterData.read(character_of(state, c), "sheet/flags/dead", false))
+	if bool(c.get("dead", false)):
+		return true
+	var h := hp(state, c)
+	return int(h["max"]) > 0 and int(h["cur"]) <= 0
+
+
+static func is_dying(state: Dictionary, c: Dictionary) -> bool:
+	if home(state, c) != HOME_CHARACTER:
+		return false
+	var rec := character_of(state, c)
+	if bool(CharacterData.read(rec, "sheet/flags/dead", false)) or bool(CharacterData.read(rec, "sheet/flags/stable", false)):
+		return false
+	return int(hp(state, c)["cur"]) <= 0
+
+
+static func death_saves(state: Dictionary, c: Dictionary) -> Dictionary:
+	var ds: Variant = CharacterData.read(character_of(state, c), "sheet/death_saves", {})
+	var d: Dictionary = ds if ds is Dictionary else {}
+	return {"successes": int(d.get("successes", 0)), "failures": int(d.get("failures", 0))}
+
+
+## Ability modifier for a combatant (PC from the sheet; others from the stat block).
+static func ability_mod(state: Dictionary, c: Dictionary, ability: String, d: Dictionary = {}) -> int:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		return int(((dd.get("abilities", {}) as Dictionary).get(ability, {}) as Dictionary).get("mod", 0))
+	var abilities: Dictionary = (c.get("stat", {}) as Dictionary).get("abilities", {})
+	return RulesMath.ability_mod(int(abilities.get(ability, 10)))
+
+
+## A saving throw's bonus as a Breakdown ("Dex save +4 = +2 Dex + 2 proficiency").
+static func save_bonus(state: Dictionary, c: Dictionary, ability: String, d: Dictionary = {}) -> Breakdown:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		var b: Variant = (dd.get("saves", {}) as Dictionary).get(ability)
+		if b is Breakdown:
+			return b
+		return Breakdown.new("%s save" % ability.capitalize()).add(ability.capitalize(), ability_mod(state, c, ability, dd))
+	var saves: Dictionary = (c.get("stat", {}) as Dictionary).get("saves", {})
+	var out := Breakdown.new("%s save" % ability.capitalize())
+	if saves.has(ability):
+		out.add("stat block", int(saves[ability]))
+	else:
+		out.add(ability.capitalize(), ability_mod(state, c, ability))
+	return out
+
+
+static func initiative_bonus(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		var b: Variant = dd.get("initiative")
+		if b is Breakdown:
+			return (b as Breakdown).total()
+	return ability_mod(state, c, "dex", d)
+
+
+static func dex_score(state: Dictionary, c: Dictionary) -> int:
+	if home(state, c) == HOME_CHARACTER:
+		return int(CharacterData.read(character_of(state, c), "sheet/abilities/dex", 10))
+	return int(((c.get("stat", {}) as Dictionary).get("abilities", {}) as Dictionary).get("dex", c.get("dex", 10)))
+
+
+static func speed(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		var b: Variant = dd.get("speed")
+		if b is Breakdown:
+			return (b as Breakdown).total()
+	return int(c.get("speed", 30))
+
+
+## The combatant with this token on this map ({} when none).
+static func by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary:
+	for v: Variant in combatants(state).values():
+		var ref := token_ref(v as Dictionary)
+		if String(ref.get("map", "")) == map_id and String(ref.get("id", "")) == token_id:
+			return v
+	return {}
+
+
+## The combatant playing this character ({} when none).
+static func by_character(state: Dictionary, character_id: String) -> Dictionary:
+	for v: Variant in combatants(state).values():
+		if String((v as Dictionary).get("character", "")) == character_id:
+			return v
+	return {}
+
+
+static func name_of(state: Dictionary, id: String) -> String:
+	var c := combatant(state, id)
+	return String(c.get("name", "Someone")) if not c.is_empty() else "Someone"

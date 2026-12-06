@@ -1,0 +1,22 @@
+{
+  "_doc": "Tunables for the 3D dice tray (game/dice/dice_tray.gd). Lengths in metres of the tray world; dice models are authored in millimetres and scaled by mm_to_world.",
+  "mm_to_world": 0.024,
+  "gravity_scale": 2.6,
+  "die_mass": 0.35,
+  "friction": 0.55,
+  "bounce": 0.32,
+  "linear_damp": 0.12,
+  "angular_damp": 0.55,
+  "tray": {"width": 7.2, "depth": 4.6, "wall_height": 0.62, "wall_thickness": 0.34, "lid_height": 3.4, "rim_radius": 0.05},
+  "throw": {
+    "start_height": 1.5,
+    "start_from": "left",
+    "speed_min": 5.5, "speed_max": 7.5,
+    "spin_min": 14.0, "spin_max": 26.0,
+    "spread": 0.9
+  },
+  "settle": {"linear": 0.03, "angular": 0.12, "ticks": 14, "max_seconds": 7.0, "cocked_dot": 0.985, "max_nudges": 4},
+  "presim": {"speedup": 16, "max_steps_per_frame": 20},
+  "impact": {"min_delta_v": 0.9, "full_delta_v": 7.0, "min_gap_ticks": 4},
+  "display": {"spacing": 0.95, "row_tilt_deg": 8.0}
+}

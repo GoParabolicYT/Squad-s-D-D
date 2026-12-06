@@ -1,0 +1,25 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Avander",
+      "ruleset": "2014",
+      "details": {}
+    },
+    "meta": {
+      "appearance": {
+        "model": "avander",
+        "height_m": 1.8,
+        "scale": 1.0
+      },
+      "hints": {
+        "class": "The roster says a warrior: confirm the exact class.",
+        "species": "Avian: not in the SRD 5.1 pack. The DM can add it as homebrew; until then pick the closest race or leave it.",
+        "level": "Level not known yet: set it with the DM."
+      }
+    }
+  }
+}

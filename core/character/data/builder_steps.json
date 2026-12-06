@@ -1,0 +1,27 @@
+{
+  "about": "The guided character builder (Phase 5.1), step by step. 'quick' steps are the only ones Quick mode shows; Quick mode fills the rest with sensible defaults the player can change later. 'needs' are the draft fields a step must fill before Review accepts it.",
+  "modes": [
+    {"id": "quick", "label": "Quick", "help": "Pick a race, a class and a name. Lantern fills in sensible defaults for everything else; you can change any of it later."},
+    {"id": "guided", "label": "Guided", "help": "Every choice, one step at a time, with the rules explained as you go."}
+  ],
+  "steps": [
+    {"id": "species", "title": "Race", "title_2024": "Species", "quick": true, "needs": ["species"],
+     "help": "Your race sets your size, speed, senses and a few traits. Some races also have a subrace."},
+    {"id": "class", "title": "Class", "quick": true, "needs": ["class"],
+     "help": "Your class is what you do best: your hit points, proficiencies and the features you gain as you level."},
+    {"id": "background", "title": "Background", "quick": false, "needs": ["background"],
+     "help": "Where you came from: two skills, maybe tools or languages, and a background feature."},
+    {"id": "abilities", "title": "Abilities", "quick": false, "needs": ["abilities"],
+     "help": "Six scores from 3 to 20. Pick a method your DM allows: the standard array, point buy, or rolling (4d6, drop the lowest, rolled by the DM's PC so everyone can trust it)."},
+    {"id": "skills", "title": "Skills", "quick": false, "needs": ["skills"],
+     "help": "Choose the skills your class (and race) let you pick. Your background's skills are already yours."},
+    {"id": "equipment", "title": "Equipment", "quick": false, "needs": [],
+     "help": "Take your class's starting equipment (choose one option from each line), or start with gold and buy your own."},
+    {"id": "details", "title": "Details", "quick": true, "needs": ["name"],
+     "help": "Name, alignment, personality and backstory. Only the name is needed now; the rest can wait."},
+    {"id": "appearance", "title": "Appearance", "quick": false, "needs": [],
+     "help": "How you look on the table: a 3D model, colours and size. Your portrait is rendered from it."},
+    {"id": "review", "title": "Review", "quick": true, "needs": [],
+     "help": "Check everything. Anything marked 'to fill in' can be finished later from your sheet."}
+  ]
+}

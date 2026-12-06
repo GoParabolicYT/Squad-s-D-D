@@ -1,0 +1,155 @@
+{
+  "about": "Every part of a character record, grouped for DM field locks and approvals (Phase 5.12). A change touches a group when any of its paths starts with one of the group's paths. Paths are relative to the record: sheet/... is the rules data (content/schemas/character.schema.json), meta/... is Lantern's own (owner, appearance, notes, counters, audit). dm_only groups can only be changed by the DM. 'private' groups are never sent to other players (owner: the owner, and the DM if shared; dm: the DM only).",
+  "groups": [
+    {
+      "id": "identity",
+      "label": "name and origin",
+      "paths": [
+        "sheet/name",
+        "sheet/player",
+        "sheet/species",
+        "sheet/subspecies",
+        "sheet/species_choices",
+        "sheet/background",
+        "sheet/ruleset"
+      ]
+    },
+    {
+      "id": "abilities",
+      "label": "ability scores",
+      "paths": [
+        "sheet/abilities",
+        "sheet/ability_increases"
+      ]
+    },
+    {
+      "id": "class",
+      "label": "classes, levels and XP",
+      "paths": [
+        "sheet/classes",
+        "sheet/choices",
+        "sheet/features",
+        "sheet/feats",
+        "sheet/xp"
+      ]
+    },
+    {
+      "id": "proficiencies",
+      "label": "proficiencies and languages",
+      "paths": [
+        "sheet/proficiencies"
+      ]
+    },
+    {
+      "id": "hp",
+      "label": "hit points",
+      "paths": [
+        "sheet/hp",
+        "sheet/death_saves",
+        "sheet/hit_dice_spent"
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "spell slots and limited uses",
+      "paths": [
+        "sheet/resources",
+        "sheet/spellcasting/slots_used",
+        "sheet/spellcasting/pact_slots_used",
+        "meta/counters"
+      ]
+    },
+    {
+      "id": "spells",
+      "label": "spells",
+      "paths": [
+        "sheet/spellcasting/known",
+        "sheet/spellcasting/prepared",
+        "sheet/spellcasting/concentrating_on",
+        "sheet/spellcasting"
+      ]
+    },
+    {
+      "id": "conditions",
+      "label": "conditions and effects",
+      "paths": [
+        "sheet/conditions",
+        "sheet/effects",
+        "sheet/flags",
+        "sheet/inspiration"
+      ]
+    },
+    {
+      "id": "inventory",
+      "label": "items",
+      "paths": [
+        "sheet/inventory"
+      ]
+    },
+    {
+      "id": "currency",
+      "label": "coins",
+      "paths": [
+        "sheet/currency"
+      ]
+    },
+    {
+      "id": "bio",
+      "label": "bio and details",
+      "paths": [
+        "sheet/details",
+        "meta/bio"
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "notes",
+      "paths": [
+        "meta/notes",
+        "sheet/notes"
+      ],
+      "private": "owner"
+    },
+    {
+      "id": "appearance",
+      "label": "3D appearance and portrait",
+      "paths": [
+        "meta/appearance"
+      ]
+    },
+    {
+      "id": "overrides",
+      "label": "DM overrides",
+      "paths": [
+        "sheet/overrides"
+      ],
+      "dm_only": true
+    },
+    {
+      "id": "dm_notes",
+      "label": "the DM's notes on this character",
+      "paths": [
+        "meta/dm_notes"
+      ],
+      "dm_only": true,
+      "private": "dm"
+    },
+    {
+      "id": "admin",
+      "label": "ownership, approval and history",
+      "paths": [
+        "meta/owner",
+        "meta/status",
+        "meta/locks",
+        "meta/pending",
+        "meta/audit",
+        "meta/version",
+        "meta/source",
+        "meta/hints",
+        "meta/review_note",
+        "meta/lock_notes"
+      ],
+      "dm_only": true
+    }
+  ]
+}

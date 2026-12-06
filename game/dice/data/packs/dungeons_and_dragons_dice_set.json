@@ -1,0 +1,619 @@
+{
+	"format": "lantern.dice_pack",
+	"version": 1,
+	"id": "dungeons_and_dragons_dice_set",
+	"title": "Dungeons And Dragons Dice Set",
+	"author": "JayDesigns3D",
+	"source": "https://sketchfab.com/3d-models/dungeons-and-dragons-dice-set-163950cff9694fe1a686d22fe7737236",
+	"license": "CC-BY-4.0",
+	"license_url": "https://creativecommons.org/licenses/by/4.0/",
+	"file": "res://assets/dice/dungeons_and_dragons_dice_set/dungeons_and_dragons_dice_set.glb",
+	"sets": [
+		{
+			"id": "emberfire",
+			"name": "Emberfire",
+			"emissive": true,
+			"fallback_style": {
+				"material": "gem",
+				"pattern": "galaxy",
+				"primary": "#120d0e",
+				"secondary": "#3a1a10",
+				"ink": "#ff6619",
+				"numbers": "glowing",
+				"finish": "gloss"
+			},
+			"surfaces": {
+				"Dice": "body",
+				"Numbers": "numbers"
+			},
+			"notes": "Hand-drawn flame numbers that glow on a smoky translucent body. The DM's default set.",
+			"dice": {
+				"d4": {
+					"node": "emberfire_d4",
+					"read": "vertex",
+					"up_table": [
+						{
+							"dir": [
+								-0.000628,
+								0.996464,
+								0.084018
+							],
+							"label": "1",
+							"value": 1
+						},
+						{
+							"dir": [
+								-0.006816,
+								-0.41137,
+								0.911443
+							],
+							"label": "2",
+							"value": 2
+						},
+						{
+							"dir": [
+								-0.812752,
+								-0.292547,
+								-0.503836
+							],
+							"label": "3",
+							"value": 3
+						},
+						{
+							"dir": [
+								0.820196,
+								-0.292547,
+								-0.491625
+							],
+							"label": "4",
+							"value": 4
+						}
+					],
+					"notes": "Model was a squashed cone; reshaped to a regular tetrahedron."
+				},
+				"d6": {
+					"node": "emberfire_d6",
+					"read": "face",
+					"up_table": [
+						{
+							"dir": [
+								0.0,
+								-0.0,
+								1.0
+							],
+							"label": "1",
+							"value": 1
+						},
+						{
+							"dir": [
+								0.0,
+								1.0,
+								0.0
+							],
+							"label": "2",
+							"value": 2
+						},
+						{
+							"dir": [
+								-1.0,
+								0.0,
+								0.0
+							],
+							"label": "3",
+							"value": 3
+						},
+						{
+							"dir": [
+								1.0,
+								0.0,
+								0.0
+							],
+							"label": "4",
+							"value": 4
+						},
+						{
+							"dir": [
+								-0.0,
+								-1.0,
+								-0.0
+							],
+							"label": "5",
+							"value": 5
+						},
+						{
+							"dir": [
+								0.0,
+								0.0,
+								-1.0
+							],
+							"label": "6",
+							"value": 6
+						}
+					],
+					"standard_opposites": true
+				},
+				"d8": {
+					"node": "emberfire_d8",
+					"read": "face",
+					"up_table": [
+						{
+							"dir": [
+								-0.008291,
+								-0.206613,
+								0.978388
+							],
+							"label": "1",
+							"value": 1
+						},
+						{
+							"dir": [
+								8.9e-05,
+								-0.999944,
+								-0.010542
+							],
+							"label": "2",
+							"value": 2
+						},
+						{
+							"dir": [
+								0.769181,
+								0.39666,
+								0.50102
+							],
+							"label": "3",
+							"value": 3
+						},
+						{
+							"dir": [
+								-0.769181,
+								-0.396659,
+								-0.501021
+							],
+							"label": "4",
+							"value": 4
+						},
+						{
+							"dir": [
+								0.008291,
+								0.206613,
+								-0.978388
+							],
+							"label": "5",
+							"value": 5
+						},
+						{
+							"dir": [
+								0.777561,
+								-0.396669,
+								-0.487907
+							],
+							"label": "6",
+							"value": 6
+						},
+						{
+							"dir": [
+								-8.9e-05,
+								0.999944,
+								0.010542
+							],
+							"label": "7",
+							"value": 7
+						},
+						{
+							"dir": [
+								-0.77756,
+								0.396671,
+								0.487907
+							],
+							"label": "8",
+							"value": 8
+						}
+					],
+					"standard_opposites": false,
+					"notes": "Numbers are not laid out so opposite faces add to 9."
+				},
+				"d12": {
+					"node": "emberfire_d12",
+					"read": "face",
+					"up_table": [
+						{
+							"dir": [
+								1e-06,
+								-1.0,
+								-0.000741
+							],
+							"label": "1",
+							"value": 1
+						},
+						{
+							"dir": [
+								0.850653,
+								0.447005,
+								0.276724
+							],
+							"label": "2",
+							"value": 2
+						},
+						{
+							"dir": [
+								0.525734,
+								0.447752,
+								-0.723271
+							],
+							"label": "3",
+							"value": 3
+						},
+						{
+							"dir": [
+								1e-06,
+								-0.446549,
+								-0.894759
+							],
+							"label": "4",
+							"value": 4
+						},
+						{
+							"dir": [
+								-0.850652,
+								-0.447007,
+								-0.276722
+							],
+							"label": "5",
+							"value": 5
+						},
+						{
+							"dir": [
+								0.850653,
+								-0.447005,
+								-0.276722
+							],
+							"label": "6",
+							"value": 6
+						},
+						{
+							"dir": [
+								-0.850653,
+								0.447005,
+								0.276722
+							],
+							"label": "7",
+							"value": 7
+						},
+						{
+							"dir": [
+								-2e-06,
+								0.446547,
+								0.89476
+							],
+							"label": "8",
+							"value": 8
+						},
+						{
+							"dir": [
+								0.525735,
+								-0.447751,
+								0.723271
+							],
+							"label": "9",
+							"value": 9
+						},
+						{
+							"dir": [
+								-0.525735,
+								-0.44775,
+								0.723272
+							],
+							"label": "10",
+							"value": 10
+						},
+						{
+							"dir": [
+								-0.525735,
+								0.447748,
+								-0.723273
+							],
+							"label": "11",
+							"value": 11
+						},
+						{
+							"dir": [
+								-1e-06,
+								1.0,
+								0.000743
+							],
+							"label": "12",
+							"value": 12
+						}
+					],
+					"standard_opposites": false,
+					"notes": "Numbers are not laid out so opposite faces add to 13."
+				},
+				"d20": {
+					"node": "emberfire_d20",
+					"read": "face",
+					"up_table": [
+						{
+							"dir": [
+								0.554185,
+								-0.747729,
+								-0.365759
+							],
+							"label": "1",
+							"value": 1
+						},
+						{
+							"dir": [
+								-0.939733,
+								0.334642,
+								-0.07012
+							],
+							"label": "2",
+							"value": 2
+						},
+						{
+							"dir": [
+								0.62217,
+								-0.331591,
+								0.709191
+							],
+							"label": "3",
+							"value": 3
+						},
+						{
+							"dir": [
+								-0.040299,
+								0.742813,
+								-0.668285
+							],
+							"label": "4",
+							"value": 4
+						},
+						{
+							"dir": [
+								-0.411136,
+								-0.335948,
+								-0.847412
+							],
+							"label": "5",
+							"value": 5
+						},
+						{
+							"dir": [
+								0.598272,
+								0.745514,
+								0.293733
+							],
+							"label": "6",
+							"value": 6
+						},
+						{
+							"dir": [
+								-0.001694,
+								-0.999991,
+								0.00394
+							],
+							"label": "7",
+							"value": 7
+						},
+						{
+							"dir": [
+								-0.301125,
+								0.337329,
+								0.891927
+							],
+							"label": "8",
+							"value": 8
+						},
+						{
+							"dir": [
+								0.924966,
+								0.331058,
+								-0.186652
+							],
+							"label": "9",
+							"value": 9
+						},
+						{
+							"dir": [
+								-0.530286,
+								-0.329381,
+								0.781221
+							],
+							"label": "10",
+							"value": 10
+						},
+						{
+							"dir": [
+								0.530267,
+								0.329382,
+								-0.781232
+							],
+							"label": "11",
+							"value": 11
+						},
+						{
+							"dir": [
+								-0.924966,
+								-0.331053,
+								0.186657
+							],
+							"label": "12",
+							"value": 12
+						},
+						{
+							"dir": [
+								0.301122,
+								-0.337329,
+								-0.891928
+							],
+							"label": "13",
+							"value": 13
+						},
+						{
+							"dir": [
+								0.001674,
+								0.999991,
+								-0.003954
+							],
+							"label": "14",
+							"value": 14
+						},
+						{
+							"dir": [
+								-0.598285,
+								-0.745493,
+								-0.293761
+							],
+							"label": "15",
+							"value": 15
+						},
+						{
+							"dir": [
+								0.411134,
+								0.335949,
+								0.847412
+							],
+							"label": "16",
+							"value": 16
+						},
+						{
+							"dir": [
+								0.040333,
+								-0.742824,
+								0.668271
+							],
+							"label": "17",
+							"value": 17
+						},
+						{
+							"dir": [
+								-0.622163,
+								0.331593,
+								-0.709196
+							],
+							"label": "18",
+							"value": 18
+						},
+						{
+							"dir": [
+								0.939733,
+								-0.334642,
+								0.070123
+							],
+							"label": "19",
+							"value": 19
+						},
+						{
+							"dir": [
+								-0.55419,
+								0.747726,
+								0.365759
+							],
+							"label": "20",
+							"value": 20
+						}
+					],
+					"standard_opposites": true
+				},
+				"d100": {
+					"node": "emberfire_d100",
+					"read": "face",
+					"up_table": [
+						{
+							"dir": [
+								-0.561556,
+								-0.615719,
+								-0.552761
+							],
+							"label": "00",
+							"value": 0
+						},
+						{
+							"dir": [
+								0.005249,
+								0.999978,
+								0.004097
+							],
+							"label": "10",
+							"value": 10
+						},
+						{
+							"dir": [
+								0.561475,
+								0.615802,
+								0.552751
+							],
+							"label": "20",
+							"value": 20
+						},
+						{
+							"dir": [
+								0.993707,
+								0.002075,
+								0.111996
+							],
+							"label": "30",
+							"value": 30
+						},
+						{
+							"dir": [
+								0.704904,
+								0.007437,
+								-0.709263
+							],
+							"label": "40",
+							"value": 40
+						},
+						{
+							"dir": [
+								0.093935,
+								0.623841,
+								-0.775886
+							],
+							"label": "50",
+							"value": 50
+						},
+						{
+							"dir": [
+								-0.005392,
+								-0.999977,
+								-0.00412
+							],
+							"label": "60",
+							"value": 60
+						},
+						{
+							"dir": [
+								-0.093813,
+								-0.62399,
+								0.77578
+							],
+							"label": "70",
+							"value": 70
+						},
+						{
+							"dir": [
+								-0.704858,
+								-0.007497,
+								0.709309
+							],
+							"label": "80",
+							"value": 80
+						},
+						{
+							"dir": [
+								-0.993735,
+								-0.002373,
+								-0.111734
+							],
+							"label": "90",
+							"value": 90
+						}
+					],
+					"standard_opposites": false,
+					"notes": "Percentile tens die, printed 00-90; value is the tens amount (00 = 0). The set has no units d10."
+				}
+			}
+		}
+	]
+}

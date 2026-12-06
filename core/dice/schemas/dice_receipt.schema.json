@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lantern/dice_receipt.schema.json",
+  "title": "Dice fairness receipt",
+  "description": "Commit-reveal receipt for one host roll (core/dice/dice_fairness.gd). Before the roll only nonce and commitment are public (seed is empty); afterwards the seed is revealed and anyone can recompute every die.",
+  "type": "object",
+  "required": ["v", "scheme", "nonce", "commitment", "client_seed", "seed", "notation", "draws", "total"],
+  "additionalProperties": false,
+  "properties": {
+    "v": {"const": 1},
+    "scheme": {"const": "lantern-dice-v1", "description": "HMAC-SHA256(seed, 'lantern-dice-v1|<client_seed>|<nonce>|<block>') stream, 32-bit big-endian numbers, rejection sampling."},
+    "nonce": {"type": "integer", "minimum": 0},
+    "commitment": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of 'lantern-dice-v1|commit|<seed hex>|<nonce>'."},
+    "client_seed": {"type": "string", "maxLength": 128},
+    "seed": {"type": "string", "pattern": "^([0-9a-f]{64})?$", "description": "32 random bytes as hex; empty until revealed."},
+    "notation": {"type": "string", "maxLength": 600},
+    "draws": {"type": "array", "maxItems": 5000, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}, "description": "[sides, value] for every die drawn, in order (rerolls and explosions included)."},
+    "total": {"type": "integer"}
+  }
+}

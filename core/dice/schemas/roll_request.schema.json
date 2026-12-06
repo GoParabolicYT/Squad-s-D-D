@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lantern/roll_request.schema.json",
+  "title": "Roll request",
+  "description": "What to roll and why (core/dice/roll_request.gd). Any advantage and any disadvantage cancel out, however many of each.",
+  "type": "object",
+  "required": ["id", "source", "label", "actor", "dice", "modifiers", "advantage", "disadvantage", "crit_range", "dc", "critical", "damage_type"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "maxLength": 64},
+    "source": {"enum": ["skill", "save", "attack", "damage", "check", "initiative", "custom"]},
+    "label": {"type": "string", "maxLength": 80},
+    "actor": {"type": "string", "maxLength": 64},
+    "dice": {"type": "string", "minLength": 1, "maxLength": 300, "description": "Dice notation for the dice part, e.g. 1d20 or 1d8+1d6[fire]."},
+    "modifiers": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/modifier"}},
+    "advantage": {"type": "array", "maxItems": 16, "items": {"type": "string", "maxLength": 80}},
+    "disadvantage": {"type": "array", "maxItems": 16, "items": {"type": "string", "maxLength": 80}},
+    "crit_range": {"type": "integer", "minimum": 2, "maximum": 20},
+    "dc": {"type": "integer", "minimum": 0, "description": "Target number (DC or AC); 0 means none."},
+    "critical": {"type": "boolean", "description": "Damage for a critical hit: dice are rolled twice."},
+    "damage_type": {"type": "string", "maxLength": 20}
+  },
+  "$defs": {
+    "modifier": {
+      "type": "object",
+      "required": ["label", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string", "maxLength": 40, "description": "Short, shown in the breakdown: Dex, prof, Bless."},
+        "origin": {"type": "string", "maxLength": 120, "description": "Where it came from: Dexterity modifier, Bless (spell)."},
+        "value": {"type": "integer"},
+        "dice": {"type": "string", "maxLength": 60}
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lantern/roll_result.schema.json",
+  "title": "Roll result",
+  "description": "A finished roll (core/dice/roll_result.gd). groups lists every die so the 3D tray can throw them; receipt lets anyone verify the roll.",
+  "type": "object",
+  "required": ["request", "notation", "total", "advantage", "advantage_note", "natural", "d20_rolls", "crit", "fumble", "outcome", "margin", "breakdown", "groups", "labels", "damage", "receipt"],
+  "additionalProperties": false,
+  "properties": {
+    "request": {"type": "object", "description": "A roll_request.schema.json object."},
+    "notation": {"type": "string", "maxLength": 600},
+    "total": {"type": "integer"},
+    "advantage": {"enum": [-1, 0, 1]},
+    "advantage_note": {"type": "string"},
+    "natural": {"type": "integer", "minimum": 0, "maximum": 20},
+    "d20_rolls": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 20}},
+    "crit": {"type": "boolean"},
+    "fumble": {"type": "boolean"},
+    "outcome": {"enum": ["", "success", "failure"]},
+    "margin": {"type": "integer"},
+    "breakdown": {"type": "string", "description": "1d20 (17) + 5 Dex + 2 prof = 24"},
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "labels": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "damage": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "receipt": {"type": "object", "description": "A dice_receipt.schema.json object (empty for unverified local rolls)."}
+  },
+  "$defs": {
+    "group": {
+      "type": "object",
+      "required": ["notation", "label", "sides", "value", "dice"],
+      "additionalProperties": false,
+      "properties": {
+        "notation": {"type": "string"},
+        "label": {"type": "string"},
+        "sides": {"type": "integer", "minimum": 1},
+        "value": {"type": "integer"},
+        "dice": {"type": "array", "items": {"$ref": "#/$defs/die"}}
+      }
+    },
+    "die": {
+      "type": "object",
+      "required": ["sides", "value", "kept"],
+      "additionalProperties": false,
+      "properties": {
+        "sides": {"type": "integer", "minimum": 1},
+        "value": {"type": "integer", "minimum": 1},
+        "kept": {"type": "boolean"},
+        "rolls": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "Every value it showed when rerolled."},
+        "raw": {"type": "integer", "minimum": 1, "description": "Its face before min/max changed the value."},
+        "exploded": {"type": "boolean"},
+        "bonus": {"type": "boolean", "description": "Added by an explosion."}
+      }
+    }
+  }
+}

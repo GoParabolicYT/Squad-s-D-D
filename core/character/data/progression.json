@@ -1,0 +1,16 @@
+{
+  "about": "Fixed 5e numbers the character model needs that aren't per-class content: the XP table, ability generation, coins and attunement. SRD 5.1.",
+  "xp_thresholds": [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000],
+  "standard_array": [15, 14, 13, 12, 10, 8],
+  "point_buy": {"budget": 27, "min": 8, "max": 15, "costs": {"8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9}},
+  "roll": {"formula": "4d6", "drop_lowest": 1, "sets": 6},
+  "manual": {"min": 3, "max": 20},
+  "currency": {
+    "order": ["pp", "gp", "ep", "sp", "cp"],
+    "value_cp": {"cp": 1, "sp": 10, "ep": 50, "gp": 100, "pp": 1000},
+    "names": {"cp": "copper", "sp": "silver", "ep": "electrum", "gp": "gold", "pp": "platinum"},
+    "change_in": ["gp", "sp", "cp"]
+  },
+  "asi_levels_default": [4, 8, 12, 16, 19],
+  "container_kinds": ["backpack", "sack", "pouch", "chest", "basket", "barrel", "quiver", "crossbow_bolt_case", "map_or_scroll_case", "component_pouch", "bag_of_holding"]
+}

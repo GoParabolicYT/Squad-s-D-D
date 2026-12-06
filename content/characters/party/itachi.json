@@ -1,0 +1,24 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Itachi",
+      "ruleset": "2014",
+      "details": {}
+    },
+    "meta": {
+      "appearance": {
+        "model": "itachi",
+        "height_m": 1.8,
+        "scale": 1.0
+      },
+      "hints": {
+        "class": "The roster says a mage: confirm the exact spellcasting class.",
+        "level": "Level not known yet: set it with the DM."
+      }
+    }
+  }
+}

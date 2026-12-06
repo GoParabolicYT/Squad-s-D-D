@@ -1,0 +1,100 @@
+class_name CharacterSheetScreen
+extends Screen
+## The full character sheet as a screen (route "sheet"). Params: {"id": character id, "link": SheetLink
+## (optional: the table's or the local one by default)}. The top bar holds Undo, Export, Print and, for the
+## DM, the DM-mode switch and Start over.
+
+var link: SheetLink
+var view: SheetView
+var _dm_toggle: CheckButton
+
+
+func on_enter() -> void:
+	link = params.get("link") as SheetLink if params.get("link") is SheetLink else HeroLinks.current()
+	var id := String(params.get("id", ""))
+	var column := layout_with_bar(CharacterOps.name_of(link.record(id)), String(params.get("back_label", "Characters")))
+	var undo := Screen.button("Undo", &"FlatButton", link.undo)
+	undo.tooltip_text = "Take back the latest change (Ctrl+Z)"
+	bar_row.add_child(undo)
+	bar_row.add_child(Screen.button("Export", &"FlatButton", _export))
+	bar_row.add_child(Screen.button("Print view", &"FlatButton", _print))
+	if link.is_dm():
+		_dm_toggle = CheckButton.new()
+		_dm_toggle.text = "DM edit"
+		_dm_toggle.button_pressed = true
+		_dm_toggle.tooltip_text = "Edit any number in place. Every edit is undoable and goes in the history."
+		_dm_toggle.toggled.connect(func(on: bool) -> void:
+			view.dm_mode = on
+			view.refresh())
+		bar_row.add_child(_dm_toggle)
+		bar_row.add_child(Screen.button("Start over", &"FlatButton", _start_over))
+	var margin := MarginContainer.new()
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_5)
+	margin.add_theme_constant_override("margin_top", UiTokens.SPACE_3)
+	margin.add_theme_constant_override("margin_bottom", UiTokens.SPACE_3)
+	column.add_child(margin)
+	view = SheetView.new()
+	view.setup(link, id)
+	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view.builder_requested.connect(func(cid: String) -> void: Bus.go(&"builder", {"link": link, "id": cid}))
+	view.level_up_requested.connect(_level_up)
+	view.rest_requested.connect(_rest)
+	if params.has("tab"):
+		view.current_tab = String(params["tab"])
+	margin.add_child(view)
+
+
+func _level_up(cid: String) -> void:
+	var d := LevelUpDialog.new()
+	d.setup(link, cid)
+	d.open()
+
+
+func _rest(cid: String, kind: String) -> void:
+	var d := RestDialog.new()
+	d.setup(link, cid, kind)
+	d.open()
+
+
+func _export() -> void:
+	var rec := link.record(view.id)
+	var dir := AppPaths.root() + "exports/"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var file := dir + CharacterOps.name_of(rec).to_snake_case().validate_filename() + ".lantern.json"
+	if _plain_write(file, CharacterIO.to_json(rec)):
+		Bus.toast("Saved %s. Share that file; anyone can import it from Characters." % ProjectSettings.globalize_path(file), Bus.SUCCESS)
+
+
+func _print() -> void:
+	var rec := link.record(view.id)
+	var dir := AppPaths.root() + "exports/"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var file := dir + CharacterOps.name_of(rec).to_snake_case().validate_filename() + "_sheet.html"
+	if _plain_write(file, CharacterIO.to_html(rec)):
+		OS.shell_open(ProjectSettings.globalize_path(file))
+		Bus.toast("The print view opened in your browser. Print it from there.", Bus.SUCCESS)
+
+
+func _plain_write(path: String, text: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		Bus.toast("Couldn't write %s." % path, Bus.ERROR)
+		return false
+	f.store_string(text)
+	f.close()
+	return true
+
+
+func _start_over() -> void:
+	var name := CharacterOps.name_of(link.record(view.id))
+	var dlg := Confirm.ask("Start %s over?" % name,
+		"The current version is kept and can be restored. %s goes back to a blank draft with the same name and player; finish it in the builder." % name, "Start over", true)
+	dlg.closed.connect(func(ok: bool) -> void:
+		if ok and link.send(CharacterModule.RESET, {"id": view.id}).ok:
+			Bus.go(&"builder", {"link": link, "id": view.id}))
+
+
+func handle_back() -> bool:
+	return false

@@ -1,0 +1,20 @@
+{
+  "about": "The DM's character rules for a table (Phase 5.12 'DM customization'): state.heroes.policy starts as a copy of this, and character.policy.set changes it. Group ids come from field_groups.json.",
+  "approval_required": false,
+  "approval_groups": [],
+  "locked_groups": [],
+  "creation_methods": [
+    "standard_array",
+    "point_buy",
+    "roll",
+    "manual"
+  ],
+  "manual_needs_approval": true,
+  "level_up_hp": "player_choice",
+  "allow_claim": true,
+  "max_attuned": 3,
+  "audit_keep": 200,
+  "archive_keep": 5,
+  "levelling": "xp",
+  "lock_notes": {}
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lantern/dice_set.schema.json",
+  "title": "Dice set",
+  "description": "A player's dice look (game/dice/dice_set.gd). Purely cosmetic: it never changes a result. Small enough to sync to every player, so everyone sees the same dice. Share codes are 'LDS1:' + base64 of this JSON.",
+  "type": "object",
+  "required": ["format", "version", "name", "style"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "lantern.dice_set"},
+    "version": {"const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 40},
+    "model": {"type": "string", "maxLength": 80, "pattern": "^([a-z0-9_]+/[a-z0-9_]+)?$", "description": "Empty for procedural dice, or '<pack_id>/<set_id>' for a model pack set (game/dice/data/packs/). Missing kinds fall back to procedural dice in this set's style."},
+    "style": {"$ref": "#/$defs/style"},
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-die-type changes on top of style, e.g. a special d20.",
+      "properties": {
+        "d4": {"$ref": "#/$defs/partial_style"}, "d6": {"$ref": "#/$defs/partial_style"}, "d8": {"$ref": "#/$defs/partial_style"},
+        "d10": {"$ref": "#/$defs/partial_style"}, "d100": {"$ref": "#/$defs/partial_style"}, "d12": {"$ref": "#/$defs/partial_style"},
+        "d20": {"$ref": "#/$defs/partial_style"}
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trail": {"enum": ["none", "sparks", "embers", "frost", "smoke", "runes"]},
+        "landing": {"enum": ["none", "dust", "sparks", "ripple", "flash"]},
+        "crit": {"enum": ["none", "golden_burst", "arcane_nova", "fireworks", "inferno"]},
+        "fumble": {"enum": ["none", "smoke", "crack", "fizzle"]}
+      }
+    },
+    "sound": {"enum": ["wood", "metal", "glass", "stone"], "description": "Impact material for the audio system."}
+  },
+  "$defs": {
+    "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "material": {"enum": ["resin", "gem", "metal", "wood", "bone", "stone", "glass", "obsidian", "arcane"]},
+    "pattern": {"enum": ["none", "marble", "galaxy", "speckle", "inclusions", "wood_grain", "crackle", "two_tone"]},
+    "finish": {"enum": ["matte", "satin", "gloss"]},
+    "font": {"enum": ["classic", "modern", "elegant", "fantasy", "handwritten", "heavy", "mono"]},
+    "numbers": {"enum": ["painted", "engraved", "embossed", "glowing"]},
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "material": {"$ref": "#/$defs/material"},
+        "pattern": {"$ref": "#/$defs/pattern"},
+        "primary": {"$ref": "#/$defs/color"},
+        "secondary": {"$ref": "#/$defs/color"},
+        "ink": {"$ref": "#/$defs/color"},
+        "tint": {"$ref": "#/$defs/color", "description": "Model sets: multiplies the model's own colours (#ffffff = unchanged)."},
+        "glow_color": {"$ref": "#/$defs/color"},
+        "finish": {"$ref": "#/$defs/finish"},
+        "metallic": {"type": "number", "minimum": 0, "maximum": 1},
+        "roughness": {"type": "number", "minimum": 0, "maximum": 1},
+        "pattern_scale": {"type": "number", "minimum": 0.25, "maximum": 4},
+        "glow": {"type": "number", "minimum": 0, "maximum": 8, "description": "Emission strength: body glow for arcane dice, number glow for glowing numbers and emissive model sets."},
+        "font": {"$ref": "#/$defs/font"},
+        "numbers": {"$ref": "#/$defs/numbers"},
+        "rounding": {"type": "number", "minimum": 0, "maximum": 1, "description": "0 = sharp edges, 1 = well-rounded."},
+        "size": {"type": "number", "minimum": 0.7, "maximum": 1.5}
+      }
+    },
+    "partial_style": {"$ref": "#/$defs/style"}
+  }
+}

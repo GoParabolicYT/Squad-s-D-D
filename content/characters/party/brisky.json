@@ -1,0 +1,33 @@
+{
+  "kind": "lantern.character.export",
+  "format": 1,
+  "about": "A starter character for one of the party, built only from assets/characters/party_roster.json (player-known facts). Everything the roster doesn't say is left 'to fill in': finish it in the builder (Characters > Finish). Never add backstory here.",
+  "record": {
+    "sheet": {
+      "schema_version": 1,
+      "name": "Brisky",
+      "ruleset": "2014",
+      "species": "gnome",
+      "classes": [
+        {
+          "id": "rogue",
+          "level": 1
+        }
+      ],
+      "details": {
+        "height": "3 ft"
+      }
+    },
+    "meta": {
+      "appearance": {
+        "model": "brisky",
+        "height_m": 0.914,
+        "scale": 1.0
+      },
+      "hints": {
+        "level": "The roster doesn't give Brisky's level yet: set it with the DM.",
+        "subspecies": "Gnome: pick the subrace (the SRD has Rock Gnome)."
+      }
+    }
+  }
+}

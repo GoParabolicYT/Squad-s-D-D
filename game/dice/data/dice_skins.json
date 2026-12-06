@@ -1,0 +1,41 @@
+{
+  "_doc": "Base look for each dice material (game/dice/dice_style.gd). A dice set picks a material and may override colours and finish. shader: body (opaque) or gem (see-through: refracts what's behind it).",
+  "materials": {
+    "resin":    {"shader": "body", "metallic": 0.0,  "roughness": 0.22, "clearcoat": 0.7, "sss": 0.35, "glow": 0.0,  "rim": 0.0,  "sound": "stone", "label": "Resin"},
+    "gem":      {"shader": "gem",  "metallic": 0.0,  "roughness": 0.05, "clearcoat": 1.0, "sss": 0.0,  "glow": 0.35, "rim": 0.6,  "sound": "glass", "label": "Translucent gem"},
+    "metal":    {"shader": "body", "metallic": 1.0,  "roughness": 0.24, "clearcoat": 0.0, "sss": 0.0,  "glow": 0.0,  "rim": 0.0,  "sound": "metal", "label": "Metal"},
+    "wood":     {"shader": "body", "metallic": 0.0,  "roughness": 0.62, "clearcoat": 0.2, "sss": 0.0,  "glow": 0.0,  "rim": 0.0,  "sound": "wood",  "label": "Wood"},
+    "bone":     {"shader": "body", "metallic": 0.0,  "roughness": 0.48, "clearcoat": 0.25, "sss": 0.5, "glow": 0.0,  "rim": 0.0,  "sound": "wood",  "label": "Ivory and bone"},
+    "stone":    {"shader": "body", "metallic": 0.0,  "roughness": 0.58, "clearcoat": 0.35, "sss": 0.0, "glow": 0.0,  "rim": 0.0,  "sound": "stone", "label": "Stone"},
+    "glass":    {"shader": "gem",  "metallic": 0.0,  "roughness": 0.02, "clearcoat": 1.0, "sss": 0.0,  "glow": 0.0,  "rim": 0.35, "sound": "glass", "label": "Glass"},
+    "obsidian": {"shader": "body", "metallic": 0.15, "roughness": 0.08, "clearcoat": 1.0, "sss": 0.0,  "glow": 0.0,  "rim": 0.15, "sound": "glass", "label": "Obsidian"},
+    "arcane":   {"shader": "body", "metallic": 0.0,  "roughness": 0.3,  "clearcoat": 0.6, "sss": 0.3,  "glow": 1.0,  "rim": 0.8,  "sound": "glass", "label": "Glowing arcane"}
+  },
+  "finishes": {
+    "matte": {"roughness": 0.78, "clearcoat": 0.0, "label": "Matte"},
+    "satin": {"roughness": 0.42, "clearcoat": 0.35, "label": "Satin"},
+    "gloss": {"roughness": 0.12, "clearcoat": 1.0, "label": "Gloss"}
+  },
+  "patterns": {
+    "none": "Solid", "marble": "Marble swirl", "galaxy": "Galaxy and nebula", "speckle": "Glitter flakes",
+    "inclusions": "Inclusions", "wood_grain": "Wood grain", "crackle": "Crackle", "two_tone": "Two-tone blend"
+  },
+  "fonts": {
+    "classic":     {"label": "Classic serif", "names": ["Georgia", "Constantia", "Palatino Linotype", "Times New Roman", "DejaVu Serif", "serif"], "weight": 700},
+    "modern":      {"label": "Modern",        "names": ["Bahnschrift", "Segoe UI", "Helvetica Neue", "Arial", "DejaVu Sans", "sans-serif"], "weight": 700},
+    "elegant":     {"label": "Elegant",       "names": ["Palatino Linotype", "Book Antiqua", "Constantia", "Georgia", "serif"], "weight": 600, "italic": true},
+    "fantasy":     {"label": "Fantasy",       "names": ["Gabriola", "Papyrus", "Segoe Script", "Constantia", "serif"], "weight": 700},
+    "handwritten": {"label": "Handwritten",   "names": ["Ink Free", "Segoe Print", "Comic Sans MS", "Bradley Hand", "cursive"], "weight": 700},
+    "heavy":       {"label": "Heavy",         "names": ["Impact", "Arial Black", "Franklin Gothic Medium", "Helvetica Neue", "sans-serif"], "weight": 900},
+    "mono":        {"label": "Typewriter",    "names": ["Consolas", "Cascadia Mono", "Courier New", "DejaVu Sans Mono", "monospace"], "weight": 700}
+  },
+  "numbers": {"painted": "Painted", "engraved": "Engraved", "embossed": "Embossed", "glowing": "Glowing"},
+  "effects": {
+    "trail":   {"none": "None", "sparks": "Sparks", "embers": "Embers", "frost": "Frost", "smoke": "Smoke", "runes": "Arcane runes"},
+    "landing": {"none": "None", "dust": "Dust puff", "sparks": "Spark burst", "ripple": "Light ripple", "flash": "Flash"},
+    "crit":    {"none": "None", "golden_burst": "Golden burst", "arcane_nova": "Arcane nova", "fireworks": "Fireworks", "inferno": "Inferno"},
+    "fumble":  {"none": "None", "smoke": "Sad smoke", "crack": "Dark crack", "fizzle": "Fizzle"}
+  },
+  "sounds": {"wood": "Wood", "metal": "Metal", "glass": "Glass", "stone": "Stone"},
+  "tray_surfaces": {"felt": "Felt", "velvet": "Velvet", "leather": "Leather", "wood": "Bare wood"}
+}
