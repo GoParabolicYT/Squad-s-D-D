@@ -3,7 +3,7 @@
 This audit checks every line of the spec against a render and the listening pass, following the spec's `audit.how`.
 
 **How it was made**
-- The renders come from `ui/theme/cabin/cabin_demo.tscn -- --shot <dir> --tiers high,low --sizes 2560x1440`, run in the cabin test copy at 07:03 with the code as landed.
+- The renders come from `ui/theme/cabin/cabin_demo.tscn -- --shot <dir> --tiers high,low --sizes 2560x1440`, run in the cabin test copy at 07:27 with the code as landed (the first audit render, at 06:59, found the problems fixed since: oaks hiding the mountains, the rule book through a mug, herbs as black pods across the window, a dim door lantern).
 - That run used the full assets and world, on an RTX 4070 that eight other Godot runs were sharing.
 - The 1440p PNGs are saved here as JPGs (quality 88). The `crop_*` files are cut from the full-size High renders.
 - The perf figures come from `-- --perf --size 2560x1440 --fsr`, which renders through FSR 2.2 at Quality.
@@ -85,14 +85,14 @@ Crops: `crop_window.jpg` (emblem, mountains, castle), `crop_hearth.jpg`, `crop_d
 | Bed: fire crackle (positional), crickets (window side), wind against the logs, the cabin settling | ✅ | fire, crickets and wind players, plus the `creak.cabin` accent (3 synthesized takes) |
 | Accents: owl, log shifting, mug set down, page turning, chair creak, a rare wolf | ✅ | cabin_sound ACCENTS, spaced a random 7–18 s apart, never the same twice in a row; the wolf has weight 0.35. test_cabin `test_the_accents_are_several_takes` covers this. |
 | Radio: the main theme from its position, speaker colour, follows the music slider | ✅ | C12 |
-| Mix never overbearing; nothing loops audibly | see below | |
+| Mix never overbearing; nothing loops audibly | ✅ | listen.md: no clipping, peaks reach -15.4 dBFS, 3 owl takes and 5 accents in 60 s, random starts. The mix is quiet overall (about -40 dBFS RMS); the audio stream should listen to it. |
 | The POV breathes (sub-centimetre) unless Reduce motion | ✅ | BREATHE is 6 mm and 4 mm, and it stops under Reduce motion. |
 | Steam, flame sway, embers up the chimney, dust motes, the pet breathing | 🟡 | All in except the pet. |
 | Glide about 1.5 s, eased, ending on the board, dice box and candles | ✅ | 1.6 s; table shots |
 
 ## Quality bar
 
-- **Nothing floats.** test_cabin_grounding is green at 06:14, 06:49 and 07:0x. That includes the new props: the stump and axe, the coffee pot, the book, the plate with the rolls and croissant, the bowl of pears, the dice trays, the minis and the boots.
+- **Nothing floats.** test_cabin_grounding is green at 06:14, 06:49, 07:22 and 07:33. That includes the new props: the stump and axe, the coffee pot, the book, the plate with the rolls and croissant, the bowl of pears, the dice trays, the minis and the boots.
 - **Sources.** All library models and textures come from Poly Haven (CC0): 4K for hero props and on the table, 2K for small background props. Sidecars are in assets/hq/polyhaven/*/asset.json.
 - **Performance.** At 2560x1440 with FSR 2.2 Quality on the RTX 4070:
 
@@ -103,6 +103,7 @@ Crops: `crop_window.jpg` (emblem, mountains, castle), `crop_hearth.jpg`, `crop_d
 | Low | room | 91 | 11.0 | 7.3 |
 | Low | table | 91.6 | 10.9 | 7.1 |
 
+  - Native 1440p with no FSR, High: the room runs at 64.5 fps (GPU 14.1 ms) and the table at 45.9 fps (GPU 20.5 ms). (perf_2560x1440.json)
   - Low is CPU-limited by the shared PC.
   - VRAM is 4.2 GB on High, 3.7 GB on Low.
   - **The 8 GB-card budget is not proven.** A 4070 is faster than the spec's "8 GB GPU". A table-view GPU time of 10.5 ms here suggests about 16–20 ms on a 4060-class card, which is borderline for 60 fps.
@@ -113,4 +114,13 @@ Crops: `crop_window.jpg` (emblem, mountains, castle), `crop_hearth.jpg`, `crop_d
 
 ## Listening pass
 
-See `listen.md` in this folder, written from listen.json and the WAV levels.
+See `listen.md` in this folder, written from listen.json and the WAV levels (listen_levels.json).
+
+## The menu framing (cinematic bars, ticket T4)
+
+- The cabin side of T4 is in. CabinBackdrop uses CinematicView, and all five fov writes in cabin_scene.gd go through `CinematicView.lens_fov`.
+- **The framing shot from the harness is not usable.** The run was `cabin_demo --menu --sizes 1920x1080,1366x768` at 07:11.
+  - It draws the whole menu about 2x too big inside its SubViewport.
+  - `ui/widgets/cinematic_view.gd` (line 233, the 06:29 native-pixel change) reads `get_tree().root.content_scale_factor`. Inside the harness's SubViewport that is the root window's scale, not the SubViewport's.
+  - The game itself puts the menu in the root window, so this is probably harness-only. Even so, the framing still needs one look in the real game window. Sent to the orchestrator for ui_shell.
+

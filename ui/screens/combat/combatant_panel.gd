@@ -113,6 +113,13 @@ func _economy(c: Dictionary, is_current: bool) -> void:
 			"Standing up from prone costs half its speed in movement.")
 		up.name = "StandUp"
 		r.add_child(up)
+	if is_current and CombatState.has_condition(link.state(), c, "grappled"):
+		var by: Dictionary = c["grappled_by"] if c.get("grappled_by") is Dictionary else {}
+		var vs := ("escape DC %d" % int(by["dc"])) if int(by.get("dc", 0)) > 0 else "the grappler's Athletics"
+		var esc := CombatUi.button("Escape grapple", &"", _escape,
+			"Its action: Athletics or Acrobatics (its better one) against %s.%s" % [vs, "" if not by.is_empty() else " Tick the grappler first."])
+		esc.name = "EscapeGrapple"
+		r.add_child(esc)
 	if int(eco.get("attacks_left", 0)) > 0:
 		r.add_child(CombatUi.label("  %d attack%s left in the Attack action" % [int(eco["attacks_left"]), "" if int(eco["attacks_left"]) == 1 else "s"], &"Muted"))
 
@@ -199,6 +206,17 @@ func _dm_tools(c: Dictionary) -> void:
 	r.add_child(init)
 	var is_hidden := bool(c.get("hidden", false))
 	r.add_child(CombatUi.button("Reveal to players" if is_hidden else "Hide from players", &"", func() -> void: link.request(CombatModule.UPDATE, {"id": id, "patch": {"hidden": not is_hidden}})))
+	if bool(c.get("asleep", false)):
+		var wake := CombatUi.button("Wake up", &"", func() -> void: link.request(CombatModule.WAKE, {"ids": [id], "why": "woken"}),
+			"A noise, or someone shaking it (an action), wakes it. Damage wakes it by itself.")
+		wake.name = "Wake"
+		r.add_child(wake)
+	var group := String(c.get("group", ""))
+	if not CombatState.alarm_targets(link.state(), group).is_empty():
+		var alarm := CombatUi.button("Raise the alarm", &"", func() -> void: link.request(CombatModule.WAKE, {"group": group, "reveal": true, "why": "the alarm"}),
+			"Everyone in its group (%s) who is hidden joins the fight openly, and every sleeper in it wakes." % group)
+		alarm.name = "Alarm"
+		r.add_child(alarm)
 	if String(c.get("kind", "")) != "pc":
 		var show_hp := CheckBox.new()
 		show_hp.text = "Players see its HP"
@@ -358,6 +376,19 @@ func _standard(action: String, spend: String) -> void:
 	link.check(link.runner.standard(id, action, opts))
 
 
+## Escape grapple: the fight knows who holds it ("grappled_by"); when it doesn't, the ticked target is the grappler.
+func _escape() -> void:
+	var c := CombatState.combatant(link.state(), id)
+	var gid := ""
+	if not (c.get("grappled_by") is Dictionary):
+		for t: Variant in _screen_targets():
+			if String(t) != id:
+				gid = String(t)
+				break
+	var opts: Dictionary = roll_source.call() if roll_source.is_valid() else {}
+	link.check(link.runner.escape(id, gid, opts))
+
+
 func _end_state(st: String) -> void:
 	var act := ""
 	for k: Variant in CombatModule.STANDARD_ACTIONS:
@@ -368,6 +399,8 @@ func _end_state(st: String) -> void:
 
 ## The ticked targets of the battle screen this panel sits in (Help's ally).
 var target_source: Callable = Callable()
+## The DM's Roll pick for a check made from this panel (the battle screen's), {} for a plain roll.
+var roll_source: Callable = Callable()
 
 
 func _screen_targets() -> Array:

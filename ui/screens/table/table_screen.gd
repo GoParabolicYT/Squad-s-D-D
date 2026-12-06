@@ -21,6 +21,10 @@ var context_panel: PanelContainer
 var context_box: VBoxContainer
 var dm_panel: PanelContainer
 var dm_box: VBoxContainer
+## The DM panel scrolls when its tools are taller than the window (ui_table #8).
+var dm_scroll: ScrollContainer
+const DM_PANEL_TOP := 64.0      # px from the top when there's no toolbar across it
+const DM_PANEL_BOTTOM := 96.0   # px kept free at the bottom (the dice tray and turn bar)
 var requests_box: VBoxContainer
 var palette_panel: PanelContainer
 var palette: PropPalette
@@ -129,6 +133,10 @@ func _cover_until_ready(screen: SceneLoadingScreen, done: Callable = Callable())
 		elif director != null:
 			director.progress(f)
 		await get_tree().process_frame
+	# the scene's spell and attack looks, readied behind the cover so their first cast doesn't hitch
+	# (a 10-target fireball salvo: 10.8 ms -> 2.9 ms)
+	if is_inside_tree() and view.stream_models and view.vfx != null and is_instance_valid(view.vfx) and link != null:
+		await view.vfx.warm_for(VfxPlayer.looks_in(link.state()), {"max_targets": 8})
 	if is_inside_tree():
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -153,6 +161,7 @@ func on_exit() -> void:
 	_entry_screen = null
 	view.unbind()
 	ModelStream.clear()
+	TokenView.clear_shared()
 	if link != null:
 		link.detach()
 		link = null
@@ -263,9 +272,50 @@ func _build_dm_panel() -> void:
 	dm_panel.offset_left = UiTokens.SPACE_4
 	dm_panel.custom_minimum_size = Vector2(260, 0)
 	hud.add_child(dm_panel)
+	dm_scroll = ScrollContainer.new()
+	dm_scroll.name = "DmScroll"
+	dm_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dm_scroll.follow_focus = true
+	dm_panel.add_child(dm_scroll)
 	dm_box = VBoxContainer.new()
 	dm_box.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	dm_panel.add_child(dm_box)
+	dm_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dm_box.minimum_size_changed.connect(_fit_dm_scroll)
+	dm_scroll.add_child(dm_box)
+	resized.connect(_fit_dm_scroll)
+	toolbar.resized.connect(_fit_dm_scroll)
+
+
+## The panel is as tall as its tools, up to the room between the toolbar and the bottom bar; past that it
+## scrolls (a scroll container alone would shrink it to nothing: it doesn't pass its content's height up).
+## It stays centred on the left edge, but never higher than just under the toolbar (ui_table's 1080p tour at
+## 150 %: it ran off the top and bottom and covered the Ruler and Area tools).
+func _fit_dm_scroll() -> void:
+	if dm_scroll == null or dm_box == null or not is_inside_tree():
+		return
+	var h_total := size.y if size.y > 0.0 else get_viewport_rect().size.y
+	var top := dm_panel_top()
+	var box := dm_panel.get_theme_stylebox(&"panel")
+	var pad := box.get_minimum_size().y if box != null else 0.0
+	var room := maxf(h_total - top - DM_PANEL_BOTTOM - pad, 120.0)
+	var want := dm_box.get_combined_minimum_size()
+	dm_scroll.custom_minimum_size = Vector2(want.x, minf(want.y, room))
+	var h := dm_scroll.custom_minimum_size.y + pad
+	dm_panel.anchor_top = 0.0
+	dm_panel.anchor_bottom = 0.0
+	dm_panel.offset_top = maxf(top, minf((h_total - h) * 0.5, h_total - DM_PANEL_BOTTOM - h))
+	dm_panel.offset_bottom = dm_panel.offset_top + h
+
+
+## Where the DM panel may start: just under the toolbar when it runs across the top, else DM_PANEL_TOP.
+func dm_panel_top() -> float:
+	var top := DM_PANEL_TOP
+	if toolbar != null and toolbar.is_visible_in_tree():
+		var r := toolbar.get_global_rect()
+		var mine := get_global_rect().position.y
+		if r.size.x >= r.size.y and r.position.y - mine < 200.0:
+			top = maxf(top, r.end.y - mine + UiTokens.SPACE_2)
+	return top
 
 
 func _build_palette() -> void:
@@ -326,7 +376,7 @@ func _on_state_changed(_path: String) -> void:
 	var st := view.state()
 	var vm := view.map()
 	var sig := JsonUtil.stringify([TableData.maps(st).keys(), TableData.root(st).get("requests", {}), TableData.root(st).get("active_map", ""), TableData.settings(st),
-		view.map_id, vm.get("environment"), vm.get("ambient"), TableData.items(vm, "lights"), FireModule.burning(st, view.map_id).keys()])
+		view.map_id, vm.get("environment"), vm.get("ambient"), _sky_phase(st), TableData.items(vm, "lights"), FireModule.burning(st, view.map_id).keys()])
 	if sig != _seen_sig:
 		_seen_sig = sig
 		_refresh_dm_panel.call_deferred()
@@ -336,6 +386,13 @@ func _on_state_changed(_path: String) -> void:
 		_show_portal.call_deferred(_portal)
 	elif not _trap.is_empty():
 		_show_trap.call_deferred(_trap)
+
+
+## The shown map's time of day (re-read on every change, so PowersModule.SKY_EVENTS refresh the picker).
+func _sky_phase(st: Dictionary) -> String:
+	if not st.has("powers"):
+		return ""
+	return String(PowersModule.sky(st, view.map_id).get("phase", ""))
 
 
 func _refresh_dm_panel() -> void:
@@ -438,8 +495,12 @@ func _refresh_dm_panel() -> void:
 	for rid: String in reqs:
 		var r: Dictionary = reqs[rid]
 		var line := HBoxContainer.new()
-		var who := String(r.get("by", "?"))
-		var what := "%s wants to move %s (%d ft)" % [who, String(r.get("token", "")), roundi(float(r.get("cost_ft", 0)))] if String(r.get("kind", "")) == "move" else "%s asks to open a door" % who
+		var who := CharacterModule.actor_name(st, String(r.get("by", "")))
+		if who.is_empty():
+			who = "A player"
+		var tok_id := String(r.get("token", ""))
+		var tok_name := String(TableData.token(st, String(r.get("map", view.map_id)), tok_id).get("name", ""))
+		var what := "%s wants to move %s (%d ft)" % [who, tok_name if not tok_name.is_empty() else "a token", roundi(float(r.get("cost_ft", 0)))] if String(r.get("kind", "")) == "move" else "%s asks to open a door" % who
 		var l := label(what, &"", true)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(l)
@@ -516,6 +577,7 @@ func _add_lighting(box: VBoxContainer) -> void:
 		set_lighting({"ambient": String(amb.get_item_metadata(n))}))
 	row.add_child(amb)
 	box.add_child(row)
+	_add_time_of_day(box)
 	var place := HBoxContainer.new()
 	var kind := OptionButton.new()
 	for k: String in LIGHT_KINDS:
@@ -945,7 +1007,9 @@ func _on_selection(ids: Array[String]) -> void:
 		view.camera.set_follow(view.tokens[id] as Node3D)))
 	if dm:
 		context_box.add_child(button("Remove from the map", &"DangerButton", func() -> void:
-			view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})))
+			# in a fight a monster's token leaves the initiative too, and one Undo brings both back
+			var del := CombatModule.token_delete(view.state(), view.map_id, id)
+			view.request(StringName(del["type"]), del["payload"] as Dictionary)))
 
 
 # ------------------------------------------------------------------------------------------------ interiors
@@ -1250,6 +1314,27 @@ func _on_swap(_map_id: String) -> void:
 	await _cover_until_ready(null, func() -> void:
 		if director != null:
 			director.loaded())
+
+
+## Outdoors on a hosted table: the time of day through the sky (PowersModule: powers.sky.set, undoable),
+## so the sky, its light and the weather effects follow for everyone.
+func _add_time_of_day(box: VBoxContainer) -> void:
+	if practice or Store.registry == null or not Store.registry.has_command(PowersModule.SKY_SET):
+		return
+	var sky := PowersModule.sky(view.state(), view.map_id)
+	if bool(sky.get("indoors", false)):
+		return
+	var tod := OptionButton.new()
+	tod.name = "TimeOfDay"
+	tod.tooltip_text = "The time of day here, for everyone: the sky, its light and who can see what follow (undoable)."
+	var phases: Array[String] = ["dawn", "day", "dusk", "night"]
+	for k in phases.size():
+		tod.add_item("Time: %s" % phases[k])
+		if phases[k] == String(sky.get("phase", "day")):
+			tod.select(k)
+	tod.item_selected.connect(func(n: int) -> void:
+		view.request(PowersModule.SKY_SET, {"map": view.map_id, "sky": {"phase": phases[n]}}))
+	box.add_child(tod)
 
 
 ## The DM's pose list for a token (QO-001): what it's doing when the scene opens. Players see it; it

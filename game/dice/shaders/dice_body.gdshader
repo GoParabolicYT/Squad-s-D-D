@@ -4,6 +4,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 #include "res://game/dice/shaders/dice_common.gdshaderinc"
 
+uniform float pattern_glow = 0.0;  // 1 on the DM's dice (owner's rule: only the DM's dice glow)
 uniform float metallic_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float roughness_amount : hint_range(0.0, 1.0) = 0.25;
 uniform float clearcoat_amount : hint_range(0.0, 1.0) = 0.5;
@@ -19,7 +20,7 @@ void fragment() {
 	vec3 col = body_color(die_pos, VIEW, NORMAL, extra);
 	float metal = clamp(metallic_amount + extra.x, 0.0, 1.0);
 	float rough = clamp(roughness_amount + extra.y, 0.02, 1.0);
-	vec3 emit = col * extra.z * 0.6;
+	vec3 emit = col * extra.z * 0.6 * pattern_glow;  // glowing veins and sparkles: the DM's dice only
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	// Arcane dice glow from inside: brighter toward the middle of each face, swirling.
 	if (body_glow > 0.0) {
@@ -28,16 +29,16 @@ void fragment() {
 	}
 	emit += glow_color * rim_glow * fres * 0.6;
 	float g = glyph_at(UV, UV2.x);
+	// Outside every branch: texture reads need well-defined derivatives (see glyph_field).
+	vec3 gn = glyph_normal(UV, UV2.x, number_style == 2 ? -2.2 : 2.2);
 	vec3 n_map = vec3(0.5, 0.5, 1.0);
 	if (g > 0.001) {
 		if (number_style == 1) {
-			vec3 gn = glyph_normal(UV, UV2.x, 2.2);
 			n_map = gn * 0.5 + 0.5;
 			col = mix(col, ink, g);
 			rough = mix(rough, 0.65, g);
 			metal = mix(metal, metallic_amount > 0.5 ? 1.0 : 0.0, g);
 		} else if (number_style == 2) {
-			vec3 gn = glyph_normal(UV, UV2.x, -2.2);
 			n_map = gn * 0.5 + 0.5;
 			col = mix(col, ink, g);
 			rough = mix(rough, 0.3, g);

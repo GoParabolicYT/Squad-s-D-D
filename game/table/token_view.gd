@@ -21,6 +21,11 @@ const BASE_H := 0.09
 static var _roster: Dictionary = {}
 static var _swap_frame := -1           # the frame a streamed model last swapped in (one per frame)
 static var _shimmer: ShaderMaterial    # the "still loading" sweep, ModelShare's look
+## Shared campaign models (asset://<sha256>) opened off the main thread (CampaignAssets.scene_from_glb_async),
+## kept in memory only until the table closes (clear_shared): every token with that model instances it.
+static var _shared_scenes: Dictionary = {}   # sealed sha256 -> PackedScene
+static var _shared_opening: Dictionary = {}  # sha256 -> true while a worker opens it
+static var _shared_failed: Dictionary = {}   # sha256 -> true: it couldn't be opened
 
 var id: String = ""
 var tok: Dictionary = {}
@@ -83,7 +88,8 @@ var _pending := ""              # the model path still loading ("" = none)
 var _pending_rig: TokenRig
 var _pending_files: PackedStringArray = []
 var _pending_sha := ""           # a shared campaign model (ModelShare) still on its way ("" = none)
-var _shared_arrived := false
+var _shared_arrived := false      # its file is (or may be) on this PC: open it (on a worker) and swap it in
+var _pending_campaign := false    # _pending is a DM-pack campaign model read by CampaignAssets on a worker
 
 
 static func roster() -> Dictionary:
@@ -122,14 +128,14 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 		height_m = float(entry.get("suggested_height_m", height_m))
 	elif model.begins_with("res://"):
 		path = model
-	var shared: Node3D = ModelShare.instantiate(tok, _assets()) if ModelShare.is_shared(tok) else null
+	var shared: Node3D = _shared_now() if ModelShare.is_shared(tok) else null
 	if shared != null:
 		# a campaign model the DM's PC sent sealed (ModelShare): every PC, the installed game too
 		_build_model_node(shared, "asset:" + AssetRef.hash_of(model), rig)
 	elif ModelShare.is_shared(tok):
-		# still on its way: a shimmering pawn until Net.assets says it arrived
+		# on its way over the network, or opening on a worker thread: a shimmering pawn until it's ready
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
-		if ModelShare.pending(tok, _assets()):
+		if stream_model or ModelShare.pending(tok, _assets()):
 			_wait_for_shared(rig)
 	elif not path.is_empty() and ResourceLoader.exists(path) and stream_model:
 		_pending = path
@@ -140,6 +146,14 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 	elif not path.is_empty() and ResourceLoader.exists(path):
 		_build_model(path, rig)
+	elif not path.is_empty() and stream_model and CampaignAssets.is_campaign(path) and CampaignAssets.exists(path):
+		# the DM's campaign models in an exported build, read from the DM pack on a worker thread (PERF-013)
+		CampaignAssets.request(path)
+		_pending = path
+		_pending_rig = rig
+		_pending_campaign = true
+		_pending_files = []
+		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
 	elif not path.is_empty() and CampaignAssets.exists(path):
 		# the DM's campaign models in an exported build: read from the DM pack (CampaignAssets)
 		var inst := CampaignAssets.instantiate(path)
@@ -275,9 +289,31 @@ static func _assets() -> AssetClient:
 func _wait_for_shared(rig: TokenRig) -> void:
 	_pending_sha = AssetRef.hash_of(String(tok.get("model", "")))
 	_pending_rig = rig
+	# streamed (the table): look at once, the file may be on this PC already (then it opens on a worker)
+	_shared_arrived = stream_model
 	var client := _assets()
 	if client != null and not client.ready.is_connected(_on_asset_ready):
 		client.ready.connect(_on_asset_ready)
+
+
+## The token's shared model right now, without waiting: opened already (by another token), or, when models
+## aren't streamed (tests, a still render), opened here on the main thread. Null otherwise.
+func _shared_now() -> Node3D:
+	var sha := AssetRef.hash_of(String(tok.get("model", "")))
+	if _shared_scenes.has(sha):
+		return CampaignAssets.node_of(_shared_scenes[sha] as PackedScene)
+	if not stream_model:
+		return ModelShare.instantiate(tok, _assets())
+	return null
+
+
+## Forgets the shared models opened so far (the table closed). Opens still running finish into nothing.
+static func clear_shared() -> void:
+	for sha: String in _shared_opening.keys():
+		CampaignAssets.scene_async_take(sha)
+	_shared_scenes.clear()
+	_shared_opening.clear()
+	_shared_failed.clear()
 
 
 func _on_asset_ready(sha: String) -> void:
@@ -290,17 +326,68 @@ func _try_swap_shared() -> void:
 	var frame := Engine.get_process_frames()
 	if frame == _swap_frame:
 		return
-	_shared_arrived = false
-	var inst := ModelShare.instantiate(tok, _assets())
-	if inst == null:
-		if not ModelShare.pending(tok, _assets()):
-			_pending_sha = ""   # it can't be opened: the pawn stays, without the shimmer
-			_apply_overlays()
-		return
+	var inst: Node3D = null
+	if stream_model:
+		inst = _open_shared_async()
+		if inst == null:
+			return
+	else:
+		_shared_arrived = false
+		inst = ModelShare.instantiate(tok, _assets())
+		if inst == null:
+			if not ModelShare.pending(tok, _assets()):
+				_give_up_shared()
+			return
 	_swap_frame = frame
 	var key := "asset:" + _pending_sha
 	_pending_sha = ""
+	_shared_arrived = false
 	_replace_model(func() -> void: _build_model_node(inst, key, _pending_rig))
+
+
+## One step of opening the shared model off the main thread: the instance once it's open, else null (still
+## on its way over the network, still opening on a worker, or it can't be opened: then the pawn stays).
+## The sealed file is read and unsealed here (AES in native code, milliseconds); the glTF with its images is
+## read on a worker (CampaignAssets.scene_from_glb_async, mipmaps made there too).
+func _open_shared_async() -> Node3D:
+	var sha := _pending_sha
+	if _shared_scenes.has(sha):
+		return CampaignAssets.node_of(_shared_scenes[sha] as PackedScene)
+	if _shared_failed.has(sha):
+		_give_up_shared()
+		return null
+	if _shared_opening.has(sha):
+		if CampaignAssets.scene_async_ready(sha):
+			_shared_opening.erase(sha)
+			var scene := CampaignAssets.scene_async_take(sha)
+			if scene != null:
+				_shared_scenes[sha] = scene
+			elif not _shared_scenes.has(sha):
+				_shared_failed[sha] = true
+		return null
+	var client := _assets()
+	var file := client.resolve(String(tok.get("model", ""))) if client != null else ""
+	if file.is_empty() or not FileAccess.file_exists(file):
+		_shared_arrived = false   # not here yet: Net.assets.ready wakes this token again
+		if not ModelShare.pending(tok, client):
+			_give_up_shared()
+		return null
+	var glb := ModelSeal.open(FileAccess.get_file_as_bytes(file), String(tok.get(ModelShare.KEY_FIELD, "")))
+	if glb.is_empty():
+		_shared_failed[sha] = true
+		_give_up_shared()
+		return null
+	CampaignAssets.scene_from_glb_async(sha, glb)
+	_shared_opening[sha] = true
+	return null
+
+
+## The shared model can't be had: the pawn stays, without the shimmer.
+func _give_up_shared() -> void:
+	_pending_sha = ""
+	_shared_arrived = false
+	_pending_rig = null
+	_apply_overlays()
 
 
 ## Swaps the streamed model in once its files have loaded (at most one token per frame, so a full table
@@ -309,6 +396,9 @@ func _try_swap() -> void:
 	var frame := Engine.get_process_frames()
 	if frame == _swap_frame:
 		return
+	if _pending_campaign:
+		if not CampaignAssets.is_ready(_pending):
+			return
 	for f: String in _pending_files:
 		if not ModelStream.ready(f):
 			return
@@ -316,7 +406,20 @@ func _try_swap() -> void:
 	var path := _pending
 	_pending = ""
 	_pending_files = []
+	if _pending_campaign:
+		_pending_campaign = false
+		_replace_model(func() -> void: _build_campaign(path, _pending_rig))
+		return
 	_replace_model(func() -> void: _build_model(path, _pending_rig))
+
+
+## A DM-pack campaign model, read already by a worker (CampaignAssets.request): instanced from its cache.
+func _build_campaign(path: String, rig: TokenRig) -> void:
+	var inst := CampaignAssets.instantiate(path)
+	if inst == null:
+		_build_pawn(Color.from_string(String(tok.get("color", "c94f3c")), Color(0.8, 0.3, 0.25)))
+		return
+	_build_model_node(inst, path, rig)
 
 
 ## Takes the stand-in pawn away and builds the real model with `build`, then puts back what depends on
@@ -427,7 +530,7 @@ func _build_model_node(inst: Node3D, path: String, rig: TokenRig) -> void:
 		player.add_animation_library(&"", lib)
 	player.animation_finished.connect(_on_clip_done)
 	animated = true
-	var sp: Dictionary = rig.data.get("speeds", {})
+	var sp: Dictionary = rig.data.get("speeds", {}) if rig != null else {}
 	var scale_h := height_m / float(sp.get("reference_height_m", 1.8))
 	_anim_speeds = {"walk": float(sp.get("walk_mps", 1.35)) * scale_h, "run": float(sp.get("run_mps", 3.9)) * scale_h}
 	_borrow_speeds()

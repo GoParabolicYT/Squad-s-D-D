@@ -4,7 +4,8 @@ Stream files (all landed in the live folder, tested in the private mirror `ui_ta
 
 - `ui/screens/game_table/game_table_screen.gd` (GameTableScreen, route `table`), `player_hud.gd`, `dm_tracker.gd`,
   `game_log.gd`, `seat_tools.gd` (new), `door_panel.gd` (new)
-- `ui/widgets/fix_it_menu.gd` (new), `ui/widgets/pause_menu.gd`, `ui/widgets/name_picks.gd`, `ui/widgets/hero_select.gd`
+- `ui/widgets/fix_it_menu.gd` (new), `ui/widgets/pause_menu.gd`, `ui/widgets/table_frame.gd`, `ui/widgets/name_picks.gd`,
+  `ui/widgets/hero_select.gd`
 - `ui/screens/host_setup_screen.gd`, `ui/screens/lobby_screen.gd`, `ui/screens/join_screen.gd`
 - `ui/theme/ui_feedback.gd` (shared with phase1), `core/settings/data/controls.json`
 - Tests: `tests/unit/test_game_table.gd`, `test_game_table_log.gd`, `test_ui_chrome.gd`, `test_hero_select.gd`
@@ -13,7 +14,7 @@ Stream files (all landed in the live folder, tested in the private mirror `ui_ta
 Run the gate for this stream in a private copy (never on the shared folder):
 
 ```
-bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|test_hero_select|test_lobby|test_tooltips|test_help|test_dice_cards"
+bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|test_hero_select|test_lobby|test_tooltips|test_help|test_dice_cards|test_combat_net|test_combat_movement"
 ```
 
 ## Landed today (one line per change)
@@ -41,6 +42,9 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
   ConnectionHelp, RaiseHand, StepAway).
 - `ui_feedback.gd`: the `closed` sound handler takes zero or one argument (HelpBar, SheetPanel, the dice tray).
 - Dice stream's live roll cards attached in `roll_cards_slot` (`DiceRollCards.attach`).
+- Dice stream's roll-request cards ("The DM asks for a Wisdom (Perception) check", Roll) in `roll_cards_slot`
+  (`DiceRequestCard.attach_requests`, `roll_requests`). They send `call_roll` like the Turns panel; the host takes
+  only the first roll for a call (`TurnDesk.answer_call`: "You've already rolled for that."), so the two agree.
 - Roll outcomes on the board (phase 12): each shown roll card plays vfx's `play_roll_outcome` over the roller's
   token (`_on_roll_shown`; silent, the tray plays the stings; a roller with no token here shows nothing).
 - UX audit P1 #19 (ui_table's half): the player HUD's "<n> ft" is the movement left this turn
@@ -49,6 +53,11 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
   players no longer see "The table caught up." after every camera move or note.
 - `TableFrame._fit_tools()`: the table's toolbar row is scaled down just enough to fit when it is wider than the
   window (150 % at 1080p leaves 1280 px; the DM's row needs 1477), still centred; full size whenever it fits.
+- Keyboard: `FixItMenu` and HeroSelect's "More ▾" take focus from Tab (`focus_mode = FOCUS_ALL`; a MenuButton is
+  click-only by default), found by QA's 07:17 sweep (`docs/qa/private/ui_sweep_0717.md`).
+- Settings › Display: the interface-size slider keeps its tooltip when automatic sizing is off (it was emptied).
+- QA's `tools/qa/ui_tour.gd` (at QA's request): also captures `graphics` (Settings › Graphics) and `join_box` (Join
+  once the practice table's loading screen is gone); `SHOT_FOCUS=1` prints FOCUS_GAP for controls Tab never reaches.
 
 ## 1. The AI preview's target ring (rest of D2-AI-01)
 
@@ -66,17 +75,43 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
 
 ## 2. Waiting on other streams (found while testing ui_table)
 
-- **cabin:** `test_app_boot` is red: CabinScene connects its `loaded` signal twice.
+- **cabin:** `test_app_boot` was red at about 06:15 (CabinScene connects its `loaded` signal twice); the
+  orchestrator gave it to cabin as P0. Not re-checked here since.
 - **battle:** with the battle panel closed, the table plays only "turn.yours". The fight's other sounds and its
   music come from the battle's own presenter.
 - **table:** UX audit P0 #8 (table's part). `table_screen.gd`'s DM panel needs a scroll at 720 px tall and actor
-  names instead of raw ids (around line 430). The UI tour shows it: at 150 % on 1080p the panel (`Hud/DmTable`) is
-  1025 px tall in a 720 px room, runs off the top and bottom, and covers the left end of the toolbar.
+  names instead of raw ids (around line 430). The 07:10 UI tour showed it: at 150 % on 1080p the panel
+  (`Hud/DmTable`) was 1025 px tall in a 720 px room. In the 07:26 sweep it no longer runs off screen (its rows are
+  in a scroll area now), so the scroll looks landed; the raw-id names were not checked.
 - **help:** the DM's first-visit tour card (`ui/help/help_layer.gd`, "You run the table") is never ended when the
   screen changes: it stays over Host, Lobby, Settings and the DM's pause menu (above the Modal), and its see-through
   box lets the text under it show. Seen in the 06:5x UI tour; sent to the orchestrator.
 - `SetupForm` now trims its own dropdowns (phase1, 06:20); `HostSetupScreen.fit_choices()` stays as the safety
   net and is a no-op on its rows.
+
+## 3. QA UI tour of ui_table's screens (2026-12-06, 06:5x to 07:2x)
+
+Run in the private copy `ui_table` (the 06:50 disk alert ruled out QA's own copy), `tools/qa/ui_tour.tscn`,
+interface sizes 100 % and 150 %. Counts are OFFSCREEN; TEXT_OVERFLOW and BUTTON_TEXT_CLIPPED were 0 on every
+screen and size. "Real" leaves out what is by design: controls inside the 3D board's own viewport (their rects
+are in the board's space) and rows inside a scroll area (the settings and host tab pages are ScrollContainers
+named after their tab; the tour only skips a scroll area's direct child).
+
+| Screen | 1080p 100 % | 1080p 150 % before -> after | 1440p 100 / 150 % | 4K 100 / 150 % |
+|---|---|---|---|---|
+| host | 1 | 16 -> 16 | 3 / 12 | 5 / 18 |
+| keybinds | 114 | 148 -> 148 | 91 / 135 | 34 / 106 |
+| lobby | 27 | 54 -> 54 | 12 / 43 | 5 / 27 |
+| table_dm | 2 | 33 -> 23 | 4 / 19 | 6 / 21 |
+| pause_dm | 2 | 33 -> 23 | 4 / 19 | 6 / 21 |
+
+Real findings: before, 24 on table_dm and 24 on pause_dm at 1080p 150 % (the toolbar row, 10, and the DM's Table
+panel, 14). After: the toolbar is fixed (`TableFrame._fit_tools`); what is left is only `Hud/DmTable` (table's,
+item 2): 14 at 1080p 150 %, 4 at 1440p 150 %. 1440p and 4K were run after the fix, so they have no "before".
+At 07:26 (QA's sweep, 1080p and 1440p) every ui_table screen had 0 real findings and 0 focus gaps; the list per
+screen, size and scale is `docs/qa/private/ui_sweep_0717.md`.
+- **Next exact step for QA's tool:** count OFFSCREEN only when no ancestor is a ScrollContainer and the control is
+  in the window's own viewport (`ctl.get_viewport() == get_viewport()`); today's raw counts are mostly by design.
 
 ## Must not break
 
@@ -86,4 +121,7 @@ bash tools/dev/mirror_test.sh ui_table "--filter=test_game_table|test_ui_chrome|
   `ChatToggle`, `Fight`, `SetScene`. Rename only together with `ui/help/help_tour.gd`.
 - Nothing here may set a minimum width from the current width (that ratchets and breaks the 1280 x 720 rule).
 - Roster names come only from the local file in the user folder (NamePicks); tests use placeholders.
+- Run the UI tour with its own profile (e.g. `--profile=tour-ui_table`), never `test-<mirror>`: the tour turns
+  automatic interface size off and saves 150 %, and the tests read that profile (`test_tooltips` went red at 07:32
+  until it was reset). The settings slider keeps its own tooltip in manual mode (`settings_screen.gd`, meta "tip").
 

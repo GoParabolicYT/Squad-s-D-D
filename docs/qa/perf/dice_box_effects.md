@@ -77,14 +77,15 @@ Decisions:
   Physics stays at 2.6 ms and render CPU under 1 ms. A few 50-130 ms frames follow about 2.7-3.1 s after each
   throw, as the dice settle (Low too). Both are for the dice stream (see the handoff).
 
-Owner's default (Ultra, FSR 2.2 Quality, 2560x1440; 16 shells), measured while the machine was busy with other
-streams' renders, so read these as upper bounds:
+The owner's default (Ultra: 16 shells, candle shadows; FSR 2.2 Quality; 2560x1440), 600 frames, quiet machine
+(07:25):
 
-| Run | GPU ms | Frame p95 | Frame p99 |
-|---|---|---|---|
-| Ultra + FSR2, 6 players rolling | 11.2 | 13.5 | 15.3 |
-| Ultra + FSR2, 40 dice at rest | 27.5 (contended run) | 40.2 | 42.7 |
-| High + FSR2, 6 players rolling | 14.6 (contended run) | 28.2 | 29.8 |
+| Run | GPU ms | GPU p95 | Frame p95 | Frame p99 | Worst frame |
+|---|---|---|---|---|---|
+| Ultra + FSR2, 40 dice at rest | 10.82 | 11.27 | 11.95 | 13.17 | 15.2 |
+| Ultra + FSR2, 6 players rolling | 11.01 | 11.60 | 12.42 | 13.72 | 259 (the throw itself, 246 ms) |
+
+So the default runs at about 80 fps with six players rolling, apart from the throw hitch above.
 
 ## Shimmer and FSR
 

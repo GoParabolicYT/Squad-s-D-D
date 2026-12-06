@@ -1,7 +1,7 @@
 # Handoff: stream ui_shell
 
 Kept current while the stream works (format: docs/data/phases_11_15.json, "handoff_file_format"). State as of
-2026-12-06 07:10. Items 1-9 are this stream's own; the sessions it started today each have a section under
+2026-12-06 07:37. Items 1-9 are this stream's own; the sessions it started today each have a section under
 "Started sessions".
 
 ## Tools (run only in a mirror)
@@ -42,6 +42,10 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
   after the menu change).
 - **Must not break:** the 1280 x 720 room. With Continue showing, the menu column has about 6 px of height to
   spare, so a new menu row needs something else to give.
+  - The Host and Join tiles grow to fit their words (07:27), so their visible descriptions must stay ONE line.
+    Since 07:33 Host shows "You're the DM: set up a table, share a code.", with the full sentence on hover
+    (`_tile`'s `tip`). The longer two-line text made the menu 723 px tall, and the probe caught it as `TOO_BIG`.
+    Re-run the probe after any change to the tiles' text.
 
 ### 2. Owner's decision: hosting in 2 clicks
 
@@ -70,6 +74,14 @@ Kept current while the stream works (format: docs/data/phases_11_15.json, "hando
   - check that the table HUD's bottom panels sit above the lower bar;
   - at 150 % interface size, check that the board is sharp and that clicks land on the square under the pointer.
   Do it windowed, outside the QA quiet window.
+- **Weakest spot (from cabin via the orchestrator; not started):** `ui/widgets/cinematic_view.gd:233` reads the
+  ROOT window's `content_scale_factor`. A CinematicView inside another SubViewport, like cabin_demo's harness, gets
+  sized for the root's scale. That draws the menu about 2x too big there, so cabin's menu framing shot (T4) can't
+  be taken from the harness.
+  - It's probably harness-only: the game puts every CinematicView straight under the root window.
+  - Look once in the real window at 100 % and 150 %.
+  - Likely fix: use the view's own viewport, `var w := get_viewport() as Window`, and take
+    `w.content_scale_factor` when it's a Window, else 1.0. Then add a test with a CinematicView inside a SubViewport.
 - **Must not break:**
   - A camera that keeps writing its fov writes `CinematicView.lens_fov(cam, vertical_degrees)`, and code that
     turns the fov into pixels uses `CinematicView.fov_span(cam)`. Anything else frames wrong inside the band.
@@ -193,10 +205,11 @@ It covers the game table, host setup, the lobby, Join, the pause menu and the Fi
   - battle: fight sounds while the panel is closed.
   - table: #8, the DM panel's scrolling and names instead of raw ids.
   - phase1: setup_form's proper dropdown fix.
-- **QA UI tour** (1080p, 1440p and 4K, each at 100 % and 150 %): held twice. First, by a parse error in powers'
-  `world_fx_view.gd`, which phase1 fixed at 06:45. Then, by the 06:50 disk freeze: a run started at 06:51 was
-  stopped during its import of QA's copy. The orchestrator's partial lift (about 06:55) allows runs and unfinished
-  imports in existing copies, so the tour may run again in `%TEMP%\lantern_qa`. The counts go into ui_table.md.
+- **QA UI tour** (1080p, 1440p and 4K, each at 100 % and 150 %): ran at about 07:20 in the ui_table copy, after the
+  powers parse error (fixed 06:45) and the disk freeze held it. The counts are in ui_table.md, item 3:
+  - text and button clipping: 0 everywhere;
+  - the toolbar's overflow: fixed;
+  - still open: only the table's DM panel (#8, the table stream's) runs off the screen at 150 %.
 
 ### Graphics tab example pictures
 

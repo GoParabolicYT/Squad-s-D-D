@@ -871,7 +871,7 @@ func _section_monsters() -> void:
 			if not matches:
 				_note("%s: attack bonus %+d is not proficiency %d + any ability modifier (best melee %+d, best spell %+d): an SRD oddity or a typo" % [aid, b, pb, spent, caster_best])
 			# The damage text ("9 (2d6 + 2) piercing damage") against the data's formulas, and the average against the formula.
-			var texts: Array = hit_re.search_all(_hit_text(text, ad.has("save")))   # only the damage of the hit itself (not later riders, not "or ..." variants)
+			var texts: Array = hit_re.search_all(_hit_text(text, String((ad.get("save", {}) as Dictionary).get("on_success", "")) == "half"))   # a save that deals half on success has its damage in the next sentence; a disease clause ("6 acid damage every 10 minutes") is not part of the hit   # only the damage of the hit itself (not later riders, not "or ..." variants)
 			var dmg: Array = ad.get("damage", [])
 			if not dmg.is_empty() and not texts.is_empty():
 				_eq("content", aid + " damage parts in text against data", texts.size(), dmg.size())

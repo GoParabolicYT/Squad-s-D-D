@@ -15,6 +15,9 @@ var _ghost_def := ""
 var _mark: MeshInstance3D
 var _t := 0.0
 var _flights: Dictionary = {}  # prop id -> {from, to, t, dur, h, spin}
+## An outdoor map on EnvGround (set by the table before sync): its terrain items, so an old "pool" prop
+## standing in a river or pond, which the ground now draws as real water, is left out. Null on the board.
+var water_terrain: Variant = null
 
 
 func sync(map: Dictionary, quality: Dictionary) -> void:
@@ -32,10 +35,18 @@ func sync(map: Dictionary, quality: Dictionary) -> void:
 		var id := String(idv)
 		var rec: Dictionary = props[id]
 		var sig := JsonUtil.stringify(rec)
+		var at := Vector2(float(rec.get("x", 0.0)), float(rec.get("y", 0.0))) * mpc
+		var drowned := water_terrain != null and String(rec.get("def", "")) == "pool" and EnvGround.is_water(water_terrain, mpc, at)
+		if drowned:
+			sig += "|in water"
 		if _sigs.get(id, "") == sig:
 			continue
 		if nodes.has(id):
 			(nodes[id] as Node3D).queue_free()
+			nodes.erase(id)
+		if drowned:
+			_sigs[id] = sig
+			continue
 		var n := _make(rec, shadows_left > 0)
 		if n.has_meta(&"shadowed"):
 			shadows_left -= 1
@@ -71,6 +82,9 @@ func _make(rec: Dictionary, may_shadow: bool) -> Node3D:
 			omni.shadow_blur = 1.5
 			root.set_meta(&"shadowed", true)
 		model.add_child(omni)
+		var heat := VfxHeatShimmer.kind_for(String(rec.get("label", rec.get("def", ""))))
+		if heat != &"":
+			omni.add_child(VfxHeatShimmer.new(heat))
 		root.set_meta(&"light", omni)
 	return root
 

@@ -75,7 +75,37 @@ func sync(map: Dictionary, quality: Dictionary, flicker_amount: float = 1.0) -> 
 			omni.shadow_blur = 1.5
 			shadows_used += 1
 		root.add_child(omni)
+		var heat := VfxHeatShimmer.kind_for(label)
+		if heat != &"":
+			omni.add_child(VfxHeatShimmer.new(heat))
 		_lights.append({"light": omni, "base": omni.light_energy, "seed": float(hash(String(id)) % 1000)})
+
+
+## One shadow budget for every light on the board (QA PERF-010: the tavern had 12 shadowed omnis): the
+## `budget` lights that matter most where the camera looks (bright and near `focus`) keep their shadows, the
+## rest light without them. Hidden lights never cast. Returns how many cast shadows now.
+static func cap_shadows(list: Array[Light3D], budget: int, focus: Vector3) -> int:
+	var scored: Array = []
+	for l in list:
+		if not is_instance_valid(l):
+			continue
+		var score := -1.0
+		if l.is_visible_in_tree() and l.light_energy > 0.0:
+			var reach := (l as OmniLight3D).omni_range if l is OmniLight3D else ((l as SpotLight3D).spot_range if l is SpotLight3D else 10.0)
+			score = l.light_energy * reach / (1.0 + l.global_position.distance_to(focus))
+		scored.append([score, l])
+	scored.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	var n := 0
+	for i in scored.size():
+		var l: Light3D = scored[i][1]
+		var on := i < budget and float(scored[i][0]) >= 0.0
+		if l.shadow_enabled != on:
+			l.shadow_enabled = on
+			if on:
+				l.shadow_blur = 1.5
+		if on:
+			n += 1
+	return n
 
 
 func _process(delta: float) -> void:

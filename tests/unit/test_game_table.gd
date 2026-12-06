@@ -247,6 +247,9 @@ func test_the_slots_for_the_battle_panel_the_dice_tray_and_the_sheet() -> void:
 		# a roller with no token on this board shows nothing and breaks nothing
 		t.roll_cards.roll_shown.emit({"roller_id": "nobody_here", "label": "Perception", "total": 12}, &"success", "dm_asked")
 		assert_not_null(t.view.vfx, "the board's effects are still there")
+	assert_not_null(t.roll_requests, "the DM's roll requests show at the table")
+	if t.roll_requests != null:
+		assert_eq(t.roll_requests.get_parent(), t.roll_cards_slot, "with the roll cards, above the tray")
 
 
 func test_the_bottom_docks_keep_clear_of_a_letterbox_band() -> void:

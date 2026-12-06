@@ -17,6 +17,7 @@ Every stream writes its own `docs/qa/handoff/<stream>.md` (story items: `campaig
 
 ## Waiting for the owner
 
+- The hourly QA scheduled task (lantern-qa-every-2-hours) is still active after the 08:00 stop: QA was not permitted to pause it, so it needs the owner to pause it in the Scheduled tasks list (next run ~08:03).
 - Sign in the GitHub CLI so the public download link goes live (the publish cycle uploads automatically once `gh auth status` passes).
 - Shared test-copy prune: `tools/qa/mirror_prune.ps1` (read-only by default) lists idle copies (~35 GB at 05:36). Nobody deletes another chat's copy without the owner.
 - Import limiter for all test copies (QA's `tools/qa/godot_import.ps1`, 2 imports at a time) to stop the disk and CPU swings: switch `tools/dev/mirror_test.sh` to it after the pause.

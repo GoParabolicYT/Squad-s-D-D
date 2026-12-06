@@ -50,14 +50,16 @@ including shadow passes) and VRAM are the reliable columns.
 | quiet_village lane (day) | 4.4-6.2 | 5.4-6.9 M | - | 1.55 GB |
 | silverstream_road road (day) | 9.6-17.0 | 7.2-10.6 M | - | 1.64 GB |
 | silverstream village (golden) | 5.5-6.5 | 4.6-8.7 M | 3.8-8.3 M | 1.65 GB |
-| goblin_stronghold gate (day) | 12.1-22.8 | 20-25 M | - | 1.52 GB |
-| goblin_trail trail (day) | TRAIL_HIGH | TRAIL_PRIMS | TRAIL_LOW | 1.75 GB |
+| goblin_stronghold gate (day) | 12.1-29.7 | 20-42 M | - | 1.53 GB |
+| goblin_trail trail (day) | 14.9-20.6 (Low 5.4-10.2) | 32-62 M | 21-40 M | 1.74 GB |
 | water demo (river, pond) | 3.6-4.1 | 4.7-6.6 M | 3.4-4.5 M | 1.41 GB |
 
 Fixes made from the renders: black bermuda cards and fir twigs (alpha), pale discs under the island trees,
 sparse tall grass (now dense Poly Haven clumps, 7 per m2 in map areas: hides a gnome), scatter clumps spilling
 past the map edge (set-file offsets), airy bushes (now ferns and shrubs grown together), heavy shore foam,
-and the tree cost (the close-up of six Poly Haven trees went from 124 ms / 33.5 M prims to 7-39 ms by LOD bias).
+and the tree cost (LOD biases per model, the tier scale, coarser LODs for scattered saplings and nettles, LODs
+for every scatter mesh: the tree close-up of the kinds sheet went from 124 ms to 16 ms, 33.5 M to 29.3 M prims;
+with bias 0.2 it drew 16.7 M, but the island trees then lose their leaves a few metres out).
 
 ## Tickets sent (through the orchestrator)
 T1 PropBuilder delegation (table now goes through EnvProps.build_for_table first, EnvLibrary as fallback),

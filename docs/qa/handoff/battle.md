@@ -5,9 +5,9 @@ working until 09:45 and updates this file then).
 
 **How to test** (never run Godot on the shared folder; no `--with=assets` needed, the battle tests use no models):
 `bash tools/dev/mirror_test.sh <your mirror> "--filter=test_combat_|test_attack|test_death|test_concentration|test_encounter|test_monster_panel|test_initiative|test_damage|test_monster_ai|test_snapshot"`
-Last runs: every battle, AI, net and snapshot test green (274 passed at 06:46). The only failures in those runs were
-`test_powers`, `test_powers_sky` and `test_app_boot`: a parse error in `game/powers/world_fx_view.gd` (powers,
-sent to phase1 as P0), not battle code.
+Last runs: every battle, AI, net and snapshot test green (296 passed at 07:27; `test_combat_net` three runs in a
+row green with no leak at exit). An earlier parse error in `game/powers/world_fx_view.gd` (powers, not battle)
+was sent to phase1.
 
 **How battle worked tonight:** edits go to a private patch copy, a staged code-only copy of the shared folder plus
 the patch runs the suite in one mirror, and only files from a green run land in the shared folder.
@@ -40,6 +40,11 @@ the patch runs the suite in one mirror, and only files from a green run land in 
 | D2-SYS-79 stand-ins | `_dm_or_owner` asks the lobby (CharacterModule.control, TablePermissions.control for hero tokens): stand-ins act, an absent owner gets `not_controlling`, the DM always can. DM prompt when an away player's turn comes up: Skip their turn / I'll play it / Skip while they're away | `test_combat_stand_in`, `test_combat_away_turn` |
 | D2-SYS-80 traits on every turn | Relentless (boar), Charge and Pounce offered after a hit (feature kinds `charge`/`pounce`), Pack Tactics in `plan_attack`, grapple on a hit with no save (crocodile), Stench-style aura saves rolled with the turn (ghast). All behind the DM's new "auto_traits" switch (Table rules menu) | `test_combat_traits`, `test_combat_pack_tactics`, `test_combat_auras` |
 | D2-SYS-81 rules edges | `combat.stand_up` (half speed; players refused without movement, DM can force) and a Stand up button; Hold Person / Hideous Laughter / Command (grovel) / Entangle conditions on a failed save (save-ends where the spell says so; concentration spells' conditions end with concentration); the DM's Roll (adv/dis) and Cover pickers for the next attack; monsters' condition modes on contest checks | `test_combat_rules_edges` |
+| D2-SYS-58 grapple escape | "Escape grapple" on a grappled creature's turn: its better of Athletics and Acrobatics against the grappler's Athletics (a tie holds), or against the escape DC a monster's grab gave. Grapples and grabs record `grappled_by` {id, name, dc?}; a hero's own player can escape (CONTEST kind `escape`, `CombatRunner.escape`); players see who holds their hero | `test_combat_grapple_escape` |
+| D2-SYS-80 reactions | Parry (knight-style +AC against one melee hit, offered before the hit lands) and Redirect Attack (a goblin boss swaps places with a goblin within 5 feet, who becomes the target; offered before the roll; FEATURE kind `redirect` swaps the tokens and spends the reaction, one Undo) | `test_combat_parry`, `test_combat_redirect` |
+| D2-SYS-81 more edges | Falling damage (`CombatRunner.fall`, the Fall button on the target box: 1d6 per 10 ft up to 20d6, lands prone); Unarmed strike and Improvised weapon rows on every hero; the DM's Roll pick also counts for grapple and shove checks | `test_combat_rules_edges`, `test_combat_grapple_escape` |
+| D2-SYS-85 / D3-SYS-02 sleepers and alarms | "Asleep" in the battle setup (or `"asleep": true` on a spec): joins unconscious; damage wakes it (a blow that drops it doesn't); Sleep's sleepers wake the same way; "Wake up" and "Raise the alarm" (wakes the group's sleepers and brings its hidden ones in openly) on the DM's panel (`combat.wake`) | `test_combat_sleepers`, `test_combat_spells` |
+| test_combat_net (publish gate) | The leak (a handler that held the test) is gone; the 25 ms projection check takes the best of 3 runs and a cap that grows with the PC's load (four fresh snapshots' worth). Measured 0.12-0.14 ms | `test_combat_net` |
 | D2-SYS-26 (story) | `combat_setup_view` takes a waiting "Set up this fight" (EncounterPrefill) | `test_encounter_prefill` |
 | Presentation (combat_standard) | Every roll and damage line has its breakdown (hover, ▸ card), HIT / MISS / CRIT badges, damage-type chips, animated HP bars | `test_combat_log_detail` |
 | D2-SYS-13 / 55 | Spells from the turn panel (slots, upcast, attack, save, darts, heal, sleep, buffs with concentration, Shield offer); templates tick their targets | `test_combat_spells`, `test_combat_spell_screen` |
@@ -52,17 +57,20 @@ Extra Attack, Action Surge, Second Wind, rage damage, massive damage. All green.
 
 ## 3. Open (next steps)
 
-- **D2-SYS-80 remainders:** Redirect Attack (goblin boss), incorporeal movement (table's path rules). Parry is in a
-  staged run at 08:00 (see the 09:45 update).
-- **D2-SYS-81 remainders:** improvised weapons; the roll-mode picker for checks (contests) as well as attacks.
+- **D2-SYS-80 remainder:** incorporeal movement (moving through creatures and objects is the table's path rules;
+  the 1d10 force damage for ending a turn inside an object needs the table to say "inside an object").
+- **D3-SYS-13 XP award:** an "Award N XP each" button on the fight summary (`combat.award_xp`) is in a staged
+  run at 08:00 (see the 09:45 update).
+- **D2-SYS-81:** done except the Escape button's check, which doesn't take the DM's Roll pick yet (contests do).
 - **D2-SYS-12:** damage-halving reactions (Uncanny Dodge) are level 5+, not needed for the level 3 party.
 - **D2-ENC items:** story-dependent (private plan); battle has no open blocker for them.
 - **Lines waiting on other owners:** the two movement lines (section 0) and the two token-delete lines (section 1).
 
 ## 4. Do not break
 
-- QA entry points: `CombatRunner.attack / plan_attack / send_plan / cast / feature / contest / next_turn`,
-  `CombatModule` command names, `CombatState.movement_left`, `CombatModule.token_delete`.
+- QA entry points: `CombatRunner.attack / plan_attack / send_plan / cast / feature / contest / escape / redirect /
+  fall / next_turn`, `CombatModule` command names (new tonight: `combat.stand_up`, `combat.wake`),
+  `CombatState.movement_left`, `CombatState.alarm_targets`, `CombatModule.token_delete`, `CombatFeatures.redirect_allies`.
 - Nothing in battle needs the AI module: the Enemy AI panel loads by path (`ResourceLoader.exists`).
 - Every automatic step has a DM switch: "auto_traits" for monster traits, "prompt_riders" for on-hit saves, the
   hide-* settings for what players see.

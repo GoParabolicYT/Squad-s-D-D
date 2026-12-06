@@ -219,7 +219,10 @@ static func outcome_of(e: Dictionary) -> Dictionary:
 		kind = "death_save"
 	return {"crit": bool(e.get("crit", false)), "fumble": bool(e.get("fumble", false)), "result": str(result.get("outcome", "")),
 		"kind": kind, "critical_damage": kind == "damage" and bool(req.get("critical", false)), "damage_type": str(req.get("damage_type", "")),
-		"total": int(e.get("total", 0)), "label": label, "roller": str(e.get("name", ""))}
+		"total": int(e.get("total", 0)), "label": label, "roller": str(e.get("name", "")),
+		# The DM asked for it (a roll call or a ruling's "roll for it"); a fight roll (the battle's dice).
+		"requested": str(e.get("source", "")) in ["call", "turn"],
+		"in_combat": str(e.get("source", "")) == "host" or kind in ["attack", "damage", "initiative", "death_save"]}
 
 
 func _on_throw_finished(roller_id: String, _values: Array) -> void:

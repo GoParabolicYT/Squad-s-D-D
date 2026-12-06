@@ -45,6 +45,8 @@ var _dirty := false
 var _built_sig := ""
 var _textures: Dictionary = {}
 var _declutter_t := 0.0
+var _shadow_t := 0.0
+var _reveal_sig := ""
 var portals: PortalsView
 ## Tall grass areas drawn as swaying blades (terrain of kind "tall_grass").
 var grass: GrassView
@@ -115,6 +117,7 @@ func _ready() -> void:
 	vfx.table_view = self
 	vfx.camera = camera.cam
 	add_child(vfx)
+	WorldFxView.attach(self)   # the DM's world powers: spells, weather, sky light, zones (core/powers)
 	fires = FiresView.new()
 	fires.name = "Fires"
 	fires.vfx = vfx
@@ -281,6 +284,8 @@ func rebuild() -> void:
 func _build_static(m: Dictionary) -> void:
 	var surf := InteriorSurfaces.for_map(state(), map_id) if state().has(InteriorModule.ROOT) else {}
 	board.build(m, _map_texture(m), surf.get("floor", {}) if surf.get("floor") is Dictionary else {})
+	var space_kind := String((InteriorModule.spaces(state()).get(map_id, {}) as Dictionary).get("kind", "")) if state().has(InteriorModule.ROOT) else ""
+	board.set_env_ground(m, space_kind in ["outdoors", "village"] and String(m.get("image", "")).is_empty(), quality_name if not quality_name.is_empty() else TableQuality.current())
 	walls.set_surface(surf.get("wall", {}) if surf.get("wall") is Dictionary else {})
 	if _loading != null:
 		var c := board.world_rect.get_center()
@@ -293,7 +298,7 @@ func _build_static(m: Dictionary) -> void:
 func _static_sig(m: Dictionary) -> String:
 	var space: Variant = InteriorModule.spaces(state()).get(map_id, {}) if state().has(InteriorModule.ROOT) else {}
 	return JsonUtil.stringify([m.get("image"), m.get("image_hash"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name,
-		(space as Dictionary).get("kind", "") if space is Dictionary else ""])
+		(space as Dictionary).get("kind", "") if space is Dictionary else "", TableData.items(m, "terrain")])
 
 
 ## The map's image: the DM's own copy where it's on this PC, else the shared copy by its hash, asked for from
@@ -480,6 +485,7 @@ func _sync() -> void:
 	var shroud := shrouded()
 	walls.sync(m, eyes if not dm_view else link.actor, dm_view)
 	lights.sync(m, quality, float((env_node.preset).get("torch_flicker", 1.0)))
+	props.water_terrain = TableData.items(m, "terrain") if board.env_ground != null else null
 	props.sync(m, quality)
 	props.visible = not shroud
 	portals.sync(state(), map_id, dm_view and link.is_dm, mpc)
@@ -487,12 +493,14 @@ func _sync() -> void:
 	portals.visible = not shroud
 	traps.sync(m, eyes if not dm_view else link.actor, dm_view and link.is_dm, mpc)
 	traps.visible = not shroud
-	grass.sync(m, mpc, float(quality.get("grass_density", 1.0)))
+	# EnvGround draws its own tall grass and cover; the old blades only stand on the plain board
+	grass.sync(m if board.env_ground == null else {}, mpc, float(quality.get("grass_density", 1.0)))
 	grass.visible = not shroud
 	fires.sync(m, map_id, mpc, _fires_live)
 	_fires_live = true
 	_animate_throw()
 	_sync_tokens(m, eyes, dm_view)
+	budget_shadows()   # at once, so a re-sync's lights never flash their own shadows on for half a second
 	var colors := {}
 	for id: String in TableData.items(m, "tokens"):
 		var t: Dictionary = TableData.item(m, "tokens", id)
@@ -573,6 +581,20 @@ func _animate_throw() -> void:
 	if String(t.get("map", "")) != map_id:
 		return
 	props.fly(String(t.get("prop", "")), TableModule.point(t.get("from")), TableModule.point(t.get("to")))
+
+
+## Every light on the board (map lights, lit props, carried torches, fires) shares the quality tier's shadow
+## budget ("light_shadows"; High = 4): the brightest and nearest to where the camera looks cast shadows.
+func budget_shadows() -> int:
+	var list: Array[Light3D] = []
+	for root: Node in [lights, props, tokens_root, fires]:
+		if root == null:
+			continue
+		for n: Node in root.find_children("*", "OmniLight3D", true, false):
+			list.append(n as Light3D)
+		for n: Node in root.find_children("*", "SpotLight3D", true, false):
+			list.append(n as Light3D)
+	return LightsView.cap_shadows(list, int(quality.get("light_shadows", 4)), camera.target if camera != null else Vector3.ZERO)
 
 
 ## Tokens still standing in as pawns while their models load on background threads (TokenView.stream_model).
@@ -749,10 +771,15 @@ func combat_moment(raw: Variant) -> void:
 # ------------------------------------------------------------------------------------------------ nameplates
 
 func _process(delta: float) -> void:
+	_shadow_t -= delta
+	if _shadow_t <= 0.0:
+		_shadow_t = 0.5
+		budget_shadows()
 	_declutter_t -= delta
 	if _declutter_t <= 0.0:
 		_declutter_t = 0.1
 		declutter_names()
+		reveal_tokens()
 	if not _waiting_hash.is_empty():
 		_asset_poll -= delta
 		if _asset_poll <= 0.0:
@@ -766,6 +793,33 @@ func _process(delta: float) -> void:
 
 ## Hides nameplates that would overprint a more important one (selected/hovered, then your own tokens, then
 ## other player characters, then the rest; nearer first), so crowded groups stay readable from any angle.
+## Tree crowns and tall foliage between the camera and the tokens fade out (EnvLibrary.set_reveal, Field
+## Manual A143), on the maps that have them: up to 8 tokens, the selected and the controllable first.
+func reveal_tokens() -> void:
+	var pts: Array[Vector3] = []
+	if board != null and board.env_ground != null:
+		var order: Array[String] = []
+		for id: String in selected:
+			order.append(id)
+		for id: Variant in tokens:
+			if not order.has(String(id)) and can_control(String(id)):
+				order.append(String(id))
+		for id: Variant in tokens:
+			if not order.has(String(id)):
+				order.append(String(id))
+		for id: String in order:
+			if pts.size() >= 8:
+				break
+			var tv: Variant = tokens.get(id)
+			if is_instance_valid(tv) and (tv as Node3D).visible:
+				pts.append((tv as Node3D).global_position)
+	var sig := str(pts)
+	if sig == _reveal_sig:
+		return
+	_reveal_sig = sig
+	EnvLibrary.set_reveal(pts, 1.5)
+
+
 func declutter_names() -> void:
 	if camera == null or camera.cam == null or tokens.is_empty():
 		return

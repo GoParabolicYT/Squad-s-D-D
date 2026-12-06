@@ -23,7 +23,7 @@ open net's Connection Doctor on the matching fix.
 | `ui/widgets/action_tree.gd` (ActionTree) | The F2 drawer: search plus collapsible categories, a tooltip and shortcut chip on every row |
 | `ui/widgets/coach_ribbon.gd` (CoachRibbon) | The hint ribbon: Do it, How?, ✕ (right-click ✕ mutes that hint for good); rate limits |
 | `ui/help/preview/ux_tour.gd/.tscn` | Windowed screenshot tour for the audit (not run yet, see item 1) |
-| `content/help/*.json` | 566 topics in 9 files (setup 78, settings 41, table 88, world 55, combat 94, dice 45, heroes 85, story 72, fixit 8); 31 marked "coming" |
+| `content/help/*.json` | 566 topics in 9 files (setup 78, settings 41, table 88, world 55, combat 94, dice 45, heroes 85, story 72, fixit 8, plus 3 world guides at 07:15 = 569); 25 marked "coming" |
 | `tests/unit/test_help.gd`, `test_action_catalog.gd`, `test_coach.gd`, `test_tooltips.gd` | The gates |
 | `docs/qa/ux/audit.md` | The UX audit: P0/P1/P2 tables with file:line and owner |
 
@@ -96,8 +96,9 @@ Dice, Look around, Connection, Settings, Help.
   Run 4 (06:06): 0 controls without a tooltip on every screen tested (pause menu, practice table, Join,
   lobby, Settings, help layer); 99 passed. Its 3 failures were other streams':
   dice cards (parse), ui_table's latecomer test (in progress), and `net.root` without a log sentence
-  (`test_game_table_log.gd:81`).
-- Next step: none, unless a stream adds a control without a tooltip (the test names it).
+  (`test_game_table_log.gd:81`). Latest: run 9b (07:13, lean): 40 passed, 0 failed (details in item 7).
+- Next step: none, unless a stream adds a control without a tooltip (the test names it). Run lean (no
+  `--with`) unless you need assets, and delete `/tmp/lantern_mirrors/ux` afterwards if disk is tight.
 - Test: the same command.
 
 ## 4. Tooltip ceilings
@@ -118,12 +119,25 @@ Dice, Look around, Connection, Settings, Help.
 
 ## 5. "Coming" rows and topics that turn ready as features land
 
-- Actions in `ui/help/action_seed.gd` with `"status": "coming"`: Places and doors/Teleport the party, Put one
-  hero on another map; Sky/Day and night cycle, Weather cycle; Sound/Play a sound (soundboard), Change the
-  music. When the feature lands, its stream adds the real action with `Actions.add` on the same path (which
-  replaces the seed row), or ux removes the status and points the call at it.
-- Topics with `"status": "coming"` (31): listed per writer in `help_setup.md`, `help_heroes.md`,
-  `help_table.md`, `help_combat.md`. Flip to "ready" with the real button names and a `show_me` node name.
+- Actions: none left "coming" (07:10). Teleport and "Put one hero on another map" (interiors' Send heroes…,
+  powers), the Sky cycles (powers' Time passes / Pattern) and the soundboard and music (wired to audio)
+  all landed. The seed rows are now ready: they open the guide off the table (`when`), and at the table the
+  streams' own `Actions.add` on the same path replaces them. The sound rows open the Command Center on its
+  Soundboard (`ActionSeed.open_dm_panel`).
+- Duplicate paths, settled 07:15 by the orchestrator: `table_screen.gd`'s Send heroes dialog keeps
+  "Places and doors/Teleport the party" and "Put one hero on another map" (guides world.teleport_party,
+  world.send_heroes, world.move_one_player). Phase1 renames `powers_actions.gd`'s click-a-spot versions to
+  "… to a spot …". Their own guides: `world.teleport_to_spot` (the party), `world.send_selected_to_spot`
+  (selected heroes) and `world.focus_everyone` (for "Focus everyone here" / "Release the focus", which
+  pointed at world.teleport_party). Next step for phase1: set those as the renamed entries' "help". Once the
+  final labels are known, ux can quote them in the three guides; for now the steps say "the 'to a spot' row".
+  Verified in run 10 (07:20, lean, `--filter=test_help|test_action_catalog`): 23 passed, 0 failed.
+- `help_table.md`'s list of misleading toolbar tips is closed: Move and Reveal were fixed by ux, Ruler and Look
+  here by table (audit #11, #12).
+- Guides: six flipped to "ready" with the real steps (world.teleport_party, world.move_one_player,
+  world.day_night_cycle, world.weather_cycle, story.play_sound, story.change_music). 25 are still "coming",
+  listed per writer in `help_setup.md`, `help_heroes.md`, `help_table.md`, `help_combat.md`. Flip each to
+  "ready" with the real button names and a `show_me` node name as its feature lands.
 - Fix it: the 8 `Connection/Fix it: …` actions call `Bus.go(&"doctor", {"side": "player"|"dm", "fix": id})`
   (agreed with net). Writers' case names map through `ActionSeed.CASES`; if net renames a fix id, change
   `FIXES` and `CASES` there and nothing else.
@@ -134,7 +148,19 @@ The P0 list (mount, sheet rolls, Answer toggling the battle panel, turn cue on t
 teleport, portal minis' owner, DM Table panel, X-card at the table, Let in mid-session) and the P1 list are
 in `docs/qa/ux/audit.md` with file:line and owner; sent to the orchestrator 05:50.
 
-## 7. Latest additions (06:10-07:00)
+## 7. Latest additions (06:10-07:15)
+
+- Tour card fix (ui_table's 1080p tour, 07:10): the DM's first-visit tour card stayed over Host, the lobby,
+  Settings and the pause menu, on top of dialogs, and the table showed through it. Now the tour belongs to
+  the screen it started on (`HelpLayer._tour_screen`). On any other screen, or while any dialog is open
+  (`Modal.OPEN_GROUP`), the card hides and the tour waits. It comes back at the same step on that screen.
+  The 2.5 s first-visit auto-start checks that the table is still showing. The card has its own opaque
+  panel. Why hide rather than move: the help layer is CanvasLayer 90, above App's "Dialogs" control, and
+  App is not ux's file. Test: `test_coach.gd::test_the_tour_hides_off_its_screen_and_under_dialogs` (a
+  swappable `HelpLayer.screen_now` stands in for the router).
+- Run 9b (07:13, lean, `--filter=test_help|test_action_catalog|test_coach|test_tooltips`): 40 passed, 0
+  failed; 0 controls without a tooltip on every screen (now including MainMenu). It covers the tour fix,
+  the ready seed rows and the six rewritten guides. The lean mirror was deleted after it.
 
 - World map (the world helper's request, 06:55): `ActionSeed._world_map` adds the overland screen's controls.
   Both trees ("Places and doors/World map: …" for the DM, "Look around/World map: …" for players): travel

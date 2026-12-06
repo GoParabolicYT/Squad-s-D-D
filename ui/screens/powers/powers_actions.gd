@@ -14,14 +14,14 @@ static func register() -> void:
 		func() -> void: Actions.open_powers("Sky"), dm.merged({"keywords": ["weather cycle", "automatic weather", "storm building", "showers"], "help": "world.weather_cycle"}))
 	Actions.add("Sky/Back to the story", "The time of day and weather the story gives this place.", back_to_story,
 		dm.merged({"keywords": ["story sky", "reset sky", "default weather"], "help": "world.change_weather"}))
-	Actions.add("Places and doors/Teleport the party", "Click a spot on this map: the whole party goes there (anyone changing place sees the loading screen). Undo brings them back.",
-		send_party, dm.merged({"keywords": ["teleport", "move party", "warp", "send players"], "help": "world.teleport_party"}))
-	Actions.add("Places and doors/Put one hero on another map", "Select the heroes' tokens, then click where they go (switch the map first to send them to another place).",
-		send_selected, dm.merged({"keywords": ["teleport player", "move player", "split party"], "help": "world.move_one_player"}))
+	Actions.add("Places and doors/Teleport the party to a spot…", "Click a spot on this map: the whole party goes there (anyone changing place sees the loading screen). Undo brings them back.",
+		send_party, dm.merged({"keywords": ["teleport", "move party", "warp", "send players"], "help": "world.teleport_to_spot"}))
+	Actions.add("Places and doors/Put one hero on a spot…", "Select the heroes' tokens, then click where they go (switch the map first to send them to another place).",
+		send_selected, dm.merged({"keywords": ["teleport player", "move player", "split party"], "help": "world.send_selected_to_spot"}))
 	Actions.add("Places and doors/Focus everyone here", "Click a spot: every screen looks there until you release it.", focus_here,
-		dm.merged({"keywords": ["focus", "look here", "everyone look", "camera"], "help": "world.teleport_party"}))
+		dm.merged({"keywords": ["focus", "look here", "everyone look", "camera"], "help": "world.focus_everyone"}))
 	Actions.add("Places and doors/Release the focus", "Everyone's view follows the turn again.", release_focus,
-		dm.merged({"keywords": ["release", "unfocus", "follow turn"], "help": "world.teleport_party"}))
+		dm.merged({"keywords": ["release", "unfocus", "follow turn"], "help": "world.focus_everyone"}))
 	Actions.add("World powers/Unleash a spell or blast", "Fireball, lightning, earthquakes, holy light… where you click, live on every screen (the aftermath can be undone; the blast already happened).",
 		func() -> void: Actions.open_powers("Powers"), dm.merged({"keywords": ["spell", "blast", "explosion", "lightning", "fire", "magic", "god", "power"]}))
 	Actions.add("World powers/Lay a zone", "Wildfire, magical darkness, fog, ice, webs, briars, holy ground: on the ground until you take it away (undoable).",

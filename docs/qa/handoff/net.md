@@ -1,6 +1,6 @@
 # Net stream handoff (stress campaign, phase 14 "Multiplayer that never fails")
 
-Updated 2026-12-06 07:15. Owner: net. Mirrors: `$TEMP/lantern_mirrors/net` (campaign, census), `net3` (tests).
+Updated 2026-12-06 07:30. Owner: net. Mirrors: `$TEMP/lantern_mirrors/net` (campaign, census), `net3`, `netG` (tests).
 While the 8 test slots are busy, run Godot straight on a synced mirror (robocopy as mirror_test.sh does, then
 `--import`). Never run it on the live project.
 
@@ -175,6 +175,21 @@ The stale code after a DM restart is fixed (phase1, 07:04): the join secret is s
 Noise, not retries: it comes after a client leaves on a delayed line (6 of 12 leaves, 0 of 12 joins, measured
 with dtls_probe.tscn). Separately, a join costs about 510 ms on loopback and 4.2 s median on a 250 ms jittery line.
 That's ENet's first CONNECT sent before DTLS is up, then a retransmit. Ticket for phase1.
+
+## 8b. Memory past the history the stores keep (T10 check)
+
+QA's soak (docs/qa/soak_2026-12-06.md) ran before phase1's trim: 2.00 objects and about 15 KB per event, which
+was the host's and the DM's seat's histories filling up. With the trim (HISTORY_KEEP 5000, cut back in chunks
+of 500), `test_net_stress.gd::test_memory_stops_growing_past_the_history_the_stores_keep` measures 3006 events
+past full histories: 0.0 objects and 20.6 KB of static memory per 1000 events (the soak: 2000 objects and
+15,200 KB). Flat.
+
+What remains is a ceiling. A GameEvent costs 6-7 KB in memory, so a full history is about 35 MB per store.
+Suggestion for phase1/perf: a smaller keep for player seats (undo uses TX_KEEP 200, and a snapshot carries 200).
+
+Flaky under heavy load: with 16 Godot processes running, test_leak's hidden-token test and test_net_stress's
+whole-session test once failed on timing. Both passed on rerun, and on mirrors with T9 or T11 reverted.
+test_leak's resync wait now has 4 s of slack.
 
 ## 9. Not started / handed on
 

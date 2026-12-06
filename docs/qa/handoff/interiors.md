@@ -3,8 +3,9 @@
 Story-free. The campaign's own items (which maps, which enemies, the story checks) are in the DM's private
 `campaign/plan/handoff/interiors.md`.
 
-**Status at the 08:00 stop (final pass 07:10):** all landed work is verified (test_interiors 15/15, test_interior_pack
-6/6 and test_interior_tour 1/1 at 07:05, 0 failed); nothing is left only in a private copy, and this stream's test
+**Status at the 08:00 stop (final pass 07:50):** all landed work is verified (test_interiors 15/15, test_interior_pack
+6/6 and test_interior_tour 1/1 at 07:05, 0 failed; after that only the campaign's private build script changed,
+checked by its own validation and the story checker: section 1e); nothing is left only in a private copy, and this stream's test
 mirror is deleted. Open items for other streams are under each section's "Next step".
 
 **Open for the next shift (this stream):**
@@ -77,6 +78,27 @@ What this stream owns: `core/interiors/`, `game/interiors/`, `ui/screens/loading
   arrive in the room with its people in view, and the "Out to ..." ring sits by the door inside. The campaign build
   does it for every indoor door that leads to another map (`step_inside()`); same-map doors are left alone.
 - **Don't break:** when you draw a new interior, put the door's end inside the room, or let the build move it.
+
+## 1e. Creature models follow the DM's spawner (07:25-07:35)
+
+- **What:** the campaign build gives each enemy token the model the DM's own spawner would give it
+  (`core/powers/enemy_spawner.gd`, "a group's own look wins"):
+  1. in a chapter whose encounter preset has a group of that creature, the group's `look` (for that chapter only);
+  2. anywhere else, the monsters stream's model list (`campaign/monsters/token_models.json`);
+  3. failing both, the build's own table.
+  So pack tokens match the encounters the DM spawns from the World powers tab. A model change in either file
+  reaches the maps on the next full build, with no code change.
+- **Why per chapter:** at 07:14 the model list gave four SRD creatures (thug, bandit captain, ghast, cult fanatic)
+  their own models. The presets were then moved one chapter at a time (07:29-07:32). While that happened, two
+  chapters named different models for the same creature; one model per creature would have broken one of them.
+- **State at 07:35:** all four creatures are on their own models; seated tokens keep their seat clip; the story
+  checker shows 0 P0 and 0 `ENC-STATS`. A few count flags (P2) on labelled DM-option tokens are with QA, who accepts
+  them from the story data's encounter ids; the builder adds no reviews, and writes the reason for an extra token
+  into the interior's `dm_notes` instead.
+- **Groups and extras:** a preset's `groups` are placed (the build can read their counts with `preset_count()`); its
+  `extras` (waves, leaders, variants) are spawned by the DM later and are not pre-placed.
+- **Next step:** QA's on-screen look at the four new models (MODEL-VISUAL). One inn's common room got 2 more
+  lanterns at 07:40 (QA: "warm but dim"); look at it on the next walk.
 
 ## 1c. Screenshot tour of the pack (QA area walks)
 

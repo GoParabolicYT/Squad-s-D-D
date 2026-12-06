@@ -1,44 +1,45 @@
 {
- "generated": "2026-12-06T07:04:43",
+ "generated": "2026-12-06T07:42:43",
  "days_built": 3,
  "days_outline_only": 3,
  "chapters_checked": 14,
  "chapters_with_an_interior": 14,
  "interiors": 24,
  "maps": 36,
- "monster_models_checked": 12,
- "monster_models_complete": 12,
- "enemy_groups_checked": 19,
- "enemy_groups_exact": 13,
+ "monster_models_checked": 16,
+ "monster_models_complete": 16,
+ "enemy_groups_checked": 24,
+ "enemy_groups_exact": 15,
  "enemy_tokens_without_pose": 0,
  "npc_tokens_still_placeholder": 75,
  "npc_tokens_on_library_model": 0,
- "flags_total": 64,
- "flags_signed_off": 15,
- "flags_open": 49,
+ "flags_total": 47,
+ "flags_signed_off": 13,
+ "flags_open": 34,
  "open_by_severity": {
-  "P1": 24,
-  "P2": 25
+  "P1": 4,
+  "P2": 30
  },
  "open_by_stream": {
-  "qa": 12,
-  "interiors": 12,
-  "monsters": 22,
-  "story": 3
+  "qa": 4,
+  "story": 7,
+  "interiors": 1,
+  "monsters": 22
  },
  "open_by_code": {
-  "MODEL-VISUAL": 12,
-  "ENC-STATS": 12,
+  "MODEL-VISUAL": 4,
+  "ENC-UNPLANNED": 4,
+  "ENC-MORE": 1,
   "NPC-PLACEHOLDER": 22,
   "DAY-OUTLINE": 3
  },
- "reviews_orphaned": 0,
+ "reviews_orphaned": 2,
  "open_by_order": {
   "QO-001": 0,
-  "QO-002": 12,
+  "QO-002": 5,
   "QO-003": 0,
-  "QO-004": 3,
-  "QO-005": 12,
+  "QO-004": 8,
+  "QO-005": 4,
   "QO-006": 0,
   "QO-007": 22
  }

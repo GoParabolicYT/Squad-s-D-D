@@ -164,7 +164,10 @@ func take_view(view: Dictionary) -> Array[Dictionary]:
 			continue
 		var call: Dictionary = c
 		var secret := bool(call.get("secret", false))
-		for tv: Variant in call.get("targets", []):
+		var everyone: Array = (call.get("targets", []) as Array).duplicate() if call.get("targets") is Array else []
+		if call.get("others") is Array:
+			everyone.append_array(call["others"] as Array)  # the rest of a group roll, as any player may see it
+		for tv: Variant in everyone:
 			if not tv is Dictionary or not (tv as Dictionary).get("result") is Dictionary:
 				continue
 			var t: Dictionary = tv
@@ -266,6 +269,8 @@ func _entry(source: String, key: String, actor: String, actor_name: String, labe
 	var e := _blank(source, key, actor, actor_name, label, hidden, secret, at)
 	var may_see := not result.is_empty() and (is_dm or not (hidden or secret) or actor == viewer)
 	e["visible"] = may_see
+	if not may_see and not is_dm and actor != viewer:
+		e["label"] = ""  # not even what was rolled
 	if may_see:
 		var receipt: Dictionary = result.get("receipt", {}) if result.get("receipt") is Dictionary else {}
 		e["result"] = result

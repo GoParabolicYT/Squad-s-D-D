@@ -15,7 +15,9 @@ extends Node
 ##           menu         the real app from boot: the cabin main menu (ui/app.tscn)
 ##           scene        any scene: --scene_path=res://...tscn
 ## Options:  --size=2560x1440  --settle=300 (frames)  --frames=900  --orbit (turn the table camera 12 deg/s)
-##           --out=<absolute folder> (writes <label>.json and, with --shot, <label>.png)  --label=<name>
+##           --out=<absolute folder> (writes <label>.json and, with --png, <label>.png)  --label=<name>
+##           (not --shot: the overland and loading previews read "--shot <folder>" and start their own
+##           screenshot tour, whose PNG encoding on the main thread shows up as a 1.5 s frame)
 ##           --cap=0 (Engine.max_fps while measuring; 0 = uncapped, the cost; 60 = the owner's default cap)
 ##           --fx_sweep (after measuring: each environment effect and each kind of shadow turned off in turn,
 ##           GPU p50 sampled, turned back on: the effect's cost on this view, same run, same noise)
@@ -141,7 +143,7 @@ func _run() -> void:
 		if f != null:
 			f.store_string(JSON.stringify(_result, " ", false))
 			f.close()
-		if _opts.has("shot"):
+		if _opts.has("png") or _opts.has("shot"):
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(dir.path_join(String(_result["label"]) + ".png"))
 	print("PERF ", JSON.stringify(_result, "", false))

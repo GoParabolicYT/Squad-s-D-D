@@ -43,10 +43,26 @@ runs move a hero every 30 frames during the 900 measured frames (QA's soak rhyth
 | Tavern ground floor (interior, 6 heroes) | before | 7473 | 7365 | 8.2 / 10.7 / 12.4 / 18.6 | 7.2 / 7.9 | 4.9 / 7.2 | 5120 | 2547 (2299) | 0 |
 | | after, with moves | 2494-2499 | 2358 | 7.9-11.1 / 10.5-15.5 / 15.7-25.2 / 20.9-28.9 | 7.4 / 7.9-8.1 | 4.1-6.3 / 6.2-9.0 | 3743 | 1914 (1403) | **0** |
 | Clearing (interior, tall grass) | before | 8713 | 8611 | 5.5 / 7.5 / 21.9 / 50.9 | 5.0 / 5.5 | 1.4 / 3.4 | 763 | 2559 (2323) | 2 |
+| | after (07:23) | 2302 | 2151 | 5.3 / 5.5 / 19.5 / 31.2 | 4.9 / 5.0 | 0.9 / 1.0 | 394 | 1712 (1343) | **0** |
 | Overland (practice map) | before | 5742 | 2865 | 17.5 / 18.8 / 19.0 / 20.5 | 13.1 / 14.8 | 1.7 / 2.1 | 1002 | 828 (636) | 0 |
+| | after (07:27-07:29, two runs) | 4046-4602 | 2354-2591 | 6.3-6.6 / 6.6-6.8 / 6.9-7.3 / 7.2-8.4 | **5.9-6.2** / 6.1-6.4 | 1.0-1.2 / 1.3-1.4 | 552 | 3695-3855 (2803) | **0** |
 | Dice board | before | 7210 | 2975 | 5.8 / 11.3 / 12.7 / 32.0 | 5.2 / 9.8 | 0.7 / 0.9 | 273 | 1589 (1412) | 0 |
-| Cabin main menu, 4K borderless, native + FSR Quality | after | boot 23.6 s | 3558 | 8.1 / 9.7 / 11.1 / 169.7 | 7.5 / 7.8 | 4.2 / 6.1 | 2892 | 3300 (2639) | 4 |
+| | after (07:22-07:25, two runs) | 5968-6321 | 3005-3024 | 6.2 / 6.8-6.9 / 7.1 / 7.3-12.1 | 5.8 / 6.4-6.5 | 0.6 / 0.7 | 275 | 1720 (1535) | **0** |
+| Cabin main menu, 4K borderless, native + FSR Quality | after (05:43) | boot 23.6 s | 3558 | 8.1 / 9.7 / 11.1 / 169.7 | 7.5 / 7.8 | 4.2 / 6.1 | 2892 | 3300 (2639) | 4 |
+| Cabin main menu, 4K, **true native** (cabin 2715x1358 internal) | 07:19 | 9546 | 5947 | 16.3 / 17.3 / 18.3 / 45.7 | **15.7 / 16.2** | 4.0 / 6.1 | 3040 | **5106 (3752)** | 3 |
 | Cabin main menu, 4K borderless, Resolution 1080p | after | | 2451 | 6.7 / 9.7 / 10.8 / 12.5 | 5.2 / 5.5 | 3.9 / 6.5 | 2892 | 3558 (2446) | 0 |
+
+The overland after-runs show the world stream's new map (702 k instanced trees and clumps in 8120 MultiMeshes, 12
+distinct meshes): GPU halved and draws down 45 % while it got far richer; its textures grew 636 -> 2803 MB (still
+well under budget). The sun's shadow is a third of its GPU time (6.2 -> 4.2 ms off). Overland runs before 07:27
+showed one 1.5 s frame: that was the overland preview's own screenshot tour, which the probe's old `--shot` flag
+started (it encodes a PNG on the main thread); the probe now uses `--png`.
+
+The true-native menu: between 05:43 and 07:19 the cabin also grew from 1.78 M to 6.03 M primitives drawn a frame
+(shadow passes included), 120 -> 297 MB of mesh buffers and 2639 -> 3752 MB of textures (new cabin content), while
+its 3D went from 1810x905 to 2715x1358 internal pixels (x2.25, the true-native change). GPU 7.5 -> 15.7 ms is both
+together; PERF-016 splits it. Runs that overlapped another program on the GPU (QA's pose check, a second probe)
+gave 69-141 ms and are not used: a GPU logger (`nvidia-smi pmon`) now runs beside each batch to catch that.
 
 Notes. The tavern's two after-runs differ by ~3 ms p50 (20 vs 21 other Godot processes; the second ran while an
 import was busy): GPU and draws are the same. The "before" menu run is not comparable (the menu had parse errors
@@ -96,7 +112,7 @@ quality for the heroes' colour and metal/rough, BC5 for normal maps, BC1 for wor
 | Asset-store models and props (assets/hq/polyhaven, new at 05:30) | 157 written | assets/hq + world all resident: 8411 -> 5188 MB (Lossless would be ~28.7 GB for the 600 Poly Haven files) |
 | Campaign monsters | 63 | 1248 -> 208 MB |
 
-Measured in scenes (whole process VRAM, after vs before): crowd 2814 -> 1815-1871 MB, sample table 2443 -> 1649 MB, tavern 2547 -> 1914 MB; textures alone 2550 -> 1348 MB in the crowd. The heaviest scene measured is the cabin menu at 3.3-3.6 GB, well under the 6 GB target at High (and 5.5 GB peak budget on 8 GB cards).
+Measured in scenes (whole process VRAM, after vs before): crowd 2814 -> 1815-1871 MB, sample table 2443 -> 1649 MB, tavern 2547 -> 1914 MB; textures alone 2550 -> 1348 MB in the crowd. The heaviest scene measured is the cabin menu: 3.3-3.6 GB at 05:43, **5.1 GB at 07:19** after its new content (PERF-016), under the 6 GB target at High but near the 5.5 GB peak budget for 8 GB cards. Overland 3.7-3.9 GB, clearing 1.7 GB, dice 1.7 GB.
 
 ## Spike source: the 33-41 ms frames QA's soak saw
 

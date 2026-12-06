@@ -230,7 +230,15 @@
        "",
        "tall_grass",
        "undergrowth",
-       "fog"
+       "fog",
+       "river",
+       "stream",
+       "pond",
+       "mud",
+       "path",
+       "road",
+       "ditch",
+       "rubble"
       ],
       "description": "A preset: tall_grass = difficult, lightly obscured, heavily for Small and Tiny creatures, hides DM creatures until spotted; drawn as swaying grass."
      },

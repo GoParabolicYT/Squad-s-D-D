@@ -170,6 +170,23 @@ func test_native_means_native_at_any_interface_scale() -> void:
 	Settings.set_value("access/reduce_motion", calm)
 
 
+func test_the_action_tree_switches_the_bars() -> void:
+	var was: Variant = Settings.get_value(CinematicView.SETTING)
+	var cine := CinematicView.new()
+	tree.root.add_child(cine)
+	var a: Dictionary = Actions.catalog().actions.get("Settings/Cinematic bars", {})
+	assert_false(a.is_empty(), "a 3D view on screen offers the switch in the action tree")
+	assert_false(String(a.get("tooltip", "")).is_empty(), "and says what it does")
+	Settings.set_value(CinematicView.SETTING, true)
+	if not a.is_empty():
+		(a["call"] as Callable).call()
+		assert_false(bool(Settings.get_value(CinematicView.SETTING)), "off")
+		(a["call"] as Callable).call()
+		assert_true(bool(Settings.get_value(CinematicView.SETTING)), "on again")
+	cine.queue_free()
+	Settings.set_value(CinematicView.SETTING, was)
+
+
 var _scale_was: Array = []  # [ui_scale_auto, ui_scale] before _pin_ui_scale
 
 

@@ -66,8 +66,8 @@
       "title": "Every built area matches its story scene and area brief",
       "instructions": "Open docs/qa/private/orders_detail.json (section QO-002) and clear every flag, day 2 first, then day 3, then day 1. For each flag either fix the scene (place the missing enemies, set hidden on ambushers, set the SRD hit points, set a pose on each enemy the story shows doing something, place the lights the brief names or note which props light the room) or, when the build differs on purpose (waves, DM options, an estimate in a brief), add a review to docs/qa/private/story_reviews.json with a one-line reason. Re-run build_interiors.py after changing the index. Then run the check.",
       "acceptance": "tools/qa/story_conformance.py shows 0 open P0 flags for this order's codes on day 2 and 0 on day 3 within the next hour after that; every accepted flag has a reason.",
-      "status": "verified",
-      "status_note": "QA re-ran the checker 2026-12-06 06:15: 0 open flags for QO-002's codes, 15 signed off, 0 orphans. Earlier note: 0 open flags for this order's codes, 0 P0; 15 flags signed off, each with a one-line reason and each matching a live flag (0 orphans). Checker corrected the same hour (prop lights count as lights; the map closest in size to the brief is judged). TOKEN-ROLE added to this order 05:45: from QO-007 step 1 on, townsfolk may stand on a library model if they carry a townsfolk variant; a monster-model token with neither the enemy ring colour nor a variant is flagged and counted as an enemy.",
+      "status": "done",
+      "status_note": "QA re-ran the checker 2026-12-06 06:15: 0 open flags for QO-002's codes, 15 signed off, 0 orphans. Earlier note: 0 open flags for this order's codes, 0 P0; 15 flags signed off, each with a one-line reason and each matching a live flag (0 orphans). Checker corrected the same hour (prop lights count as lights; the map closest in size to the brief is judged). TOKEN-ROLE added to this order 05:45: from QO-007 step 1 on, townsfolk may stand on a library model if they carry a townsfolk variant; a monster-model token with neither the enemy ring colour nor a variant is flagged and counted as an enemy.\n[QA watcher 2026-12-06 07:15] REOPENED by QA: tools/qa/story_conformance.py now reports 12 open P1 ENC-STATS flags under this order (token max HP does not match the SRD average HP for the same stat block: day 1 = 4, day 2 = 5, day 3 = 3; the names and values are in docs/qa/private/story_conformance.json). Fix the HP to the SRD average or add a one-line review in docs/qa/private/story_reviews.json. The 06:15 verification is kept above; it no longer holds. | 07:27 QA REOPENED (checker run 07:27): 12 open flags after the interiors rebuild at 07:24: 11 x ENC-STATS (P1) and 1 other. Cause is good news: the monsters stream gave the thug, bandit captain, ghast and cult fanatic their own models (token_models.json), and the scenes still use the stand-ins. Switch those tokens to the new models and the flags clear.\n[QA watcher 2026-12-06 07:44] PROGRESS: the scenes now use the new own models; the 11 ENC-STATS flags are CLOSED and enemy groups placed exactly are 15 of 24 (was 11). 5 flags remain, all P2, all the SAME tokens as flags the interiors stream already had accepted at 04:30 under the old model ids, now re-keyed by the model switch: ENC-UNPLANNED d1c4:monster_26, d1c6:monster_26, d2c1:monster_28, d3c1:monster_27 and ENC-MORE d3c1:monster_26. Interiors asked to re-accept them with their existing one-line reasons (and to name which token is the extra one for d3c1:monster_26). Correction: an earlier note at 07:36 listed ENC-MORE for monster_01, 02 and 18 as open; those are already accepted.\n[QA watcher 2026-12-06 07:46] DONE by the checker: 0 open flags under this order's codes (18 flags signed off across the story, 0 P0). The 5 re-keyed P2 flags were signed off by QA after checking each against the preset data and the scene notes (the leader and the ghast are preset extras, the two guard and hands pairs are the 04:30-verified outline tokens, the vault guard is a documented DM option). Carried forward, NOT closed by this: the preset extra 'Option: a ghast leads them' in d2c1_ghoul_ambush still has look monster_01, so a DM-spawned leader comes out on the ghoul model: battle sets it to monster_28 (routed by interiors to the orchestrator 07:43).",
       "evidence": "python -I tools/qa/story_conformance.py --counts at 06:15 (docs/qa/story_conformance_counts.json: QO-002 open 0, signed off 15, orphans 0); interiors chat reports build_interiors.py 36 maps, 0 failing, rebuilt 06:25; tests test_interiors 15/15, test_interior_pack 6/6 at 06:14 (reported by the chat, not re-run by QA)."
     },
     {
@@ -90,8 +90,8 @@
       "title": "Every enemy model is complete, animated, grounded and in budget",
       "instructions": "For every enemy model the check lists: the .glb and its .import exist, meta.json is complete, the clip_map has idle, walk, run, attack, hit and death, the grounding audit passes (a declared floater is allowed), textures are at most 2048 px, triangles are within budget, and every SRD monster an encounter uses has an entry in token_models.json. Clips for the at-rest poses the scenes need (asleep, seated, crouched, feeding, on watch) must exist under the names the interiors stream uses. Fix every flag and tell QA when a model is ready for the visual review.",
       "acceptance": "The check shows 0 open MODEL-* flags other than MODEL-VISUAL.",
-      "status": "done",
-      "status_note": "monsters 05:08: every enemy model the scenes use passes the check (12 of 12 complete: .glb + .import + extracted textures, meta, clip_map with idle/walk/run/attack/hit/death, grounding, textures <= 2048, tris, token_models.json coverage; at-rest poses present, 0 enemy tokens without a pose). Open MODEL-* flags: only MODEL-VISUAL (QA's on-screen review); all 12 are ready for it. New own models for later encounters and the day 1-3 variants follow in index.json.",
+      "status": "verified",
+      "status_note": "monsters 05:08: every enemy model the scenes use passes the check (12 of 12 complete: .glb + .import + extracted textures, meta, clip_map with idle/walk/run/attack/hit/death, grounding, textures <= 2048, tris, token_models.json coverage; at-rest poses present, 0 enemy tokens without a pose). Open MODEL-* flags: only MODEL-VISUAL (QA's on-screen review); all 12 are ready for it. New own models for later encounters and the day 1-3 variants follow in index.json.\n[QA watcher 2026-12-06 07:20] VERIFIED by QA: tools/qa/story_conformance.py --counts shows 0 open MODEL-* flags other than MODEL-VISUAL (open_by_order QO-003 = 0). MODEL-VISUAL stays with QO-005.",
       "evidence": "python -I tools/qa/story_conformance.py --counts -> monster_models_complete 12/12, open_by_code has no MODEL-* except MODEL-VISUAL; campaign/monsters/index.json; campaign/monsters/<id>/meta.json (audit + grounding blocks)"
     },
     {
@@ -128,8 +128,8 @@
       "instructions": "After the quiet window (04:40): contact sheets of every enemy model in idle, walk, attack, hit, death and each pose clip the scenes use, at the table's camera distance and at a close-up; check scale against the token size, facing, texture, floating and sinking, popping at loop points. Sign each model off or send the monsters stream a list of what is wrong.",
       "acceptance": "Every model has a visual review in docs/qa/private/story_reviews.json.",
       "status": "open",
-      "status_note": "",
-      "evidence": ""
+      "status_note": "| 07:33 QA: pose and scale pass done for all 16 models (64 standard clips rendered and measured, contact sheets looked at). 12 models signed off (the 12 original: 9; the new own models monster_26, 27 and 29). Still open, 4: monster_02 (one pose clip), monster_06 (death leaves a hovering speck), monster_11 (coat colour reads as a mistake), monster_28 (walk loop pops 9.4 cm at the seam). Not yet done for any model: a look inside a table scene. Findings for the monsters stream (P2): walk loops pop 5 to 9 cm at the seam (monster_28 worst), attack clips of 2.4 to 3.2 s are long for rounds of 12 to 18 enemies, the cook_stir clip (already sent), monster_29 death travels about a metre toward the camera.",
+      "evidence": "docs/qa/private/poses_2026-12-06/std/report.json and sheet_a.png, sheet_b.png; docs/qa/private/story_reviews.json (kind visual); python -I tools/qa/story_conformance.py; docs/qa/private/enemy_visual_review_0727.md"
     },
     {
       "id": "QO-006",
@@ -159,9 +159,9 @@
       "title": "Named townsfolk get their own models; the rest share a few base humans",
       "instructions": "Follow the plan already agreed for the NPC models (named NPCs of days 2-3 first, then a few base humans varied by tint and a hand prop; every model capped at 2K textures). The check counts the NPC tokens that still use the plain placeholder mini. Spend no paid generation credits beyond the plan the orchestrator approved.",
       "acceptance": "NPC-PLACEHOLDER count for day 2 and day 3 maps is 0.",
-      "status": "open",
-      "status_note": "",
-      "evidence": ""
+      "status": "in_progress",
+      "status_note": "monsters 07:28: 10 NPC models are ready in campaign/npcs/npc_<id>/ (5 named for days 2-3, 5 base humans: npc_commoner_m, npc_commoner_f, npc_guard, npc_hunter, npc_clerk). Each has .glb + .glb.import + extracted textures (import policy applied), meta.json, a portrait, idle/walk/run/talk/talk_alt/hit/death, grounding pass, 0 holes, native 2K maps; all 10 import without errors (hidden mirror import). Every clip in npc_roster.json clips_each_model_needs is present except shoot_bow (commoner_m, hunter: needs a bow prop) and swim_idle (commoner_f). 10 of the about 21 approved generations used (one each). The placeholder count (75 tokens) only drops once interiors sets each roster token's model and variant; that is the next step and belongs to interiors. Left: 3 named day 1 models (not started, inside the plan), the 2 clips above, a spear prop for npc_guard. Details: docs/qa/handoff/monsters.md section 3.",
+      "evidence": "campaign/npcs/*/meta.json (audit, grounding, clip_map, portrait); campaign/monsters/sources.json (npc_* entries: one generation each); python -I tools/qa/story_conformance.py --counts -> npc_tokens_still_placeholder 75 (waits on interiors' model/variant per token); python -I tools/perf/hq_import_policy.py . --roots=campaign/monsters,campaign/npcs -> 146 ok"
     }
   ],
   "change_log": [
@@ -172,6 +172,22 @@
     {
       "date": "2026-12-06",
       "change": "Writing rule added to 'about' (who sets verified, append not replace, atomic writes), after the QA chat and the hourly watcher both edited QO-002 within ten minutes. The 06:15 verification of QO-002 by the watcher is accepted: it re-ran the checker and kept the earlier note."
+    },
+    {
+      "date": "2026-12-06 07:27",
+      "change": "QO-002 reopened (new flags after the 07:24 rebuild); QO-005 progress recorded."
+    },
+    {
+      "date": "2026-12-06 07:33",
+      "change": "QO-005 status_note: 12 of 16 models signed off after the four new own models were rendered (monster_26, 27, 29 accepted; monster_28 partial: walk loop pops 9.4 cm)."
+    },
+    {
+      "date": "2026-12-06 07:44",
+      "change": "QO-002 status_note corrected: 5 re-keyed P2 flags open (not the ENC-MORE ones for monster_01/02/18, already accepted)."
+    },
+    {
+      "date": "2026-12-06 07:46",
+      "change": "QO-002 closed (done): checker shows 0 open flags after QA signed off the 5 re-keyed P2 flags; ghast extra look (monster_01 -> monster_28) carried to battle."
     }
   ]
 }

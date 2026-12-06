@@ -48,10 +48,8 @@ Godot gate: `tests/unit/test_help.gd`. It loads every help file, checks see_also
 - The DM never sees the "Secret door" label (`game/table/table_controller.gd:361`).
 - Hero minis created by a portal have no owner (`core/interiors/interior_module.gd:828`). Fog uses owners, so that player sees a black map.
 - Time of day lives in two places: the Table panel's "Light and time of day" and World powers ▸ Sky ▸ Light.
-- Toolbar tooltips that promise things the table doesn't do (`ui/screens/table/table_toolbar.gd`):
-  - Move: "double-click to go"
-  - Ruler: "click to add points"
-  - Reveal: "Shift hides it again"
-  - Look here: "players can turn this off"
+- Toolbar tooltips (`ui/screens/table/table_toolbar.gd`): all four now say what happens (fixed 2026-12-06:
+  Move and Reveal by ux, Ruler and Look here by table). Players can't opt out of "Look here"; the guides
+  never claimed they could.
 - `controls.json` says Q/E turn "a quarter", but the code turns 45°.
 - The DM Table panel hides while the Turns drawer is open. It also can't scroll, and requests show raw ids.

@@ -78,6 +78,14 @@ func _enter_tree() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	Settings.changed.connect(_on_setting_changed)
 	viewport.set_meta(FULL_ASPECT_META, _full_aspect())
+	_offer_action()
+
+
+## The action tree's switch for the bars (any 3D view on screen offers it; adding it again replaces it).
+static func _offer_action() -> void:
+	Actions.add("Settings/Cinematic bars", "Black bars above and below the 3D view, on or off.",
+		func() -> void: Settings.set_value(SETTING, not bool(Settings.get_value(SETTING))),
+		{"keywords": ["cinematic", "bars", "letterbox", "widescreen", "black bars"]})
 
 
 func _exit_tree() -> void:

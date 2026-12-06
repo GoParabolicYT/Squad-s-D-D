@@ -65,7 +65,7 @@ const CASTS_KEPT := 24
 const MAX_ZONES := 64
 const MAX_RADIUS_FT := 300.0
 const MAX_CELL := 10000.0
-const WEATHER_KINDS: Array[String] = ["", "rain", "storm", "snow", "blizzard", "fog", "ash", "embers", "leaves", "fireflies", "blood_rain", "spores"]
+const WEATHER_KINDS: Array[String] = ["", "rain", "storm", "snow", "blizzard", "fog", "ash", "embers", "leaves", "fireflies", "blood_rain", "spores", "grass", "dust", "drips"]
 
 
 static func register(reg: ActionRegistry) -> void:

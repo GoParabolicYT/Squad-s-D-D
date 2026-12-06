@@ -2168,10 +2168,10 @@
    "sha256": {
     "build.json": "4c615d1a24b8f27967f0ecc8677ac695a1045eaae2db1313ffbd1b3332c5045d",
     "rug_hide.bin": "50225b6917874727b6be71177b115875c106612589c9a5ed3c31c18693fc28f9",
-    "rug_hide.gltf": "42cad927a14a1dadc55309d18ab34a78ebec930feec5d30d81905d9a5fc8418b"
+    "rug_hide.gltf": "5010deb970c35f8e68b30be84514d6f17e7ddd4f12426f38a706825c59dedd60"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 06:10",
+   "built_at": "2026-12-06 06:49",
    "used_in": [
     "game/env/props"
    ]
@@ -2197,10 +2197,10 @@
    "sha256": {
     "build.json": "4c93210fe46701f103e8600bba6520c790fda0faf74bafdb19b065c8f4f57390",
     "rug_runner.bin": "c92ec95eec94a50877a2fa807f9ea9096bf86676a9fcaf22b65ae9a215dec6ce",
-    "rug_runner.gltf": "8127dbca8539eb4fa9e2777ec87c1115797e9595091737713dac773e3ad673a2"
+    "rug_runner.gltf": "57a285113018773364e005f9a6f692e4426489a0492332b475e3788a103c509f"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 06:10",
+   "built_at": "2026-12-06 06:49",
    "used_in": [
     "game/env/props"
    ]
@@ -2226,10 +2226,10 @@
    "sha256": {
     "build.json": "6a3ec4c2a03570d3e4d95bea815f540da26f462a3708ca2b44f301aa72718bed",
     "rug_woven.bin": "727e3488bef9ad30ac3c4e6218e6d4ea12d934947804ee827f7bf2c408db8ca0",
-    "rug_woven.gltf": "3ff5e0743c244a3823fb91441764b22a07a205154d1338658497272d2a83e07c"
+    "rug_woven.gltf": "e5c4a8988216c832392cc4c47f3d4ba0087774c29080340863c1d8eac38be51f"
    },
    "built_by": "env_props",
-   "built_at": "2026-12-06 06:10",
+   "built_at": "2026-12-06 06:49",
    "used_in": [
     "game/env/props"
    ]
@@ -3157,7 +3157,8 @@
     "textures/CheeseBox_01_nor_gl_2k.jpg": "e29d9978cfc2f93d796952c25908bf0a476c0b4f5dc3c1e3c30d2013fac005ed"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3184,7 +3185,8 @@
     "textures/GothicBed_01_nor_gl_2k.jpg": "48c73272b35683c5eed9c50cebce96a21cdcae4c895fa8053d1e0460f5ca3f31"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3211,7 +3213,8 @@
     "textures/GothicCabinet_01_nor_gl_2k.jpg": "0606f08f28cae007dbe71572bd321ab3431a83c3a0dd9fb215ed4372227e14c4"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3293,7 +3296,8 @@
     "textures/Shelf_01_nor_gl_2k.jpg": "bc20c8f4fefc52aabe368dc91c383e4e3bac7152e0100174add475b31bf2677a"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3345,7 +3349,8 @@
     "textures/WoodenTable_01_nor_gl_2k.jpg": "b82b89d11ccdea7c53f99f89b4cb1414d5a8b39701f38e11b890790ece069048"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3401,7 +3406,8 @@
     "textures/bar_chair_round_01_nor_gl_2k.jpg": "e75ca5d2b6561f475e313b40656c9f9274a139c82a1cac2c2b47b774c590fbe2"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3428,7 +3434,8 @@
    "used_in": [
     "ui/theme/cabin",
     "assets/cabin/tavern",
-    "game/env/props"
+    "game/env/props",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3691,7 +3698,8 @@
     "textures/brass_pot_01_nor_gl_2k.jpg": "c58d38b0db367479b3ab2e81023f83970fa5b07f4a6734d3bfc518ce54cddbe5"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3899,7 +3907,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -3990,7 +3999,8 @@
     "textures/ceramic_pot_nor_gl_2k.jpg": "178a5e54ecfa50a68bc9d4bf7480fc75ae8f7642fbe17ce808364de6a5e1062f"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -4305,7 +4315,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -4392,7 +4403,8 @@
     "textures/dining_table_nor_gl_2k.jpg": "1c3a85fce0878216bd28e33afaf8305d674489486c0a78396ce0bd3d45c3c74f"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -4751,7 +4763,8 @@
     "textures/gallinera_chair_nor_gl_2k.jpg": "2429b5b25695366b64f94501b3220692f3587938aad4863cf2439a106c2c7411"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -5274,7 +5287,8 @@
     "textures/jug_01_nor_gl_2k.jpg": "25cf8bcc5100126741496b42104eac50369016692892403826f8c9c804df6254"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -5559,7 +5573,8 @@
     "textures/metal_jug_nor_gl_2k.jpg": "ba7e4878006618e8d07b8c7af04ed4e4f1db29217fd5006f41f221c7513d4821"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -5964,7 +5979,8 @@
     "textures/painted_wooden_bench_nor_gl_2k.jpg": "bb1992b136c436feb585fca9731d9e8f26e7397ed45a7e93efd1e5f6f68e3d36"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -5991,7 +6007,8 @@
     "textures/painted_wooden_cabinet_02_nor_gl_2k.jpg": "90b057654befa0bc580f0ed60313d10820c2a794d8b7672dd2324bef4f89702f"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6019,7 +6036,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6071,7 +6089,8 @@
     "textures/painted_wooden_table_nor_gl_2k.jpg": "76f0a61d399fe7e475621ab47af67b0a38c57448feec7a31659049d8fc768436"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6317,7 +6336,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6815,7 +6835,8 @@
    "used_in": [
     "ui/theme/cabin",
     "assets/cabin/tavern",
-    "game/env/props"
+    "game/env/props",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6869,7 +6890,8 @@
     "textures/round_wooden_table_01_nor_gl_2k.jpg": "3ab7c0a7bfbccdec9c838abc534e951ccaca7ae0cf2d22ac3d04bff9cc8494cc"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -6896,7 +6918,8 @@
     "textures/round_wooden_table_02_nor_gl_2k.jpg": "7fb48411daff5aab14b4ca1db579fdf806d30fd6bc20c897ba38eb6676e60a40"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7307,7 +7330,8 @@
     "textures/small_wooden_table_01_nor_gl_2k.jpg": "a35ea1017c6c12566b60effca01ba1ee7dc0abed8c13c5ed59c9994f782f1295"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7362,7 +7386,8 @@
     "textures/spinning_wheel_01_nor_gl_2k.jpg": "686f854f559a6d99ba3a654bd1996308f7e024e05981bac4c21ff13ba566e3e8"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7389,7 +7414,8 @@
    "used_in": [
     "ui/theme/cabin",
     "assets/cabin/tavern",
-    "game/env/props"
+    "game/env/props",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7695,7 +7721,8 @@
     "vintage_cabinet_01_2k.gltf": "b2c9d4a7c976c8225d2ed7a1c08787c2daaf01ea0e02547b928cb2ac8e05173b"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7873,7 +7900,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -7999,7 +8027,8 @@
     "wooden_bookshelf_worn_2k.gltf": "32a03942722d9e9d754e15e4239a81bf34e04170891a2ed871c4eb09cd02c658"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8035,7 +8064,8 @@
    },
    "used_in": [
     "ui/theme/cabin",
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8093,7 +8123,8 @@
     "wooden_bucket_01_2k.gltf": "00fbe1118716d6dff68b08b88a2b630b458e0fae219fc4c183aecc0612367538"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8120,7 +8151,8 @@
     "wooden_bucket_02_2k.gltf": "2cd60c2ae8a2af103121780a119cc2eee3b02a5206c13a28035c1eafbbf2761e"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8147,7 +8179,8 @@
     "wooden_candlestick_2k.gltf": "388cb73176d78543eeeaf17020d3a954171133687b75dda9ab3f7ad96b0c26f9"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8324,7 +8357,8 @@
     "wooden_stool_01_2k.gltf": "c422f2acd7a8635996651f1efdc795b3711b5245633b4fae7687d96e94155cbb"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8351,7 +8385,8 @@
     "wooden_stool_02_2k.gltf": "df1b76aefaa6752738aed8fcdc871dbbfddb0cdd0725b013ed46a34b8ab5c2f8"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8378,7 +8413,8 @@
     "wooden_table_02_2k.gltf": "5c7551f78030d5c78a525ebd488e1c1db249a4f627591add1f741aa0c43742ac"
    },
    "used_in": [
-    "assets/cabin/tavern"
+    "assets/cabin/tavern",
+    "game/env/data/props_tavern.json"
    ]
   },
   {
@@ -8405,7 +8441,8 @@
    "used_in": [
     "ui/theme/cabin",
     "assets/cabin/tavern",
-    "game/env/props"
+    "game/env/props",
+    "game/env/data/props_tavern.json"
    ]
   }
  ]

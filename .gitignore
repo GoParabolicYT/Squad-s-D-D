@@ -51,3 +51,12 @@ assets/hq/*
 # Atomic-save temp files of the editing tools (<file>.tmp.<pid>.<hex>, renamed over the target a moment later):
 # a backup's git add -A must never pick one up mid-rename.
 *.tmp.*
+
+# Textures Godot extracts from the dice pack GLBs on import (they stay inside the LFS .glb; the public repo
+# carries no loose copies).
+assets/dice/**/*.png
+assets/dice/**/*.png.import
+assets/dice/**/*.jpg
+assets/dice/**/*.jpg.import
+assets/dice/**/*.webp
+assets/dice/**/*.webp.import

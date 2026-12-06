@@ -1,56 +1,75 @@
 # QA handoff (stream: qa)
 
 Story-free by design: this file is committed. Specifics live in the git-ignored `docs/qa/private/`.
-Last updated: 2026-12-06 06:21 (kept current by the QA watcher; the final version is written at 08:00 per the stop rule).
+Last updated: 2026-12-06 07:45 machine clock (QA stops all interactive work at 08:00 on the owner's order; this is the final version unless the owner or the orchestrator resumes QA).
 
 ## How to read this
 One section per item. Each says what it is, where the work is, what is done, the next exact step, how to test it and what not to break.
-The rulebook is `docs/qa/audit_rules.json` (sections `phases_11_15_qa`, `story_conformance_and_orders`, `performance_and_rehearsal`).
+The rulebook is `docs/qa/audit_rules.json` (sections `phases_11_15_qa`, `story_conformance_and_orders`, `performance_and_rehearsal`). The orders for the other streams are `docs/qa/orders.json` (QO-001 to QO-007).
+
+## 0. First things for the morning (owner or orchestrator)
+1. **The hourly QA task is still scheduled.** QA could not pause it (the permission system refused QA's attempt, and QA did not work around that). The next run starts about 08:03, i.e. inside the 08:00 to 10:00 credit-saving window. Whoever may pause it: `lantern-qa-every-2-hours` in the scheduled tasks list (it runs hourly in spite of the name). If it runs anyway it does the usual audit and writes `docs/qa/<date>_<time>_*.md`.
+2. **Owner decisions waiting** (QA cannot decide these):
+   - "envprops" was added as an allowed source in `tools/qa/asset_quality_rules.json` (models built in Blender from CC0 Poly Haven textures). Rule 9 says nothing from other sites without the owner's say-so. Delete the entry if he disagrees; QA then lists the 108 affected assets.
+   - Delete idle private copies? `tools/qa/mirror_prune.ps1` lists about 35 GB (read-only; deleting stays the owner's call). Disk was 113 GB free at 07:41 (the orchestrator's alert at 06:50 was 25 GB; the project's threshold is 40 GB).
+   - Three model looks (private detail in `docs/qa/private/enemy_visual_review_0727.md`): a colour that reads as a mistake (monster_11), one boss that looks like a different creature kind than expected (monster_03), one size-category question (monster_05: Medium token matches one stat block, Large would match another).
+   - Whether the Graphics chat may read the campaign folder (it asked; the owner's firewall lift was given to QA only).
+3. **The phase 15 fresh-install rehearsal cannot start**: `Documents/Lantern Release/status.json` said `red` at 07:05 ("the installed game failed its smoke test", log `logs/cycle_2026-12-06_0705.log`). Fix that first (release stream), then section 1.
 
 ## 1. Phase 15 P0: fresh-install rehearsal of the published build
 - **What:** install the published build on a clean profile, then main menu cabin, host, six joins, day 2's opening, a fight, a rest, save, quit, reload.
-- **Where:** `Documents/Lantern Release/status.json` (does not exist yet at 04:50: no green build), `docs/qa/rehearsal_runbook.md`, `tools/qa/soak.ps1` (bots), `tools/qa/rehearsal_matrix.py`.
-- **Done:** runbook and bots exist; no build to install yet.
-- **Next step:** when `status.json` reports a green build, follow the runbook with the installer instead of a project copy; record each step in `docs/qa/private/rehearsal_runs.json`.
+- **Where:** `Documents/Lantern Release/status.json`, `docs/qa/rehearsal_runbook.md`, `tools/qa/soak.ps1` (bots), `tools/qa/rehearsal_matrix.py`.
+- **Done:** runbook and bots exist; no green build to install (red at 07:05).
+- **Next step:** when `status.json` says green, follow the runbook with the installer instead of a project copy; record each step in `docs/qa/private/rehearsal_runs.json`.
 - **Test:** the matrix (`python -I tools/qa/rehearsal_matrix.py`) counts a step PASS only after a live run is recorded.
 - **Do not break:** a step is never PASS from the planner's statuses alone.
 
 ## 2. Phase 14 P0: full-party soak (DM plus 6) and same positions and facing
-- **What:** the 30-minute soak with six bot players over the real network, then a 2-hour soak; every client's checksum of the table (place, facing, height, hit points of heroes and every non-hidden token) must equal the host's.
-- **Where:** `tools/qa/soak.ps1 -Minutes 30 -Bots 6 -Tier high -Target net -Scene <map> -Mirror <private copy> -KeepScene`, `tools/qa/soak.gd`, `tools/qa/soak_bot.gd`, report `docs/qa/soak_2026-12-06.md`.
-- **Done:** a first 30-minute run (04:04 to 04:40) is NOT valid (bots stopped at 15 minutes because of a tool bug, now fixed; the copy held a half-written file; machine not quiet). Frame-time and memory numbers from the host are in the report with the analysis. The checksum now includes facing and height.
-- **06:11 run (in progress at 06:22):** 30 minutes, DM plus 6 bots, `-Combat`, debug binary (includes `StateStore.strict`). All six bots reached "playing", 0 scene commands refused. The machine was NOT quiet (34 Godot processes, 27 of them other chats), so frame times are a loaded-machine reading, not a perf verdict; the same-position-and-facing result is valid regardless. Read `%TEMP%\lantern_soak\out\soak_high.txt` and write `docs/qa/soak_2026-12-06.md`. Watch: object count rises about 550 to 770 a minute in the first 7 minutes (judge the 30-minute slope); one-off "Buffer full, dropping packets" burst on one bot at join.
-- **Next step:** a quiet window (windowed Godot closed; proposed 06:00 to 06:40), run it again; then once more after the strict-store opt-in and the vision fix land; add the combat-turn metric (`-Combat`: host time and bytes per turn).
-- **Test:** console shows each bot `SAME as the host`; the report says VALID (no startup parse errors).
-- **Do not break:** a run with `INVALID` in the verdict must never be quoted as a pass. The debug binary includes `StateStore.strict`: label numbers accordingly.
+- **Done (the 06:11 to 06:42 run):** 30 minutes, DM plus 6 bots over the real network, with combat. Full write-up: `docs/qa/soak_2026-12-06.md`, section "QA analysis of the 06:42 run".
+  - **Sync: PASS.** Every client's checksum of the table (place, facing, height, hit points) equalled the host's. The run is VALID for that.
+  - **Performance: not a clean verdict.** The machine was not quiet (34 Godot processes, 27 from other chats). Frame time p95 and p99 are a loaded-machine reading; one 2101 ms stretch has an unproven cause.
+  - **Memory:** the per-minute object and memory slope is in the report for the net stream; combat ran 168 turns for 55.8 MB; 61 % of the combat commands were refused (reason in the report).
+  - **Binary:** the copy ran with `StateStore.strict` OFF (it is opt-in via `--strict-store` now); the report and `tools/qa/soak.ps1` say so.
+- **Next step:** a quiet window (close windowed Godot, other chats stopped): run again with `tools/qa/soak.ps1 -Minutes 30 -Bots 6 -Tier high -Target net -Scene <map> -Mirror <private copy> -KeepScene -Combat`; then once more after the strict-store opt-in and the vision fix land; then the 2-hour soak.
+- **Test:** console shows each bot `SAME as the host`; the report says VALID.
+- **Do not break:** a run with `INVALID` in the verdict must never be quoted as a pass; a loaded-machine frame-time reading must not be quoted as the perf result.
 
 ## 3. Phase 12 P0: glitch sweep
-- **What:** z-fighting, shadow acne and peter-panning, light leaks, LOD pops, foliage shimmer, UI overlaps and cut text at 1080p, 1440p, 4K, at 100 % and 150 %.
-- **Where:** `tools/qa/run_qa.ps1` (UI tour at two sizes), `ui/theme/cabin/cabin_demo.tscn --shot`, `tools/qa/floating_audit.tscn`.
-- **Done:** the UI tour and the floating audit run every hour; the extra sizes and 150 % are not scripted yet.
-- **Next step:** extend the tour to 1920x1080 and 2560x1440 at 100 % and 150 % UI scale; render the day 1 to 3 areas with a fixed camera orbit for z-fighting and shadow checks; list findings in the next health report.
-- **Test:** the tour prints text-overflow and off-screen counts per size.
+- **UI part: done by the restyle chat** (`docs/qa/private/ui_sweep_0717.md`): 1080p and 1440p at 100 % and 150 %, 4K for fit counts; text cut off 0 on every screen. Fixed: DM toolbar row off the right edge at 150 %; the DM Table panel; Tab focus gaps on the join box and lobby. **Still open:** the DM's first-visit help tour card stays on screen after leaving the table (`ui/help/help_layer.gd`, sent to the orchestrator); the Characters screen has focus gaps (2 per capture, 8 in the 07:26 set); the first Join visit in the tour still shows the loading screen (tour order, real impact unconfirmed).
+- **3D part: NOT done:** z-fighting, shadow acne and peter-panning, light leaks, LOD pops, foliage shimmer. Next step: render the day 1 to 3 areas with a fixed camera orbit in a private copy (`tools/qa/floating_audit.tscn` runs hourly and covers floating props only).
+- **Area walks** (QO-006, by the interiors chat, `docs/qa/private/area_walks/*.jpg` and `area_walks_*.md`): layout, hidden tokens (0 visible to players), fog and labels judged; surfaces, hero art and audio were not (no assets in the copy). QA judgement on one: the inn interior reads warm but dim; the brief says bright indoors (interiors asked to raise it a little).
 
 ## 4. Phase 11: cabin audit against `docs/data/cabin_spec.json`
 - **What:** tick C01 to C15 and every detail line with renders (POV and table, High and Low, 1440p) and a code check of sound.
-- **Where:** `ui/theme/cabin/` (cabin stream), results to `docs/qa/cabin/` (dated).
-- **Done:** a static pass of every C01 to C15 line against the code: `docs/qa/cabin/2026-12-06_0620_static_pass.md` (all have code behind them; to confirm in renders: C05 which emblem, C04 condensation, whether the real menu applies SSAO and fog volume per tier). No renders yet (the screen was reserved for the soak until about 06:50).
-- **Next step:** render with `cabin_demo.tscn -- --shot <folder> --tiers high,low --sizes 2560x1440` in a private copy, then write the ticked list.
+- **Where:** `ui/theme/cabin/` (cabin stream), results to `docs/qa/cabin/` (dated), pictures `docs/qa/private/cabin_0740/` (JPG).
+- **Done:** static pass `docs/qa/cabin/2026-12-06_0620_static_pass.md`, then the render pass `docs/qa/cabin/2026-12-06_0740_render_pass.md` (six stills: room, mid-glide, table at High and Low, 2560x1440, in the private copy `qa_models`; live folder never opened). Looks right: C01 setting, C03 candles (look), C04 window, C06 mountains, C09 table contents, C13 fireplace, C15 life. Partial: C07 castle (lit windows, no readable castle), C14 coffee (needs a close-up). Owner to confirm: C05 (the cabin draws a glowing runic circle; the project has no `config/icon`, so it cannot be compared with "the Lantern emblem"). Not verified: C02 same table as the dice screen, C08 glide timing. **Not done: listening (C10 to C12), `--perf`, `--menu`.**
+- **Findings for the cabin stream:** P2 High-tier outside trees look like flat pale cut-outs in the glide frame (Low is better; the detail list wants dark trunks with orange and red leaves); P2 cabin build at High took 9.8 s with a 4.4 s longest frame (loaded machine, cold cache: re-measure with `-- --perf` on a quiet machine); P3 room framing differs between High and Low; P3 one candle at the map's edge may not stand on the table.
+- **Next step:** listening pass `cabin_demo.tscn -- --listen <folder> --seconds 60` with `--write-movie`; `-- --perf --size 2560x1440` and `-- --menu --shot <folder>` on a quiet machine; a coffee close-up; look for the pet. Use an already-imported private copy (disk alert) and JPG.
 
 ## 5. Phase 13 P0: independent combat rules oracle
-- **What:** `tools/qa/rules_oracle.tscn` re-derives the 5e rules from the SRD tables and compares them with the engine; 0 mismatches wanted.
-- **Where:** `tools/qa/rules_oracle.gd`, runner `tools/qa/rules_oracle.ps1`, counts `docs/qa/rules_oracle_counts.json`, detail `docs/qa/private/rules_oracle.txt`, gate row `o`.
-- **Done:** written and parse-clean; first run 04:47 gave 5330 checks, 52 mismatches, 15 script errors, mostly harness mistakes (analysed). By 05:30 fixed: death-save roll source, unconscious also prone, auto-crit on paralyzed or unconscious within 5 ft, petrified resists all damage, species ability bonuses for hero sheets. The runner now takes a machine-wide lock (`%TEMP%\lantern_oracle.lock`); five concurrent runs started by other chats between 05:09 and 05:24 shared one copy and none finished.
-- **Next step:** re-run ONCE after the pile of runs has gone (one at a time), read `docs/qa/private/rules_oracle.txt`, route each real mismatch to its stream (battle, rules, content, character). Candidate real findings from the first run: a hit with two damage types on a dying hero counts too many death-save failures (battle); one SRD monster's bite differs from the SRD (content); 4 of 5 starter hero sheets have no abilities, armour or weapon (character; certain from the files).
+- **Done:** `tools/qa/rules_oracle.gd` re-derives the 5e rules from the SRD tables and compares them with the engine. Latest run (07:24): **5508 checks, 0 mismatches**, 3 notes, 0 harness failures, 0 script errors. Counts: `docs/qa/rules_oracle_counts.json`; detail `docs/qa/private/rules_oracle.txt`; gate row `o`.
+- **Run it:** `./tools/qa/rules_oracle.ps1` (waits for the machine-wide lock `%TEMP%\lantern_oracle.lock`; one run at a time). After a change to only the oracle's own script, `-SkipImport` copies just the two oracle files into the private copy and runs in seconds; after anything else changed, run without it (import takes 1 to 8 minutes).
+- **Do not break:** never run it against the live folder; never run more than one at a time; a mismatch is routed to the stream that owns the rule (battle, rules, content, character), not "fixed" in the oracle unless the oracle is wrong.
 
 ## 6. Standing: story conformance orders (owner order 2026-12-06)
-- **What:** the game must follow the story exactly; every enemy built, animated, right. `docs/qa/orders.json` (QO-001 to QO-007), `python -I tools/qa/story_conformance.py`.
-- **Done:** 65 open flags at 04:09 (P0 4, P1 20, P2 41). At 05:25: 52 flags, 15 signed off, 37 open (P0 0, P1 12, P2 25); enemy groups placed exactly 13 of 19; enemy tokens without a pose 0; 12 of 12 models complete. QO-001 (pose field) and QO-002 (interiors) verified done; QO-003 has 0 open. The checker was corrected at 05:25 (prop lights count as lights, the map closest to the brief's size is judged, orphaned sign-offs are counted: 0 now).
-- **Open by order:** QO-005 12 (mine: visual review of every enemy incl. pose clips), QO-007 22 (NPC tokens still on the plain mini, 75 tokens; interiors chat asked at 05:30 to map tokens to existing models and list the ones needing new models), QO-004 3 (days 4+ outline only).
-- **Next step:** re-run the checker every hour, chase open P0 and P1, verify owners' `done` claims; QO-005 after a pose-clip render (needs the screen).
+- **What:** the game must follow the story exactly; every enemy built, animated and right. `docs/qa/orders.json`, `python -I tools/qa/story_conformance.py` (counts only: `--counts`; detail in `docs/qa/private/`).
+- **At 07:43:** 47 flags, 18 signed off, 29 open (P0 0, P1 4, P2 25). Enemy groups placed exactly 15 of 24; enemy tokens without a pose 0; 16 of 16 enemy models complete; NPC tokens still on the plain mini 75 (none on a library model).
+- **Open by order:** QO-007 22 (NPC tokens; needs models for 75 townsfolk tokens, the largest remaining job), QO-005 4 (monster_02, 06, 11 and 28 visual flags), QO-004 3 (the days after day 3 are outline only); QO-001, QO-002 (closed 07:46), QO-003, QO-006 0.
+- **Carried to battle (not a checker flag):** the preset extra for the ghast leader in the first day-2 encounter still has look monster_01, so a DM-spawned leader comes out on the ghoul model; set it to monster_28. Interiors already keeps the placed token on monster_28 and told the orchestrator.
+- **QO-005:** 12 of 16 enemy models signed off after a pose and scale pass (64 standard clips rendered in a private copy, contact sheets looked at). The four open: one pose clip (monster_02), a death that leaves a hovering speck (monster_06), a coat colour (monster_11), a walk loop that pops 9.4 cm (monster_28). **Not done for any model: a look inside a table scene.** Detail: `docs/qa/private/enemy_visual_review_0727.md`, `docs/qa/private/story_reviews.json`.
+- **Shared findings for the monsters stream (P2):** attack clips of 2.4 to 3.2 s are long for rounds of 12 to 18 enemies (speed playback up about 1.5x or trim to 1.2 to 1.6 s); several walk loops pop 5 to 9 cm at the seam.
+- **Landed 07:22 by the table stream, NOT re-checked by QA:** outdoor and village maps without an image now draw `EnvGround` (4K ground, water, cover scatters) with dense tall-grass clumps 0.95 to 1.45 m high (7 per m2, meant to hide a Small token); also the table half of QO-001 (`test_token_view_pose` 2/2: a posed monster plays its pose, sinks at most 5 cm, stands up in a fight). Next step: in an already-imported copy, render one outdoor map and judge that the grass hides a Small token but not a Medium one (cover rule) and that a posed monster sits and stands.
+- **Checker improvement (optional, QA):** `tools/qa/story_conformance.py` counts a preset's `groups` only (lines about 164, 210, 253), not its `extras` (waves, leaders and variants the DM adds later, `encounter_presets.gd`). So an extra the builder placed (checked 07:42: an extra labelled as a leader in one preset, one labelled as a couple of thugs in another) shows as ENC-UNPLANNED and needs a one-line review. Counting extras as allowed extra tokens would remove those reviews; do it with a test, in a copy.
+- **Next step:** re-run the checker every hour, chase open P1, verify owners' `done` claims against the checker (not their word).
 
-## 7. Assets and the manifest (added 06:21)
-- **Done:** `assets/hq/manifest.json` rebuilt: 284 entries, the 91 stale "env_props Blender build" entries are gone. `merge_manifest` (in `tools/qa/asset_quality_check.py`) drops an old entry only when its source is not allowed and a sidecar claims the same id under another source (a clean checkout drops nothing). g2 and g3 NOT re-run yet (they hash files; held back for the soak).
-- **Owner to confirm in the morning:** "envprops" was added to `hq.sources` in `tools/qa/asset_quality_rules.json` (models we build ourselves in Blender from CC0 Poly Haven textures). Owner rule 9 says nothing from other sites without his say-so; the orchestrator and QA read "own models" as not covered. Remove the entry if he disagrees.
-- **Still open:** two polyhaven assets have no `used_in`: `WoodenChair_01` and `painted_wooden_shelves` (owner of the folder adds it or deletes the folder).
-- **Disk:** about 35 GB of idle private copies are listed by `tools/qa/mirror_prune.ps1` (read-only; deleting stays the owner's call). `tools/qa/godot_import.ps1` keeps imports to two at a time.
+## 7. Assets and the manifest
+- **Done:** `assets/hq/manifest.json` rebuilt: 284 entries (108 envprops, 176 polyhaven), generated by `python -I tools/qa/hq_manifest_merge.py .` (never hand-edit). It drops an old entry only when its source is not allowed and a sidecar claims the same id under another source. Written atomically.
+- **g2 and g3 re-run 06:50:** g3 (rule 9: use the highest resolution up to the caps) lists **97 Poly Haven assets imported at 2K where 4K is available** (10 textures, 87 models): `docs/qa/asset_g3_2k_list.md` (QA-048). Textures matter most (surfaces on walls and floors); a small prop never seen close can carry a `lower_resolution_reason` in its own `asset.json`. Owner of each folder re-imports at 4K or writes the reason.
+- **Still open:** two polyhaven assets have no `used_in`: `WoodenChair_01` and `painted_wooden_shelves` (the folder's owner adds it or deletes the folder).
+- **Disk:** see section 0. `tools/qa/godot_import.ps1` keeps imports to two at a time and refuses live paths (rule 13).
+
+## 8. Tools and rules QA added or changed this session
+- **Atomic writes (project rule 13):** `tools/qa/asset_quality_check.py` (`write_atomic`), `hq_manifest_merge.py`, `story_conformance.py` now write their shared outputs through a temp file and rename; the list of atomic and non-atomic tools is in `tools/qa/README.md`.
+- **Status writing rule for orders:** an order's `status` changes only by QA after the checker agrees; owners write `status_note`.
+- **Never import or open the live folder with Godot.** Use a private copy under `%TEMP%\lantern_mirrors\`.
+- **QA's private copies:** `qa_models` (soak, poses, cabin), `oracle`. They are safe to delete when disk is short (the next run recreates them, then needs a full import).

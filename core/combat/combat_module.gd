@@ -101,6 +101,13 @@ const CAST := &"combat.cast"
 ## Standing up from prone (D2-SYS-81): {id, force?}: costs half its speed from what's left this turn; a player
 ## without enough movement is refused, the DM can force it.
 const STAND := &"combat.stand_up"
+## Sleepers and alarms (D2-SYS-85, D3-SYS-02): {ids: [combatant]} or {group}, reveal?: bool, why?: text. Every
+## sleeper named wakes (a combatant that joined with "asleep", or one Sleep put down); with "reveal", every hidden
+## one joins openly too (an alarm). Damage wakes a sleeper by itself.
+const WAKE := &"combat.wake"
+## The fight's XP (D3-SYS-13), once it's over: the defeated monsters' XP split over the heroes who fought, through
+## character.xp.award, in one step with the fight's "xp_awarded" mark (one Undo takes both back). {}
+const AWARD := &"combat.award_xp"
 const STANDARD_ACTIONS := {"dodge": "dodging", "disengage": "disengaged", "hide": "hidden", "help": "helped", "dash": ""}
 
 const CHANGED := &"combat.state.changed"
@@ -126,7 +133,7 @@ static func register(reg: ActionRegistry) -> void:
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
 		SETTINGS: _h_settings, CONTEST: _h_contest, RIDER: _h_rider, FEATURE: _h_feature, STANDARD: _h_standard, CAST: _h_cast,
-		STAND: _h_stand,
+		STAND: _h_stand, WAKE: _h_wake, AWARD: _h_award,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -452,6 +459,8 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 		if name.is_empty():
 			name = "Lair actions"
 	rec["name"] = name if not name.is_empty() else "Combatant"
+	if bool(spec.get("asleep", false)) and String(rec["kind"]) != "pc":
+		rec["asleep"] = true  # joins unconscious (START / ADD add the condition): damage, noise or an alarm wakes it
 	if String(rec["kind"]) != "pc":
 		rec["ac_hidden"] = bool(CombatState.setting(state, "hide_monster_ac")) if not spec.has("ac_hidden") else bool(spec["ac_hidden"])
 		rec["hp_visible"] = "dm" if bool(CombatState.setting(state, "hide_monster_hp")) else "all"
@@ -600,6 +609,7 @@ static func _h_start(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 	root["round"] = 1
 	_put(tx, "", root, "Started the fight: %s" % root["name"])
 	tx.add_all(extra)
+	_fall_asleep(tx, built.value)
 	var first := CombatRules.next_turn(CombatState.order(tx.sim), -1, 1, _skipper(tx))
 	_put(tx, "turn", int(first["index"]))
 	var order := CombatState.order(tx.sim)
@@ -627,6 +637,32 @@ static func _h_end(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 	return tx.done()
 
 
+static func _h_award(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "award XP")
+	if not ok.ok:
+		return ok
+	var root := CombatState.root(state)
+	if bool(root.get("active", false)) or not bool(root.get("ended", false)):
+		return Result.fail(&"not_over", "End the fight first: its XP comes from the creatures defeated.")
+	if int(root.get("xp_awarded", 0)) > 0:
+		return Result.fail(&"already", "This fight's XP was already awarded (%d each)." % int(root["xp_awarded"]))
+	var sum := CombatView.summary(state)
+	var each := int(sum["xp_each"])
+	var amounts := {}
+	for c: Dictionary in CombatState.in_order(state):
+		if String(c.get("kind", "")) == "pc" and not String(c.get("character", "")).is_empty():
+			amounts[String(c["character"])] = each
+	if each <= 0 or amounts.is_empty():
+		return Result.fail(&"no_xp", "Nobody here earned XP: no monster was defeated, or no hero fought.")
+	var tx := _begin(state, cmd, ctx, w)
+	var r := tx.sub(CharacterModule.XP_AWARD, {"amounts": amounts, "reason": "Battle: %s" % String(root.get("name", "Battle"))})
+	if not r.ok:
+		return r
+	_put(tx, "xp_awarded", each)
+	_log(tx, "xp", "The party earns %d XP each (%d XP from the defeated, shared by %d)." % [each, int(sum["xp"]), amounts.size()])
+	return tx.done()
+
+
 # ------------------------------------------------------------------------------------------------ the roster
 
 static func _h_add(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -649,6 +685,7 @@ static func _h_add(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 		extra.append_array((b as Dictionary)["specs"])
 		names.append(String(rec["id"]))
 	tx.add_all(extra)
+	_fall_asleep(tx, built.value)
 	_resort(tx, keep)
 	var shown := _public_names(tx, names, true)
 	_log(tx, "join", ("%s join%s the fight." % [", ".join(shown), "s" if shown.size() == 1 else ""]) if not shown.is_empty() else "",
@@ -662,6 +699,67 @@ static func _resort(tx: CombatTx, keep: String) -> void:
 	_put(tx, "order", order)
 	if not keep.is_empty():
 		_put(tx, "turn", order.find(keep))
+
+
+# ------------------------------------------------------------------------------------------------ sleepers and alarms
+
+## Combatants that joined asleep ("asleep" on the spec): unconscious until damage, noise or an alarm wakes them.
+static func _fall_asleep(tx: CombatTx, built: Variant) -> void:
+	for b: Variant in built:
+		var rec: Dictionary = (b as Dictionary)["record"]
+		if bool(rec.get("asleep", false)):
+			_add_condition(tx, String(rec["id"]), "unconscious", "Asleep", 0)
+
+
+## A sleeper wakes: no longer unconscious (unless it's at 0 HP) and its Sleep timer goes, with a log line
+## "<name> wakes up (<why>)." The name, or "" when it wasn't asleep.
+static func _wake(tx: CombatTx, id: String, why: String) -> String:
+	var c := _c(tx, id)
+	if c.is_empty() or not bool(c.get("asleep", false)):
+		return ""
+	_cput(tx, id, "asleep", null)
+	var d := CombatState.derived(tx.sim, c) if CombatState.home(tx.sim, c) == CombatState.HOME_CHARACTER else {}
+	if CombatState.has_condition(tx.sim, c, "unconscious") and int(CombatState.hp(tx.sim, c, d).get("cur", 0)) > 0:
+		_remove_condition(tx, id, "unconscious")
+		for k: Variant in _timers(tx).keys():
+			var tm: Dictionary = _timers(tx)[k]
+			if String(tm.get("target", "")) == id and String(tm.get("condition", "")) == "unconscious":
+				_put(tx, "timers/%s" % k, null)
+	_log(tx, "condition", "%s wakes up%s." % [c["name"], (" (%s)" % why) if not why.is_empty() else ""], "", bool(c.get("hidden", false)),
+		{"target": id, "fx": {"kind": "condition_end", "target": id, "condition": "unconscious"}})
+	return String(c["name"])
+
+
+static func _h_wake(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "wake sleepers or raise an alarm")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var group := _text(cmd.payload.get("group"), 32)
+	var ids: Array = []
+	if not group.is_empty():
+		ids = CombatState.alarm_targets(state, group)
+	else:
+		ids = _ids(cmd.payload.get("ids"))
+	var why := _text(cmd.payload.get("why"), 60)
+	var reveal := bool(cmd.payload.get("reveal", false))
+	var tx := _begin(state, cmd, ctx, w)
+	var because := (" (%s)" % why) if not why.is_empty() else ""
+	for v: Variant in ids:
+		var c := _c(tx, str(v))
+		if c.is_empty():
+			continue
+		var cid := String(c["id"])
+		if reveal and bool(c.get("hidden", false)):
+			_cput(tx, cid, "hidden", false)
+			_sync_token_hidden(tx, c, false)
+			_log(tx, "reveal", "%s joins the fight%s!" % [c["name"], because], "", false, {"target": cid, "fx": {"kind": "reveal", "target": cid}})
+		_wake(tx, cid, why)
+	if tx.specs.is_empty():
+		return Result.fail(&"no_change", "Nobody there is asleep%s." % (" or hidden" if reveal else ""))
+	return tx.done()
 
 
 ## What deleting a token from the table sends (the DM's "Remove from the map" and the Delete key): during a
@@ -1235,6 +1333,9 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 		elif dealt > 0 and int(hp_after["cur"]) > 0 and not String(c.get("concentration", "")).is_empty():
 			out["conc_dc"] = CombatRules.concentration_dc(dealt)
 	_cput(tx, id, "stats/taken", int(((_c(tx, id).get("stats", {}) as Dictionary)).get("taken", 0)) + dealt)
+	# A sleeper hit wakes up (one that dropped to 0 stays down: _wake keeps it unconscious).
+	if dealt > 0 and bool(c.get("asleep", false)) and not bool(out["dropped"]):
+		_wake(tx, id, "taking damage")
 	if int(out["conc_dc"]) > 0:
 		var spell := CombatState.concentration(tx.sim, _c(tx, id))
 		_prompt(tx, "concentration", id, int(out["conc_dc"]), "%s must make a DC %d Constitution save to keep concentrating on %s." % [c["name"], int(out["conc_dc"]), RulesAdapter.name_of("spell", spell, spell)])
@@ -1723,6 +1824,7 @@ static func _grab(tx: CombatTx, a: Dictionary, tid: String, key: String, secret:
 	if not added.ok:
 		_log(tx, "rider", added.message, "", secret, {"target": tid})
 		return
+	_cput(tx, tid, "grappled_by", {"id": String(a["id"]), "name": String(a["name"]), "dc": int(grab["escape_dc"])})
 	_log(tx, "condition", "%s is grappled by %s's %s (escape DC %d)." % [t["name"], a["name"], grab["name"], int(grab["escape_dc"])], "", secret,
 		{"target": tid, "actor": String(a["id"]), "fx": {"kind": "condition", "target": tid, "condition": "grappled"}})
 
@@ -1980,6 +2082,30 @@ static func _h_feature(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 			_log(tx, "feature", "%s uses Action Surge: one more action this turn." % a["name"], "", secret,
 				{"actor": String(a["id"]), "fx": {"kind": "buff", "target": String(a["id"]), "action_id": kind}})
 			return tx.done()
+		"redirect":
+			# Redirect Attack (D2-SYS-80): the targeted creature (actor) swaps places with an ally of its kind within
+			# 5 feet (target), as its reaction; the attack then goes to the ally.
+			var picks := CombatFeatures.redirect_allies(state, a)
+			var fits := false
+			for o: Dictionary in picks:
+				fits = fits or String(o["id"]) == String(t["id"])
+			if not fits:
+				return Result.fail(&"no_redirect", "%s can't redirect to %s: it needs its reaction and an ally of its kind within 5 feet." % [a["name"], t["name"]])
+			var tx := _begin(state, cmd, ctx, w)
+			_cput(tx, String(a["id"]), "economy/reaction", 0)
+			var ta := CombatState.token_of(state, a)
+			var tt := CombatState.token_of(state, t)
+			var ra := CombatState.token_ref(a)
+			var rt := CombatState.token_ref(t)
+			var map_id := String(ra.get("map", ""))
+			if not map_id.is_empty() and map_id == String(rt.get("map", "")) and ta.has("at") and tt.has("at"):
+				for spec: Dictionary in [TableModule.changed(map_id, "tokens", ta, {"at": _copy(tt["at"])}),
+						TableModule.changed(map_id, "tokens", tt, {"at": _copy(ta["at"])})]:
+					if not spec.is_empty():
+						tx.add(spec)
+			_log(tx, "feature", "%s uses Redirect Attack: %s swaps places with it and becomes the target." % [a["name"], t["name"]], "", secret,
+				{"actor": String(a["id"]), "target": String(t["id"]), "fx": {"kind": "buff", "target": String(t["id"]), "action_id": kind}})
+			return tx.done()
 	return Result.fail(&"unknown", "Lantern doesn't know the feature \"%s\"." % kind)
 
 
@@ -2136,6 +2262,7 @@ static func _sleep(tx: CombatTx, targets: Array, pool: int, text: String, secret
 		left -= int(r["hp"])
 		if not _add_condition(tx, String(r["id"]), "unconscious", "Sleep", 0).ok:
 			continue
+		_cput(tx, String(r["id"]), "asleep", true)  # damage, or someone shaking it, wakes it
 		var tid := tx.new_id("tm_")
 		_put(tx, "timers/%s" % tid, {"id": tid, "target": String(r["id"]), "condition": "unconscious", "source": "Sleep", "kind": "rounds", "rounds": 10,
 			"who": String(r["id"])})
@@ -2771,6 +2898,8 @@ const CONTEST_KINDS := {"grapple": "grapples", "shove_prone": "shoves %s prone",
 
 
 static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	if str(cmd.payload.get("kind", "")) == "escape":
+		return _h_escape(state, cmd, ctx, w)
 	var ok := _dm(ctx, "roll a grapple or a shove")
 	if not ok.ok:
 		return ok
@@ -2815,6 +2944,7 @@ static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 				var r := _add_condition(tx, String(t["id"]), "grappled", String(a["name"]), 0)
 				if not r.ok:
 					return r
+				_cput(tx, String(t["id"]), "grappled_by", {"id": String(a["id"]), "name": String(a["name"])})
 			"shove_prone":
 				var r := _add_condition(tx, String(t["id"]), "prone", String(a["name"]), 0)
 				if not r.ok:
@@ -2827,6 +2957,65 @@ static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 	var secret := bool(a.get("hidden", false)) or bool(t.get("hidden", false))
 	_log(tx, "contest", text, text + ((" " + spent) if not spent.is_empty() else ""), secret,
 		{"actor": String(a["id"]), "target": String(t["id"]), "fx": {"kind": kind if won else "contest_failed", "target": String(t["id"])}})
+	return tx.done()
+
+
+## Escaping a grapple (D2-SYS-58, CONTEST kind "escape"), the grappled creature's action: its Athletics or
+## Acrobatics ("roll", "skill") against the grappler's Athletics ("defend_roll"; a tie holds), or against the
+## escape DC a monster's grab gave ("dc"). The DM, or whoever plays the grappled creature.
+static func _h_escape(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var fe := _combatant_or_fail(state, cmd.payload.get("attacker"), "Who escapes")
+	if not fe.ok:
+		return fe
+	var e: Dictionary = fe.value
+	var ok := _dm_or_owner(state, ctx, e)
+	if not ok.ok:
+		return ok
+	if not CombatState.has_condition(state, e, "grappled"):
+		return Result.fail(&"not_grappled", "%s isn't grappled." % e["name"])
+	var ra := _roll(cmd.payload.get("roll"))
+	if ra.is_empty():
+		return Result.fail(&"no_roll", "The escape check is missing. Roll it again.")
+	var skill := str(cmd.payload.get("skill", "athletics"))
+	if not (skill in ["athletics", "acrobatics"]):
+		skill = "athletics"
+	var g := CombatState.combatant(state, str(cmd.payload.get("target", "")))
+	var by: Dictionary = e["grappled_by"] if e.get("grappled_by") is Dictionary else {}
+	var holder := String(g.get("name", by.get("name", "")))
+	var dc := int(cmd.payload.get("dc", 0))
+	var against := ""
+	var won := false
+	if dc > 0:
+		won = int(ra["total"]) >= dc
+		against = "DC %d" % dc
+	else:
+		var rd := _roll(cmd.payload.get("defend_roll"))
+		if rd.is_empty() or g.is_empty():
+			return Result.fail(&"no_roll", "The grappler's Athletics check is missing. Roll the escape again.")
+		won = int(ra["total"]) > int(rd["total"])  # a tie: the grapple holds
+		against = "Athletics %d" % int(rd["total"])
+	var tx := _begin(state, cmd, ctx, w)
+	var spent := _spend(tx, e, {"spend": "action"})
+	var grip := ("%s's grapple" % holder) if not holder.is_empty() else "the grapple"
+	var nums := "%s %d vs %s" % [skill.capitalize(), int(ra["total"]), against]
+	var text := ""
+	if won:
+		var r := _remove_condition(tx, String(e["id"]), "grappled")
+		if not r.ok:
+			return r
+		if e.has("grappled_by"):
+			_cput(tx, String(e["id"]), "grappled_by", null)
+		text = "%s escapes %s (%s)." % [e["name"], grip, nums]
+	else:
+		text = "%s fails to escape %s (%s)." % [e["name"], grip, nums]
+	var secret := bool(e.get("hidden", false)) or bool(g.get("hidden", false))
+	var extra := {"actor": String(e["id"]), "fx": {"kind": "escape" if won else "contest_failed", "target": String(e["id"])}}
+	if not g.is_empty():
+		extra["target"] = String(g["id"])
+	_log(tx, "contest", text, text + ((" " + spent) if not spent.is_empty() else ""), secret, extra)
 	return tx.done()
 
 

@@ -133,13 +133,17 @@ vec3 body_color(vec3 q, vec3 view_dir, vec3 nrm, out vec3 extra) {
 }
 
 // The glyph's smooth field (0.5 on the edge) at glyph coordinates uv in atlas cell `cell`; -1 cell: no number.
+// Sampled with explicit gradients and no branches: a texture read inside an `if` has undefined screen-space
+// derivatives, so its mip level went random and numbers seen at an angle broke into speckle.
 float glyph_field(vec2 uv, float cell) {
-	if (cell < -0.5 || uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
-		return 0.0;
-	}
-	vec2 origin = vec2(mod(cell, atlas_columns), floor(cell / atlas_columns));
-	vec2 a = (origin + uv) / vec2(atlas_columns, atlas_rows);
-	return texture(glyph_atlas, a).a;
+	vec2 scale = 1.0 / vec2(atlas_columns, atlas_rows);
+	float c = max(cell, 0.0);
+	vec2 origin = vec2(mod(c, atlas_columns), floor(c / atlas_columns));
+	vec2 a = (origin + clamp(uv, vec2(0.0), vec2(1.0))) * scale;
+	vec2 gx = dFdx(uv) * scale;
+	vec2 gy = dFdy(uv) * scale;
+	float inside = step(-0.5, cell) * step(0.0, uv.x) * step(0.0, uv.y) * step(uv.x, 1.0) * step(uv.y, 1.0);
+	return textureGrad(glyph_atlas, a, gx, gy).a * inside;
 }
 
 // Glyph coverage with a razor-sharp edge at any distance: the field thresholded at 0.5, anti-aliased over

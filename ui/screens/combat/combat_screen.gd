@@ -288,6 +288,7 @@ func _build(mode: String) -> void:
 				panel = CombatantPanel.new(link)
 				panel.action_chosen.connect(_on_action)
 				panel.target_source = _ticked
+				panel.roll_source = _check_opts
 				mid.add_child(CombatUi.scroll(panel))
 			var right := CombatUi.column(UiTokens.SPACE_4)
 			right.custom_minimum_size.x = 360
@@ -344,6 +345,7 @@ func _build_docked_fight(mode: String) -> void:
 	panel = CombatantPanel.new(link)
 	panel.action_chosen.connect(_on_action)
 	panel.target_source = _ticked
+	panel.roll_source = _check_opts
 	var turn := CombatUi.scroll(panel)
 	turn.name = "Turn"
 	tabs.add_child(turn)
@@ -475,7 +477,7 @@ func _fill_settings(state: Dictionary) -> void:
 		func(m: String) -> void: roll_mode = m)
 	rp.name = "RollPick"
 	settings_row.add_child(rp)
-	var cp := _picker(COVER_MODES, COVER_LABELS, cover_mode, "The target's cover for the next attack: from the walls on the map, or your call (a creature, furniture, a low wall). Back to the map's after it.",
+	var cp := _picker(COVER_MODES, COVER_LABELS, cover_mode, "The target's cover for the next attack: from the walls on the map, or your call (a creature, furniture, a low wall). Half cover +2 AC, three-quarters +5, total: it can't be targeted. Back to the map's after it.",
 		func(m: String) -> void: cover_mode = m)
 	cp.name = "CoverPick"
 	settings_row.add_child(cp)
@@ -491,6 +493,17 @@ func _summary() -> Control:
 	col.add_child(CombatUi.label("%d round%s." % [rounds, "" if rounds == 1 else "s"], &"H3"))
 	if link.is_dm() and int(s["xp"]) > 0:
 		col.add_child(CombatUi.label("%d XP from the defeated, %d each for %d in the party." % [int(s["xp"]), int(s["xp_each"]), int(s["party_size"])], &"", true))
+		var given := int(CombatState.root(state).get("xp_awarded", 0))
+		if given > 0:
+			col.add_child(CombatUi.label("Awarded: %d XP each." % given, &"Muted"))
+		elif String(CharacterModule.policy(state).get("levelling", "xp")) == "xp" and int(s["xp_each"]) > 0:
+			var give := func() -> void:
+				link.request(CombatModule.AWARD, {})
+				_queue_refresh()
+			var award := CombatUi.button("Award %d XP each" % int(s["xp_each"]), &"PrimaryButton", give,
+				"Adds it to each hero's XP (their sheets show when they can level up). Undo takes it back.")
+			award.name = "AwardXP"
+			col.add_child(award)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_5)
@@ -523,10 +536,19 @@ var after_hit: Dictionary = {}
 var roll_mode := "normal"
 var cover_mode := "auto"
 const ROLL_MODES := ["normal", "advantage", "disadvantage"]
-const ROLL_LABELS := {"normal": "Roll: normal", "advantage": "Roll: advantage", "disadvantage": "Roll: disadvantage"}
+const ROLL_LABELS := {"normal": "Normal roll", "advantage": "Advantage", "disadvantage": "Disadvantage"}
 const COVER_MODES := ["auto", "none", "half", "three_quarters", "total"]
-const COVER_LABELS := {"auto": "Cover: from the map", "none": "Cover: none", "half": "Cover: half (+2)", "three_quarters": "Cover: three-quarters (+5)",
-	"total": "Cover: total (can't be targeted)"}
+const COVER_LABELS := {"auto": "Cover: map", "none": "No cover", "half": "Half cover", "three_quarters": "¾ cover", "total": "Total cover"}
+
+
+## The DM's Roll pick for the next check (an escape from a grapple); used up like an attack's.
+func _check_opts() -> Dictionary:
+	var opts := {}
+	if roll_mode != "normal":
+		opts[roll_mode] = ["the DM's call"]
+		roll_mode = "normal"
+		_queue_refresh()
+	return opts
 
 
 ## The next attack's options from the DM's picks: {"advantage"|"disadvantage": ["DM's call"], "cover"}.
@@ -642,6 +664,40 @@ func _offer_parry(target_id: String, plan: Dictionary) -> bool:
 	return true
 
 
+## Redirect Attack (D2-SYS-80): before an attack on a creature with that reaction is rolled, the DM may have it
+## swap places with an ally of its kind within 5 feet, who becomes the target. True when the dialog took over
+## this target's attack (it rolls the attack itself, against whichever creature the DM chose).
+func _offer_redirect(actor_id: String, target_id: String, action: Dictionary, opts: Dictionary) -> bool:
+	var state := link.state()
+	var t := CombatState.combatant(state, target_id)
+	if not link.is_dm() or t.is_empty():
+		return false
+	var allies := CombatFeatures.redirect_allies(state, t)
+	if allies.is_empty():
+		return false
+	var ally_id := String(allies[0].get("id", ""))
+	var d := Confirm.ask("Redirect Attack?", "%s is targeted. With its reaction it can swap places with %s, who becomes the target." % [
+		t.get("name", ""), allies[0].get("name", "")], "Redirect", false, "Take the attack")
+	d.confirmed.connect(func() -> void:
+		if link.check(link.runner.redirect(target_id, ally_id)).ok:
+			_attack_one(actor_id, ally_id, action, opts)
+		_queue_refresh())
+	d.cancelled.connect(func() -> void:
+		_attack_one(actor_id, target_id, action, opts)
+		_queue_refresh())
+	return true
+
+
+## One attack, planned and sent (with the Shield and Parry offers), for the dialogs that come before the roll.
+func _attack_one(actor_id: String, target_id: String, action: Dictionary, opts: Dictionary) -> void:
+	var planned := link.check(link.runner.plan_attack(actor_id, target_id, action, opts))
+	if not planned.ok or _offer_shield(target_id, planned.value) or _offer_parry(target_id, planned.value):
+		return
+	var r := link.check(link.runner.send_plan(planned.value))
+	if r.ok and is_inside_tree():
+		Bus.toast(String((planned.value as Dictionary).get("preview", "")), &"info")
+
+
 func _ticked() -> Array:
 	return tracker.targets.duplicate() if tracker != null else []
 
@@ -716,16 +772,23 @@ func _on_action(actor_id: String, action: Dictionary) -> void:
 		_on_refused("Tick who %s targets in the order first." % CombatState.name_of(link.state(), actor_id))
 		return
 	if action.has("contest"):
+		var mode := attack_opts()  # the DM's Roll pick counts for the grappler's or shover's check too
+		roll_mode = "normal"
 		for t: Variant in targets:
-			if not link.check(link.runner.contest(actor_id, String(t), String(action["contest"]))).ok:
-				return
+			if not link.check(link.runner.contest(actor_id, String(t), String(action["contest"]), mode)).ok:
+				break
+		_queue_refresh()
 		return
 	if action.has("attack"):
 		var previews := PackedStringArray()
 		after_hit = {}
+		var opts := attack_opts()
 		for t: Variant in targets:
+			# A goblin boss targeted may swap places with a goblin next to it first (Redirect Attack, its reaction).
+			if _offer_redirect(actor_id, String(t), action, opts):
+				continue
 			# A hit a hero could turn with Shield (+5 AC, a reaction): ask before it lands.
-			var planned := link.check(link.runner.plan_attack(actor_id, String(t), action, attack_opts()))
+			var planned := link.check(link.runner.plan_attack(actor_id, String(t), action, opts))
 			if not planned.ok:
 				return
 			if _offer_shield(String(t), planned.value) or _offer_parry(String(t), planned.value):

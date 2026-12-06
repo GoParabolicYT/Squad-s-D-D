@@ -71,7 +71,7 @@ func _run(folder: String, only: String) -> void:
 	var ids := DiceSet.preset_ids()
 	var n := 0
 	for id: String in ids:
-		if not only.is_empty() and id != only:
+		if not only.is_empty() and not only.split(",").has(id):
 			continue
 		var dice_set := DiceSet.preset(id)
 		_lay_out(dice_set)

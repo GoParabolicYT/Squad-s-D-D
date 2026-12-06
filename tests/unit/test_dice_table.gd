@@ -64,10 +64,20 @@ func test_hidden_and_secret_rolls_never_reach_other_players() -> void:
 	var secret := seen_dm.filter(func(e: Dictionary) -> bool: return e["source"] == "call")
 	assert_eq(secret.size(), 2)
 	assert_true(bool(secret[0]["secret"]), "secret calls are marked so the DM's log says so")
-	assert_eq(seen_p1.size(), 1, "Aria sees only her own hidden Insight roll")
-	assert_eq(seen_p1[0]["label"], "Insight")
-	assert_true(bool(seen_p1[0]["visible"]))
-	assert_eq(seen_p2.size(), 0, "Bram hears nothing at all")
+	var p1_open := seen_p1.filter(func(e: Dictionary) -> bool: return bool(e["visible"]))
+	assert_eq(p1_open.size(), 1, "Aria sees the numbers of her own hidden Insight roll only")
+	assert_eq(p1_open[0]["label"], "Insight")
+	# Others' hidden rolls reach a player only as "someone rolled behind the screen": no label, no numbers.
+	assert_eq(seen_p2.size(), 2, "Bram hears that the DM and Aria rolled in secret, and nothing more")
+	for e: Dictionary in seen_p2 + seen_p1.filter(func(x: Dictionary) -> bool: return not bool(x["visible"])):
+		assert_false(bool(e["visible"]))
+		assert_eq(int(e["total"]), 0)
+		assert_eq((e["faces"] as Array).size(), 0)
+		assert_eq((e["result"] as Dictionary).size(), 0)
+		assert_eq(str(e["breakdown"]), "")
+		assert_false(str(e["label"]) in ["Goblin stealth", "Insight", "Perception"], "not even what was rolled")
+	var text := JSON.stringify(seen_p2)
+	assert_false(text.contains("Perception"), "secret calls never reach a player")
 
 
 func test_a_known_hidden_roll_carries_no_numbers() -> void:
@@ -166,18 +176,18 @@ func test_roll_log_leaks_nothing_and_filters_by_player() -> void:
 	feed.publish_history = true
 	feed.rolled.connect(rl.add)
 	feed.take_view(desk.view_for("p2", false))
-	feed.take_view({"rolls": [{"id": "fr99", "actor": "dm", "name": "DM", "hidden": true, "result": {"total": 23, "breakdown": "1d20 (18) + 5", "receipt": {"seed": "ab"}}}]})
-	assert_eq(rl.entries.size(), 3, "Bram's log: Aria's and his own open rolls, and one DM roll known only as hidden")
+	feed.take_view({"rolls": [{"id": "fr99", "actor": "dm", "name": "DM", "hidden": true, "label": "Secret ambush", "result": {"total": 23, "breakdown": "LEAKED-BREAKDOWN", "receipt": {"seed": "LEAKEDSEED"}}}]})
+	assert_eq(rl.entries.size(), 4, "Bram's log: Aria's and his own open rolls, and two DM rolls known only as hidden")
 	var text := JSON.stringify(rl.entries)
 	assert_false(text.contains("Ambush"), "the DM's hidden roll isn't named")
 	assert_false(text.contains("Secret sense"), "secret calls never reach a player")
-	assert_false(text.contains("1d20 (18)") or text.contains("\"seed\":\"ab\""), "a hidden roll's breakdown and receipt are dropped")
+	assert_false(text.contains("LEAKED") or text.contains("Secret ambush"), "a hidden roll's label, breakdown and receipt are dropped")
 	var hidden := rl.entries.filter(func(e: Dictionary) -> bool: return not bool(e["visible"]))
-	assert_eq(hidden.size(), 1)
+	assert_eq(hidden.size(), 2)
 	assert_false((hidden[0] as Dictionary).has("total"), "and its total")
 	assert_eq(DiceRollLog.headline(hidden[0]), "DM rolled behind the screen")
 	assert_eq(rl.filtered("p1").size(), 1)
-	assert_eq(rl.filtered().size(), 3)
+	assert_eq(rl.filtered().size(), 4)
 	assert_eq(rl.people().size(), 3)
 	var open: Dictionary = rl.filtered("p1")[0]
 	assert_eq(DiceRollLog.receipt_check(open)["state"], "verified", "an open roll's receipt checks out")
@@ -187,7 +197,7 @@ func test_roll_log_leaks_nothing_and_filters_by_player() -> void:
 	for e: Dictionary in rl.entries:
 		view.roll_log.add(e)
 	view.refresh()
-	assert_eq(view.card_texts().size(), 3)
+	assert_eq(view.card_texts().size(), 4)
 	view.select_person("p2")
 	assert_eq(view.card_texts().size(), 1)
 	assert_true(view.card_texts()[0].begins_with("Bram · Arcana"))

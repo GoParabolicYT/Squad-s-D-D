@@ -1,0 +1,153 @@
+{
+  "events": [
+    {
+      "db": -9.3,
+      "metres_from_camera": 6.3,
+      "player": "Radio",
+      "sound": "music_menu.ogg",
+      "t": 0.5
+    },
+    {
+      "db": -3.0,
+      "metres_from_camera": 6.91,
+      "player": "Fire",
+      "sound": "amb_campfire.ogg",
+      "t": 0.5
+    },
+    {
+      "db": -5.0,
+      "metres_from_camera": 11.4,
+      "player": "Crickets",
+      "sound": "amb_forest_night.ogg",
+      "t": 0.5
+    },
+    {
+      "db": -20.0,
+      "metres_from_camera": 14.34,
+      "player": "Wind",
+      "sound": "amb_mountain_wind.ogg",
+      "t": 0.5
+    },
+    {
+      "db": -17.9,
+      "metres_from_camera": 3.98,
+      "player": "AccentTable",
+      "sound": "table_page_turn_01.ogg",
+      "t": 6.0
+    },
+    {
+      "db": -9.1,
+      "metres_from_camera": 38.79,
+      "player": "Owl",
+      "sound": "AudioStreamWAV (made in code, 2.8 s)",
+      "t": 9.0
+    },
+    {
+      "db": -20.3,
+      "metres_from_camera": 3.98,
+      "player": "AccentTable",
+      "sound": "AudioStreamWAV (made in code, 0.6 s)",
+      "t": 19.5
+    },
+    {
+      "db": -9.1,
+      "metres_from_camera": 38.79,
+      "player": "Owl",
+      "sound": "AudioStreamWAV (made in code, 2.9 s)",
+      "t": 28.0
+    },
+    {
+      "db": -9.8,
+      "metres_from_camera": 6.9,
+      "player": "AccentHearth",
+      "sound": "AudioStreamWAV (made in code, 1.4 s)",
+      "t": 35.0
+    },
+    {
+      "db": -18.2,
+      "metres_from_camera": 6.6,
+      "player": "AccentRoom",
+      "sound": "AudioStreamWAV (made in code, 0.7 s)",
+      "t": 47.0
+    },
+    {
+      "db": -20.9,
+      "metres_from_camera": 3.98,
+      "player": "AccentTable",
+      "sound": "dice_settle_01.ogg",
+      "t": 54.5
+    },
+    {
+      "db": -10.7,
+      "metres_from_camera": 38.78,
+      "player": "Owl",
+      "sound": "AudioStreamWAV (made in code, 2.8 s)",
+      "t": 55.0
+    }
+  ],
+  "master_peak_db_per_second": [
+    -36.7,
+    -31.5,
+    -30.7,
+    -31.7,
+    -29.2,
+    -29.4,
+    -30.1,
+    -31.6,
+    -33.2,
+    -30.7,
+    -29.4,
+    -29.1,
+    -33.9,
+    -25.6,
+    -27.6,
+    -27.8,
+    -25.8,
+    -24.7,
+    -24.5,
+    -24.9,
+    -25.7,
+    -27.2,
+    -27.2,
+    -25.1,
+    -26.2,
+    -26.8,
+    -24.5,
+    -25.5,
+    -26.1,
+    -24.3,
+    -25.0,
+    -25.8,
+    -26.9,
+    -25.0,
+    -26.7,
+    -23.2,
+    -24.6,
+    -27.3,
+    -26.9,
+    -25.0,
+    -26.7,
+    -27.7,
+    -25.2,
+    -24.5,
+    -25.2,
+    -24.0,
+    -27.2,
+    -28.8,
+    -26.5,
+    -25.6,
+    -26.0,
+    -25.9,
+    -24.2,
+    -27.1,
+    -28.2,
+    -26.8,
+    -23.5,
+    -22.8,
+    -23.8,
+    -24.3
+  ],
+  "music_track": "music.menu",
+  "radio_follows_director": true,
+  "seconds": 60.0
+}

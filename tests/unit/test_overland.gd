@@ -60,6 +60,16 @@ func pump(rounds: int = 8) -> void:
 	for i: int in rounds:
 		for end in _ends:
 			end.poll()
+		if host != null:
+			host.tick()  # T1: a player's fresh snapshot goes out from tick(), at most one per RESYNC_EVERY_MS
+	var until := Time.get_ticks_msec() + HostSession.RESYNC_EVERY_MS * 16
+	while host != null and not host._resync_due.is_empty() and Time.get_ticks_msec() < until:
+		OS.delay_msec(10)
+		host.tick()
+		for end in _ends:
+			end.poll()
+	for end in _ends:
+		end.poll()
 
 
 func local() -> StateStore:

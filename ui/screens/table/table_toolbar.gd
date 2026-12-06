@@ -13,7 +13,7 @@ signal tool_picked(tool: StringName)
 const TOOL_INFO := {
 	&"select": {"text": "Select", "glyph": "◇", "tip": "Select and drag tokens. Shift+click adds, drag on empty floor for a box.  [1]"},
 	&"move": {"text": "Move", "glyph": "➜", "tip": "Select your token, click squares to lay a path, then Enter or right-click to go.  [2]"},
-	&"ruler": {"text": "Ruler", "glyph": "⟷", "tip": "Measure: click to add points, Esc to clear.  [3]"},
+	&"ruler": {"text": "Ruler", "glyph": "⟷", "tip": "Measure: drag from one square to another; Space starts a new leg, Esc clears.  [3]"},
 	&"template": {"text": "Area", "glyph": "◎", "tip": "Spell areas: click the origin, then aim. Tokens inside light up.  [4]"},
 	&"ping": {"text": "Ping", "glyph": "✦", "tip": "Ping a spot for everyone (Alt+click works with any tool).  [5]"},
 	&"draw": {"text": "Draw", "glyph": "✎", "tip": "Draw on the table. Strokes fade unless 'Keep' is on.  [6]"},
@@ -75,7 +75,7 @@ func _init() -> void:
 	_photo = _toggle("◐ Photo", "Photo mode: low angle, depth of field, no tool marks.  [P]", _on_photo)
 	_look = Button.new()
 	_look.text = "☉ Look here"
-	_look.tooltip_text = "DM: glide every player's camera to what you're looking at (players can turn this off)."
+	_look.tooltip_text = "DM: glide every player's camera to what you're looking at."
 	_look.theme_type_variation = &"FlatButton"
 	_look.custom_minimum_size = Vector2(0, UiTokens.TARGET_MIN)
 	_look.focus_mode = Control.FOCUS_NONE

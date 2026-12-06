@@ -22,6 +22,7 @@ var monster_list: ItemList
 var count_field: NumberField
 var grouped_check: CheckBox
 var hidden_check: CheckBox
+var asleep_check: CheckBox
 var lair_check: CheckBox
 var pending_box: VBoxContainer
 var start_button: Button
@@ -76,6 +77,10 @@ func _build() -> void:
 			"The hidden monsters roll Stealth; a hero whose passive Perception is below the lowest roll is surprised.")
 		roll.name = "RollSurprise"
 		left.add_child(roll)
+		var sneak := CombatUi.button("The heroes sneak up: Stealth vs the sentries", &"FlatButton", _roll_sneak,
+			"The ticked heroes roll Stealth against each ticked monster token's passive Perception, in the map's light (darkvision counts). A sentry at least half of them beat doesn't notice them and is surprised.")
+		sneak.name = "SneakCheck"
+		left.add_child(sneak)
 		surprise_note = CombatUi.label("", &"Caption", true)
 		left.add_child(surprise_note)
 	_fill_party()
@@ -111,14 +116,19 @@ func _build() -> void:
 	hidden_check = CheckBox.new()
 	hidden_check.text = "Hidden from players"
 	hidden_check.tooltip_text = "Players don't see them in the order (or their tokens) until you reveal them."
-	opts.add_child(hidden_check)
+	asleep_check = CheckBox.new()
+	asleep_check.text = "Asleep"
+	asleep_check.tooltip_text = "They start unconscious. Damage wakes one; Raise the alarm (on any of them) wakes the group and brings its hidden ones in."
+	# The flags wrap on a narrow window (1366 x 768 and the compact Add panel).
+	var flags := HFlowContainer.new()
+	flags.add_theme_constant_override("h_separation", UiTokens.SPACE_3)
+	mid.add_child(flags)
+	flags.add_child(hidden_check)
+	flags.add_child(asleep_check)
 	if compact:
 		opts.remove_child(grouped_check)
-		opts.remove_child(hidden_check)
-		var opts2 := CombatUi.row(UiTokens.SPACE_3)
-		mid.add_child(opts2)
-		opts2.add_child(grouped_check)
-		opts2.add_child(hidden_check)
+		flags.add_child(grouped_check)
+		flags.move_child(grouped_check, 0)
 		monster_list.custom_minimum_size.y = 150
 	place_check = CheckBox.new()
 	place_check.text = "Put their tokens on the map"
@@ -242,7 +252,8 @@ func _add_pending() -> void:
 	if sel.is_empty():
 		return
 	var mid := String(monster_list.get_item_metadata(sel[0]))
-	pending.append({"monster": mid, "count": count_field.value, "grouped": grouped_check.button_pressed, "hidden": hidden_check.button_pressed})
+	pending.append({"monster": mid, "count": count_field.value, "grouped": grouped_check.button_pressed, "hidden": hidden_check.button_pressed,
+		"asleep": asleep_check.button_pressed})
 	_refresh_pending()
 
 
@@ -269,6 +280,8 @@ func _refresh_pending() -> void:
 			what += " (one initiative)" if bool(p["grouped"]) else " (each rolls)"
 		if bool(p["hidden"]):
 			what += " · hidden"
+		if bool(p.get("asleep", false)):
+			what += " · asleep"
 		var l := CombatUi.label("☠  " + what)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(l)
@@ -349,7 +362,7 @@ func specs() -> Array:
 	for cb: Node in token_box.get_children():
 		if cb is CheckBox and (cb as CheckBox).button_pressed:
 			var spec := CombatRunner.token_spec(state, map_id, String(cb.get_meta("token")))
-			if monsters_too and str(spec.get("character", "")).is_empty():
+			if (monsters_too or sneak_unaware.has(String(cb.get_meta("token")))) and str(spec.get("character", "")).is_empty():
 				spec["surprised"] = true
 			out.append(spec)
 	if lair_check != null and lair_check.button_pressed:
@@ -359,6 +372,9 @@ func specs() -> Array:
 	var k := 0
 	for p: Dictionary in pending:
 		var group := CombatRunner.monster_specs(String(p["monster"]), int(p["count"]), bool(p["grouped"]), seen, bool(p["hidden"]))
+		if bool(p.get("asleep", false)):
+			for g: Variant in group:
+				(g as Dictionary)["asleep"] = true
 		if monsters_too:
 			for g: Variant in group:
 				(g as Dictionary)["surprised"] = true
@@ -413,6 +429,35 @@ func _roll_surprise() -> void:
 		if sb is CheckBox:
 			(sb as CheckBox).button_pressed = hit.has(String(sb.get_meta("character")))
 	surprise_note.text = String(res["text"]) + (" Surprised: %d." % hit.size() if not hit.is_empty() else " Nobody is surprised.")
+
+
+## The sentries the heroes sneaked past (D3-SYS-03): their tokens join the fight surprised.
+var sneak_unaware: Array[String] = []
+
+
+## The ticked heroes roll Stealth against each ticked monster token on the board (CombatRunner.sentry_check).
+func _roll_sneak() -> void:
+	var state := link.store.state
+	var map_id := link.board_map()
+	var heroes: Array = []
+	for cb: Node in party_box.get_children():
+		if cb is CheckBox and (cb as CheckBox).button_pressed:
+			heroes.append(String(cb.get_meta("character")))
+	var sentries: Array = []
+	for cb: Node in token_box.get_children():
+		if cb is CheckBox and (cb as CheckBox).button_pressed:
+			var tok := TableData.token(state, map_id, String(cb.get_meta("token")))
+			if CombatRunner.character_of_token(state, tok).is_empty():
+				sentries.append(String(cb.get_meta("token")))
+	if heroes.is_empty() or sentries.is_empty():
+		surprise_note.text = "Tick the heroes who sneak, and the monsters' tokens on the map they sneak past."
+		return
+	var r := link.check(link.runner.sentry_check(heroes, map_id, sentries))
+	if not r.ok:
+		return
+	var res: Dictionary = r.value
+	sneak_unaware.assign(res["unaware"])
+	surprise_note.text = String(res["text"]) + (" Surprised: %d of %d." % [sneak_unaware.size(), sentries.size()] if not sneak_unaware.is_empty() else " Every sentry notices them.")
 
 
 ## The state with the tokens already planned in `planned` on the map (so the next group doesn't land on them).

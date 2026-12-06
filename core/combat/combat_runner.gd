@@ -1008,8 +1008,9 @@ func rider(prompt_id: String) -> Result:
 
 
 ## Grapple or shove (kind: grapple, shove_prone, shove_away): the attacker's Athletics against the target's
-## better of Athletics and Acrobatics, both rolled through the dice host.
-func contest(attacker_id: String, target_id: String, kind: String) -> Result:
+## better of Athletics and Acrobatics, both rolled through the dice host. `opts`: the DM's call on the
+## attacker's check ({"advantage": [why]} or {"disadvantage": [why]}, as for attacks).
+func contest(attacker_id: String, target_id: String, kind: String, opts: Dictionary = {}) -> Result:
 	var state := _state()
 	var a := CombatState.combatant(state, attacker_id)
 	var t := CombatState.combatant(state, target_id)
@@ -1019,7 +1020,7 @@ func contest(attacker_id: String, target_id: String, kind: String) -> Result:
 	var acr := CombatState.skill_bonus(state, t, "acrobatics")
 	var skill := "acrobatics" if acr.total() > ath.total() else "athletics"
 	var mine := CombatState.skill_bonus(state, a, "athletics")
-	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""), "athletics")
+	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""), "athletics", opts)
 	if not ra.ok:
 		return ra
 	var rd := _check_roll(state, t, acr if skill == "acrobatics" else ath, "%s: %s" % [t.get("name", ""), skill.capitalize()], skill)
@@ -1029,12 +1030,54 @@ func contest(attacker_id: String, target_id: String, kind: String) -> Result:
 		"defend_roll": (rd.value as RollResult).to_dict(), "defend_skill": skill})
 
 
+## Escaping a grapple (D2-SYS-58), the grappled creature's action: its better of Athletics and Acrobatics
+## against the grappler's Athletics, or against the escape DC a monster's grab gave (the fight keeps who holds
+## whom in "grappled_by"). `grappler_id` names the grappler when the fight doesn't know it; `opts`: the DM's call
+## on the escape check, as for contest().
+func escape(escaper_id: String, grappler_id: String = "", opts: Dictionary = {}) -> Result:
+	var state := _state()
+	var e := CombatState.combatant(state, escaper_id)
+	if e.is_empty():
+		return Result.fail(&"no_combatant", "Pick who escapes.")
+	if not CombatState.has_condition(state, e, "grappled"):
+		return Result.fail(&"not_grappled", "%s isn't grappled." % e.get("name", ""))
+	var by: Dictionary = e["grappled_by"] if e.get("grappled_by") is Dictionary else {}
+	var gid := grappler_id if not grappler_id.is_empty() else String(by.get("id", ""))
+	var dc := int(by.get("dc", 0)) if gid == String(by.get("id", "")) else 0
+	var g := CombatState.combatant(state, gid)
+	if dc <= 0 and g.is_empty():
+		return Result.fail(&"no_grappler", "Who holds %s? Tick the grappler, then Escape again." % e.get("name", ""))
+	var ath := CombatState.skill_bonus(state, e, "athletics")
+	var acr := CombatState.skill_bonus(state, e, "acrobatics")
+	var skill := "acrobatics" if acr.total() > ath.total() else "athletics"
+	var re := _check_roll(state, e, acr if skill == "acrobatics" else ath, "%s: %s (escape)" % [e.get("name", ""), skill.capitalize()], skill, opts)
+	if not re.ok:
+		return re
+	var p := {"attacker": escaper_id, "target": gid, "kind": "escape", "skill": skill, "roll": (re.value as RollResult).to_dict()}
+	if dc > 0:
+		p["dc"] = dc
+	else:
+		var rg := _check_roll(state, g, CombatState.skill_bonus(state, g, "athletics"), "%s: Athletics (holding on)" % g.get("name", ""), "athletics")
+		if not rg.ok:
+			return rg
+		p["defend_roll"] = (rg.value as RollResult).to_dict()
+	return _send(CombatModule.CONTEST, p)
+
+
+## Redirect Attack (a goblin boss, D2-SYS-80), before an attack on `target_id` is rolled: it swaps places with
+## `ally_id` (an ally of its kind within 5 feet, CombatFeatures.redirect_allies) as its reaction, and the ally
+## becomes the target. Plan the attack against the ally afterwards.
+func redirect(target_id: String, ally_id: String) -> Result:
+	return _send(CombatModule.FEATURE, {"actor": target_id, "target": ally_id, "kind": "redirect"})
+
+
 const SKILL_ABILITY := {"athletics": "str", "acrobatics": "dex", "stealth": "dex", "perception": "wis"}
 
 
 ## A check through the dice host; a hero's sheet adds its advantage or disadvantage on that skill (Rage on
-## Athletics, exhaustion, armour on Stealth) from the derived rolls["skill.<id>"].
-func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String, skill: String = "") -> Result:
+## Athletics, exhaustion, armour on Stealth) from the derived rolls["skill.<id>"]. `mode`: reasons the caller
+## adds ({"advantage": [why], "disadvantage": [why]}: the DM's call).
+func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String, skill: String = "", mode: Dictionary = {}) -> Result:
 	var req := RollRequest.new(&"check", label, "1d20")
 	for p: Dictionary in b.parts:
 		req.add_modifier(String(p["label"]), int(p["value"]))
@@ -1044,7 +1087,9 @@ func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String, 
 			RulesAdapter.apply_roll_mode(req, (rolls as Dictionary).get("skill." + skill))
 	elif SKILL_ABILITY.has(skill):
 		# A monster's conditions on its ability checks (poisoned, frightened: disadvantage; the sheet does this for heroes).
-		var mode := Conditions.roll(CombatState.effects(state, c), "check." + String(SKILL_ABILITY[skill]))
+		var own := Conditions.roll(CombatState.effects(state, c), "check." + String(SKILL_ABILITY[skill]))
+		RulesAdapter.apply_roll_mode(req, own)
+	if not mode.is_empty():
 		RulesAdapter.apply_roll_mode(req, mode)
 	var hidden := String(c.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
 	return dice.roll(req, hidden)
@@ -1092,6 +1137,102 @@ func surprise_check(hiders: Array, observers: Array) -> Result:
 			out.append(String(chr))
 	var text := "Stealth: %s. Passive Perception: %s." % [", ".join(bits), ", ".join(seen)]
 	return Result.success({"surprised": out, "lowest": lowest if not hiders.is_empty() else 0, "text": text})
+
+
+## Sneaking past sentries (D3-SYS-03): every hero in `hiders` (character ids) rolls Stealth once (the sheet's
+## disadvantage from armour counts); each sentry (a token on `map_id`) compares them with its passive Perception,
+## where each hero stands: dim light or light cover (lightly obscured) takes 5 off, darkness or heavy cover
+## (heavily obscured) means it can't see them at all; darkvision lifts darkness to dim and dim to bright within
+## its range. A sentry is fooled when at least half the heroes beat it (a group check). Value:
+## {"unaware": [sentry token ids], "rows": [{"token", "name", "passive", "beaten", "fooled", "notes"}], "text"}.
+func sentry_check(hiders: Array, map_id: String, sentries: Array) -> Result:
+	var state := _state()
+	var map := TableData.map_of(state, map_id)
+	if hiders.is_empty() or sentries.is_empty():
+		return Result.fail(&"nobody", "Tick the heroes who sneak and the sentries they sneak past.")
+	var lights := VisionQuery.light_sources(map)
+	var rolls: Array[Dictionary] = []  # {name, total, at (Vector2 or null), tok}
+	var bits: Array[String] = []
+	for hv: Variant in hiders:
+		var cid := String(hv)
+		var c := {"character": cid}
+		var nm := CharacterOps.name_of(CharacterModule.record(state, cid))
+		var r := _check_roll(state, c, CombatState.skill_bonus(state, c, "stealth"), "%s: Stealth" % nm, "stealth")
+		if not r.ok:
+			return r
+		var total := (r.value as RollResult).total
+		var tok := _hero_token(state, map, cid)
+		rolls.append({"name": nm, "total": total, "tok": tok})
+		bits.append("%s %d" % [nm, total])
+	var rows: Array[Dictionary] = []
+	var unaware: Array[String] = []
+	var lines: Array[String] = []
+	for sv: Variant in sentries:
+		var stok := TableData.token(state, map_id, String(sv))
+		if stok.is_empty():
+			continue
+		var stat := _sentry_stat(state, map_id, stok)
+		var senses: Dictionary = stat.get("senses", {}) if stat.get("senses") is Dictionary else {}
+		var passive := int(senses.get("passive_perception", 10))
+		var dv := maxf(float(VisionQuery.senses(map, stok)["darkvision"]), VisionQuery.cells(map, float(senses.get("darkvision", 0))))
+		var spos := _cell(stok)
+		var beaten := 0
+		var notes: Array[String] = []
+		for hr: Dictionary in rolls:
+			var htok: Dictionary = hr["tok"]
+			var hpos := _cell(htok) if not htok.is_empty() else spos
+			var level := VisionQuery.illumination(map, hpos, lights)
+			if dv > 0.0 and spos.distance_to(hpos) <= dv:
+				level = mini(level + 1, VisionQuery.LEVEL_BRIGHT)
+			var obscure := 2 - level  # bright 0, dim 1 (lightly), dark 2 (heavily)
+			if not htok.is_empty():
+				obscure = maxi(obscure, int(VisionQuery.obscured(map, htok).get("level", 0)))
+			var need := passive - (5 if obscure == 1 else 0)
+			if obscure >= 2 or int(hr["total"]) > need:
+				beaten += 1
+			if obscure >= 2:
+				notes.append("%s unseen (dark or heavy cover)" % hr["name"])
+			elif obscure == 1:
+				notes.append("%s lightly obscured (-5)" % hr["name"])
+		var fooled := beaten * 2 >= rolls.size()
+		var nm := String(stok.get("name", "Sentry"))
+		rows.append({"token": String(sv), "name": nm, "passive": passive, "beaten": beaten, "fooled": fooled, "notes": notes})
+		if fooled:
+			unaware.append(String(sv))
+		lines.append("%s (passive %d%s): %s" % [nm, passive, ("; " + ", ".join(notes)) if not notes.is_empty() else "",
+			"doesn't notice them" if fooled else "notices them"])
+	var text := "Stealth: %s. %s." % [", ".join(bits), ". ".join(lines)]
+	return Result.success({"unaware": unaware, "rows": rows, "text": text})
+
+
+## The hero's token on this map ({} when it has none there).
+static func _hero_token(state: Dictionary, map: Dictionary, character_id: String) -> Dictionary:
+	var toks: Variant = map.get("tokens", {})
+	if not (toks is Dictionary):
+		return {}
+	var ids: Array = (toks as Dictionary).keys()
+	ids.sort()
+	for k: Variant in ids:
+		var t: Variant = (toks as Dictionary)[k]
+		if t is Dictionary and character_of_token(state, t as Dictionary) == character_id:
+			return t
+	return {}
+
+
+## A sentry token's stat block: its combatant's if it's in the fight, else the monster its name suggests.
+static func _sentry_stat(state: Dictionary, map_id: String, tok: Dictionary) -> Dictionary:
+	var c := CombatState.by_token(state, map_id, String(tok.get("id", "")))
+	if c.get("stat") is Dictionary:
+		return c["stat"]
+	var mid := guess_monster(String(tok.get("name", "")))
+	return MonsterStats.entry(mid) if not mid.is_empty() else {}
+
+
+static func _cell(tok: Dictionary) -> Vector2:
+	var at: Variant = tok.get("at", [0, 0])
+	if at is Array and (at as Array).size() >= 2:
+		return Vector2(float((at as Array)[0]), float((at as Array)[1]))
+	return Vector2.ZERO
 
 
 ## A character's passive Perception (10 + Perception, with the sheet's own modifiers).

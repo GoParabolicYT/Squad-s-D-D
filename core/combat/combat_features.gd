@@ -301,3 +301,39 @@ static func parry_bonus(c: Dictionary) -> int:
 ## Whether Parry turns this hit into a miss: a melee hit, not a critical, that the bonus lifts the AC over.
 static func parry_turns(total: int, ac: int, bonus: int, crit: bool, melee: bool) -> bool:
 	return bonus > 0 and melee and not crit and total >= ac and total < ac + bonus
+
+
+## Redirect Attack (a goblin boss): when it is targeted, it can use its reaction to swap places with an ally of
+## its kind (same subtype, or the same monster) within 5 feet, who becomes the target. The allies it could pick;
+## [] when it has no such reaction, no reaction left, or nobody close.
+static func redirect_allies(state: Dictionary, t: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var eco: Variant = t.get("economy")
+	if not (eco is Dictionary) or int((eco as Dictionary).get("reaction", 0)) <= 0 or bool(t.get("surprised", false)):
+		return out
+	var st: Dictionary = t.get("stat", {}) if t.get("stat") is Dictionary else {}
+	var has := false
+	for rv: Variant in (st.get("reactions", []) if st.get("reactions") is Array else []):
+		if rv is Dictionary and String((rv as Dictionary).get("name", "")).to_lower() == "redirect attack":
+			has = true
+	if not has or CombatState.token_of(state, t).is_empty() or Conditions.incapacitated(CombatState.effects(state, t)):
+		return out
+	var kind := _kind_of(t)
+	if kind.is_empty():
+		return out
+	for v: Variant in CombatState.combatants(state).values():
+		var o: Dictionary = v
+		if String(o.get("id", "")) == String(t.get("id", "")) or String(o.get("kind", "")) == "pc" or CombatState.is_defeated(state, o):
+			continue
+		if _kind_of(o) != kind or CombatState.token_of(state, o).is_empty() or Conditions.incapacitated(CombatState.effects(state, o)):
+			continue
+		if CombatRunner._within_5ft(state, o, t, false):
+			out.append(o)
+	return out
+
+
+## What "its kind" means for Redirect Attack: the stat block's subtype (goblinoid), else its monster id.
+static func _kind_of(c: Dictionary) -> String:
+	var st: Dictionary = c.get("stat", {}) if c.get("stat") is Dictionary else {}
+	var sub := String(st.get("subtype", ""))
+	return sub if not sub.is_empty() else String(st.get("id", c.get("monster", "")))

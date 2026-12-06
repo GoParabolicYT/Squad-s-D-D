@@ -315,7 +315,8 @@ func _herbs() -> void:
 	var under := CabinRoom.TIE_Y - 0.1
 	var twine := kit.plain(Color(0.6, 0.5, 0.34), 0.9)
 	var colours: Array[Color] = [Color(0.3, 0.33, 0.16), Color(0.42, 0.3, 0.14), Color(0.38, 0.36, 0.22), Color(0.45, 0.2, 0.12), Color(0.33, 0.3, 0.2)]
-	var xs: Array[float] = [-1.22, -1.02, -0.86, 2.28, 2.46]
+	# (Over the shelves and by the hearth, not across the window: against the bright glass they read as black pods.)
+	var xs: Array[float] = [-2.5, -2.3, -2.12, 2.28, 2.46]
 	for i in range(xs.size()):
 		var bundle := Node3D.new()
 		bundle.name = "Herbs"

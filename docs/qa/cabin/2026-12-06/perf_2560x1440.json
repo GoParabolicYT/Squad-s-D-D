@@ -1,0 +1,22 @@
+[
+  {
+    "adapter": "NVIDIA GeForce RTX 4070",
+    "fsr2_quality": false,
+    "load_ms": 11533.0,
+    "room_fps": 64.5,
+    "room_frame_ms": 15.5,
+    "room_gpu_ms": 14.06,
+    "room_render_cpu_ms": 3.15,
+    "room_worst_frame_ms": 28.88,
+    "size": "2560x1440",
+    "table_fps": 45.9,
+    "table_frame_ms": 21.77,
+    "table_gpu_ms": 20.51,
+    "table_render_cpu_ms": 2.37,
+    "table_worst_frame_ms": 45.02,
+    "texture_mem_mb": 3317.0,
+    "tier": "high",
+    "video_mem_mb": 4472.0,
+    "worst_load_frame_ms": 5096.0
+  }
+]

@@ -453,24 +453,26 @@
     "change location",
     "send heroes"
    ],
-   "summary": "One-click \"Send heroes…\" and \"Bring everyone here\" are on the way. For now: doors, the map list, or drag minis on the same map.",
+   "summary": "In the Table panel press \"Send heroes…\": pick who (or Everyone), where (a map or the world map) and the spot, then Send.",
    "steps": [
-    "Heroes change places through doors and stairs (\"Go through\"); you can always pass locked ones.",
-    "The map list in the Table panel shows everyone another map, but the minis stay where they were.",
-    "On the same map, drag any token anywhere: the DM's moves are never limited.",
-    "On the world map, \"Put the party at the ruler's end\" moves the banner at once.",
-    "The \"Teleport\" world power is only a flash of light; it doesn't move anyone."
+    "In the DM's Table panel, press \"Send heroes…\" (F2 ▸ Places and doors finds it too).",
+    "Under Who, tick \"Everyone\" or the heroes who go.",
+    "Under Where, pick the map (or the world map), then the spot: any door into it, or a particular door or stair.",
+    "Press \"Send\". Anyone changing place sees the loading screen; Undo brings them back.",
+    "With a door or stair picked on the board, F2 ▸ \"Bring everyone through this door\" gathers every hero there."
    ],
-   "where": "Game table ▸ Table panel",
-   "status": "coming",
+   "where": "Game table ▸ Table panel ▸ Send heroes…",
+   "status": "ready",
    "see_also": [
     "world.bring_everyone",
     "world.send_heroes",
     "world.go_through",
     "table.switch_map",
     "world.move_party_instantly",
-    "world.put_heroes_on_map"
-   ]
+    "world.put_heroes_on_map",
+    "world.teleport_to_spot"
+   ],
+   "tip": "On the same map you can still just drag the minis: the DM's moves are never limited."
   },
   {
    "id": "world.move_one_player",
@@ -485,20 +487,22 @@
     "separate player",
     "move a player"
    ],
-   "summary": "A split party already works: each hero's player sees the place their hero is in. Moving one hero straight to another map is coming.",
+   "summary": "Click the hero's token and press \"Send <name> to…\" in the Table panel: only that hero goes, and their player follows.",
    "steps": [
-    "Let the hero walk through a door or stairs: only they go, and their player follows them.",
-    "Other players stay with their own heroes when no one's turn is running.",
-    "\"See as\" in the Table panel previews what that player sees.",
-    "Sending a hero there directly, without a door, isn't in the menus yet."
+    "Click the hero's token on the board: the Table panel shows \"Send <name> to…\".",
+    "Press it, pick where (a map, a door or stair there, or the world map), then press \"Send\".",
+    "Their player follows their hero there; the others stay with their own heroes.",
+    "\"See as\" in the Table panel previews what that player sees."
    ],
-   "where": "Game table",
-   "status": "coming",
+   "where": "Game table ▸ Table panel",
+   "status": "ready",
    "see_also": [
     "world.send_heroes",
     "world.players_different_places",
-    "world.teleport_party"
-   ]
+    "world.teleport_party",
+    "world.send_selected_to_spot"
+   ],
+   "tip": "Several at once: select their tokens, then F2 ▸ Places and doors ▸ \"Put one hero on another map\"."
   },
   {
    "id": "world.put_heroes_on_map",
@@ -1228,7 +1232,7 @@
   },
   {
    "id": "world.day_night_cycle",
-   "title": "Have day and night change by themselves on battle maps",
+   "title": "Have day and night change by themselves",
    "roles": "dm",
    "category": "Sky and weather",
    "keywords": [
@@ -1239,18 +1243,19 @@
     "cycle",
     "auto night"
    ],
-   "summary": "Battle maps don't follow the clock yet: the DM sets each map's time of day by hand. The world map already follows the calendar.",
+   "summary": "World powers ▸ Sky ▸ \"Time passes\": pick how fast the hours go by while you play, on every map with a sky.",
    "steps": [
-    "Set a map's look in the Table panel under \"Light and time of day\" when time moves on.",
-    "Remember to switch Bright, Dim or Dark too, so sight matches the hour.",
-    "On the world map, day and night already follow the calendar clock."
+    "At the table, open \"✦  World powers\" ▸ \"Sky\".",
+    "Under \"Time passes\", pick a speed, from \"Slowly: 1 minute a minute\" to \"An hour a minute\".",
+    "\"Time stands still\" stops it again. Moving the calendar on moves the sky too."
    ],
-   "where": "Game table ▸ Table panel ▸ Light and time of day",
-   "status": "coming",
+   "where": "Game table ▸ World powers ▸ Sky ▸ Time passes",
+   "status": "ready",
    "see_also": [
     "world.find_time_of_day",
     "world.world_map_sky"
-   ]
+   ],
+   "tip": "\"Back to the story\" returns to the time and weather the story gives this place."
   },
   {
    "id": "world.weather_cycle",
@@ -1264,17 +1269,20 @@
     "automatic weather",
     "seasons"
    ],
-   "summary": "Weather that shifts on its own isn't built yet; set it by hand on the World powers Sky tab when you want a change.",
+   "summary": "World powers ▸ Sky: set the weather, pick a \"Pattern\" and how long a cycle takes, then press \"Change the weather\".",
    "steps": [
-    "Open \"✦  World powers\" ▸ \"Sky\".",
-    "Pick the new weather and click \"Change the weather\" when the story calls for it.",
-    "\"Clear weather, tint and darkness\" goes back to the map's own sky."
+    "At the table, open \"✦  World powers\" ▸ \"Sky\".",
+    "Pick the starting weather, its Strength and Wind.",
+    "Under \"Pattern\", pick how it changes: \"Showers come and go\", \"A storm builds\", \"It clears up\" or \"Fog rolls in and out\".",
+    "Set \"Over (min)\": how many real minutes one cycle takes.",
+    "Press \"Change the weather\". Everyone sees it; Undo puts it back."
    ],
-   "where": "Game table ▸ World powers ▸ Sky",
-   "status": "coming",
+   "where": "Game table ▸ World powers ▸ Sky ▸ Pattern",
+   "status": "ready",
    "see_also": [
     "world.change_weather"
-   ]
+   ],
+   "tip": "\"Steady (as it is now)\" stops the changes."
   },
   {
    "id": "world.open_powers",
@@ -1619,6 +1627,90 @@
     "world.send_heroes",
     "world.teleport_party",
     "world.players_different_places"
+   ]
+  },
+  {
+   "id": "world.teleport_to_spot",
+   "title": "Teleport the party to a spot (click it)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "teleport to spot",
+    "teleport here",
+    "click where party goes",
+    "move party here",
+    "warp party",
+    "drop the party",
+    "to a spot"
+   ],
+   "summary": "In the action tree (F2) ▸ Places and doors, pick the party's \"to a spot\" teleport, then click the board: everyone appears there.",
+   "steps": [
+    "Show the map they should go to (the map list in the Table panel).",
+    "Press F2 ▸ Places and doors and pick the party's \"to a spot\" teleport.",
+    "Click the spot on the board: \"The party is here.\" Anyone changing place sees the loading screen.",
+    "Undo brings them back."
+   ],
+   "where": "Game table ▸ F2 (actions) ▸ Places and doors",
+   "tip": "To choose a door or stair on another map instead of a spot, use \"Send heroes…\" in the Table panel.",
+   "status": "ready",
+   "see_also": [
+    "world.teleport_party",
+    "world.send_selected_to_spot",
+    "world.focus_everyone"
+   ]
+  },
+  {
+   "id": "world.send_selected_to_spot",
+   "title": "Send chosen heroes to a spot (click it)",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "send heroes to spot",
+    "teleport selected",
+    "move these heroes",
+    "split party here",
+    "to a spot"
+   ],
+   "summary": "Select the heroes' tokens, pick their \"to a spot\" row in the action tree (F2), then click where they go.",
+   "steps": [
+    "Select the heroes' tokens: click one, or drag a box round several.",
+    "To send them to another place, switch the shown map first.",
+    "Press F2 ▸ Places and doors and pick the chosen heroes' \"to a spot\" row.",
+    "Click where they go: \"Sent.\" Their players follow them; Undo brings them back."
+   ],
+   "where": "Game table ▸ F2 (actions) ▸ Places and doors",
+   "status": "ready",
+   "see_also": [
+    "world.move_one_player",
+    "world.teleport_to_spot",
+    "world.players_different_places"
+   ]
+  },
+  {
+   "id": "world.focus_everyone",
+   "title": "Make every screen look at one spot",
+   "roles": "dm",
+   "category": "Interiors and doors",
+   "keywords": [
+    "focus",
+    "focus everyone",
+    "look here",
+    "everyone look",
+    "point everyone",
+    "camera",
+    "release focus",
+    "unfocus"
+   ],
+   "summary": "F2 ▸ Places and doors ▸ \"Focus everyone here\", then click: every screen looks there until you release it.",
+   "steps": [
+    "Press F2 ▸ Places and doors ▸ \"Focus everyone here\".",
+    "Click the spot: every player's view moves there and stays.",
+    "\"Release the focus\" (same place) lets everyone's view follow the turn again."
+   ],
+   "where": "Game table ▸ F2 (actions) ▸ Places and doors",
+   "status": "ready",
+   "see_also": [
+    "world.teleport_to_spot"
    ]
   }
  ]

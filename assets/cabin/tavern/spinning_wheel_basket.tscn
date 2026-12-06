@@ -49,11 +49,11 @@ metadata/support = "down"
 transform = Transform3D(0.736122, 0, 0.425, 0, 0.85, 0, -0.425, 0, 0.736122, 0, 0, 0)
 
 [node name="Wool0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.115, 0.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.07, 0.12)
 mesh = SubResource("sphe_2")
 metadata/support = "down"
 
 [node name="Wool1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.115, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.07, 0.15)
 mesh = SubResource("sphe_3")
 metadata/support = "down"

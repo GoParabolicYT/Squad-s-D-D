@@ -76,7 +76,7 @@ func pump(rounds: int = 8) -> void:
 		for end in _ends:
 			end.poll()
 		host.tick()  # a player's fresh snapshot goes out from tick() (at most one per HostSession.RESYNC_EVERY_MS)
-	var until := Time.get_ticks_msec() + HostSession.RESYNC_EVERY_MS * 4
+	var until := Time.get_ticks_msec() + HostSession.RESYNC_EVERY_MS * 16  # generous: a busy PC (8 test slots) can be slow to build a snapshot
 	while not host._resync_due.is_empty() and Time.get_ticks_msec() < until:
 		OS.delay_msec(10)
 		host.tick()

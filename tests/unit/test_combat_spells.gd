@@ -114,6 +114,16 @@ func test_sleep_takes_the_lowest_hp_first() -> void:
 	assert_has(String(Kit.last_log(s)["text"]), "Goblin 2 falls asleep")
 
 
+func test_a_hit_wakes_a_sleeper() -> void:
+	var gob2 := Kit.id_of(s, "Goblin 2")
+	# Pool 5d8 = 10 (all twos): Goblin 2 (7 HP) sleeps.
+	assert_ok(Kit.runner(s, [2, 2, 2, 2, 2]).cast(_cid(wiz), "sleep", 1, [gob2]))
+	assert_true(CombatState.has_condition(s.state, Kit.named(s, "Goblin 2"), "unconscious"))
+	assert_ok(Kit.run(s, CombatModule.DAMAGE, {"targets": [gob2], "amount": 1}))
+	assert_false(CombatState.has_condition(s.state, Kit.named(s, "Goblin 2"), "unconscious"), "the hit wakes it")
+	assert_false(JSON.stringify(CombatState.root(s.state).get("timers", {})).contains(gob2), "its Sleep timer is gone")
+
+
 func test_bless_lasts_while_the_paladin_concentrates() -> void:
 	var me := _cid(pal)
 	var fighter := _cid(fig)

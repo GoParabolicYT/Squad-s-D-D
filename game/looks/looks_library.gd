@@ -419,17 +419,36 @@ static func _mix_raw(cur: Variant, target: Variant, a: float) -> Variant:
 
 ## Raw JSON values -> Godot values, plus "source_dir".
 static func _finish(raw: Dictionary) -> Dictionary:
-	# The table stays readable at any hour and in any weather: the ambient light's brightness (energy x the colour's
-	# luminance) never drops below "min_ambient" (night is blue and dim, never black). The DM's darkness powers
-	# dim the look after this (from_sky_state), so they still can.
+	# The table stays readable at any hour and in any weather: the ambient colour's share of the ambient light
+	# (energy x the colour's luminance x (1 - the sky's share); a night sky adds almost nothing) never drops below
+	# "min_ambient" (night is blue and dim, never black). The DM's darkness powers dim the look after this
+	# (from_sky_state), so they still can.
 	var floor_lum := float(raw.get("min_ambient", 0.0))
 	var amb: Variant = raw.get("ambient_color")
 	if floor_lum > 0.0 and amb is Array and (amb as Array).size() == 3:
 		var c: Array = amb
-		var lum := 0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])
+		var lum := (0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])) * (1.0 - clampf(float(raw.get("ambient_sky", 0.0)), 0.0, 0.9))
 		var energy := float(raw.get("ambient_energy", 0.0))
 		if lum > 0.001 and energy * lum < floor_lum:
 			raw["ambient_energy"] = floor_lum / lum
+		# The eye adapts: when the ambient (colour and sky) plus a quarter of the sun or moon (a rough "how lit is the ground")
+		# falls below "min_light" (a night storm hides the moon), exposure rises to make up for it, at most 2.5x.
+		var target := float(raw.get("min_light", 0.0))
+		var lc: Variant = raw.get("light_color")
+		if target > 0.0 and lc is Array and (lc as Array).size() == 3:
+			var l: Array = lc
+			var key_lum := maxf(float(raw.get("light_energy", 0.0)), 0.0) * (0.2126 * float(l[0]) + 0.7152 * float(l[1]) + 0.0722 * float(l[2]))
+			var sky := 0.0
+			var z: Variant = raw.get("sky_zenith")
+			var h: Variant = raw.get("sky_horizon")
+			if z is Array and h is Array and (z as Array).size() == 3 and (h as Array).size() == 3:
+				var za: Array = z
+				var ha: Array = h
+				sky = 0.5 * (0.2126 * (float(za[0]) + float(ha[0])) + 0.7152 * (float(za[1]) + float(ha[1])) + 0.0722 * (float(za[2]) + float(ha[2])))
+				sky *= float(raw.get("sky_energy", 1.0)) * clampf(float(raw.get("ambient_sky", 0.0)), 0.0, 1.0)
+			var lit := float(raw.get("ambient_energy", 0.0)) * (lum + sky) + 0.25 * key_lum
+			if lit > 0.0001 and lit < target:
+				raw["exposure"] = float(raw.get("exposure", 1.0)) * minf(target / lit, 2.5)
 	var out: Dictionary = {}
 	for key: Variant in raw.keys():
 		var v: Variant = raw[key]

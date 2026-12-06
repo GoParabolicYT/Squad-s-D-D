@@ -63,7 +63,8 @@ func _measure(path: String) -> Dictionary:
 					surfaces += 1
 					var arrays := mi.mesh.surface_get_arrays(s)
 					var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-					var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+					var idx_v: Variant = arrays[Mesh.ARRAY_INDEX]   # null for a mesh without an index buffer
+					var idx: PackedInt32Array = idx_v if idx_v is PackedInt32Array else PackedInt32Array()
 					tris += floori(float(idx.size() if idx.size() > 0 else verts.size()) / 3.0)
 					for p: Vector3 in verts:
 						var w := cx * p

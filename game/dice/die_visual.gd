@@ -26,6 +26,9 @@ var trail: GPUParticles3D
 
 static var _mesh_cache: Dictionary = {}  # "kind|rounding" -> ArrayMesh
 static var _hull_cache: Dictionary = {}  # model mesh -> PackedVector3Array
+## Shared per look, so a 24-dice throw builds nothing new (per-die differences are instance uniforms).
+static var _material_cache: Dictionary = {}  # look key -> Material
+static var _shape_cache: Dictionary = {}     # hull key -> ConvexPolygonShape3D
 static var _hooked := false
 
 
@@ -58,16 +61,28 @@ func setup(die_kind: String, look: Dictionary, mm_to_world: float, may_glow: boo
 		for i in range(model_mesh.get_surface_count()):
 			var src := model_mesh.surface_get_material(i)
 			if src == null:
+				mesh_instance.set_surface_override_material(i, _plain_material())
 				continue
 			var role := String(roles.get(String(src.resource_name), "body"))
-			mesh_instance.set_surface_override_material(i, DiceStyle.tweak_model_material(src, role, style, emissive, glows))
+			var mkey := "m|%d|%s|%s|%s|%s" % [src.get_instance_id(), role, JSON.stringify(style), emissive, glows]
+			if not _material_cache.has(mkey):
+				_material_cache[mkey] = DiceStyle.tweak_model_material(src, role, style, emissive, glows)
+				_hook_exit()
+			mesh_instance.set_surface_override_material(i, _material_cache[mkey] as Material)
 		points = _model_hull(model_mesh)
 	else:
 		var shape_kind := kind
 		var rounding := snappedf(float(style.get("rounding", 0.5)), 0.05)
 		mesh_instance.mesh = _procedural_mesh(shape_kind, rounding)
-		mesh_instance.material_override = DiceStyle.material_for(style, shape_kind, glows)
+		var pkey := "p|%s|%s|%s" % [shape_kind, JSON.stringify(style), glows]
+		if not _material_cache.has(pkey):
+			_material_cache[pkey] = DiceStyle.material_for(style, shape_kind, glows)
+			_hook_exit()
+		mesh_instance.material_override = _material_cache[pkey] as Material
 		mesh_instance.set_instance_shader_parameter("variation", randf())
+		var shared := _material_cache[pkey] as ShaderMaterial
+		if shared != null and shared.shader == DiceStyle.GEM_SHADER:
+			mesh_instance.set_instance_shader_parameter("allow_glow", 1.0 if glows else 0.0)  # only the DM's gems glow
 		table = DieGeometry.up_table(shape_kind)
 		points = DieGeometry.hull_points(shape_kind)
 	pivot.scale = Vector3.ONE * world_scale
@@ -76,6 +91,17 @@ func setup(die_kind: String, look: Dictionary, mm_to_world: float, may_glow: boo
 	for p: Vector3 in points:
 		hull.append(p * world_scale)
 		radius_world = maxf(radius_world, p.length() * world_scale)
+
+
+## The die's collision shape, shared by every die of the same shape and size (no convex hull is rebuilt per throw).
+func collision_shape() -> ConvexPolygonShape3D:
+	var key := "%s|%s|%.5f|%d" % [String(dice_set.get("model", "")) if is_model else "", kind, world_scale, hull.size()]
+	if not _shape_cache.has(key):
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = hull
+		_shape_cache[key] = shape
+		_hook_exit()
+	return _shape_cache[key]
 
 
 ## Turns the die inside its body by `r` (a symmetry of the shape), keeping its size.
@@ -114,7 +140,11 @@ func lowest_offset(b: Basis) -> float:
 func _procedural_mesh(shape_kind: String, rounding: float) -> ArrayMesh:
 	var key := "%s|%.2f" % [shape_kind, rounding]
 	if not _mesh_cache.has(key):
-		_mesh_cache[key] = DieGeometry.build_mesh(shape_kind, rounding)
+		var built := DieGeometry.build_mesh(shape_kind, rounding)
+		# Never a surface without a material: setting a per-die instance uniform (dim, flash, allow_glow) on
+		# a mesh with an empty surface fails ("Parameter material is null").
+		built.surface_set_material(0, _plain_material())
+		_mesh_cache[key] = built
 		_hook_exit()
 	return _mesh_cache[key]
 
@@ -132,11 +162,35 @@ func _model_hull(m: Mesh) -> PackedVector3Array:
 static func _hook_exit() -> void:
 	if _hooked:
 		return
+	_hooked = true
+	# A worker thread (warming dice up off the main thread) may not touch the scene tree: hook up later.
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		_connect_exit.call_deferred()
+		return
+	_connect_exit()
+
+
+static func _connect_exit() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
+		_hooked = false
 		return
-	_hooked = true
-	tree.root.tree_exiting.connect(func() -> void:
-		_mesh_cache.clear()
-		_hull_cache.clear()
-		_hooked = false)
+	if not tree.root.tree_exiting.is_connected(_release_caches):
+		tree.root.tree_exiting.connect(_release_caches)
+
+
+static func _plain_material() -> Material:
+	if not _material_cache.has("plain"):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.85, 0.82, 0.76)
+		_material_cache["plain"] = m
+		_hook_exit()
+	return _material_cache["plain"]
+
+
+static func _release_caches() -> void:
+	_mesh_cache.clear()
+	_hull_cache.clear()
+	_material_cache.clear()
+	_shape_cache.clear()
+	_hooked = false

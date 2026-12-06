@@ -60,10 +60,23 @@ func test_every_prop_stands_on_the_floor() -> void:
 		var built := PropBuilder.build(id, PropBuilder.record(id, Vector2.ZERO))
 		var n: Node3D = built["node"]
 		var low := PropBuilder.lowest_point(n)
+		var env_kind := String(n.get_meta(&"env_kind", ""))
 		n.free()
+		if low < -0.05 and _self_built(env_kind):
+			continue  # env_buildings' stairs and bridges reach below the board on purpose (EnvLibrary "fit": "params")
 		if low > 0.02 or low < -0.05:
 			bad.append("%s (%.2f m)" % [id, low])
 	assert_eq(bad, [] as Array[String], "props off the floor")
+
+
+## An env_buildings model that builds itself to its footprint (a stairwell going down, a bridge's piers).
+static func _self_built(env_kind: String) -> bool:
+	if env_kind.is_empty():
+		return false
+	for v: Variant in (EnvLibrary.def(env_kind).get("variants", []) as Array):
+		if v is Dictionary and String((v as Dictionary).get("fit", "")) == "params":
+			return true
+	return false
 
 
 func test_placing_turning_copying_and_deleting_props_undo() -> void:

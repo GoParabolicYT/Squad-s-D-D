@@ -267,7 +267,8 @@ func test_long_setup_choices_are_trimmed_not_widening_the_screen() -> void:
 	HostSetupScreen.fit_choices(form)  # a second pass (a rebuilt tab) changes nothing
 	await wait_frames(2)
 	var after := form.get_combined_minimum_size().x
-	assert_true(after < before, "trimmed: %.0f -> %.0f" % [before, after])
+	# SetupForm trims its own dropdowns (phase1, 06:20); fit_choices stays as the safety net for any it misses.
+	assert_true(after <= before, "fitting never widens: %.0f -> %.0f" % [before, after])
 	assert_true(after <= 760.0, "fits beside the tables list in a 1280 room: %.0f" % after)
 	assert_eq(start.text, words, "the words are kept, only drawn shorter")
 	assert_true(start.clip_text)
@@ -312,6 +313,7 @@ func test_fix_it_lists_the_doctors_problems_and_opens_the_one_picked() -> void:
 	var pop := m.get_popup()
 	assert_eq(pop.get_item_text(0), "Can't join", "the Help bar's words, without repeating Fix it")
 	assert_false(m.tooltip_text.is_empty())
+	assert_eq(m.focus_mode, Control.FOCUS_ALL, "Tab reaches it (a MenuButton is click-only by default)")
 	for i in pop.item_count:
 		if not pop.is_item_separator(i):
 			assert_false(pop.get_item_tooltip(i).is_empty(), "%s explains itself" % pop.get_item_text(i))

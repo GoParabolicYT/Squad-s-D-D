@@ -120,7 +120,7 @@ uv1_triplanar_sharpness = 3.0
 texture_filter = 5
 
 [sub_resource type="BoxMesh" id="boxm_15"]
-size = Vector3(1.1408, 0.03, 0.8874)
+size = Vector3(1.1408, 0.03, 0.8352)
 material = SubResource("stan_14")
 
 [sub_resource type="StandardMaterial3D" id="stan_16"]

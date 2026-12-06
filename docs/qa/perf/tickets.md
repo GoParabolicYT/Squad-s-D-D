@@ -30,6 +30,8 @@ PERF-008 done. Open: PERF-005 (walls), -006, -007, -009, -010 (now the tavern's 
 | PERF-013 | P1 | release + table | Campaign models read at run time (GLTFDocument: the DM's exported build, every player's PC via ModelShare) | 212-1238 ms per model on the calling thread; 48 MB GPU per model, no mipmaps (shimmer) | read on a worker; mipmaps on; 64 MB per model (BC impossible at run time in a release build) |
 | PERF-014 | P1 | battle | Every combat command deep-copies the whole `table` root | with the DM's pack (37 maps, 926 KB table root) `combat.turn.next` dispatch 52.7 ms avg / 120 ms p95 (3.1 ms on the sample map) | ~3-5 ms |
 | PERF-015 | P2 | cabin | Main menu cabin: 832 mesh instances, 777 distinct meshes, nothing merged | 2892 draw calls, 594 shadow casters, 110 draw-time pipeline compiles, boot to menu 23.6 s (under load), VRAM 3.3 GB | < 1200 draws |
+| PERF-016 | P1 | cabin | The cabin menu at true native 4K: its own Environment effects at 2.25x the pixels | GPU 13.5 ms (was 7.5 at 1810x905), VRAM 4.4 GB; with the 06:5x autumn oaks 15.7 ms, 6.0 M primitives, 5.1 GB | GPU <= 10 ms at 4K, VRAM <= 4 GB |
+| PERF-017 | P2 | env_nature | The library's oak trees are 1.1-2.1 M triangles each (Poly Haven island trees, LOD0 only in the file) | three oaks in the cabin's window view: +4.2 M primitives a frame, +2.2 ms GPU at 4K; tables, interiors and world sites can place them, with shadows on High/Ultra | <= 100-150 k triangles per tree up close |
 
 ---
 
@@ -261,3 +263,41 @@ console binaries are debug builds: every command pays PERF-003. QA's soak number
   for parts under ~0.15 m; then warm the cabin's pipelines behind the boot splash (PERF-011).
 - **Gain (estimate):** 2892 -> < 1200 draws; a shorter first frame.
 - **Risk:** low (static dressing only; anything the player touches stays separate).
+
+## PERF-016 (P1, cabin): the cabin menu at true native 4K
+
+- **Measured** (`perf_probe --target=menu`, 4K borderless, Ultra, FSR Quality; the cabin's 3D now renders in
+  physical pixels: 2715x1358 internal, was 1810x905). Code of 07:29: **GPU 13.5 / 14.0 ms** (p50 / p95), frame
+  14.1 / 14.5 ms, 3008 draws, 2.0 M primitives, **VRAM 4.4 GB** (textures 3.5 GB). At 05:43 (old size): GPU 7.5 ms,
+  VRAM 3.3 GB. The code of ~06:55 also had three autumn oaks outside the window (PERF-017): 15.7 ms, 6.0 M
+  primitives, 5.1 GB; the cabin stream turned them off at 07:02 for looks, which removed that cost.
+- **Where the 13.5 ms goes** (`--fx_sweep`, same run): the two shadowed omni lights 1.7 ms, SDFGI 1.1 (Ultra only),
+  volumetric fog 1.1, glow 0.8, SSIL 0.65, SSAO 0.2; the rest is the geometry and lighting at 3.7 M pixels.
+- **Where the VRAM goes** (`tools/perf/scene_census.gd -- --cabin`): 132 textures, most of them 4K Poly Haven sets
+  for small table props (pears, croissant, buns, bowl, plate, pocket watch, compass, leather, ...) plus the 6144x4096
+  world atlas on the board. A 4K set is ~43 MB on the GPU; a croissant covers ~150 px of a 4K screen.
+- **Changes (cabin stream):**
+  1. Import the small props' texture sets at `process/size_limit=1024` (food, cutlery, small tools) or 2048 (chairs,
+     chest, books): `python -I tools/perf/hq_import_policy.py . --roots=assets/hq --only=<ids> --size-limit=1024`,
+     dry run first. Estimate: VRAM 4.4 -> ~3.3 GB; no visible change at menu distance. Costs one re-import in every
+     copy, so after the session (disk).
+  2. Omni shadows: the two shadowed omnis as `OmniLight3D.OMNI_SHADOW_DUAL_PARABOLOID` (2 passes instead of 6), or
+     one shadowed omni: ~1 ms.
+  3. Optional: SDFGI off when the cabin's internal height is over 1440 px (a 4K screen): 1.1 ms.
+- **Expected:** GPU ~11 ms at 4K Ultra on the reference card, VRAM ~3.3 GB; friends on 8 GB cards stay under the
+  5.5 GB peak with the table loaded after the menu (the router frees the menu screen on leaving: `ui/router.gd:150`).
+- **Risk:** low; check the menu shot before and after (`ui/theme/cabin/cabin_demo.tscn -- --shot <folder>`).
+
+## PERF-017 (P2, env_nature): the library oaks are 1.1-2.1 M triangles each
+
+- **Measured:** `game/env/data/nature.json` `tree_oak` variants are the Poly Haven island trees, whose 2K glTFs
+  hold LOD0 only: island_tree_01 1.60 M triangles, _02 1.07 M, _03 2.08 M (counted from the files). Three of them in
+  the cabin's window view (code of ~06:55) added **4.24 M primitives a frame and 2.2 ms GPU** at 4K: Godot's
+  automatic mesh LOD did not reduce them at that distance. `tree_oak` can also be placed by table props
+  (`game/table/data/props.json`), interiors (`core/interiors/data/prop_weights.json`) and world sites
+  (`world/scripts/world_sites.gd`), and casts shadows on High and Ultra (each shadow pass draws it again).
+- **Change:** a decimated copy of each island tree (Blender decimate to 100-150 k triangles, leaves kept as cards)
+  as the variant's scene, keeping the full trees only where the camera is far (world sites already switch to
+  `broadleaf_far` beyond range). Until then, keep `tree_oak` off table maps and the cabin.
+- **Gain:** ~1-2 M triangles per oak per pass; one oak with shadows on a table map is ~5-8 M triangles today.
+- **Risk:** low; compare the env demo's tree sheet before and after.

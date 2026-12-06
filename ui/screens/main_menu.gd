@@ -6,6 +6,7 @@ extends Screen
 ## and a "table tip" in the corner teaches the shortcuts while people wait for their group.
 
 const TIP_SECONDS := 9.0
+const TILE_MIN_HEIGHT := 72.0  # Host and Join tiles: a title and a one-line description; taller when it wraps
 
 var host_tile: Button
 var join_tile: Button
@@ -59,7 +60,8 @@ func _init() -> void:
 	_column.add_child(OrnateDivider.new())
 
 	# Hosting starts from the campaign library (Phase 2): pick, continue or create one, then set the table.
-	host_tile = _tile("Host a game", "You're the DM. Pick or start a campaign, set up your table, and share a join code.", &"campaigns")
+	host_tile = _tile("Host a game", "You're the DM: set up a table, share a code.", &"campaigns",
+		"You're the DM. Pick or start a campaign, set up your table, and share a join code.")
 	host_tile.name = "Host"
 	_column.add_child(host_tile)
 	join_tile = _tile("Join a game", "Got a code from your DM? Paste it here.", &"join")
@@ -74,17 +76,23 @@ func _init() -> void:
 	_continue = MenuItemButton.new("Continue")
 	_continue.name = "Continue"
 	_continue.visible = false
+	_continue.tooltip_text = "Open it and set up tonight's table"
 	_continue.pressed.connect(func() -> void: _continue_campaign(_continue_id))
 	items.add_child(_continue)
-	# [label, route, node name]: the node names stay stable for tests and tours.
-	for item: Array in [["Characters", &"characters", "Characters"], ["Compendium", &"content", "Content"], ["Homebrew", &"homebrew", "Homebrew"],
-			["Practice table", &"table", "Demo table"], ["Settings", &"settings", "Settings"]]:
+	# [label, route, node name, tooltip]: the node names stay stable for tests and tours.
+	for item: Array in [["Characters", &"characters", "Characters", "Make, edit and level up heroes."],
+			["Compendium", &"content", "Content", "Look up rules, spells, monsters and items."],
+			["Homebrew", &"homebrew", "Homebrew", "Make your own monsters, spells and items."],
+			["Practice table", &"table", "Demo table", "Try the table on your own, no players needed."],
+			["Settings", &"settings", "Settings", "Graphics, sound, controls and accessibility."]]:
 		var b := MenuItemButton.new(String(item[0]))
 		b.name = String(item[2])
+		b.tooltip_text = String(item[3])
 		b.pressed.connect(Bus.go.bind(StringName(item[1]), {}))
 		items.add_child(b)
 	var quit := MenuItemButton.new("Quit")
 	quit.name = "Quit"
+	quit.tooltip_text = "Close Lantern."
 	quit.pressed.connect(_quit)
 	items.add_child(quit)
 	_column.add_child(_spacer(true))
@@ -159,12 +167,14 @@ func _continue_campaign(campaign_id: String) -> void:
 
 # ------------------------------------------------------------------------------------------------ building
 
-func _tile(title_text: String, subtitle: String, target: StringName) -> Button:
+## A big choice: its title and a one-line description (the menu has about 6 px of height to spare with Continue
+## showing, so a description that wraps makes the menu too tall for 1280 x 720); `tip` is the longer hover text.
+func _tile(title_text: String, subtitle: String, target: StringName, tip: String = "") -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"MenuTile"
-	b.custom_minimum_size = Vector2(0, 72)  # title and a two-line subtitle need about 66
+	b.custom_minimum_size = Vector2(0, TILE_MIN_HEIGHT)  # grows to fit its words, below
 	b.pressed.connect(_go_to_table.bind(target))
-	b.tooltip_text = subtitle
+	b.tooltip_text = tip if not tip.is_empty() else subtitle
 	var inner := MarginContainer.new()
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -182,6 +192,14 @@ func _tile(title_text: String, subtitle: String, target: StringName) -> Button:
 	var sub := label(subtitle, &"Muted", true)
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(sub)
+	# A Button doesn't grow with its children, so a description that wraps to two lines (150 % on 1080p, a
+	# narrower banner) would run past the tile's edge: keep the tile as tall as its words need.
+	var fit := func() -> void:
+		var need := maxf(TILE_MIN_HEIGHT, inner.get_combined_minimum_size().y)
+		if not is_equal_approx(b.custom_minimum_size.y, need):
+			b.custom_minimum_size.y = need
+	inner.minimum_size_changed.connect(fit)
+	inner.resized.connect(fit)
 	return b
 
 

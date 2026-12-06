@@ -289,7 +289,11 @@ func test_a_late_joiner_gets_a_bounded_snapshot_after_thousands_of_events() -> v
 
 
 ## T10 against QA's soak baseline (docs/qa/soak_2026-12-06.md: 2.00 objects and about 15 KB of static memory
-## per event, forever): past the history the stores keep, the host, the DM's seat and a friend stop growing.
+## per event, forever): once the stores hold HISTORY_KEEP events, the host, the DM's seat and a friend stop
+## growing. Every command makes exactly one event (a chat line, or the counter going up then down). A store
+## trims back to HISTORY_KEEP when it passes HISTORY_KEEP + 500, so every 501 events each history is back at
+## the same size, and what's left over is growth. (What the test itself keeps, every message Sam heard, is
+## cleared as it goes.)
 func test_memory_stops_growing_past_the_history_the_stores_keep() -> void:
 	open_table("same_pc")
 	add_friend("Sam", "same_pc")
@@ -297,26 +301,31 @@ func test_memory_stops_growing_past_the_history_the_stores_keep() -> void:
 	var ctx := CommandContext.new("dm", CommandContext.DM, 1_700_000_000_000)
 	var play := func(n: int) -> void:
 		for i in n:
-			var cmd := Command.create(ChatModule.POST, {"kind": "say", "text": "Line %d of a long evening." % i}, "dm") if i % 2 == 0 \
-				else Command.create(CounterModule.ADD, {"amount": 1}, "dm")
-			host_store.dispatch(cmd, ctx)
+			var cmd := Command.create(CounterModule.ADD, {"amount": 1 if i % 4 == 1 else -1}, "dm")
+			if i % 2 == 0:
+				cmd = Command.create(ChatModule.POST, {"kind": "say", "text": "Line %d of a long evening." % i}, "dm")
+			assert_true(host_store.dispatch(cmd, ctx).ok)
 			if i % 250 == 249:
 				run_until(settled, 20000)
+				heard["Sam"].clear()
 		run_until(settled, 20000)
+		heard["Sam"].clear()
 	play.call(StateStore.HISTORY_KEEP + 1000)  # warm-up: every store is trimming from here on
+	var sizes0 := [host_store.history.size(), dm.store.history.size(), friends["Sam"].store.history.size()]
 	var objects0 := Performance.get_monitor(Performance.OBJECT_COUNT)
 	var static0 := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var seq0 := host_store.last_seq
-	play.call(3000)
+	play.call(501 * 6)
 	var events := float(host_store.last_seq - seq0)
 	var per_event := (Performance.get_monitor(Performance.OBJECT_COUNT) - objects0) / events
 	var kb_per_1000 := (Performance.get_monitor(Performance.MEMORY_STATIC) - static0) / 1024.0 / events * 1000.0
 	assert_true(settled(), "everyone kept up")
+	assert_eq(int(events), 501 * 6)
+	assert_eq([host_store.history.size(), dm.store.history.size(), friends["Sam"].store.history.size()], sizes0, "each history is back at the same size")
 	assert_true(host_store.history.size() <= StateStore.HISTORY_KEEP + 500, "the host keeps %d events (%d)" % [StateStore.HISTORY_KEEP, host_store.history.size()])
-	assert_true(dm.store.history.size() <= StateStore.HISTORY_KEEP + 500, "so does the DM's seat (%d)" % dm.store.history.size())
 	assert_true(per_event < 0.05, "objects per event past the trim: %.3f (the soak: 2.00)" % per_event)
 	assert_true(kb_per_1000 < 1024.0, "static memory per 1000 events past the trim: %.0f KB (the soak: about 15,200)" % kb_per_1000)
-	print("    past the trim: %.3f objects and %.1f KB of static memory per 1000 events, %d events" % [per_event * 1000.0, kb_per_1000, int(events)])
+	print("    past the trim: %.1f objects and %.1f KB of static memory per 1000 events (%d events); the histories hold %s events" % [per_event * 1000.0, kb_per_1000, int(events), str(sizes0)])
 
 
 func test_malformed_oversized_and_deep_messages_are_ignored_and_the_sender_stays() -> void:

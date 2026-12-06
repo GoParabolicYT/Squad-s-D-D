@@ -30,9 +30,13 @@ served through env_nature's EnvLibrary.
 5. Look: `bash tools/dev/mirror_test.sh envprops --with=assets --scene=res://game/env/props/demo/env_props_demo.tscn -- --render=<dir> [--kinds=a,b]`.
 
 ## State at the stop
-- `tests/unit/test_env_props.gd`: 7/7 green in the mirror at 06:28 (`mirror_test.sh envprops --with=assets --filter=env_props`).
-  Every one of the 141 variants built through EnvLibrary; each stands within -5..+2 cm of the floor, fits its footprint, and the
-  burning kinds keep their fire markers.
+- `tests/unit/test_env_props.gd`: 7/7 green at 07:09 on the final catalog (`mirror_test.sh envprops --with=assets --filter=env_props`).
+  Every one of the 141 variants built through EnvLibrary; each stands within -5..+2 cm of the floor and fits its footprint, the
+  burning kinds keep their fire markers, and `build_for_table` builds the same variant for the same record.
+- After that run, only the demo's ground-plane size changed, and `env_props_measure.gd` got a null-index guard (compile-checked headless).
+- The mirror `lantern_mirrors/envprops` was deleted at 07:10 (disk alert). The next run re-copies and re-imports `--with=assets`:
+  20–40 min, and the disk has to have room for it.
+- `assets/hq/manifest.json`: QA's gate regenerates it from the sidecars. `hq_manifest_merge.py --check` shows no PROBLEM line from env_props.
 - Kinds covered: camp 10, containers 10, dungeon 16, furniture 10, lights 4, magical 5, ruins 2, tavern 4, town 17 (78).
   Still procedural on purpose (catalog `procedural`): magic_circle, bloodstain, scorch_mark (decals), portal (a VFX effect).
   The 49 kinds other streams own are listed in the test's `NOT_MINE` (nature, architecture, tavern and home furniture).

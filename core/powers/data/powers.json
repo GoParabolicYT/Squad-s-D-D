@@ -1353,6 +1353,18 @@
     [
       "spores",
       "Glowing spores"
+    ],
+    [
+      "grass",
+      "Wind through the grass"
+    ],
+    [
+      "dust",
+      "Dust in sunbeams"
+    ],
+    [
+      "drips",
+      "Cave drips"
     ]
   ],
   "light": [

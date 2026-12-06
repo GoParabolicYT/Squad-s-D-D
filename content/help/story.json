@@ -1727,18 +1727,19 @@
         "play sound",
         "scream"
       ],
-      "summary": "The Command Center's \"Soundboard\" panel has buttons for stingers, ambience and music, but they don't play at the table yet.",
+      "summary": "Command Center ▸ \"Soundboard\": one press plays a cue for every player (Thunder, Door slam, Wolf howl…).",
       "steps": [
-        "Open the Command Center ▸ \"Soundboard\" panel to see the cues (Thunder, Door slam, Tavern, Rain…).",
-        "Pressing one only shows \"… would play here once the audio director is connected.\" for now.",
-        "Meanwhile, play sounds over Discord, or let Lantern's own fight and place sounds do it."
+        "Open the Command Center's \"Soundboard\" panel (F2 ▸ Sound ▸ \"Play a sound\" opens it there).",
+        "Press a cue under Stingers, Creatures or \"Tavern, fire, traps\": everyone hears it.",
+        "\"Ambience (this place)\" sets the background sound of the place being shown; \"Automatic\" gives it back its own."
       ],
       "where": "Command Center ▸ Soundboard",
-      "status": "coming",
+      "status": "ready",
       "see_also": [
         "story.auto_music",
         "story.change_music"
-      ]
+      ],
+      "tip": "How loud it is stays each player's choice: Settings ▸ Audio."
     },
     {
       "id": "story.change_music",
@@ -1755,14 +1756,15 @@
         "soundtrack",
         "background music"
       ],
-      "summary": "Choosing the music by hand (the Soundboard's Explore, Tension, Combat, Sad, Stop music) isn't connected yet; the music changes by itself in fights and places.",
+      "summary": "Command Center ▸ Soundboard ▸ \"Music (this place)\": Explore, Tension, Combat, Boss, Tavern, Town, Dungeon, or Stop music.",
       "steps": [
-        "Start a fight: combat music plays, and the earlier music comes back when it ends.",
-        "Show a place that has its own music: it plays when that map is shown.",
-        "Meanwhile, run your own playlist over Discord if you want something specific."
+        "Open the Command Center's \"Soundboard\" panel (F2 ▸ Sound ▸ \"Change the music\").",
+        "Under \"Music (this place)\", press the music you want: everyone hears it, and it stays with this place.",
+        "\"Stop music\" for silence; \"Automatic\" lets the place and fights choose again.",
+        "A fight still brings its own music, and the earlier music comes back when it ends."
       ],
-      "where": "Command Center ▸ Soundboard ▸ Music",
-      "status": "coming",
+      "where": "Command Center ▸ Soundboard ▸ Music (this place)",
+      "status": "ready",
       "see_also": [
         "story.auto_music",
         "story.volume"

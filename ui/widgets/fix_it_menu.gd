@@ -32,6 +32,7 @@ func _init(place: StringName = &"lobby", words: String = "Fix it  ▾") -> void:
 	flat = false
 	custom_minimum_size.y = UiTokens.TARGET_MIN
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	focus_mode = Control.FOCUS_ALL  # a MenuButton takes focus on click only; Tab and Enter must reach it too
 	tooltip_text = TIP
 	fixes = fill(get_popup(), place)
 	get_popup().index_pressed.connect(func(i: int) -> void:

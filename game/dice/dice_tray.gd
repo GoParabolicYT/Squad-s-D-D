@@ -64,6 +64,7 @@ var _dice_root: Node3D
 var _throws: Dictionary = {}          # roller id -> _Throw
 var _lane_order: PackedStringArray = []
 var _last_us := 0
+var _tag_font: Font
 
 
 ## One roller's throw.
@@ -339,9 +340,7 @@ func _start_sim(t: _Throw) -> void:
 		body.continuous_cd = true
 		body.physics_material_override = mat
 		var shape := CollisionShape3D.new()
-		var hull := ConvexPolygonShape3D.new()
-		hull.points = t.dice[i].hull
-		shape.shape = hull
+		shape.shape = t.dice[i].collision_shape()
 		body.add_child(shape)
 		add_child(body)
 		var start: Vector3
@@ -651,9 +650,7 @@ func _solid_at(v: DieVisual, at: Transform3D) -> StaticBody3D:
 	s.collision_layer = DICE_LAYER
 	s.collision_mask = 0
 	var cs := CollisionShape3D.new()
-	var hull := ConvexPolygonShape3D.new()
-	hull.points = v.hull
-	cs.shape = hull
+	cs.shape = v.collision_shape()
 	s.add_child(cs)
 	add_child(s)
 	s.global_transform = Transform3D(at.basis.orthonormalized(), at.origin)
@@ -782,7 +779,9 @@ func _make_tag(text: String, color: Color) -> Label3D:
 	l.outline_modulate = Color(0.05, 0.04, 0.07, 0.85)
 	l.no_depth_test = true
 	l.render_priority = 5
-	l.font = UiTokens.heading_font()
+	if _tag_font == null:
+		_tag_font = UiTokens.heading_font()  # once per tray: looking a system font up costs tens of ms
+	l.font = _tag_font
 	return l
 
 

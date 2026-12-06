@@ -49,6 +49,7 @@ static func material_for(style: Dictionary, kind: String, allow_glow: bool = fal
 		m.set_shader_parameter("rim_glow", float(def.get("rim", 0.4)) if allow_glow else 0.0)
 		m.set_shader_parameter("refraction", 0.05 if material == "glass" else 0.08)
 	else:
+		m.set_shader_parameter("pattern_glow", 1.0 if allow_glow else 0.0)
 		m.set_shader_parameter("metallic_amount", float(style.get("metallic", def.get("metallic", 0.0))))
 		m.set_shader_parameter("roughness_amount", roughness)
 		m.set_shader_parameter("clearcoat_amount", minf(float(def.get("clearcoat", 0.5)), float(finish.get("clearcoat", 1.0))) if not finish.is_empty() else float(def.get("clearcoat", 0.5)))

@@ -138,6 +138,7 @@ func _build_header() -> void:
 	more.name = "MoreCasting"
 	more.text = "More  ▾"
 	more.flat = false
+	more.focus_mode = Control.FOCUS_ALL  # a MenuButton takes focus on click only; Tab and Enter must reach it too
 	more.custom_minimum_size.y = UiTokens.TARGET_MIN
 	more.tooltip_text = "Clear every hero, edit the heroes and seats, or start the whole party over."
 	more.size_flags_vertical = Control.SIZE_SHRINK_END

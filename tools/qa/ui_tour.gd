@@ -3,12 +3,15 @@ extends Node
 ## OFFSCREEN / TEXT_OVERFLOW / BUTTON_TEXT_CLIPPED for anything that does not fit.
 ## Env: SHOT_DIR (output folder), SHOT_SIZES (e.g. "1366x768,1920x1080,3840x2160"), SHOT_UI_SCALES (e.g. "1.0,1.5": the interface size, 100 % and
 ## 150 %; the glitch sweep of phase 12). Run via tools/qa/run_qa.ps1 (-Sizes, -UiScales).
+## SHOT_FOCUS=1 also prints FOCUS_GAP for every visible, enabled control that Tab never reaches from where focus is.
 
 const SCREENS: Array[StringName] = [&"menu", &"table", &"join", &"settings", &"characters", &"content"]
-## Screens reached another way (_visit): Host setup; Settings at its Controls tab (the key binds); then, on a
-## table hosted on this PC over loopback (Net.host_local, nothing leaves the PC), the DM's lobby, the DM's
-## live table, and the table's menu (PauseMenu) over it. The table is closed again after each pass.
-const MORE_SCREENS: Array[StringName] = [&"host", &"keybinds", &"lobby", &"table_dm", &"pause_dm"]
+## Screens reached another way (_visit): Host setup; Settings at its Controls tab (the key binds) and its Graphics
+## tab; then, on a table hosted on this PC over loopback (Net.host_local, nothing leaves the PC), the DM's lobby,
+## the DM's live table, and the table's menu (PauseMenu) over it. The table is closed again after each pass.
+const MORE_SCREENS: Array[StringName] = [&"host", &"join_box", &"keybinds", &"graphics", &"lobby", &"table_dm", &"pause_dm"]
+## Controls that take keyboard focus, for the FOCUS_GAP check.
+const FOCUS_KINDS: Array[String] = ["BaseButton", "LineEdit", "TextEdit", "Slider", "SpinBox", "TabBar", "ItemList"]
 var app: App
 
 
@@ -60,6 +63,19 @@ func _visit(s: StringName) -> void:
 	match s:
 		&"keybinds":
 			Bus.go(&"settings", {"tab": "Controls"})
+		&"graphics":
+			# Settings is already open (keybinds): going to it again doesn't re-enter it, so pick the tab here.
+			var cur := app.router.current()
+			var tabs: Variant = cur.get("tabs") if cur != null else null
+			if tabs is TabContainer:
+				var tc := tabs as TabContainer
+				for i in tc.get_tab_count():
+					if tc.get_tab_control(i).name == "Graphics":
+						tc.current_tab = i
+			else:
+				Bus.go(&"settings", {"tab": "Graphics"})
+		&"join_box":
+			Bus.go(&"join")  # again, once the practice table's loading screen (SCREENS) is gone
 		&"lobby":
 			if Net.seat == null:
 				Net.host_local("QA DM")
@@ -92,6 +108,51 @@ func _frames(n: int) -> void:
 
 func _audit(tag: String) -> void:
 	_walk(app, tag, Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size))
+	if OS.get_environment("SHOT_FOCUS") == "1":
+		_focus_audit(tag)
+
+
+## FOCUS_GAP: a visible, enabled control that takes focus but that Tab (ui_focus_next) never reaches from where
+## focus is now (or the first such control). Only controls on the same canvas layer as that start are checked,
+## so what sits behind an open dialog is not counted, nor anything inside the 3D board's own viewport.
+func _focus_audit(tag: String) -> void:
+	var all: Array[Control] = []
+	_focusables(app, all)
+	if all.is_empty():
+		return
+	var start := get_viewport().gui_get_focus_owner()
+	if start == null or not all.has(start):
+		start = all[0]
+	var layer := start.get_canvas()
+	var seen := {}
+	var c: Control = start
+	for i in all.size() * 2 + 10:
+		if c == null or seen.has(c):
+			break
+		seen[c] = true
+		c = c.find_next_valid_focus()
+	for f: Control in all:
+		if f.get_canvas() == layer and not seen.has(f):
+			print("FOCUS_GAP [%s] %s" % [tag, f.get_path()])
+
+
+func _focusables(n: Node, out: Array[Control]) -> void:
+	for c in n.get_children():
+		var ctl := c as Control
+		if ctl != null:
+			if not ctl.is_visible_in_tree():
+				continue
+			if ctl.get_viewport() == get_viewport() and ctl.focus_mode != Control.FOCUS_NONE and _focus_kind(ctl):
+				if not (ctl is BaseButton and (ctl as BaseButton).disabled):
+					out.append(ctl)
+		_focusables(c, out)
+
+
+func _focus_kind(ctl: Control) -> bool:
+	for k: String in FOCUS_KINDS:
+		if ctl.is_class(k):
+			return true
+	return false
 
 
 func _walk(n: Node, tag: String, vp: Rect2) -> void:

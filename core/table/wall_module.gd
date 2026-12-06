@@ -403,6 +403,16 @@ const TERRAIN_KINDS := {
 	"tall_grass": {"label": "Tall grass", "cost": 2.0, "obscure": "light", "heavy_for": ["tiny", "small"], "hides": "all"},
 	"undergrowth": {"label": "Undergrowth", "cost": 2.0, "obscure": "light", "heavy_for": ["tiny"], "hides": "heavy"},
 	"fog": {"label": "Fog", "cost": 1.0, "obscure": "heavy", "heavy_for": [], "hides": "heavy"},
+	# ground and water kinds (EnvGround draws them on outdoor maps): water is swum (each foot costs 2), mud,
+	# ditches and rubble are difficult, paths and roads cost nothing extra
+	"river": {"label": "River", "cost": 2.0},
+	"stream": {"label": "Stream", "cost": 2.0},
+	"pond": {"label": "Pond", "cost": 2.0},
+	"mud": {"label": "Mud", "cost": 2.0},
+	"ditch": {"label": "Ditch", "cost": 2.0},
+	"rubble": {"label": "Rubble", "cost": 2.0},
+	"path": {"label": "Path", "cost": 1.0},
+	"road": {"label": "Road", "cost": 1.0},
 }
 
 

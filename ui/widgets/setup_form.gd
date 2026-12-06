@@ -152,7 +152,7 @@ func _make_control(f: Dictionary) -> Control:
 			# with an ellipsis, and the full text is in the list and the tooltip.
 			o.clip_text = true
 			o.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			o.custom_minimum_size.x = 120
+			o.custom_minimum_size.x = 220  # as HostSetupScreen.CHOICE_MIN_WIDTH: its safety net never widens these
 			o.item_selected.connect(func(i: int) -> void:
 				if not o.has_meta(&"tip"):
 					o.set_meta(&"tip", o.tooltip_text)

@@ -2512,6 +2512,10 @@
     {
      "sig": "static parry_turns(total: int, ac: int, bonus: int, crit: bool, melee: bool) -> bool",
      "doc": "Whether Parry turns this hit into a miss: a melee hit, not a critical, that the bonus lifts the AC over."
+    },
+    {
+     "sig": "static redirect_allies(state: Dictionary, t: Dictionary) -> Array[Dictionary]",
+     "doc": "Redirect Attack (a goblin boss): when it is targeted, it can use its reaction to swap places with an ally of"
     }
    ],
    "class_name": "CombatFeatures",
@@ -2553,6 +2557,8 @@
     "STANDARD",
     "CAST",
     "STAND",
+    "WAKE",
+    "AWARD",
     "STANDARD_ACTIONS",
     "CHANGED",
     "LOGGED",
@@ -2933,8 +2939,16 @@
      "doc": "An on-hit rider's save from its prompt (\"rider\"): rolls the target's save and resolves it."
     },
     {
-     "sig": "contest(attacker_id: String, target_id: String, kind: String) -> Result",
+     "sig": "contest(attacker_id: String, target_id: String, kind: String, opts: Dictionary = {}) -> Result",
      "doc": "Grapple or shove (kind: grapple, shove_prone, shove_away): the attacker's Athletics against the target's"
+    },
+    {
+     "sig": "escape(escaper_id: String, grappler_id: String = \"\", opts: Dictionary = {}) -> Result",
+     "doc": "Escaping a grapple (D2-SYS-58), the grappled creature's action: its better of Athletics and Acrobatics"
+    },
+    {
+     "sig": "redirect(target_id: String, ally_id: String) -> Result",
+     "doc": "Redirect Attack (a goblin boss, D2-SYS-80), before an attack on `target_id` is rolled: it swaps places with"
     },
     {
      "sig": "recharge(combatant_id: String, key: String) -> Result"
@@ -2942,6 +2956,10 @@
     {
      "sig": "surprise_check(hiders: Array, observers: Array) -> Result",
      "doc": "Who is surprised (D2-SYS-07): every hider rolls Stealth (through the dice tray, hidden for monsters while"
+    },
+    {
+     "sig": "sentry_check(hiders: Array, map_id: String, sentries: Array) -> Result",
+     "doc": "Sneaking past sentries (D3-SYS-03): every hero in `hiders` (character ids) rolls Stealth once (the sheet's"
     },
     {
      "sig": "static passive_perception(state: Dictionary, character_id: String) -> int",
@@ -3164,15 +3182,20 @@
      "sig": "static speed(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int"
     },
     {
+     "sig": "static alarm_targets(state: Dictionary, group: String) -> Array[String]",
+     "doc": "Who an alarm in `group` would bring in (D2-SYS-85): the group's hidden or sleeping combatants, by id."
+    },
+    {
      "sig": "static movement_left(state: Dictionary, c: Dictionary) -> int",
-     "doc": "The combatant with this token on this map ({} when none)."
+     "doc": "Movement left this turn, in feet: the turn's budget (economy \"movement\": speed, plus Dash) less what its token"
     },
     {
      "sig": "static token_movement_left(state: Dictionary, map_id: String, token_id: String) -> float",
      "doc": "For the table's move check: the feet this token may still walk. In a fight, on its combatant's own turn, the"
     },
     {
-     "sig": "static by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary"
+     "sig": "static by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary",
+     "doc": "The combatant with this token on this map ({} when none)."
     },
     {
      "sig": "static by_character(state: Dictionary, character_id: String) -> Dictionary",
@@ -11705,6 +11728,10 @@
      "doc": "Builds the die. `mm_to_world` comes from dice_physics.json."
     },
     {
+     "sig": "collision_shape() -> ConvexPolygonShape3D",
+     "doc": "The die's collision shape, shared by every die of the same shape and size (no convex hull is rebuilt per throw)."
+    },
+    {
      "sig": "set_symmetry(r: Basis) -> void",
      "doc": "Turns the die inside its body by `r` (a symmetry of the shape), keeping its size."
     },
@@ -12876,7 +12903,8 @@
     "frame_root: Node3D",
     "table: MeshInstance3D",
     "world_rect",
-    "mpc"
+    "mpc",
+    "env_ground: Node3D"
    ],
    "funcs": [
     {
@@ -12885,6 +12913,10 @@
     },
     {
      "sig": "set_grid_visible(on: bool) -> void"
+    },
+    {
+     "sig": "set_env_ground(map: Dictionary, outdoor: bool, tier: String) -> void",
+     "doc": "An outdoor map with no image of its own stands on EnvGround's realistic ground (its terrain areas painted"
     }
    ],
    "class_name": "BoardView",
@@ -13027,6 +13059,10 @@
    "funcs": [
     {
      "sig": "sync(map: Dictionary, quality: Dictionary, flicker_amount: float = 1.0) -> void"
+    },
+    {
+     "sig": "static cap_shadows(list: Array[Light3D], budget: int, focus: Vector3) -> int",
+     "doc": "One shadow budget for every light on the board (QA PERF-010: the tavern had 12 shadowed omnis): the"
     }
    ],
    "class_name": "LightsView",
@@ -13195,7 +13231,8 @@
    ],
    "vars": [
     "mpc",
-    "nodes: Dictionary"
+    "nodes: Dictionary",
+    "water_terrain: Variant"
    ],
    "funcs": [
     {
@@ -13744,6 +13781,10 @@
      "doc": "Where a door wall leads when a portal to another place sits in it (\"Enter The Great Hall\"), else \"\"."
     },
     {
+     "sig": "budget_shadows() -> int",
+     "doc": "Every light on the board (map lights, lit props, carried torches, fires) shares the quality tier's shadow"
+    },
+    {
      "sig": "models_pending() -> int",
      "doc": "Tokens still standing in as pawns while their models load on background threads (TokenView.stream_model)."
     },
@@ -13760,8 +13801,11 @@
      "doc": "A blow from the fight's log, shown on the minis (D2-SYS-15): the attacker strikes, shoots or casts facing"
     },
     {
-     "sig": "declutter_names() -> void",
+     "sig": "reveal_tokens() -> void",
      "doc": "Hides nameplates that would overprint a more important one (selected/hovered, then your own tokens, then"
+    },
+    {
+     "sig": "declutter_names() -> void"
     },
     {
      "sig": "cell_of(world: Vector3) -> Vector2"
@@ -13970,6 +14014,10 @@
     {
      "sig": "shared_pending() -> bool",
      "doc": "Waiting for a shared campaign model to arrive over the network (shimmering meanwhile)?"
+    },
+    {
+     "sig": "static clear_shared() -> void",
+     "doc": "Forgets the shared models opened so far (the table closed). Opens still running finish into nothing."
     },
     {
      "sig": "clip_for(slot: String) -> StringName",
@@ -15759,6 +15807,14 @@
    "extends": "SceneTree",
    "doc": "Runtime glTF cost (stream perf): what a campaign model costs when it is read at run time with GLTFDocument, the way CampaignAssets and ModelShare read it (the DM's exported build, and every player's PC, which only ever gets campaign models over the network), against the imported, VRAM-compressed cop"
   },
+  "tools/perf/leak_census.gd": {
+   "consts": [
+    "ROOTS",
+    "STATIC_RE"
+   ],
+   "extends": "Node",
+   "doc": "Leak census (stream perf): which static variables still hold script objects when the app quits. Godot prints \"N ObjectDB instances were leaked at exit\" for RefCounted objects that are still referenced then; the usual holder is a `static var` (a registry or a cache) that nothing clears. This boots th"
+  },
   "tools/perf/load_bench.gd": {
    "extends": "Node",
    "doc": "Load bench (stream perf): how long the table's heavy resources take to load, and how long the main thread freezes while they do, synchronously (load(), what TokenView and TokenRig do today) versus through ResourceLoader.load_threaded_request (with and without sub-threads), on a private copy:  Godot "
@@ -15771,6 +15827,13 @@
    ],
    "extends": "Node",
    "doc": "Perf probe (stream perf): load time, first-use hitches, CPU (main thread, physics, render submission), GPU time, draw calls, primitives, VRAM and the frame-time distribution of one of Lantern's key scenes, after the Field Manual's benchmark protocol (pp.58-59: p50/p95/p99/worst, counts over 33/50/10"
+  },
+  "tools/perf/scene_census.gd": {
+   "consts": [
+    "WAIT_S"
+   ],
+   "extends": "SceneTree",
+   "doc": "Scene census (stream perf): what a 3D scene is made of, heaviest first: triangles per mesh (MultiMeshes count every instance), which of them cast shadows, and the textures its materials use (size, file). Use it when the probe's primitive count or VRAM jumps between two runs, to find the mesh or text"
   },
   "tools/qa/floating_audit.gd": {
    "consts": [
@@ -15842,7 +15905,8 @@
   "tools/qa/ui_tour.gd": {
    "consts": [
     "SCREENS",
-    "MORE_SCREENS"
+    "MORE_SCREENS",
+    "FOCUS_KINDS"
    ],
    "vars": [
     "app: App"
@@ -16278,7 +16342,8 @@
     "drawer: PanelContainer",
     "tree: ActionTree",
     "bar: HelpBar",
-    "tour_card: PanelContainer"
+    "tour_card: PanelContainer",
+    "screen_now: Callable"
    ],
    "funcs": [
     {
@@ -16790,6 +16855,7 @@
     "count_field: NumberField",
     "grouped_check: CheckBox",
     "hidden_check: CheckBox",
+    "asleep_check: CheckBox",
     "lair_check: CheckBox",
     "pending_box: VBoxContainer",
     "start_button: Button",
@@ -16800,7 +16866,8 @@
     "surprise_box: VBoxContainer",
     "monsters_surprised: CheckBox",
     "surprise_note: Label",
-    "compact"
+    "compact",
+    "sneak_unaware: Array[String]"
    ],
    "funcs": [
     {
@@ -16899,7 +16966,8 @@
     "link: CombatLink",
     "id",
     "stat_panel: MonsterStatPanel",
-    "target_source: Callable"
+    "target_source: Callable",
+    "roll_source: Callable"
    ],
    "funcs": [
     {
@@ -18288,6 +18356,7 @@
     "dice_tray_slot: Control",
     "roll_cards_slot: VBoxContainer",
     "roll_cards: DiceRollCards",
+    "roll_requests: Control",
     "sheet_drawer: Control",
     "combat_dock_node: CombatDock",
     "dice_tray: Control",
@@ -18991,7 +19060,8 @@
   },
   "ui/screens/main_menu.gd": {
    "consts": [
-    "TIP_SECONDS"
+    "TIP_SECONDS",
+    "TILE_MIN_HEIGHT"
    ],
    "vars": [
     "host_tile: Button",
@@ -20249,6 +20319,8 @@
   "ui/screens/table/table_screen.gd": {
    "consts": [
     "PREP_TEXT",
+    "DM_PANEL_TOP",
+    "DM_PANEL_BOTTOM",
     "READY_WAIT_S",
     "LIGHT_KINDS",
     "LIGHT_PRESET",
@@ -20265,6 +20337,7 @@
     "context_box: VBoxContainer",
     "dm_panel: PanelContainer",
     "dm_box: VBoxContainer",
+    "dm_scroll: ScrollContainer",
     "requests_box: VBoxContainer",
     "palette_panel: PanelContainer",
     "palette: PropPalette",
@@ -20287,6 +20360,10 @@
     {
      "sig": "set_phase(phase: String, note: String = \"\") -> void",
      "doc": "The lobby phase from any provider: \"prep\" shrouds the map for players."
+    },
+    {
+     "sig": "dm_panel_top() -> float",
+     "doc": "Where the DM panel may start: just under the toolbar when it runs across the top, else DM_PANEL_TOP."
     },
     {
      "sig": "set_lighting(patch: Dictionary) -> Result",
@@ -24805,6 +24882,10 @@
    "root": "CpuBench (Node)",
    "script": "res://tools/perf/cpu_bench.gd"
   },
+  "tools/perf/leak_census.tscn": {
+   "root": "LeakCensus (Node)",
+   "script": "res://tools/perf/leak_census.gd"
+  },
   "tools/perf/load_bench.tscn": {
    "root": "LoadBench (Node)",
    "script": "res://tools/perf/load_bench.gd"
@@ -24927,32 +25008,37 @@
    "tests/unit/test_bundle.gd": 7,
    "tests/unit/test_cabin.gd": 15,
    "tests/unit/test_cabin_grounding.gd": 1,
+   "tests/unit/test_cabin_tavern.gd": 2,
    "tests/unit/test_calendar.gd": 7,
    "tests/unit/test_character.gd": 32,
    "tests/unit/test_character_drafts.gd": 8,
    "tests/unit/test_character_party.gd": 14,
    "tests/unit/test_character_rules_gaps.gd": 4,
    "tests/unit/test_chat.gd": 16,
-   "tests/unit/test_cinematic_view.gd": 10,
+   "tests/unit/test_cinematic_view.gd": 11,
    "tests/unit/test_clock.gd": 3,
-   "tests/unit/test_coach.gd": 11,
+   "tests/unit/test_coach.gd": 12,
    "tests/unit/test_codex.gd": 11,
    "tests/unit/test_codex_ui.gd": 4,
    "tests/unit/test_combat.gd": 13,
    "tests/unit/test_combat_actions.gd": 6,
    "tests/unit/test_combat_auras.gd": 3,
+   "tests/unit/test_combat_award.gd": 3,
    "tests/unit/test_combat_away_turn.gd": 3,
    "tests/unit/test_combat_conditions.gd": 7,
    "tests/unit/test_combat_cover.gd": 5,
    "tests/unit/test_combat_features.gd": 4,
+   "tests/unit/test_combat_grapple_escape.gd": 8,
    "tests/unit/test_combat_kit.gd": 0,
    "tests/unit/test_combat_log_detail.gd": 7,
    "tests/unit/test_combat_movement.gd": 3,
    "tests/unit/test_combat_net.gd": 2,
    "tests/unit/test_combat_pack_tactics.gd": 4,
    "tests/unit/test_combat_parry.gd": 2,
+   "tests/unit/test_combat_prop_cover.gd": 5,
    "tests/unit/test_combat_reach.gd": 4,
    "tests/unit/test_combat_reactions.gd": 3,
+   "tests/unit/test_combat_redirect.gd": 4,
    "tests/unit/test_combat_riders.gd": 9,
    "tests/unit/test_combat_rules_edges.gd": 8,
    "tests/unit/test_combat_rules_matrix.gd": 12,
@@ -24960,8 +25046,10 @@
    "tests/unit/test_combat_rules_matrix_sheet.gd": 3,
    "tests/unit/test_combat_rules_matrix_wave3.gd": 6,
    "tests/unit/test_combat_screen.gd": 5,
+   "tests/unit/test_combat_sentries.gd": 5,
+   "tests/unit/test_combat_sleepers.gd": 6,
    "tests/unit/test_combat_spell_screen.gd": 2,
-   "tests/unit/test_combat_spells.gd": 9,
+   "tests/unit/test_combat_spells.gd": 10,
    "tests/unit/test_combat_stand_in.gd": 3,
    "tests/unit/test_combat_surprise.gd": 3,
    "tests/unit/test_combat_token_delete.gd": 4,
@@ -25079,11 +25167,14 @@
    "tests/unit/test_table.gd": 15,
    "tests/unit/test_table_control.gd": 5,
    "tests/unit/test_table_delete_undo.gd": 7,
+   "tests/unit/test_table_dm_panel.gd": 2,
+   "tests/unit/test_table_env_ground.gd": 6,
    "tests/unit/test_table_fire.gd": 6,
    "tests/unit/test_table_interiors.gd": 10,
    "tests/unit/test_table_kit.gd": 0,
    "tests/unit/test_table_props.gd": 11,
    "tests/unit/test_table_setup.gd": 7,
+   "tests/unit/test_table_shadow_budget.gd": 2,
    "tests/unit/test_table_teleport.gd": 6,
    "tests/unit/test_table_traps.gd": 6,
    "tests/unit/test_table_view_sync.gd": 3,
@@ -25093,9 +25184,10 @@
    "tests/unit/test_token_anim.gd": 4,
    "tests/unit/test_token_moments.gd": 8,
    "tests/unit/test_token_pose.gd": 6,
-   "tests/unit/test_token_shared_model.gd": 4,
+   "tests/unit/test_token_shared_model.gd": 6,
    "tests/unit/test_token_stream.gd": 3,
-   "tests/unit/test_tooltips.gd": 5,
+   "tests/unit/test_token_view_pose.gd": 2,
+   "tests/unit/test_tooltips.gd": 6,
    "tests/unit/test_track.gd": 8,
    "tests/unit/test_turns.gd": 26,
    "tests/unit/test_ui_chrome.gd": 20,
@@ -25124,6 +25216,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1710
+  "total_test_functions": 1761
  }
 }

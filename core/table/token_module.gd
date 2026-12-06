@@ -229,8 +229,11 @@ static func _handle_move(state: Dictionary, cmd: Command, ctx: CommandContext) -
 	if path.is_empty() and (not is_finite(elev) or is_equal_approx(elev, float(tok.get("elevation", 0.0)))):
 		return Result.fail(&"no_change", "The token is already there.")
 	var cost := float(plan["cost_ft"])
-	if not ctx.is_dm() and bool(TableData.setting(state, "enforce_movement", false)) and cost > TableMovement.remaining_ft(tok) + 1e-6:
-		return Result.fail(&"too_far", "That's %d ft, and %s has %d ft of movement left this turn." % [roundi(cost), String(tok.get("name", "the token")), maxi(roundi(TableMovement.remaining_ft(tok)), 0)])
+	var left := CombatState.token_movement_left(state, String(m["id"]), String(tok["id"]))  # in a fight, on its turn: the battle's budget (Dash too); -1 otherwise
+	if left < 0.0:
+		left = TableMovement.remaining_ft(tok)
+	if not ctx.is_dm() and bool(TableData.setting(state, "enforce_movement", false)) and cost > left + 1e-6:
+		return Result.fail(&"too_far", "That's %d ft, and %s has %d ft of movement left this turn." % [roundi(cost), String(tok.get("name", "the token")), maxi(roundi(left), 0)])
 	if not ctx.is_dm() and bool(TableData.setting(state, "dm_approves_moves", false)):
 		var reqs: Dictionary = TableData.root(state).get("requests", {})
 		var req := {"id": TableModule.new_id("req_", cmd, 0, null, reqs), "kind": "move", "map": String(m["id"]), "token": String(tok["id"]),

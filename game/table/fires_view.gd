@@ -88,6 +88,7 @@ func _start(fid: String, at: Vector3, size: float) -> void:
 		omni.light_energy = 1.6
 		omni.position = at + Vector3(0, 0.6, 0)
 		add_child(omni)
+		omni.add_child(VfxHeatShimmer.new(&"campfire" if size >= 5.0 else &"torch", clampf(size * TableGrid.FEET_TO_M * 0.7, 0.3, 4.0)))
 		_fallback[fid] = omni
 
 

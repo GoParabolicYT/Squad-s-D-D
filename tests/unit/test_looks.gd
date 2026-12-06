@@ -186,13 +186,17 @@ func test_night_storms_and_rooms_at_night_stay_readable() -> void:
 			for weather: String in ["storm", "light_rain", "clear"]:
 				var p := LooksLibrary.preset(region, "night", weather, setting)
 				var c: Color = p["ambient_color"]
-				var lum := (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) * float(p["ambient_energy"])
+				var lum := (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) * float(p["ambient_energy"]) * (1.0 - minf(float(p["ambient_sky"]), 0.9))
 				assert_true(lum >= floor_lum - 1e-4, "%s %s %s: ambient %.3f keeps the table readable" % [region, setting, weather, lum])
 	var cave := LooksLibrary.preset("greenhaven", "night", "clear", "cave")
 	var dark := LooksLibrary.from_sky_state("greenhaven", "outdoor", 0.0, {}, {"dark": 1.0}, 0.5)
 	var night := LooksLibrary.preset("greenhaven", "night")
 	assert_true(float(dark["ambient_energy"]) < float(night["ambient_energy"]), "the DM's darkness still dims it")
 	assert_true(float(cave["ambient_energy"]) < 0.4, "caves stay torch-lit")
+	var storm := LooksLibrary.preset("greenhaven", "night", "storm")
+	var clear := LooksLibrary.preset("greenhaven", "night", "clear")
+	assert_true(float(storm["exposure"]) > float(clear["exposure"]) + 0.2, "the eye adapts when a storm hides the moon")
+	assert_true(float(LooksLibrary.preset("greenhaven", "day")["exposure"]) < 1.3, "daylight needs no adapting")
 
 
 func test_every_powers_weather_and_light_has_a_look() -> void:

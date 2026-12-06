@@ -407,6 +407,9 @@ static func _library_load(path: String) -> Resource:
 
 ## Lets the shared scanned assets go when the app closes, so they aren't reported as leaked.
 static func _hook_library_release() -> void:
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		_hook_library_release.call_deferred()  # a worker thread may not touch the scene tree
+		return
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null or tree.root.tree_exiting.is_connected(release_library):
 		return

@@ -74,6 +74,8 @@ var dice_tray_slot: Control
 var roll_cards_slot: VBoxContainer
 ## The dice stream's live roll cards, in roll_cards_slot.
 var roll_cards: DiceRollCards
+## The dice stream's roll-request cards ("The DM asks for…", Roll), also in roll_cards_slot.
+var roll_requests: Control
 var sheet_drawer: Control
 var combat_dock_node: CombatDock
 var dice_tray: Control
@@ -632,6 +634,9 @@ func _build_docks() -> void:
 	# the slot.
 	roll_cards = DiceRollCards.attach(roll_cards_slot)
 	roll_cards.roll_shown.connect(_on_roll_shown)
+	# dice: the DM's roll requests for this seat (D2-SYS), a card with a big Roll button per open call; it sends
+	# call_roll like the Turns panel does, and the host takes only the first roll for a call (TurnDesk.answer_call).
+	roll_requests = DiceRequestCard.attach_requests(roll_cards_slot)
 
 	player_hud = PlayerHud.new()
 	player_hud.answer_requested.connect(show_fight)  # "Answer" never closes the fight it means to show

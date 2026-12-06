@@ -85,3 +85,5 @@ static func _ensure_builtins() -> void:
 		var info: Array = SLOTS[id]
 		_put(id, String(info[0]), func() -> DmPanel: return SlotPanel.new(String(info[0]), String(info[1])))
 		(_entries[id] as Dictionary)["slot"] = true
+	# Phases that have landed their real panel replace the slot here (same id, so saved layouts keep it).
+	_put(&"roll_log", "Roll log", func() -> DmPanel: return RollLogPanel.new())  # Phase 6: dice (D2-SYS-32)

@@ -110,6 +110,8 @@ class _ErrorCounter:
 	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 		if error_type == Logger.ERROR_TYPE_WARNING:
 			return
+		if file.contains("rendering/dummy/"):
+			return  # headless runs use Godot's stand-in renderer, which keeps no materials and errors on per-instance shader queries the real renderer answers
 		_mutex.lock()
 		count += 1
 		last = "%s (%s:%d)" % [rationale if not rationale.is_empty() else code, file.get_file(), line]

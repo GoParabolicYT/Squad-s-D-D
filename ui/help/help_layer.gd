@@ -39,6 +39,10 @@ var _tour_never: CheckBox
 var _tour_back: Button
 var _tour_next: Button
 var _tour_wait := -1.0
+## The screen the tour belongs to: on any other screen, or while a dialog is open, the card waits hidden.
+var _tour_screen: StringName = &""
+## The screen showing now (tests swap it for a fake).
+var screen_now: Callable = func() -> StringName: return Actions.current_id()
 
 
 func _init(prefs_path: String = HelpPrefs.PATH) -> void:
@@ -142,6 +146,17 @@ func _build_tour_card() -> void:
 	tour_card = PanelContainer.new()
 	tour_card.name = "TourCard"
 	tour_card.theme_type_variation = &"Ornate"
+	# Opaque (the Ornate card is slightly see-through, and the table's text bled through it).
+	var card := StyleBoxFlat.new()
+	card.bg_color = UiTokens.SURFACE
+	card.border_color = UiTokens.GOLD_DEEP
+	card.set_border_width_all(1)
+	card.set_corner_radius_all(UiTokens.RADIUS_M)
+	card.set_content_margin_all(UiTokens.SPACE_6)
+	card.shadow_color = Color(0, 0, 0, 0.55)
+	card.shadow_size = 28
+	card.shadow_offset = Vector2(0, 10)
+	tour_card.add_theme_stylebox_override(&"panel", card)
 	tour_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	tour_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	tour_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -295,6 +310,7 @@ func start_tour(tour: String = "") -> void:
 	var ctx := _context()
 	_tour_id = tour if not tour.is_empty() else HelpTour.for_role(String(ctx.get("role", "player")))
 	_tour = HelpTour.steps(_tour_id)
+	_tour_screen = StringName(screen_now.call())
 	_tour_never.button_pressed = false
 	_show_step(0)
 
@@ -307,9 +323,22 @@ func end_tour() -> void:
 			prefs.mark_tour(HelpTour.PLAYER)
 	tour_card.visible = false
 	_tour = []
+	_tour_screen = &""
+	_clear_spotlights()
+
+
+func _clear_spotlights() -> void:
 	for s: Node in root.get_children():
 		if String(s.name).begins_with("Spotlight"):
 			s.queue_free()
+
+
+## The tour waits (hidden, not finished) while another screen shows or a dialog is open: the card is on a
+## layer above the app's dialogs, so it must never sit over one.
+func _tour_blocked() -> bool:
+	if StringName(screen_now.call()) != _tour_screen:
+		return true
+	return is_inside_tree() and not get_tree().get_nodes_in_group(Modal.OPEN_GROUP).is_empty()
 
 
 func _show_step(i: int) -> void:
@@ -323,9 +352,9 @@ func _show_step(i: int) -> void:
 	_tour_text.text = String(s["text"])
 	_tour_back.disabled = _tour_step == 0
 	_tour_next.text = "Done" if _tour_step == _tour.size() - 1 else "Next"
-	tour_card.visible = true
+	tour_card.visible = not _tour_blocked()
 	var name_ := String(s.get("control", ""))
-	if not name_.is_empty():
+	if tour_card.visible and not name_.is_empty():
 		var c := Actions.find_control(Actions.current_screen(), name_)
 		if c == null:
 			c = Actions.find_control(root, name_)
@@ -369,6 +398,13 @@ func _is(event: InputEvent, action: StringName, fallback: Key) -> bool:
 func _process(delta: float) -> void:
 	_idle += delta
 	_tick += delta
+	if not _tour.is_empty():
+		var blocked := _tour_blocked()
+		if blocked and tour_card.visible:
+			tour_card.visible = false
+			_clear_spotlights()
+		elif not blocked and not tour_card.visible:
+			_show_step(_tour_step)
 	if _tour_wait >= 0.0:
 		_tour_wait -= delta
 		if _tour_wait < 0.0:
@@ -376,7 +412,7 @@ func _process(delta: float) -> void:
 	if _tick < TICK:
 		return
 	_tick = 0.0
-	var screen := String(Actions.current_id())
+	var screen := String(screen_now.call())
 	root.visible = not QUIET_SCREENS.has(StringName(screen))
 	if screen != _last_screen:
 		_last_screen = screen
@@ -414,6 +450,12 @@ func _context() -> Dictionary:
 
 
 func _maybe_tour() -> void:
+	# Only on the table itself: not if the DM already moved on (host, lobby, settings) during the delay.
+	if not String(screen_now.call()) in ["table", "tabletop"]:
+		return
+	if not get_tree().get_nodes_in_group(Modal.OPEN_GROUP).is_empty():
+		_tour_wait = TOUR_DELAY  # a dialog is open: try again once it's closed
+		return
 	var ctx := _context()
 	var role := String(ctx.get("role", "none"))
 	if role == "none" or not prefs.hints_on:

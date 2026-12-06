@@ -223,6 +223,10 @@ static func _combatant_for(state: Dictionary, c: Dictionary, me: String, rolls_h
 	var mine := not me.is_empty() and String(c.get("owner", "")) == me
 	if pc or mine:
 		out.merge(_pick(c, OWN_FIELDS), true)
+		# Who holds it (its Escape button needs the grappler or the escape DC), unless that grappler is hidden.
+		var by: Variant = c.get("grappled_by")
+		if by is Dictionary and not bool(CombatState.combatant(state, String((by as Dictionary).get("id", ""))).get("hidden", false)):
+			out["grappled_by"] = _copy(by)
 		return out
 	if not rolls_hidden:
 		out["init"] = int(c.get("init", 0))

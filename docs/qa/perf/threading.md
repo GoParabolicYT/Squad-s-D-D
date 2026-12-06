@@ -71,11 +71,26 @@ Measured first, per the Field Manual (p.57: "benchmark Jolt, navigation and rend
   while dice roll), so a separate thread could save at most that. It would also break code that queries the
   physics space outside `_physics_process`: `game/vfx/vfx_player.gd:561` (`_ground_ray`, called from `_process`) uses `direct_space_state.intersect_ray`
   (direct space state is only safe in the physics step when physics runs on its own thread).
-- **Proposed: keep false.** Jolt in 4.7 already spreads its own solver jobs over the worker pool; it has no thread
-  setting of its own (`physics/jolt_physics_3d/*` holds only simulation, limit and query settings).
+- **Measured (07:22-07:26, dice board, `override.cfg` in the perf copy, alternating runs):**
+
+  | Run | Frame p50 / p95 (ms) | GPU p50 (ms) | Physics step p50 / p95 (ms) |
+  |---|---|---|---|
+  | main thread (default) | 6.18 / 6.81 | 5.82 | 0.10 / 0.12 |
+  | separate thread | 6.39 / 6.71 | 6.05 | 0.20 / 0.30 |
+  | main thread, again | 6.18 / 6.93 | 5.83 | 0.15 / 0.19 |
+  | separate thread, again | 6.22 / 6.82 | 5.82 | (on its own thread) |
+
+  No gain: the frame is the same within noise, because the physics step is 0.1-0.2 ms. (Earlier pairs at 07:07
+  overlapped a second probe on the GPU and are not used.)
+- **Decision: keep false. No line for project.godot.** Jolt in 4.7 already spreads its own solver jobs over the
+  worker pool; it has no thread setting of its own (`physics/jolt_physics_3d/*` holds only simulation, limit and
+  query settings).
 
 ### 4. Culling, shaders, pipelines
 
+- `rendering/occlusion_culling/use_occlusion_culling` (off): measured on at 07:09-07:11. Overland GPU p50 5.41 ms
+  on vs 5.26-5.33 off, render CPU 0.97 vs 1.21 ms; the crowd GPU 5.58 on vs 5.40 off, same draws (1139 vs 1140).
+  Below the 1 ms rule and inside the noise: **no change** (graphics_tiers.md).
 - `rendering/limits/spatial_indexer/threaded_cull_minimum_instances` (default 1000): culling goes multi-threaded
   above this many instances. Lantern's scenes have 500-1300 instances; the merges in PERF-005 lower that further, so
   no change is proposed.
@@ -100,4 +115,5 @@ worker_pool/low_priority_thread_ratio=0.5
 ```
 
 The render thread stays "Safe" (measured above: "Separate" is 5-10x slower here); physics stays on the main thread
-(below 0.5 ms a frame; would break `vfx_player.gd:561`); navigation has nothing to thread.
+(measured: no gain; the step is 0.1-0.2 ms, and it would break `vfx_player.gd:561`); occlusion culling stays off
+(measured: no gain); navigation has nothing to thread. **That is the complete set of lines: nothing else to add.**

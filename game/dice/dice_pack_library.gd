@@ -214,11 +214,24 @@ static func _load_meshes(pack_id: String) -> void:
 static func _hook_exit() -> void:
 	if _exit_hooked:
 		return
+	_exit_hooked = true
+	# A worker thread (warming dice up off the main thread) may not touch the scene tree: hook up later.
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		_connect_exit.call_deferred()
+		return
+	_connect_exit()
+
+
+static func _connect_exit() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
+		_exit_hooked = false
 		return
-	_exit_hooked = true
-	tree.root.tree_exiting.connect(func() -> void:
-		_meshes.clear()
-		_loaded_files.clear()
-		_exit_hooked = false)
+	if not tree.root.tree_exiting.is_connected(_release_caches):
+		tree.root.tree_exiting.connect(_release_caches)
+
+
+static func _release_caches() -> void:
+	_meshes.clear()
+	_loaded_files.clear()
+	_exit_hooked = false

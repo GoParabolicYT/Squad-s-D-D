@@ -46,7 +46,7 @@ Step away, X-card; Party/Let a latecomer in; Connection/Copy the join code.
 | # | Where | What goes wrong | Fix | Owner |
 |---|---|---|---|---|
 | 11 | `ui/screens/table/table_toolbar.gd` tips | Move said "double-click to go" (it's Enter or right-click), Reveal said "Shift hides it again" (it doesn't) | **Fixed by ux** (tooltip text) | done |
-| 12 | Same file, Ruler (line 16) and "Look here" (line 73) | Ruler: each press starts over, not "click to add points"; "players can turn this off" isn't wired (`table_view.gd:22`) | Make the words match, or wire the option | table |
+| 12 | Same file, Ruler (line 16) and "Look here" (line 73) | Ruler: each press starts over, not "click to add points"; "players can turn this off" isn't wired (`table_view.gd:22`) | **Fixed by table** (07:20: the Ruler and Look here tooltips now say what happens) | done |
 | 13 | controls.json Q/E | Says a token turns "a quarter", code turns 45° (`table_controller.gd:463`) | Fix the words | ui_table |
 | 14 | Time of day in two places | Table panel "Light and time of day" and World powers ▸ Sky ▸ Light | One home (Sky), the other a link; the tree's Sky category already points to World powers | powers, table |
 | 15 | World powers button (`powers_hooks.gd:48-52`) | Likely overlaps the DM tracker in the frame's side slot (`table_frame.gd:116`) at 1080p | Put it in the frame's quick row or under the tracker | powers, ui_table |

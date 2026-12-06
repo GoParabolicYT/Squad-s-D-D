@@ -146,13 +146,38 @@ static func _tex(path: String) -> Texture2D:
 ## The prop as a node (metres, standing on y = 0, facing its record's rotation is up to the caller).
 ## Returns {"node": Node3D, "flames": Array[Vector3]} so the caller can light it.
 static func build(def_id: String, rec: Dictionary) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s:%d" % [def_id, int(rec.get("seed", 0))])
 	var d := def(def_id)
+	# a real model first: env_props' kinds (furniture, light sources: checks the models' files, keeps one
+	# variant per record, tints), else env_nature's for kinds placed as props that env_props doesn't know
+	# (trees, rocks); both fall back to the shapes below when assets/ isn't on this PC
+	var env := EnvProps.build_for_table(def_id, rec)
+	if env.is_empty() and EnvProps.kind(def_id).is_empty() and EnvLibrary.has(def_id):
+		var fp := TableData.vec(rec.get("size", d.get("size", [1, 1])), Vector2.ONE) * 1.524
+		var en := EnvLibrary.build(def_id, {"footprint_m": fp, "tint": String(rec.get("color", ""))}, int(rec.get("seed", 0)))
+		if en != null:
+			var fl: Array[Vector3] = []
+			for f: Variant in (en.get_meta(&"flames", []) as Array):
+				if f is Vector3:
+					fl.append(f)
+			if fl.is_empty():
+				fl = EnvProps.flames(en)
+			env = {"node": en, "flames": fl}
+	if not env.is_empty():
+		var size := 0.4
+		for pv: Variant in (d.get("parts", []) as Array):
+			if pv is Dictionary and String((pv as Dictionary).get("shape", "")) == "flame":
+				size = float((pv as Dictionary).get("size", 0.4))
+				break
+		var efl: Array[Vector3] = env["flames"]
+		for f: Vector3 in efl:
+			_flame(env["node"] as Node3D, f, size, rng.randf() * 50.0)
+		return env
 	var root := Node3D.new()
 	root.name = def_id
 	var flames: Array[Vector3] = []
 	var tint := String(rec.get("color", ""))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s:%d" % [def_id, int(rec.get("seed", 0))])
 	var parts: Array = d.get("parts", [])
 	if parts.is_empty():
 		parts = [{"shape": "box", "size": [0.8, 0.8, 0.8], "at": [0, 0.4, 0], "color": "8a6a44", "surface": "wood"}]
@@ -260,18 +285,19 @@ static func lowest_point(root: Node3D) -> float:
 			var cx := xf * c3.transform
 			var mi := c3 as MeshInstance3D
 			if mi != null and mi.mesh != null and not mi.has_meta(&"not_solid"):
-				var mesh_low := INF
-				var arrays := mi.mesh.surface_get_arrays(0)
-				for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
-					mesh_low = minf(mesh_low, (cx * v).y)
-				low = minf(low, mesh_low)
+				# every surface: a real model's legs are often a surface of their own (a table top is surface 0)
+				for si in mi.mesh.get_surface_count():
+					var arrays := mi.mesh.surface_get_arrays(si)
+					for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+						low = minf(low, (cx * v).y)
 			var mm := c3 as MultiMeshInstance3D
 			if mm != null and mm.multimesh != null and mm.multimesh.mesh != null and not mm.has_meta(&"not_solid"):
-				var verts: PackedVector3Array = mm.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-				for i in mm.multimesh.instance_count:
-					var ix := cx * mm.multimesh.get_instance_transform(i)
-					for v: Vector3 in verts:
-						low = minf(low, (ix * v).y)
+				for si in mm.multimesh.mesh.get_surface_count():
+					var verts: PackedVector3Array = mm.multimesh.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+					for i in mm.multimesh.instance_count:
+						var ix := cx * mm.multimesh.get_instance_transform(i)
+						for v: Vector3 in verts:
+							low = minf(low, (ix * v).y)
 			stack.append([c3, cx])
 	return low if is_finite(low) else 0.0
 

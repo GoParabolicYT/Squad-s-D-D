@@ -14,6 +14,12 @@ How to test:
     test_app_boot).
   - Godot segfaults on exit after the summary in runs that include the combat and table suites. Other streams' runs
     show it too, so it isn't from audio.
+  - Later runs on the current files:
+    - 07:11: test_audio* with test_dice_feel, 47 passed, 0 failed.
+    - 07:20: test_app_boot, 5 passed, 0 failed. It boots the real app, hosts a table and leaves it, with the Audio
+      director following the table.
+  - No whole-suite run finished. On the loaded machine one app boot took 60 to 120 s, and a run started at 06:18 was
+    stopped at 07:15 while still inside test_app_boot.
 - The Sound Test scene (game/audio/sound_test.tscn) plays every sound, music state and ambience scene, plus the main-theme
   reprise and the intensity layer.
 

@@ -1,0 +1,1455 @@
+{
+ "about": "Tavern, inn and home props for EnvLibrary (game/env/env_library.gd), owned by the cabin stream (the main menu's hunting cabin). Each variant is a scene in assets/cabin/tavern/: a Poly Haven model (CC0, 2K) turned and sized to the scene builder's convention (front +z, long side as in game/table/data/props.json), or a piece built from parts with the table's shared PBR surface sets. footprint_m is the props.json footprint (cells x 1.524 m) the variant was made for, so a prop placed at its catalog size keeps its real size; size_m is the variant's measured size in metres. mug, tankard, plate, jug and bowl are dressing kinds (not in props.json). Written by the cabin stream's tool; see each variant's note for its source.",
+ "version": 1,
+ "kinds": {
+  "bar_counter": {
+   "category": "tavern",
+   "label": "Bar counter",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bar_counter_plank.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: plank front, worn-oak top, brass foot rail",
+     "size_m": [
+      3.0,
+      1.11,
+      0.82
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bar_counter_panelled.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      3.048,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: plank front, worn-oak top, brass foot rail, raised panels, tankards, a mug, a jug and bottles",
+     "size_m": [
+      3.0,
+      1.11,
+      0.82
+     ]
+    }
+   ]
+  },
+  "keg_rack": {
+   "category": "tavern",
+   "label": "Keg rack",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/keg_rack_three.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "wine_barrel_01 (Poly Haven, env_props' download) lying on a plank rack with brass taps, three in a row",
+     "size_m": [
+      2.0,
+      0.749,
+      0.7
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/keg_rack_stacked.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "wine_barrel_01 (Poly Haven, env_props' download) lying on a plank rack with brass taps, two below and one on top",
+     "size_m": [
+      2.0,
+      1.264,
+      0.7
+     ]
+    }
+   ]
+  },
+  "table": {
+   "category": "furniture",
+   "label": "Table",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/table_oak.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "wooden_table_02 (Poly Haven), a plain four-legged oak table",
+     "size_m": [
+      1.134,
+      0.799,
+      0.706
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/table_painted_trestle.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "painted_wooden_table (Poly Haven) at 0.76",
+     "size_m": [
+      1.828,
+      0.729,
+      0.864
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/table_clothed.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "dining_table (Poly Haven) with its checked cloth, at 0.8",
+     "size_m": [
+      1.805,
+      0.702,
+      1.112
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/table_trestle.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: three worn-oak planks on two trestles",
+     "size_m": [
+      1.78,
+      0.76,
+      0.84
+     ]
+    }
+   ]
+  },
+  "round_table": {
+   "category": "furniture",
+   "label": "Round table",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/round_table_pedestal.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      1.524
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "round_wooden_table_01 (Poly Haven) at 0.76",
+     "size_m": [
+      1.063,
+      0.764,
+      1.063
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/round_table_small.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      1.524
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "round_wooden_table_02 (Poly Haven), a small cabinet-based round table",
+     "size_m": [
+      0.796,
+      0.746,
+      0.796
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/round_table_tavern.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      1.524
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a plank top on a turned post with cross feet",
+     "size_m": [
+      1.24,
+      0.77,
+      1.24
+     ]
+    }
+   ]
+  },
+  "chair": {
+   "category": "furniture",
+   "label": "Chair",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/chair_painted.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.639,
+      0.662
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "painted_wooden_chair_02 (Poly Haven; the cabin's chair)",
+     "size_m": [
+      0.639,
+      1.264,
+      0.662
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/chair_gallinera.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.61,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "gallinera_chair (Poly Haven), a dark wooden armchair",
+     "size_m": [
+      0.581,
+      1.034,
+      0.604
+     ]
+    }
+   ]
+  },
+  "stool": {
+   "category": "furniture",
+   "label": "Stool",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/stool_turned.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.457,
+      0.457
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_stool_01 (Poly Haven)",
+     "size_m": [
+      0.425,
+      0.437,
+      0.442
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/stool_bar.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.483,
+      0.486
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "bar_chair_round_01 (Poly Haven), a tall bar stool",
+     "size_m": [
+      0.483,
+      0.75,
+      0.486
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/stool_milking.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.504,
+      0.457
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_stool_02 (Poly Haven) at 1.9, a low milking stool",
+     "size_m": [
+      0.504,
+      0.346,
+      0.348
+     ]
+    }
+   ]
+  },
+  "bench": {
+   "category": "furniture",
+   "label": "Bench",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bench_settle.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "painted_wooden_bench (Poly Haven), a small settle with a back",
+     "size_m": [
+      1.165,
+      0.889,
+      0.496
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bench_plank.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.829,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a worn-oak plank on splayed legs",
+     "size_m": [
+      1.7,
+      0.48,
+      0.3
+     ]
+    }
+   ]
+  },
+  "bed": {
+   "category": "furniture",
+   "label": "Bed",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bed_gothic.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      1.225
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "GothicBed_01 (Poly Haven) turned head-west and narrowed to 0.82",
+     "size_m": [
+      2.04,
+      1.457,
+      1.225
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bed_rustic.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: plank frame, straw mattress, wool blanket",
+     "size_m": [
+      2.04,
+      0.98,
+      1.03
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bed_rustic_double.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      1.26
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: plank frame, straw mattress, wool blanket, double",
+     "size_m": [
+      2.04,
+      0.98,
+      1.26
+     ]
+    }
+   ]
+  },
+  "bunk_bed": {
+   "category": "furniture",
+   "label": "Bunk bed",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bunk_bed_barracks.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.067,
+      2.134
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: two bunks, straw pallets and a ladder",
+     "size_m": [
+      0.95,
+      1.75,
+      2.03
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bunk_bed_inn.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.067,
+      2.134
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: two bunks, wool blankets",
+     "size_m": [
+      0.86,
+      1.75,
+      2.03
+     ]
+    }
+   ]
+  },
+  "cot": {
+   "category": "furniture",
+   "label": "Cot",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/cot_camp.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      1.981
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: canvas on crossed legs, pillow and blanket",
+     "size_m": [
+      0.77,
+      0.51,
+      1.9
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/cot_pallet.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      1.981
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a straw pallet on a low plank frame",
+     "size_m": [
+      0.8,
+      0.38,
+      1.9
+     ]
+    }
+   ]
+  },
+  "wardrobe": {
+   "category": "furniture",
+   "label": "Wardrobe",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/wardrobe_gothic.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "GothicCabinet_01 (Poly Haven) at 0.85 (depth 0.67)",
+     "size_m": [
+      1.461,
+      2.007,
+      0.756
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/wardrobe_hutch.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "vintage_cabinet_01 (Poly Haven) at 0.75 wide, 0.85 tall",
+     "size_m": [
+      1.516,
+      1.9,
+      0.603
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/wardrobe_plank.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: dark plank doors with strap hinges",
+     "size_m": [
+      1.34,
+      2.1,
+      0.66
+     ]
+    }
+   ]
+  },
+  "bookshelf": {
+   "category": "furniture",
+   "label": "Bookshelf",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bookshelf_worn.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "wooden_bookshelf_worn (Poly Haven), empty shelves",
+     "size_m": [
+      1.374,
+      2.063,
+      0.581
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bookshelf_tall.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "Shelf_01 (Poly Haven), empty shelves",
+     "size_m": [
+      1.003,
+      2.08,
+      0.257
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bookshelf_full.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: four shelves of leather-bound books",
+     "size_m": [
+      1.42,
+      2.03,
+      0.4
+     ]
+    }
+   ]
+  },
+  "desk": {
+   "category": "furniture",
+   "label": "Desk",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/desk_writing.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "small_wooden_table_01 (Poly Haven) at 1.45 with a book, paper, inkwell and quill, and a candle",
+     "size_m": [
+      1.328,
+      1.073,
+      0.638
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/desk_scribe.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "WoodenTable_01 (Poly Haven) at (0.8, 1.38, 1.0) with a book, paper, inkwell and quill, and a candle",
+     "size_m": [
+      1.44,
+      1.057,
+      0.657
+     ]
+    }
+   ]
+  },
+  "fireplace": {
+   "category": "tavern",
+   "label": "Fireplace",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/fireplace_stone.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.2,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: stacked-stone surround, oak lintel and mantel, fire on iron dogs, candles and a tankard",
+     "size_m": [
+      2.2,
+      1.7,
+      0.9
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/fireplace_wide.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.3,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: stacked-stone surround, stone lintel and mantel, fire, a pot crane",
+     "size_m": [
+      2.3,
+      1.7,
+      0.9
+     ]
+    }
+   ]
+  },
+  "cook_pot": {
+   "category": "camp",
+   "label": "Cook pot over a fire",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/cook_pot_tripod.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a stone ring, a log fire and a bark tripod, brass_pot_01 (Poly Haven) on a chain",
+     "size_m": [
+      1.1,
+      1.37,
+      1.1
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/cook_pot_kettle.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      1.219
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a stone ring, a log fire and a bark tripod, an iron kettle of stew on a chain",
+     "size_m": [
+      1.1,
+      1.37,
+      1.1
+     ]
+    }
+   ]
+  },
+  "cauldron": {
+   "category": "magical",
+   "label": "Cauldron",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/cauldron_stew.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: an iron cauldron on three legs, brown stew",
+     "size_m": [
+      0.68,
+      0.62,
+      0.62
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/cauldron_brew.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.0,
+      1.0
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: an iron cauldron of glowing green brew, ringed by candles",
+     "size_m": [
+      1.0,
+      0.65,
+      1.0
+     ]
+    }
+   ]
+  },
+  "spit_roast": {
+   "category": "camp",
+   "label": "Roasting spit",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/spit_roast_haunch.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.52,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a log fire, forked posts and an iron spit with a roasting haunch",
+     "size_m": [
+      1.52,
+      0.9,
+      0.8
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/spit_roast_fowl.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.52,
+      1.067
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a log fire, forked posts and an iron spit with two fowl and a drip pan",
+     "size_m": [
+      1.52,
+      0.9,
+      0.8
+     ]
+    }
+   ]
+  },
+  "pantry_shelf": {
+   "category": "furniture",
+   "label": "Pantry shelves",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/pantry_dresser.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "painted_wooden_cabinet_02 (Poly Haven) at 0.72, a blue kitchen dresser",
+     "size_m": [
+      0.718,
+      1.849,
+      0.525
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/pantry_shelves_stocked.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.524,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: plank shelves with a crock, sacks, jars, a jug, a cheese box, pots and a plate (Poly Haven models)",
+     "size_m": [
+      1.49,
+      1.85,
+      0.4
+     ]
+    }
+   ]
+  },
+  "wine_rack": {
+   "category": "tavern",
+   "label": "Wine rack",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/wine_rack_lattice.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a cellar rack of dark-glass bottles lying in single cubbies",
+     "size_m": [
+      2.04,
+      1.95,
+      0.44
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/wine_rack_bins.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      2.134,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a cellar rack of dark-glass bottles lying in wide bins",
+     "size_m": [
+      2.04,
+      1.95,
+      0.44
+     ]
+    }
+   ]
+  },
+  "candle_cluster": {
+   "category": "magical",
+   "label": "Candles",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/candle_cluster_slab.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: seven candles and wax pools on a stone slab",
+     "size_m": [
+      0.46,
+      0.33,
+      0.34
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/candle_cluster_sticks.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.914,
+      0.914
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_candlestick (Poly Haven) twice, with tapers, and three loose candles",
+     "size_m": [
+      0.4,
+      0.38,
+      0.3
+     ]
+    }
+   ]
+  },
+  "candelabra": {
+   "category": "lights",
+   "label": "Candelabra",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/candelabra_three.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.61,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a wrought-iron floor candelabra, 3 candles",
+     "size_m": [
+      0.5,
+      1.55,
+      0.26
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/candelabra_ring.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.61,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a wrought-iron floor candelabra, 5 candles",
+     "size_m": [
+      0.47,
+      1.55,
+      0.47
+     ]
+    }
+   ]
+  },
+  "bucket": {
+   "category": "town",
+   "label": "Bucket",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bucket_bail.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.533,
+      0.533
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_bucket_01 (Poly Haven), with an iron bail",
+     "size_m": [
+      0.367,
+      0.55,
+      0.342
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/bucket_tub.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.533,
+      0.533
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_bucket_02 (Poly Haven) at 0.85, a wash tub",
+     "size_m": [
+      0.523,
+      0.298,
+      0.524
+     ]
+    }
+   ]
+  },
+  "cradle": {
+   "category": "furniture",
+   "label": "Cradle",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/cradle_rocking.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.99,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a wooden cradle on rockers",
+     "size_m": [
+      0.99,
+      0.48,
+      0.5
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/cradle_hooded.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.99,
+      0.61
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "built from parts: a wooden cradle on rockers with a hood",
+     "size_m": [
+      0.99,
+      0.66,
+      0.5
+     ]
+    }
+   ]
+  },
+  "spinning_wheel": {
+   "category": "furniture",
+   "label": "Spinning wheel",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/spinning_wheel.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.219,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "spinning_wheel_01 (Poly Haven) turned east-west",
+     "size_m": [
+      1.025,
+      0.966,
+      0.489
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/spinning_wheel_basket.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      1.3,
+      0.762
+     ],
+     "y_offset": 0.0,
+     "collision": "box",
+     "lod": {
+      "end": 60.0,
+      "margin": 4.0
+     },
+     "note": "spinning_wheel_01 with wicker_basket_01 (Poly Haven, env_props' download) holding wool",
+     "size_m": [
+      1.3,
+      0.966,
+      0.6
+     ]
+    }
+   ]
+  },
+  "mug": {
+   "category": "tavern",
+   "label": "Mug",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/mug_cream.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.115,
+      0.09
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 18.0
+     },
+     "note": "built from parts: a glazed clay mug of coffee",
+     "size_m": [
+      0.115,
+      0.1,
+      0.09
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/mug_brown.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.115,
+      0.09
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 18.0
+     },
+     "note": "built from parts: a brown glazed mug of cider",
+     "size_m": [
+      0.115,
+      0.1,
+      0.09
+     ]
+    }
+   ]
+  },
+  "tankard": {
+   "category": "tavern",
+   "label": "Tankard",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/tankard_wood.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.15,
+      0.11
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 18.0
+     },
+     "note": "built from parts: an iron-banded wooden tankard of ale",
+     "size_m": [
+      0.15,
+      0.14,
+      0.11
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/tankard_pewter.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.15,
+      0.1
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 18.0
+     },
+     "note": "built from parts: a pewter tankard of ale",
+     "size_m": [
+      0.15,
+      0.135,
+      0.1
+     ]
+    }
+   ]
+  },
+  "plate": {
+   "category": "tavern",
+   "label": "Plate",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/plate_carved.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.272,
+      0.269
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "carved_wooden_plate (Poly Haven)",
+     "size_m": [
+      0.272,
+      0.038,
+      0.269
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/plate_pewter.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.25,
+      0.25
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 18.0
+     },
+     "note": "built from parts: a pewter plate",
+     "size_m": [
+      0.25,
+      0.017,
+      0.25
+     ]
+    }
+   ]
+  },
+  "jug": {
+   "category": "tavern",
+   "label": "Jug",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/jug_clay.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.275,
+      0.168
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "jug_01 (Poly Haven)",
+     "size_m": [
+      0.275,
+      0.211,
+      0.168
+     ]
+    },
+    {
+     "scene": "res://assets/cabin/tavern/jug_metal.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.197,
+      0.196
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "metal_jug (Poly Haven)",
+     "size_m": [
+      0.197,
+      0.287,
+      0.196
+     ]
+    }
+   ]
+  },
+  "bowl": {
+   "category": "tavern",
+   "label": "Bowl",
+   "variants": [
+    {
+     "scene": "res://assets/cabin/tavern/bowl_wood.tscn",
+     "scale": 1.0,
+     "footprint_m": [
+      0.313,
+      0.309
+     ],
+     "y_offset": 0.0,
+     "collision": "none",
+     "lod": {
+      "end": 35.0,
+      "margin": 4.0
+     },
+     "note": "wooden_bowl_01 (Poly Haven)",
+     "size_m": [
+      0.313,
+      0.094,
+      0.309
+     ]
+    }
+   ]
+  }
+ }
+}

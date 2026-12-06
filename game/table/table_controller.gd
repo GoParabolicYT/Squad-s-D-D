@@ -545,7 +545,9 @@ func delete_selection() -> bool:
 		var ids: Array[String] = view.selected.duplicate()
 		what = String(TableData.token(view.state(), view.map_id, ids[0]).get("name", "the token")) if ids.size() == 1 else "%d tokens" % ids.size()
 		for id: String in ids:  # one action each, so each Undo brings one back
-			r = view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})
+			# in a fight a monster's token leaves the initiative with it (one action: one Undo restores both)
+			var del := CombatModule.token_delete(view.state(), view.map_id, id)
+			r = view.request(StringName(del["type"]), del["payload"] as Dictionary)
 			if not r.ok:
 				break
 		if r.ok:

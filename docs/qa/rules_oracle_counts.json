@@ -1,21 +1,21 @@
 {
-    "generated":  "2026-12-06 06:59",
+    "generated":  "2026-12-06 07:24",
     "ran":  1,
-    "checks":  5505,
-    "mismatches":  3,
+    "checks":  5508,
+    "mismatches":  0,
     "notes":  3,
     "harness_failures":  0,
     "script_errors":  0,
     "mismatches_by_stream":  {
                                  "battle":  0,
                                  "rules":  0,
-                                 "content":  1,
-                                 "character":  2
+                                 "content":  0,
+                                 "character":  0
                              },
     "checks_by_stream":  {
                              "battle":  4085,
                              "rules":  183,
-                             "content":  1179,
+                             "content":  1182,
                              "character":  58
                          }
 }

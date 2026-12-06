@@ -119,6 +119,7 @@ func _row(e: Dictionary) -> Control:
 			var box := HBoxContainer.new()
 			var slider := HSlider.new()
 			slider.tooltip_text = ("%s: drag, or click and use the arrow keys. %s" % [String(e["label"]), help]).strip_edges()
+			slider.set_meta(&"tip", slider.tooltip_text)  # _refresh swaps it while the setting is locked, then puts it back
 			slider.min_value = float(e["min"])
 			slider.max_value = float(e["max"])
 			slider.step = float(e["step"])
@@ -258,7 +259,7 @@ func _refresh(key: String) -> void:
 	if key == "display/ui_scale":
 		var manual := not bool(Settings.get_value("display/ui_scale_auto"))
 		(control as HSlider).editable = manual
-		control.tooltip_text = "" if manual else "Turn off automatic sizing to choose a size yourself."
+		control.tooltip_text = String(control.get_meta(&"tip", "")) if manual else "Turn off automatic sizing to choose a size yourself."
 
 
 static func _format(v: float, percent: bool) -> String:

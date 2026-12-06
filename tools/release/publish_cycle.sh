@@ -25,10 +25,13 @@
 # Exit codes: 0 published; 1 gate or build red (the last good download stays); 2 setup problem; 3 another
 # cycle is already running.
 set -u
-NO_PUSH=0; NO_UPLOAD=0; NO_BUILD=0
+NO_PUSH=0; NO_UPLOAD=0; NO_BUILD=0; SHIP_BUILT=0
 for a in "$@"; do
   case "$a" in
     --no-push) NO_PUSH=1;; --no-upload) NO_UPLOAD=1;; --no-build) NO_BUILD=1;;
+    # Ships the installer an earlier cycle already built (lantern_publish_out + its build_meta.json):
+    # smoke test and publish only, for a cycle that went red after its build on something since fixed.
+    --ship-built) SHIP_BUILT=1;;
     *) echo "unknown option $a"; exit 2;;
   esac
 done
@@ -68,6 +71,16 @@ if [ "${FREE_GB:-0}" -lt 25 ]; then
   log "only ${FREE_GB} GB free on C: (the floor is 25): skipped"; status skipped "disk below 25 GB free"; exit 2
 fi
 
+if [ $SHIP_BUILT = 1 ]; then
+  SETUP="$(ls "$OUT"/Lantern_Setup_*.exe 2>/dev/null | head -1)"
+  [ -n "$SETUP" ] && [ -f "$OUT/build_meta.json" ] || { echo "--ship-built: no built installer + build_meta.json in $OUT"; exit 2; }
+  VERSION="$(sed -E 's/.*"version": "([^"]*)".*/\1/' "$OUT/build_meta.json")"
+  NICE="$(sed -E 's/.*"build": "([^"]*)".*/\1/' "$OUT/build_meta.json")"
+  COMMIT="$(sed -E 's/.*"commit": "([^"]*)".*/\1/' "$OUT/build_meta.json")"
+  COMMIT_NOTE="commit $COMMIT (built earlier, shipped with --ship-built)"; OTHERS=""
+  log "--ship-built: shipping the installer built for $VERSION $NICE ($COMMIT); steps 1-4 skipped"
+fi
+if [ $SHIP_BUILT = 0 ]; then
 # ------------------------------------------------------------------------------------------ 1. ship gate
 log "1/6 ship gate in $MIRROR"
 GATE_OUT="$REL/logs/gate_$STAMP.txt"
@@ -167,6 +180,8 @@ if [ $rc -ne 0 ] || [ -z "$SETUP" ]; then
   status red "the build failed: $(grep -m1 'BUILD FAILED' "$LOG" | cut -c1-300). $COMMIT_NOTE. The download still holds the last green build."
   exit 1
 fi
+printf '{"version": "%s", "build": "%s", "commit": "%s"}\n' "$VERSION" "$NICE" "${COMMIT:-}" > "$OUT/build_meta.json"
+fi  # end of steps 1-4 (skipped with --ship-built)
 
 # ------------------------------------------------------------------------------------------ 5. install smoke test
 log "5/6 install smoke test"

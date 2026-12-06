@@ -26,7 +26,7 @@ torches) and the tavern ground floor (12 shadowed omnis), at the default (ultra,
 
 | Technique (manual ID) | Low | Medium | High | Ultra (default) | Cost: crowd / tavern | Decision |
 |---|---|---|---|---|---|---|
-| Temporal upscaling, FSR 2.2 (A007) | Performance (0.5) | Balanced (0.59) | Quality (0.667) | Quality (0.667) | the largest lever: Resolution 1080p on the 4K menu cut GPU 7.5 -> 5.2 ms | Keep. FSR is the anti-aliasing too; Resolution reaches every SubViewport (verified 06:00). |
+| Temporal upscaling, FSR 2.2 (A007) | Performance (0.5) | Balanced (0.59) | Quality (0.667) | Quality (0.667) | the largest lever: Resolution 1080p on the 4K menu cut GPU 7.5 -> 5.2 ms | Keep. FSR is the anti-aliasing too; Resolution reaches every SubViewport (verified 06:00). The cabin now renders true native (2715x1358 internal at 4K, was 1810x905): see the menu row in baseline.md. |
 | MSAA (A006) / TAA (A005) | only with FSR off: MSAA 8x/4x | same | same | same | - | Keep: one AA method at a time. |
 | SSAO (O18) | off (table) / post-low quality 1 | quality 1 | quality 2 | quality 3 | <= 0.1 / 0.1 ms (noise level) | Keep on Medium+: cheap at FSR's internal size. |
 | SSIL (A016) | off | off | on | on | <= 0.2 / 0.2 ms | Keep High+. |
@@ -38,7 +38,7 @@ torches) and the tavern ground floor (12 shadowed omnis), at the default (ultra,
 | Omni/spot shadows (O17) | table budget 0 | 2 | 4 | 8 (+ prop flames + carried torches outside the budget) | 0.6-1.3 / **2.9 ms**, **582 / 2824 draws** | **Fix PERF-010**: one budget per map for all light sources; the tavern's 12 shadowed omnis are 75 % of its draws. |
 | Mesh LOD (auto) | lod_threshold 2.04 | 1.43 | 1.0 | 1.0 | - | Keep (imported meshes get LODs automatically). |
 | Visibility ranges / HLOD | world cells, buildings (env_buildings), env_library LOD begin/end | same | same | same | overland not re-measured yet | Keep; table maps are small enough not to need them. |
-| Occlusion culling | project setting off | off | off | off | A/B after 06:40 | Buildings already add `OccluderInstance3D`s; they do nothing until `rendering/occlusion_culling/use_occlusion_culling=true`. |
+| Occlusion culling | project setting off | off | off | off | measured on: overland GPU 5.41 vs 5.26-5.33 ms off, crowd 5.58 vs 5.40, same draws | **Keep off.** No gain on Lantern's open, low maps (the camera looks down; little hides anything). |
 | Texture compression + mipmaps | all tiers | all | all | all | VRAM 2814 -> 1815 MB (crowd) | Done: `tools/perf/hq_import_policy.py` for every surface texture (BC1/BC5/BC7, mipmaps). |
 | Texture filtering | anisotropy 2x, mip bias +1.0 | 3, +0.5 | 4, 0 | 4, 0 | - | Keep. |
 | Particles | amount x0.49 (base), table x0.25 | x0.7, x0.5 | x1.0, x0.75 | x1.0 | not isolated | Keep. |
@@ -55,5 +55,22 @@ torches) and the tavern ground floor (12 shadowed omnis), at the default (ultra,
 - **LightmapGI / VoxelGI (A017, O20)**: every table map is built at run time from data (walls, props, lights move
   and break), so nothing can be baked ahead; SDFGI is off on the table at every tier (`quality_tiers.json`) and
   SSIL carries the bounce light. Correct for dynamic maps.
-- **Occlusion culling**: see the row above; `rendering/occlusion_culling/use_occlusion_culling` is off in
-  project.godot, so the buildings' `OccluderInstance3D` nodes (`game/env/buildings/building_node.gd:163`) do nothing.
+- **Occlusion culling**: see the row above; `rendering/occlusion_culling/use_occlusion_culling` stays off in
+  project.godot (measured 07:09-07:11: no gain), so the buildings' `OccluderInstance3D` nodes
+  (`game/env/buildings/building_node.gd:163`) do nothing. They cost nothing either; leave them for a later
+  street-level view.
+
+## Other scenes' effect costs (fx_sweep, after)
+
+GPU p50 with everything on, then with one effect off (lower = what the effect costs).
+
+| Scene (internal size) | All on | SSAO | SSIL | SSR | SDFGI | Volumetric fog | Glow | Fog | Shadows |
+|---|---|---|---|---|---|---|---|---|---|
+| Clearing (1707x960) | 4.89 | 4.80 | 4.62 | 4.75 | off | **4.02** | 4.54 | 4.87 | sun **3.78** |
+| Overland (1810x905) | 6.22 | 6.13 | 6.00 | off | off | 6.22 | 5.90 | 6.15 | sun **4.23** |
+| Cabin menu, 4K true native (2715x1358, 2 environments, 07:31 code) | 13.55 | 13.34 | 12.90 | off | **12.45** | **12.47** | 12.78 | 13.64 | omni **11.84**, spot 13.87, sun 13.47 |
+
+The cabin menu at Ultra and true native 4K: the two shadowed omni lights cost 1.7 ms, SDFGI 1.1, volumetric fog
+1.1, glow 0.8, SSIL 0.65 (all on again at the end: 13.67, so the sweep is clean). These are the cabin's own
+Environment choices in `ui/theme/cabin/cabin_scene.gd` (SDFGI on Ultra only, volumetric fog and SSIL on High+):
+see PERF-016.

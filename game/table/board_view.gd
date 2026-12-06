@@ -16,6 +16,9 @@ var frame_root: Node3D
 var table: MeshInstance3D
 var world_rect := Rect2()   # the map's area in world xz
 var mpc := 1.524
+## An outdoor map's realistic ground (EnvGround: PBR layers per terrain kind, carved water, grass and cover),
+## drawn instead of the plain board plane; null when the map has an image, is indoors, or assets/ is missing.
+var env_ground: Node3D
 
 
 ## Rebuilds the board for a map. `tex` is the map image (null = a plain board).
@@ -24,6 +27,7 @@ var mpc := 1.524
 func build(map: Dictionary, tex: Texture2D, floor_set: Dictionary = {}) -> void:
 	for c in get_children():
 		c.queue_free()
+	env_ground = null
 	var grid: Dictionary = map.get("grid", {})
 	mpc = TableGrid.meters_per_cell(grid)
 	var b := TableGrid.bounds(map)
@@ -60,9 +64,37 @@ func build(map: Dictionary, tex: Texture2D, floor_set: Dictionary = {}) -> void:
 
 func set_grid_visible(on: bool) -> void:
 	if board_mat != null:
-		var c: Color = board_mat.get_shader_parameter("grid_color")
+		var was: Variant = board_mat.get_shader_parameter("grid_color")  # null until set: the shader's default
+		var c: Color = was if was is Color else Color(0.05, 0.04, 0.06, 0.38)
 		c.a = 0.38 if on else 0.0
 		board_mat.set_shader_parameter("grid_color", c)
+	var ground: MeshInstance3D = (env_ground.get_node_or_null("Ground") as MeshInstance3D) if env_ground != null else null
+	if ground != null and ground.material_override is ShaderMaterial:
+		(ground.material_override as ShaderMaterial).set_shader_parameter("grid_color", Color(0.05, 0.04, 0.06, 0.38 if on else 0.0))
+
+
+## An outdoor map with no image of its own stands on EnvGround's realistic ground (its terrain areas painted
+## in: rivers, paths, mud, tall grass) instead of the plain board; anything else keeps the board. Falls back
+## to the board when the ground's files aren't on this PC. `tier` is the table's quality tier name.
+func set_env_ground(map: Dictionary, outdoor: bool, tier: String) -> void:
+	if env_ground != null:
+		env_ground.queue_free()
+		env_ground = null
+	if board != null:
+		board.visible = true
+	if not outdoor or not EnvGround.available():
+		return
+	EnvLibrary.set_tier(tier)
+	EnvGround.set_tier(tier)
+	var gtype := {TableGrid.SQUARE: 0, TableGrid.HEX: 1, TableGrid.GRIDLESS: 2}
+	var grid: Dictionary = map.get("grid", {})
+	env_ground = EnvGround.build_for_map(TableData.items(map, "terrain"), mpc, world_rect,
+		{"grid": {"type": int(gtype.get(TableGrid.type_of(grid), 0)), "cell_m": mpc, "origin": Vector2.ZERO, "visible": true},
+		"tall_grass": true, "cover": true, "density": 1.0, "seed": hash(String(map.get("name", "")))})
+	if env_ground != null:
+		if board != null:
+			board.visible = false
+		add_child(env_ground)
 
 
 func _wood(dark: Color, light: Color, axis: int, planks: float, scale: float = 0.35) -> ShaderMaterial:

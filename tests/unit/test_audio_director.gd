@@ -68,6 +68,9 @@ func test_one_shots_play_flat_or_in_3d_and_unknown_ids_are_refused() -> void:
 	assert_true(placed, "a position makes a 3D player")
 	assert_false(director.play("no.such.sound"), "unknown ids are refused (with a warning, not an error)")
 	assert_eq(director.resolve("damage.fire"), PackedStringArray(["magic.fire"]))
+	# the dice tray's outcome reveals (game/dice/data/dice_feel.json "outcome"/"cues") all have a sound
+	for cue: String in ["roll.success", "roll.fail", "roll.nat20", "roll.nat1"]:
+		assert_eq(director.resolve(cue), PackedStringArray(["dice." + cue.replace(".", "_")]), cue + " sounds")
 
 
 func test_variants_rotate_without_repeating() -> void:

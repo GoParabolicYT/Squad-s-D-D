@@ -138,3 +138,38 @@ func test_the_tour_walks_and_remembers() -> void:
 		layer._show_step(layer._tour_step + 1)
 	assert_false(layer.tour_card.visible, "Done closes it")
 	assert_true(layer.prefs.tour_done(HelpTour.PLAYER), "and it isn't offered again")
+
+
+## ui_table's 1080p tour: the DM's tour card stayed over Host, the lobby, Settings and the pause menu. It
+## belongs to the screen it started on: elsewhere, or under any dialog, it waits hidden and comes back there.
+func test_the_tour_hides_off_its_screen_and_under_dialogs() -> void:
+	var layer := HelpLayer.new("")
+	var here: Array[StringName] = [&"table"]
+	layer.screen_now = func() -> StringName: return here[0]
+	_add(layer)
+	await wait_frames(1)
+	layer.start_tour(HelpTour.DM)
+	await wait_frames(2)
+	assert_true(layer.tour_card.visible, "on the table the tour shows")
+	here[0] = &"host"
+	await wait_frames(2)
+	assert_false(layer.tour_card.visible, "another screen: no tour card")
+	assert_false(layer.prefs.tour_done(HelpTour.DM), "only paused, not finished")
+	here[0] = &"table"
+	await wait_frames(2)
+	assert_true(layer.tour_card.visible, "back on the table it picks up where it was")
+	var dialog := _add(Node.new())
+	dialog.add_to_group(Modal.OPEN_GROUP)
+	await wait_frames(2)
+	assert_false(layer.tour_card.visible, "never on top of a dialog")
+	dialog.remove_from_group(Modal.OPEN_GROUP)
+	await wait_frames(2)
+	assert_true(layer.tour_card.visible)
+	var sb := layer.tour_card.get_theme_stylebox(&"panel") as StyleBoxFlat
+	assert_true(sb != null and is_equal_approx(sb.bg_color.a, 1.0), "an opaque card: nothing bleeds through")
+	layer.end_tour()
+	here[0] = &"host"
+	await wait_frames(2)
+	here[0] = &"table"
+	await wait_frames(2)
+	assert_false(layer.tour_card.visible, "a finished tour stays finished")

@@ -365,7 +365,18 @@ static func speed(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
 	return int(c.get("speed", 30))
 
 
-## The combatant with this token on this map ({} when none).
+## Who an alarm in `group` would bring in (D2-SYS-85): the group's hidden or sleeping combatants, by id.
+static func alarm_targets(state: Dictionary, group: String) -> Array[String]:
+	var out: Array[String] = []
+	if group.is_empty():
+		return out
+	for v: Variant in combatants(state).values():
+		var c: Dictionary = v
+		if String(c.get("group", "")) == group and (bool(c.get("hidden", false)) or bool(c.get("asleep", false))):
+			out.append(String(c.get("id", "")))
+	return out
+
+
 ## Movement left this turn, in feet: the turn's budget (economy "movement": speed, plus Dash) less what its token
 ## has walked since the turn began (the table counts that on the token as "moved_ft", and each turn start resets
 ## it). Works on a player's projected state too: their own economy and the token they see.
@@ -389,6 +400,7 @@ static func token_movement_left(state: Dictionary, map_id: String, token_id: Str
 	return float(movement_left(state, c))
 
 
+## The combatant with this token on this map ({} when none).
 static func by_token(state: Dictionary, map_id: String, token_id: String) -> Dictionary:
 	for v: Variant in combatants(state).values():
 		var ref := token_ref(v as Dictionary)

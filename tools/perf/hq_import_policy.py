@@ -19,6 +19,11 @@ Never touches the image files. Never changes images the code reads as data (worl
 tools/qa/asset_quality_rules.json), git-ignored reference/previews folders, or HDR panoramas (reported only).
 
   python -I tools/perf/hq_import_policy.py <project root> [--apply] [--characters] [--json <out.json>] [--roots assets/hq,world]
+      [--only=<folder>,<folder>,...] [--size-limit=2048]
+
+--only limits the run to images inside folders of those names (e.g. Poly Haven set ids). --size-limit writes
+process/size_limit=<n> (the longest side is scaled down to n on import) into those images' .import files: use it with
+--only for tiling sets that never need their full 4K (docs/qa/handoff/perf.md, building sets).
 
 Without --apply it only reports. Prints one line per change and a summary with the estimated GPU memory before and after
 (full mip chain; Lossless counts as RGBA8, the format the GPU receives). The measured numbers are in docs/qa/perf/.
@@ -175,6 +180,18 @@ def gpu_bytes(info, mode, hq, role, chpack):
     return px * bpp * MIP
 
 
+def _limited(info, limit):
+    """The image size after the import's process/size_limit (longest side scaled down to it, aspect kept)."""
+    try:
+        n = int(limit)
+    except ValueError:
+        n = 0
+    if info is None or n <= 0 or max(info[0], info[1]) <= n:
+        return info
+    k = n / float(max(info[0], info[1]))
+    return (max(1, int(info[0] * k)), max(1, int(info[1] * k)), info[2], info[3])
+
+
 def classify_root(rel):
     """'hero' for player-character textures, 'data' for images the code reads, else 'world'."""
     r = rel.replace("\\", "/")
@@ -271,6 +288,13 @@ def main(argv):
             out_json = argv[i + 1]
         if a.startswith("--roots="):
             roots = [r.strip() for r in a.split("=", 1)[1].split(",") if r.strip()]
+    only = None
+    size_limit = 0
+    for a in argv:
+        if a.startswith("--only="):
+            only = set(s.strip() for s in a.split("=", 1)[1].split(",") if s.strip())
+        if a.startswith("--size-limit="):
+            size_limit = int(a.split("=", 1)[1])
     rows = []
     before_total = 0.0
     after_total = 0.0
@@ -291,6 +315,8 @@ def main(argv):
                     continue
                 if not low.endswith(IMAGE_EXT):
                     continue
+                if only is not None and not (only & set(rel_dir.split("/"))):
+                    continue
                 kind = classify_root(rel)
                 if kind in ("data", "preview"):
                     rows.append({"file": rel, "action": "skip_" + kind})
@@ -302,12 +328,14 @@ def main(argv):
                 role = role_of(fn)
                 info = image_info(src)
                 want = wanted(rel, role, kind, existing)
+                if size_limit > 0 and info is not None and max(info[0], info[1]) > size_limit:
+                    want["process/size_limit"] = str(size_limit)  # smaller images: nothing to gain from a re-import
                 changes = {k: v for k, v in want.items() if existing.get(k) != v}
-                b = gpu_bytes(info, existing.get("compress/mode", "0"), existing.get("compress/high_quality", "false"), role,
-                              existing.get("compress/channel_pack", "0"))
+                b = gpu_bytes(_limited(info, existing.get("process/size_limit", "0")), existing.get("compress/mode", "0"),
+                              existing.get("compress/high_quality", "false"), role, existing.get("compress/channel_pack", "0"))
                 merged = {**existing, **want}
-                a = gpu_bytes(info, merged.get("compress/mode", "0"), merged.get("compress/high_quality", "false"), role,
-                              merged.get("compress/channel_pack", "0"))
+                a = gpu_bytes(_limited(info, merged.get("process/size_limit", "0")), merged.get("compress/mode", "0"),
+                              merged.get("compress/high_quality", "false"), role, merged.get("compress/channel_pack", "0"))
                 if not changes:
                     a = b
                 before_total += b

@@ -11,7 +11,7 @@ extends TestCase
 const CEILING := {
 	"PauseMenu (DM)": 0, "PauseMenu (player)": 0,
 	"GameTableScreen (practice)": 0, "JoinScreen": 0, "LobbyScreen": 0, "SettingsScreen": 0,
-	"HelpLayer": 0, "ActionTree": 0, "HelpBar": 0, "CoachRibbon": 0,
+	"HelpLayer": 0, "ActionTree": 0, "HelpBar": 0, "CoachRibbon": 0, "MainMenu": 0,
 }
 
 var _made: Array[Node] = []
@@ -107,6 +107,14 @@ func test_join_and_lobby() -> void:
 	_add(l)
 	await wait_frames(2)
 	_check("LobbyScreen", l)
+
+
+func test_the_main_menu() -> void:
+	var m := MainMenu.new()
+	_add(m)
+	m.on_enter()
+	await wait_frames(2)
+	_check("MainMenu", m)
 
 
 func test_settings() -> void:

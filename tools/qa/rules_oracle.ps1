@@ -52,7 +52,13 @@ Remove-Item $log -ErrorAction SilentlyContinue
 
 # Private copy, incremental. Left out: the history, the DM's campaign folder, the copy's own import cache and the big art libraries.
 $skipDirs = @("$root\.git", "$root\campaign", "$root\assets\hq", "$Mirror\.godot", "$Mirror\assets\hq", "$Mirror\campaign")
-robocopy $root $Mirror /MIR /XD $skipDirs /XF "*.tmp" "*_8k*" /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($SkipImport) {
+  # A quick re-run of a changed oracle script: leave the imported copy exactly as it is and copy only the oracle's own two files. A full sync would bring in
+  # other chats' new scripts and classes that the copy has not imported (07:03 on 2026-12-06: a stale class cache hung the run for 10 minutes).
+  foreach ($f in @("tools\qa\rules_oracle.gd", "tools\qa\rules_oracle.tscn")) { Copy-Item (Join-Path $root $f) (Join-Path $Mirror $f) -Force }
+  $global:LASTEXITCODE = 0
+}
+else { robocopy $root $Mirror /MIR /XD $skipDirs /XF "*.tmp" "*_8k*" /NFL /NDL /NJH /NJS /NP | Out-Null }
 if ($LASTEXITCODE -ge 8) { Write-Error "mirror copy failed (robocopy $LASTEXITCODE)"; exit 2 }
 if (-not (Test-Path (Join-Path $Mirror "tools\qa\rules_oracle.tscn"))) { Write-Error "tools/qa/rules_oracle.tscn is not in the copy"; exit 2 }
 # The import goes through the machine-wide limiter (tools/qa/godot_import.ps1: two imports at a time), so a run never adds to an import storm.
