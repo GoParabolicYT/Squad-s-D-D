@@ -1,0 +1,390 @@
+# Lantern audio
+
+Every sound in Lantern is original and synthesized in code (numpy), then encoded to OGG Vorbis with
+ffmpeg. Nothing is sampled, licensed or downloaded. The build is deterministic: the same recipes and
+code give the same files.
+
+## Quick reference (for other screens and systems)
+
+**Buses** (made by `AudioDirector.ensure_buses()`; the first four match the Settings sliders):
+
+| Bus | Parent | Settings key | Carries |
+|---|---|---|---|
+| `Music` | Master | `audio/music` | music tracks and stings |
+| `Ambience` | Master | `audio/ambience` | looping place sounds |
+| `Effects` | Master | `audio/effects` | table, combat, magic, footsteps, creatures, turn moments |
+| `Interface` | Master | `audio/interface` | menus, buttons, notifications |
+| `Dice` | Effects | (Effects slider) | dice |
+
+Master gets a gentle hard limiter (ceiling -1 dB). Volume sliders call
+`Audio.set_bus_volume_linear(&"Music", 0.6)` (0 mutes the bus).
+
+**Interface sound ids** (stable; Interface bus; call `Audio.play_ui(id)`):
+
+| Id | When |
+|---|---|
+| `ui.hover` | pointer over a button (3 takes) |
+| `ui.click` | button pressed (3 takes) |
+| `ui.toggle` / `ui.toggle_off` | switch or checkbox on / off |
+| `ui.open` / `ui.close` | panel, menu or dialog opens / closes |
+| `ui.tab` | tab changed (2 takes) |
+| `ui.toast` | a toast appears |
+| `ui.error` | an action was refused |
+| `ui.success` | something worked (saved, joined) |
+| `ui.notify` | a message or invite arrived |
+| `ui.type` | a key typed in a field (4 takes) |
+| `ui.drag` / `ui.drop` | picked something up / dropped it |
+
+**Music states** (`Audio.set_music(&"menu")`, crossfades of 2-3 s): `menu`, `explore` (alternates two
+quiet beds), `town` (= `tavern`), `dungeon`, `combat`, `boss`, `silence`. The first `set_music` after
+launch fades in from silence over 2 s, from the start of the track.
+
+**Game moments**: game code should name moments, not sounds: `Audio.play(&"dice.land", die_node)`.
+The map lives in `assets/audio/audio_mix.json` (`moments`): dice (`dice.throw`, `dice.land`,
+`dice.crit`, `dice.fumble`...), tokens and table (`token.place`, `map.ping`, `door.locked`...), combat
+(`combat.hit`, `combat.crit`, `combat.miss`, `ranged.release`...), damage types (`damage.fire` ...
+`damage.psychic`, plus slashing/piercing/bludgeoning), spells (`spell.heal`, `spell.fizzle`,
+`spell.concentration_lost`), turns (`turn.initiative`, `turn.yours`, `turn.round`), stings
+(`encounter.victory`, `encounter.defeat`, `character.level_up`), footsteps (`footstep.grass`...) and
+creatures. Ambience scenes (`Audio.set_ambience_scene("tavern_rain")`) are in the same file.
+
+## AudioDirector API (`game/audio/audio_director.gd`, autoload name `Audio`)
+
+| Call | Does |
+|---|---|
+| `play(moment_or_id, where = null, volume_db = 0)` | a moment or sound id; `where` = `Vector3` or `Node3D` for 3D; stings duck the music |
+| `play_sfx(id, where = null, volume_db = 0)` | one-shot: random take (never the same twice running), random pitch from the catalog |
+| `play_ui(id)` | flat, on the Interface bus |
+| `play_sting(id)` | plays over the music and ducks it (-12 dB) until it ends |
+| `set_music(state)` | crossfade to a music state; same state again is a no-op |
+| `set_ambience(ids: Array[String])` | crossfade to exactly these layers; layers already playing carry on |
+| `set_ambience_scene(name)` | a named layer set from the mix |
+| `set_bus_volume_linear(bus, v)`, `get_bus_volume_linear(bus)` | slider values 0..1 |
+| `mute_all(bool)`, `is_muted()`, `stop_all()` | |
+| `sound_ids(category)`, `moment_names()`, `resolve(name)`, `sound(id)`, `mix()` | look-ups (the Sound Test uses them) |
+| signals `music_changed(state)`, `ambience_changed(ids)`, `played(id, path)` | |
+
+Tunables (bus levels, crossfade and duck times, voice limits, 3D attenuation, the maps) are all in
+`assets/audio/audio_mix.json`. `time_scale` speeds every fade up (tests use 0.01).
+
+**Sound Test**: `game/audio/sound_test.tscn` auditions everything by category, switches music states,
+layers ambience, fires stings and has a slider per bus. `-- --screenshot=<abs path.png>` saves a
+screenshot and quits.
+
+## Files
+
+```
+tools/audio/
+  recipes.json            every sound: id, generator, seed, variants, params, loudness target, bus, tags
+  build_audio.py          renders recipes -> WAV (build folder) -> loudness -> OGG, writes the catalog
+  audit_audio.py          clipping, DC, clicks, loop seams, LUFS table, spectrogram PNGs
+  lantern_dsp.py          numpy DSP: filters, oscillators, modal synthesis, reverb, BS.1770 loudness
+  lantern_instruments.py  harp, lute, strings, flute, choir, horn, drums, bells + the little sequencer
+  lantern_music.py        the score (all tracks, stings and musical moments)
+  lantern_sfx.py          the sound effects
+  lantern_ambience.py     the ambience loops
+assets/audio/
+  audio_catalog.json      generated: id, category, files, volume_db, pitch_variation, loop, bus, tags
+  audio_mix.json          hand-edited: buses, fades, ducking, music states, ambience scenes, moments
+  music/ stings/ ambience/ sfx/{ui,dice,table,combat,footsteps,magic,moments,creatures}/
+```
+
+## Building
+
+Python 3 with numpy and Pillow, and ffmpeg (with libvorbis) on the PATH.
+
+```
+python -I tools/audio/build_audio.py                  # builds what changed (everything the first time, ~5 min)
+python -I tools/audio/build_audio.py --only magic. ui # ids starting with these
+python -I tools/audio/build_audio.py --force          # ignore the cache
+python -I tools/audio/build_audio.py --imports <mirror>  # copy .import files (uids) from a Godot import, fix loop flags
+python -I tools/audio/audit_audio.py --readme         # audit everything, refresh the table below
+python -I tools/audio/audit_audio.py --files a.ogg --spectrograms out/
+```
+
+Intermediate WAVs and the cache live outside the repo (`LANTERN_AUDIO_BUILD`, default the temp folder).
+To change a sound: edit its recipe (seed, params, target) or its function, rebuild with `--only`.
+
+Loops: Godot's `.import` files carry `loop=true` for every music and ambience file (the build seeds or
+fixes them), and the director also sets `loop` on the stream when it loads it.
+
+## Loudness
+
+| What | Method | Target |
+|---|---|---|
+| Music | ffmpeg `loudnorm`, two passes, linear gain, -1.5 dBTP | -20 LUFS integrated (explore beds -24, dungeon -23, town -21, boss -19) |
+| Ambience | same | -26 LUFS (storm -20, blizzard -21, tavern -24) |
+| SFX | max momentary loudness (BS.1770, 400 ms), up to 6 dB look-ahead limiting, -3 dBTP | combat -16, magic -17, dice -18, table -20, footsteps -22 |
+| UI | same as SFX | -22 (hover -30, typing -32: they happen constantly) |
+| Stings | same as SFX | -15 |
+
+`loudnorm` needs about 3 s of audio to measure anything, so short sounds are normalized in Python to
+a maximum-momentary target instead. Very short, peaky impacts (punches, arrow hits, stone steps) stop
+at the peak ceiling a few dB under their target: they still read as loud because they're all attack.
+
+## How the sounds are made
+
+- **Impacts** (dice, tokens, weapons, doors, footsteps): modal synthesis, sums of decaying inharmonic
+  partials (resin die, wooden tray, board, blade, shield boss, stone) plus a band-passed noise
+  transient. The dice are a little physics model: bounces with shrinking gaps, a tumble of edge hits,
+  then the rocking settle, all ringing the same wooden tray.
+- **Creaks** (doors, chests, bow, floorboards): stick-slip friction pulse trains through narrow
+  resonances, with the slip rate following the motion.
+- **Whooshes** (swings, arrows, misses, wings): pink noise through a moving band-pass (STFT filter)
+  with a swell-and-fall envelope; arrows get a Doppler-ish fall.
+- **Magic**: one recipe per 5e damage type (fire roar and crackle, crystalline cold, buzzing
+  lightning arcs, a thunder boom, acid fizz and bubbles, poison gas and a sick detuned drone, necrotic
+  swell with breath through drifting vowel formants, a radiant choir and bells, a force "thoom",
+  a psychic ring-modulated warble) plus heal, buff, debuff, fizzle and concentration break.
+- **Creatures**: a glottal pulse source with jitter, sub-harmonics and roughness through
+  vowel-like formants scaled by size. Deliberately not any real animal.
+- **Ambience**: band-limited noise beds with slow gusts, resonant whistles that ride the wind,
+  scattered events (birds as FM chirps and trills, crickets, owls, frogs, drips as rising-pitch
+  bubbles, rain droplets, fire pops, mug clinks), a crowd murmur made of glottal sources through
+  drifting vowel formants (syllable rhythm, no words), waves, thunder rolls. Everything is circular,
+  so the loops have no seam: noise is filtered on the loop-length buffer, oscillators fit a whole
+  number of cycles, and events that run past the end wrap onto the start.
+- **Music**: additive harp and lute (plucked partials with frequency-dependent decay), band-limited
+  detuned saw strings, breathy flute (near-sine + filtered breath + delayed vibrato), formant choir,
+  brass with an opening filter, frame drums, taiko, toms, timpani, bells, all through a synthetic
+  stereo hall (convolution with a generated impulse response whose decay shortens with frequency).
+  Loops are folded: notes and reverb that ring past the end are added onto the start.
+
+### The motif
+
+All the music hangs on one figure in D Dorian: **D - A . G F | E F G A** (a rising fifth that steps
+back down and climbs again), answered by **C - A . G F | E . D D**.
+
+| Track | Bars, tempo | How the motif appears |
+|---|---|---|
+| Main menu (2:57) | 56 bars of 4/4 at 76, D Dorian | flute melody; strings, choir and horns carry it in the climax; harp solo in the break |
+| Exploration 1 (2:40) | 44 bars at 66 | far-off flute, slowed down, twice; pad + sparse harp |
+| Exploration 2 (2:40) | 64 bars of 3/4 at 72, G Mixolydian | alto flute in 3/4; celesta arpeggios, hummed choir |
+| Town / tavern (2:00) | 104 bars of 6/8, dotted quarter 104, D Mixolydian | it's the jig's first phrase (AABB x3: lute, then whistle and drone, then shaker) |
+| Dungeon (2:32) | 38 bars at 60, A Phrygian | celesta fragments over a drone, cluster swells, heartbeat drum |
+| Combat (1:58) | 68 bars at 138, D minor | augmented in the low brass, then high strings; string ostinato, frame drums, taiko, tom fills |
+| Boss (2:02) | 64 bars at 126, C Phrygian | lowest brass, doubled; chanting choir stabs, heavier taiko |
+| Victory / level up / defeat stings | 6-11 s | major fanfare / harp glissando and bells / minor, slow |
+
+## Audit
+
+`audit_audio.py` decodes every OGG and checks: clipped samples, true peak, DC offset, clicks
+(isolated second-difference spikes far above their neighbourhood), that one-shots start and end at
+silence, and for loops that the end flows into the start (the jump from the last sample to the first
+compared with the file's own sample-to-sample steps, and the level change across the seam compared
+with the level changes at 300 random points). Music loops start on a downbeat, so their level rises at
+the seam by design while the waveform itself is continuous.
+
+<!-- AUDIT:BEGIN -->
+| File | Length | Loop | Integrated LUFS | Max momentary LUFS | True peak dBTP | Clicks | Seam |
+|---|---|---|---|---|---|---|---|
+| ambience/amb_arcane_hum.ogg | 64.0 s | yes | -26.9 | -22.6 | -13.5 | 0 | 0.32x, +0.2 dB |
+| ambience/amb_blizzard.ogg | 72.0 s | yes | -21.1 | -16.5 | -6.7 | 0 | 0.18x, +2.4 dB |
+| ambience/amb_campfire.ogg | 64.0 s | yes | -28.3 | -23.9 | -1.0 | 0 | 0.13x, -1.8 dB |
+| ambience/amb_cave_drips.ogg | 64.0 s | yes | -26.2 | -19.8 | -6.0 | 0 | 0.52x, -3.8 dB |
+| ambience/amb_dungeon.ogg | 72.0 s | yes | -26.0 | -15.7 | -4.9 | 0 | 0.07x, +0.7 dB |
+| ambience/amb_forest_day.ogg | 64.0 s | yes | -26.1 | -16.3 | -8.8 | 0 | 0.11x, -0.3 dB |
+| ambience/amb_forest_night.ogg | 64.0 s | yes | -26.0 | -19.5 | -5.1 | 0 | 0.05x, +1.3 dB |
+| ambience/amb_lava.ogg | 64.0 s | yes | -25.0 | -19.0 | -7.8 | 0 | 0.04x, -3.8 dB |
+| ambience/amb_meadow_day.ogg | 64.0 s | yes | -26.0 | -17.8 | -9.0 | 0 | 0.06x, -0.4 dB |
+| ambience/amb_mountain_wind.ogg | 72.0 s | yes | -25.1 | -19.5 | -9.5 | 0 | 0.24x, +1.0 dB |
+| ambience/amb_rain_light.ogg | 64.0 s | yes | -26.1 | -23.9 | -14.4 | 0 | 0.35x, -1.5 dB |
+| ambience/amb_river.ogg | 64.0 s | yes | -26.1 | -24.8 | -13.6 | 0 | 0.25x, -0.9 dB |
+| ambience/amb_ruins_wind.ogg | 72.0 s | yes | -26.1 | -18.2 | -2.3 | 0 | 0.29x, -0.1 dB |
+| ambience/amb_sea_shore.ogg | 72.0 s | yes | -24.9 | -16.4 | -6.8 | 0 | 0.02x, -0.4 dB |
+| ambience/amb_storm.ogg | 72.0 s | yes | -20.0 | -17.4 | -4.4 | 0 | 0.23x, -0.2 dB |
+| ambience/amb_swamp.ogg | 64.0 s | yes | -26.3 | -16.0 | -7.1 | 0 | 0.14x, -1.2 dB |
+| ambience/amb_tavern.ogg | 64.0 s | yes | -24.8 | -18.4 | -3.1 | 0 | 0.77x, -0.7 dB |
+| ambience/amb_town_crowd.ogg | 64.0 s | yes | -26.0 | -19.9 | -8.2 | 0 | 0.59x, -4.6 dB |
+| music/music_boss.ogg | 121.9 s | yes | -19.0 | -14.9 | -4.7 | 0 | 0.22x, +0.8 dB |
+| music/music_combat.ogg | 118.3 s | yes | -20.0 | -15.5 | -3.5 | 0 | 0.06x, +4.3 dB |
+| music/music_dungeon.ogg | 152.0 s | yes | -22.9 | -16.4 | -6.2 | 0 | 0.05x, +8.1 dB |
+| music/music_explore_1.ogg | 160.0 s | yes | -23.9 | -20.0 | -11.5 | 0 | 0.25x, +0.1 dB |
+| music/music_explore_2.ogg | 160.0 s | yes | -24.0 | -20.1 | -10.2 | 0 | 0.39x, +3.5 dB |
+| music/music_menu.ogg | 176.8 s | yes | -19.9 | -15.6 | -4.9 | 0 | 0.18x, +1.6 dB |
+| music/music_town.ogg | 120.0 s | yes | -20.9 | -17.9 | -6.7 | 0 | 0.02x, +6.9 dB |
+| sfx/combat/combat_arrow_hit_01.ogg | 0.5 s |  | -21.3 | -21.3 | -3.7 | 0 |  |
+| sfx/combat/combat_arrow_hit_02.ogg | 0.5 s |  | -20.8 | -20.8 | -3.4 | 0 |  |
+| sfx/combat/combat_arrow_hit_03.ogg | 0.5 s |  | -20.8 | -20.8 | -3.5 | 0 |  |
+| sfx/combat/combat_arrow_whoosh_01.ogg | 0.3 s |  | -20.3 | -20.3 | -3.8 | 0 |  |
+| sfx/combat/combat_arrow_whoosh_02.ogg | 0.3 s |  | -20.2 | -20.2 | -4.4 | 0 |  |
+| sfx/combat/combat_arrow_whoosh_03.ogg | 0.3 s |  | -20.4 | -20.4 | -2.6 | 0 |  |
+| sfx/combat/combat_axe_chop_01.ogg | 1.1 s |  | -20.3 | -18.8 | -3.1 | 0 |  |
+| sfx/combat/combat_axe_chop_02.ogg | 1.1 s |  | -20.3 | -18.8 | -3.5 | 0 |  |
+| sfx/combat/combat_axe_chop_03.ogg | 1.1 s |  | -20.4 | -18.9 | -3.5 | 0 |  |
+| sfx/combat/combat_body_fall_01.ogg | 1.7 s |  | -19.7 | -17.7 | -3.4 | 0 |  |
+| sfx/combat/combat_body_fall_02.ogg | 1.7 s |  | -20.0 | -17.8 | -3.6 | 0 |  |
+| sfx/combat/combat_body_fall_03.ogg | 1.7 s |  | -20.1 | -17.5 | -3.3 | 0 |  |
+| sfx/combat/combat_bow_draw_01.ogg | 0.9 s |  | -22.9 | -22.2 | -3.5 | 0 |  |
+| sfx/combat/combat_bow_draw_02.ogg | 0.9 s |  | -23.2 | -22.2 | -4.0 | 0 |  |
+| sfx/combat/combat_bow_release_01.ogg | 0.5 s |  | -18.0 | -18.0 | -3.5 | 0 |  |
+| sfx/combat/combat_bow_release_02.ogg | 0.5 s |  | -18.0 | -18.0 | -3.4 | 0 |  |
+| sfx/combat/combat_bow_release_03.ogg | 0.5 s |  | -18.0 | -18.0 | -3.5 | 0 |  |
+| sfx/combat/combat_crit_impact_01.ogg | 1.8 s |  | -17.5 | -14.3 | -3.2 | 0 |  |
+| sfx/combat/combat_crit_impact_02.ogg | 1.7 s |  | -17.5 | -14.1 | -3.3 | 0 |  |
+| sfx/combat/combat_mace_thud_01.ogg | 1.1 s |  | -20.4 | -19.1 | -3.6 | 0 |  |
+| sfx/combat/combat_mace_thud_02.ogg | 0.8 s |  | -20.0 | -19.4 | -3.4 | 0 |  |
+| sfx/combat/combat_mace_thud_03.ogg | 0.8 s |  | -20.3 | -18.9 | -3.5 | 0 |  |
+| sfx/combat/combat_miss_01.ogg | 0.5 s |  | -20.3 | -20.2 | -3.9 | 0 |  |
+| sfx/combat/combat_miss_02.ogg | 0.6 s |  | -20.3 | -20.3 | -5.7 | 0 |  |
+| sfx/combat/combat_miss_03.ogg | 0.5 s |  | -20.3 | -20.3 | -5.6 | 0 |  |
+| sfx/combat/combat_punch_01.ogg | 0.3 s |  | -22.8 | -22.8 | -3.6 | 0 |  |
+| sfx/combat/combat_punch_02.ogg | 0.3 s |  | -22.9 | -22.9 | -3.7 | 0 |  |
+| sfx/combat/combat_punch_03.ogg | 0.3 s |  | -22.3 | -22.3 | -3.4 | 0 |  |
+| sfx/combat/combat_shield_block_01.ogg | 1.4 s |  | -22.3 | -17.6 | -3.3 | 0 |  |
+| sfx/combat/combat_shield_block_02.ogg | 1.4 s |  | -22.8 | -17.4 | -3.6 | 0 |  |
+| sfx/combat/combat_shield_block_03.ogg | 1.4 s |  | -22.1 | -17.2 | -3.4 | 0 |  |
+| sfx/combat/combat_sword_clash_01.ogg | 1.3 s |  | -20.6 | -16.0 | -4.8 | 0 |  |
+| sfx/combat/combat_sword_clash_02.ogg | 1.3 s |  | -20.6 | -16.0 | -4.5 | 0 |  |
+| sfx/combat/combat_sword_clash_03.ogg | 1.3 s |  | -21.0 | -16.0 | -4.8 | 0 |  |
+| sfx/combat/combat_sword_clash_04.ogg | 1.3 s |  | -20.5 | -16.0 | -6.5 | 0 |  |
+| sfx/combat/combat_sword_hit_01.ogg | 0.7 s |  | -21.3 | -20.5 | -3.1 | 0 |  |
+| sfx/combat/combat_sword_hit_02.ogg | 0.7 s |  | -20.7 | -19.9 | -3.2 | 0 |  |
+| sfx/combat/combat_sword_hit_03.ogg | 0.7 s |  | -20.5 | -19.6 | -3.3 | 0 |  |
+| sfx/combat/combat_sword_hit_04.ogg | 0.7 s |  | -21.2 | -20.4 | -3.4 | 0 |  |
+| sfx/combat/combat_sword_swing_01.ogg | 0.3 s |  | -19.3 | -19.3 | -3.6 | 0 |  |
+| sfx/combat/combat_sword_swing_02.ogg | 0.4 s |  | -19.3 | -19.3 | -4.3 | 0 |  |
+| sfx/combat/combat_sword_swing_03.ogg | 0.3 s |  | -19.4 | -19.4 | -4.0 | 0 |  |
+| sfx/combat/combat_sword_swing_04.ogg | 0.4 s |  | -19.3 | -19.3 | -3.4 | 0 |  |
+| sfx/creatures/creature_growl_huge_01.ogg | 2.8 s |  | -17.6 | -15.1 | -3.6 | 0 |  |
+| sfx/creatures/creature_growl_huge_02.ogg | 2.8 s |  | -17.0 | -15.1 | -3.4 | 0 |  |
+| sfx/creatures/creature_growl_huge_03.ogg | 3.0 s |  | -17.6 | -15.1 | -3.4 | 0 |  |
+| sfx/creatures/creature_growl_medium_01.ogg | 1.5 s |  | -19.5 | -17.0 | -4.2 | 0 |  |
+| sfx/creatures/creature_growl_medium_02.ogg | 1.9 s |  | -19.6 | -17.1 | -4.1 | 0 |  |
+| sfx/creatures/creature_growl_medium_03.ogg | 1.8 s |  | -19.4 | -17.0 | -3.8 | 0 |  |
+| sfx/creatures/creature_growl_small_01.ogg | 0.9 s |  | -19.4 | -17.0 | -6.5 | 0 |  |
+| sfx/creatures/creature_growl_small_02.ogg | 0.8 s |  | -19.0 | -17.0 | -5.4 | 0 |  |
+| sfx/creatures/creature_growl_small_03.ogg | 0.8 s |  | -19.0 | -17.0 | -6.5 | 0 |  |
+| sfx/creatures/creature_wings_01.ogg | 0.9 s |  | -19.3 | -17.5 | -3.0 | 0 |  |
+| sfx/creatures/creature_wings_02.ogg | 1.2 s |  | -19.4 | -17.1 | -3.3 | 0 |  |
+| sfx/creatures/creature_wings_03.ogg | 1.5 s |  | -18.1 | -17.6 | -3.2 | 0 |  |
+| sfx/dice/dice_crit.ogg | 2.5 s |  | -19.6 | -16.0 | -5.6 | 0 |  |
+| sfx/dice/dice_fumble.ogg | 2.4 s |  | -22.6 | -18.9 | -3.5 | 0 |  |
+| sfx/dice/dice_roll_01.ogg | 1.2 s |  | -26.8 | -20.7 | -3.0 | 0 |  |
+| sfx/dice/dice_roll_02.ogg | 1.0 s |  | -24.0 | -20.7 | -3.5 | 0 |  |
+| sfx/dice/dice_roll_03.ogg | 1.0 s |  | -22.2 | -19.4 | -3.3 | 0 |  |
+| sfx/dice/dice_roll_04.ogg | 0.9 s |  | -23.6 | -20.8 | -3.3 | 0 |  |
+| sfx/dice/dice_roll_05.ogg | 1.0 s |  | -22.1 | -19.6 | -3.7 | 0 |  |
+| sfx/dice/dice_roll_many_01.ogg | 1.9 s |  | -22.6 | -18.5 | -3.3 | 0 |  |
+| sfx/dice/dice_roll_many_02.ogg | 1.9 s |  | -23.0 | -18.8 | -3.4 | 0 |  |
+| sfx/dice/dice_roll_many_03.ogg | 2.0 s |  | -24.5 | -18.8 | -3.1 | 0 |  |
+| sfx/dice/dice_settle_01.ogg | 0.5 s |  | -24.9 | -22.8 | -3.6 | 0 |  |
+| sfx/dice/dice_settle_02.ogg | 0.5 s |  | -25.3 | -22.9 | -3.4 | 0 |  |
+| sfx/dice/dice_settle_03.ogg | 0.5 s |  | -26.1 | -24.2 | -2.9 | 0 |  |
+| sfx/footsteps/foot_grass_01.ogg | 0.2 s |  | -23.0 | -23.0 | -3.9 | 0 |  |
+| sfx/footsteps/foot_grass_02.ogg | 0.2 s |  | -22.6 | -22.6 | -4.0 | 0 |  |
+| sfx/footsteps/foot_grass_03.ogg | 0.2 s |  | -22.2 | -22.2 | -4.2 | 0 |  |
+| sfx/footsteps/foot_grass_04.ogg | 0.2 s |  | -22.4 | -22.4 | -3.3 | 0 |  |
+| sfx/footsteps/foot_mud_01.ogg | 0.4 s |  | -22.1 | -22.1 | -3.4 | 0 |  |
+| sfx/footsteps/foot_mud_02.ogg | 0.4 s |  | -22.1 | -22.1 | -5.0 | 0 |  |
+| sfx/footsteps/foot_mud_03.ogg | 0.4 s |  | -22.1 | -22.1 | -5.3 | 0 |  |
+| sfx/footsteps/foot_mud_04.ogg | 0.4 s |  | -22.1 | -22.1 | -5.1 | 0 |  |
+| sfx/footsteps/foot_snow_01.ogg | 0.3 s |  | -22.2 | -22.2 | -6.7 | 0 |  |
+| sfx/footsteps/foot_snow_02.ogg | 0.3 s |  | -22.2 | -22.2 | -3.6 | 0 |  |
+| sfx/footsteps/foot_snow_03.ogg | 0.3 s |  | -22.3 | -22.3 | -7.8 | 0 |  |
+| sfx/footsteps/foot_snow_04.ogg | 0.3 s |  | -22.3 | -22.3 | -8.2 | 0 |  |
+| sfx/footsteps/foot_stone_01.ogg | 0.3 s |  | -24.1 | -24.1 | -3.7 | 0 |  |
+| sfx/footsteps/foot_stone_02.ogg | 0.3 s |  | -25.4 | -25.4 | -3.5 | 0 |  |
+| sfx/footsteps/foot_stone_03.ogg | 0.4 s |  | -26.3 | -26.3 | -3.9 | 0 |  |
+| sfx/footsteps/foot_stone_04.ogg | 0.5 s |  | -25.8 | -25.8 | -3.5 | 0 |  |
+| sfx/footsteps/foot_wood_01.ogg | 0.7 s |  | -24.7 | -22.0 | -4.8 | 0 |  |
+| sfx/footsteps/foot_wood_02.ogg | 0.7 s |  | -24.6 | -22.0 | -5.4 | 0 |  |
+| sfx/footsteps/foot_wood_03.ogg | 0.7 s |  | -24.5 | -22.0 | -4.2 | 0 |  |
+| sfx/footsteps/foot_wood_04.ogg | 0.7 s |  | -24.4 | -22.0 | -5.1 | 0 |  |
+| sfx/magic/magic_acid_01.ogg | 1.6 s |  | -20.5 | -17.2 | -3.7 | 0 |  |
+| sfx/magic/magic_acid_02.ogg | 1.6 s |  | -19.5 | -17.3 | -3.2 | 0 |  |
+| sfx/magic/magic_buff_01.ogg | 2.1 s |  | -21.0 | -17.0 | -7.3 | 0 |  |
+| sfx/magic/magic_buff_02.ogg | 2.0 s |  | -20.8 | -17.0 | -4.8 | 0 |  |
+| sfx/magic/magic_cold_01.ogg | 2.0 s |  | -19.5 | -17.0 | -8.2 | 0 |  |
+| sfx/magic/magic_cold_02.ogg | 2.0 s |  | -19.2 | -17.0 | -7.4 | 0 |  |
+| sfx/magic/magic_concentration_break_01.ogg | 1.7 s |  | -21.3 | -17.0 | -6.2 | 0 |  |
+| sfx/magic/magic_concentration_break_02.ogg | 1.6 s |  | -21.2 | -17.1 | -5.2 | 0 |  |
+| sfx/magic/magic_debuff_01.ogg | 1.7 s |  | -19.1 | -17.0 | -4.3 | 0 |  |
+| sfx/magic/magic_debuff_02.ogg | 1.8 s |  | -19.1 | -17.0 | -6.2 | 0 |  |
+| sfx/magic/magic_fire_01.ogg | 1.7 s |  | -20.7 | -17.2 | -3.6 | 0 |  |
+| sfx/magic/magic_fire_02.ogg | 1.7 s |  | -20.3 | -17.4 | -3.5 | 0 |  |
+| sfx/magic/magic_fizzle_01.ogg | 0.9 s |  | -21.1 | -20.2 | -3.4 | 0 |  |
+| sfx/magic/magic_fizzle_02.ogg | 0.9 s |  | -21.2 | -20.2 | -6.3 | 0 |  |
+| sfx/magic/magic_force_01.ogg | 1.0 s |  | -20.8 | -17.0 | -6.9 | 0 |  |
+| sfx/magic/magic_force_02.ogg | 1.0 s |  | -20.8 | -17.0 | -8.7 | 0 |  |
+| sfx/magic/magic_heal_01.ogg | 3.5 s |  | -21.1 | -17.0 | -6.8 | 0 |  |
+| sfx/magic/magic_heal_02.ogg | 3.5 s |  | -21.7 | -17.0 | -6.0 | 0 |  |
+| sfx/magic/magic_lightning_01.ogg | 2.1 s |  | -20.9 | -17.2 | -3.3 | 0 |  |
+| sfx/magic/magic_lightning_02.ogg | 2.1 s |  | -22.0 | -19.6 | -3.3 | 0 |  |
+| sfx/magic/magic_necrotic_01.ogg | 2.8 s |  | -20.2 | -17.0 | -4.8 | 0 |  |
+| sfx/magic/magic_necrotic_02.ogg | 2.8 s |  | -20.8 | -17.0 | -4.2 | 0 |  |
+| sfx/magic/magic_poison_01.ogg | 2.2 s |  | -19.1 | -17.1 | -5.6 | 0 |  |
+| sfx/magic/magic_poison_02.ogg | 2.2 s |  | -19.2 | -17.1 | -5.7 | 0 |  |
+| sfx/magic/magic_psychic_01.ogg | 2.6 s |  | -18.8 | -17.0 | -7.4 | 0 |  |
+| sfx/magic/magic_psychic_02.ogg | 2.6 s |  | -19.0 | -17.0 | -7.9 | 0 |  |
+| sfx/magic/magic_radiant_01.ogg | 2.8 s |  | -20.7 | -17.0 | -6.4 | 0 |  |
+| sfx/magic/magic_radiant_02.ogg | 2.8 s |  | -19.9 | -17.0 | -6.6 | 0 |  |
+| sfx/magic/magic_thunder_01.ogg | 3.0 s |  | -20.6 | -15.0 | -5.0 | 0 |  |
+| sfx/magic/magic_thunder_02.ogg | 2.9 s |  | -20.5 | -15.0 | -3.5 | 0 |  |
+| sfx/moments/moment_initiative_01.ogg | 2.2 s |  | -20.4 | -15.1 | -3.4 | 0 |  |
+| sfx/moments/moment_initiative_02.ogg | 2.2 s |  | -20.4 | -15.2 | -3.3 | 0 |  |
+| sfx/moments/moment_round_start_01.ogg | 2.6 s |  | -23.0 | -18.0 | -5.9 | 0 |  |
+| sfx/moments/moment_round_start_02.ogg | 2.6 s |  | -22.8 | -18.0 | -6.0 | 0 |  |
+| sfx/moments/moment_your_turn_01.ogg | 2.4 s |  | -22.2 | -19.0 | -8.2 | 0 |  |
+| sfx/moments/moment_your_turn_02.ogg | 2.4 s |  | -23.9 | -18.9 | -10.1 | 0 |  |
+| sfx/table/table_chest_open_01.ogg | 2.6 s |  | -24.9 | -20.0 | -6.9 | 0 |  |
+| sfx/table/table_chest_open_02.ogg | 2.6 s |  | -24.9 | -20.0 | -6.5 | 0 |  |
+| sfx/table/table_coins_01.ogg | 1.6 s |  | -23.4 | -20.1 | -9.1 | 0 |  |
+| sfx/table/table_coins_02.ogg | 1.7 s |  | -22.9 | -20.1 | -10.2 | 0 |  |
+| sfx/table/table_coins_03.ogg | 1.6 s |  | -23.9 | -20.1 | -10.6 | 0 |  |
+| sfx/table/table_door_close_01.ogg | 2.0 s |  | -22.8 | -20.0 | -5.4 | 0 |  |
+| sfx/table/table_door_close_02.ogg | 2.0 s |  | -22.8 | -20.0 | -5.1 | 0 |  |
+| sfx/table/table_door_locked_01.ogg | 1.0 s |  | -22.2 | -20.0 | -4.4 | 0 |  |
+| sfx/table/table_door_locked_02.ogg | 1.2 s |  | -21.4 | -20.0 | -5.9 | 0 |  |
+| sfx/table/table_door_open_01.ogg | 1.5 s |  | -22.8 | -20.1 | -4.3 | 0 |  |
+| sfx/table/table_door_open_02.ogg | 1.5 s |  | -22.7 | -20.1 | -5.1 | 0 |  |
+| sfx/table/table_equip_01.ogg | 1.0 s |  | -21.1 | -20.0 | -4.6 | 0 |  |
+| sfx/table/table_equip_02.ogg | 1.0 s |  | -21.5 | -20.1 | -5.5 | 0 |  |
+| sfx/table/table_equip_03.ogg | 1.0 s |  | -20.8 | -20.0 | -5.4 | 0 |  |
+| sfx/table/table_map_unfurl_01.ogg | 1.2 s |  | -24.0 | -22.2 | -8.2 | 0 |  |
+| sfx/table/table_map_unfurl_02.ogg | 1.3 s |  | -24.4 | -22.2 | -6.8 | 0 |  |
+| sfx/table/table_page_turn_01.ogg | 0.5 s |  | -24.3 | -24.2 | -10.9 | 0 |  |
+| sfx/table/table_page_turn_02.ogg | 0.4 s |  | -24.1 | -24.1 | -10.3 | 0 |  |
+| sfx/table/table_page_turn_03.ogg | 0.5 s |  | -24.3 | -24.2 | -11.9 | 0 |  |
+| sfx/table/table_ping_01.ogg | 2.0 s |  | -21.8 | -18.0 | -7.7 | 0 |  |
+| sfx/table/table_ping_02.ogg | 2.0 s |  | -22.0 | -18.0 | -5.4 | 0 |  |
+| sfx/table/table_ruler_tick_01.ogg | 0.1 s |  | -30.5 | -30.5 | -5.7 | 0 |  |
+| sfx/table/table_ruler_tick_02.ogg | 0.1 s |  | -30.2 | -30.2 | -3.8 | 0 |  |
+| sfx/table/table_ruler_tick_03.ogg | 0.1 s |  | -30.0 | -30.0 | -6.1 | 0 |  |
+| sfx/table/table_token_pick_stone_01.ogg | 0.2 s |  | -26.2 | -26.2 | -8.2 | 0 |  |
+| sfx/table/table_token_pick_stone_02.ogg | 0.2 s |  | -26.2 | -26.2 | -6.5 | 0 |  |
+| sfx/table/table_token_pick_wood_01.ogg | 0.2 s |  | -26.3 | -26.3 | -9.1 | 0 |  |
+| sfx/table/table_token_pick_wood_02.ogg | 0.2 s |  | -26.2 | -26.2 | -8.7 | 0 |  |
+| sfx/table/table_token_pick_wood_03.ogg | 0.2 s |  | -26.2 | -26.2 | -9.1 | 0 |  |
+| sfx/table/table_token_place_stone_01.ogg | 0.6 s |  | -22.8 | -22.8 | -3.4 | 0 |  |
+| sfx/table/table_token_place_stone_02.ogg | 0.7 s |  | -24.8 | -22.0 | -3.4 | 0 |  |
+| sfx/table/table_token_place_stone_03.ogg | 0.7 s |  | -22.8 | -22.8 | -3.3 | 0 |  |
+| sfx/table/table_token_place_wood_01.ogg | 0.6 s |  | -22.1 | -22.1 | -3.7 | 0 |  |
+| sfx/table/table_token_place_wood_02.ogg | 0.6 s |  | -24.3 | -21.4 | -3.7 | 0 |  |
+| sfx/table/table_token_place_wood_03.ogg | 0.6 s |  | -21.6 | -21.6 | -3.5 | 0 |  |
+| sfx/ui/ui_click_01.ogg | 0.3 s |  | -24.6 | -24.6 | -3.3 | 0 |  |
+| sfx/ui/ui_click_02.ogg | 0.3 s |  | -23.9 | -23.9 | -3.3 | 0 |  |
+| sfx/ui/ui_click_03.ogg | 0.3 s |  | -23.9 | -23.9 | -3.6 | 0 |  |
+| sfx/ui/ui_close.ogg | 0.3 s |  | -24.4 | -24.4 | -6.6 | 0 |  |
+| sfx/ui/ui_drag.ogg | 0.1 s |  | -26.0 | -26.0 | -6.5 | 0 |  |
+| sfx/ui/ui_drop.ogg | 0.1 s |  | -24.0 | -24.0 | -3.3 | 0 |  |
+| sfx/ui/ui_error.ogg | 0.6 s |  | -22.8 | -21.9 | -10.8 | 0 |  |
+| sfx/ui/ui_hover_01.ogg | 0.1 s |  | -30.0 | -30.0 | -7.8 | 0 |  |
+| sfx/ui/ui_hover_02.ogg | 0.1 s |  | -29.9 | -29.9 | -7.5 | 0 |  |
+| sfx/ui/ui_hover_03.ogg | 0.1 s |  | -30.2 | -30.2 | -7.5 | 0 |  |
+| sfx/ui/ui_notify.ogg | 1.9 s |  | -25.7 | -22.0 | -13.4 | 0 |  |
+| sfx/ui/ui_open.ogg | 0.3 s |  | -24.3 | -24.3 | -6.0 | 0 |  |
+| sfx/ui/ui_success.ogg | 1.3 s |  | -25.7 | -22.0 | -10.4 | 0 |  |
+| sfx/ui/ui_tab_01.ogg | 0.3 s |  | -24.0 | -24.0 | -10.7 | 0 |  |
+| sfx/ui/ui_tab_02.ogg | 0.3 s |  | -24.1 | -24.1 | -11.4 | 0 |  |
+| sfx/ui/ui_toast.ogg | 1.2 s |  | -25.6 | -22.0 | -11.5 | 0 |  |
+| sfx/ui/ui_toggle.ogg | 0.2 s |  | -21.9 | -21.9 | -3.8 | 0 |  |
+| sfx/ui/ui_toggle_off.ogg | 0.2 s |  | -22.1 | -22.1 | -3.4 | 0 |  |
+| sfx/ui/ui_type_01.ogg | 0.0 s |  | -32.4 | -32.4 | -6.6 | 0 |  |
+| sfx/ui/ui_type_02.ogg | 0.0 s |  | -32.2 | -32.2 | -5.3 | 0 |  |
+| sfx/ui/ui_type_03.ogg | 0.0 s |  | -32.2 | -32.2 | -6.6 | 0 |  |
+| sfx/ui/ui_type_04.ogg | 0.0 s |  | -32.6 | -32.6 | -5.5 | 0 |  |
+| stings/sting_defeat.ogg | 11.0 s |  | -20.1 | -17.0 | -8.7 | 0 |  |
+| stings/sting_level_up.ogg | 6.5 s |  | -18.2 | -15.0 | -6.4 | 0 |  |
+| stings/sting_victory.ogg | 8.0 s |  | -18.7 | -15.0 | -5.5 | 0 |  |
+<!-- AUDIT:END -->
