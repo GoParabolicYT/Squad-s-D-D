@@ -38,6 +38,14 @@ var _dirty := false
 var _built_sig := ""
 var _textures: Dictionary = {}
 var _declutter_t := 0.0
+var _lobby_seats: Dictionary = {}      # hero ids the lobby has seats for -> true
+## Map images shared by hash between PCs (the net layer's content-addressed assets).
+var assets := TableAssets.new()
+var _waiting_hash := ""                # the map image this PC is waiting for ("" = none)
+var _told_missing: Dictionary = {}
+var _loading: Label3D
+var _asset_poll := 0.0
+var _lobby_controls: Dictionary = {}   # hero ids this viewer may act for right now -> true
 
 
 func _ready() -> void:
@@ -75,6 +83,10 @@ func _ready() -> void:
 	controller.name = "Controller"
 	controller.view = self
 	add_child(controller)
+	assets.arrived.connect(_on_asset_arrived)
+	assets.progressed.connect(func(h: String, f: float) -> void:
+		if h == _waiting_hash:
+			_show_loading(f))
 
 
 func bind(l: TableLink) -> void:
@@ -84,14 +96,70 @@ func bind(l: TableLink) -> void:
 	link = l
 	link.changed.connect(_on_changed)
 	link.events_applied.connect(_on_events)
+	_follow_lobby(true)
 	rebuild()
 
 
 func unbind() -> void:
+	_follow_lobby(false)
 	if link != null:
 		link.changed.disconnect(_on_changed)
 		link.events_applied.disconnect(_on_events)
 		link = null
+
+
+## Who plays which hero comes from the lobby: the seat's lobby view shapes this PC's UI, and on the DM's PC
+## the host's permission rules ask the lobby itself (TablePermissions.use_lobby). Net is reached by name, so
+## the table still works (owner rules) if the network code isn't there or doesn't compile.
+func _follow_lobby(on: bool) -> void:
+	var net := _net()
+	if net == null or not net.has_signal("lobby_changed"):
+		return
+	if not on:
+		if net.is_connected("lobby_changed", set_lobby_view):
+			net.disconnect("lobby_changed", set_lobby_view)
+		return
+	if not net.is_connected("lobby_changed", set_lobby_view):
+		net.connect("lobby_changed", set_lobby_view)
+	var seat: Variant = net.get("seat")
+	if seat is Object:
+		var lv: Variant = (seat as Object).get("lobby")
+		if lv is Dictionary:
+			set_lobby_view(lv as Dictionary)
+	if net.has_method("is_hosting") and bool(net.call("is_hosting")):
+		var lobby: Variant = net.get("lobby")
+		if lobby is RefCounted:
+			TablePermissions.use_lobby(lobby as RefCounted)
+
+
+static func _net() -> Object:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("Net") if tree != null else null
+
+
+## The lobby's view for this seat ({"seats": [...], "you": {"controls": [hero ids]}}): which heroes this
+## viewer may move right now (their own while here, any they stand in for).
+func set_lobby_view(v: Dictionary) -> void:
+	_lobby_seats.clear()
+	_lobby_controls.clear()
+	var seats: Variant = v.get("seats", [])
+	if seats is Array:
+		for s: Variant in seats:
+			if s is Dictionary:
+				_lobby_seats[String((s as Dictionary).get("id", ""))] = true
+	var you: Variant = v.get("you", {})
+	if you is Dictionary:
+		var controls: Variant = (you as Dictionary).get("controls", [])
+		if controls is Array or controls is PackedStringArray:
+			for h: Variant in controls:
+				_lobby_controls[String(h)] = true
+	if link != null and not link.is_dm:
+		var keep: Array[String] = []
+		for id in selected:
+			if can_control(id) or not _lobby_seats.has(TokenModule.hero_of(TableData.token(state(), map_id, id))):
+				keep.append(id)
+		if keep.size() != selected.size():
+			select(keep)
 
 
 func set_quality(name: String) -> void:
@@ -158,14 +226,121 @@ func rebuild() -> void:
 
 
 func _build_static(m: Dictionary) -> void:
-	board.build(m, _texture(String(m.get("image", ""))))
+	board.build(m, _map_texture(m))
+	if _loading != null:
+		var c := board.world_rect.get_center()
+		_loading.position = Vector3(c.x, 0.4, c.y)
 	env_node.apply(String(m.get("environment", "")), quality, board.world_rect, String(m.get("ambient", "")))
 	camera.dof_allowed = bool(quality.get("dof", true))
 	_built_sig = _static_sig(m)
 
 
 func _static_sig(m: Dictionary) -> String:
-	return JsonUtil.stringify([m.get("image"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name])
+	return JsonUtil.stringify([m.get("image"), m.get("image_hash"), m.get("image_size"), m.get("grid"), m.get("environment"), m.get("ambient"), m.get("cols"), m.get("rows"), quality_name])
+
+
+## The map's image: the DM's own copy where it's on this PC, else the shared copy by its hash, asked for from
+## the net layer with "Loading map… N%" over the board until it arrives (then the board rebuilds).
+func _map_texture(m: Dictionary) -> Texture2D:
+	var path := String(m.get("image", ""))
+	var h := String(m.get("image_hash", ""))
+	_waiting_hash = ""
+	if h.is_empty() or _has_local(path):
+		_show_loading(-1.0)
+		return _texture(path)
+	if _textures.has("#" + h):
+		_show_loading(-1.0)
+		return _textures["#" + h]
+	if not assets.has_source():
+		assets.set_source(_find_asset_source())
+	var got := assets.path_for(h)
+	if not got.is_empty():
+		_show_loading(-1.0)
+		return _cache_hash_texture(h, got)
+	if assets.fetch(h):
+		_waiting_hash = h
+		_show_loading(assets.fraction(h))
+	else:
+		_show_loading(-1.0)
+		if not _told_missing.has(h):
+			_told_missing[h] = true
+			message.emit("The map image isn't on this PC yet, so the board is plain for now.", &"info")
+	return null
+
+
+static func _has_local(path: String) -> bool:
+	if path.is_empty():
+		return false
+	if path == SampleDungeon.IMAGE:
+		return true  # painted on each PC
+	return (path.begins_with("res://") and ResourceLoader.exists(path)) or FileAccess.file_exists(path)
+
+
+## Where the net layer's asset transfer lives once it lands: Net.assets, the seat's assets, or an Assets
+## autoload. A screen can also hand one over with `assets.set_source(obj)`.
+func _find_asset_source() -> Object:
+	var net := _net()
+	if net != null:
+		var found: Variant = net.get("assets")
+		if found is Object:
+			return found
+		var seat: Variant = net.get("seat")
+		if seat is Object:
+			found = (seat as Object).get("assets")
+			if found is Object:
+				return found
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("Assets") if tree != null else null
+
+
+func _cache_hash_texture(h: String, path: String) -> Texture2D:
+	var tex := _texture(path)
+	_textures["#" + h] = tex
+	return tex
+
+
+func _on_asset_arrived(h: String, path: String) -> void:
+	if h != _waiting_hash:
+		return
+	var got := path if not path.is_empty() else assets.path_for(h)
+	if got.is_empty():
+		return
+	_cache_hash_texture(h, got)
+	_waiting_hash = ""
+	_show_loading(-1.0)
+	_built_sig = ""
+	_on_changed("")
+
+
+## "Loading map… N%" floating over the board (a fraction < 0 hides it).
+func _show_loading(fraction: float) -> void:
+	if fraction < 0.0:
+		if _loading != null:
+			_loading.visible = false
+		return
+	if _loading == null:
+		_loading = Label3D.new()
+		_loading.name = "LoadingMap"
+		_loading.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_loading.fixed_size = true
+		_loading.pixel_size = 0.0009
+		_loading.font_size = 44
+		_loading.outline_size = 12
+		_loading.outline_modulate = Color(0.04, 0.03, 0.06, 0.9)
+		_loading.modulate = Color(1.0, 0.86, 0.55)
+		_loading.no_depth_test = true
+		_loading.render_priority = 30
+		_loading.outline_render_priority = 29
+		add_child(_loading)
+		var c := board.world_rect.get_center()
+		_loading.position = Vector3(c.x, 0.4, c.y)
+	_loading.text = "Loading map… %d%%" % roundi(clampf(fraction, 0.0, 1.0) * 100.0)
+	_loading.visible = true
+
+
+## True while this PC waits for the map image.
+func loading_map() -> bool:
+	return not _waiting_hash.is_empty()
 
 
 ## The map image: res:// paths through the resource loader, others (user://, absolute) read as images.
@@ -307,6 +482,15 @@ func _process(delta: float) -> void:
 	if _declutter_t <= 0.0:
 		_declutter_t = 0.1
 		declutter_names()
+	if not _waiting_hash.is_empty():
+		_asset_poll -= delta
+		if _asset_poll <= 0.0:
+			_asset_poll = 0.25
+			var got := assets.path_for(_waiting_hash)
+			if not got.is_empty():
+				_on_asset_arrived(_waiting_hash, got)
+			else:
+				_show_loading(assets.fraction(_waiting_hash))
 
 
 ## Hides nameplates that would overprint a more important one (selected/hovered, then your own tokens, then
@@ -397,9 +581,16 @@ func select(ids: Array[String]) -> void:
 
 ## May this viewer move this token? (the host checks again; this only shapes the UI)
 func can_control(id: String) -> bool:
+	if link == null:
+		return false
 	if link.is_dm:
 		return true
-	return String(TableData.token(state(), map_id, id).get("owner", "")) == link.actor
+	var tok := TableData.token(state(), map_id, id)
+	var hero := TokenModule.hero_of(tok)
+	var says: Variant = null
+	if not hero.is_empty() and _lobby_seats.has(hero):
+		says = _lobby_controls.has(hero)
+	return TablePermissions.decide(tok, link.actor, says)
 
 
 func request(type: StringName, payload: Dictionary) -> Result:

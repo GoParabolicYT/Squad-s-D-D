@@ -9,7 +9,8 @@
 #            campaign/ (the DM's private story) is copied only with --with=campaign, for spoiler-isolated work.
 # --scene    run that scene instead of the tests (windowed, for screenshots); everything after "--" goes to it.
 # The mirror lives in $LANTERN_MIRRORS (default: the system temp folder) and never holds .git/, and holds
-# campaign/ only when asked; a copy left by an older run is removed.
+# campaign/ only when asked; a copy left by an older run is removed. Tests run with --profile=test-<name>, so
+# parallel copies never share settings, logs or crash markers.
 #
 # Editing this file while someone runs it can break their run (bash reads scripts as it goes): write the
 # new version to a temp file and move it over this one.
@@ -55,6 +56,6 @@ done
 if [ -n "$SCENE" ]; then
   exec "$GODOT" --path "$DEST" "$SCENE" -- "${PASS[@]}"
 fi
-ARGS=(--headless --path "$DEST" res://tests/run_tests.tscn -- --profile=test)
+ARGS=(--headless --path "$DEST" res://tests/run_tests.tscn -- "--profile=test-$NAME")  # each copy its own user data (QA-025)
 [ -n "$FILTER" ] && ARGS+=("--filter=$FILTER")
 "$GODOT" "${ARGS[@]}"

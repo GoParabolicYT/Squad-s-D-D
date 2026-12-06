@@ -147,12 +147,12 @@ static func _build() -> Array[Dictionary]:
 	]
 
 
-## One seat per party hero in assets/characters/party_roster.json (player-known facts only), with the colors
-## the showcase gives them. The seat id is the hero id, which links the seat to the hero's sheet.
+## One seat per party starter character (content/characters/party/*.json, core/character), with the colors
+## the showcase gives them. The seat id is the hero id, which links the seat to its character (LobbyHeroes).
 static func party_seats() -> Array:
 	var colors := {"greythorn": "#ffc752", "avander": "#b86bff", "itachi": "#4dbfff", "brisky": "#73eb6b"}
 	var out: Array = []
-	for c in HeroSheet.roster():
+	for c in CharacterIO.starters():
 		var id := str(c.get("id", ""))
 		if id.is_empty():
 			continue

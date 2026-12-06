@@ -74,6 +74,16 @@ email_re = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-
 not_tld = {"png", "jpg", "jpeg", "gif", "webp", "svg", "glb", "tres", "tscn", "gd", "json", "md", "import", "uid", "ogg", "wav", "exr", "hdr"}
 TEXT_EXT = {".gd", ".tscn", ".tres", ".json", ".md", ".txt", ".py", ".ps1", ".sh", ".cfg", ".godot", ".gdshader", ".import",
             ".uid", ".yml", ".yaml", ".toml", ".ini", ".csv", ".gitignore", ".gitattributes", ""}
+# The one place a real name is allowed: the credit lines the project owner asked for, listed under "made_by" in the
+# credits screen's data. Only those exact strings are skipped; the name anywhere else in that file, or in any other
+# file (this one included), still fails. The names are read from the data so they never appear in this checker.
+NAME_ALLOW = {}
+try:
+    with open(long(os.path.join(ROOT, "ui/theme/credits.json")), encoding="utf-8-sig") as _fh:
+        _lines = json.load(_fh).get("made_by", [])
+    NAME_ALLOW["ui/theme/credits.json"] = tuple(s for s in _lines if isinstance(s, str))
+except (OSError, ValueError, AttributeError):
+    pass
 hits_path, hits_email, hits_name = [], [], []
 for f in files:
     if f.startswith(("campaign/", ".godot/")) or not exists(f):
@@ -91,7 +101,10 @@ for f in files:
     text = raw.decode("utf-8", "replace")
     if path_re.search(text):
         hits_path.append(f)
-    if name_re and name_re.search(text):
+    scan = text
+    for allowed in NAME_ALLOW.get(f, ()):
+        scan = scan.replace(allowed, "")
+    if name_re and name_re.search(scan):
         hits_name.append(f)
     for m in email_re.finditer(text):
         e = m.group(0).lower()

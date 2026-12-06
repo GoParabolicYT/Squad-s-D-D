@@ -92,3 +92,51 @@ func test_public_plans_are_shared_once_approved() -> void:
 	assert_false(JSON.stringify(desk.view_for("p_kim", false)).contains("Charge"), "not while it's only a proposal")
 	desk.answer("approve", id, {})
 	assert_true(JSON.stringify(desk.view_for("p_kim", false)).contains("Charge"))
+
+
+func test_roll_for_it_is_sealed_rolled_by_the_host_and_resolved_by_the_dm() -> void:
+	var id := String(desk.submit("p_sam", "Sam", plan("Sneak past")).value)
+	assert_ok(desk.answer("roll", id, {"label": "Stealth", "dc": 15, "dc_hidden": true, "bonus": 3, "advantage": ["Dim light"]}))
+	var d := desk.declaration(id)
+	assert_eq(d["status"], TurnDesk.ROLL)
+	assert_false(String(d["roll"]["commitment"]).is_empty(), "the roll is sealed before it happens")
+	var sam_view := JSON.stringify(desk.view_for("p_sam", false))
+	assert_false(sam_view.contains("\"dc\":15"), "a secret DC never reaches the player")
+	var rolled := desk.player_roll(id, "player-seed")
+	assert_ok(rolled)
+	var res: Dictionary = d["roll"]["result"]
+	assert_true(int(res["total"]) >= 4 and int(res["total"]) <= 23, "1d20 + 3: %d" % int(res["total"]))
+	assert_eq((res["d20_rolls"] as Array).size(), 2, "advantage rolls two d20s")
+	assert_false((res["receipt"] as Dictionary).is_empty(), "with a receipt anyone can verify")
+	assert_err(desk.player_roll(id), &"no_roll", "each roll happens once")
+	assert_true(d["roll"].has("beats_dc"), "the DM sees whether it beat the DC")
+	var after := JSON.stringify(desk.view_for("p_sam", false))
+	assert_false(after.contains("beats_dc") or after.contains("\"dc\":15"), "the player sees neither the DC nor the verdict, until the DM resolves")
+	assert_ok(desk.answer("resolve", id, {"success": false, "note": "A guard turns"}))
+	assert_eq(desk.declaration(id)["status"], TurnDesk.DONE)
+	assert_false(bool(desk.declaration(id)["success"]))
+
+
+func test_contested_rolls_compare_and_hide_the_opponent() -> void:
+	var id := String(desk.submit("p_sam", "Sam", plan("Shove the guard")).value)
+	assert_ok(desk.answer("contested", id, {"label": "Athletics", "opponent": "Guard's Athletics", "opponent_bonus": 2}))
+	assert_ok(desk.player_roll(id))
+	var spec: Dictionary = desk.declaration(id)["roll"]
+	assert_true(spec.has("opposed") and spec.has("wins"))
+	var seen := JSON.stringify(desk.view_for("p_sam", false))
+	assert_false(seen.contains("opposed"), "the opponent's roll stays with the DM")
+
+
+func test_let_it_ride_and_hold() -> void:
+	var first := String(desk.submit("p_sam", "Sam", plan("Search the room")).value)
+	desk.answer("roll", first, {"label": "Investigation", "dc": 12})
+	desk.player_roll(first)
+	desk.answer("resolve", first, {"success": true})
+	var second := String(desk.submit("p_sam", "Sam", plan("Search the next room too")).value)
+	assert_ok(desk.answer("ride", second, {"from": first}))
+	assert_eq(desk.declaration(second)["status"], TurnDesk.ROLLED, "the earlier roll stands")
+	assert_eq(desk.declaration(second)["roll"]["result"]["total"], desk.declaration(first)["roll"]["result"]["total"])
+	var third := String(desk.submit("p_kim", "Kim", plan("Wait")).value)
+	assert_ok(desk.answer("hold", third, {}))
+	assert_eq(desk.declaration(third)["status"], TurnDesk.HELD)
+	assert_ok(desk.answer("approve", third, {}), "a held turn can be picked up later")

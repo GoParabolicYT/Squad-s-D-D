@@ -199,6 +199,58 @@
     "tests/unit/test_{combat,initiative,attack,damage,death,encounter,monster_panel,concentration}*.gd"
    ],
    "note": "Builds on core/rules, core/dice, core/table (tokens) and core/turns without editing them: API changes are requested through the orchestrator. HP has one home: characters (core/character) for PCs, tokens/combatants for monsters; combat issues commands, never keeps a second copy."
+  },
+  {
+   "id": "release",
+   "what": "Phase 10 release: Windows export, Inno Setup installer, DM campaign pack (private data never in the player build), quick-start guides",
+   "owns": [
+    "export_presets.cfg",
+    "tools/release/**",
+    "tools/installer/**",
+    "docs/guides/**",
+    "core/release/**",
+    "ui/screens/vault/dm_pack_*.gd (new files only; small marked hooks in campaigns_screen.gd)",
+    "tests/unit/test_release*.gd",
+    "tests/unit/test_dm_pack*.gd"
+   ],
+   "note": "Exported builds must never contain campaign/, world/reference/, tests/, tools/, docs/ or showcase/mixamo_local/; a build check proves it."
+  },
+  {
+   "id": "vfx",
+   "what": "Phase 10 VFX library: data-driven spell and attack effects for every damage type and shape",
+   "owns": [
+    "game/vfx/**",
+    "assets/vfx/**",
+    "tests/unit/test_vfx*.gd"
+   ],
+   "note": "Consumes Battle's combat_fx signal and dice/table events through a thin API; presentation only, never changes outcomes."
+  },
+  {
+   "id": "interiors",
+   "what": "Interiors that load apart from the overland world: door portals, per-hero location, follow-the-turn and DM focus-all views, grid pathfinding, prop lift/carry/drag/throw (5e Strength), scenic loading screens",
+   "owns": [
+    "core/interiors/**",
+    "game/interiors/**",
+    "ui/screens/loading/**",
+    "tools/interiors/**",
+    "docs/INTERIORS.md",
+    "tests/unit/test_interior*.gd",
+    "tests/unit/test_navgrid*.gd",
+    "tests/unit/test_handling*.gd",
+    "tests/unit/test_loading*.gd",
+    "campaign/interiors/**"
+   ],
+   "note": "Separate session. Reads TableModule, TableMovement, PropModule, OverlandModule, TurnDesk and TableSceneIO without editing them. Its new loading screen needs its own class name: LoadingScreen is taken by ui/screens/loading_screen.gd (the app's boot screen). Story interiors live only in git-ignored campaign/interiors/; public files carry no story content. Model requests for the monsters stream go through a file in campaign/, never through chat."
+  },
+  {
+   "id": "cabin",
+   "what": "The main menu as a cozy hunting cabin on an autumn night: the window view of the current night scene, fireplace and candle light, coffee cups, the game table with the dice box and a board-game map, positional radio music and night ambience; Join/Host glides the camera to the table",
+   "owns": [
+    "ui/theme/cabin/**",
+    "assets/cabin/**",
+    "tests/unit/test_cabin*.gd"
+   ],
+   "note": "Helper of the orchestrator. Instances the dice board (game/dice, read-only) and the night scene (ui/theme/menu_scene_3d.gd, UI session's, read-only). The UI session hooks it into main_menu.gd. Audio lines for game/audio/audio_director.gd go through the orchestrator. Uses the public atlas only, never campaign/."
   }
  ],
  "testing": "Never run Godot against the shared folder while others work: use tools/dev/mirror_test.sh <name> (a private copy with its own .godot cache)."

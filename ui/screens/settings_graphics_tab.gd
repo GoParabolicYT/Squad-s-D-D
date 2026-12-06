@@ -1,9 +1,10 @@
 class_name SettingsGraphicsTab
-extends ScrollContainer
-## Settings ▸ Graphics. On the left, the choices in four groups (display, FSR and anti-aliasing,
-## post-processing, base quality) under one-click presets. On the right, "About this setting": what the
-## setting you're pointing at does, how much it costs, and a picture of your choice next to the lowest
-## one (drag to compare; double-click to enlarge). Under it, a live summary of what the GPU will draw.
+extends HBoxContainer
+## Settings ▸ Graphics. On the left, scrolling, the choices in four groups (display, FSR and anti-aliasing,
+## post-processing, base quality) under one-click presets, ending with a live summary of what the GPU will
+## draw. On the right, always in view, "About this setting": what the setting you're pointing at does, how
+## much it costs, and a picture of your choice next to the lowest one (drag to compare; double-click to
+## enlarge). It has its own scroll for short windows, so it never scrolls away with the list.
 ##
 ## Every choice applies at once. A change of resolution or display mode asks "Keep these display
 ## settings?" and goes back by itself after 15 seconds, in case the screen went black.
@@ -34,6 +35,8 @@ const EFFECTS: Array[Array] = [
 
 var _examples: Dictionary = {}
 var _active_key := "graphics/upscaler"
+var _scroll: ScrollContainer  # the settings list
+var _side: ScrollContainer  # "About this setting"
 var _controls: Dictionary[String, SegmentedControl] = {}
 var _captions: Dictionary[String, Label] = {}
 var _rows: Dictionary[String, Control] = {}
@@ -61,24 +64,24 @@ var _compare: CompareView
 
 func _init() -> void:
 	name = "Graphics"
-	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_theme_constant_override("separation", UiTokens.SPACE_5)
 	var loaded := JsonUtil.read_file(EXAMPLES_DIR + "examples.json")
 	if loaded.ok and loaded.value is Dictionary:
 		_examples = (loaded.value as Dictionary).get("settings", {})
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", UiTokens.SPACE_5)
-	add_child(row)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_stretch_ratio = 1.15
+	add_child(_scroll)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.15
 	left.add_theme_constant_override("separation", UiTokens.SPACE_4)
-	row.add_child(left)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.custom_minimum_size.x = 480
-	right.add_theme_constant_override("separation", UiTokens.SPACE_4)
-	row.add_child(right)
+	_scroll.add_child(left)
+	_side = ScrollContainer.new()
+	_side.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side.custom_minimum_size.x = 480
+	add_child(_side)
 
 	left.add_child(_presets())
 	_confirm = _confirm_bar()
@@ -97,12 +100,14 @@ func _init() -> void:
 	left.add_child(_group("POST-PROCESSING", post_rows))
 	var base_rows: Array[Control] = [_choice_row("graphics/quality", [["high", "High"], ["medium", "Medium"], ["low", "Low"]]), _base_grid()]
 	left.add_child(_group("BASE QUALITY", base_rows))
+	left.add_child(_summary_card())
 	var reset := Screen.button("Reset graphics settings", &"FlatButton", _reset_all)
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_END
 	left.add_child(reset)
 
-	right.add_child(_about_card())
-	right.add_child(_summary_card())
+	var about := _about_card()
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side.add_child(about)
 
 	_confirm_timer = Timer.new()
 	_confirm_timer.wait_time = 1.0
@@ -279,6 +284,7 @@ func _about_card() -> PanelContainer:
 	_compare.custom_minimum_size = Vector2(440, 248)
 	_compare.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_compare.expand_requested.connect(_enlarge)
+	_compare.resized.connect(_fit_compare)
 	col.add_child(_compare)
 	_about_look = Screen.label("", &"Muted", true)
 	col.add_child(_about_look)
@@ -404,6 +410,15 @@ func _hide_confirm() -> void:
 func _on_setting_changed(key: String, _value: Variant) -> void:
 	if key.begins_with("graphics/") or DISPLAY_KEYS.has(key):
 		_refresh.call_deferred()
+
+
+## The picture keeps close to 16:9 as the column widens, up to 30 % of the window's height (never under
+## 248 px), so a short window keeps a compact card and a tall one shows more of the scene.
+func _fit_compare() -> void:
+	var cap := maxf(248.0, get_viewport_rect().size.y * 0.3)
+	var h := clampf(roundf(_compare.size.x * 9.0 / 16.0), 220.0, cap)
+	if absf(_compare.custom_minimum_size.y - h) > 1.0:
+		_compare.custom_minimum_size.y = h
 
 
 ## Points "About this setting" at a setting.

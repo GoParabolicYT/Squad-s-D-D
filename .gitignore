@@ -40,3 +40,7 @@ docs/qa/private/
 
 # The DM's original map art: the tools build the game's atlas from it. Backed up locally with campaign/, never public.
 world/reference/
+# Highest-quality library assets (docs/data/asset_quality.json): big files stay out of git and LFS; only the
+# manifest is committed, so any machine can fetch them again. Backed up locally with campaign/.
+assets/hq/*
+!assets/hq/manifest.json

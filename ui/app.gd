@@ -61,10 +61,14 @@ func _register_screens() -> void:
 	router.register(&"table", func() -> Screen: return TableDemo.new())
 	router.register(&"join", func() -> Screen: return JoinScreen.new())
 	router.register(&"host", func() -> Screen: return HostSetupScreen.new())
+	router.register(&"campaigns", func() -> Screen: return CampaignsScreen.new())  # Phase 2: pick or create, then Host
+	router.register(&"time_machine", func() -> Screen: return TimeMachineScreen.new())
 	router.register(&"lobby", func() -> Screen: return LobbyScreen.new())
 	router.register(&"settings", func() -> Screen: return SettingsScreen.new())
-	router.register(&"characters", func() -> Screen: return PlaceholderScreen.new(), {"title": "Characters", "phase": "Phase 5 (The Heroes)",
-		"text": "Build and keep your characters on full 5e sheets, with their 3D looks. Your characters stay on your own PC and come with you to any table."})
+	# Phase 5: the party list, full character sheets (DM edits every field) and the character builder.
+	router.register(&"characters", func() -> Screen: return CharactersScreen.new())
+	router.register(&"sheet", func() -> Screen: return CharacterSheetScreen.new())
+	router.register(&"builder", func() -> Screen: return BuilderScreen.new())
 	# Phase 4: the rules compendium and the homebrew editor (the compendium's "Duplicate & edit" opens homebrew).
 	router.register(&"content", func() -> Screen: return CompendiumScreen.new())
 	router.register(&"homebrew", func() -> Screen: return HomebrewScreen.new())
@@ -74,6 +78,15 @@ func _register_screens() -> void:
 	router.register(&"dm", func() -> Screen: return DmCommandCenter.new())
 	router.register(&"journal", func() -> Screen: return PlayerJournalScreen.new())
 	router.register(&"handouts", func() -> Screen: return HandoutGalleryScreen.new())
+	# Phase 7: the 3D tabletop (maps, minis, fog, ruler, scene builder). The composed game table will use it.
+	router.register(&"tabletop", func() -> Screen: return TableScreen.new())
+	# Phase 8: the battle screen. It needs a "link" param (CombatLink: store, send, viewer, dice, undo); the
+	# composed table opens it. Without one it says so.
+	router.register(&"combat", func() -> Screen: return CombatScreen.new())
+	# Phase 2 world: the overland map with party travel. Loaded by path because it uses the world/ classes,
+	# which helper mirrors may leave out. No params at a table; {"view_as": "player"} for a practice view.
+	router.register(&"overland", func() -> Screen:
+		return (load("res://ui/screens/overland/overland_screen.gd") as GDScript).new() as Screen)
 
 
 ## Start-up in small steps, one frame each, so the progress bar moves and the window never looks frozen.

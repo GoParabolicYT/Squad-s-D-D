@@ -53,6 +53,11 @@ static func monster_specs(monster_id: String, count: int, grouped: bool, state: 
 	return out
 
 
+## The lair's own row in the order: lair actions on initiative 20, after anyone else on 20.
+static func lair_spec(lair_name: String = "Lair actions") -> Dictionary:
+	return {"lair": true, "name": lair_name, "init": 20}
+
+
 static func character_spec(character_id: String, token: Dictionary = {}) -> Dictionary:
 	var s := {"character": character_id}
 	if not token.is_empty():
@@ -277,6 +282,10 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 	var melee := kind.begins_with("melee")
 	var within := bool(opts.get("within_5ft", _within_5ft(state, a, t, melee)))
 	var ac := CombatState.ac(state, t, td)
+	var cover := CombatModule.cover_for(state, a, t, opts.get("cover"))
+	if String(cover["level"]) == "total":
+		return Result.fail(&"total_cover", "%s has total cover from %s: a wall is in the way. Move, or pick another target." % [t.get("name", ""), a.get("name", "")])
+	ac += int(cover["bonus"])
 	var name := String(action.get("name", "Attack"))
 	var req := RollRequest.new(&"attack", name, "1d20")
 	req.add_modifier("to hit", int(atk.get("bonus", 0)), String(action.get("bonus_text", "Attack bonus")))
@@ -307,6 +316,8 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 		"action": {"name": name, "key": String(action.get("key", "")), "kind": kind, "magical": bool(action.get("magical", kind.ends_with("spell")))},
 		"spend": String(opts.get("spend", "attack" if String(action.get("list", "actions")) in ["actions", "weapons"] else "")),
 		"attacks_per_action": int(opts.get("attacks_per_action", ad.get("attacks_per_action", 1)))}
+	if opts.get("cover") is String:
+		payload["cover"] = String(opts["cover"])
 	if String(action.get("list", "")) == "legendary":
 		payload["legendary_cost"] = int(action.get("cost", 1))
 		payload["spend"] = ""
@@ -328,6 +339,8 @@ func plan_attack(attacker_id: String, target_id: String, action: Dictionary, opt
 	var preview := "%s → %s: %s%s" % [name, t.get("name", ""), String(judged["why"]), (", " + " + ".join(dmg_bits)) if not dmg_bits.is_empty() else ""]
 	if not res.advantage_note.is_empty():
 		preview += " · " + res.advantage_note
+	if not String(cover["why"]).is_empty():
+		preview += " · " + String(cover["why"])
 	return Result.success({"payload": payload, "hit": bool(judged["hit"]), "crit": bool(judged["crit"]), "preview": preview, "rolls": rolls})
 
 
@@ -520,6 +533,36 @@ func save_ends(prompt_id: String) -> Result:
 	if res.total >= int(s.get("dc", 10)):
 		return _send(CombatModule.CONDITION_REMOVE, {"target": c["id"], "condition": t.get("condition", "")})
 	return _send(CombatModule.PROMPT_DISMISS, {"prompt": prompt_id})
+
+
+## Grapple or shove (kind: grapple, shove_prone, shove_away): the attacker's Athletics against the target's
+## better of Athletics and Acrobatics, both rolled through the dice host.
+func contest(attacker_id: String, target_id: String, kind: String) -> Result:
+	var state := _state()
+	var a := CombatState.combatant(state, attacker_id)
+	var t := CombatState.combatant(state, target_id)
+	if a.is_empty() or t.is_empty():
+		return Result.fail(&"no_combatant", "Pick who grapples or shoves, and whom.")
+	var ath := CombatState.skill_bonus(state, t, "athletics")
+	var acr := CombatState.skill_bonus(state, t, "acrobatics")
+	var skill := "acrobatics" if acr.total() > ath.total() else "athletics"
+	var mine := CombatState.skill_bonus(state, a, "athletics")
+	var ra := _check_roll(state, a, mine, "%s: Athletics" % a.get("name", ""))
+	if not ra.ok:
+		return ra
+	var rd := _check_roll(state, t, acr if skill == "acrobatics" else ath, "%s: %s" % [t.get("name", ""), skill.capitalize()])
+	if not rd.ok:
+		return rd
+	return _send(CombatModule.CONTEST, {"attacker": attacker_id, "target": target_id, "kind": kind, "roll": (ra.value as RollResult).to_dict(),
+		"defend_roll": (rd.value as RollResult).to_dict(), "defend_skill": skill})
+
+
+func _check_roll(state: Dictionary, c: Dictionary, b: Breakdown, label: String) -> Result:
+	var req := RollRequest.new(&"check", label, "1d20")
+	for p: Dictionary in b.parts:
+		req.add_modifier(String(p["label"]), int(p["value"]))
+	var hidden := String(c.get("kind", "")) != "pc" and bool(CombatState.setting(state, "hide_monster_rolls"))
+	return dice.roll(req, hidden)
 
 
 func recharge(combatant_id: String, key: String) -> Result:

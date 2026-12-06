@@ -3,7 +3,9 @@ extends RefCounted
 ## Tokens on the battle map (Phase 7.6 and 7.8): creating, changing, moving (with the DM-approves-moves
 ## option), moving between maps, and resetting movement for a new turn. Registered by TableModule.
 ##
-## A token: {id, name, owner (actor id, "" = the DM's), model (party roster id or res:// path), anim_set,
+## A token: {id, name, owner (actor id, "" = the DM's), hero (the lobby seat / hero id it stands for, "" for
+##           none; who may move it then comes from the lobby, see TablePermissions), model (party roster id or
+##           res:// path), anim_set,
 ##           size (tiny..gargantuan), x, y (centre, cells), elevation (ft), facing (degrees, 0 = +x, 90 = +y),
 ##           conditions [..], hp {cur, max, temp}, hp_visible (dm|owner|party|all), light {bright, dim, color,
 ##           enabled} (ft), vision {darkvision, blindsight, tremorsense, truesight, range, sight} (ft),
@@ -17,7 +19,7 @@ const TRANSFER := &"table.token.transfer"
 const RESET_MOVES := &"table.token.reset_moves"
 const MOVED := &"table.token.moved"
 
-const DM_FIELDS := ["name", "owner", "model", "anim_set", "size", "elevation", "facing", "conditions", "hp", "hp_visible",
+const DM_FIELDS := ["name", "owner", "hero", "model", "anim_set", "size", "elevation", "facing", "conditions", "hp", "hp_visible",
 	"light", "vision", "speed", "moved_ft", "hidden", "color", "flying"]
 const OWNER_FIELDS := ["facing", "elevation", "light", "flying"]
 const HP_VISIBILITY := ["dm", "owner", "party", "all"]
@@ -55,13 +57,26 @@ static func sanitize(raw: Dictionary, id: String, map: Dictionary) -> Dictionary
 		hp = {"cur": int(TableModule.number(h.get("cur"), 0, -9999, 99999)), "max": int(TableModule.number(h.get("max"), 0, 0, 99999)), "temp": int(TableModule.number(h.get("temp"), 0, 0, 99999))}
 	var vis := String(raw.get("hp_visible", defaults.get("hp_visible", "owner")))
 	return {"id": id, "name": TableModule.text(raw.get("name"), TableData.limit("name", 64), "Token"),
-		"owner": TableModule.text(raw.get("owner"), 64), "model": TableModule.text(raw.get("model"), 256),
+		"owner": TableModule.text(raw.get("owner"), 64), "hero": TableModule.text(raw.get("hero"), 64),
+		"model": TableModule.text(raw.get("model"), 256),
 		"anim_set": TableModule.text(raw.get("anim_set"), 32, "base_m"), "size": size, "x": p.x, "y": p.y,
 		"elevation": TableModule.number(raw.get("elevation"), 0.0, -1000.0, 10000.0),
 		"facing": TableModule.number(raw.get("facing"), 90.0, -360.0, 360.0), "conditions": conditions, "hp": hp,
 		"hp_visible": vis if vis in HP_VISIBILITY else "owner", "light": _light(raw.get("light")), "vision": _vision(raw.get("vision")),
 		"speed": TableModule.number(raw.get("speed"), float(defaults.get("speed", 30)), 0.0, 1000.0), "moved_ft": 0.0,
 		"hidden": bool(raw.get("hidden", false)), "flying": bool(raw.get("flying", false)), "color": TableModule.text(raw.get("color"), 16, "e3ac5c")}
+
+
+## The hero (lobby seat id) a token stands for: its "hero" field, else its model when that is a plain party
+## roster id (party seats use the roster id as the seat id); "" for monsters, props and imported models.
+static func hero_of(tok: Dictionary) -> String:
+	var hero := String(tok.get("hero", ""))
+	if not hero.is_empty():
+		return hero
+	var model := String(tok.get("model", ""))
+	if model.is_empty() or model.contains("/") or model.contains(":") or model.contains("."):
+		return ""
+	return model
 
 
 static func _light(v: Variant) -> Dictionary:

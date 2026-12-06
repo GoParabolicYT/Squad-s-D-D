@@ -21,6 +21,7 @@ var _problems: Label
 var _next: Button
 var _back: Button
 var _mode_seg: SegmentedControl
+var _stage: FigureStage
 
 
 func on_enter() -> void:
@@ -86,7 +87,11 @@ func on_enter() -> void:
 	prev_panel.theme_type_variation = &"Ornate"
 	prev_panel.custom_minimum_size.x = 280
 	_preview = SheetKit.vbox(UiTokens.SPACE_2)
-	prev_panel.add_child(_preview)
+	var pm := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		pm.add_theme_constant_override("margin_" + side, UiTokens.SPACE_4)
+	pm.add_child(_preview)
+	prev_panel.add_child(pm)
 	prev_panel.add_child(OrnateFrame.new())
 	body.add_child(prev_panel)
 	_steps = CharacterBuilder.steps(String(draft.get("mode", "guided")))
@@ -114,6 +119,7 @@ func _on_next() -> void:
 
 func _render() -> void:
 	_fill_rail()
+	_stage = null
 	for c in _content.get_children():
 		_content.remove_child(c)
 		c.queue_free()
@@ -124,7 +130,7 @@ func _render() -> void:
 	head.add_child(SheetKit.label(_title_of(st), &"H2"))
 	head.add_child(SheetKit.label(String(st.get("help", "")), &"Muted", true))
 	var hints: Dictionary = draft.get("hints", {})
-	var hint_key := {"species": "species", "class": "class", "details": "name", "abilities": "level"}.get(sid, "")
+	var hint_key: String = {"species": "species", "class": "class", "details": "name", "abilities": "level"}.get(sid, "")
 	for hk: String in [hint_key, "subspecies" if sid == "species" else "", "level" if sid == "details" else ""]:
 		if not hk.is_empty() and hints.has(hk):
 			var chip := SheetKit.chip("TO CONFIRM", UiTokens.GOLD)
@@ -229,7 +235,7 @@ func _choice_grid(options: Array[Dictionary], selected: String, on_pick: Callabl
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_pressed = String(o["id"]) == selected
-		b.custom_minimum_size = Vector2(220, 96)
+		b.custom_minimum_size = Vector2(220, 118)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_contents = true
 		var col := SheetKit.vbox(2)
@@ -244,30 +250,85 @@ func _choice_grid(options: Array[Dictionary], selected: String, on_pick: Callabl
 		col.add_child(sub)
 		var s := SheetKit.label(String(o.get("summary", "")), &"Caption", true)
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		s.max_lines_visible = 3
+		s.max_lines_visible = 2
 		s.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		col.add_child(s)
 		b.add_child(col)
 		b.tooltip_text = String(o.get("summary", ""))
 		if b.button_pressed:
-			b.add_theme_stylebox_override("normal", ThemeFactory.box(Color(UiTokens.ACCENT, 0.14), UiTokens.ACCENT, UiTokens.RADIUS_M, 2, 8, 8))
+			var on := ThemeFactory.box(Color(UiTokens.ACCENT, 0.16), UiTokens.ACCENT, UiTokens.RADIUS_M, 2, 8, 8)
+			for st: String in ["normal", "pressed", "hover", "hover_pressed", "focus"]:
+				b.add_theme_stylebox_override(st, on)
 		var oid := String(o["id"])
 		b.pressed.connect(func() -> void: on_pick.call(oid))
 		grid.add_child(b)
 	return grid
 
 
+func _pick_species(v: String) -> void:
+	draft["species"] = v
+	draft["subspecies"] = ""
+	draft["species_choices"] = {}
+	_render()
+
+
+func _describe_species(o: Dictionary) -> String:
+	var bon: Array[String] = []
+	var bonuses: Dictionary = o.get("bonuses", {})
+	for k: Variant in bonuses:
+		bon.append("%s +%d" % [CharacterData.ABILITY_SHORT.get(String(k), String(k)), int(bonuses[k])])
+	return "%s · %d ft · %s" % [String(o.get("size", "")).capitalize(), int(o.get("speed", 30)), " ".join(bon)]
+
+
+func _pick_class(v: String) -> void:
+	draft["class"] = v
+	draft["subclass"] = ""
+	draft["skills"] = []
+	draft["equipment"] = []
+	draft["picks"] = {}
+	if (draft.get("abilities", {}) as Dictionary).is_empty() or String(draft.get("ability_method", "standard_array")) == "standard_array":
+		draft["abilities"] = CharacterBuilder.suggested_scores(v)
+	_render()
+
+
+func _describe_class(o: Dictionary) -> String:
+	var prim := PackedStringArray()
+	for x: Variant in o.get("primary", []):
+		prim.append(String(CharacterData.ABILITY_SHORT.get(String(x), String(x))))
+	return "d%d hit die · %s%s" % [int(o.get("hit_die", 8)), " ".join(prim), " · spells" if bool(o.get("caster", false)) else ""]
+
+
+func _pick_background(v: String) -> void:
+	draft["background"] = v
+	_render()
+
+
+func _describe_background(o: Dictionary) -> String:
+	var names := PackedStringArray()
+	for x: Variant in o.get("skills", []):
+		names.append(String(x).capitalize())
+	return "Skills: " + ", ".join(names)
+
+
+## Ability scores rolled through the link's dice hook (on the host at a table).
+func _roll_scores() -> void:
+	var r := link.roll(RollHook.ability_scores(), true)
+	if r.has("sets"):
+		CharacterBuilder.apply_rolled(draft, r)
+		_render()
+
+
+## "4d4 * 10" style starting gold: the dice through the hook, then the multiplier.
+func _roll_gold(formula: String) -> void:
+	var mult := int(formula.get_slice("*", 1).strip_edges()) if formula.contains("*") else 1
+	var r := link.roll({"kind": "custom", "label": "Starting gold", "formula": formula.get_slice("*", 0).strip_edges(), "mode": "normal", "character": "", "stat": "gold"})
+	draft["gold"] = int(r.get("total", 0)) * maxi(1, mult)
+	_render()
+
+
 func _step_species() -> void:
 	var opts := CharacterBuilder.species_options()
-	_content.add_child(_choice_grid(opts, String(draft.get("species", "")), func(v: String) -> void:
-		draft["species"] = v
-		draft["subspecies"] = ""
-		draft["species_choices"] = {}
-		_render(), func(o: Dictionary) -> String:
-			var bon: Array[String] = []
-			for k: Variant in (o.get("bonuses", {}) as Dictionary):
-				bon.append("%s +%d" % [CharacterData.ABILITY_SHORT[String(k)], int((o["bonuses"] as Dictionary)[k])])
-			return "%s · %d ft · %s" % [String(o.get("size", "")).capitalize(), int(o.get("speed", 30)), " ".join(bon)]))
+	_content.add_child(_choice_grid(opts, String(draft.get("species", "")), _pick_species, _describe_species))
 	var race := RulesAdapter.entry("race", String(draft.get("species", "")))
 	if race.is_empty():
 		return
@@ -313,17 +374,7 @@ func _step_species() -> void:
 
 func _step_class() -> void:
 	var opts := CharacterBuilder.class_options()
-	_content.add_child(_choice_grid(opts, String(draft.get("class", "")), func(v: String) -> void:
-		draft["class"] = v
-		draft["subclass"] = ""
-		draft["skills"] = []
-		draft["equipment"] = []
-		draft["picks"] = {}
-		if (draft.get("abilities", {}) as Dictionary).is_empty() or String(draft.get("ability_method", "")) == "standard_array":
-			draft["abilities"] = CharacterBuilder.suggested_scores(v)
-		_render(), func(o: Dictionary) -> String:
-			var prim := PackedStringArray((o.get("primary", []) as Array).map(func(x: Variant) -> String: return String(CharacterData.ABILITY_SHORT.get(String(x), x))))
-			return "d%d hit die · %s%s" % [int(o.get("hit_die", 8)), " ".join(prim), " · spells" if bool(o.get("caster", false)) else ""]))
+	_content.add_child(_choice_grid(opts, String(draft.get("class", "")), _pick_class, _describe_class))
 	var sub := CharacterBuilder.first_level_subclass(String(draft.get("class", "")))
 	if not sub.is_empty():
 		var col := SheetKit.section(String(sub["label"]))
@@ -343,9 +394,7 @@ func _step_class() -> void:
 
 func _step_background() -> void:
 	var opts := CharacterBuilder.background_options()
-	_content.add_child(_choice_grid(opts, String(draft.get("background", "")), func(v: String) -> void:
-		draft["background"] = v
-		_render(), func(o: Dictionary) -> String: return "Skills: " + ", ".join(PackedStringArray((o.get("skills", []) as Array).map(func(x: Variant) -> String: return String(x).capitalize())))))
+	_content.add_child(_choice_grid(opts, String(draft.get("background", "")), _pick_background, _describe_background))
 	_content.add_child(SheetKit.label("The SRD has one background. Your DM can add more with a homebrew pack.", &"Caption", true))
 
 
@@ -370,11 +419,11 @@ func _step_abilities() -> void:
 	var col := SheetKit.section("Scores", "")
 	if method == "roll":
 		var rrow := SheetKit.hbox()
-		rrow.add_child(SheetKit.button("Roll 4d6 × 6 (drop the lowest)" if (draft.get("rolled", []) as Array).is_empty() else "Rolled: %s" % ", ".join(PackedStringArray((draft["rolled"] as Array).map(func(x: Variant) -> String: return str(x)))), func() -> void:
-			var r := link.roll(RollHook.ability_scores(), true)
-			if r.has("sets"):
-				CharacterBuilder.apply_rolled(draft, r)
-				_render(), &"PrimaryButton"))
+		var rolled: Array = draft.get("rolled", [])
+		var rolled_text := PackedStringArray()
+		for x: Variant in rolled:
+			rolled_text.append(str(x))
+		rrow.add_child(SheetKit.button("Roll 4d6 six times (drop the lowest)" if rolled.is_empty() else "Rolled: %s" % ", ".join(rolled_text), _roll_scores, &"PrimaryButton" if rolled.is_empty() else &""))
 		rrow.add_child(SheetKit.label("Rolled once, on the DM's PC, and kept with the character.", &"Caption", true))
 		col.add_child(rrow)
 	if method == "point_buy":
@@ -387,6 +436,10 @@ func _step_abilities() -> void:
 	for h: String in ["Ability", "Base", "Race", "Score", "Modifier"]:
 		grid.add_child(SheetKit.caption(h))
 	var scores: Dictionary = draft.get_or_add("abilities", {})
+	if method in ["point_buy", "manual"]:
+		for ab: String in CharacterData.ABILITIES:
+			if not scores.has(ab):
+				scores[ab] = 8 if method == "point_buy" else 10
 	var pool: Array = CharacterBuilder.standard_array() if method == "standard_array" else (draft.get("rolled", []) as Array)
 	for ab: String in CharacterData.ABILITIES:
 		grid.add_child(SheetKit.label(String(CharacterData.ABILITY_LABELS[ab])))
@@ -472,11 +525,7 @@ func _step_equipment() -> void:
 		var row := SheetKit.hbox()
 		row.add_child(SheetKit.label("%d gp" % int(draft.get("gold", 0)), &"H2"))
 		var formula := String(cls.get("starting_gold", "4d4 * 10"))
-		row.add_child(SheetKit.button("Roll %s" % formula, func() -> void:
-			var mult := int(formula.get_slice("*", 1).strip_edges()) if formula.contains("*") else 1
-			var r := link.roll({"kind": "custom", "label": "Starting gold", "formula": formula.get_slice("*", 0).strip_edges(), "mode": "normal", "character": "", "stat": "gold"})
-			draft["gold"] = int(r.get("total", 0)) * maxi(1, mult)
-			_render(), &"PrimaryButton"))
+		row.add_child(SheetKit.button("Roll %s" % formula, _roll_gold.bind(formula), &"PrimaryButton"))
 		col.add_child(row)
 		col.add_child(SheetKit.label("Buy your gear from the sheet's Inventory tab afterwards (tick \"Pay\").", &"Caption", true))
 		_content.add_child(SheetKit.card_of(col))
@@ -590,41 +639,45 @@ func _step_details() -> void:
 
 func _step_appearance() -> void:
 	var app: Dictionary = draft.get_or_add("appearance", {})
+	var row := SheetKit.hbox(UiTokens.SPACE_4)
 	var col := SheetKit.section("Your figure on the table")
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_3)
+	grid.add_theme_constant_override("v_separation", UiTokens.SPACE_2)
 	var pick := OptionButton.new()
 	for m: Dictionary in AppearanceCatalog.models():
 		pick.add_item(String(m["name"]))
 		pick.set_item_metadata(pick.item_count - 1, String(m["id"]))
 		if String(m["id"]) == String(app.get("model", "neutral")):
 			pick.select(pick.item_count - 1)
-	pick.item_selected.connect(func(i: int) -> void:
-		app["model"] = String(pick.get_item_metadata(i))
-		var m := AppearanceCatalog.model(String(app["model"]))
-		if float(app.get("height_m", 0)) <= 0:
-			app["height_m"] = float(m.get("height_m", 1.8))
-		_changed())
+	pick.item_selected.connect(func(i: int) -> void: _pick_model(String(pick.get_item_metadata(i))))
 	grid.add_child(SheetKit.label("Model", &"Muted"))
 	grid.add_child(pick)
 	var tint := ColorPickerButton.new()
 	tint.color = Color(String(app.get("tint", "#ffffff")))
 	tint.custom_minimum_size = Vector2(80, 32)
-	tint.color_changed.connect(func(c: Color) -> void:
-		app["tint"] = "#" + c.to_html(false)
-		app["tint_strength"] = maxf(0.25, float(app.get("tint_strength", 0)))
-		_changed())
+	tint.color_changed.connect(_on_tint)
 	grid.add_child(SheetKit.label("Colour tint", &"Muted"))
 	grid.add_child(tint)
+	var strength := HSlider.new()
+	strength.min_value = 0.0
+	strength.max_value = 1.0
+	strength.step = 0.05
+	strength.value = float(app.get("tint_strength", 0.0))
+	strength.custom_minimum_size.x = 220
+	strength.value_changed.connect(func(v: float) -> void: _set_look("tint_strength", v))
+	grid.add_child(SheetKit.label("Tint strength", &"Muted"))
+	grid.add_child(strength)
 	var hue := HSlider.new()
 	hue.min_value = -0.5
 	hue.max_value = 0.5
 	hue.step = 0.01
 	hue.value = float(app.get("hue_shift", 0.0))
 	hue.custom_minimum_size.x = 220
-	hue.value_changed.connect(func(v: float) -> void: app["hue_shift"] = v)
-	grid.add_child(SheetKit.label("Clothing hue", &"Muted"))
+	hue.value_changed.connect(func(v: float) -> void: _set_look("hue_shift", v))
+	grid.add_child(SheetKit.label("Hue shift", &"Muted"))
 	grid.add_child(hue)
 	var size_row := SheetKit.hbox()
 	var height := SpinBox.new()
@@ -632,15 +685,69 @@ func _step_appearance() -> void:
 	height.max_value = 4.0
 	height.step = 0.01
 	height.suffix = "m"
-	height.value = float(app.get("height_m", 1.8)) if float(app.get("height_m", 0)) > 0 else 1.8
-	height.value_changed.connect(func(v: float) -> void: app["height_m"] = v)
+	height.value = float(app.get("height_m", 0)) if float(app.get("height_m", 0)) > 0 else float(AppearanceCatalog.model(String(app.get("model", "neutral"))).get("height_m", 1.75))
+	height.value_changed.connect(_on_height)
 	size_row.add_child(height)
-	size_row.add_child(SheetKit.label("(a 3 ft gnome is 0.91 m)", &"Caption"))
+	size_row.add_child(SheetKit.label("a 3 ft gnome is 0.91 m", &"Caption"))
 	grid.add_child(SheetKit.label("Height", &"Muted"))
 	grid.add_child(size_row)
 	col.add_child(grid)
-	col.add_child(SheetKit.label("Your portrait is rendered from the model when the figure first appears on the table. Equipped weapons and shields show in its hands where the model allows.", &"Caption", true))
-	_content.add_child(SheetKit.card_of(col))
+	col.add_child(SheetKit.label("The portrait is rendered from this figure when you finish. Equipped weapons and shields show in its hands where the model allows (the party's models hold their own gear).", &"Caption", true))
+	row.add_child(SheetKit.card_of(col))
+	var svc := SubViewportContainer.new()
+	svc.stretch = true
+	svc.custom_minimum_size = Vector2(240, 320)
+	_stage = FigureStage.new()
+	_stage.spin = 0.5
+	svc.add_child(_stage)
+	var frame := PanelContainer.new()
+	frame.theme_type_variation = &"Sunken"
+	frame.add_child(svc)
+	row.add_child(frame)
+	_content.add_child(row)
+	_stage.show_figure(app, _preview_inventory(), _size_category())
+
+
+func _preview_inventory() -> Array:
+	var rec := CharacterBuilder.to_record(_quick_copy())
+	return (rec["sheet"] as Dictionary).get("inventory", [])
+
+
+func _size_category() -> String:
+	return String(RulesAdapter.entry("race", String(draft.get("species", ""))).get("size", "medium"))
+
+
+func _pick_model(model_id: String) -> void:
+	var app: Dictionary = draft.get_or_add("appearance", {})
+	app["model"] = model_id
+	app["height_m"] = float(AppearanceCatalog.model(model_id).get("height_m", 1.75))
+	_render()
+
+
+func _on_tint(c: Color) -> void:
+	var app: Dictionary = draft.get_or_add("appearance", {})
+	app["tint"] = "#" + c.to_html(false)
+	if float(app.get("tint_strength", 0)) < 0.05:
+		app["tint_strength"] = 0.35
+	_restyle()
+
+
+func _set_look(key: String, v: float) -> void:
+	(draft.get_or_add("appearance", {}) as Dictionary)[key] = v
+	_restyle()
+
+
+func _restyle() -> void:
+	var app: Dictionary = draft.get("appearance", {})
+	if _stage != null and _stage.figure != null:
+		_stage.figure.set_look(Color(String(app.get("tint", "#ffffff"))), float(app.get("tint_strength", 0)), float(app.get("hue_shift", 0)))
+
+
+func _on_height(v: float) -> void:
+	var app: Dictionary = draft.get_or_add("appearance", {})
+	app["height_m"] = v
+	if _stage != null:
+		_stage.show_figure(app, _preview_inventory(), _size_category())
 
 
 func _step_review() -> void:
@@ -684,8 +791,7 @@ func _fill_preview() -> void:
 	top.add_child(SheetKit.monogram(String(d.get("name", "?")), 56))
 	var who := SheetKit.vbox(0)
 	who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var nm := SheetKit.label(String(d.get("name", "")) if not String(d.get("name", "")).is_empty() else "Unnamed", &"H3")
-	nm.clip_text = true
+	var nm := SheetKit.label(String(d.get("name", "")) if not String(d.get("name", "")).is_empty() else "Unnamed", &"H3", true)
 	who.add_child(nm)
 	var sl := SheetKit.label(CharacterIO.summary_line(full), &"Caption", true)
 	who.add_child(sl)
@@ -714,6 +820,7 @@ func _fill_preview() -> void:
 	_preview.add_child(vit)
 	var todo := CharacterData.todo(full)
 	if not todo.is_empty():
+		_preview.add_child(OrnateDivider.new())
 		_preview.add_child(SheetKit.label("TO FILL IN", &"Banner"))
 		for t: Dictionary in todo:
 			_preview.add_child(SheetKit.label("• " + String(t["label"]), &"Caption"))
@@ -733,5 +840,19 @@ func _finish() -> void:
 	if not r.ok:
 		return
 	link.send(CharacterModule.SUBMIT, {"id": id})
+	_render_portrait(id, rec)
 	Bus.toast("%s is ready. Anything marked 'to fill in' can wait." % CharacterOps.name_of(link.record(id)), Bus.SUCCESS)
 	Bus.replace(&"sheet", {"id": id, "link": link})
+
+
+## Renders the portrait from the figure (off screen, on this PC) and records its path on the character. The
+## stage lives under the root, so it finishes even though this screen is gone by then.
+func _render_portrait(id: String, rec: Dictionary) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var stage := FigureStage.new()
+	stage.portrait = true
+	get_tree().root.add_child(stage)
+	stage.show_figure((rec["meta"] as Dictionary).get("appearance", {}), (rec["sheet"] as Dictionary).get("inventory", []), _size_category())
+	var path := AppearanceCatalog.portrait_path(id)
+	stage.capture_then(path, link.send.bind(CharacterModule.EDIT, {"id": id, "changes": {"meta/appearance/portrait": path}}))

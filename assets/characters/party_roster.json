@@ -159,8 +159,26 @@
     {
       "id": "vax",
       "name": "Vax",
-      "model_file": null,
-      "note": "No model provided yet."
+      "model_file": "assets/characters/vax/vax.glb",
+      "triangles": 50152,
+      "size": "Medium",
+      "suggested_height_m": 1.8,
+      "animation_sets": {
+        "melee": "to choose once the class is known (axe_1h or sword_shield suit the armor look until then)",
+        "out_of_combat": "base_m / unarmed",
+        "swap_ins": [
+          "injured",
+          "drunk"
+        ]
+      },
+      "gaps": [
+        "Class, ancestry and height are not known yet. The player is away, so the DM can play Vax (lobby setup: seats/absent = dm_pilots, or a stand-in)."
+      ],
+      "check_in_godot": [
+        "Height against the other party members (1.8 m is a placeholder)",
+        "Armor plates clipping on crouch and shield-wall clips"
+      ],
+      "source_file_name": "e11d35e7-5606-4739-8260-4123dd924423.glb (Tripo export, Mixamo 65-bone rig, one material; doubleSided set by tools/qa/glb_double_sided.py)"
     }
   ]
 }

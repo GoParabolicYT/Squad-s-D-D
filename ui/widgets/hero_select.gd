@@ -6,8 +6,8 @@ extends VBoxContainer
 ##
 ## Players click a free hero to take it, or ask the DM for it when the DM gives out the heroes. The DM
 ## casts the party:
-## - clicking a card opens "Who plays …?", which lists everyone, plus Nobody, a stand-in for tonight, and
-##   the sheet;
+## - clicking a card opens "Who plays …?", which lists everyone, plus Nobody, a stand-in for tonight, the
+##   sheet, and starting the hero over in the builder;
 ## - people can be dragged from the tray, or from one card to another (the two players swap);
 ## - the toolbar has "Picked by players / Given by me", Deal heroes, Clear, Edit heroes and Start over.
 ##
@@ -17,12 +17,16 @@ extends VBoxContainer
 ## A lobby request (TableLobby.handle's op and args).
 signal op_requested(op: String, args: Dictionary)
 signal sheet_requested(hero_id: String, as_dm: bool)
+## The DM wants to remake one hero from the start, in the character builder.
+signal builder_requested(hero_id: String)
 ## The DM wants the table setup open at a section ("Seats").
 signal setup_requested(section: String)
 signal start_over_requested
 
 const MAX_CARD := 300.0
-const MIN_CARD := 150.0
+const MIN_CARD := 130.0
+## The live stage's smallest height; below it the column scrolls instead (only in very small windows).
+const MIN_STAGE := 200.0
 const PER_ROW := 6
 
 var stage: HeroStage
@@ -56,8 +60,15 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override(&"separation", UiTokens.SPACE_4)
 	_build_header()
+	# The live stage, centred in a thin square gilt frame; _fit sizes it to the room the cards leave.
+	var stage_frame := PanelContainer.new()
+	stage_frame.name = "StageFrame"
+	stage_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stage_frame.add_theme_stylebox_override(&"panel", ThemeFactory.box(UiTokens.NIGHT, UiTokens.GOLD_DEEP, 0, 1, 1, 1))
+	add_child(stage_frame)
 	stage = HeroStage.new()
-	add_child(stage)
+	stage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stage_frame.add_child(stage)
 	_cards_box = HFlowContainer.new()
 	_cards_box.name = "Heroes"
 	_cards_box.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -117,6 +128,7 @@ func _build_header() -> void:
 	more.text = "More  ▾"
 	more.flat = false
 	more.custom_minimum_size.y = UiTokens.TARGET_MIN
+	more.tooltip_text = "Clear every hero, edit the heroes and seats, or start the whole party over."
 	more.size_flags_vertical = Control.SIZE_SHRINK_END
 	var pop := more.get_popup()
 	pop.add_item("Clear every hero")
@@ -124,6 +136,10 @@ func _build_header() -> void:
 	pop.add_item("When a player can't make it…")
 	pop.add_separator()
 	pop.add_item("Start everyone over with fresh sheets…")
+	pop.set_item_tooltip(0, "Frees every hero, so nobody plays anyone until you cast them again.")
+	pop.set_item_tooltip(1, "Opens the table setup at Seats: which heroes are at the table, their colours and who has a seat kept.")
+	pop.set_item_tooltip(2, "Opens the table setup at Seats: what happens to a hero whose player can't make it tonight.")
+	pop.set_item_tooltip(4, "Every hero goes back to their starting sheet, then the character builder opens so you can remake them one by one.")
 	pop.index_pressed.connect(_on_more)
 	_tools.add_child(more)
 	_header.add_child(_tools)
@@ -164,6 +180,7 @@ func _build_player_row() -> void:
 			return
 		sheet_requested.emit(mine, false))
 	_my_sheet.name = "MySheet"
+	_my_sheet.tooltip_text = "Your hero's full character sheet. What you may change there yourself is up to the DM."
 	_my_sheet.custom_minimum_size.x = 220
 	_player_row.add_child(_my_sheet)
 	add_child(_player_row)
@@ -244,9 +261,11 @@ func _card_info(seat: Dictionary) -> Dictionary:
 	var hero_name := String(h.get("name", seat.get("character", id)))
 	if hero_name.is_empty():
 		hero_name = String(seat.get("character", id))
-	var what := ("%s %s" % [h.get("ancestry", ""), h.get("class", "")]).strip_edges()
-	var level := int(h.get("level", 1))
-	var subtitle := ("%s · level %d" % [what, level]) if not what.is_empty() else "Level %d" % level
+	# The card's line comes from the character itself, e.g. "Level 3 Gnome Rogue · Urchin"; the stage's
+	# nameplate keeps the part before the background.
+	var summary := String(h.get("summary", ""))
+	var subtitle := summary if not summary.is_empty() else "Level %d" % int(h.get("level", 1))
+	var what := summary.get_slice(" · ", 0)
 	var you := _you()
 	var holder := String(seat.get("taken_by", ""))
 	var stand_in := String(seat.get("stand_in", ""))
@@ -407,6 +426,7 @@ func _open_cast_menu(id: String) -> void:
 	_menu_actions.append(Callable())
 	_menu.add_item("Nobody: free %s" % c.hero_name)
 	_menu.set_item_disabled(_menu.item_count - 1, holder.is_empty())
+	_menu.set_item_tooltip(_menu.item_count - 1, "%s's player goes back to the tray, and %s is free to take." % [c.hero_name, c.hero_name])
 	_menu_actions.append(func() -> void: op_requested.emit("assign_seat", {"who": holder, "seat": ""}))
 	# Tonight's stand-in, for a hero whose player isn't here.
 	_stand_in_menu.clear()
@@ -427,11 +447,16 @@ func _open_cast_menu(id: String) -> void:
 		_stand_in_menu.set_item_checked(_stand_in_menu.item_count - 1, current == actor)
 		_stand_in_actions.append(func() -> void: op_requested.emit("set_stand_in", {"seat": id, "who": actor}))
 	_menu.add_submenu_node_item("Tonight, if their player isn't here", _stand_in_menu)
+	_menu.set_item_tooltip(_menu.item_count - 1, "Who plays %s tonight if their player is away: nobody, you, or another player." % c.hero_name)
 	_menu_actions.append(Callable())
 	_menu.add_separator()
 	_menu_actions.append(Callable())
 	_menu.add_item("Edit %s's sheet…" % c.hero_name)
+	_menu.set_item_tooltip(_menu.item_count - 1, "Opens %s's character sheet, where you can catch them up to where the story is." % c.hero_name)
 	_menu_actions.append(func() -> void: sheet_requested.emit(id, true))
+	_menu.add_item("Start %s over in the builder…" % c.hero_name)
+	_menu.set_item_tooltip(_menu.item_count - 1, "Opens the character builder on %s, to remake them step by step. Nothing changes until you save." % c.hero_name)
+	_menu_actions.append(func() -> void: builder_requested.emit(id))
 	_popup_under(_menu, c)
 
 
@@ -495,38 +520,43 @@ func _queue_fit() -> void:
 	if _fit_queued:
 		return
 	_fit_queued = true
-	_fit.call_deferred()
+	# Next frame, so the containers have laid out whatever just changed (the tray shown or hidden…).
+	if is_inside_tree():
+		# A direct _fit() call (a test, a resize) clears the flag but leaves this one-shot waiting.
+		if not get_tree().process_frame.is_connected(_fit):
+			get_tree().process_frame.connect(_fit, CONNECT_ONE_SHOT)
+	else:
+		_fit_queued = false
 
 
 ## Cards share the width (up to six a row, at most MAX_CARD wide). The stage takes whatever height the
-## window has left, when the stage can change its shape (HeroStage.aspect); otherwise it stays 16:9.
+## window has left, at the showcase's own 16:9 (it letterboxes anything wider), centred in a gilt frame.
 func _fit() -> void:
 	_fit_queued = false
 	if not is_inside_tree() or size.x <= 0.0:
 		return
 	var n := maxi(1, _cards.size())
-	var cols := n if n <= PER_ROW else ceili(n / 2.0)
 	var gap := float(UiTokens.SPACE_3)
+	# Up to six a row (more heroes: two even rows), and never more than fit at the smallest card size.
+	var cols := n if n <= PER_ROW else ceili(n / 2.0)
+	cols = clampi(mini(cols, int((size.x + gap) / (MIN_CARD + gap))), 1, n)
 	var w := clampf(floorf((size.x - gap * (cols - 1)) / cols), MIN_CARD, MAX_CARD)
 	var card_size := Vector2(w, HeroCard.height_for(w))
 	for c: HeroCard in _cards.values():
 		if c.custom_minimum_size != card_size:
 			c.custom_minimum_size = card_size
 			c.pivot_offset = card_size * 0.5
-	if stage.get(&"aspect") == null:
-		return
 	var rows := ceili(float(n) / cols)
 	var cards_h := rows * card_size.y + (rows - 1) * UiTokens.SPACE_4
 	var below := 0.0
 	for extra: Control in [_tray_box, _player_row]:
 		if extra.visible:
 			below += extra.get_combined_minimum_size().y + UiTokens.SPACE_4
-	var used := _header.get_combined_minimum_size().y + cards_h + below + UiTokens.SPACE_4 * 2
-	var room := _room_below_top()
-	var stage_h := clampf(room - used, 240.0, size.x * 9.0 / 16.0)
-	var aspect := size.x / stage_h
-	if absf(float(stage.get(&"aspect")) - aspect) > 0.01:
-		stage.set(&"aspect", aspect)
+	var used := _header.get_combined_minimum_size().y + cards_h + below + UiTokens.SPACE_4 * 2 + 2.0
+	var stage_h := clampf(_room_below_top() - used, MIN_STAGE, size.x * 9.0 / 16.0)
+	var stage_w := floorf(minf(size.x - 2.0, stage_h * 16.0 / 9.0))
+	if absf(stage.custom_minimum_size.x - stage_w) > 1.0:
+		stage.custom_minimum_size.x = stage_w
 
 
 ## How tall this select can be without its column scrolling: from its top to the bottom of the scroll

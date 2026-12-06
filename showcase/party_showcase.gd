@@ -23,12 +23,17 @@ const OUT_DIR := "res://showcase/renders/"
 const ROSTER := "res://assets/characters/party_roster.json"
 
 ## Where each hero stands, how they face (degrees; 0 = towards the front camera), their pose and token colour.
+## The five stand on an even arc about 2 m apart (x from -4 to 4.1) so no name plate or limb overlaps a neighbour;
+## the lobby's overview camera backs off to fit however many there are (see _overview_dist).
 ## head_h is only a fallback: heights come from the roster's suggested_height_m (Brisky is a 3 ft gnome).
 const PARTY := [
-	{"id": "greythorn", "pos": Vector3(-3.1, 0, -0.3), "face": 16.0, "head_h": 1.85, "clip": "great_sword_pack_great_sword_power_up", "t": 2.0, "color": Color(1.0, 0.78, 0.32), "lift": 0.18},
-	{"id": "avander", "pos": Vector3(-0.85, 0, -1.0), "face": 4.0, "head_h": 1.8, "clip": "creature_pack_mutant_roaring", "t": 2.0, "color": Color(0.72, 0.42, 1.0), "lift": 0.3},
-	{"id": "itachi", "pos": Vector3(1.35, 0, -0.3), "face": -14.0, "head_h": 1.8, "clip": "pro_magic_pack_standing_1h_magic_attack_01", "t": 0.9, "color": Color(0.3, 0.75, 1.0), "lift": 0.18},
-	{"id": "brisky", "pos": Vector3(3.05, 0, 0.6), "face": -24.0, "head_h": 0.914, "clip": "gestures_pack_basic_being_cocky", "t": 1.2, "color": Color(0.45, 0.92, 0.42), "lift": 0.16},
+	{"id": "greythorn", "pos": Vector3(-4.0, 0, 0.0), "face": 16.0, "head_h": 1.85, "clip": "great_sword_pack_great_sword_power_up", "t": 2.0, "color": Color(1.0, 0.78, 0.32), "lift": 0.18},
+	{"id": "avander", "pos": Vector3(0.0, 0, -0.9), "face": 0.0, "head_h": 1.8, "clip": "creature_pack_mutant_roaring", "t": 2.0, "color": Color(0.72, 0.42, 1.0), "lift": 0.3},
+	{"id": "itachi", "pos": Vector3(2.1, 0, 0.2), "face": -12.0, "head_h": 1.8, "clip": "pro_magic_pack_standing_1h_magic_attack_01", "t": 0.9, "color": Color(0.3, 0.75, 1.0), "lift": 0.18},
+	{"id": "brisky", "pos": Vector3(4.1, 0, 0.8), "face": -20.0, "head_h": 0.914, "clip": "action_adventure_pack_idle", "t": 1.0, "color": Color(0.45, 0.92, 0.42), "lift": 0.16},
+	# Vax is the fifth hero. Keep him LAST: the faces sheet and the lobby portraits (tools/ui/crop_hero_portraits.py)
+	# are cut from the first four, and his from the second sheet. Standing idle, not the mid-step adventure idle.
+	{"id": "vax", "pos": Vector3(-2.0, 0, 0.65), "face": 10.0, "head_h": 1.8, "clip": "pro_melee_axe_pack_unarmed_idle_looking_ver_1", "t": 2.0, "color": Color(1.0, 0.56, 0.82), "lift": 0.18, "face_zoom": 0.7},
 ]
 
 const POSE_CANDIDATES := {
@@ -36,6 +41,7 @@ const POSE_CANDIDATES := {
 	"avander": [["pro_melee_axe_pack_standing_taunt_battlecry", 1.3], ["great_sword_pack_great_sword_power_up", 2.2], ["creature_pack_mutant_roaring", 2.0], ["pro_magic_pack_standing_2h_magic_area_attack_01", 1.6]],
 	"itachi": [["pro_magic_pack_standing_2h_cast_spell_01", 1.0], ["pro_magic_pack_standing_idle", 0.5], ["pro_magic_pack_standing_1h_magic_attack_01", 0.9], ["pro_magic_pack_standing_2h_magic_area_attack_01", 1.4]],
 	"brisky": [["gestures_pack_basic_being_cocky", 1.2], ["action_adventure_pack_crouched_sneaking_right", 0.5], ["pro_melee_axe_pack_crouch_idle", 0.5], ["action_adventure_pack_idle", 1.0]],
+	"vax": [["action_adventure_pack_idle", 1.0], ["pro_melee_axe_pack_unarmed_idle_looking_ver_1", 2.0]],
 }
 
 var sv: SubViewport
@@ -93,6 +99,8 @@ func _ready() -> void:
 		actors.append(_spawn_actor(spec, spec.clip, spec.t, info.get("name", spec.id), _class_line(info)))
 	_add_magic(actors[2])
 	if embedded:
+		orbit.target = _overview_target()
+		orbit.dist = _overview_dist()
 		(title_plate.get_child(0).get_child(0) as Label).text = "✦  CHOOSE YOUR HERO  ✦"
 		title_sub.text = "Pick yours below. Drag to look around."
 		fx_badge.visible = false
@@ -636,7 +644,8 @@ func _portrait_shot(a: Dictionary) -> Dictionary:
 	var aim := head.lerp(top, 0.2) - Vector3(0, 0.12 * size, 0)
 	var dir: Vector3 = a.face_dir
 	dir = (dir + Vector3(0.25, 0, 0)).normalized()
-	var dist := 1.25 * size + 0.4
+	# "face_zoom" < 1 moves the camera in for heroes whose head is small against their body (Vax).
+	var dist := (1.25 * size + 0.4) * float(a.spec.get("face_zoom", 1.0))
 	return {"name": "portrait_" + String(a.spec.id), "pos": aim + dir * dist + Vector3(0, 0.06, 0), "target": aim, "fov": 26.0,
 		"far": dist + 0.7, "far_t": 2.5, "blur": 0.16, "labels": false, "title": false, "badge": false, "settle": 70}
 
@@ -649,11 +658,21 @@ func _render_all() -> void:
 		img.save_png(ProjectSettings.globalize_path(out_dir + String(s.name) + ".png"))
 		print("[render] ", s.name, " ", img.get_size())
 	var faces := []
-	for a: Dictionary in actors:
+	# The faces sheet has four tiles (the lobby portraits are cut from it), so only the first four heroes go on it.
+	for a: Dictionary in actors.slice(0, 4):
 		faces.append(await _capture(_portrait_shot(a)))
 	var sheet: Image = await _compose_portraits(faces)
 	sheet.save_png(ProjectSettings.globalize_path(out_dir + "05_faces.png"))
 	print("[render] 05_faces ", sheet.get_size())
+	# Heroes beyond the first four get a second sheet in the same layout (tile 1 = the fifth hero, and so on):
+	# tools/ui/crop_hero_portraits.py cuts their lobby portraits from it.
+	if actors.size() > 4:
+		var more := []
+		for a: Dictionary in actors.slice(4, 8):
+			more.append(await _capture(_portrait_shot(a)))
+		var sheet2: Image = await _compose_portraits(more, 4)
+		sheet2.save_png(ProjectSettings.globalize_path(out_dir + "05b_faces_more.png"))
+		print("[render] 05b_faces_more ", sheet2.get_size())
 
 
 func _settle_world() -> void:
@@ -662,7 +681,7 @@ func _settle_world() -> void:
 		await get_tree().process_frame
 
 
-func _compose_portraits(faces: Array) -> Image:
+func _compose_portraits(faces: Array, first: int = 0) -> Image:
 	var board := Control.new()
 	board.size = LAYOUT
 	ui.add_child(board)
@@ -697,7 +716,7 @@ func _compose_portraits(faces: Array) -> Image:
 		frame.add_child(tr)
 		board.add_child(frame)
 		frame.position = Vector2(x0 + i * (tile.x + gap), 190)
-		var info: Dictionary = roster.get(actors[i].spec.id, {})
+		var info: Dictionary = roster.get(actors[first + i].spec.id, {})
 		var plate := _name_plate(info.get("name", ""), _class_line(info))
 		board.add_child(plate)
 		plate.reset_size()
@@ -777,7 +796,31 @@ func focus(id: String) -> void:
 
 
 func overview() -> void:
-	_orbit_goal = {"target": Vector3(0, 1.0, -0.2), "dist": 10.0, "yaw": 0.0, "pitch": -0.12}
+	_orbit_goal = {"target": _overview_target(), "dist": _overview_dist(), "yaw": 0.0, "pitch": -0.12}
+
+
+## The middle of the party, so the camera looks at everyone.
+func _overview_target() -> Vector3:
+	var lo := INF
+	var hi := -INF
+	for a: Dictionary in actors:
+		var x := (a["holder"] as Node3D).global_position.x
+		lo = minf(lo, x)
+		hi = maxf(hi, x)
+	return Vector3(0.0 if actors.is_empty() else (lo + hi) * 0.5, 1.0, -0.2)
+
+
+## How far back the camera must be for the whole party (plus room for name plates and wings) to fit across the
+## stage, whatever its shape. Never closer than the classic 10 m.
+func _overview_dist() -> float:
+	var half := 0.0
+	var mid := _overview_target().x
+	for a: Dictionary in actors:
+		half = maxf(half, absf((a["holder"] as Node3D).global_position.x - mid))
+	half += 1.7
+	var aspect := float(sv.size.x) / maxf(1.0, float(sv.size.y))
+	var tan_half_width := tan(deg_to_rad(cam.fov) * 0.5) * aspect
+	return maxf(10.0, half / maxf(tan_half_width, 0.1))
 
 
 ## The second line of a hero's name plate ("Played by Sam", "Free").

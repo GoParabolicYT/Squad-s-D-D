@@ -1,0 +1,13 @@
+{
+  "_doc": "The dice board's look per quality tier (game/dice/dice_board.gd, game/dice/dice_stage.gd). Graphics (services/graphics_service.gd) also scales the environment; these are the board's own extras.",
+  "tiers": {
+    "low":    {"dof": false, "dof_amount": 0.0,  "haze": false, "fibre_detail": 0.0, "props": true, "background_lights": false, "candle_shadows": false, "key_shadow_blur": 0.8, "key_angular": 0.0, "ssao": false, "flicker": false, "reflection_probe": false},
+    "medium": {"dof": true,  "dof_amount": 0.1,  "haze": false, "fibre_detail": 0.6, "props": true, "background_lights": true,  "candle_shadows": false, "key_shadow_blur": 1.6, "key_angular": 0.0, "ssao": true,  "flicker": true,  "reflection_probe": true},
+    "high":   {"dof": true,  "dof_amount": 0.16, "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": false, "key_shadow_blur": 1.4, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true},
+    "ultra":  {"dof": true,  "dof_amount": 0.2,  "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": true,  "key_shadow_blur": 1.8, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true}
+  },
+  "felt": {"color": "#1d3b2c", "sheen": 0.8, "wear": 0.55, "dust": 0.5},
+  "rim": {"inner_radius": 0.05, "outer_radius": 0.08, "arc_steps": 7, "wood_light": "#5f3c24", "wood_dark": "#26140a", "brass": "#c79b55"},
+  "table": {"size": 46.0, "wood_light": "#4a3020", "wood_dark": "#1a0f08"},
+  "landing": {"seconds": 1.5, "radius": 0.28}
+}

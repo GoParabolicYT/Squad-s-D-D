@@ -26,7 +26,10 @@ Remove-Item "$out\*" -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$out\shots" | Out-Null
 
 # Private copy: incremental, so only changed files are copied after the first run.
-robocopy $root $mirror /MIR /XD .git campaign "$mirror\.godot" /XF "*.tmp" /NFL /NDL /NJH /NJS /NP | Out-Null
+# Exclude by FULL path: a bare name like "campaign" would also skip the game's own core\campaign code folder
+# (that made the copy fail to compile: "Could not find type CampaignSession", QA-019). Only the DM's top-level
+# campaign\ folder is left out, plus the copy's own import cache.
+robocopy $root $mirror /MIR /XD "$root\.git" "$root\campaign" "$mirror\.godot" /XF "*.tmp" /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { Write-Error "mirror copy failed (robocopy $LASTEXITCODE)"; exit 2 }
 
 function Run-Godot([string[]]$GodotArgs, [string]$file) {

@@ -34,6 +34,14 @@ var _hitch_labels := PackedStringArray()
 var _build_ms := PackedFloat64Array()
 var _origin_x := 0.0
 var _origin_z := 0.0
+## Solid props for the camera (top_at): kind -> [centre x, y, z, half width, top] of its mesh, filled on the
+## main thread at setup and only read by the workers.
+var _solid_spec: Dictionary[String, PackedFloat32Array] = {}
+
+const SOLID_BUCKET_M := 16.0
+const SOLID_MARGIN_M := 2.0  ## every prop is filed this much wider, so a query may pad up to it
+const SOLID_CELL_KINDS := ["broadleaf", "pine", "willow", "dead_tree", "spiky_dead", "boulder", "basalt", "crystal"]
+const SOLID_SITE_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "tent", "arch", "hull", "crystal", "crystal_single", "boulder", "broadleaf", "pine"]
 
 
 func setup(s: WorldStreamer) -> void:
@@ -60,7 +68,13 @@ func setup(s: WorldStreamer) -> void:
 	for kind: String in WorldSites.MESH_KINDS + ["sail", "flagq", "ribbon", "ring"]:
 		WorldMeshes.material_for(kind)
 	WorldMeshes.material("figure")
+	WorldMeshes.compile_materials()
+	for kind: String in SOLID_CELL_KINDS + SOLID_SITE_KINDS:
+		var box := WorldMeshes.get_mesh(kind).get_aabb()
+		var mid := box.get_center()
+		_solid_spec[kind] = PackedFloat32Array([mid.x, mid.y, mid.z, maxf(box.size.x, box.size.z) * 0.5, box.end.y, box.size.x * 0.5, box.size.z * 0.5])
 	WorldSites.warm_particles()
+	WorldLife.warm()
 	grass = WorldGrass.new()
 	grass.name = "Grass"
 	add_child(grass)
@@ -139,6 +153,7 @@ func _update_cells(foci: Array[PackedFloat64Array]) -> void:
 
 func _task_cell(k: Vector2i) -> void:
 	var r := WorldCellBuilder.build(data, styles, k.x, k.y, streamer.routes)
+	r["solid"] = _solids(r, SOLID_CELL_KINDS)
 	_mutex.lock()
 	_results[k] = r
 	_mutex.unlock()
@@ -185,6 +200,7 @@ func _update_sites(foci: Array[PackedFloat64Array]) -> void:
 
 func _task_site(s: Dictionary) -> void:
 	var r := WorldSites.build(data, styles, s)
+	r["solid"] = _solids(r, SOLID_SITE_KINDS)
 	_mutex.lock()
 	_results[String(s.get("id", ""))] = r
 	_mutex.unlock()
@@ -207,6 +223,7 @@ func _collect() -> void:
 			if not cells.has(k) or String(cells[k].get("status")) != "building":
 				continue
 			cells[k]["status"] = "applying"
+			cells[k]["solid"] = r.get("solid", {})
 			_build_ms.append(float(r.get("ms", 0.0)))
 			_queue_apply(cells[k], r, "Cell_%d_%d" % [k.x, k.y], kinds)
 		else:
@@ -214,6 +231,7 @@ func _collect() -> void:
 			if not sites.has(id) or String(sites[id].get("status")) != "building":
 				continue
 			sites[id]["status"] = "applying"
+			sites[id]["solid"] = r.get("solid", {})
 			_build_ms.append(float(r.get("ms", 0.0)))
 			_queue_apply(sites[id], r, "Site_" + id, {})
 
@@ -328,6 +346,103 @@ func finish_tasks() -> void:
 
 func _exit_tree() -> void:
 	finish_tasks()
+
+
+# ------------------------------------------------------------------------------------------------ solids
+
+## The trees, rocks and buildings of a built cell or site as a spatial hash for top_at(): world bucket ->
+## [centre x, centre z, radius, top y, ...] in world metres. Worker thread: reads only `_solid_spec`.
+func _solids(r: Dictionary, solid_kinds: Array) -> Dictionary:
+	var out := {}
+	var rx := float(r["x"])
+	var rz := float(r["z"])
+	var offsets: Dictionary = r.get("offsets", {})
+	var batches: Dictionary = r.get("batches", {})
+	for key: String in batches:
+		var kind := key.get_slice("#", 0)
+		if not solid_kinds.has(kind) or not _solid_spec.has(kind):
+			continue
+		var spec: PackedFloat32Array = _solid_spec[kind]
+		var off: Vector3 = offsets[key] if offsets.has(key) else WorldCellBuilder.sub_offset(key, cell_size, sub_size)
+		var buf: PackedFloat32Array = batches[key]
+		for i: int in range(0, buf.size(), 16):
+			# basis columns (x, y, z) and origin, as WorldCellBuilder packs them
+			var ox := rx + off.x + buf[i + 3]
+			var oy := off.y + buf[i + 7]
+			var oz := rz + off.z + buf[i + 11]
+			var cx := ox + buf[i] * spec[0] + buf[i + 1] * spec[1] + buf[i + 2] * spec[2]
+			var cz := oz + buf[i + 8] * spec[0] + buf[i + 9] * spec[1] + buf[i + 10] * spec[2]
+			var half_x := Vector2(buf[i], buf[i + 8]).length() * spec[5]
+			var half_z := Vector2(buf[i + 2], buf[i + 10]).length() * spec[6]
+			var radius := Vector2(half_x, half_z).length()
+			# the highest corner of the mesh's box: each basis column adds its largest contribution
+			var top := oy + buf[i + 5] * spec[4]
+			top += absf(buf[i + 4]) * spec[5] + absf(buf[i + 6]) * spec[6]
+			_file_solid(out, cx, cz, radius, top)
+	return out
+
+
+static func _file_solid(out: Dictionary, x: float, z: float, radius: float, top: float) -> void:
+	var r := radius + SOLID_MARGIN_M
+	for bz: int in range(floori((z - r) / SOLID_BUCKET_M), floori((z + r) / SOLID_BUCKET_M) + 1):
+		for bx: int in range(floori((x - r) / SOLID_BUCKET_M), floori((x + r) / SOLID_BUCKET_M) + 1):
+			var b := Vector2i(bx, bz)
+			if not out.has(b):
+				out[b] = PackedFloat32Array()
+			var list: PackedFloat32Array = out[b]
+			list.append_array([x, z, radius, top])
+			out[b] = list
+
+
+## The highest top (world y) of a tree, rock or building within `pad` metres (up to SOLID_MARGIN_M) of world
+## (x, z), or -INF where there is none. Cameras use it to stay out of props.
+func top_at(x: float, z: float, pad: float = 1.0) -> float:
+	var b := Vector2i(floori(x / SOLID_BUCKET_M), floori(z / SOLID_BUCKET_M))
+	var best := -INF
+	var k := Vector2i(floori(x / cell_size), floori(z / cell_size))
+	for dz: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var c: Variant = cells.get(k + Vector2i(dx, dz))
+			if c is Dictionary:
+				best = maxf(best, _top_in((c as Dictionary).get("solid", {}) as Dictionary, b, x, z, pad))
+	for id: String in sites:
+		best = maxf(best, _top_in(sites[id].get("solid", {}) as Dictionary, b, x, z, pad))
+	return best
+
+
+static func _top_in(solid: Dictionary, b: Vector2i, x: float, z: float, pad: float) -> float:
+	var best := -INF
+	if not solid.has(b):
+		return best
+	var list: PackedFloat32Array = solid[b]
+	for i: int in range(0, list.size(), 4):
+		var r := list[i + 2] + pad
+		if Vector2(list[i] - x, list[i + 1] - z).length_squared() <= r * r:
+			best = maxf(best, list[i + 3])
+	return best
+
+
+## Rebuilds the cells a changed set of story routes passes through (paths are laid when a cell is built).
+func refresh_routes(before: Array, after: Array) -> void:
+	var boxes: Array[Rect2] = []
+	for list: Array in [before, after]:
+		for r: Variant in list:
+			if not (r is Dictionary):
+				continue
+			var xs: PackedFloat64Array = (r as Dictionary).get("xs", PackedFloat64Array())
+			var zs: PackedFloat64Array = (r as Dictionary).get("zs", PackedFloat64Array())
+			for i: int in xs.size() - 1:
+				var a := Vector2(xs[i], zs[i])
+				var rect := Rect2(a, Vector2.ZERO).expand(Vector2(xs[i + 1], zs[i + 1])).grow(8.0)
+				boxes.append(rect)
+	if boxes.is_empty():
+		return
+	for k: Vector2i in cells.keys():
+		var cell := Rect2(k.x * cell_size, k.y * cell_size, cell_size, cell_size)
+		for rect in boxes:
+			if cell.intersects(rect):
+				_drop_cell(k)
+				break
 
 
 func set_origin(ox: float, oz: float) -> void:

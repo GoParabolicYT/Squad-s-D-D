@@ -267,3 +267,75 @@ func test_turn_declarations_cross_the_network_and_secret_ones_stay_secret() -> v
 	kim.refused.connect(func(_t: StringName, _c: StringName, m: String) -> void: refused[0] = m)
 	assert_true(pump_until(func() -> bool: return not String(refused[0]).is_empty()))
 	assert_has(String(refused[0]), "Only the DM")
+
+
+func test_a_player_drops_out_and_back_in_during_the_session() -> void:
+	lobby.setup["seats/absent"] = "dm_pilots"
+	var sam := friend("Sam", "c_sam_000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined()))
+	dm.lobby_request("start")
+	assert_true(pump_until(func() -> bool: return String(sam.lobby.get("phase", "")) == "playing"))
+	var resume := sam.resume
+	sam.transport.close()  # Wi-Fi drops
+	assert_true(pump_until(func() -> bool:
+		for s: Variant in dm.lobby.get("seats", []):
+			if String((s as Dictionary)["id"]) == "s1" and String((s as Dictionary)["controller"]) == "dm":
+				return true
+		return false), "the DM's screen shows they're playing Avander meanwhile")
+	dm.turn_request("submit", {"intent": "Avander holds the door", "hero": "s1", "steps": [{"kind": "action", "text": "Dodge"}]})
+	assert_true(pump_until(func() -> bool: return (dm.turns.get("declarations", []) as Array).size() == 1), "the DM acts as the hero")
+	assert_has(String((dm.turns["declarations"] as Array)[0]["name"]), "Avander")
+	var back := friend("Sam", "c_sam_000000001", PackedByteArray([7, 7, 7, 7]), resume)
+	assert_true(pump_until(func() -> bool: return back.is_joined()), "Sam drops back in")
+	assert_eq(String(back.lobby.get("phase", "")), "playing", "straight into the running session")
+	assert_eq(String((back.lobby["you"] as Dictionary)["seat"]), "s1", "with his hero")
+	var kim := friend("Kim", "c_kim_000000001")
+	assert_true(pump_until(func() -> bool: return kim.is_joined()), "a newcomer can join mid-session too")
+	var why := [""]
+	kim.refused.connect(func(_t: StringName, _c: StringName, m: String) -> void: why[0] = m)
+	kim.turn_request("submit", {"intent": "Kim tries to move Avander", "hero": "s1", "steps": [{"kind": "move", "text": "away"}]})
+	assert_true(pump_until(func() -> bool: return not String(why[0]).is_empty()))
+	assert_has(String(why[0]), "can't act for that hero")
+
+
+func test_while_the_dm_sets_the_scene_players_wait_but_the_dm_works() -> void:
+	var sam := friend("Sam", "c_sam_000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined()))
+	dm.lobby_request("start")
+	dm.lobby_request("set_scene", {"note": "two minutes"})
+	assert_true(pump_until(func() -> bool: return String(sam.lobby.get("phase", "")) == "prep"))
+	var why := [""]
+	sam.refused.connect(func(_t: StringName, _c: StringName, m: String) -> void: why[0] = m)
+	sam.request(CounterModule.ADD, {"amount": 1})
+	assert_true(pump_until(func() -> bool: return not String(why[0]).is_empty()), "refused on the host, not just hidden")
+	assert_has(String(why[0]), "setting the scene")
+	dm.request(CounterModule.ADD, {"amount": 2})
+	assert_true(pump_until(func() -> bool: return int(sam.store.get_value(CounterModule.PATH, 0)) == 2), "the DM keeps working")
+	dm.lobby_request("reveal_scene")
+	assert_true(pump_until(func() -> bool: return String(sam.lobby.get("phase", "")) == "playing"))
+	sam.request(CounterModule.ADD, {"amount": 1})
+	assert_true(pump_until(func() -> bool: return int(dm.store.get_value(CounterModule.PATH, 0)) == 3), "after the reveal, players act again")
+
+
+func test_the_dm_asks_for_a_roll_and_only_its_player_can_make_it() -> void:
+	var sam := friend("Sam", "c_sam_000000001")
+	var kim := friend("Kim", "c_kim_000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined() and kim.is_joined()))
+	sam.turn_request("submit", {"intent": "Pick the lock", "steps": [{"kind": "action", "text": "Thieves' tools"}]})
+	assert_true(pump_until(func() -> bool: return (dm.turns.get("declarations", []) as Array).size() == 1))
+	var id := String((dm.turns["declarations"] as Array)[0]["id"])
+	dm.turn_request("roll", {"id": id, "label": "Dexterity check", "dc": 14, "dc_hidden": true})
+	assert_true(pump_until(func() -> bool: return String((sam.turns.get("declarations", [{}]) as Array)[0].get("status", "")) == "roll"))
+	var why := [""]
+	kim.refused.connect(func(_t: StringName, _c: StringName, m: String) -> void: why[0] = m)
+	kim.turn_request("roll_now", {"id": id})
+	assert_true(pump_until(func() -> bool: return not String(why[0]).is_empty()))
+	assert_has(String(why[0]), "isn't yours")
+	sam.turn_request("roll_now", {"id": id, "seed": "abc"})
+	assert_true(pump_until(func() -> bool:
+		for d: Variant in dm.turns.get("declarations", []):
+			if String((d as Dictionary)["status"]) == "rolled":
+				return true
+		return false), "the DM sees the roll")
+	pump(100)
+	assert_false("\n".join(heard["c_sam_000000001"]).contains("\"dc\":14"), "the hidden DC never went to Sam's PC")

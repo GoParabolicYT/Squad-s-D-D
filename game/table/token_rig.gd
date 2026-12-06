@@ -14,6 +14,14 @@ extends Node3D
 ## This node also holds the loaded clip scenes, hidden far below the table, which is why it's a Node3D.
 
 const DATA := "res://game/table/data/token_animations.json"
+## The animation library's catalogue (which pack and file every clip comes from), used to find stand-in
+## walk and run clips when a set's own aren't on this PC.
+const LIBRARY := "res://assets/animations/animation_library.json"
+const MOVE_SLOTS := {"walk": ["move.walk.f", "move.walk.f.v2"], "run": ["move.run.f", "move.run.f.v2"]}
+## Words that make a walk/run-looking file name the wrong kind of move for a token crossing the board.
+const NOT_FORWARD := ["back", "backward", "left", "right", "strafe", "crouch", "crouched", "stop", "jump", "land", "aim", "turn", "sneaking", "injured", "start"]
+## A library missing its walk or run looks again this often (ms), so clips added while Lantern runs are used.
+const LOOK_AGAIN_MS := 15000
 const AIM_CHILD := {"Hips": "", "Spine2": "Neck", "Head": "HeadTop_End", "LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1"}
 const FEET := ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]
 const FPS := 30.0
@@ -21,11 +29,19 @@ const FPS := 30.0
 var data: Dictionary = {}
 var _clips: Dictionary = {}     # clip path -> {"node", "skel", "anim"} or {} when missing
 var _libs: Dictionary = {}      # model key + set -> AnimationLibrary
+var _looked: Dictionary = {}    # model key + set -> Time.get_ticks_msec() of the last look for missing slots
+static var _library: Dictionary = {}
+static var _told: Dictionary = {}   # "set|slot" -> what the log last said, so each choice is logged once
 
 
 func _ready() -> void:
 	visible = false
 	position = Vector3(0, -200, 0)
+	if data.is_empty():
+		load_data()
+
+
+func load_data() -> void:
 	var r := JsonUtil.read_file(DATA)
 	data = r.value if r.ok and r.value is Dictionary else {}
 
@@ -58,11 +74,117 @@ static func find_bone(skel: Skeleton3D, short: String) -> int:
 
 ## The path of a clip by name, searching the clip folders; "" when it isn't on this PC.
 func clip_path(clip: String) -> String:
-	for dir: Variant in data.get("clip_dirs", ["res://showcase/mixamo_local/"]):
+	for dir: Variant in clip_dirs():
 		var p := String(dir) + clip + ".fbx"
-		if ResourceLoader.exists(p):
+		if ResourceLoader.exists(p) or FileAccess.file_exists(p):
 			return p
 	return ""
+
+
+func clip_dirs() -> Array:
+	return data.get("clip_dirs", ["res://showcase/mixamo_local/"])
+
+
+## Which clip plays `slot` ("idle", "walk" or "run") for a set on this PC: {"path", "clip", "via"} or {}.
+## In order: the set's own clips (token_animations.json, then the fallback set's); for walk and run, the
+## animation library's forward walk/run clips (this set first, then base locomotion, then any set) under
+## their local file names; then any walk/run-like file in the clip folders.
+func resolve(set_id: String, slot: String) -> Dictionary:
+	for clip: Variant in clips_for(set_id, slot):
+		var p := clip_path(String(clip))
+		if not p.is_empty():
+			return {"path": p, "clip": String(clip), "via": "set"}
+	if not MOVE_SLOTS.has(slot):
+		return {}
+	for clip: String in library_clips(set_id, slot):
+		var p := clip_path(clip)
+		if not p.is_empty():
+			return {"path": p, "clip": clip, "via": "library"}
+	for clip: String in folder_clips(slot):
+		var p := clip_path(clip)
+		if not p.is_empty():
+			return {"path": p, "clip": clip, "via": "folder"}
+	return {}
+
+
+## The local file names (no extension) of the library's forward walk or run clips, best first.
+func library_clips(set_id: String, slot: String) -> Array[String]:
+	if _library.is_empty():
+		var r := JsonUtil.read_file(LIBRARY)
+		_library = r.value if r.ok and r.value is Dictionary else {"animations": []}
+	var order: Array[String] = [set_id, String(data.get("fallback", "base_m")), "base_m", "base_f", "adventure", "unarmed"]
+	var ranked: Array[Array] = []
+	for a: Variant in _library.get("animations", []):
+		if not (a is Dictionary):
+			continue
+		var anim: Dictionary = a
+		var want: Array = MOVE_SLOTS[slot]
+		var src: Dictionary = anim.get("source", {}) if anim.get("source") is Dictionary else {}
+		if not (String(anim.get("slot", "")) in want) or src.is_empty():
+			continue
+		var rank := order.find(String(anim.get("set", "")))
+		ranked.append([rank if rank >= 0 else order.size(), want.find(String(anim["slot"])), local_name(String(src.get("pack", "")), String(src.get("file", "")))])
+	ranked.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0] or (x[0] == y[0] and (x[1] < y[1] or (x[1] == y[1] and String(x[2]) < String(y[2])))))
+	var out: Array[String] = []
+	for r: Array in ranked:
+		if not out.has(String(r[2])):
+			out.append(String(r[2]))
+	return out
+
+
+## A library clip's file name in the clip folders: pack and file in lower case joined by "_"
+## ("Locomotion Pack" + "walking.fbx" -> "locomotion_pack_walking").
+static func local_name(pack: String, file: String) -> String:
+	var raw := (pack + " " + file.get_basename()).to_lower()
+	var out := ""
+	for ch: String in raw:
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	while out.contains("__"):
+		out = out.replace("__", "_")
+	return out.trim_prefix("_").trim_suffix("_")
+
+
+## Clip files in the clip folders whose names say they walk (or run) forward, shortest names first.
+func folder_clips(slot: String) -> Array[String]:
+	var word := "walk" if slot == "walk" else "run"
+	var found: Array[String] = []
+	for dir: Variant in clip_dirs():
+		if not DirAccess.dir_exists_absolute(String(dir)):
+			continue
+		for f: String in DirAccess.get_files_at(String(dir)):
+			var fname := f.trim_suffix(".import").trim_suffix(".remap")
+			if not fname.to_lower().ends_with(".fbx"):
+				continue
+			var base := fname.get_basename()
+			var words := base.to_lower().split("_")
+			if not (words.has(word) or words.has(word + "ing") or words.has(word + "ning")):
+				continue
+			var bad := false
+			for w: String in NOT_FORWARD:
+				if words.has(w):
+					bad = true
+					break
+			if not bad and not found.has(base):
+				found.append(base)
+	found.sort_custom(func(a: String, b: String) -> bool: return a.length() < b.length() or (a.length() == b.length() and a < b))
+	return found
+
+
+## Says once in the log which clip a set uses for a slot (or that minis step procedurally without one).
+func _tell(set_id: String, slot: String, found: Dictionary, borrowed: String = "") -> void:
+	var line := ""
+	if not found.is_empty():
+		var via := {"set": "", "library": ", found through the animation library", "folder": ", the closest match in the clip folder"}
+		line = "[table] %s for '%s' minis: %s%s%s." % [slot.capitalize(), set_id, String(found["path"]).get_file(), String(via.get(String(found["via"]), "")),
+			(" (the %s clip standing in)" % borrowed) if not borrowed.is_empty() else ""]
+	elif slot != "idle":
+		line = "[table] %s for '%s' minis: no clip on this PC, so they step procedurally. Put the Mixamo Locomotion Pack's %s.fbx in showcase/mixamo_local/ as locomotion_pack_%s.fbx and it is used automatically." % [
+			slot.capitalize(), set_id, "walking" if slot == "walk" else "running", "walking" if slot == "walk" else "running"]
+	var key := set_id + "|" + slot
+	if line.is_empty() or String(_told.get(key, "")) == line:
+		return
+	_told[key] = line
+	print(line)
 
 
 ## The clip names for a slot of a set, following the set's fallback.
@@ -79,11 +201,10 @@ func clips_for(set_id: String, slot: String) -> Array:
 func _load_clip(path: String) -> Dictionary:
 	if _clips.has(path):
 		return _clips[path]
-	var ps: PackedScene = load(path) if not path.is_empty() else null
-	if ps == null:
+	var node := _open_clip(path)
+	if node == null:
 		_clips[path] = {}
 		return {}
-	var node: Node3D = ps.instantiate()
 	add_child(node)
 	var skel: Skeleton3D = find_class(node, "Skeleton3D")
 	var ap: AnimationPlayer = find_class(node, "AnimationPlayer")
@@ -91,9 +212,33 @@ func _load_clip(path: String) -> Dictionary:
 		node.queue_free()
 		_clips[path] = {}
 		return {}
-	var clip := {"node": node, "skel": skel, "anim": ap.get_animation(ap.get_animation_list()[0])}
+	var names := ap.get_animation_list()
+	var pick: String = names[0]
+	for n: String in names:
+		if n != "RESET":
+			pick = n
+			break
+	var clip := {"node": node, "skel": skel, "anim": ap.get_animation(pick)}
 	_clips[path] = clip
 	return clip
+
+
+## A clip file as a scene: through the importer when Godot has imported it, else read directly (an FBX
+## dropped into the clip folder after the last import, or one in user://mixamo/).
+static func _open_clip(path: String) -> Node3D:
+	if path.is_empty():
+		return null
+	if ResourceLoader.exists(path):
+		var ps := load(path) as PackedScene
+		if ps != null:
+			return ps.instantiate() as Node3D
+	if not FileAccess.file_exists(path):
+		return null
+	var doc := FBXDocument.new()
+	var st := FBXState.new()
+	if doc.append_from_file(ProjectSettings.globalize_path(path), st) != OK:
+		return null
+	return doc.generate_scene(st) as Node3D
 
 
 ## Transform of `node` relative to `root` (works whether or not they're in the tree).
@@ -127,22 +272,53 @@ static func _sample(clip: Dictionary, t: float) -> void:
 ## An AnimationLibrary with "idle", "walk" and "run" (whichever clips exist) for a model, baked once per
 ## model and set. `model_root` is the instanced model, `face` the yaw that turns it to face +Z.
 ## Empty when no clip is available (the token then stands as a static miniature).
+## A walk or run that is only on this PC as the other one is borrowed: the library's meta "borrowed" maps
+## the slot to the clip it plays ({"run": "walk"}), so the token can pace it at that clip's speed. Without
+## either, the token steps procedurally (TokenView). A library missing a slot looks again now and then,
+## so clips dropped into showcase/mixamo_local/ while Lantern runs are picked up.
 func library_for(key: String, set_id: String, model_root: Node3D, skel: Skeleton3D, face: Basis) -> AnimationLibrary:
 	var lib_key := key + "|" + set_id
-	if _libs.has(lib_key):
-		return _libs[lib_key]
-	var lib := AnimationLibrary.new()
+	var lib: AnimationLibrary = _libs.get(lib_key, null)
+	if lib != null and (_complete(lib) or Time.get_ticks_msec() - int(_looked.get(lib_key, 0)) < LOOK_AGAIN_MS):
+		return lib
+	if lib == null:
+		lib = AnimationLibrary.new()
+		lib.set_meta(&"borrowed", {})
+		_libs[lib_key] = lib
+	_looked[lib_key] = Time.get_ticks_msec()
+	var borrowed: Dictionary = lib.get_meta(&"borrowed", {})
 	for slot: String in ["idle", "walk", "run"]:
-		for clip: Variant in clips_for(set_id, slot):
-			var path := clip_path(String(clip))
-			if path.is_empty():
-				continue
-			var anim := bake(model_root, skel, face, path, true)
-			if anim != null:
-				lib.add_animation(StringName(slot), anim)
-				break
-	_libs[lib_key] = lib
+		if lib.has_animation(StringName(slot)) and not borrowed.has(slot):
+			continue
+		var found := resolve(set_id, slot)
+		if found.is_empty():
+			continue
+		var anim := bake(model_root, skel, face, String(found["path"]), true)
+		if anim == null:
+			continue
+		if lib.has_animation(StringName(slot)):
+			lib.remove_animation(StringName(slot))
+		lib.add_animation(StringName(slot), anim)
+		borrowed.erase(slot)
+		_tell(set_id, slot, found)
+	# a walk with no run (or a run with no walk) stands in for the other, paced at its own speed
+	for pair: Array in [["run", "walk"], ["walk", "run"]]:
+		var slot := String(pair[0])
+		var other := String(pair[1])
+		if not lib.has_animation(StringName(slot)) and lib.has_animation(StringName(other)) and not borrowed.has(other):
+			lib.add_animation(StringName(slot), lib.get_animation(StringName(other)))
+			borrowed[slot] = other
+			_tell(set_id, slot, resolve(set_id, other), other)
+	for slot: String in ["walk", "run"]:
+		if not lib.has_animation(StringName(slot)):
+			_tell(set_id, slot, {})
+	lib.set_meta(&"borrowed", borrowed)
 	return lib
+
+
+static func _complete(lib: AnimationLibrary) -> bool:
+	var borrowed: Dictionary = lib.get_meta(&"borrowed", {})
+	return lib.has_animation(&"idle") and lib.has_animation(&"walk") and lib.has_animation(&"run") and borrowed.is_empty()
 
 
 ## One frame of a clip as a static pose (the miniature fallback). False when the clip isn't available.
@@ -201,6 +377,8 @@ func bake(model_root: Node3D, skel: Skeleton3D, face: Basis, path: String, whole
 		src_index[short_name(src.get_bone_name(i))] = i
 	var order: Array = range(n)
 	order.sort_custom(func(a: int, b: int) -> bool: return _depth(skel, a) < _depth(skel, b))
+	var src_order: Array = range(src.get_bone_count())
+	src_order.sort_custom(func(a: int, b: int) -> bool: return _depth(src, a) < _depth(src, b))
 	src.reset_bone_poses()
 	src.force_update_all_bone_transforms()
 	# constants: rest rotations, alignment swings, inverse clip rests
@@ -271,7 +449,7 @@ func bake(model_root: Node3D, skel: Skeleton3D, face: Basis, path: String, whole
 		var sum := Vector3.ZERO
 		for f in frames:
 			_sample(clip, minf((float(f) / FPS) if whole else at_t, src_anim.length))
-			var delta := (src_basis * src.get_bone_global_pose(src_hips).basis).orthonormalized() * s_hips_rest_inv
+			var delta := (src_basis * global_poses(src, src_order)[src_hips].basis).orthonormalized() * s_hips_rest_inv
 			var d := delta * Vector3.BACK
 			d.y = 0.0
 			if d.length() > 1e-3:
@@ -282,12 +460,13 @@ func bake(model_root: Node3D, skel: Skeleton3D, face: Basis, path: String, whole
 		var t := (float(f) / FPS) if whole else at_t
 		t = minf(t, src_anim.length)
 		_sample(clip, t)
+		var sg := global_poses(src, src_order)
 		for b: int in order:
 			var parent := skel.get_bone_parent(b)
 			var i := match_i[b]
 			var w: Basis
 			if i >= 0:
-				var s_pose := (src_basis * src.get_bone_global_pose(i).basis).orthonormalized()
+				var s_pose := (src_basis * sg[i].basis).orthonormalized()
 				w = turn * (s_pose * s_rest_inv[b]) * pre[b]
 			elif parent >= 0:
 				w = pose_w[parent] * (rest_w[parent].inverse() * rest_w[b])
@@ -299,14 +478,14 @@ func bake(model_root: Node3D, skel: Skeleton3D, face: Basis, path: String, whole
 			skel.set_bone_pose_rotation(b, q)
 			anim.rotation_track_insert_key(rot_tracks[b], t if whole else 0.0, q)
 		if hip_track >= 0:
-			var s_pose_hy := (src_xf * src.get_bone_global_pose(src_hips).origin).y if src_hips >= 0 else s_rest_hy
+			var s_pose_hy := (src_xf * sg[src_hips].origin).y if src_hips >= 0 else s_rest_hy
 			var dy := (s_pose_hy - s_rest_hy) * (t_height / s_height)
 			var hip := skel.get_bone_rest(tgt_hips).origin + to_local * Vector3(0, dy, 0)
 			skel.set_bone_pose_position(tgt_hips, hip)
-			skel.force_update_all_bone_transforms()
+			var tg := global_poses(skel, order)
 			var feet_y := INF
 			for fb in feet:
-				feet_y = minf(feet_y, (tgt_xf * skel.get_bone_global_pose(fb).origin).y)
+				feet_y = minf(feet_y, (tgt_xf * tg[fb].origin).y)
 			if is_finite(feet_y) and is_finite(feet_rest):
 				hip += to_local * Vector3(0, feet_rest - feet_y, 0)
 			anim.position_track_insert_key(hip_track, t if whole else 0.0, hip)
@@ -314,6 +493,20 @@ func bake(model_root: Node3D, skel: Skeleton3D, face: Basis, path: String, whole
 		skel.set_bone_pose_rotation(b, saved_rot[b])
 		skel.set_bone_pose_position(b, saved_pos[b])
 	return anim
+
+
+## Every bone's current pose in skeleton space, worked out from the local poses. (Skeleton3D's own global
+## poses don't refresh between set_bone_pose_* calls within a frame, even after
+## force_update_all_bone_transforms(), which froze every baked clip on its first frame.) `order` lists the
+## bones parents first.
+static func global_poses(skel: Skeleton3D, order: Array) -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	out.resize(skel.get_bone_count())
+	for b: int in order:
+		var local := Transform3D(Basis(skel.get_bone_pose_rotation(b)) * Basis.from_scale(skel.get_bone_pose_scale(b)), skel.get_bone_pose_position(b))
+		var parent := skel.get_bone_parent(b)
+		out[b] = out[parent] * local if parent >= 0 else local
+	return out
 
 
 static func _depth(skel: Skeleton3D, b: int) -> int:

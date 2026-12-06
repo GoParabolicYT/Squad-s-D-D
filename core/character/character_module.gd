@@ -17,8 +17,9 @@ extends RefCounted
 ##   character.create        {record?: {sheet, meta}, owner?, source?}   a new character (value: events; id in payload)
 ##   character.import        {data: Lantern export or bare sheet}        a copy of an exported character
 ##   character.delete        {id}                                        removes it (undo brings it back)
-##   character.claim         {id, owner?}                                a player takes an unowned character;
-##                                                                       the DM can assign any owner
+##   character.claim         {id, owner?, seat?}                         a player takes an unowned character;
+##                                                                       the DM can assign any owner and link
+##                                                                       it to a lobby seat (the hero id)
 ##   character.edit          {id, changes: {path: value}}                any field the player may change
 ##                                                                       ("sheet/details/ideals", "meta/appearance/scale")
 ##   character.dm.edit       {id, changes: {path: value}, reason}        DM "CATCH UP": set any stat, level,
@@ -68,6 +69,12 @@ extends RefCounted
 ## EVENTS: character.sheet.created / .removed {id, record}; character.sheet.changed {id, ops, what};
 ## character.party.changed {ops, what}. Ops are CharacterData's. Their inverses undo them exactly. Each change
 ## lands in the character's audit trail: {seq, actor, role, at, what, changes: [{p, from, to}]}.
+##
+## WHO MAY ACT (players drop in and out): ownership decides, unless the host has set `control` from the
+## lobby (CharacterModule.control = CharacterModule.lobby_control(lobby)). Then a character linked to a seat
+## (meta/seat, the lobby's hero id) obeys TableLobby.can_control: its player while here, a stand-in the DM
+## named, and always the DM, who plays the heroes of absent players ("piloted by the DM") and hands them back
+## when their player rejoins. character.dm.edit stays DM-only either way.
 ##
 ## PROJECTION (spoiler firewall): project(state, viewer) is what a viewer may see of state.heroes;
 ## project_event(event, viewer, state) blanks private values in an event for that viewer.
@@ -120,6 +127,15 @@ const CHANGED := &"character.sheet.changed"
 const PARTY_CHANGED := &"character.party.changed"
 
 const ROOT := "heroes"
+
+## Answers of the `control` hook.
+const CONTROL_UNKNOWN := 0  # no opinion (no lobby, or the character has no seat): ownership decides
+const CONTROL_YES := 1
+const CONTROL_NO := 2
+
+## Host-side hook: Callable(actor: String, record: Dictionary) -> int (CONTROL_*). Empty: ownership only.
+## Asked when a command is handled (on the host), never when events replay, so replays stay deterministic.
+static var control: Callable = Callable()
 const MAX_TEXT := 20000
 
 
@@ -298,6 +314,28 @@ static func lock_reason(state: Dictionary, rec: Dictionary, group_id: String) ->
 
 # ------------------------------------------------------------------------------------------------ gatekeeping
 
+## The lobby seat (hero id) a character is linked to, or "".
+static func hero_seat(rec: Dictionary) -> String:
+	return String(CharacterData.read(rec, "meta/seat", ""))
+
+
+## The `control` hook for a TableLobby (anything with can_control(actor, hero_id) -> bool). Holds the lobby
+## weakly, so a closed table doesn't linger. Characters without a seat fall back to ownership.
+static func lobby_control(lobby: Object) -> Callable:
+	var ref: WeakRef = weakref(lobby)
+	return func(actor: String, rec: Dictionary) -> int:
+		var seat := hero_seat(rec)
+		var l: Object = ref.get_ref()
+		if seat.is_empty() or l == null or not l.has_method(&"can_control"):
+			return CONTROL_UNKNOWN
+		return CONTROL_YES if bool(l.call(&"can_control", actor, seat)) else CONTROL_NO
+
+
+## Forgets the host's control hook (the table closed; tests).
+static func reset_control() -> void:
+	control = Callable()
+
+
 static func _target(state: Dictionary, cmd: Command, ctx: CommandContext) -> Result:
 	var id := String(cmd.payload.get("id", ""))
 	var rec := record(state, id)
@@ -307,6 +345,11 @@ static func _target(state: Dictionary, cmd: Command, ctx: CommandContext) -> Res
 		return Result.fail(&"spectator", "Spectators can look but can't change characters.")
 	if ctx.is_dm():
 		return Result.success(rec)
+	var verdict := int(control.call(ctx.actor, rec)) if control.is_valid() else CONTROL_UNKNOWN
+	if verdict == CONTROL_YES:
+		return Result.success(rec)
+	if verdict == CONTROL_NO:
+		return Result.fail(&"not_controlling", "You can't act for %s right now: the DM (or a stand-in the DM chose) is playing them. You get them back when you're at the table again." % CharacterOps.name_of(rec))
 	var owner := String((rec["meta"] as Dictionary).get("owner", ""))
 	if owner.is_empty():
 		return Result.fail(&"unclaimed", "%s isn't anyone's yet. Choose \"Play this character\" first." % CharacterOps.name_of(rec))
@@ -327,6 +370,8 @@ static func _gate(state: Dictionary, ctx: CommandContext, rec: Dictionary, ops: 
 		var g := CharacterData.group(gid)
 		if bool(g.get("dm_only", false)):
 			return Result.fail(&"dm_only", "Only the DM can change %s." % g.get("label", gid))
+		if String(g.get("private", "")) == "owner" and String(meta.get("owner", "")) != ctx.actor:
+			return Result.fail(&"not_yours", "%s's private notes stay with their own player." % CharacterOps.name_of(rec))
 		if locks.has(gid):
 			return Result.fail(&"locked", lock_reason(state, rec, gid))
 		if (pol.get("approval_groups", []) as Array).has(gid):
@@ -466,10 +511,15 @@ static func _h_claim(state: Dictionary, cmd: Command, ctx: CommandContext) -> Re
 		return Result.fail(&"no_character", "That character isn't at this table any more.")
 	var owner := String((rec["meta"] as Dictionary).get("owner", ""))
 	if ctx.is_dm():
-		var to := String(cmd.payload.get("owner", ""))
-		if to == owner:
+		var to := String(cmd.payload.get("owner", owner))
+		var ops: Array = []
+		if to != owner:
+			ops.append(CharacterData.set_op(rec, "meta/owner", to))
+		if cmd.payload.has("seat") and String(cmd.payload["seat"]) != hero_seat(rec):
+			ops.append(CharacterData.set_op(rec, "meta/seat", String(cmd.payload["seat"]) if not String(cmd.payload["seat"]).is_empty() else null))
+		if ops.is_empty():
 			return Result.fail(&"no_change", "Nothing to change.")
-		return Result.success([_changed(id, [CharacterData.set_op(rec, "meta/owner", to)], "%s now belongs to %s" % [CharacterOps.name_of(rec), to if not to.is_empty() else "the DM"])])
+		return Result.success([_changed(id, ops, "%s now belongs to %s" % [CharacterOps.name_of(rec), to if not to.is_empty() else "the DM"])])
 	if ctx.role == CommandContext.SPECTATOR:
 		return Result.fail(&"spectator", "Spectators can't play a character.")
 	if not owner.is_empty():

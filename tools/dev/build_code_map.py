@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "data" / "code_map.json"
-SKIP = {".godot", ".git", "campaign", "mixamo_local", "__pycache__", "renders", "previews"}
+SKIP = {".godot", ".git", "mixamo_local", "__pycache__", "renders", "previews"}
 
 RX_CLASS = re.compile(r"^class_name\s+(\w+)")
 RX_EXTENDS = re.compile(r"^extends\s+(.+)$")
@@ -33,7 +33,8 @@ RX_ENUM = re.compile(r"^enum\s+(\w+)")
 def walk(ext: str):
     for p in sorted(ROOT.rglob(f"*{ext}")):
         rel = p.relative_to(ROOT)
-        if any(part in SKIP for part in rel.parts):
+        # Skip only the top-level campaign/ (story files); core/campaign/ is engine code.
+        if rel.parts[0] == "campaign" or any(part in SKIP for part in rel.parts):
             continue
         yield p, rel.as_posix()
 

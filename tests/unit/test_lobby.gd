@@ -210,3 +210,42 @@ func test_stand_ins_cover_absent_heroes() -> void:
 	assert_err(lobby.handle(TableLobby.DM_CLIENT, "set_stand_in", {"seat": "s1", "who": "p_nobody"}), &"no_one")
 	assert_ok(lobby.handle(TableLobby.DM_CLIENT, "set_stand_in", {"seat": "s1", "who": ""}))
 	assert_eq(lobby.view_for(TableLobby.DM_CLIENT)["seats"][0]["stand_in"], "")
+
+
+func test_who_may_act_for_a_hero() -> void:
+	admit("c_sam00000001", "Sam")  # Avander (s1)
+	admit("c_kim00000001", "Kim")
+	var sam := actor_of("c_sam00000001")
+	var kim := actor_of("c_kim00000001")
+	assert_true(lobby.can_control(sam, "s1"))
+	assert_true(lobby.can_control(HostSession.DM_ACTOR, "s1"), "the DM can always take over")
+	assert_false(lobby.can_control(kim, "s1"), "another player can't")
+	lobby.handle(TableLobby.DM_CLIENT, "set_stand_in", {"seat": "s1", "who": kim})
+	assert_true(lobby.can_control(kim, "s1"), "unless the DM makes them the stand-in")
+	assert_eq(Array(lobby.heroes_controlled_by(kim)), ["s1"])
+
+
+func test_when_a_player_drops_mid_session_the_dm_takes_their_hero() -> void:
+	lobby.setup["seats/absent"] = "dm_pilots"
+	admit("c_sam00000001", "Sam")
+	lobby.handle(TableLobby.DM_CLIENT, "start", {})
+	notices.clear()
+	lobby.disconnected("c_sam00000001")
+	assert_eq(lobby.effective_stand_in("s1"), "dm")
+	assert_eq(lobby.view_for(TableLobby.DM_CLIENT)["seats"][0]["controller"], "dm")
+	var told := notices.filter(func(n: Dictionary) -> bool: return n["to"] == "dm" and String(n["text"]).contains("You're playing"))
+	assert_eq(told.size(), 1, "the DM is told they're playing the hero now")
+	var back := lobby.admit("c_sam00000001", "Sam", "", String(lobby.person("c_sam00000001")["resume"]))
+	assert_ok(back, "they drop back in")
+	assert_eq(lobby.person("c_sam00000001")["seat"], "s1")
+	assert_eq(lobby.effective_stand_in("s1"), "", "and take their hero back")
+	lobby.setup["seats/absent"] = "background"
+	lobby.disconnected("c_sam00000001")
+	assert_eq(lobby.effective_stand_in("s1"), "", "with 'stays in the background', nobody plays them")
+
+
+func test_newcomers_can_join_a_running_session() -> void:
+	lobby.handle(TableLobby.DM_CLIENT, "start", {})
+	assert_eq(admit("c_new00000001", "Nia").value["status"], TableLobby.HERE, "late join on: straight in")
+	lobby.setup["table/late_join"] = false
+	assert_eq(admit("c_new00000002", "Ola").value["status"], TableLobby.WAITING, "late join off: the DM lets them in")

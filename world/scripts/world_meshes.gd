@@ -88,6 +88,12 @@ static func material(name: String) -> Material:
 	return m
 
 
+## Makes every cached StandardMaterial3D build its shader now (WorldContent.setup), not on first use.
+static func compile_materials() -> void:
+	for key: String in _mats:
+		_mats[key].get_rid()
+
+
 ## A cached mesh by kind (see the match below for the list).
 static func get_mesh(kind: String) -> Mesh:
 	if _meshes.has(kind):

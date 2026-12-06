@@ -8,6 +8,7 @@ extends Node3D
 var streamer: WorldStreamer
 var region_labels: Array[Label3D] = []
 var place_labels: Array[Label3D] = []
+var pin_labels: Array[Label3D] = []  ## the hidden-place pins (also in place_labels, for the fade)
 var region_fade := Vector2(25000.0, 90000.0)
 var place_fade := Vector2(6000.0, 30000.0)
 var place_hide := 700000.0
@@ -88,6 +89,17 @@ func _secret_pins() -> void:
 		var lb := _label(String(d["name"]), 22, Color(1.0, 0.55, 0.55) if hidden else Color(1.0, 0.93, 0.72), Color(0.2, 0.02, 0.02) if hidden else Color(0.12, 0.08, 0.05), _font_italic)
 		_put(lb, float(p.x) * data.m_per_px, float(p.y) * data.m_per_px, 500.0)
 		place_labels.append(lb)
+		pin_labels.append(lb)
+
+
+## Rebuilds the hidden-place pins after streamer.secrets changed (a reveal at the table).
+func refresh_pins() -> void:
+	for lb in pin_labels:
+		place_labels.erase(lb)
+		lb.free()
+	pin_labels.clear()
+	_secret_pins()
+	set_origin(streamer.origin_x, streamer.origin_z)
 
 
 func update_labels(altitude: float) -> void:

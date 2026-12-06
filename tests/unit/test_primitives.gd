@@ -144,6 +144,8 @@ func test_json_error_lines_count_from_one() -> void:
 # ------------------------------------------------------------------------------------------------ AppPaths
 
 func test_tests_run_in_their_own_profile() -> void:
-	assert_eq(AppPaths.profile(), "test")
-	assert_eq(AppPaths.root(), "user://profiles/test/")
+	# "test", or "test-<copy>" when tools/dev/mirror_test.sh gives each private copy its own (QA-025).
+	var p := AppPaths.profile()
+	assert_true(p == "test" or p.begins_with("test-"), "tests use a test profile, got '%s'" % p)
+	assert_eq(AppPaths.root(), "user://profiles/%s/" % p)
 	assert_eq(AppPaths._clean("../../Evil Name!"), "evilname")

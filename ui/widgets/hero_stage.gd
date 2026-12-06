@@ -23,6 +23,7 @@ func _init() -> void:
 	name = "HeroStage"
 	stretch = true
 	custom_minimum_size = Vector2(320, 180)
+	tooltip_text = "The party in the ruined temple. Drag to look around; hover a hero's card to bring the camera to them."
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	viewport = SubViewport.new()
 	viewport.handle_input_locally = true

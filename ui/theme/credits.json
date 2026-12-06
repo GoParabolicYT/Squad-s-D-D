@@ -1,0 +1,10 @@
+{
+ "about": "Credits shown in Settings > About (ui/widgets/credits_view.gd). Rules content and dice credits are read from the packs themselves (Content.library.attributions(), game/dice/data/packs/*.json); this file lists the rest.",
+ "made_by": ["AI creative direction and implementation by Dominic Vaughn - represented by Prospera Restoration LLC"],
+ "software": [
+  {"name": "Godot Engine", "by": "Juan Linietsky, Ariel Manzur and the Godot Engine contributors", "license": "MIT", "url": "https://godotengine.org/license"},
+  {"name": "Jolt Physics", "by": "Jorrit Rouwe and the Jolt Physics contributors", "license": "MIT", "url": "https://github.com/jrouwe/JoltPhysics"}
+ ],
+ "srd_fallback": "res://content/srd51/ATTRIBUTION.md",
+ "dice_packs": "res://game/dice/data/packs/"
+}

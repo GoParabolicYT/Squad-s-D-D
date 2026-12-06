@@ -81,6 +81,7 @@ func _row(i: int) -> HBoxContainer:
 		e.custom_minimum_size.x = int(pair[2])
 		e.max_length = int(pair[3])
 		e.editable = not read_only
+		e.tooltip_text = "The hero's name on this seat" if String(pair[0]) == "character" else "Your friend's name in Lantern. When they join with this name, they're seated here automatically."
 		var field := String(pair[0])
 		e.text_changed.connect(func(t: String) -> void: _edit(i, field, t, false))
 		e.focus_exited.connect(func() -> void: changed.emit(_seats.duplicate(true)))

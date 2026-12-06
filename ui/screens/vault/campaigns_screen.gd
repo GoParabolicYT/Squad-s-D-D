@@ -33,6 +33,7 @@ func _init() -> void:
 	import.name = "Import"
 	import.tooltip_text = "Add a campaign from a .lantern file (a shared campaign or a backup)."
 	bar_row.add_child(import)
+	bar_row.add_child(DmPackImport.new())  # [release hook] "Load DM campaign pack…" (ui/screens/vault/dm_pack_import.gd); DM only
 	new_button = button("New campaign", &"PrimaryButton", open_new_dialog)
 	new_button.name = "New"
 	bar_row.add_child(new_button)

@@ -40,26 +40,11 @@ static func load_setup(id: String) -> Result:
 	return Result.success(setup)
 
 
-## The heroes' sheets saved with a table ({} when none yet), each cleaned.
-static func load_heroes(id: String) -> Dictionary:
-	var out := {}
-	var r := JsonUtil.read_file(_path(id))
-	if not r.ok or not (r.value is Dictionary):
-		return out
-	var raw: Variant = (r.value as Dictionary).get("heroes", {})
-	if raw is Dictionary:
-		for hid: String in raw as Dictionary:
-			var sheet: Variant = (raw as Dictionary)[hid]
-			if sheet is Dictionary:
-				out[hid] = HeroSheet.clean(sheet as Dictionary, hid)
-	return out
-
-
 ## Saves under `id` (made from the campaign name when empty). Ok: the id.
-static func save(setup: Dictionary, id: String = "", heroes: Dictionary = {}) -> Result:
+static func save(setup: Dictionary, id: String = "") -> Result:
 	if id.is_empty():
 		id = make_id(str(setup.get("table/campaign_name", "table")))
-	var w := AtomicFile.write_json(_path(id), {"version": TableSetup.VERSION, "used_at": int(Time.get_unix_time_from_system()), "setup": setup, "heroes": heroes})
+	var w := AtomicFile.write_json(_path(id), {"version": TableSetup.VERSION, "used_at": int(Time.get_unix_time_from_system()), "setup": setup})
 	return Result.success(id) if w.ok else w
 
 

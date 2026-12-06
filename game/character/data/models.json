@@ -1,0 +1,17 @@
+{
+  "about": "Figures a character can wear on the table. The party's models come from the roster file (when the assets are present); the neutral figure is built from primitives and is always available.",
+  "roster": "res://assets/characters/party_roster.json",
+  "neutral": {"id": "neutral", "name": "Neutral figure", "file": "", "height_m": 1.75, "fused_gear": false},
+  "roster_fused_gear": true,
+  "size_heights_m": {"tiny": 0.6, "small": 0.95, "medium": 1.75, "large": 2.6, "huge": 4.0},
+  "hand_bones": {"main": "RightHand", "off": "LeftHand"},
+  "gear": {
+    "light": {"length": 0.45},
+    "versatile": {"length": 0.9},
+    "default": {"length": 0.85},
+    "heavy": {"length": 1.3},
+    "ranged": {"length": 1.1},
+    "shield": {"radius": 0.3}
+  },
+  "portrait": {"size": 256, "dir": "user://portraits/", "camera_fov": 22.0}
+}

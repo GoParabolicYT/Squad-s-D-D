@@ -37,10 +37,14 @@ func _ready() -> void:
 	setup._show(setup.values)
 	setup.host_now()
 	await _wait(0.6)
-	var prompt := get_tree().get_nodes_in_group(Modal.OPEN_GROUP)
-	if not prompt.is_empty():
-		((prompt[0] as Node).find_child("HostConfirmed", true, false) as Button).pressed.emit()
-	await _wait(1.0)
+	# No campaign is open in a capture: "Host without saving", then confirm where the story starts.
+	for step: String in ["HostUnsaved", "HostConfirmed"]:
+		for m in get_tree().get_nodes_in_group(Modal.OPEN_GROUP):
+			var b := (m as Node).find_child(step, true, false) as Button
+			if b != null:
+				b.pressed.emit()
+		await _wait(0.6)
+	await _wait(0.4)
 	var sam := Net.add_test_player("Sam")
 	var kim := Net.add_test_player("Kim")
 	var ana := Net.add_test_player("Ana")

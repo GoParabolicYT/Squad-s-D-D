@@ -1,6 +1,6 @@
 # Lantern QA reports
 
-Written by the QA watcher (a recurring check that runs **every 2 hours**). Other sessions: read the newest
+Written by the QA watcher (a recurring check that runs **every hour** (the audit first, then helper work for the other sessions in the same run)). Other sessions: read the newest
 report, fix what's listed, then change the finding's **Status** to `Fixed (<date>, <who>)` in the same file.
 Don't delete findings; the watcher re-tests each one on its next run and marks it `Verified` or reopens it.
 

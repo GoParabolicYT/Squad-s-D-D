@@ -37,6 +37,11 @@ var commands_refused := 0
 var messages_dropped := 0
 ## Phase 3 spoiler firewall: what each person may be sent (core/net/visibility.gd).
 var visibility: Visibility
+## Phase 3 asset transfer: sends players the files their view of the table points at (core/net/assets).
+var assets: AssetHost = null
+## Phase 3: the table's one dice host (core/dice): every roll at this table (the battle through
+## CombatDice.new(host.dice), chat /r and random tables later) is committed, rolled and logged by it.
+var dice: DiceHost = DiceHost.new()
 
 var _client_of: Dictionary[int, String] = {}  # peer -> client id, once they've said hello
 var _peer_of: Dictionary[String, int] = {}    # client id -> peer
@@ -45,12 +50,15 @@ var _bucket: Dictionary[int, Vector2] = {}    # peer -> (tokens, ticks at last r
 var _flood: Dictionary[int, int] = {}
 var _said_bye: Dictionary[int, bool] = {}
 var _last_ping := 0
+var _syncing := false
 
 
 func _init(authoritative: StateStore, t: Transport, table_lobby: TableLobby = null) -> void:
 	store = authoritative
 	transport = t
 	lobby = table_lobby if table_lobby != null else TableLobby.new()
+	TablePermissions.use_lobby(lobby)  # who may move a hero's token: seat holder, stand-in or DM (held weakly)
+	turns.dice = dice  # Phase 3: declarations and the battle share one committed roll sequence
 	transport.peer_connected.connect(_on_peer_connected)
 	transport.peer_disconnected.connect(_on_peer_disconnected)
 	transport.message_received.connect(_on_message)
@@ -61,6 +69,9 @@ func _init(authoritative: StateStore, t: Transport, table_lobby: TableLobby = nu
 	lobby.removed.connect(_on_removed)
 	lobby.changed.connect(_sync_turn_mode)
 	turns.changed.connect(_broadcast_turns)
+	turns.modifiers_for = _hero_modifiers  # a method Callable: no reference cycle (see TurnDesk.modifiers_for)
+	lobby.start_over_requested.connect(link_heroes.bind(true))
+	store.events_applied.connect(_on_character_events)
 	turns.notice.connect(_on_turn_notice)
 	_sync_turn_mode()
 	# Phase 3 spoiler firewall: every module with project() is found through the registry.
@@ -98,6 +109,8 @@ func tick() -> void:
 		for peer in _client_of:
 			pings[_client_of[peer]] = maxi(transport.ping(peer), 0)
 		lobby.update_pings(pings)
+	if assets != null:
+		assets.tick()  # Phase 3 asset transfer
 
 
 ## Versions that can play together: the same major and minor number (patches may differ).
@@ -110,6 +123,7 @@ static func compatible(a: String, b: String) -> bool:
 ## Tells everyone the DM is closing the table, so nobody's Lantern tries to reconnect. Call before closing
 ## the transport.
 func close_table(message: String = "The DM closed the table. Thanks for playing!") -> void:
+	TablePermissions.use_lobby(null)  # the table's rules go back to token owners
 	for peer in _client_of:
 		if _client_of[peer] != TableLobby.DM_CLIENT:
 			transport.send(peer, Envelope.encode(&"kicked", {"message": message, "closed": true}))
@@ -155,6 +169,9 @@ func _on_message(peer: int, text: String) -> void:
 			_on_turn(peer, who, body)
 		&"sync":
 			transport.send(peer, Envelope.encode(&"snapshot", {"snapshot": _snapshot_for(client_id)}))  # Phase 3 spoiler firewall
+		&"asset":
+			if assets != null:
+				assets.on_message(peer, client_id, body)  # Phase 3 asset transfer
 
 
 func _on_hello(peer: int, body: Dictionary) -> void:
@@ -213,6 +230,11 @@ func _on_command(peer: int, who: Dictionary, body: Dictionary) -> void:
 	if role == CommandContext.SPECTATOR and not _spectators_may(cmd.type):
 		_refuse(peer, cmd.id, cmd.type, Result.fail(&"spectator", "Spectators can watch but can't change anything. Ask the DM for a seat."))
 		return
+	if lobby.phase == TableLobby.PHASE_PREP and role != CommandContext.DM and not _allowed_during_prep(cmd.type):
+		# The DM is building the next scene: players wait (the map is hidden), but can still talk and sort
+		# their own sheet and inventory. Refused here on the host, not just hidden in the UI.
+		_refuse(peer, cmd.id, cmd.type, Result.fail(&"setting_scene", "The DM is setting the scene. Hang tight!"))
+		return
 	cmd.actor = String(who["actor"])  # whatever the message claimed
 	var ctx := CommandContext.new(cmd.actor, role, int(clock.call()))
 	var done := store.dispatch(cmd, ctx)
@@ -242,11 +264,27 @@ func _on_turn(peer: int, who: Dictionary, body: Dictionary) -> void:
 			if who["role"] == TableLobby.ROLE_SPECTATOR:
 				r = Result.fail(&"spectator", "Spectators watch; they don't take turns. Ask the DM for a seat.")
 			else:
-				r = turns.submit(actor, String(who["name"]), args)
+				var hero := str(args.get("hero", ""))
+				if not hero.is_empty() and not lobby.can_control(actor, hero):
+					r = Result.fail(&"not_yours", "You can't act for that hero right now. The DM can make you their stand-in.")
+				else:
+					var shown := String(who["name"])
+					if not hero.is_empty():
+						var hname := lobby.hero_name(hero)
+						shown = hname if String(who["seat"]) == hero else "%s (played by %s)" % [hname, who["name"]]
+					r = turns.submit(actor, shown, args)
 		"withdraw":
 			r = turns.withdraw(actor, str(args.get("id", "")))
-		"approve", "change", "revise", "decline", "done":
+		"approve", "change", "revise", "decline", "done", "roll", "contested", "hold", "ride", "resolve":
 			r = turns.answer(op, str(args.get("id", "")), args) if dm else Result.fail(&"dm_only", "Only the DM answers declarations.")
+		"roll_now":
+			# The player (or whoever controls the hero right now) rolls what the DM asked for.
+			var d := turns.declaration(str(args.get("id", "")))
+			var hero := str(d.get("hero", ""))
+			if d.is_empty() or not (String(d["actor"]) == actor or (not hero.is_empty() and lobby.can_control(actor, hero))):
+				r = Result.fail(&"not_yours", "That roll isn't yours to make.")
+			else:
+				r = turns.player_roll(str(args.get("id", "")), str(args.get("seed", "")).left(64))
 		"spotlight":
 			if dm:
 				turns.set_spotlight(str(args.get("actor", "")), bool(args.get("combat", false)))
@@ -257,6 +295,17 @@ func _on_turn(peer: int, who: Dictionary, body: Dictionary) -> void:
 			r = Result.fail(&"unknown", "Lantern doesn't know how to \"%s\" a turn." % op)
 	if not r.ok:
 		_refuse(peer, "", StringName("turn." + op), r)
+
+
+## The roller's bonuses for a check, from their hero's character (core/character's derived numbers).
+func _hero_modifiers(decl: Dictionary, label: String) -> Array:
+	var hero := str(decl.get("hero", ""))
+	if hero.is_empty():
+		for p in lobby.people():
+			if String(p["actor"]) == str(decl.get("actor", "")):
+				hero = String(p["seat"])
+	var chr := str(LobbyHeroes.linked(store.state).get(hero, ""))
+	return LobbyHeroes.check_modifiers(store.state, chr, label) if not chr.is_empty() else []
 
 
 func _sync_turn_mode() -> void:
@@ -308,7 +357,55 @@ func _version_message(their_app: String) -> String:
 
 # ------------------------------------------------------------------------------------------------ lobby out
 
+## Gives every seat its character in the game state (LobbyHeroes): the one linked already, or a new one
+## from the party's starter file; `fresh` resets linked ones ("Start over"). Runs as the DM.
+func link_heroes(fresh: bool = false) -> void:
+	var ctx := CommandContext.new(DM_ACTOR, CommandContext.DM, int(clock.call()))
+	for cmd in LobbyHeroes.setup_commands(store.state, _seat_ids(), fresh):
+		var r := store.dispatch(cmd, ctx)
+		if not r.ok and r.code != &"no_change":
+			problem.emit(r.message)
+	_broadcast_lobby()
+
+
+func _seat_ids() -> PackedStringArray:
+	var out := PackedStringArray()
+	for s: Variant in lobby.setup.get("seats", []):
+		out.append(String((s as Dictionary).get("id", "")))
+	return out
+
+
+## Who sits in a seat owns its character (character.claim, as the DM), so sheet rights follow the lobby;
+## then the lobby's public cards are refreshed from the characters.
+func _sync_heroes() -> void:
+	var seats := _seat_ids()
+	var cards := LobbyHeroes.cards(store.state, seats)
+	var ctx := CommandContext.new(DM_ACTOR, CommandContext.DM, int(clock.call()))
+	var view := lobby.view_for(TableLobby.DM_CLIENT)
+	for s: Variant in view.get("seats", []):
+		var hero := String((s as Dictionary)["id"])
+		if not cards.has(hero):
+			continue
+		var want := String((s as Dictionary).get("taken_by", ""))
+		if want != String((cards[hero] as Dictionary).get("owner", "")):
+			var cmd := LobbyHeroes.claim_command(store.state, hero, want)
+			if cmd != null:
+				store.dispatch(cmd, ctx)
+	lobby.hero_cards = LobbyHeroes.cards(store.state, seats)
+
+
+func _on_character_events(applied: Array[GameEvent]) -> void:
+	for e in applied:
+		if String(e.type).begins_with("character."):
+			lobby.hero_cards = LobbyHeroes.cards(store.state, _seat_ids())
+			return
+
+
 func _broadcast_lobby() -> void:
+	if not _syncing:
+		_syncing = true
+		_sync_heroes()
+		_syncing = false
 	for peer in _client_of:
 		var id := _client_of[peer]
 		var p := lobby.person(id)
@@ -430,5 +527,13 @@ func _snapshot_for(client_id: String) -> Dictionary:
 
 
 ## Spectators watch, but may still talk out of character (and show they're typing).
+## What players may still do while the DM sets the scene (TableLobby.PHASE_PREP): talk, show they're typing
+## or away, and manage their own sheet's inventory, coins and notes. Lobby and seat requests and the X-card
+## aren't commands, so they're never stopped here.
+static func _allowed_during_prep(command_type: StringName) -> bool:
+	return _spectators_may(command_type) or command_type == PresenceModule.SET_STATUS or command_type in [
+		CharacterModule.ITEM_ADD, CharacterModule.ITEM_REMOVE, CharacterModule.ITEM_UPDATE, CharacterModule.COINS, CharacterModule.EDIT]
+
+
 static func _spectators_may(command_type: StringName) -> bool:
 	return ChatModule.ALWAYS_ALLOWED.has(command_type) or command_type == PresenceModule.TYPING

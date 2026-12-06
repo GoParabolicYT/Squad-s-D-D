@@ -26,6 +26,7 @@ func setup(l: SheetLink, character_id: String) -> void:
 
 func _ready() -> void:
 	theme_type_variation = &"HudTray"
+	add_theme_stylebox_override("panel", ThemeFactory.box(Color(UiTokens.SURFACE, 0.97), UiTokens.BORDER_STRONG, UiTokens.RADIUS_M, 1, UiTokens.SPACE_3, UiTokens.SPACE_3))
 	custom_minimum_size.x = 380
 	_body = SheetKit.vbox(UiTokens.SPACE_2)
 	add_child(_body)
@@ -108,6 +109,8 @@ func refresh() -> void:
 		chips.add_child(SheetKit.chip(String(c.get("id", "")).capitalize() + ((" %d" % int(c["level"])) if c.has("level") else ""), UiTokens.WARNING))
 	if bool(CharacterData.read(rec, "sheet/inspiration", false)):
 		chips.add_child(SheetKit.chip("★ Inspired", UiTokens.GOLD_BRIGHT))
+	if link.pilot_of(rec) == "dm":
+		chips.add_child(SheetKit.chip("Piloted by the DM", UiTokens.ACCENT, "Their player is away: the DM plays this hero until they're back."))
 	if cur <= 0 and CharacterData.total_level(rec["sheet"]) > 0:
 		var ds: Dictionary = CharacterData.read(rec, "sheet/death_saves", {})
 		chips.add_child(SheetKit.chip("Death saves ✓%d ✗%d" % [int(ds.get("successes", 0)), int(ds.get("failures", 0))], UiTokens.DANGER))

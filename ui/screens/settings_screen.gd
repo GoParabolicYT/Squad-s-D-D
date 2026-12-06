@@ -179,6 +179,9 @@ func _about() -> ScrollContainer:
 			Bus.toast("Every setting is back to its default.", Bus.SUCCESS)))
 	reset_all.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	list.add_child(reset_all)
+	# The licences ask for these credits (SRD 5.1 and the dice packs are CC-BY-4.0).
+	list.add_child(OrnateDivider.new())
+	list.add_child(CreditsView.new())
 	return scroll
 
 

@@ -15,8 +15,8 @@ signal notice(to: String, text: String, kind: StringName)
 signal admitted(client_id: String)
 ## Someone was removed (kick, ban, refused at the door): HostSession tells them and hangs up.
 signal removed(client_id: String, message: String)
-## A hero sheet changed (the DM's adjustment or a player's own edit): NetService saves it with the table.
-signal hero_changed(hero_id: String)
+## The DM chose "Start over": HostSession resets every seated hero's character (core/character).
+signal start_over_requested
 
 const ROLE_DM := &"dm"
 const ROLE_CO_DM := &"co_dm"
@@ -55,8 +55,9 @@ var code_text := ""
 var reach: Dictionary = {}
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system() * 1000.0)
 
-## Every hero's sheet (HeroSheet), keyed by hero id = seat id. Kept on the DM's PC with the table.
-var heroes: Dictionary[String, Dictionary] = {}
+## Public cards of the heroes (LobbyHeroes.cards: name, summary, level, character id), keyed by hero id =
+## seat id. Set by HostSession from the characters in the game state; the lobby never holds a sheet.
+var hero_cards: Dictionary = {}
 ## Who plays a hero tonight while its own player is away: seat id -> an actor, "dm", or absent (the
 ## table's "seats/absent" rule applies). Set by the DM ("set_stand_in").
 var stand_ins: Dictionary[String, String] = {}
@@ -138,6 +139,13 @@ func disconnected(client_id: String, deliberately: bool = false) -> void:
 		p["hand"] = false
 		if client_id != DM_CLIENT:
 			notice.emit("dm", ("%s left. Their seat is kept." if deliberately else "%s lost their connection. Their seat is kept until they're back.") % p["name"], INFO)
+			var seat_id := String(p["seat"])
+			if not seat_id.is_empty() and phase != PHASE_LOBBY:
+				var who_now := effective_stand_in(seat_id)
+				if who_now == "dm":
+					notice.emit("dm", "You're playing %s until %s is back." % [_seat_label(_seat_by_id(seat_id)), p["name"]], INFO)
+				elif not who_now.is_empty():
+					notice.emit("all", "%s is playing %s until %s is back." % [_by_actor(who_now).get("name", "Someone"), _seat_label(_seat_by_id(seat_id)), p["name"]], INFO)
 	changed.emit()
 
 
@@ -197,15 +205,7 @@ func handle(client_id: String, op: String, args: Dictionary) -> Result:
 				me["wants"] = wanted
 				notice.emit("dm", "%s would like to play %s." % [me["name"], _seat_label(_seat_by_id(wanted))], INFO)
 		"edit_hero":
-			var hero_id := String(me["seat"])
-			if hero_id.is_empty() or not heroes.has(hero_id):
-				return Result.fail(&"no_hero", "Pick your hero first.")
-			var allowed := String(setup.get("play/player_sheets", "inventory"))
-			if allowed == "none":
-				return Result.fail(&"dm_keeps", "At this table the DM keeps the sheets. Ask the DM to change it.")
-			var raw: Variant = args.get("sheet", {})
-			heroes[hero_id] = HeroSheet.player_edit(heroes[hero_id], raw as Dictionary if raw is Dictionary else {}, allowed)
-			hero_changed.emit(hero_id)
+			return Result.fail(&"use_sheet", "Change your character on its sheet: Open my sheet.")
 		"step_away":
 			me["status"] = AWAY if bool(args.get("away", true)) else HERE
 			me["ready"] = false
@@ -232,7 +232,6 @@ func _dm_op(me: Dictionary, op: String, args: Dictionary) -> Result:
 			setup[key] = r.value
 			if key == "seats":
 				_drop_missing_seats()
-				ensure_heroes()
 		"replace_setup":
 			var raw: Variant = args.get("setup", {})
 			var problems := PackedStringArray()
@@ -345,18 +344,9 @@ func _dm_op(me: Dictionary, op: String, args: Dictionary) -> Result:
 			break_until_ms = 0
 			notice.emit("all", "Break's over: back to the table.", INFO)
 		"set_hero":
-			var hid := str(args.get("id", ""))
-			if not heroes.has(hid):
-				return Result.fail(&"no_hero", "There's no hero called %s at this table." % hid)
-			var raw_sheet: Variant = args.get("sheet", {})
-			heroes[hid] = HeroSheet.clean(raw_sheet as Dictionary if raw_sheet is Dictionary else {}, hid)
-			hero_changed.emit(hid)
-			var holder := _seat_holder(hid)
-			if not holder.is_empty():
-				var p := _by_actor(holder)
-				notice.emit(str(p["client_id"]), "The DM updated %s's sheet." % heroes[hid]["name"], INFO)
+			return Result.fail(&"use_sheet", "Catch a hero up on their character sheet (Edit sheet).")
 		"reset_heroes":
-			reset_heroes()
+			start_over_requested.emit()
 			notice.emit("players", "The DM started the heroes over with fresh sheets.", INFO)
 		"set_scene":
 			phase = PHASE_PREP
@@ -408,6 +398,7 @@ func view_for(client_id: String) -> Dictionary:
 		var seat := (s as Dictionary).duplicate()
 		seat["taken_by"] = _seat_holder(String(seat["id"]))
 		seat["stand_in"] = stand_ins.get(String(seat["id"]), "")
+		seat["controller"] = effective_stand_in(String(seat["id"]))
 		seats.append(seat)
 	var v := {
 		"phase": String(phase),
@@ -417,8 +408,8 @@ func view_for(client_id: String) -> Dictionary:
 		"setup": setup.duplicate(true) if dm else TableSetup.player_view(setup),
 		"people": people,
 		"seats": seats,
-		"you": public(me) if not me.is_empty() else {},
-		"heroes": _heroes_for(me, dm),
+		"you": (public(me).merged({"controls": heroes_controlled_by(String(me["actor"]))})) if not me.is_empty() else {},
+		"heroes": hero_cards.duplicate(true),
 	}
 	if dm:
 		v["waiting"] = waiting
@@ -428,33 +419,55 @@ func view_for(client_id: String) -> Dictionary:
 	return v
 
 
-## Makes sure every seat has a hero sheet (a new seat gets a fresh one at the table's starting level).
-func ensure_heroes() -> void:
+## Who stands in for a hero right now: the DM's explicit choice (an actor or "dm"); otherwise, when its
+## player is away or the seat is empty during play, "dm" if the table's rule is that the DM plays absent
+## heroes; otherwise "" (nobody: its own player, or the hero waits in the background).
+func effective_stand_in(hero_id: String) -> String:
+	if stand_ins.has(hero_id):
+		return stand_ins[hero_id]
+	var holder := _by_actor(_seat_holder(hero_id))
+	var missing: bool = holder.is_empty() or holder["status"] == AWAY
+	if missing and phase != PHASE_LOBBY and String(setup.get("seats/absent", "background")) == "dm_pilots":
+		return "dm"
+	return ""
+
+
+## Everyone who may act for a hero right now (actor ids): its player while here, its stand-in, and always
+## the DM and co-DMs (who can take over any hero: someone is AFK, can't make it, or needs a hand).
+## The table, sheets and turns all ask this one function, so the rule is the same everywhere.
+func controllers_of(hero_id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var holder := _by_actor(_seat_holder(hero_id))
+	if not holder.is_empty() and holder["status"] == HERE:
+		out.append(String(holder["actor"]))
+	var stand := effective_stand_in(hero_id)
+	if not stand.is_empty() and stand != "dm" and not out.has(stand):
+		out.append(stand)
+	for id in _order:
+		var p := _people[id]
+		if is_dm_role(p["role"]) and not out.has(String(p["actor"])):
+			out.append(String(p["actor"]))
+	return out
+
+
+## A hero's name: from their sheet, else the seat's character name.
+func hero_name(hero_id: String) -> String:
+	if hero_cards.has(hero_id) and not str((hero_cards[hero_id] as Dictionary).get("name", "")).is_empty():
+		return str((hero_cards[hero_id] as Dictionary)["name"])
+	return _seat_label(_seat_by_id(hero_id)) if not _seat_by_id(hero_id).is_empty() else hero_id
+
+
+func can_control(actor: String, hero_id: String) -> bool:
+	return not _seat_by_id(hero_id).is_empty() and controllers_of(hero_id).has(actor)
+
+
+## The heroes `actor` may act for: their own, any they stand in for, and every hero for the DM.
+func heroes_controlled_by(actor: String) -> PackedStringArray:
+	var out := PackedStringArray()
 	for s: Variant in setup.get("seats", []):
-		var id := String((s as Dictionary).get("id", ""))
-		if not id.is_empty() and not heroes.has(id):
-			var sheet := HeroSheet.starting(id, int(setup.get("rules/starting_level", 1)))
-			if HeroSheet.roster_entry(id).is_empty():
-				sheet["name"] = String((s as Dictionary).get("character", id))
-			heroes[id] = sheet
-
-
-## "Start over": every hero gets a fresh sheet.
-func reset_heroes() -> void:
-	heroes.clear()
-	ensure_heroes()
-	for id in heroes:
-		hero_changed.emit(id)
-
-
-func _heroes_for(me: Dictionary, dm: bool) -> Dictionary:
-	if dm:
-		return heroes.duplicate(true)
-	var out := {}
-	var mine := String(me.get("seat", "")) if not me.is_empty() else ""
-	var party_hp := String(setup.get("play/party_hp", "exact"))
-	for id in heroes:
-		out[id] = heroes[id].duplicate(true) if id == mine else HeroSheet.public_view(heroes[id], party_hp)
+		var hid := String((s as Dictionary)["id"])
+		if can_control(actor, hid):
+			out.append(hid)
 	return out
 
 

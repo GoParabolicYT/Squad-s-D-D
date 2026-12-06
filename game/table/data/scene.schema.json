@@ -27,6 +27,7 @@
     "ambient": {"enum": ["bright", "dim", "dark"]},
     "environment": {"type": "string", "description": "An id from game/table/data/environment_presets.json."},
     "image": {"type": "string", "description": "The battle-map picture: res://, user://, an absolute path, or a path relative to the scene file. Files outside res:// and user:// are copied into user://maps/ when loaded."},
+    "image_hash": {"type": "string", "pattern": "^([0-9a-f]{64})?$", "description": "The sha256 of the picture's bytes, lower-case hex: how the picture is shared between PCs (players receive it by hash from the DM's PC). Optional; worked out from the picture when the scene is loaded."},
     "image_size": {"$ref": "#/$defs/point"}
    }
   },

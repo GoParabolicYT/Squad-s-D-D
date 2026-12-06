@@ -14,9 +14,15 @@ scripts. All distances are metres (x east, z south), map positions are reference
 Related files outside this folder:
 
 - `world/iknoxia.json`: the public map data (regions, places, scale, sea areas).
+- `world/reference/`: the original map art. Read only by `tools/world/build_world.py`; git-ignored and never
+  loaded by the game (its `.gdignore` keeps Godot from importing or exporting it, and a world test checks that
+  no runtime script names it).
+- Large world binaries go through Git LFS (`world/**/*.jpg`, `*.png`, `*.bin`); keep new ones in those formats.
 - `world/terrain/iknoxia_*.bin`: baked grids made by `tools/world/build_world.py` (height, detail noise tile,
   ground masks, shape, accents, region ids, tint). Rebuild with `python tools/world/build_world.py all`, or
   just `detail` after editing `region_styles.json`, or `terrain` after editing flattening in `sites.json`.
 - `campaign/iknoxia_props.json` (DM prop sites, DM view only) and `campaign/iknoxia_secrets.json` (hidden
   places and story routes, read by `world/scripts/world_secrets.gd`: everything in the DM view, only revealed
-  entries otherwise). Both git-ignored; nothing from them is logged.
+  entries otherwise). Both git-ignored; nothing from them is logged. Exported builds carry no campaign/
+  folder, so both are looked for in the user data folder first (`AppPaths.root()` + `campaign/...`), then in
+  the project (`WorldSecrets.path()`).

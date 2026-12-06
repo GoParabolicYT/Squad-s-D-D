@@ -5,7 +5,7 @@ extends RefCounted
 ## Drakonian great wall (a line, built cell by cell) and DM-only prop sites from campaign/iknoxia_props.json.
 
 const MESH_KINDS := ["box", "cyl", "hex", "cone", "spire", "pyr", "prism", "sphere", "dome", "plane", "tent", "ring", "arch", "hull", "sail", "flagq", "ribbon", "crystal", "crystal_single", "boulder", "broadleaf", "pine"]
-const CAMPAIGN_PROPS := "res://campaign/iknoxia_props.json"
+const CAMPAIGN_PROPS := "campaign/iknoxia_props.json"  ## found like WorldSecrets.path(): user data, then the project
 const CHUNK_INSTANCES := 2500  ## batches bigger than this are split into tiles
 const CHUNK_TILE_M := 256.0
 const FX_PER_JOB := 4  ## effects applied per main-thread job (particles and lights are the slow part)
@@ -657,9 +657,10 @@ static func build_lines_in_cell(data: WorldData, x0: float, z0: float, size: flo
 ## from the file except to build it; if it doesn't exist, nothing happens.
 static func load_campaign_props(data: WorldData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not FileAccess.file_exists(CAMPAIGN_PROPS):
+	var file := WorldSecrets.campaign_path(CAMPAIGN_PROPS)
+	if file.is_empty():
 		return out
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMPAIGN_PROPS))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 	if not parsed is Dictionary:
 		return out
 	var i := 0
@@ -824,10 +825,16 @@ static func _add_flags(root: Node3D, flags: Array) -> void:
 		root.add_child(mmi)
 
 
-## Loads the particle shaders up front (WorldContent.setup), so the first fire doesn't stall a frame.
+## Loads the particle shaders up front (WorldContent.setup), so the first fire doesn't stall a frame: the
+## draw materials, and one of each effect so its process material's shader is built (the cached process
+## materials keep those shaders alive for the run).
 static func warm_particles() -> void:
 	for kind: String in ["fire", "embers", "smoke"]:
 		_particle_mat(kind)
+	var probes: Array[GPUParticles3D] = [_flames(Vector3.ZERO, 1.0), _embers(Vector3.ZERO, 1.0), _smoke(Vector3.ZERO, 1.0, Color(0.16, 0.15, 0.15), 0.5)]
+	for p: GPUParticles3D in probes:
+		p.process_material.get_rid()
+		p.free()
 
 
 static func _particle_mat(kind: String) -> Material:

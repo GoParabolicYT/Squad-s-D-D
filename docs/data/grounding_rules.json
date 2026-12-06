@@ -1,0 +1,71 @@
+{
+  "about": "THE GROUNDING RULE. Every chat working on Lantern follows this file. Nothing solid in the game may hang in the air: every object needs visible support unless the project owner or the DM has explicitly said it floats (magic, a spell, a flying creature). Written 2026-12-06 at the owner's request after torches in the main menu were found hovering a few inches off the ground. Read with docs/data/project.json (rules_for_contributors) and docs/qa/audit_rules.json (the QA watcher audits this every hour).",
+  "version": 1,
+  "owner_request": "No object may unnaturally float off the ground. Everything needs support unless the owner or the DM says otherwise (magic or similar).",
+  "rule": "Every solid object must touch, or be visibly held by, a support. A gap between an object and what should hold it is a bug, however small: a few inches is already visible in a close-up or when the camera sits at table height.",
+  "applies_to": [
+    "every 3D scene, in every stream: menu scenes, the lobby stage and showcase, tabletop maps and props, world and overland scenery, battle and monster models, summons and templates, VFX that have a solid part, tools and demo scenes",
+    "characters, monsters, tokens and miniatures (feet on the ground, or the token base on the board)",
+    "props: torches, braziers, barrels, crates, furniture, pillars, statues, trees, rocks, signs, banners, doors, chests, loot",
+    "anything placed from data (JSON maps, props.json, sample dungeons, world site files) as well as anything placed from code"
+  ],
+  "valid_supports": [
+    "the ground, floor, terrain, table or board surface",
+    "another supported object (a cup on a table, a sack on a crate, a shield leaning on a wall)",
+    "a wall, ceiling, ledge or post it is fixed to (a wall torch touches the wall; a hanging lamp touches its chain, rope or bracket)",
+    "a visible hanger: chain, rope, bracket, hook, pole or stand that itself is supported",
+    "water, if the object floats on it (boats, planks, lilies) and sits at the waterline",
+    "a creature or character holding or wearing it (weapons in hands, cloaks on shoulders)"
+  ],
+  "not_solid_so_exempt": [
+    "lights, particles, sparks, embers, smoke, mist and fog volumes, god rays, decals, glow sprites and flame cards (the FLAME may sit above its torch; the torch may not float)",
+    "UI, labels, name plates, rings and markers drawn over the world, cameras and gizmos"
+  ],
+  "tolerances": {
+    "max_gap_m": 0.02,
+    "gap_note": "Distance from the lowest point of the object to the surface under it. More than this is FLOATING. Measured in world metres at the object's final scale.",
+    "max_sink_m": 0.05,
+    "sink_note": "Objects may sink slightly into the ground (feet, bases). Deeper than max_sink_m, or more than a third of the object's height, is CLIPPING and also a bug.",
+    "feet": "Characters and monsters: the lowest foot bone or sole touches the ground within max_gap_m in idle, and in every stance shown on a stage or lobby.",
+    "tokens": "A token's base sits on the board surface; the figure stands on the base."
+  },
+  "allowed_exceptions": {
+    "how_to_declare": "An object may float only when the owner or the DM asked for it and the reason is written down where the object is defined: in a scene, node.set_meta(\"floats\", \"<reason>\"); in JSON data, a field \"floats\": \"<reason>\"; in a script constant, a named list FLOATING_OK with a reason per entry. Say so to the orchestrator so docs/qa can list it.",
+    "reasons_accepted": [
+      "magic: a levitating item, a floating crystal or rune, a spell effect with a solid part, an enchanted object the DM places on purpose",
+      "flying_creature: a creature that flies or hovers. It should show a contact shadow or a height marker so players can read its height",
+      "ghost_or_spirit: an incorporeal figure the story calls for",
+      "owner_instruction: the project owner told a chat to do it, with the date"
+    ],
+    "never_acceptable": [
+      "I did not measure the height",
+      "it looks fine from the default camera",
+      "the pivot was in the wrong place and I tuned the number by eye",
+      "the model was scaled after I placed it"
+    ]
+  },
+  "how_to_place_things_correctly": [
+    "Never place by a hand-tuned y number. Place by the object's lowest point: y = surface_y - aabb.position.y (after scale and rotation), or put the pivot at the base and set y = surface_y.",
+    "Ask the surface for its height (terrain height function, map floor, board top, raycast down) instead of assuming 0.",
+    "Resizing, rotating or swapping a model changes where its base is: re-ground it every time. After changing a scale, re-run the check.",
+    "Terrain, hills and steps: ground every object at its own footprint, not at the scene origin, and for wide objects use the highest point under the footprint or give them a base that reaches the lowest point.",
+    "Wall-mounted things (torches, banners, signs): put the mount point exactly on the wall surface. A bracket or stand must reach the wall; do not leave a gap behind it.",
+    "Hanging things: model the chain or rope up to a support, or make the support clearly visible.",
+    "Check your work from the side at table height, not only from above or the default camera."
+  ],
+  "how_it_is_checked": {
+    "automatic": "tools/qa/floating_audit.tscn scans a scene's solid meshes with downward and sideways rays and lists every object with no support within max_gap_m, skipping objects that declare a floats reason. The QA watcher runs it on the menu scene, the showcase, the table demo and the world scenes at every hourly audit (docs/qa/audit_rules.json, health part). Run it yourself on the scenes you changed: bash tools/dev/mirror_test.sh <name> --with=assets,world --scene=res://tools/qa/floating_audit.tscn  (or see tools/qa/README.md).",
+    "visual": "A side-on screenshot at ground level of anything new, looking for daylight under objects.",
+    "reporting": "Findings go in docs/qa/<date>_<time>_health.md as a finding with the scene, the object's node path, the measured gap and the owner. The owner stream fixes it and marks it fixed in the same file; the watcher re-checks next hour."
+  },
+  "what_to_do_when_you_add_or_move_a_3d_object": [
+    "1. Ground it by its measured lowest point (see how_to_place_things_correctly).",
+    "2. Run the floating audit on the scene (or look at it from the side).",
+    "3. If it must float, declare the reason (allowed_exceptions) and tell the orchestrator.",
+    "4. Never silence the audit by adding a floats reason without an owner or DM instruction."
+  ],
+  "known_findings": [
+    {"id": "QA-026", "date": "2026-12-06", "what": "Main menu torches float a few inches above the ground (reported by the owner).", "scene": "ui/theme/menu_scene_3d.gd", "owner": "ui_shell", "status": "open"}
+  ],
+  "responsibility": "All chats follow this rule. The QA watcher audits it every hour and reports violations to the owning stream; the orchestrator links this file from docs/data/project.json."
+}

@@ -17,7 +17,7 @@ func before_each() -> void:
 		{"id": "s1", "character": "Avander", "player": "Sam", "color": "#b86bff"},
 		{"id": "s2", "character": "Brisky", "player": "", "color": "#73eb6b"},
 	]).value
-	lobby.ensure_heroes()
+	lobby.hero_cards = LobbyHeroes.cards_from_seats(lobby.setup["seats"])  # heroes live in core/character now
 	lobby.add_dm("Dee")
 	lobby.admit("c_sam00000001", "Sam", "", "")   # takes s1 by name
 	lobby.admit("c_kim00000001", "Kim", "", "")

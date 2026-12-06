@@ -59,7 +59,7 @@ var _setup_modal: Modal = null
 func _init() -> void:
 	super()
 	# The main menu's night scene, dimmed, so the lobby is the same world as the menu.
-	add_child(MenuBackdrop.new())
+	add_child(MenuBackdrop.new(MenuBackdrop.Mode.STILL))  # held still: the hero stage is the lobby's live 3D
 	var shade := ColorRect.new()
 	shade.color = Color(UiTokens.NIGHT, 0.62)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -249,6 +249,7 @@ func _heroes_card() -> VBoxContainer:
 	hero_select.sheet_requested.connect(open_sheet)
 	hero_select.setup_requested.connect(open_setup)
 	hero_select.start_over_requested.connect(_start_over)
+	hero_select.builder_requested.connect(rebuild_hero)
 	c.add_child(hero_select)
 	stage = hero_select.stage
 	return c
@@ -275,45 +276,60 @@ func open_my_sheet() -> void:
 	open_sheet(mine, false)
 
 
-func open_sheet(id: String, as_dm: bool) -> void:
-	var heroes: Dictionary = view.get("heroes", {})
-	if not heroes.has(id) or not (heroes[id] as Dictionary).has("abilities"):
+## Opens a hero's character sheet on the sheet screen, over the lobby: Back returns here. The sheet
+## itself decides what may be changed (the DM everything; a player what the table allows).
+func open_sheet(id: String, _as_dm: bool = false) -> void:
+	var chr := _character_of(id)
+	if chr.is_empty():
+		Bus.toast("%s has no sheet yet: it's made when the table is hosted." % _hero_name(id), Bus.INFO)
 		return
-	var allowed := String((view.get("setup", {}) as Dictionary).get("play/player_sheets", "inventory"))
-	var can: Array = ["*"] if as_dm else (HeroSheet.PLAYER_KEYS.get(allowed, []) as Array)
-	var m := Modal.new()
-	var h := heroes[id] as Dictionary
-	m.set_title("%s's sheet" % h.get("name", id))
-	var story: Dictionary = view.get("setup", {})
-	if as_dm:
-		m.set_message("Catch %s up to where the story is (%s), or keep the fresh sheet. Changes reach their player at once and are saved with your table." % [h.get("name", id), "day %d" % int(story.get("story/day", 1))])
-	elif can.is_empty():
-		m.set_message("The DM keeps the sheets at this table.")
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1100, 560)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var sheet_view := HeroSheetView.new(h, can)
-	sheet_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(sheet_view)
-	m.body.add_child(scroll)
-	if not can.is_empty():
-		var save := m.add_button("Save", true, &"PrimaryButton", true)
-		m.add_button("Cancel", false)
-		save.pressed.connect(func() -> void:
-			if as_dm:
-				_ask("set_hero", {"id": id, "sheet": sheet_view.sheet()})
-			else:
-				_ask("edit_hero", {"sheet": sheet_view.sheet()}))
-	else:
-		m.add_button("Close", true, &"PrimaryButton", true)
-	m.open()
+	Bus.go(&"sheet", {"id": chr, "back_label": "Lobby"})
+
+
+## The DM remakes one hero from the start in the character builder (nothing changes until it's saved).
+func rebuild_hero(id: String) -> void:
+	var chr := _character_of(id)
+	if chr.is_empty():
+		Bus.toast("%s has no sheet yet: it's made when the table is hosted." % _hero_name(id), Bus.INFO)
+		return
+	Bus.go(&"builder", {"id": chr, "back_label": "Lobby"})
+
+
+## The character linked to hero (seat) `id`, from the lobby's hero cards; "" when there's none yet.
+func _character_of(id: String) -> String:
+	var heroes: Dictionary = view.get("heroes", {})
+	return String((heroes.get(id, {}) as Dictionary).get("character_id", ""))
+
+
+func _hero_name(id: String) -> String:
+	var heroes: Dictionary = view.get("heroes", {})
+	return String((heroes.get(id, {}) as Dictionary).get("name", id))
+
+
+## The first hero at the table (in seat order) that has a character, for "Start everyone over".
+func _first_hero() -> String:
+	for s: Variant in view.get("seats", []):
+		var id := String((s as Dictionary).get("id", ""))
+		if not _character_of(id).is_empty():
+			return id
+	return ""
 
 
 func _start_over() -> void:
-	var d := Confirm.ask("Start everyone over?", "Every hero gets a fresh sheet at the table's starting level. Players are told. Your current sheets are replaced, so only do this if you're really starting again.", "Start over", true, "Keep the sheets")
+	var d := Confirm.ask("Start everyone over?", "Every hero goes back to their starting sheet, and the character builder opens on the first so you can remake them. Players are told. The current sheets go to the archive, so only do this if you're really starting again.", "Start over", true, "Keep the sheets")
 	d.confirmed.connect(func() -> void:
 		_ask("set_setup", {"key": "story/start", "value": "fresh"})
-		_ask("reset_heroes"))
+		if Net.seat == null:
+			return
+		var r := Net.seat.lobby_request("reset_heroes", {})
+		if not r.ok:
+			Bus.toast(r.message, Bus.WARNING)
+			return
+		# Every hero is back at their starting sheet: open the builder on the first one. Next frame, so the
+		# builder reads the characters as reset.
+		var first := _first_hero()
+		if not first.is_empty():
+			rebuild_hero.call_deferred(first))
 
 
 func _invite_card() -> VBoxContainer:
@@ -331,8 +347,9 @@ func _invite_card() -> VBoxContainer:
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	var copy := button("Copy code", &"PrimaryButton", copy_code)
 	copy.name = "CopyCode"
+	copy.tooltip_text = "Copies just the join code. Friends paste it on Lantern's Join a game screen."
 	row.add_child(copy)
-	row.add_child(button("Copy invite", &"", copy_invite))
+	row.add_child(_tip(button("Copy invite", &"", copy_invite), "Copies a message ready to send: how to install Lantern, and the join code."))
 	var fresh := button("New code", &"FlatButton", _new_code)
 	fresh.tooltip_text = "Makes a new code. The old one stops working for newcomers; people already here stay."
 	row.add_child(fresh)
@@ -344,6 +361,7 @@ func _invite_card() -> VBoxContainer:
 	reach_detail = label("", &"Caption", true)
 	c.add_child(reach_detail)
 	var help := button("Connection help", &"FlatButton", show_connection_help)
+	help.tooltip_text = "What to do if friends can't reach this PC: Windows' network prompt, your router, and what to try next."
 	help.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	c.add_child(help)
 	return c
@@ -357,8 +375,8 @@ func _people_card() -> VBoxContainer:
 	if is_dm:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", UiTokens.SPACE_2)
-		row.add_child(button("Add a test player", &"FlatButton", _add_test_player))
-		row.add_child(button("Lower all hands", &"FlatButton", func() -> void: _ask("lower_hands")))
+		row.add_child(_tip(button("Add a test player", &"FlatButton", _add_test_player), "Adds a pretend player on this PC, to try the lobby and the table on your own."))
+		row.add_child(_tip(button("Lower all hands", &"FlatButton", func() -> void: _ask("lower_hands")), "Puts down every raised hand, once you've answered them."))
 		c.add_child(row)
 	return c
 
@@ -370,10 +388,11 @@ func _start_card() -> VBoxContainer:
 	start_button = button("Start the session", &"PrimaryButton", start_session)
 	start_button.name = "Start"
 	start_button.custom_minimum_size.y = 56
+	start_button.tooltip_text = "Takes everyone to the table. If some players aren't ready yet, you're asked first."
 	c.add_child(start_button)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	row.add_child(button("Ready check", &"", func() -> void: _ask("ready_check")))
+	row.add_child(_tip(button("Ready check", &"", func() -> void: _ask("ready_check")), "Asks every player to press Ready. Their ready marks clear until they do."))
 	var edit := button("Edit setup", &"", func() -> void: open_setup())
 	edit.name = "EditSetup"
 	edit.tooltip_text = "Rules, seats, safety and everything else. Changes reach everyone at once."
@@ -390,9 +409,10 @@ func _start_card() -> VBoxContainer:
 	announce_field.placeholder_text = "Say something to everyone…"
 	announce_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	announce_field.max_length = 200
+	announce_field.tooltip_text = "A message every player sees at once, e.g. \"Five minutes, grab a drink!\" Press Enter to send it."
 	announce_field.text_submitted.connect(func(_t: String) -> void: _announce())
 	arow.add_child(announce_field)
-	arow.add_child(button("Send", &"", _announce))
+	arow.add_child(_tip(button("Send", &"", _announce), "Sends the message to everyone at the table."))
 	c.add_child(arow)
 	return c
 
@@ -431,6 +451,7 @@ func _door_card() -> VBoxContainer:
 	seats_spin.min_value = 1
 	seats_spin.max_value = TableSetup.MAX_SEATS
 	seats_spin.step = 1
+	seats_spin.tooltip_text = "How many players can sit at the table. You don't count."
 	seats_spin.value_changed.connect(func(v: float) -> void: _ask("set_setup", {"key": "table/max_players", "value": int(v)}))
 	srow.add_child(seats_spin)
 	door_card.add_child(srow)
@@ -467,17 +488,21 @@ func _you_card() -> VBoxContainer:
 	c.add_child(label("Your seat", &"Caption"))
 	seat_picker = OptionButton.new()
 	seat_picker.name = "Seat"
+	seat_picker.tooltip_text = "The hero you'd like to play. Where the DM gives out the heroes, picking one asks the DM for them."
 	seat_picker.item_selected.connect(_on_seat_picked)
 	c.add_child(seat_picker)
 	ready_button = button("I'm ready", &"PrimaryButton", func() -> void: _ask("ready", {"ready": not bool(_you().get("ready", false))}))
 	ready_button.name = "Ready"
 	ready_button.custom_minimum_size.y = 56
+	ready_button.tooltip_text = "Tells the DM you're ready to start. Press it again if you're not after all."
 	c.add_child(ready_button)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	hand_button = button("Raise hand", &"", func() -> void: _ask("hand", {"up": not bool(_you().get("hand", false))}))
+	hand_button.tooltip_text = "Gets the DM's attention without interrupting. Press it again to lower your hand."
 	row.add_child(hand_button)
-	row.add_child(button("Step away", &"FlatButton", func() -> void: _ask("step_away", {"away": String(_you().get("status", "here")) != "away"})))
+	row.add_child(_tip(button("Step away", &"FlatButton", func() -> void: _ask("step_away", {"away": String(_you().get("status", "here")) != "away"})),
+		"Marks you as away for a moment. Your seat and your hero stay yours. Press it again when you're back."))
 	c.add_child(row)
 	c.add_child(OrnateDivider.new(false, UiTokens.GOLD_DEEP))
 	x_card_button = button("X-card", &"DangerButton", tap_x_card)
@@ -498,6 +523,9 @@ func _info_card() -> VBoxContainer:
 	session_box = _tab_box("Tonight")
 	rules_box = _tab_box("Rules")
 	safety_box = _tab_box("Safety")
+	var tips := ["What the DM has shared about tonight's session.", "The rules this table plays by.", "The table's safety tools, and what's off limits tonight."]
+	for i in range(info_tabs.get_tab_count()):
+		info_tabs.get_tab_bar().set_tab_tooltip(i, String(tips[i]))
 	return c
 
 
@@ -591,8 +619,8 @@ func _refresh_dm() -> void:
 		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(n)
 		var actor := String(who["actor"])
-		row.add_child(button("Let in", &"PrimaryButton", func() -> void: _ask("let_in", {"who": actor})))
-		row.add_child(button("Turn away", &"FlatButton", func() -> void: _ask("turn_away", {"who": actor})))
+		row.add_child(_tip(button("Let in", &"PrimaryButton", func() -> void: _ask("let_in", {"who": actor})), "Lets %s sit down at the table." % String(who["name"])))
+		row.add_child(_tip(button("Turn away", &"FlatButton", func() -> void: _ask("turn_away", {"who": actor})), "Doesn't let %s in." % String(who["name"])))
 		door_list.add_child(row)
 	if not waiting.is_empty():
 		door_list.add_child(HSeparator.new())
@@ -600,6 +628,7 @@ func _refresh_dm() -> void:
 	ready_label.text = "%d of %d players ready" % [counts.x, counts.y] if counts.y > 0 else "Waiting for players to join"
 	var playing := String(view.get("phase", "lobby")) != "lobby"
 	start_button.text = "Back to the table" if playing else "Start the session"
+	_glow(start_button, not playing and counts.y > 0 and counts.x == counts.y)
 
 
 func _refresh_you() -> void:
@@ -609,6 +638,7 @@ func _refresh_you() -> void:
 	var ready := bool(you.get("ready", false))
 	ready_button.text = "✓  Ready (press to undo)" if ready else "I'm ready"
 	ready_button.theme_type_variation = &"" if ready else &"PrimaryButton"
+	_glow(ready_button, not ready and String(you.get("role", "player")) == "player")
 	hand_button.text = "Lower hand" if bool(you.get("hand", false)) else "Raise hand"
 	seat_picker.clear()
 	seat_picker.add_item("No seat (just me)")
@@ -684,7 +714,7 @@ func _refresh_people() -> void:
 func _person_menu(who: Dictionary) -> MenuButton:
 	var mb := MenuButton.new()
 	mb.text = "⋯"
-	mb.tooltip_text = "Hero, role, remove"
+	mb.tooltip_text = "Give them a hero, change their role (player, co-DM or spectator), or remove them from the table."
 	mb.flat = false
 	var pop := mb.get_popup()
 	var actor := String(who["actor"])
@@ -858,6 +888,8 @@ func open_setup(section: String = "") -> void:
 		form.value_changed.connect(func(key: String, value: Variant) -> void: _ask("set_setup", {"key": key, "value": value}))
 		scroll.add_child(form)
 		tabs.add_child(scroll)
+	for i in range(tabs.get_tab_count()):
+		tabs.get_tab_bar().set_tab_tooltip(i, String(HostSetupScreen.TAB_TIPS.get(tabs.get_tab_title(i), "")))
 	var open_at := TableSetup.sections().find(section)
 	if open_at >= 0:
 		tabs.current_tab = open_at
@@ -912,6 +944,21 @@ func _on_seat_picked(i: int) -> void:
 	else:
 		# Takes the hero where players pick; asks the DM for it where the DM casts.
 		_ask("request_seat", {"seat": seat})
+
+
+## Sets `c`'s tooltip and hands it back, for controls made inline.
+static func _tip(c: Control, text: String) -> Control:
+	c.tooltip_text = text
+	return c
+
+
+## A slow breath on the button that's the obvious next step. Restarted only when it changes, so the
+## lobby's frequent refreshes don't make it stutter.
+func _glow(b: Button, on: bool) -> void:
+	if not b.is_inside_tree() or bool(b.get_meta(&"_glowing", false)) == on:
+		return
+	b.set_meta(&"_glowing", on)
+	UiMotion.breathe(b, on)
 
 
 func _ask(op: String, args: Dictionary = {}) -> void:

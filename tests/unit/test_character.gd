@@ -378,3 +378,71 @@ func test_players_never_receive_private_fields() -> void:
 		assert_false(shown.contains("secretly the heir") or shown.contains("PRIVATE_A"), "event %d leaks nothing" % e.seq)
 	# and nothing private is written into the shared audit trail
 	assert_false(JsonUtil.stringify(CharacterData.read(s.record(a), "meta/audit", [])).contains("PRIVATE_A"))
+
+
+# ------------------------------------------------------------------------------------------------ who may act
+# Players drop in and out: with the host's lobby hooked in, a character linked to a seat obeys
+# TableLobby.can_control (its player while here, a stand-in, always the DM), not just ownership.
+
+var _lobby: TableLobby
+
+
+func after_each() -> void:
+	CharacterModule.reset_control()
+	_lobby = null
+
+
+func _table_with_sam() -> Dictionary:
+	_lobby = TableLobby.new()
+	_lobby.secret = PackedByteArray([1, 2, 3, 4])
+	_lobby.setup = TableSetup.preset(TableSetup.PRESET_OUR_CAMPAIGN)
+	_lobby.setup["seats"] = TableSetup.validate_seats([{"id": "s1", "character": "Avander", "player": "Sam"}, {"id": "s2", "character": "Brisky", "player": "Lee"}]).value
+	_lobby.add_dm("Dee")
+	assert_ok(_lobby.admit("c_sam00000001", "Sam", _lobby.secret.hex_encode(), ""))
+	assert_ok(_lobby.admit("c_kim00000001", "Kim", _lobby.secret.hex_encode(), ""))
+	var sam := String(_lobby.person("c_sam00000001")["actor"])
+	var kim := String(_lobby.person("c_kim00000001")["actor"])
+	CharacterModule.control = CharacterModule.lobby_control(_lobby)
+	var id := _make(fighter(), sam)
+	assert_ok(s.send(CharacterModule.CLAIM, {"id": id, "seat": "s1"}), "the DM links the character to Sam's seat")
+	assert_eq(CharacterModule.hero_seat(s.record(id)), "s1")
+	return {"id": id, "sam": sam, "kim": kim}
+
+
+func test_the_dm_pilots_a_dropped_players_hero_and_hands_it_back() -> void:
+	var t := _table_with_sam()
+	var id := String(t["id"])
+	var sam := String(t["sam"])
+	assert_ok(s.send_as(sam, CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": id, "amount": 1}), "Sam plays his hero")
+	_lobby.setup["seats/absent"] = "dm_pilots"
+	_lobby.handle(TableLobby.DM_CLIENT, "start", {})
+	_lobby.disconnected("c_sam00000001")
+	assert_eq(_lobby.effective_stand_in("s1"), "dm")
+	var r := s.send_as(sam, CommandContext.PLAYER, CharacterModule.HP_HEAL, {"id": id, "amount": 1})
+	assert_err(r, &"not_controlling", "Sam's late message is refused while the DM pilots")
+	assert_ok(s.send(CharacterModule.HP_DAMAGE, {"id": id, "amount": 3}), "the DM acts as the hero")
+	assert_ok(s.send(CharacterModule.DM_EDIT, {"id": id, "changes": {"sheet/xp": 900}, "reason": "catch up"}), "and can still catch up")
+	var back := _lobby.admit("c_sam00000001", "Sam", _lobby.secret.hex_encode(), String(_lobby.person("c_sam00000001")["resume"]))
+	assert_ok(back, "Sam rejoins")
+	assert_eq(_lobby.effective_stand_in("s1"), "")
+	assert_ok(s.send_as(sam, CommandContext.PLAYER, CharacterModule.HP_HEAL, {"id": id, "amount": 1}), "and has his hero back")
+
+
+func test_a_stand_in_plays_but_owner_only_things_stay_put() -> void:
+	var t := _table_with_sam()
+	var id := String(t["id"])
+	var kim := String(t["kim"])
+	assert_err(s.send_as(kim, CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": id, "amount": 1}), &"not_controlling", "Kim can't act for Sam's hero")
+	_lobby.handle(TableLobby.DM_CLIENT, "set_stand_in", {"seat": "s1", "who": kim})
+	assert_ok(s.send_as(kim, CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": id, "amount": 1}), "until the DM makes her the stand-in")
+	assert_err(s.send_as(kim, CommandContext.PLAYER, CharacterModule.EDIT, {"id": id, "changes": {"meta/notes/private": "peek"}}), &"not_yours", "Sam's private notes stay his")
+	assert_err(s.send_as(kim, CommandContext.PLAYER, CharacterModule.DM_EDIT, {"id": id, "changes": {"sheet/xp": 1}, "reason": "x"}), &"dm_only", "DM catch-up stays DM-only")
+	_lobby.handle(TableLobby.DM_CLIENT, "set_stand_in", {"seat": "s1", "who": ""})
+	assert_err(s.send_as(kim, CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": id, "amount": 1}), &"not_controlling", "and loses it again")
+
+
+func test_without_a_seat_ownership_decides() -> void:
+	_table_with_sam()
+	var other := _make(fighter(), "p_ann")
+	assert_ok(s.send_as("p_ann", CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": other, "amount": 1}), "no seat: the owner")
+	assert_err(s.send_as("p_bob", CommandContext.PLAYER, CharacterModule.HP_DAMAGE, {"id": other, "amount": 1}), &"not_yours")

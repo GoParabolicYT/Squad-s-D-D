@@ -270,6 +270,36 @@ static func save_bonus(state: Dictionary, c: Dictionary, ability: String, d: Dic
 	return out
 
 
+## A skill check bonus (athletics, acrobatics...): a PC's from the sheet, a monster's from its stat block's
+## skills, else its ability modifier.
+const SKILL_ABILITY := {"athletics": "str", "acrobatics": "dex", "stealth": "dex", "perception": "wis"}
+
+
+static func skill_bonus(state: Dictionary, c: Dictionary, skill: String, d: Dictionary = {}) -> Breakdown:
+	var ab := String(SKILL_ABILITY.get(skill, "str"))
+	if home(state, c) == HOME_CHARACTER:
+		var dd := d if not d.is_empty() else derived(state, c)
+		var b: Variant = (dd.get("skills", {}) as Dictionary).get(skill)
+		if b is Breakdown:
+			return b
+	var out := Breakdown.new(skill.capitalize())
+	var sk: Dictionary = (c.get("stat", {}) as Dictionary).get("skills", {})
+	if sk.has(skill):
+		out.add("stat block", int(sk[skill]))
+	else:
+		out.add(ab.capitalize(), ability_mod(state, c, ab))
+	return out
+
+
+## The creature's size (tiny..gargantuan): the stat block's, the token's, else medium.
+static func size_of(state: Dictionary, c: Dictionary) -> String:
+	var st: Dictionary = c.get("stat", {})
+	if not String(st.get("size", "")).is_empty():
+		return String(st["size"]).to_lower()
+	var tok := token_of(state, c)
+	return String(tok.get("size", "medium")).to_lower()
+
+
 static func initiative_bonus(state: Dictionary, c: Dictionary, d: Dictionary = {}) -> int:
 	if home(state, c) == HOME_CHARACTER:
 		var dd := d if not d.is_empty() else derived(state, c)

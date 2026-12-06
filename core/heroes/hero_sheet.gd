@@ -1,5 +1,8 @@
 class_name HeroSheet
 extends RefCounted
+## DEPRECATED (2026-12-06): the one character model is core/character (heroes stream). The lobby uses
+## core/heroes/lobby_heroes.gd and opens the sheet screen (&"sheet" with the character id). This file stays only
+## until ui/screens/lobby_screen.gd stops using it; then delete it.
 ## A hero's save file: the 5e character sheet a player gets when they pick their hero in the lobby. The DM's
 ## PC keeps the real one (with the table); the player's PC keeps a copy (AppPaths.characters_dir()).
 ##

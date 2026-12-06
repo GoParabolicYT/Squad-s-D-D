@@ -108,6 +108,11 @@ func _row(r: Dictionary) -> Control:
 	var todo := CharacterData.todo(r)
 	if not todo.is_empty():
 		top.add_child(SheetKit.chip("%d to fill in" % todo.size(), UiTokens.GOLD))
+	var pilot := link.pilot_of(r)
+	if pilot == "dm":
+		top.add_child(SheetKit.chip("Piloted by the DM", UiTokens.ACCENT, "Their player is away: the DM plays this hero until they're back."))
+	elif not pilot.is_empty():
+		top.add_child(SheetKit.chip("Stand-in: %s" % pilot, UiTokens.PLAYER))
 	var pending: Array = CharacterData.read(r, "meta/pending", [])
 	if not pending.is_empty():
 		top.add_child(SheetKit.chip("%d waiting for you" % pending.size() if link.is_dm() else "%d waiting for the DM" % pending.size(), UiTokens.WARNING))

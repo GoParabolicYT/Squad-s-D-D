@@ -41,9 +41,9 @@ func on_enter() -> void:
 	view.builder_requested.connect(func(cid: String) -> void: Bus.go(&"builder", {"link": link, "id": cid}))
 	view.level_up_requested.connect(_level_up)
 	view.rest_requested.connect(_rest)
-	if params.has("tab"):
-		view.current_tab = String(params["tab"])
 	margin.add_child(view)
+	if params.has("tab"):
+		view.show_tab(String(params["tab"]))
 
 
 func _level_up(cid: String) -> void:

@@ -17,7 +17,7 @@ static func to_scene(map: Dictionary, include_party: bool = false) -> Dictionary
 	var scene := {"format": FORMAT, "version": VERSION, "name": String(map.get("name", "Scene")),
 		"map": {"cols": map.get("cols", 20), "rows": map.get("rows", 20), "grid": map.get("grid", TableGrid.default_grid()),
 			"ambient": map.get("ambient", "bright"), "environment": map.get("environment", ""),
-			"image": String(map.get("image", "")), "image_size": map.get("image_size", [])},
+			"image": String(map.get("image", "")), "image_hash": String(map.get("image_hash", "")), "image_size": map.get("image_size", [])},
 		"walls": _values(map, "walls"), "lights": _values(map, "lights"), "terrain": _values(map, "terrain"),
 		"props": _values(map, PropModule.COLL), "tokens": []}
 	var toks: Array = []
@@ -60,11 +60,17 @@ static func validate(scene: Variant) -> Result:
 
 
 ## The commands that build `scene` as map `map_id` (fresh ids are made for everything but walls, so doors
-## keep their ids). `image` replaces the scene's own image path when given.
+## keep their ids). `image` replaces the scene's own image path when given. The map gets the picture's
+## sha256 as "image_hash", which is how players' PCs receive it.
 static func commands(scene: Dictionary, map_id: String, image: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var m: Dictionary = scene.get("map", {})
-	var create := {"id": map_id, "name": String(scene.get("name", "Scene")), "image": image if not image.is_empty() else String(m.get("image", "")),
+	var img := image if not image.is_empty() else String(m.get("image", ""))
+	# players get the picture by its hash; the file at hand wins over a hash saved in the scene
+	var img_hash := TableAssets.hash_file(img) if not img.begins_with("res://") else ""
+	if img_hash.is_empty() and TableModule.is_sha256(String(m.get("image_hash", ""))):
+		img_hash = String(m["image_hash"])
+	var create := {"id": map_id, "name": String(scene.get("name", "Scene")), "image": img, "image_hash": img_hash,
 		"grid": m.get("grid", TableGrid.default_grid()), "cols": m.get("cols", 20), "rows": m.get("rows", 20),
 		"ambient": m.get("ambient", "bright"), "environment": m.get("environment", ""), "activate": true}
 	if m.get("image_size") is Array and (m["image_size"] as Array).size() == 2:

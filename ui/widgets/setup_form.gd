@@ -86,12 +86,27 @@ func _add_row(f: Dictionary) -> void:
 	row.add_child(text_col)
 	var c := _make_control(f)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.tooltip_text = String(f["help"])
+	c.tooltip_text = _explain(f)
+	title.tooltip_text = c.tooltip_text
+	title.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_child(c)
 	add_child(row)
 	_controls[key] = c
 	_rows[key] = row
 	_show_value(key, values.get(key, f["default"]))
+
+
+## Hover text for a setting: its help, who sees it, and (for choices) every option spelled out.
+static func _explain(f: Dictionary) -> String:
+	var lines := PackedStringArray()
+	lines.append(String(f["help"]) if not String(f["help"]).is_empty() else String(f["label"]) + ".")
+	if String(f["type"]) == "choice":
+		var opts := PackedStringArray()
+		for o: Array in f.get("options", []):
+			opts.append("• " + String(o[1]))
+		lines.append("Choices:\n" + "\n".join(opts))
+	lines.append("Players see this choice." if bool(f["players"]) else "Only you see this.")
+	return "\n".join(lines)
 
 
 func _make_control(f: Dictionary) -> Control:
@@ -275,4 +290,4 @@ func _refresh_active() -> void:
 		_rows[key].modulate.a = 1.0 if on else 0.45
 		var c: Control = _controls.get(key)
 		if c != null:
-			c.tooltip_text = String(TableSetup.field(key).get("help", "")) if on else "Turn on \"%s\" first." % String(TableSetup.field(String(TableSetup.field(key).get("when", ""))).get("label", ""))
+			c.tooltip_text = _explain(TableSetup.field(key)) if on else "Turn on \"%s\" first." % String(TableSetup.field(String(TableSetup.field(key).get("when", ""))).get("label", ""))

@@ -10,6 +10,9 @@ const MAX_STROLL_M := 140.0
 
 static var _figure: ArrayMesh
 static var _bird: ArrayMesh
+## Shared materials, kept alive for the whole run: a StandardMaterial3D's shader is freed with the last
+## material using it, so making these per site recompiled a shader (~15 ms) every time a site loaded.
+static var _mats: Dictionary[String, StandardMaterial3D] = {}
 
 var streamer: WorldStreamer
 var site_root: Node3D
@@ -70,10 +73,31 @@ static func _append_coloured(st: SurfaceTool, m: PrimitiveMesh, xf: Transform3D,
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	for i in idx:
+	for i: int in idx:
 		st.set_color(c)
 		st.set_normal((xf.basis * normals[i]).normalized())
 		st.add_vertex(xf * verts[i])
+
+
+## Creates the shared materials up front (WorldContent.setup), so no site load compiles a shader
+## (get_rid() makes a StandardMaterial3D build its shader now instead of when it is first assigned).
+static func warm() -> void:
+	_material("bird", Color(0.12, 0.11, 0.13), 1.0, true).get_rid()
+	_material("wood", Color(0.36, 0.24, 0.13), 0.85, false).get_rid()
+	_material("canvas", Color(0.88, 0.84, 0.74), 0.9, true).get_rid()
+
+
+static func _material(kind: String, c: Color, roughness: float, two_sided: bool) -> StandardMaterial3D:
+	var key := "%s_%s" % [kind, c.to_html(false)]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = roughness
+	if two_sided:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats[key] = m
+	return m
 
 
 static func bird_mesh() -> ArrayMesh:
@@ -100,7 +124,7 @@ func setup(s: WorldStreamer, root: Node3D, life: Dictionary, lights: Array, spin
 	var n := int(life.get("villagers", 0))
 	if n > 0 and doors.size() >= 2:
 		var tunics: Array = life.get("tunics", [Color(0.4, 0.3, 0.2)])
-		for i in n:
+		for i: int in n:
 			var from: Vector3 = doors[rng.randi() % doors.size()]
 			var c: Color = tunics[rng.randi() % tunics.size()]
 			# everyone starts idling at a door; routes (height samples) are worked out a few per frame
@@ -123,7 +147,7 @@ func setup(s: WorldStreamer, root: Node3D, life: Dictionary, lights: Array, spin
 		var r := float(life.get("radius", 200.0))
 		var g := streamer.data.height_at(float(site_root.get_meta("wx")), float(site_root.get_meta("wz")))
 		bird_centre = Vector3(0, g, 0)
-		for i in nb:
+		for i: int in nb:
 			bird_state.append([rng.randf_range(30.0, maxf(60.0, r * 0.4)), rng.randf_range(35.0, 90.0), rng.randf_range(0.12, 0.25) * (1.0 if rng.randf() < 0.7 else -1.0), rng.randf() * TAU])
 		var bm := MultiMesh.new()
 		bm.transform_format = MultiMesh.TRANSFORM_3D
@@ -132,10 +156,7 @@ func setup(s: WorldStreamer, root: Node3D, life: Dictionary, lights: Array, spin
 		birds = MultiMeshInstance3D.new()
 		birds.name = "Birds"
 		birds.multimesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.12, 0.11, 0.13)
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		birds.material_override = mat
+		birds.material_override = _material("bird", Color(0.12, 0.11, 0.13), 1.0, true)
 		birds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		birds.visibility_range_end = 900.0
 		add_child(birds)
@@ -151,14 +172,9 @@ func _make_spinner(d: Dictionary) -> void:
 		var size := float(d.get("size", 10.0))
 		var hub := Node3D.new()
 		pivot.add_child(hub)
-		var wood := StandardMaterial3D.new()
-		wood.albedo_color = Color(0.36, 0.24, 0.13)
-		wood.roughness = 0.85
-		var canvas := StandardMaterial3D.new()
-		canvas.albedo_color = d.get("color", Color(0.88, 0.84, 0.74))
-		canvas.roughness = 0.9
-		canvas.cull_mode = BaseMaterial3D.CULL_DISABLED
-		for i in 4:
+		var wood := _material("wood", Color(0.36, 0.24, 0.13), 0.85, false)
+		var canvas := _material("canvas", d.get("color", Color(0.88, 0.84, 0.74)) as Color, 0.9, true)
+		for i: int in 4:
 			var arm := Node3D.new()
 			arm.rotation.z = TAU * i / 4.0
 			hub.add_child(arm)
@@ -200,7 +216,7 @@ func _new_target(w: Array) -> void:
 	var data := streamer.data
 	var wx := float(site_root.get_meta("wx"))
 	var wz := float(site_root.get_meta("wz"))
-	for i in n:
+	for i: int in n:
 		var t := float(i) / (n - 1)
 		samples.append(data.height_at(wx + lerpf(from.x, to.x, t), wz + lerpf(from.z, to.z, t)))
 	w[5] = samples
@@ -219,7 +235,7 @@ func _process(delta: float) -> void:
 		_walk(delta)
 	if birds:
 		var mm := birds.multimesh
-		for i in bird_state.size():
+		for i: int in bird_state.size():
 			var b: Array = bird_state[i]
 			var a := float(b[3]) + _t * float(b[2])
 			var r := float(b[0])
@@ -235,7 +251,7 @@ func _walk(delta: float) -> void:
 	if streamer.camera:
 		cam_local = streamer.camera.global_position - site_root.global_position
 	var routed := 0
-	for i in walkers.size():
+	for i: int in walkers.size():
 		var w: Array = walkers[i]
 		var from: Vector3 = w[0]
 		var to: Vector3 = w[1]

@@ -94,6 +94,8 @@ func _set_shine(on: bool) -> void:
 
 # ------------------------------------------------------------------------------------------------ drawing
 
+## Fonts come from the theme (get_theme_font), never UiTokens.*_font(): those make a new font each call,
+## which is freed when _draw returns, before the frame is drawn, and the text shows as solid blocks.
 func _draw() -> void:
 	# Not laid out yet (HeroSelect sizes the cards a frame later): nothing sensible to draw.
 	if size.x < 80.0 or size.y < BELOW + 60.0:
@@ -153,7 +155,7 @@ func _crest(pr: Rect2, dim: bool) -> void:
 	var ring := pr.size.x * 0.36
 	Ornaments.rune_circle(self, center, ring, Color(tint.lightened(0.2), 0.35 if not dim else 0.2))
 	Ornaments.d20(self, center, ring * 0.58, Color(tint.lightened(0.35), 0.5 if not dim else 0.3), 1.6, Color(base, 0.6))
-	var font := UiTokens.display_font()
+	var font := get_theme_font(&"font", &"Display")
 	var letter := hero_name.left(1).to_upper() if not hero_name.is_empty() else "?"
 	var fs := maxi(12, int(ring * 0.95))
 	var w := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -170,14 +172,14 @@ func _plate(pr: Rect2) -> void:
 	draw_rect(plate, UiTokens.PARCHMENT)
 	draw_rect(plate, UiTokens.GOLD_DEEP, false, 1.5)
 	draw_rect(plate.grow(-3.0), Color(UiTokens.GOLD_DEEP, 0.5), false, 1.0)
-	var title_font := UiTokens.heading_font()
+	var title_font := get_theme_font(&"font", &"H3")
 	var title_size := _fit(title_font, hero_name, plate.size.x - 16.0, UiTokens.SIZE_H3, 14)
 	var tw := title_font.get_string_size(hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x
 	draw_string(title_font, Vector2(plate.get_center().x - tw * 0.5, plate.position.y + 8.0 + title_font.get_ascent(title_size)),
 		hero_name, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, UiTokens.INK)
 	var mid_y := plate.position.y + 14.0 + title_font.get_height(title_size)
 	draw_line(Vector2(plate.position.x + 22.0, mid_y), Vector2(plate.end.x - 22.0, mid_y), Color(UiTokens.GOLD_DEEP, 0.7), 1.0, true)
-	var body := UiTokens.body_font()
+	var body := get_theme_font(&"font", &"Label")
 	var sub_size := _fit(body, subtitle, plate.size.x - 14.0, UiTokens.SIZE_SMALL, 11)
 	var sw := body.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_size).x
 	draw_string(body, Vector2(plate.get_center().x - sw * 0.5, mid_y + 5.0 + body.get_ascent(sub_size)),
@@ -187,7 +189,7 @@ func _plate(pr: Rect2) -> void:
 ## Under the plate: a dot in the player's colour and who plays the hero.
 func _strip(_pr: Rect2) -> void:
 	var y := size.y - 14.0
-	var body := UiTokens.body_font()
+	var body := get_theme_font(&"font", &"Label")
 	var color := UiTokens.TEXT_MUTED
 	match state:
 		State.YOURS:
@@ -213,7 +215,7 @@ func _strip(_pr: Rect2) -> void:
 
 ## A gold ribbon across the top of the portrait.
 func _ribbon(words: String, pr: Rect2) -> void:
-	var font := UiTokens.banner_font()
+	var font := get_theme_font(&"font", &"Banner")
 	var fs := UiTokens.SIZE_CAPTION
 	var w := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
 	var box := Rect2(pr.get_center().x - w * 0.5, pr.position.y + 12.0, w, fs + 12.0)
@@ -234,7 +236,7 @@ func _ribbon(words: String, pr: Rect2) -> void:
 ## Small round marks in the portrait's top-right corner: ready, a raised hand, a request.
 func _marks(pr: Rect2) -> void:
 	var x := pr.end.x - 16.0
-	var body := UiTokens.body_font()
+	var body := get_theme_font(&"font", &"Label")
 	for m in marks:
 		var glyph := ""
 		var color := UiTokens.TEXT

@@ -1,0 +1,656 @@
+class_name DiceBoard
+extends Node3D
+## What the dice tray looks like (Phase 6.3 / 10): the felt lining, the varnished wooden rim with brass caps and an
+## inlaid brass line, the old table around it, a few props, and the candles and lantern behind it whose lights
+## melt into bokeh. Purely visual: DiceTray owns the colliders (floor top at y = 0, inner wall faces at
+## x = ±width/2 and z = ±depth/2, walls `wall_height` tall). Nothing visible is ever inside that box except the
+## felt at y = 0, so dice can't look like they clip into anything.
+##
+## The rim is one swept mesh: a moulded profile (rounded inner and outer top edges, a plinth at the foot) carried
+## around the tray with mitred corners, with UVs along the grain (no stretching, no seams on the curves).
+## Tunables per quality tier: game/dice/data/dice_board.json.
+
+const SURFACE_SHADER := preload("res://game/dice/shaders/tray_surface.gdshader")
+const WOOD_SHADER := preload("res://game/dice/shaders/board_wood.gdshader")
+const TABLE_SHADER := preload("res://game/dice/shaders/board_table.gdshader")
+const PARCHMENT_SHADER := preload("res://game/dice/shaders/board_parchment.gdshader")
+const FLAME_SHADER := preload("res://game/dice/shaders/board_flame.gdshader")
+const WAX_SHADER := preload("res://game/dice/shaders/board_wax.gdshader")
+const CONFIG_PATH := "res://game/dice/data/dice_board.json"
+const SURFACES: Array[String] = ["felt", "velvet", "leather", "wood"]
+const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
+const MAX_LANDINGS := 8
+const TABLE_Y := -0.62
+## Render layer (bit value) of everything the board draws. The table, props and room are on it alone, so the stage's
+## rim light (meant for dice edges) skips them: no glare streaks across the table.
+const SCENERY_LAYER := 2
+
+var floor_material: ShaderMaterial
+var wood_material: ShaderMaterial
+var table_material: ShaderMaterial
+var brass_material: StandardMaterial3D
+var quality := "high"
+var config: Dictionary = {}
+var width := 7.2
+var depth := 4.6
+var wall_height := 0.62
+var wall_thickness := 0.34
+var candle_lights: Array[OmniLight3D] = []   # every flame's light (props and background)
+var background_lights: Array[OmniLight3D] = []
+var props: Node3D
+var still := false   # no flicker and no flame motion (reference renders); reduced motion does the same
+var background: Node3D
+
+var _landings: Array[Dictionary] = []   # {"at": Vector2, "strength": float, "age": float}
+var _flicker_t := 0.0
+var _base_energy: Dictionary = {}       # light -> its unflickered energy
+var _flames: Array[ShaderMaterial] = []
+var _flames_moving := true
+
+
+func _ready() -> void:
+	set_process(false)
+
+
+## Builds every visual part for a tray of this size.
+func build(tray_width: float, tray_depth: float, tray_wall_height: float, tray_wall_thickness: float) -> void:
+	width = tray_width
+	depth = tray_depth
+	wall_height = tray_wall_height
+	wall_thickness = tray_wall_thickness
+	config = JsonUtil.read_file(CONFIG_PATH).value_or({})
+	_make_materials()
+	_build_felt()
+	_build_rim()
+	_build_brass()
+	_build_table()
+	props = Node3D.new()
+	props.name = "Props"
+	add_child(props)
+	_build_props()
+	background = Node3D.new()
+	background.name = "Background"
+	add_child(background)
+	_build_background()
+	for part: Node in [get_node("Table"), props, background]:
+		_set_layers(part, SCENERY_LAYER)
+	for part: Node in get_children():
+		if part != props and part != background and part.name != "Table":
+			_set_layers(part, 1 | SCENERY_LAYER)
+	set_quality(quality)
+	set_process(true)
+
+
+## Lining and colour: {"surface": "felt" | "velvet" | "leather" | "wood", "color": "#rrggbb"}.
+func set_tray_style(style: Dictionary) -> void:
+	if floor_material == null:
+		return
+	var text := String(style.get("color", "#1d3b2c"))
+	floor_material.set_shader_parameter("base_color", Color.html(text) if Color.html_is_valid(text) else Color("1d3b2c"))
+	floor_material.set_shader_parameter("surface", maxi(SURFACES.find(String(style.get("surface", "felt"))), 0))
+
+
+## A die hit the felt here (strength 0..1): a soft dent that darkens the nap and fades over about 1.5 s.
+func mark_landing(at: Vector3, strength: float) -> void:
+	if strength <= 0.0:
+		return
+	_landings.append({"at": Vector2(at.x, at.z), "strength": clampf(strength, 0.0, 1.0), "age": 0.0})
+	while _landings.size() > MAX_LANDINGS:
+		_landings.pop_front()
+	_push_landings()
+
+
+## "low" | "medium" | "high" | "ultra": fibre detail, background lights, candle shadows, flicker.
+func set_quality(tier: String) -> void:
+	quality = tier if TIERS.has(tier) else "high"
+	var t := tier_settings()
+	if floor_material != null:
+		floor_material.set_shader_parameter("fibre_detail", float(t.get("fibre_detail", 1.0)))
+	if wood_material != null:
+		wood_material.set_shader_parameter("detail", float(t.get("fibre_detail", 1.0)))
+	if table_material != null:
+		table_material.set_shader_parameter("detail", float(t.get("fibre_detail", 1.0)))
+	var bg_lights := bool(t.get("background_lights", true))
+	for l: OmniLight3D in background_lights:
+		l.visible = bg_lights
+		l.shadow_enabled = false
+	for l: OmniLight3D in candle_lights:
+		if not background_lights.has(l):
+			l.shadow_enabled = bool(t.get("candle_shadows", false))
+	if props != null:
+		props.visible = bool(t.get("props", true))
+
+
+## This tier's settings from dice_board.json.
+func tier_settings() -> Dictionary:
+	var tiers: Dictionary = config.get("tiers", {})
+	return tiers.get(quality, tiers.get("high", {}))
+
+
+func landing_count() -> int:
+	return _landings.size()
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Moves time on by `delta` seconds: landing dents fade, candle flames flicker (not with reduced motion).
+func step(delta: float) -> void:
+	if not _landings.is_empty():
+		var seconds := float((config.get("landing", {}) as Dictionary).get("seconds", 1.5))
+		for l: Dictionary in _landings:
+			l["age"] = float(l["age"]) + delta
+		while not _landings.is_empty() and float(_landings[0]["age"]) > seconds:
+			_landings.pop_front()
+		_push_landings()
+	var moving := bool(tier_settings().get("flicker", true)) and not _reduced_motion() and not still
+	if moving != _flames_moving:
+		_flames_moving = moving
+		for m: ShaderMaterial in _flames:
+			m.set_shader_parameter("motion", 1.0 if moving else 0.0)
+	if moving:
+		_flicker_t += delta
+		var i := 0
+		for l: OmniLight3D in candle_lights:
+			var base: float = _base_energy.get(l, l.light_energy)
+			var n := sin(_flicker_t * 7.3 + i * 1.7) * 0.5 + sin(_flicker_t * 13.1 + i * 3.1) * 0.3 + sin(_flicker_t * 2.3 + i) * 0.2
+			l.light_energy = base * (1.0 + 0.07 * n)
+			i += 1
+
+
+func _push_landings() -> void:
+	if floor_material == null:
+		return
+	var seconds := float((config.get("landing", {}) as Dictionary).get("seconds", 1.5))
+	var radius := float((config.get("landing", {}) as Dictionary).get("radius", 0.28))
+	var arr := PackedVector4Array()
+	arr.resize(MAX_LANDINGS)
+	for i in range(_landings.size()):
+		var l := _landings[i]
+		var life := clampf(1.0 - float(l["age"]) / seconds, 0.0, 1.0)
+		var at: Vector2 = l["at"]
+		var s := float(l["strength"])
+		arr[i] = Vector4(at.x, at.y, s * life * life, radius * (0.8 + 0.5 * s))
+	floor_material.set_shader_parameter("landings", arr)
+
+
+func _reduced_motion() -> bool:
+	var settings := get_node_or_null("/root/Settings")
+	if settings == null or not settings.has_method("get_value"):
+		return false
+	return bool(settings.call("get_value", "access/reduce_motion"))
+
+
+# ------------------------------------------------------------------------------------------------ materials
+
+func _make_materials() -> void:
+	var felt: Dictionary = config.get("felt", {})
+	var rim: Dictionary = config.get("rim", {})
+	floor_material = ShaderMaterial.new()
+	floor_material.shader = SURFACE_SHADER
+	floor_material.set_shader_parameter("base_color", Color(String(felt.get("color", "#1d3b2c"))))
+	floor_material.set_shader_parameter("surface", 0)
+	floor_material.set_shader_parameter("sheen", float(felt.get("sheen", 0.55)))
+	floor_material.set_shader_parameter("wear", float(felt.get("wear", 0.55)))
+	floor_material.set_shader_parameter("dust", float(felt.get("dust", 0.5)))
+	floor_material.set_shader_parameter("tray_half", Vector2(width * 0.5, depth * 0.5))
+	floor_material.set_shader_parameter("landings", PackedVector4Array([Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4(), Vector4()]))
+	wood_material = ShaderMaterial.new()
+	wood_material.shader = WOOD_SHADER
+	wood_material.set_shader_parameter("wood_light", Color(String(rim.get("wood_light", "#7a4524"))))
+	wood_material.set_shader_parameter("wood_dark", Color(String(rim.get("wood_dark", "#341a0c"))))
+	wood_material.set_shader_parameter("brass", Color(String(rim.get("brass", "#c79b55"))))
+	wood_material.set_shader_parameter("rim_top", wall_height)
+	wood_material.set_shader_parameter("rim_width", wall_thickness)
+	wood_material.set_shader_parameter("tray_half", Vector2(width * 0.5, depth * 0.5))
+	var table: Dictionary = config.get("table", {})
+	table_material = ShaderMaterial.new()
+	table_material.shader = TABLE_SHADER
+	table_material.set_shader_parameter("wood_light", Color(String(table.get("wood_light", "#5a3820"))))
+	table_material.set_shader_parameter("wood_dark", Color(String(table.get("wood_dark", "#22130a"))))
+	brass_material = StandardMaterial3D.new()
+	brass_material.albedo_color = Color(String(rim.get("brass", "#c79b55")))
+	brass_material.metallic = 1.0
+	brass_material.roughness = 0.42
+	brass_material.roughness_texture = _noise_texture(0.04, false, 0.72)
+	brass_material.normal_enabled = true
+	brass_material.normal_texture = _noise_texture(0.12, true, 0.0)
+	brass_material.normal_scale = 0.06
+	brass_material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	brass_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	brass_material.uv1_triplanar = true
+	brass_material.uv1_scale = Vector3(3, 3, 3)
+
+
+func _set_layers(node: Node, layers: int) -> void:
+	var g := node as GeometryInstance3D
+	if g != null:
+		g.layers = layers
+	for c: Node in node.get_children():
+		_set_layers(c, layers)
+
+
+## Seamless noise; `floor_value` > 0 squeezes it into floor_value..1 (for gentle roughness variation).
+func _noise_texture(frequency: float, as_normal: bool, floor_value: float) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.frequency = frequency
+	var tex := NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.noise = noise
+	tex.generate_mipmaps = true
+	tex.as_normal_map = as_normal
+	tex.bump_strength = 4.0
+	if floor_value > 0.0:
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(floor_value, floor_value, floor_value))
+		ramp.set_color(1, Color.WHITE)
+		tex.color_ramp = ramp
+	return tex
+
+
+# ------------------------------------------------------------------------------------------------ felt and rim
+
+func _build_felt() -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "Felt"
+	var plane := PlaneMesh.new()
+	# A hand's breadth under the rim on every side, so no gap ever shows where felt meets wood.
+	plane.size = Vector2(width + 0.1, depth + 0.1)
+	mi.mesh = plane
+	mi.material_override = floor_material
+	add_child(mi)
+
+
+## The rim's cross-section, outward (u, from the inner wall face) and up (v): [[Vector2 point, Vector2 normal]].
+## Repeated points with different normals make hard edges; arcs are smooth.
+func rim_profile() -> Array:
+	var rim: Dictionary = config.get("rim", {})
+	var r_in := float(rim.get("inner_radius", 0.05))
+	var r_out := float(rim.get("outer_radius", 0.08))
+	var steps := int(rim.get("arc_steps", 7))
+	var h := wall_height
+	var t := wall_thickness
+	var base := TABLE_Y
+	var out: Array = []
+	out.append([Vector2(0.0, -0.02), Vector2(-1, 0)])
+	out.append([Vector2(0.0, h - r_in), Vector2(-1, 0)])
+	for i in range(1, steps + 1):
+		var a := PI - (PI * 0.5) * float(i) / steps
+		var n := Vector2(cos(a), sin(a))
+		out.append([Vector2(r_in, h - r_in) + n * r_in, n])
+	out.append([Vector2(t - r_out, h), Vector2(0, 1)])
+	for i in range(1, steps + 1):
+		var a := (PI * 0.5) - (PI * 0.5) * float(i) / steps
+		var n := Vector2(cos(a), sin(a))
+		out.append([Vector2(t - r_out, h - r_out) + n * r_out, n])
+	out.append([Vector2(t, base + 0.17), Vector2(1, 0)])
+	# A chamfered plinth at the foot.
+	var slope := Vector2(0.04, 0.045).normalized()
+	out.append([Vector2(t, base + 0.17), slope])
+	out.append([Vector2(t + 0.045, base + 0.13), slope])
+	out.append([Vector2(t + 0.045, base + 0.13), Vector2(1, 0)])
+	out.append([Vector2(t + 0.045, base), Vector2(1, 0)])
+	return out
+
+
+func _build_rim() -> void:
+	var profile := rim_profile()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hw := width * 0.5
+	var hd := depth * 0.5
+	# outward, along, inner-plane offset, inner half-length, grain offset, board seed
+	var sides := [
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), hd, hw, 0.0, 0.12],
+		[Vector3(0, 0, -1), Vector3(-1, 0, 0), hd, hw, 17.0, 0.38],
+		[Vector3(1, 0, 0), Vector3(0, 0, -1), hw, hd, 33.0, 0.63],
+		[Vector3(-1, 0, 0), Vector3(0, 0, 1), hw, hd, 51.0, 0.87],
+	]
+	for side: Array in sides:
+		var o: Vector3 = side[0]
+		var a: Vector3 = side[1]
+		var plane_offset: float = side[2]
+		var half_len: float = side[3]
+		var grain0: float = side[4]
+		var board_seed: float = side[5]
+		for i in range(profile.size() - 1):
+			var p0: Vector2 = profile[i][0]
+			var n0: Vector2 = profile[i][1]
+			var p1: Vector2 = profile[i + 1][0]
+			var n1: Vector2 = profile[i + 1][1]
+			if p0.is_equal_approx(p1):
+				continue
+			var l0 := half_len + p0.x
+			var l1 := half_len + p1.x
+			var A := _rim_point(o, a, plane_offset, p0, -l0)
+			var B := _rim_point(o, a, plane_offset, p0, l0)
+			var C := _rim_point(o, a, plane_offset, p1, l1)
+			var D := _rim_point(o, a, plane_offset, p1, -l1)
+			var na := (o * n0.x + Vector3.UP * n0.y).normalized()
+			var nb := (o * n1.x + Vector3.UP * n1.y).normalized()
+			var verts := [[A, na, -l0 + grain0, p0], [B, na, l0 + grain0, p0], [C, nb, l1 + grain0, p1], [D, nb, -l1 + grain0, p1]]
+			_quad(st, verts, a, board_seed)
+	st.index()
+	var mesh := st.commit()
+	var mi := MeshInstance3D.new()
+	mi.name = "Rim"
+	mi.mesh = mesh
+	mi.material_override = wood_material
+	add_child(mi)
+
+
+func _rim_point(o: Vector3, a: Vector3, plane_offset: float, p: Vector2, along: float) -> Vector3:
+	return o * (plane_offset + p.x) + a * along + Vector3.UP * p.y
+
+
+## Two triangles with the engine's front-face winding (clockwise seen from the normal's side).
+func _quad(st: SurfaceTool, verts: Array, along: Vector3, board_seed: float) -> void:
+	for tri: Array in [[0, 1, 2], [0, 2, 3]]:
+		var v0: Vector3 = verts[tri[0]][0]
+		var v1: Vector3 = verts[tri[1]][0]
+		var v2: Vector3 = verts[tri[2]][0]
+		var n_avg: Vector3 = (verts[tri[0]][1] as Vector3) + (verts[tri[1]][1] as Vector3) + (verts[tri[2]][1] as Vector3)
+		var order: Array = tri
+		if (v1 - v0).cross(v2 - v0).dot(n_avg) > 0.0:
+			order = [tri[0], tri[2], tri[1]]
+		for k: int in order:
+			var v: Array = verts[k]
+			var p: Vector2 = v[3]
+			st.set_normal(v[1])
+			st.set_tangent(Plane(along, 1.0))
+			st.set_color(Color(board_seed, 0, 0))
+			st.set_uv(Vector2(float(v[2]), p.y))
+			st.set_uv2(p)
+			st.add_vertex(v[0])
+
+
+func _build_brass() -> void:
+	var hw := width * 0.5
+	var hd := depth * 0.5
+	var t := wall_thickness
+	var h := wall_height
+	var arm := 0.62
+	var thick := 0.028
+	var r_out := float((config.get("rim", {}) as Dictionary).get("outer_radius", 0.08))
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var corner := Node3D.new()
+			corner.name = "BrassCorner"
+			add_child(corner)
+			# An L-shaped cap on the rim top, covering the mitre (inner edge just outside the collider plane).
+			var x0 := hw + 0.006
+			var z0 := hd + 0.006
+			var w_cap := t - 0.02
+			# One arm along the front/back rim (it also covers the corner square), one along the side rim that
+			# stops where the first begins, so the plates never overlap (no z-fighting).
+			var outer := t - 0.01
+			_brass_box(corner, Vector3(arm, thick, w_cap), Vector3(sx * (hw + outer - arm * 0.5), h + thick * 0.5, sz * (z0 + w_cap * 0.5)))
+			var side_len := arm - (outer - 0.006)
+			_brass_box(corner, Vector3(w_cap, thick, side_len), Vector3(sx * (x0 + w_cap * 0.5), h + thick * 0.5, sz * (z0 - side_len * 0.5)))
+			var mid := w_cap * 0.5
+			_rivet(corner, Vector3(sx * (x0 + mid), h + thick, sz * (z0 + mid)))
+			_rivet(corner, Vector3(sx * (hw + outer - arm + 0.09), h + thick, sz * (z0 + mid)))
+			_rivet(corner, Vector3(sx * (x0 + mid), h + thick, sz * (z0 - side_len + 0.09)))
+			# A brass angle down the outer corner.
+			var y0 := TABLE_Y + 0.19
+			var y1 := h - r_out
+			var len_v := y1 - y0
+			var ox := hw + t
+			var oz := hd + t
+			_brass_box(corner, Vector3(0.012, len_v, 0.15), Vector3(sx * (ox + 0.006), y0 + len_v * 0.5, sz * (oz - 0.075)))
+			_brass_box(corner, Vector3(0.15, len_v, 0.012), Vector3(sx * (ox - 0.075), y0 + len_v * 0.5, sz * (oz + 0.006)))
+			for k in range(3):
+				var y := y0 + 0.08 + k * (len_v - 0.16) * 0.5
+				_rivet(corner, Vector3(sx * (ox + 0.012), y, sz * (oz - 0.08)), Vector3(sx, 0, 0))
+				_rivet(corner, Vector3(sx * (ox - 0.08), y, sz * (oz + 0.012)), Vector3(0, 0, sz))
+
+
+func _brass_box(parent: Node3D, size: Vector3, at: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mi.mesh = box
+	mi.material_override = brass_material
+	mi.position = at
+	parent.add_child(mi)
+
+
+func _rivet(parent: Node3D, at: Vector3, facing: Vector3 = Vector3.UP) -> void:
+	var mi := MeshInstance3D.new()
+	var dome := SphereMesh.new()
+	dome.radius = 0.026
+	dome.height = 0.03
+	dome.radial_segments = 16
+	dome.rings = 8
+	mi.mesh = dome
+	mi.material_override = brass_material
+	mi.position = at
+	if facing != Vector3.UP:
+		mi.basis = Basis(Quaternion(Vector3.UP, facing.normalized()))
+	parent.add_child(mi)
+
+
+# ------------------------------------------------------------------------------------------------ table and props
+
+func _build_table() -> void:
+	var size := float((config.get("table", {}) as Dictionary).get("size", 46.0))
+	var mi := MeshInstance3D.new()
+	mi.name = "Table"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size, size)
+	mi.mesh = plane
+	mi.material_override = table_material
+	mi.position = Vector3(0, TABLE_Y, -size * 0.25)
+	add_child(mi)
+
+
+func _build_props() -> void:
+	var hw := width * 0.5 + wall_thickness
+	var hd := depth * 0.5 + wall_thickness
+	# A character sheet's corner, tucked under the front right of the tray.
+	var sheet := MeshInstance3D.new()
+	sheet.name = "CharacterSheet"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(2.1, 2.8)
+	sheet.mesh = pm
+	var paper := ShaderMaterial.new()
+	paper.shader = PARCHMENT_SHADER
+	paper.set_shader_parameter("sheet_size", Vector2(2.1, 2.8))
+	sheet.material_override = paper
+	sheet.position = Vector3(hw - 0.35, TABLE_Y + 0.004, hd + 0.55)
+	sheet.rotation.y = deg_to_rad(-13.0)
+	props.add_child(sheet)
+	# A stack of coins, and two strays.
+	var coins := Node3D.new()
+	coins.name = "Coins"
+	coins.position = Vector3(-hw - 0.75, TABLE_Y, hd - 0.2)
+	props.add_child(coins)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("d9ac4a")
+	gold.metallic = 1.0
+	gold.roughness = 0.3
+	gold.normal_enabled = true
+	gold.normal_texture = _noise_texture(0.09, true, 0.0)
+	gold.normal_scale = 0.35
+	gold.uv1_triplanar = true
+	gold.uv1_scale = Vector3(6, 6, 6)
+	gold.roughness_texture = brass_material.roughness_texture
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	for i in range(9):
+		_coin(coins, gold, Vector3(rng.randf_range(-0.025, 0.025), 0.02 + i * 0.041, rng.randf_range(-0.025, 0.025)), rng.randf() * TAU, 0.0)
+	_coin(coins, gold, Vector3(0.42, 0.02, 0.28), 0.6, 0.0)
+	_coin(coins, gold, Vector3(0.3, 0.06, -0.38), 1.9, 12.0)
+	# A beeswax candle on a brass dish at the back left.
+	_candle(props, Vector3(-hw - 0.9, TABLE_Y, -hd + 0.35), 0.82, 0.13, 1.6)
+
+
+func _coin(parent: Node3D, mat: Material, at: Vector3, spin: float, tilt_deg: float) -> void:
+	var mi := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.17
+	c.bottom_radius = 0.17
+	c.height = 0.04
+	c.radial_segments = 32
+	mi.mesh = c
+	mi.material_override = mat
+	mi.position = at
+	mi.rotation = Vector3(deg_to_rad(tilt_deg), spin, 0.0)
+	parent.add_child(mi)
+
+
+## A candle: wax, wick, flame billboard and its light (none when `light_energy` is 0). Returns the light.
+func _candle(parent: Node3D, at: Vector3, height: float, radius: float, light_energy: float) -> OmniLight3D:
+	var root := Node3D.new()
+	root.name = "Candle"
+	root.position = at
+	parent.add_child(root)
+	var dish := MeshInstance3D.new()
+	var dm := CylinderMesh.new()
+	dm.top_radius = radius * 2.1
+	dm.bottom_radius = radius * 1.7
+	dm.height = 0.05
+	dish.mesh = dm
+	dish.material_override = brass_material
+	dish.position.y = 0.025
+	root.add_child(dish)
+	var wax := MeshInstance3D.new()
+	var wm := CylinderMesh.new()
+	wm.top_radius = radius * 0.95
+	wm.bottom_radius = radius
+	wm.height = height
+	wm.radial_segments = 24
+	wax.mesh = wm
+	var wax_mat := ShaderMaterial.new()
+	wax_mat.shader = WAX_SHADER
+	wax_mat.set_shader_parameter("height", height)
+	wax_mat.set_shader_parameter("glow", 1.0 if light_energy > 0.0 else 0.6)
+	wax.material_override = wax_mat
+	wax.position.y = 0.05 + height * 0.5
+	root.add_child(wax)
+	var wick := MeshInstance3D.new()
+	var km := CylinderMesh.new()
+	km.top_radius = 0.008
+	km.bottom_radius = 0.01
+	km.height = 0.06
+	wick.mesh = km
+	var wick_mat := StandardMaterial3D.new()
+	wick_mat.albedo_color = Color(0.05, 0.04, 0.03)
+	wick.material_override = wick_mat
+	wick.position.y = 0.05 + height + 0.03
+	root.add_child(wick)
+	var flame := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(radius * 1.1, radius * 2.4)
+	flame.mesh = q
+	var fm := ShaderMaterial.new()
+	fm.shader = FLAME_SHADER
+	fm.set_shader_parameter("flicker_seed", at.x * 3.1 + at.z)
+	flame.material_override = fm
+	_flames.append(fm)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flame.position.y = 0.05 + height + 0.06 + radius * 0.9
+	root.add_child(flame)
+	if light_energy <= 0.0:
+		return null
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.66, 0.34)
+	light.light_energy = light_energy
+	light.omni_range = 4.5
+	light.omni_attenuation = 1.4
+	light.position.y = flame.position.y + 0.05
+	light.shadow_enabled = false
+	root.add_child(light)
+	candle_lights.append(light)
+	_base_energy[light] = light_energy
+	return light
+
+
+## Behind the tray: a cluster of candles and a lantern on the far table. Out of focus they become warm bokeh discs.
+func _build_background() -> void:
+	var far := -depth * 0.5 - wall_thickness
+	for spec: Array in [[Vector3(-3.6, TABLE_Y, far - 2.3), 1.1, 0.12], [Vector3(-3.05, TABLE_Y, far - 2.6), 0.75, 0.11], [Vector3(-3.35, TABLE_Y, far - 2.95), 0.5, 0.1],
+			[Vector3(4.6, TABLE_Y, far - 4.2), 0.9, 0.12], [Vector3(0.6, TABLE_Y, far - 6.0), 1.2, 0.13]]:
+		var l := _candle(background, spec[0], spec[1], spec[2], 1.2)
+		background_lights.append(l)
+		_flames[-1].set_shader_parameter("energy", 10.0)   # bright cores make round bokeh discs out of focus
+	# Further back, a few more flames with no light of their own: out of focus they become small warm discs.
+	for spec: Array in [[Vector3(-6.2, TABLE_Y, far - 7.5), 0.9], [Vector3(-1.8, TABLE_Y, far - 8.6), 0.6], [Vector3(2.4, TABLE_Y, far - 9.4), 1.0],
+			[Vector3(6.8, TABLE_Y, far - 7.0), 0.7], [Vector3(-4.4, TABLE_Y, far - 10.5), 1.3], [Vector3(4.9, TABLE_Y, far - 11.0), 0.8]]:
+		_candle(background, spec[0], spec[1], 0.11, 0.0)
+		_flames[-1].set_shader_parameter("energy", 12.0)
+	# A lantern: dark iron frame round a glowing glass core.
+	var lantern := Node3D.new()
+	lantern.name = "Lantern"
+	lantern.position = Vector3(2.7, TABLE_Y, far - 2.6)
+	background.add_child(lantern)
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.09, 0.08, 0.08)
+	iron.metallic = 0.8
+	iron.roughness = 0.45
+	for y: float in [0.03, 0.95]:
+		var plate := MeshInstance3D.new()
+		var pb := BoxMesh.new()
+		pb.size = Vector3(0.52, 0.06, 0.52)
+		plate.mesh = pb
+		plate.material_override = iron
+		plate.position.y = y
+		lantern.add_child(plate)
+	for cx: float in [-0.23, 0.23]:
+		for cz: float in [-0.23, 0.23]:
+			var post := MeshInstance3D.new()
+			var pbx := BoxMesh.new()
+			pbx.size = Vector3(0.04, 0.9, 0.04)
+			post.mesh = pbx
+			post.material_override = iron
+			post.position = Vector3(cx, 0.49, cz)
+			lantern.add_child(post)
+	var cap := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.04
+	cm.bottom_radius = 0.3
+	cm.height = 0.22
+	cap.mesh = cm
+	cap.material_override = iron
+	cap.position.y = 1.09
+	lantern.add_child(cap)
+	var glass := MeshInstance3D.new()
+	var gm := BoxMesh.new()
+	gm.size = Vector3(0.4, 0.82, 0.4)
+	glass.mesh = gm
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.3, 0.18, 0.08)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.62, 0.28)
+	glow.emission_energy_multiplier = 1.5
+	glow.roughness = 0.2
+	glass.material_override = glow
+	glass.position.y = 0.49
+	lantern.add_child(glass)
+	var ll := OmniLight3D.new()
+	ll.light_color = Color(1.0, 0.65, 0.32)
+	ll.light_energy = 1.1
+	ll.omni_range = 5.0
+	ll.position.y = 0.5
+	lantern.add_child(ll)
+	candle_lights.append(ll)
+	background_lights.append(ll)
+	_base_energy[ll] = 1.1
+	# A stack of old books at the back right.
+	var leather := StandardMaterial3D.new()
+	leather.roughness = 0.7
+	var colors := [Color("4a1e18"), Color("1f2c3a"), Color("3d3020")]
+	for i in range(3):
+		var book := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.1 - i * 0.12, 0.16, 0.8 - i * 0.05)
+		book.mesh = bm
+		var mat := leather.duplicate() as StandardMaterial3D
+		mat.albedo_color = colors[i]
+		book.material_override = mat
+		book.position = Vector3(5.7, TABLE_Y + 0.08 + i * 0.16, far - 1.2)
+		book.rotation.y = deg_to_rad(8.0 - i * 9.0)
+		background.add_child(book)

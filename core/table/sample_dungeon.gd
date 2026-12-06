@@ -22,6 +22,7 @@ const PARTY := [
 	{"id": "itachi", "name": "Itachi", "owner": "p_itachi", "color": "4cbfff", "at": [6.5, 7.5], "size": "medium", "anim_set": "caster"},
 	{"id": "greythorn", "name": "Greythorn", "owner": "p_greythorn", "color": "ffc752", "at": [4.5, 7.5], "size": "medium", "anim_set": "sword_shield", "light": "torch"},
 	{"id": "brisky", "name": "Brisky", "owner": "p_brisky", "color": "73eb6b", "at": [7.5, 6.5], "size": "small", "anim_set": "adventure", "vision": {"darkvision": 60}},
+	{"id": "vax", "name": "Vax", "owner": "p_vax", "color": "ff8fd0", "at": [5.5, 6.5], "size": "medium", "anim_set": "adventure"},
 ]
 
 

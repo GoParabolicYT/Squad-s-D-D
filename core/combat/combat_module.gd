@@ -15,7 +15,8 @@ extends RefCounted
 ##
 ## COMMANDS (DM unless noted; ids are combatant ids)
 ##   combat.start          {combatants: [spec], name?, settings?}   spec: {name?, monster? (SRD id), character?, token?:
-##                         {map, id}, owner?, hidden?, hp?, init, init_text?, tiebreak?, group?, ac?}
+##                         {map, id}, owner?, hidden?, hp?, init, init_text?, tiebreak?, group?, ac?, lair?}
+##                         lair: true makes the lair's row (initiative 20, losing ties)
 ##   combat.end            {}
 ##   combat.combatant.add  {combatants: [spec]}             mid-fight
 ##   combat.combatant.remove {id}
@@ -28,7 +29,8 @@ extends RefCounted
 ##   combat.ready          {id, trigger}                    (DM or owner)
 ##   combat.economy.set    {id, what, value}                action-economy pips (DM or owner)
 ##   combat.attack         {attacker, target, action: {name, key?, kind?, magical?}, roll, damage: [roll], multiplier?,
-##                         within_5ft?, hidden?, secret?, spend?}
+##                         within_5ft?, hidden?, secret?, spend?, cover?: none|half|three_quarters|total}
+##                         cover comes from the map's walls unless the DM sets it
 ##   combat.save           {source?, label, ability, dc, on_success, targets: [id], saves: {id: roll}, damage: [roll],
 ##                         legendary_resist?: [id], conditions?: [{condition, duration}], hidden?, secret?, key?}
 ##   combat.damage         {targets, amount, type?, magical?, crit?, label?}    mass damage on a multi-select
@@ -45,6 +47,8 @@ extends RefCounted
 ##   combat.uses.set       {id, key, used}
 ##   combat.recharge       {id, key, roll}
 ##   combat.settings.set   {key, value}
+##   combat.contest        {attacker, target, kind: grapple | shove_prone | shove_away, roll, defend_roll, defend_skill}
+##                         Athletics against the target's Athletics or Acrobatics; replaces one attack
 ##
 ## EVENTS
 ##   combat.state.changed {set: [[path, before, after], ...], what}   paths under state["combat"]; "" = all of it
@@ -78,6 +82,7 @@ const LEGENDARY := &"combat.legendary.use"
 const USES := &"combat.uses.set"
 const RECHARGE := &"combat.recharge"
 const SETTINGS := &"combat.settings.set"
+const CONTEST := &"combat.contest"
 
 const CHANGED := &"combat.state.changed"
 const LOGGED := &"combat.log.added"
@@ -94,14 +99,14 @@ const ECONOMY_KEYS: Array[String] = ["action", "bonus_action", "reaction", "move
 
 
 static func register(reg: ActionRegistry) -> void:
-	var w := weakref(reg)  # the handlers reach other modules' handlers through the registry, without a cycle
+	var w: WeakRef = weakref(reg)  # the handlers reach other modules' handlers through the registry, without a cycle
 	var table: Dictionary[StringName, Callable] = {
 		START: _h_start, END: _h_end, ADD: _h_add, REMOVE: _h_remove, UPDATE: _h_update, MOVE: _h_move, NEXT: _h_next,
 		DELAY: _h_delay, UNDELAY: _h_undelay, READY: _h_ready, ECONOMY: _h_economy, ATTACK: _h_attack, SAVE: _h_save,
 		DAMAGE: _h_damage, HEAL: _h_heal, TEMP_HP: _h_temp, CONDITION_ADD: _h_condition_add, CONDITION_REMOVE: _h_condition_remove,
 		CONCENTRATION_CHECK: _h_concentration_check, CONCENTRATION_SET: _h_concentration_set, PROMPT_DISMISS: _h_prompt_dismiss,
 		DEATH_SAVE: _h_death_save, STABILIZE: _h_stabilize, LEGENDARY: _h_legendary, USES: _h_uses, RECHARGE: _h_recharge,
-		SETTINGS: _h_settings,
+		SETTINGS: _h_settings, CONTEST: _h_contest,
 	}
 	for type: StringName in table:
 		reg.command(type, table[type].bind(w))
@@ -114,10 +119,49 @@ static func initial(state: Dictionary) -> void:
 	state[ROOT] = CombatState.blank()
 
 
-## Is this one of the battle's events? Their payloads can hold hidden numbers (AC, HP, rolls): the spoiler
-## firewall sends players CombatView.project() of state["combat"] instead of the raw event.
+## Is this one of the battle's events? Their payloads can hold hidden numbers (AC, HP, rolls).
 static func is_combat_event(e: GameEvent) -> bool:
 	return String(e.type).begins_with("combat.")
+
+
+## Cover between an attacker and a target: from the walls on the map (CombatCover), unless the DM says
+## otherwise ("none", "half", "three_quarters" or "total": cover from creatures, furniture, a low wall...).
+static func cover_for(state: Dictionary, a: Dictionary, t: Dictionary, override: Variant = null) -> Dictionary:
+	if override is String and CombatCover.LEVELS.has(String(override)):
+		var lvl := String(override)
+		return {"level": lvl, "bonus": int(CombatCover.LEVELS[lvl]), "blocked": -1, "why": "%s (the DM's call)" % CombatCover.sentence(String(CombatCover.LABELS[lvl]))}
+	return CombatCover.between(state, a, t)
+
+
+## The spoiler firewall's hook (core/net/visibility.gd finds ROOT and project()): state["combat"] as
+## `viewer` may see it. Built from allow-lists (CombatView).
+static func project(state: Dictionary, viewer: Dictionary) -> Dictionary:
+	return CombatView.project(state, viewer)
+
+
+## An event as `viewer` may receive it: a public log line passes (stripped to its public fields); a hidden
+## line becomes a placeholder ({}); a state change (it can carry hidden HP, AC or rolls in its before/after)
+## becomes a placeholder and asks for a fresh projected snapshot (null).
+static func project_event(e: Dictionary, viewer: Dictionary, state: Dictionary) -> Variant:
+	if CombatView.is_dm(viewer):
+		return e
+	var type := StringName(str(e.get("type", "")))
+	if type != LOGGED and type != UNLOGGED:
+		return null
+	var payload: Dictionary = e.get("payload", {}) if e.get("payload") is Dictionary else {}
+	var visible := {}
+	for id: Variant in CombatState.combatants(state):
+		if not bool((CombatState.combatant(state, String(id))).get("hidden", false)):
+			visible[String(id)] = true
+	var line := CombatView.log_line_for(payload.get("entry"), visible)
+	if line.is_empty():
+		return {}
+	var out := e.duplicate()
+	var p := {"entry": line}
+	if type == UNLOGGED:
+		p["id"] = str(payload.get("id", ""))
+	out["payload"] = p
+	return out
 
 
 # ------------------------------------------------------------------------------------------------ shared helpers
@@ -175,7 +219,7 @@ static func _same(a: Variant, b: Variant) -> bool:
 
 
 ## Sets one value under state["combat"] ("" = the whole of it), as an undoable event.
-static func _set(tx: CombatTx, path: String, value: Variant, what: String = "") -> void:
+static func _put(tx: CombatTx, path: String, value: Variant, what: String = "") -> void:
 	var root := CombatState.root(tx.sim)
 	var before: Variant = root.duplicate(true) if path.is_empty() else _copy(StateStore.read(root, path, null))
 	if _same(before, value):
@@ -183,8 +227,8 @@ static func _set(tx: CombatTx, path: String, value: Variant, what: String = "") 
 	tx.add({"type": CHANGED, "payload": {"set": [[path, before, _copy(value)]], "what": what}})
 
 
-static func _cset(tx: CombatTx, id: String, field: String, value: Variant, what: String = "") -> void:
-	_set(tx, "combatants/%s/%s" % [id, field], value, what)
+static func _cput(tx: CombatTx, id: String, field: String, value: Variant, what: String = "") -> void:
+	_put(tx, "combatants/%s/%s" % [id, field], value, what)
 
 
 static func _c(tx: CombatTx, id: String) -> Dictionary:
@@ -325,6 +369,16 @@ static func build(state: Dictionary, spec: Dictionary, id: String) -> Result:
 		rec["owner"] = _text(spec.get("owner"), 64)
 	if spec.has("dex"):
 		rec["dex"] = clampi(_int(spec, "dex", int(rec["dex"])), 1, 30)
+	# Lair actions: their own row on initiative 20, losing every tie.
+	if bool(spec.get("lair", false)):
+		rec["lair"] = true
+		rec["kind"] = "npc"
+		rec["dex"] = 1
+		rec["tiebreak"] = -1000
+		rec["init"] = _int(spec, "init", 20) if spec.has("init") else 20
+		rec["init_text"] = "Lair actions happen on initiative 20, after anyone else on 20."
+		if name.is_empty():
+			name = "Lair actions"
 	rec["name"] = name if not name.is_empty() else "Combatant"
 	if String(rec["kind"]) != "pc":
 		rec["ac_hidden"] = bool(CombatState.setting(state, "hide_monster_ac")) if not spec.has("ac_hidden") else bool(spec["ac_hidden"])
@@ -386,7 +440,9 @@ static func _public_names(tx: CombatTx, ids: Array, with_init: bool) -> Array[St
 		var c := _c(tx, str(id))
 		if c.is_empty() or bool(c.get("hidden", false)):
 			continue
-		out.append(("%s %d" % [c["name"], int(c.get("init", 0))]) if with_init else String(c["name"]))
+		# A monster's initiative number stays with the DM while its rolls are hidden.
+		var show := with_init and (String(c.get("kind", "")) == "pc" or not bool(CombatState.setting(tx.sim, "hide_monster_rolls")))
+		out.append(("%s %d" % [c["name"], int(c.get("init", 0))]) if show else String(c["name"]))
 	return out
 
 
@@ -429,10 +485,10 @@ static func _h_start(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 		extra.append_array((b as Dictionary)["specs"])
 	root["order"] = CombatRules.sorted_order(root["combatants"])
 	root["round"] = 1
-	_set(tx, "", root, "Started the fight: %s" % root["name"])
+	_put(tx, "", root, "Started the fight: %s" % root["name"])
 	tx.add_all(extra)
 	var first := CombatRules.next_turn(CombatState.order(tx.sim), -1, 1, _skipper(tx))
-	_set(tx, "turn", int(first["index"]))
+	_put(tx, "turn", int(first["index"]))
 	var order := CombatState.order(tx.sim)
 	_log(tx, "start", "Roll for initiative! %s." % ", ".join(_public_names(tx, order, true)),
 		"Roll for initiative! %s." % ", ".join(_all_names(tx, order)), false, {}, false)
@@ -451,10 +507,10 @@ static func _h_end(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 	var tx := _begin(state, cmd, ctx, w)
 	var rounds := CombatState.round_number(state)
 	_log(tx, "end", "The fight is over after %d round%s." % [rounds, "" if rounds == 1 else "s"])
-	_set(tx, "active", false)
-	_set(tx, "ended", true)
-	_set(tx, "turn", -1)
-	_set(tx, "prompts", {})
+	_put(tx, "active", false)
+	_put(tx, "ended", true)
+	_put(tx, "turn", -1)
+	_put(tx, "prompts", {})
 	return tx.done()
 
 
@@ -476,7 +532,7 @@ static func _h_add(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 	var extra: Array = []
 	for b: Variant in built.value:
 		var rec: Dictionary = (b as Dictionary)["record"]
-		_set(tx, "combatants/%s" % rec["id"], rec)
+		_put(tx, "combatants/%s" % rec["id"], rec)
 		extra.append_array((b as Dictionary)["specs"])
 		names.append(String(rec["id"]))
 	tx.add_all(extra)
@@ -490,9 +546,9 @@ static func _h_add(state: Dictionary, cmd: Command, ctx: CommandContext, w: Weak
 ## Sorts by initiative and keeps the turn with whoever has it now.
 static func _resort(tx: CombatTx, keep: String) -> void:
 	var order := CombatRules.sorted_order(CombatState.combatants(tx.sim))
-	_set(tx, "order", order)
+	_put(tx, "order", order)
 	if not keep.is_empty():
-		_set(tx, "turn", order.find(keep))
+		_put(tx, "turn", order.find(keep))
 
 
 static func _h_remove(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -515,22 +571,22 @@ static func _h_remove(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	_log(tx, "leave", "%s leaves the fight." % c["name"], "", bool(c.get("hidden", false)))
 	for tid: Variant in _timers(tx).keys():
 		if String((_timers(tx)[tid] as Dictionary).get("target", "")) == id:
-			_set(tx, "timers/%s" % tid, null)
+			_put(tx, "timers/%s" % tid, null)
 	for pid: Variant in CombatState.prompts(tx.sim).keys():
 		if String((CombatState.prompts(tx.sim)[pid] as Dictionary).get("target", "")) == id:
-			_set(tx, "prompts/%s" % pid, null)
+			_put(tx, "prompts/%s" % pid, null)
 	order.erase(id)
-	_set(tx, "order", order)
-	_set(tx, "combatants/%s" % id, null)
+	_put(tx, "order", order)
+	_put(tx, "combatants/%s" % id, null)
 	if was_current:
 		# The turn passes to whoever was next, as if the removed one had ended their turn.
 		var nxt := CombatRules.next_turn(order, idx - 1, CombatState.round_number(tx.sim), _skipper(tx))
-		_set(tx, "turn", int(nxt["index"]))
-		_set(tx, "round", int(nxt["round"]))
+		_put(tx, "turn", int(nxt["index"]))
+		_put(tx, "round", int(nxt["round"]))
 		if int(nxt["index"]) >= 0:
 			_start_turn(tx, str(order[int(nxt["index"])]), {})
 	else:
-		_set(tx, "turn", order.find(keep))
+		_put(tx, "turn", order.find(keep))
 	return tx.done()
 
 
@@ -556,34 +612,34 @@ static func _h_update(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 				var n := _text(v, MAX_NAME)
 				if n.is_empty():
 					return Result.fail(&"bad_name", "Give the combatant a name.")
-				_cset(tx, id, "name", n)
+				_cput(tx, id, "name", n)
 			"hidden":
-				_cset(tx, id, "hidden", bool(v))
+				_cput(tx, id, "hidden", bool(v))
 				if not bool(v) and bool(c.get("hidden", false)):
 					_log(tx, "reveal", "%s joins the fight!" % _c(tx, id)["name"])
 			"ac":
 				if String(c.get("kind", "")) == "pc":
 					return Result.fail(&"pc_ac", "A character's AC comes from their sheet. Change their armour there.")
-				_cset(tx, id, "ac", clampi(int(v) if (v is int or v is float) else 10, 0, 50))
+				_cput(tx, id, "ac", clampi(int(v) if (v is int or v is float) else 10, 0, 50))
 			"ac_hidden", "knock_out", "dead":
-				_cset(tx, id, key, bool(v))
+				_cput(tx, id, key, bool(v))
 			"hp_visible":
 				if not HP_VISIBILITY.has(str(v)):
 					return Result.fail(&"bad_visibility", "HP can be shown to: the DM only, its owner, the party, or everyone.")
-				_cset(tx, id, "hp_visible", str(v))
+				_cput(tx, id, "hp_visible", str(v))
 			"init":
 				if not (v is int or v is float):
 					return Result.fail(&"bad_init", "Initiative has to be a whole number.")
-				_cset(tx, id, "init", clampi(int(v), -20, 99))
+				_cput(tx, id, "init", clampi(int(v), -20, 99))
 				resort = true
 			"concentration":
-				_cset(tx, id, "concentration", _text(v, 64))
+				_cput(tx, id, "concentration", _text(v, 64))
 			"hp_max":
 				if CombatState.home(tx.sim, c) != CombatState.HOME_SELF:
 					return Result.fail(&"not_here", "That creature's HP lives on its sheet or token. Change it there.")
 				var mx := clampi(int(v) if (v is int or v is float) else 1, 1, 99999)
 				var h := CombatState.hp(tx.sim, c)
-				_cset(tx, id, "hp", {"cur": mini(int(h["cur"]), mx) if int(h["cur"]) > 0 else 0, "max": mx, "temp": int(h["temp"])})
+				_cput(tx, id, "hp", {"cur": mini(int(h["cur"]), mx) if int(h["cur"]) > 0 else 0, "max": mx, "temp": int(h["temp"])})
 			_:
 				return Result.fail(&"bad_field", "Combatants don't have a \"%s\" you can change here." % key)
 	if resort:
@@ -615,10 +671,10 @@ static func _h_move(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 	var a := _c(tx, id)
 	var b := _c(tx, other)
 	if (j < i and int(a.get("init", 0)) < int(b.get("init", 0))) or (j > i and int(a.get("init", 0)) > int(b.get("init", 0))):
-		_cset(tx, id, "init", int(b.get("init", 0)))
-	_set(tx, "order", order, "Moved %s %s in the turn order" % [a["name"], "up" if j < i else "down"])
+		_cput(tx, id, "init", int(b.get("init", 0)))
+	_put(tx, "order", order, "Moved %s %s in the turn order" % [a["name"], "up" if j < i else "down"])
 	if not keep.is_empty():
-		_set(tx, "turn", order.find(keep))
+		_put(tx, "turn", order.find(keep))
 	return tx.done()
 
 
@@ -667,9 +723,9 @@ static func _h_next(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 
 
 static func _advance_to(tx: CombatTx, index: int, rnd: int, wrapped: bool, rolls: Dictionary) -> void:
-	_set(tx, "turn", index)
+	_put(tx, "turn", index)
 	if rnd != CombatState.round_number(tx.sim):
-		_set(tx, "round", rnd)
+		_put(tx, "round", rnd)
 	var next_id := str(CombatState.order(tx.sim)[index])
 	var c := _c(tx, next_id)
 	var hidden := bool(c.get("hidden", false))
@@ -682,7 +738,7 @@ static func _advance_to(tx: CombatTx, index: int, rnd: int, wrapped: bool, rolls
 static func _end_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 	var tick := CombatRules.tick_end_of_turn(_timers(tx), id)
 	for tid: Variant in tick["update"]:
-		_set(tx, "timers/%s" % tid, (tick["update"] as Dictionary)[tid])
+		_put(tx, "timers/%s" % tid, (tick["update"] as Dictionary)[tid])
 	for tid: Variant in tick["expire"]:
 		_expire_timer(tx, str(tid), "ends")
 	var saves: Dictionary = rolls.get("saves", {}) if rolls.get("saves", {}) is Dictionary else {}
@@ -710,12 +766,12 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 	var c := _c(tx, id)
 	if c.is_empty():
 		return
-	_cset(tx, id, "economy", ActionModel.new_turn(CombatState.speed(tx.sim, c)))
+	_cput(tx, id, "economy", ActionModel.new_turn(CombatState.speed(tx.sim, c)))
 	if not String(c.get("ready", "")).is_empty():
-		_cset(tx, id, "ready", "")
+		_cput(tx, id, "ready", "")
 	var leg: Dictionary = c.get("legendary", {})
 	if not leg.is_empty() and int(leg.get("used", 0)) > 0:
-		_cset(tx, id, "legendary/used", 0)
+		_cput(tx, id, "legendary/used", 0)
 	# Recharge rolls ("Recharge 5-6"), rolled by the DM's dice before the turn began.
 	var rech: Dictionary = (rolls.get("recharge", {}) as Dictionary).get(id, {}) if rolls.get("recharge", {}) is Dictionary else {}
 	var uses: Dictionary = c.get("uses", {})
@@ -725,18 +781,18 @@ static func _start_turn(tx: CombatTx, id: String, rolls: Dictionary) -> void:
 		var u: Dictionary = uses[k]
 		if String(u.get("recharge", "")) != "recharge_roll" or ActionModel.remaining(u) > 0:
 			if String(u.get("recharge", "")) in ["turn", "round"]:
-				_cset(tx, id, "uses/%s" % k, ActionModel.rest(u, "turn"))
+				_cput(tx, id, "uses/%s" % k, ActionModel.rest(u, "turn"))
 			continue
 		if not rech.has(k):
 			continue
 		var d6 := int(rech[k])
 		var after := ActionModel.recharge_roll(u, d6)
 		var back := ActionModel.remaining(after) > 0
-		_cset(tx, id, "uses/%s" % k, after)
+		_cput(tx, id, "uses/%s" % k, after)
 		_log(tx, "recharge", "", "%s rolls %d to recharge %s: %s." % [c["name"], d6, u.get("label", k), "recharged!" if back else "not yet"], true)
 	var tick := CombatRules.tick_start_of_turn(_timers(tx), id)
 	for tid: Variant in tick["update"]:
-		_set(tx, "timers/%s" % tid, (tick["update"] as Dictionary)[tid])
+		_put(tx, "timers/%s" % tid, (tick["update"] as Dictionary)[tid])
 	for tid: Variant in tick["expire"]:
 		_expire_timer(tx, str(tid), "ends")
 	var ref := CombatState.token_ref(c)
@@ -756,7 +812,7 @@ static func _expire_timer(tx: CombatTx, tid: String, verb: String) -> void:
 	var t: Dictionary = _timers(tx).get(tid, {})
 	if t.is_empty():
 		return
-	_set(tx, "timers/%s" % tid, null)
+	_put(tx, "timers/%s" % tid, null)
 	var target := String(t.get("target", ""))
 	var cond := String(t.get("condition", ""))
 	for other: Variant in _timers(tx).values():
@@ -774,7 +830,7 @@ static func _prompt(tx: CombatTx, kind: String, target: String, dc: int, text: S
 	var pid := tx.new_id("pr_")
 	var p := {"id": pid, "kind": kind, "target": target, "dc": dc, "text": text}
 	p.merge(extra, true)
-	_set(tx, "prompts/%s" % pid, p)
+	_put(tx, "prompts/%s" % pid, p)
 
 
 static func _h_delay(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -789,7 +845,7 @@ static func _h_delay(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 		return ok
 	var tx := _begin(state, cmd, ctx, w)
 	var id := String(cur["id"])
-	_cset(tx, id, "delayed", true)
+	_cput(tx, id, "delayed", true)
 	_log(tx, "delay", "%s delays their turn." % cur["name"], "", bool(cur.get("hidden", false)))
 	var order := CombatState.order(tx.sim)
 	var nxt := CombatRules.next_turn(order, int(CombatState.root(tx.sim).get("turn", -1)), CombatState.round_number(tx.sim), _skipper(tx))
@@ -819,10 +875,10 @@ static func _h_undelay(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 	order.erase(id)
 	var at := order.find(String(cur.get("id", ""))) + 1
 	order.insert(at, id)
-	_cset(tx, id, "delayed", false)
-	_cset(tx, id, "init", int(cur.get("init", c.get("init", 0))))
-	_set(tx, "order", order)
-	_set(tx, "turn", order.find(String(cur.get("id", ""))))
+	_cput(tx, id, "delayed", false)
+	_cput(tx, id, "init", int(cur.get("init", c.get("init", 0))))
+	_put(tx, "order", order)
+	_put(tx, "turn", order.find(String(cur.get("id", ""))))
 	_log(tx, "delay", "%s steps back in and acts after %s." % [c["name"], cur.get("name", "the current turn")], "", bool(c.get("hidden", false)))
 	return tx.done()
 
@@ -840,11 +896,11 @@ static func _h_ready(state: Dictionary, cmd: Command, ctx: CommandContext, w: We
 		return Result.fail(&"no_trigger", "Say what the readied action waits for, like \"when the door opens, I shoot\".")
 	var tx := _begin(state, cmd, ctx, w)
 	var id := String(c["id"])
-	_cset(tx, id, "ready", trigger)
+	_cput(tx, id, "ready", trigger)
 	var eco: Dictionary = (c.get("economy", {}) as Dictionary).duplicate()
 	if int(eco.get("action", 0)) > 0:
 		eco["action"] = int(eco["action"]) - 1
-		_cset(tx, id, "economy", eco)
+		_cput(tx, id, "economy", eco)
 	_log(tx, "ready", "%s readies an action: %s." % [c["name"], trigger], "", bool(c.get("hidden", false)))
 	return tx.done()
 
@@ -866,7 +922,7 @@ static func _h_economy(state: Dictionary, cmd: Command, ctx: CommandContext, w: 
 		return Result.fail(&"no_change", "Nothing to change.")
 	eco[what] = v
 	var tx := _begin(state, cmd, ctx, w)
-	_cset(tx, String(c["id"]), "economy", eco, "%s's %s: %d" % [c["name"], ActionModel.ECONOMY_LABELS.get(what, what), v])
+	_cput(tx, String(c["id"]), "economy", eco, "%s's %s: %d" % [c["name"], ActionModel.ECONOMY_LABELS.get(what, what), v])
 	return tx.done()
 
 
@@ -930,7 +986,7 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 			var ref := CombatState.token_ref(c)
 			tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": hp_after}))
 		else:
-			_cset(tx, id, "hp", hp_after)
+			_cput(tx, id, "hp", hp_after)
 		out["status_dm"] = "%s: %d/%d HP." % [c["name"], int(hp_after["cur"]), int(hp_after["max"])]
 		if bool(res["dropped"]):
 			out["dropped"] = true
@@ -939,13 +995,13 @@ static func _apply_damage(tx: CombatTx, id: String, parts: Dictionary, magical: 
 				_add_condition(tx, id, "unconscious", "0 hit points", 0)
 				out["status"] = "%s is knocked out." % c["name"]
 			else:
-				_cset(tx, id, "dead", true)
+				_cput(tx, id, "dead", true)
 				out["status"] = "%s drops." % c["name"]
 				if not String(c.get("concentration", "")).is_empty():
-					_cset(tx, id, "concentration", "")
+					_cput(tx, id, "concentration", "")
 		elif dealt > 0 and int(hp_after["cur"]) > 0 and not String(c.get("concentration", "")).is_empty():
 			out["conc_dc"] = CombatRules.concentration_dc(dealt)
-	_cset(tx, id, "stats/taken", int(((_c(tx, id).get("stats", {}) as Dictionary)).get("taken", 0)) + dealt)
+	_cput(tx, id, "stats/taken", int(((_c(tx, id).get("stats", {}) as Dictionary)).get("taken", 0)) + dealt)
 	if int(out["conc_dc"]) > 0:
 		var spell := CombatState.concentration(tx.sim, _c(tx, id))
 		_prompt(tx, "concentration", id, int(out["conc_dc"]), "%s must make a DC %d Constitution save to keep concentrating on %s." % [c["name"], int(out["conc_dc"]), RulesAdapter.name_of("spell", spell, spell)])
@@ -956,7 +1012,7 @@ static func _drop_prompts(tx: CombatTx, id: String, kind: String) -> void:
 	for pid: Variant in CombatState.prompts(tx.sim).keys():
 		var p: Dictionary = CombatState.prompts(tx.sim)[pid]
 		if String(p.get("target", "")) == id and String(p.get("kind", "")) == kind:
-			_set(tx, "prompts/%s" % pid, null)
+			_put(tx, "prompts/%s" % pid, null)
 
 
 static func _credit(tx: CombatTx, attacker: String, dealt: int, crit: bool, downed: bool) -> void:
@@ -967,7 +1023,7 @@ static func _credit(tx: CombatTx, attacker: String, dealt: int, crit: bool, down
 	st["dealt"] = int(st.get("dealt", 0)) + dealt
 	st["crits"] = int(st.get("crits", 0)) + (1 if crit else 0)
 	st["downed"] = int(st.get("downed", 0)) + (1 if downed else 0)
-	_cset(tx, attacker, "stats", st)
+	_cput(tx, attacker, "stats", st)
 
 
 static func _add_condition(tx: CombatTx, id: String, cond: String, source: String, level: int) -> Result:
@@ -997,7 +1053,7 @@ static func _add_condition(tx: CombatTx, id: String, cond: String, source: Strin
 			if level > 0:
 				entry["level"] = level
 			list.append(entry)
-			_cset(tx, id, "conditions", list)
+			_cput(tx, id, "conditions", list)
 	return Result.success()
 
 
@@ -1019,7 +1075,7 @@ static func _remove_condition(tx: CombatTx, id: String, cond: String) -> Result:
 			for v: Variant in c.get("conditions", []):
 				if String((v as Dictionary).get("id", "")) != cond:
 					list.append(v)
-			_cset(tx, id, "conditions", list)
+			_cput(tx, id, "conditions", list)
 	return Result.success()
 
 
@@ -1085,9 +1141,9 @@ static func _h_heal(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 				var ref := CombatState.token_ref(c)
 				tx.add(TableModule.changed(String(ref["map"]), "tokens", CombatState.token_of(tx.sim, c), {"hp": CombatRules.heal(before, amount)}))
 			_:
-				_cset(tx, id, "hp", CombatRules.heal(before, amount))
+				_cput(tx, id, "hp", CombatRules.heal(before, amount))
 		if int(before["cur"]) <= 0 and String(c.get("kind", "")) != "pc":
-			_cset(tx, id, "dead", false)
+			_cput(tx, id, "dead", false)
 			if CombatState.has_condition(tx.sim, _c(tx, id), "unconscious"):
 				_remove_condition(tx, id, "unconscious")
 		var after := CombatState.hp(tx.sim, _c(tx, id))
@@ -1124,7 +1180,7 @@ static func _h_temp(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 			_:
 				var nh2 := h.duplicate()
 				nh2["temp"] = amount
-				_cset(tx, id, "hp", nh2)
+				_cput(tx, id, "hp", nh2)
 		_log(tx, "temp", "%s has %d temporary HP." % [c["name"], amount], "", bool(c.get("hidden", false)))
 	if tx.specs.is_empty():
 		return Result.fail(&"no_change", "Temporary hit points don't stack: everyone picked already has as many or more.")
@@ -1162,7 +1218,7 @@ static func _h_condition_add(state: Dictionary, cmd: Command, ctx: CommandContex
 			timer.merge(d, true)
 			if String(d["kind"]) == "end_of_turn" and String(d.get("who", "")) == cur_id:
 				timer["skip"] = 1  # "until the end of its NEXT turn" when it's that creature's turn now
-			_set(tx, "timers/%s" % tid, timer)
+			_put(tx, "timers/%s" % tid, timer)
 			words = " " + CombatRules.describe_duration(timer, func(x: String) -> String: return _name(tx, x))
 		_log(tx, "condition", "%s is %s%s%s." % [c["name"], cond, (" (%s)" % source) if not source.is_empty() else "", words], "", bool(c.get("hidden", false)), {"target": id})
 	return tx.done()
@@ -1184,11 +1240,11 @@ static func _h_condition_remove(state: Dictionary, cmd: Command, ctx: CommandCon
 	for tid: Variant in _timers(tx).keys():
 		var tm: Dictionary = _timers(tx)[tid]
 		if String(tm.get("target", "")) == id and String(tm.get("condition", "")) == cond:
-			_set(tx, "timers/%s" % tid, null)
+			_put(tx, "timers/%s" % tid, null)
 	for pid: Variant in CombatState.prompts(tx.sim).keys():
 		var p: Dictionary = CombatState.prompts(tx.sim)[pid]
 		if String(p.get("target", "")) == id and String(p.get("kind", "")) == "save_ends":
-			_set(tx, "prompts/%s" % pid, null)
+			_put(tx, "prompts/%s" % pid, null)
 	var r := _remove_condition(tx, id, cond)
 	if not r.ok:
 		return r
@@ -1222,6 +1278,10 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	var tx := _begin(state, cmd, ctx, w)
 	var td := CombatState.derived(tx.sim, t) if CombatState.home(tx.sim, t) == CombatState.HOME_CHARACTER else {}
 	var ac := CombatState.ac(tx.sim, t, td)
+	var cover := cover_for(tx.sim, a, t, cmd.payload.get("cover"))
+	if String(cover["level"]) == "total":
+		return Result.fail(&"total_cover", "%s has total cover from %s: a wall is in the way. Move, or pick another target." % [t["name"], a["name"]])
+	ac += int(cover["bonus"])
 	var against := Conditions.attacked(CombatState.effects(tx.sim, t, td), within)
 	var auto_crit := within and not (against.get("auto_crit", []) as Array).is_empty()
 	var crit_from := 20
@@ -1251,12 +1311,13 @@ static func _h_attack(state: Dictionary, cmd: Command, ctx: CommandContext, w: W
 	# The words for the log line.
 	var verb := "lands a critical hit on" if crit else ("hits" if hit else "misses")
 	var head := "%s %s %s with %s" % [a["name"], verb, t["name"], weapon]
-	var dm_roll := "%d vs AC %d" % [int(roll["total"]), ac]
+	var cover_note := "" if String(cover["level"]) == "none" else " with %s" % CombatCover.LABELS[String(cover["level"])]
+	var dm_roll := "%d vs AC %d%s" % [int(roll["total"]), ac, cover_note]
 	if int(roll["natural"]) == 20 or int(roll["natural"]) == 1:
 		dm_roll += " (natural %d)" % int(roll["natural"])
 	var public_roll := ""
 	if not hidden_roll:
-		public_roll = str(int(roll["total"])) + ("" if ac_hidden else " vs AC %d" % ac)
+		public_roll = str(int(roll["total"])) + ("" if ac_hidden else " vs AC %d%s" % [ac, cover_note])
 		if int(roll["natural"]) == 20 or int(roll["natural"]) == 1:
 			public_roll += " (natural %d)" % int(roll["natural"])
 	var reason := String(roll["note"])
@@ -1312,20 +1373,20 @@ static func _spend(tx: CombatTx, a: Dictionary, payload: Dictionary) -> String:
 		else:
 			notes.append("(%s already used)" % ActionModel.ECONOMY_LABELS.get(what, what))
 	if not _same(eco, a.get("economy", {})):
-		_cset(tx, id, "economy", eco)
+		_cput(tx, id, "economy", eco)
 	var key := str(payload.get("key", ""))
 	var uses: Dictionary = a.get("uses", {})
 	if not key.is_empty() and uses.has(key):
 		var u: Dictionary = uses[key]
 		var r := ActionModel.use(u)
 		if r.ok:
-			_cset(tx, id, "uses/%s" % key, r.value)
+			_cput(tx, id, "uses/%s" % key, r.value)
 		else:
 			notes.append("(%s: %s)" % [u.get("label", key), r.message])
 	var leg := int(payload.get("legendary_cost", 0)) if (payload.get("legendary_cost", 0) is int or payload.get("legendary_cost", 0) is float) else 0
 	if leg > 0 and not (a.get("legendary", {}) as Dictionary).is_empty():
 		var l: Dictionary = a["legendary"]
-		_cset(tx, id, "legendary/used", mini(int(l.get("max", 0)), int(l.get("used", 0)) + leg))
+		_cput(tx, id, "legendary/used", mini(int(l.get("max", 0)), int(l.get("used", 0)) + leg))
 	return " ".join(notes)
 
 
@@ -1391,7 +1452,7 @@ static func _h_save(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 			if not l.is_empty() and int(l.get("used", 0)) < int(l.get("max", 0)):
 				success = true
 				why = " (Legendary Resistance)"
-				_cset(tx, id, "legendary_resist/used", int(l.get("used", 0)) + 1)
+				_cput(tx, id, "legendary_resist/used", int(l.get("used", 0)) + 1)
 		var line_pub := "%s %s" % [c["name"], "succeeds" if success else "fails"]
 		var line_dm := "%s %d%s: %s" % [c["name"], int(r["total"]), why, "success" if success else "failure"]
 		if not hidden_roll and not bool(c.get("hidden", false)):
@@ -1428,7 +1489,7 @@ static func _h_save(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 						var tid := tx.new_id("tm_")
 						var timer := {"id": tid, "target": id, "condition": cond, "source": label}
 						timer.merge(dur.value, true)
-						_set(tx, "timers/%s" % tid, timer)
+						_put(tx, "timers/%s" % tid, timer)
 		if not bool(c.get("hidden", false)):
 			results_public.append(line_pub)
 		results_dm.append(line_dm)
@@ -1459,7 +1520,7 @@ static func _h_concentration_check(state: Dictionary, cmd: Command, ctx: Command
 		return found
 	var c: Dictionary = found.value
 	var tx := _begin(state, cmd, ctx, w)
-	_set(tx, "prompts/%s" % p["id"], null)
+	_put(tx, "prompts/%s" % p["id"], null)
 	var dc := int(p.get("dc", 10))
 	var spell := CombatState.concentration(tx.sim, c)
 	var spell_name := RulesAdapter.name_of("spell", spell, spell)
@@ -1476,7 +1537,7 @@ static func _end_concentration(tx: CombatTx, c: Dictionary) -> void:
 	if CombatState.home(tx.sim, c) == CombatState.HOME_CHARACTER:
 		tx.sub(CharacterModule.CONCENTRATION, {"id": c["character"], "spell": ""})
 	else:
-		_cset(tx, String(c["id"]), "concentration", "")
+		_cput(tx, String(c["id"]), "concentration", "")
 
 
 static func _h_concentration_set(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
@@ -1496,7 +1557,7 @@ static func _h_concentration_set(state: Dictionary, cmd: Command, ctx: CommandCo
 	else:
 		if String(c.get("concentration", "")) == spell:
 			return Result.fail(&"no_change", "Nothing to change.")
-		_cset(tx, String(c["id"]), "concentration", spell)
+		_cput(tx, String(c["id"]), "concentration", spell)
 	var sname := RulesAdapter.name_of("spell", spell, spell)
 	_log(tx, "concentration", ("%s concentrates on %s." % [c["name"], sname]) if not spell.is_empty() else "%s stops concentrating." % c["name"], "", bool(c.get("hidden", false)))
 	return tx.done()
@@ -1510,7 +1571,7 @@ static func _h_prompt_dismiss(state: Dictionary, cmd: Command, ctx: CommandConte
 	if not CombatState.prompts(state).has(pid):
 		return Result.fail(&"gone", "That reminder is already gone.")
 	var tx := _begin(state, cmd, ctx, w)
-	_set(tx, "prompts/%s" % pid, null, "Dismissed a reminder")
+	_put(tx, "prompts/%s" % pid, null, "Dismissed a reminder")
 	return tx.done()
 
 
@@ -1574,9 +1635,9 @@ static func _h_stabilize(state: Dictionary, cmd: Command, ctx: CommandContext, w
 		_log(tx, "stabilize", "%s is stable: unconscious, but no longer dying." % c["name"], "", bool(c.get("hidden", false)), {"target": id})
 	else:
 		# A monster at 0 HP the DM wants alive: knocked out rather than dead.
-		_cset(tx, id, "knock_out", true)
+		_cput(tx, id, "knock_out", true)
 		if bool(c.get("dead", false)):
-			_cset(tx, id, "dead", false)
+			_cput(tx, id, "dead", false)
 			_add_condition(tx, id, "unconscious", "0 hit points", 0)
 		_log(tx, "stabilize", "%s is knocked out, not killed." % c["name"], "", bool(c.get("hidden", false)), {"target": id})
 	return tx.done()
@@ -1604,7 +1665,7 @@ static func _h_legendary(state: Dictionary, cmd: Command, ctx: CommandContext, w
 	if used < 0:
 		return Result.fail(&"no_change", "Nothing to give back.")
 	var tx := _begin(state, cmd, ctx, w)
-	_cset(tx, String(c["id"]), field + "/used", used)
+	_cput(tx, String(c["id"]), field + "/used", used)
 	var what := _text(cmd.payload.get("name"), 64)
 	if n > 0:
 		var line := ("%s uses a legendary action%s." % [c["name"], (": " + what) if not what.is_empty() else ""]) if kind == "action" else "%s uses Legendary Resistance to succeed." % c["name"]
@@ -1630,7 +1691,7 @@ static func _h_uses(state: Dictionary, cmd: Command, ctx: CommandContext, w: Wea
 	var after := u.duplicate()
 	after["used"] = used
 	var tx := _begin(state, cmd, ctx, w)
-	_cset(tx, String(c["id"]), "uses/%s" % key, after, "%s: %s %s" % [c["name"], u.get("label", key), "used" if used > 0 else "ready"])
+	_cput(tx, String(c["id"]), "uses/%s" % key, after, "%s: %s %s" % [c["name"], u.get("label", key), "used" if used > 0 else "ready"])
 	return tx.done()
 
 
@@ -1652,7 +1713,7 @@ static func _h_recharge(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 		return Result.fail(&"no_roll", "The recharge roll is missing. Roll a d6 again.")
 	var tx := _begin(state, cmd, ctx, w)
 	var after := ActionModel.recharge_roll(u, d6)
-	_cset(tx, String(c["id"]), "uses/%s" % key, after)
+	_cput(tx, String(c["id"]), "uses/%s" % key, after)
 	_log(tx, "recharge", "", "%s rolls %d to recharge %s: %s." % [c["name"], d6, u.get("label", key), "recharged!" if ActionModel.remaining(after) > 0 else "not yet"], true)
 	return tx.done()
 
@@ -1666,10 +1727,76 @@ static func _h_settings(state: Dictionary, cmd: Command, ctx: CommandContext, w:
 		return Result.fail(&"bad_setting", "There's no battle setting called \"%s\"." % key)
 	var tx := _begin(state, cmd, ctx, w)
 	if not (CombatState.root(state).get("settings") is Dictionary):
-		_set(tx, "settings", CombatState.DEFAULT_SETTINGS.duplicate())
-	_set(tx, "settings/%s" % key, bool(cmd.payload.get("value", false)), "Battle setting: %s %s" % [key.replace("_", " "), "on" if bool(cmd.payload.get("value", false)) else "off"])
+		_put(tx, "settings", CombatState.DEFAULT_SETTINGS.duplicate())
+	_put(tx, "settings/%s" % key, bool(cmd.payload.get("value", false)), "Battle setting: %s %s" % [key.replace("_", " "), "on" if bool(cmd.payload.get("value", false)) else "off"])
 	if tx.specs.is_empty():
 		return Result.fail(&"no_change", "Nothing to change.")
+	return tx.done()
+
+
+# ------------------------------------------------------------------------------------------------ grapple and shove
+
+const SIZES: Array[String] = ["tiny", "small", "medium", "large", "huge", "gargantuan"]
+const CONTEST_KINDS := {"grapple": "grapples", "shove_prone": "shoves %s prone", "shove_away": "shoves %s 5 feet away"}
+
+
+static func _h_contest(state: Dictionary, cmd: Command, ctx: CommandContext, w: WeakRef) -> Result:
+	var ok := _dm(ctx, "roll a grapple or a shove")
+	if not ok.ok:
+		return ok
+	var on := _active(state)
+	if not on.ok:
+		return on
+	var fa := _combatant_or_fail(state, cmd.payload.get("attacker"), "The attacker")
+	if not fa.ok:
+		return fa
+	var ft := _combatant_or_fail(state, cmd.payload.get("target"), "The target")
+	if not ft.ok:
+		return ft
+	var a: Dictionary = fa.value
+	var t: Dictionary = ft.value
+	var kind := str(cmd.payload.get("kind", ""))
+	if not CONTEST_KINDS.has(kind):
+		return Result.fail(&"bad_kind", "Pick a grapple, or a shove (prone or 5 feet away).")
+	if String(a["id"]) == String(t["id"]):
+		return Result.fail(&"self", "A creature can't grapple or shove itself.")
+	var sa := SIZES.find(CombatState.size_of(state, a))
+	var st := SIZES.find(CombatState.size_of(state, t))
+	if sa >= 0 and st >= 0 and st > sa + 1:
+		return Result.fail(&"too_big", "%s is too big: you can grapple or shove a creature at most one size larger than you." % t["name"])
+	var ra := _roll(cmd.payload.get("roll"))
+	var rd := _roll(cmd.payload.get("defend_roll"))
+	if ra.is_empty() or rd.is_empty():
+		return Result.fail(&"no_roll", "Both checks are needed. Roll the contest again.")
+	var skill := str(cmd.payload.get("defend_skill", "athletics"))
+	if not (skill in ["athletics", "acrobatics"]):
+		skill = "athletics"
+	var won := int(ra["total"]) > int(rd["total"])  # a tie leaves things as they were
+	var tx := _begin(state, cmd, ctx, w)
+	var spent := _spend(tx, a, {"spend": "attack", "attacks_per_action": int(cmd.payload.get("attacks_per_action", 1))})
+	var verb := String(CONTEST_KINDS[kind])
+	var did := ("%s %s" % [a["name"], verb % t["name"]]) if verb.contains("%s") else "%s %s %s" % [a["name"], verb, t["name"]]
+	var nums := "Athletics %d vs %s %d" % [int(ra["total"]), skill.capitalize(), int(rd["total"])]
+	var text := ""
+	if won:
+		text = "%s (%s)." % [did, nums]
+		match kind:
+			"grapple":
+				var r := _add_condition(tx, String(t["id"]), "grappled", String(a["name"]), 0)
+				if not r.ok:
+					return r
+			"shove_prone":
+				var r := _add_condition(tx, String(t["id"]), "prone", String(a["name"]), 0)
+				if not r.ok:
+					return r
+			"shove_away":
+				text += " Move its token 5 feet."
+	else:
+		var tried := "grapple" if kind == "grapple" else "shove"
+		text = "%s tries to %s %s and fails (%s)." % [a["name"], tried, t["name"], nums]
+	var secret := bool(a.get("hidden", false)) or bool(t.get("hidden", false))
+	_log(tx, "contest", text, text + ((" " + spent) if not spent.is_empty() else ""), secret,
+		{"actor": String(a["id"]), "target": String(t["id"]), "fx": {"kind": kind if won else "contest_failed", "target": String(t["id"])}})
 	return tx.done()
 
 

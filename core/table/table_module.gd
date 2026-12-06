@@ -54,7 +54,7 @@ const REQUEST_RESOLVED := &"table.request.resolved"
 const LOOK_REQUESTED := &"table.look.requested"
 
 const PATH := "table"
-const MAP_FIELDS := ["name", "image", "image_size", "grid", "cols", "rows", "ambient", "environment", "notes_dm"]
+const MAP_FIELDS := ["name", "image", "image_hash", "image_size", "grid", "cols", "rows", "ambient", "environment", "notes_dm"]
 const AMBIENTS := ["bright", "dim", "dark"]
 const ITEM_LABELS := {"tokens": "token", "walls": "wall", "lights": "light", "terrain": "difficult terrain",
 	"drawings": "drawing", "markers": "marker", "notes": "note", "templates": "area template", "pings": "ping", "props": "prop"}
@@ -233,12 +233,26 @@ static func _sanitize_map(p: Dictionary, id: String) -> Dictionary:
 		"grid": grid, "cols": int(number(p.get("cols"), 20, 1, 400)), "rows": int(number(p.get("rows"), 20, 1, 400)),
 		"ambient": String(p.get("ambient", "bright")) if String(p.get("ambient", "bright")) in AMBIENTS else "bright",
 		"environment": text(p.get("environment"), 64, "dungeon_torchlight"), "explored": {}}
+	# the image as shared between PCs: the sha256 of its bytes (the net layer sends it by hash); "image" stays
+	# the DM's own copy, used where it exists
+	var img_hash := text(p.get("image_hash"), 64).to_lower()
+	m["image_hash"] = img_hash if is_sha256(img_hash) else ""
 	var size_v: Variant = p.get("image_size", [])
 	if size_v is Array and (size_v as Array).size() == 2:
 		m["image_size"] = [number((size_v as Array)[0], 0, 0, 65536), number((size_v as Array)[1], 0, 0, 65536)]
 	for coll: String in TableData.COLLECTIONS:
 		m[coll] = {}
 	return m
+
+
+## True for a sha256 written as 64 lower-case hex digits (how map images are named between PCs).
+static func is_sha256(text: String) -> bool:
+	if text.length() != 64:
+		return false
+	for ch: String in text:
+		if not ((ch >= "0" and ch <= "9") or (ch >= "a" and ch <= "f")):
+			return false
+	return true
 
 
 # ------------------------------------------------------------------------------------------------ maps

@@ -106,13 +106,13 @@
    "ships": "the app launches to a polished main menu. A demo \"counter\" command runs Command → Event → Reducer → UI, with undo and redo.",
    "done_when": "all tests pass headless; a cold start takes under 3 s; there are zero untyped-code warnings.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
    }
   },
   {
@@ -202,13 +202,13 @@
    "ships": "create and open campaigns that are always saved, the Time Machine, export/import.",
    "done_when": "killing the app at any random moment and reopening it loses zero confirmed actions, and every past save version loads.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
    },
    "note": "Built by the vault helper (67 tests, torture 1000 kills, 200k-event journal opens in 39 ms). Waiting on Phase 1 hooks (net_service attach, app.gd routes), then the gate. Not built yet: content packs (2.12); character reconcile not wired to joining; fsync on power loss; LOCK heartbeat."
   },
@@ -217,7 +217,7 @@
    "name": "The Table",
    "title": "The Table: networking, lobby, roles, spoiler firewall",
    "goal": "the DM clicks Host on their own PC, friends paste the DM's invite code, and everyone's in. No outside server is involved at any point ([ADR 0007](adr/0007-self-hosted-no-third-party.md)).",
-   "status": "building",
+   "status": "finishing",
    "branch": "phase-3",
    "prototype_cut": [
     "host + join over the internet (UPnP + manual guide)",
@@ -303,14 +303,15 @@
    "ships": "a working multiplayer lobby, chat and presence on top of the Phase 2 campaign.",
    "done_when": "the DM + 5 remote friends join within 60 s, with no router changes on a UPnP router; a player's cable can be pulled and reconnected without disruption; the leak test finds zero hidden IDs; a packet capture shows no traffic to anything except the DM's PC and the DM's router.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
-   }
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
+   },
+   "note": "2026-12-06 00:50: asset transfer done (maps/handouts/models by sha256, per-viewer, throttled, resumable, cached; 11 tests); token control by seat/stand-in/DM wired in HostSession; one shared DiceHost per table (host.dice, TurnDesk.dice)."
   },
   {
    "phase": 4,
@@ -384,13 +385,13 @@
    "ships": "compendium + homebrew editor + a rules engine that computes any SRD build.",
    "done_when": "every golden test passes on both rulesets, and a homebrew species, spell and item can each be created in under 5 minutes and behave mechanically.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
    },
    "note": "Built (67 tests, SRD 593 entries). Integrated: Content autoload, compendium + homebrew routes. Gaps: spells above 3rd, monsters above CR 10, third-caster data, weapon mastery; homebrew forms for spells/monsters/items only."
   },
@@ -399,7 +400,7 @@
    "name": "The Heroes",
    "title": "The Heroes: sheets, builder, progression, 3D appearance",
    "goal": "every player builds their real character in under 15 minutes, and the sheet is the best thing on their screen.",
-   "status": "building",
+   "status": "finishing",
    "branch": "phase-5",
    "prototype_cut": [
     "the four party characters playable on full sheets",
@@ -483,7 +484,8 @@
     "game_feel_audit": null,
     "backup_github": null,
     "backup_local": null
-   }
+   },
+   "note": "2026-12-06 00:50: integrated: CharacterModule registered; characters/sheet/builder routes; lobby seats link and own characters through core/heroes/LobbyHeroes; DM edits every sheet; start over archives."
   },
   {
    "phase": 6,
@@ -562,7 +564,7 @@
    "name": "The World",
    "title": "The World: 3D tabletop, maps, vision, the HD look",
    "goal": "the 2D + 3D + HD combination, with scenes that look beautiful, build quickly and run fast.",
-   "status": "building",
+   "status": "finishing",
    "branch": "phase-7",
    "prototype_cut": [
     "battlemap import with grid",
@@ -648,21 +650,22 @@
    "ships": "map building and exploration with fog, vision, light and animated 3D characters.",
    "done_when": "the DM builds a 3-room dungeon in 10 minutes, players explore it with correct fog and vision, and it runs at 60 fps on a mid-range GPU and 30+ on a low-end laptop.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
-   }
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
+   },
+   "note": "2026-12-06 00:50: tabletop done (maps, minis, fog, walls, props; hero control; walk/run with procedural fallback; map images by hash) and integrated (tabletop route). Overland screen + OverlandModule integrated (overland route): party banner, ruler with miles/days, pings, DM reveals; campaign data read from user data first."
   },
   {
    "phase": 8,
    "name": "The Battle",
    "title": "The Battle: combat & encounters",
    "goal": "tactical 5e combat that runs itself as much as the DM wants, and can be undone at any step.",
-   "status": "building",
+   "status": "finishing",
    "branch": "phase-8",
    "prototype_cut": [
     "initiative tracker + turn engine",
@@ -739,7 +742,8 @@
     "game_feel_audit": null,
     "backup_github": null,
     "backup_local": null
-   }
+   },
+   "note": "2026-12-06 00:50: all 9 prototype-cut items + 8 extras built (91 tests); CombatModule registered, combat route, CombatDeskLink in NetService; player view from allow-lists (leak test passes). Players declare, DM rolls; composed-table entry point with the UI session."
   },
   {
    "phase": 9,
@@ -857,13 +861,13 @@
    "ships": "the full DM toolkit and the campaign layer.",
    "done_when": "the DM runs a whole session, from prep to recap, with only Lantern and Discord voice.",
    "gate": {
-    "tests": null,
+    "tests": "681 passed, 0 failed (snapshot)",
     "visual_tour": null,
     "systems_audit": null,
     "performance": null,
     "game_feel_audit": null,
-    "backup_github": null,
-    "backup_local": null
+    "backup_github": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54",
+    "backup_local": "checkpoint c9f8ede on phase-1-bedrock, 2026-12-06 00:40: snapshot passed 681/0 with assets+world, clean app boot, hygiene clean; pushed to GitHub and the local backup (LFS complete); private zip 2026-12-05 23:54"
    },
    "note": "Built (82 tests). Integrated: StoryModules, dm/journal/handouts routes. Gaps: forms for new tracks, faction links, codex template fields, custom calendars, own random tables; pop-outs not checked on two real monitors."
   },
@@ -872,7 +876,7 @@
    "name": "The Shine",
    "title": "The Shine: effects, styles, accessibility, performance, release",
    "goal": "from \"works great\" to \"truly incredible\", then v1.0.",
-   "status": "todo",
+   "status": "building",
    "branch": "phase-10",
    "prototype_cut": [
     "VFX for common spells and attacks",
@@ -948,7 +952,8 @@
     "game_feel_audit": null,
     "backup_github": null,
     "backup_local": null
-   }
+   },
+   "note": "2026-12-06 00:15: release helper (export presets, PCK leak check, Inno Setup installer with firewall rule, DM campaign pack + import, quick-start guides) and VFX helper (data-driven effects per kind x damage type) started."
   }
  ]
 }

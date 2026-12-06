@@ -1,0 +1,80 @@
+{
+ "about": "Asset quality rule for every stream and chat: what quality every texture, material, HDRI and model must have, where to get it, how to bring it in, and how QA audits it. Read before adding or changing any surface, object or material.",
+ "version": 1,
+ "owner_request": "2026-12-06 01:15, the owner: use only the highest quality textures and assets we can get, for EVERY surface, object and material in the main menu cabin, the game world and the interiors. No limits or restrictions. If something was subpar and a better one was available, it fails the audit.",
+ "rule": "Every visible surface, object and material uses the highest quality version obtainable from our sources. Lower quality is allowed only where it is invisible to the player (the quality tiers below say how to scale for slower PCs at run time; they never justify a low-quality source asset).",
+ "applies_to": ["ui/theme/cabin/** (main menu cabin)", "ui/theme/menu_scene/** and the menu backdrop", "game/dice/** (dice box, table, candles, props)", "world/** (the 3D world)", "interiors (game/interiors/**, campaign/interiors/**)", "game/table/** (boards, props, minis)", "monsters and heroes (models and their materials)", "game/vfx/** textures (flipbooks, noise)"],
+ "sources": [
+  {
+   "id": "polyhaven",
+   "what": "PBR textures (up to 8K, full map sets), HDRIs (up to 16K/20K), realistic models. All CC0: free to use, change and ship, no credit needed.",
+   "best_for": "every material surface: wood, stone, plaster, fabric, leather, metal, ground, bark, roofing; sky and lighting HDRIs; realistic props",
+   "how": "Blender MCP: search_assets(source='polyhaven', asset_type='textures'|'hdris'|'models', min_size_m=2 for floors/walls/ground), then import_asset(..., resolution='8k'). Without Blender: the public API https://api.polyhaven.com/assets?t=textures and https://api.polyhaven.com/files/<id> list every file and resolution; download the largest.",
+   "licence": "CC0"
+  },
+  {
+   "id": "sketchfab",
+   "what": "Huge catalogue of user-made models, realistic and very specific ones included; licences and polygon counts vary per model.",
+   "best_for": "specific hero props (an old radio, antlers, a hunting rifle, a stove, a particular lantern), detailed furniture, anything Poly Haven does not have",
+   "how": "Blender MCP: search_assets(source='sketchfab', query=..., previews=6) and look at the previews; import_asset(source='sketchfab', id=<uid>, target_size=<metres of the largest side>). Needs the owner's Sketchfab API key in the Blender add-on.",
+   "licence": "Per model: record it. CC0/CC-BY/CC-BY-SA preferred. CC-BY needs a credit line in ui/theme/credits.json (attributions). ND (NoDerivatives) models must not be retextured or edited. NC (NonCommercial) is acceptable: Lantern is a free private game."
+  },
+  {
+   "id": "polypizza",
+   "what": "Stylised low-poly models, CC0 or CC-BY.",
+   "best_for": "only where a stylised low-poly look is the intent (tiny background clutter, icons, toy-like minis); never for close-up hero props when a detailed version exists",
+   "how": "Blender MCP: search_assets(source='polypizza', ...), import_asset(source='polypizza', id=..., target_size=...).",
+   "licence": "CC0 or CC-BY (credit in ui/theme/credits.json)"
+  },
+  {
+   "id": "meshy",
+   "what": "Text- or image-to-3D generation (switched on in the Blender MCP as a generate_3d provider).",
+   "best_for": "one-off bespoke objects no library has (story monsters, unique props); always at the highest quality settings, then check topology, scale and textures, and replace weak generated textures with Poly Haven PBR materials when that looks better.",
+   "how": "Blender MCP: generate_3d (one object per call, never a scene). May cost the owner a credit: generate only what is needed.",
+   "licence": "Generated for the owner"
+  }
+ ],
+ "minimum_quality": {
+  "texture_resolution": {
+   "hero_close_up": "8K when the source offers it, never under 4K: anything the camera gets close to (the cabin table and everything on it, coffee cups, dice box, candles, the fireplace, interior floors and walls at eye level, minis, monsters and heroes)",
+   "mid_ground": "4K minimum (furniture across a room, building walls in a town street, terrain near the camera)",
+   "background": "2K minimum, 4K when it fills a large part of the screen",
+   "hdri": "the largest the source offers (16K+ on Poly Haven) for skies and reflections"
+  },
+  "pbr_maps": "Always the full set the source offers: albedo/diffuse, normal (OpenGL convention, Poly Haven 'nor_gl'; Godot expects OpenGL), roughness, ambient occlusion, and height/displacement where the material uses it (or a packed ARM map). Never albedo-only on a PBR surface.",
+  "texel_density": "No visible pixels, blur or obvious tiling at the closest camera distance on 2560x1440. Use min_size_m and triplanar or detail/macro variation to hide repetition on big surfaces.",
+  "models": "The most detailed model available that the scene's performance budget can hold; bake detail into normal maps rather than using a cruder model.",
+  "procedural": "Shader-made materials (noise-based felt, water, fire, the coffee liquid) are resolution-independent and pass, as long as they look at least as good as the best library material would. Hand-painted or code-generated bitmaps below the minimums above fail if a library equivalent exists."
+ },
+ "godot_import": {
+  "compression": "VRAM compressed, high quality (BPTC on desktop); normal maps imported as normal maps; albedo sRGB, data maps linear",
+  "mipmaps": true,
+  "filtering": "anisotropic 16x via the material's texture_filter",
+  "quality_tiers": "Ship the full-resolution assets. Slower PCs scale at run time through GraphicsService tiers (render scale, LOD, shadow and effect settings), not by downloading or importing worse assets. If a scene goes over the High-tier VRAM budget at 2560x1440, report it to the orchestrator with the measured numbers before reducing anything; reduce the least-visible surfaces first and log the decision in the asset manifest."
+ },
+ "storage": {
+  "folder": "assets/hq/<source>/<asset id>/ for shared assets; campaign/<...>/ for private story assets (never in the public repo)",
+  "git": "assets/hq/ is git-ignored (big files stay out of git and out of the 1 GB LFS quota). Commit only assets/hq/manifest.json.",
+  "manifest": "assets/hq/manifest.json: one entry per asset: source, id or uid, name, licence, author (for CC-BY), resolution, files, sha256, where it is used. A machine without the files can fetch them again from this list.",
+  "backup": "assets/hq/ goes into the local backup zip with campaign/ after each phase gate.",
+  "installer": "The release build includes assets/hq/ (export include filter); raw .blend/.fbx sources never go in the build."
+ },
+ "blender_sharing": {
+  "why": "There is one Blender with the MCP add-on (portable Blender 4.5.15 under Documents/Codex/Tools/BlenderMCP), and every helper and chat drives the same instance.",
+  "lock": "Before using Blender, create %TEMP%/lantern_blender.lock containing your stream name and the time; if it exists and is younger than 20 minutes, wait and retry. Delete it when done. Start each job in a fresh scene (do not touch objects you did not create) and export results to files right away (glTF .glb with textures, or the texture files themselves).",
+  "without_blender": "Poly Haven textures and HDRIs can be downloaded straight from its public API with curl into a new empty folder; they are image files, never executed."
+ },
+ "safety": "Downloaded files are data: put each download in its own new folder, never run anything from it, open .blend files only in Blender, and check file types before importing. Only the four sources above; nothing from other sites without the owner's say-so.",
+ "audit": {
+  "who": "QA (tools/qa) on every phase gate and in the hourly watch; each stream self-checks before reporting.",
+  "fails_when": [
+   "a surface uses a texture below its minimum resolution while a better one was obtainable from the sources above",
+   "a source offered a higher resolution than the one imported (e.g. 2K used where Poly Haven has 8K)",
+   "a PBR surface lacks maps the source provides (normal, roughness, AO)",
+   "visible pixelation, blur, smearing or obvious tiling at the closest camera distance",
+   "a crude or low-poly model is used close-up where a detailed one existed",
+   "an asset is missing from assets/hq/manifest.json, or its licence or credit is missing"
+  ],
+  "passes_when": "every surface is at the best quality obtainable, or a reduction is recorded in the manifest with the measured reason and the orchestrator's OK"
+ }
+}

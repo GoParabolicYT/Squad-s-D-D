@@ -24,6 +24,7 @@ var mpc := 1.524
 var height_m := 1.8
 var base_r := 0.64
 var figure: Node3D          # stands on the base (raised for flyers); turns to face
+var gait: Node3D            # under the figure: the procedural step bob and sway when there's no walk/run clip
 var model_root: Node3D      # the instanced model (scaled), or the pawn
 var skel: Skeleton3D
 var meshes: Array[GeometryInstance3D] = []
@@ -50,6 +51,10 @@ var _xray: ShaderMaterial
 var _flame: MeshInstance3D     # the carried light's flame, following the hand
 var _hand := -1
 var _carried_base := 0.0
+var _lib: AnimationLibrary
+var _lib_args: Array = []      # what library_for needs to look again for missing walk/run clips
+var _gait_w := 0.0
+var _step := 0.0
 
 
 static func roster() -> Dictionary:
@@ -77,6 +82,9 @@ func setup(token: Dictionary, grid: Dictionary, rig: TokenRig) -> void:
 	figure.name = "Figure"
 	figure.position.y = BASE_H
 	add_child(figure)
+	gait = Node3D.new()
+	gait.name = "Gait"
+	figure.add_child(gait)
 	var model := String(tok.get("model", ""))
 	var entry: Dictionary = roster().get(model, {})
 	var path := ""
@@ -189,7 +197,7 @@ func _build_model(path: String, rig: TokenRig) -> void:
 	var inst: Node3D = ps.instantiate()
 	var holder := Node3D.new()
 	holder.name = "Model"
-	figure.add_child(holder)
+	gait.add_child(holder)
 	holder.add_child(inst)
 	model_root = holder
 	skel = TokenRig.find_class(inst, "Skeleton3D") as Skeleton3D
@@ -225,6 +233,8 @@ func _build_model(path: String, rig: TokenRig) -> void:
 	var top_y := (face_xf * skel.get_bone_global_rest(head).origin).y if head >= 0 else floor_y + 1.0
 	var k := height_m / maxf(top_y - floor_y, 0.01)
 	var lib := rig.library_for(path, String(tok.get("anim_set", "base_m")), inst, skel, face) if rig != null else AnimationLibrary.new()
+	_lib = lib
+	_lib_args = [rig, path, String(tok.get("anim_set", "base_m")), inst, skel, face] if rig != null else []
 	holder.basis = face.scaled(Vector3.ONE * k)
 	holder.position.y = -floor_y * k
 	if lib.get_animation_list().is_empty():
@@ -239,6 +249,7 @@ func _build_model(path: String, rig: TokenRig) -> void:
 	var sp: Dictionary = rig.data.get("speeds", {})
 	var scale_h := height_m / float(sp.get("reference_height_m", 1.8))
 	_anim_speeds = {"walk": float(sp.get("walk_mps", 1.35)) * scale_h, "run": float(sp.get("run_mps", 3.9)) * scale_h}
+	_borrow_speeds()
 	player.play(&"idle")
 	player.seek(randf() * maxf(player.current_animation_length - 0.1, 0.0), true)
 
@@ -290,7 +301,7 @@ static func _fix_materials(mi: MeshInstance3D) -> void:
 func _build_pawn(color: Color) -> void:
 	model_root = Node3D.new()
 	model_root.name = "Pawn"
-	figure.add_child(model_root)
+	gait.add_child(model_root)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = color.lerp(Color(0.35, 0.33, 0.32), 0.35)
 	paint.roughness = 0.42
@@ -567,14 +578,70 @@ func _update_ring() -> void:
 ## Plays a move along world-space points (from the move event), then settles facing `final_facing`.
 func walk_path(points: Array[Vector3], cells: int) -> void:
 	_path = points.duplicate()
-	var rig_speeds := _anim_speeds
 	var run := cells >= 3
 	_move_slot = "run" if run else "walk"
 	_speed = 5.2 if run else 2.4
 	_speed *= clampf(sqrt(height_m / 1.8), 0.7, 1.2)
-	if animated and player.has_animation(StringName(_move_slot)):
-		player.play(StringName(_move_slot), 0.2)
-		player.speed_scale = _speed / maxf(float(rig_speeds.get(_move_slot, _speed)), 0.1)
+	_look_for_clips()
+	if steps_procedurally():
+		return
+	player.play(StringName(_move_slot), 0.2)
+	# feet keep pace with the board; a borrowed walk hurrying through a run is capped so it doesn't flail
+	player.speed_scale = clampf(_speed / maxf(float(_anim_speeds.get(_move_slot, _speed)), 0.1), 0.3, 2.4)
+
+
+## True while this token moves with no walk/run clip: it then bobs and sways in step instead of gliding.
+func steps_procedurally() -> bool:
+	return not (animated and player.has_animation(StringName(_move_slot)))
+
+
+## Walk/run clips added since this token was built (TokenRig looks again now and then) start being used.
+func _look_for_clips() -> void:
+	if _lib_args.is_empty() or player == null:
+		return
+	for i: int in [0, 3, 4]:
+		if not is_instance_valid(_lib_args[i]):
+			return
+	var r: TokenRig = _lib_args[0]
+	var root: Node3D = _lib_args[3]
+	var sk: Skeleton3D = _lib_args[4]
+	var face: Basis = _lib_args[5]
+	r.library_for(String(_lib_args[1]), String(_lib_args[2]), root, sk, face)
+	_borrow_speeds()
+
+
+## A borrowed clip (a walk standing in for a run) is paced at the speed it was made for.
+func _borrow_speeds() -> void:
+	if _lib == null:
+		return
+	var sp: Dictionary = {}
+	if not _lib_args.is_empty() and is_instance_valid(_lib_args[0]):
+		sp = (_lib_args[0] as TokenRig).data.get("speeds", {})
+	var scale_h := height_m / float(sp.get("reference_height_m", 1.8))
+	_anim_speeds = {"walk": float(sp.get("walk_mps", 1.35)) * scale_h, "run": float(sp.get("run_mps", 3.9)) * scale_h}
+	var borrowed: Dictionary = _lib.get_meta(&"borrowed", {})
+	for slot: Variant in borrowed:
+		_anim_speeds[String(slot)] = _anim_speeds.get(String(borrowed[slot]), _anim_speeds[String(slot)])
+
+
+## The step bob and sway for a token moving without a walk/run clip: a little lift each step, a side-to-side
+## roll and a slight lean into the move, faded in and out so starting and stopping stay smooth.
+func _update_gait(delta: float) -> void:
+	var want := 1.0 if is_moving() and steps_procedurally() else 0.0
+	_gait_w = move_toward(_gait_w, want, delta * 6.0)
+	if _gait_w <= 0.0:
+		if gait.transform != Transform3D.IDENTITY:
+			gait.transform = Transform3D.IDENTITY
+		return
+	var size_k := clampf(height_m / 1.8, 0.4, 3.0)
+	var stride := (1.05 if _move_slot == "run" else 0.72) * size_k
+	_step += delta * _speed / maxf(stride, 0.05)
+	var phase := _step * PI
+	var lift := absf(sin(phase)) * (0.06 if _move_slot == "run" else 0.035) * size_k
+	var roll := sin(phase) * (0.05 if _move_slot == "run" else 0.07)
+	var lean := 0.1 if _move_slot == "run" else 0.045
+	gait.position = Vector3(0.0, lift * _gait_w, 0.0)
+	gait.rotation = Vector3(lean * _gait_w, 0.0, roll * _gait_w)
 
 
 func is_moving() -> bool:
@@ -598,6 +665,7 @@ func _process(delta: float) -> void:
 			position += dir * step
 			_facing_yaw = atan2(dir.x, dir.z)
 	figure.rotation.y = lerp_angle(figure.rotation.y, _facing_yaw, clampf(delta * (14.0 if is_moving() else 6.0), 0.0, 1.0))
+	_update_gait(delta)
 	if _xray != null:
 		_xray.set_shader_parameter("self_center", global_position)
 		_xray.set_shader_parameter("self_radius", maxf(base_r * 1.15, height_m * 0.45))

@@ -11,6 +11,8 @@ var host_tile: Button
 var join_tile: Button
 var banner: PanelContainer
 var _column: VBoxContainer
+var _continue: MenuItemButton
+var _continue_id := ""
 var _tip: Label
 var _tip_index := 0
 var _tip_timer: Timer
@@ -53,7 +55,8 @@ func _init() -> void:
 	_column.add_child(OrnateDivider.new())
 	_column.add_child(_gap(UiTokens.SPACE_1))
 
-	host_tile = _tile("Host a game", "You're the DM. Set up your table, and your PC gives you a join code.", &"host")
+	# Hosting starts from the campaign library (Phase 2): pick, continue or create one, then set the table.
+	host_tile = _tile("Host a game", "You're the DM. Pick or start a campaign, set up your table, and share a join code.", &"campaigns")
 	host_tile.name = "Host"
 	_column.add_child(host_tile)
 	join_tile = _tile("Join a game", "Got a code from your DM? Paste it here.", &"join")
@@ -64,9 +67,17 @@ func _init() -> void:
 	var items := VBoxContainer.new()
 	items.add_theme_constant_override("separation", 0)
 	_column.add_child(items)
-	for item: Array in [["Characters", &"characters"], ["Content", &"content"], ["Demo table", &"table"], ["Settings", &"settings"]]:
+	# Filled in on_enter: the campaign library can change while we're away (a campaign made or deleted).
+	_continue = MenuItemButton.new("Continue")
+	_continue.name = "Continue"
+	_continue.visible = false
+	_continue.pressed.connect(func() -> void: _continue_campaign(_continue_id))
+	items.add_child(_continue)
+	# [label, route, node name]: the node names stay stable for tests and tours.
+	for item: Array in [["Characters", &"characters", "Characters"], ["Compendium", &"content", "Content"], ["Homebrew", &"homebrew", "Homebrew"],
+			["Demo table", &"table", "Demo table"], ["Settings", &"settings", "Settings"]]:
 		var b := MenuItemButton.new(String(item[0]))
-		b.name = String(item[0])
+		b.name = String(item[2])
 		b.pressed.connect(Bus.go.bind(StringName(item[1]), {}))
 		items.add_child(b)
 	var quit := MenuItemButton.new("Quit")
@@ -79,6 +90,7 @@ func _init() -> void:
 
 
 func on_enter() -> void:
+	_refresh_continue()
 	_entrance()
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio != null and audio.has_method(&"set_music"):
@@ -86,6 +98,7 @@ func on_enter() -> void:
 
 
 func on_resume() -> void:
+	_refresh_continue()
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio != null and audio.has_method(&"set_music"):
 		audio.call(&"set_music", &"menu")
@@ -93,6 +106,43 @@ func on_resume() -> void:
 
 func default_focus() -> Control:
 	return host_tile
+
+
+## "Continue “<name>”" for the last campaign played; hidden when there's none to open.
+func _refresh_continue() -> void:
+	var last := _last_campaign()
+	_continue_id = String(last.get("id", ""))
+	_continue.visible = not _continue_id.is_empty()
+	if _continue.visible:
+		_continue.text = "Continue “%s”" % String(last.get("name", "your campaign"))
+		_continue.tooltip_text = "Open it and set up tonight's table"
+
+
+## The most recently played campaign that can be opened, or {} (no Vault, or nothing saved yet).
+func _last_campaign() -> Dictionary:
+	if not is_inside_tree():
+		return {}
+	var vault := get_node_or_null(^"/root/Vault")
+	if vault == null or not vault.has_method(&"list_campaigns"):
+		return {}
+	var list: Array = vault.call(&"list_campaigns")
+	for c: Variant in list:
+		var entry := c as Dictionary
+		if String(entry.get("problem", "")).is_empty():
+			return entry
+	return {}
+
+
+func _continue_campaign(campaign_id: String) -> void:
+	var vault := get_node_or_null(^"/root/Vault")
+	if vault == null:
+		return
+	var r: Result = vault.call(&"open_campaign", campaign_id)
+	if not r.ok:
+		Bus.toast(r.message, Bus.WARNING)
+		Bus.go(&"campaigns")
+		return
+	Bus.go(&"host", {"campaign_id": campaign_id})
 
 
 # ------------------------------------------------------------------------------------------------ building
@@ -154,6 +204,12 @@ func _build_tip() -> void:
 	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	about.custom_minimum_size.x = 400
 	stack.add_child(about)
+	var credits := button("About and credits", &"FlatButton", Bus.go.bind(&"settings", {"tab": "About"}))
+	credits.name = "Credits"
+	credits.tooltip_text = "The rules content, dice and software Lantern is built with, and their licences."
+	credits.size_flags_horizontal = Control.SIZE_SHRINK_END
+	credits.custom_minimum_size.y = 32
+	stack.add_child(credits)
 	_tip_timer = Timer.new()
 	_tip_timer.wait_time = TIP_SECONDS
 	_tip_timer.timeout.connect(_next_tip)

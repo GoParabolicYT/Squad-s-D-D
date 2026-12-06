@@ -9,7 +9,9 @@ var app: App
 
 func _ready() -> void:
 	app = load("res://ui/app.tscn").instantiate() as App
-	add_child(app)
+	# Add the app under the root Window, not under this plain Node: theme inheritance stops at a plain Node, so the
+	# app would run unthemed (QA-003: the top bar lost its side padding). Same pattern as tools/dev/screen_tour.gd.
+	get_tree().root.add_child.call_deferred(app)
 	await _frames(45)
 	var out := OS.get_environment("SHOT_DIR")
 	DirAccess.make_dir_recursive_absolute(out)

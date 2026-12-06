@@ -19,8 +19,6 @@ signal roll_finished(values: Array)
 signal flourish(kind: StringName, position: Vector3)
 
 const PHYSICS_PATH := "res://game/dice/data/dice_physics.json"
-const SURFACE_SHADER := preload("res://game/dice/shaders/tray_surface.gdshader")
-const SURFACES: Array[String] = ["felt", "velvet", "leather", "wood"]
 const TRAY_LAYER := 1
 const DICE_LAYER := 2
 
@@ -32,12 +30,11 @@ var busy := false
 var dice: Array[DieVisual] = []
 var values: Array[int] = []
 var last_receipt: Dictionary = {}
+var board: DiceBoard
 
 var _rng := RandomNumberGenerator.new()
 var _dice_root: Node3D
 var _fx_root: Node3D
-var _floor_mat: ShaderMaterial
-var _wood_mat: ShaderMaterial
 var _sim: Array[RigidBody3D] = []
 var _plan: Array[Dictionary] = []      # per die: {"kind", "value", "kept"}
 var _frames: Array = []                # per die: Array[Transform3D], one per physics tick
@@ -161,11 +158,8 @@ static func expand(faces: Array) -> Array[Dictionary]:
 
 ## Lining and colour of the tray: {"surface": "felt" | "velvet" | "leather" | "wood", "color": "#rrggbb"}.
 func set_tray_style(style: Dictionary) -> void:
-	if _floor_mat == null:
-		return
-	var text := String(style.get("color", "#1d3b2c"))
-	_floor_mat.set_shader_parameter("base_color", Color.html(text) if Color.html_is_valid(text) else Color("1d3b2c"))
-	_floor_mat.set_shader_parameter("surface", maxi(SURFACES.find(String(style.get("surface", "felt"))), 0))
+	if board != null:
+		board.set_tray_style(style)
 
 
 func tray_size() -> Vector2:
@@ -488,15 +482,10 @@ func _build_tray() -> void:
 	var wall_h := float(t.get("wall_height", 0.62))
 	var wall_t := float(t.get("wall_thickness", 0.34))
 	var lid_h := float(t.get("lid_height", 3.4))
-	_floor_mat = ShaderMaterial.new()
-	_floor_mat.shader = SURFACE_SHADER
-	_floor_mat.set_shader_parameter("base_color", Color("1d3b2c"))
-	_floor_mat.set_shader_parameter("surface", 0)
-	_wood_mat = ShaderMaterial.new()
-	_wood_mat.shader = SURFACE_SHADER
-	_wood_mat.set_shader_parameter("base_color", Color("6b4226"))
-	_wood_mat.set_shader_parameter("surface", 3)
-	_wood_mat.set_shader_parameter("scale", 0.6)
+	board = DiceBoard.new()
+	board.name = "Board"
+	add_child(board)
+	board.build(w, d, wall_h, wall_t)
 	var body := StaticBody3D.new()
 	body.name = "Tray"
 	body.collision_layer = TRAY_LAYER
@@ -506,49 +495,22 @@ func _build_tray() -> void:
 	pm.bounce = float(tunables.get("bounce", 0.3))
 	body.physics_material_override = pm
 	add_child(body)
-	# Floor: a thick slab whose top is y = 0.
-	_box(body, Vector3(w + wall_t * 2.0, 0.6, d + wall_t * 2.0), Vector3(0, -0.3, 0), _floor_mat, true)
-	# Walls.
+	# Floor: a thick slab whose top is y = 0. Walls, then invisible walls above the rim and a lid, so no die can
+	# leave the tray. The board draws what you see; these are only colliders.
 	var hw := w * 0.5 + wall_t * 0.5
 	var hd := d * 0.5 + wall_t * 0.5
-	_box(body, Vector3(wall_t, wall_h, d + wall_t * 2.0), Vector3(-hw, wall_h * 0.5, 0), _wood_mat, true)
-	_box(body, Vector3(wall_t, wall_h, d + wall_t * 2.0), Vector3(hw, wall_h * 0.5, 0), _wood_mat, true)
-	_box(body, Vector3(w, wall_h, wall_t), Vector3(0, wall_h * 0.5, -hd), _wood_mat, true)
-	_box(body, Vector3(w, wall_h, wall_t), Vector3(0, wall_h * 0.5, hd), _wood_mat, true)
-	# Invisible walls above the rim and a lid, so no die can leave the tray.
-	var tall := lid_h - wall_h
-	for spec: Array in [[Vector3(wall_t, tall, d), Vector3(-hw, wall_h + tall * 0.5, 0)], [Vector3(wall_t, tall, d), Vector3(hw, wall_h + tall * 0.5, 0)],
-			[Vector3(w, tall, wall_t), Vector3(0, wall_h + tall * 0.5, -hd)], [Vector3(w, tall, wall_t), Vector3(0, wall_h + tall * 0.5, hd)],
+	var tall := lid_h
+	for spec: Array in [[Vector3(w + wall_t * 2.0, 0.6, d + wall_t * 2.0), Vector3(0, -0.3, 0)],
+			[Vector3(wall_t, tall, d + wall_t * 2.0), Vector3(-hw, tall * 0.5, 0)], [Vector3(wall_t, tall, d + wall_t * 2.0), Vector3(hw, tall * 0.5, 0)],
+			[Vector3(w, tall, wall_t), Vector3(0, tall * 0.5, -hd)], [Vector3(w, tall, wall_t), Vector3(0, tall * 0.5, hd)],
 			[Vector3(w + wall_t * 2.0, 0.3, d + wall_t * 2.0), Vector3(0, lid_h + 0.15, 0)]]:
-		_box(body, spec[0], spec[1], null, false)
-	# A darker felt-edge strip where the lining meets the wood gives the tray depth.
-	var outer := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(w + wall_t * 2.0 + 3.0, d + wall_t * 2.0 + 3.0)
-	outer.mesh = plane
-	var table_mat := ShaderMaterial.new()
-	table_mat.shader = SURFACE_SHADER
-	table_mat.set_shader_parameter("base_color", Color("2a1a10"))
-	table_mat.set_shader_parameter("surface", 3)
-	table_mat.set_shader_parameter("scale", 0.35)
-	outer.material_override = table_mat
-	outer.position = Vector3(0, -0.62, 0)
-	outer.name = "Table"
-	add_child(outer)
+		_box(body, spec[0], spec[1])
 
 
-func _box(body: StaticBody3D, size: Vector3, at: Vector3, mat: Material, visible_mesh: bool) -> void:
+func _box(body: StaticBody3D, size: Vector3, at: Vector3) -> void:
 	var cs := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = size
 	cs.shape = shape
 	cs.position = at
 	body.add_child(cs)
-	if visible_mesh:
-		var mi := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = size
-		mi.mesh = box
-		mi.material_override = mat
-		mi.position = at
-		add_child(mi)

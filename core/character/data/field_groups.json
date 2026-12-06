@@ -139,6 +139,7 @@
       "label": "ownership, approval and history",
       "paths": [
         "meta/owner",
+        "meta/seat",
         "meta/status",
         "meta/locks",
         "meta/pending",

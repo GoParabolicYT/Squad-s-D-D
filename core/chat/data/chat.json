@@ -21,6 +21,20 @@
   {"names": ["b", "broadcast", "announce"], "usage": "/b Ten minute break!", "help": "DM only: a message everyone notices.", "kind": "broadcast", "dm_only": true},
   {"names": ["help", "?"], "usage": "/help", "help": "Show these commands.", "kind": "help"}
  ],
+ "panel": {
+  "about": "The chat box (ui/widgets/chat_panel.gd): its texts, and how often it tells the table you're typing.",
+  "send": "Send",
+  "placeholder": "Say something in character, or type /help",
+  "placeholder_spectator": "Chat out of character (you're watching this game)",
+  "empty": "No messages yet. Say hello, or type /help to see what the chat can do.",
+  "jump": "New messages ({count}) ↓",
+  "dm_name": "DM",
+  "min_height": 160,
+  "typing_resend_ms": 2500,
+  "typing_refresh_ms": 1000,
+  "follow_slack_px": 8,
+  "max_notes": 20
+ },
  "reactions": ["👍", "😂", "😮", "❤️", "🎲", "🔥", "😱", "👀"],
  "text": {
   "empty": "Type a message first.",

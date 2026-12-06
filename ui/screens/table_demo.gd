@@ -64,11 +64,17 @@ func _init() -> void:
 	redo_button.name = "Redo"
 	bar_row.add_child(redo_button)
 
+	# Scrolls on small windows (1366x768 and up), so no button is ever cut off (QA-002).
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
 	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, UiTokens.SPACE_5)
-	column.add_child(margin)
+	scroll.add_child(margin)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", UiTokens.SPACE_5)
 	margin.add_child(cols)
@@ -116,8 +122,8 @@ func _counter_card() -> VBoxContainer:
 	c.add_child(label("Hover the number to see where it came from.", &"Caption"))
 	var row := HBoxContainer.new()
 	c.add_child(row)
-	row.add_child(button("−1", &"", _add.bind(-1)))
-	row.add_child(button("+1", &"", _add.bind(1)))
+	row.add_child(_tip(button("−1", &"", _add.bind(-1)), "Take one away. Everyone at the table sees it, and Undo brings it back."))
+	row.add_child(_tip(button("+1", &"", _add.bind(1)), "Add one. Everyone at the table sees it, and Undo takes it back."))
 	var spacer := Control.new()
 	spacer.custom_minimum_size.x = UiTokens.SPACE_3
 	row.add_child(spacer)
@@ -125,6 +131,7 @@ func _counter_card() -> VBoxContainer:
 	amount.name = "Amount"
 	row.add_child(amount)
 	var add := button("Add", &"PrimaryButton", _add_amount)
+	add.tooltip_text = "Add the amount in the box. Sums work too: type =12+3."
 	add.name = "Add"
 	row.add_child(add)
 	var dm_row := HBoxContainer.new()
@@ -133,8 +140,8 @@ func _counter_card() -> VBoxContainer:
 	set_field = NumberField.new(0, CounterModule.LOWEST, CounterModule.HIGHEST)
 	set_field.name = "SetTo"
 	dm_row.add_child(set_field)
-	dm_row.add_child(button("Set to this", &"", _set_to))
-	dm_row.add_child(button("Reset to 0", &"FlatButton", _reset))
+	dm_row.add_child(_tip(button("Set to this", &"", _set_to), "DM only: set the counter to exactly this number. Players are refused, and told why."))
+	dm_row.add_child(_tip(button("Reset to 0", &"FlatButton", _reset), "DM only: back to 0, with an Undo in the message that appears."))
 	return c
 
 
@@ -149,9 +156,9 @@ func _invite_card() -> VBoxContainer:
 	c.add_child(code_label)
 	var row := HBoxContainer.new()
 	c.add_child(row)
-	row.add_child(button("Copy code", &"PrimaryButton", copy_code))
-	row.add_child(button("Copy invite", &"", copy_invite))
-	row.add_child(button("New code", &"FlatButton", new_code))
+	row.add_child(_tip(button("Copy code", &"PrimaryButton", copy_code), "Copies the join code. Paste it to your friends in Discord."))
+	row.add_child(_tip(button("Copy invite", &"", copy_invite), "Copies a ready-to-paste message: how to install Lantern, where to click, and the code."))
+	row.add_child(_tip(button("New code", &"FlatButton", new_code), "Makes a new code. The old one stops working for newcomers; people already here stay."))
 	demo_note = label("This demo table is only on this PC. To play with friends, go back and choose Host a game.", &"Caption", true)
 	c.add_child(demo_note)
 	return c
@@ -175,9 +182,9 @@ func _people_card() -> VBoxContainer:
 	test_panel.add_child(test_view)
 	var row := HBoxContainer.new()
 	test_panel.add_child(row)
-	row.add_child(button("+1 as Avander", &"", _test_add))
-	row.add_child(button("Set to 0 as Avander", &"", _test_set))
-	row.add_child(button("Undo as Avander", &"FlatButton", _test_undo))
+	row.add_child(_tip(button("+1 as Avander", &"", _test_add), "Act as the test player, to see what a player can do."))
+	row.add_child(_tip(button("Set to 0 as Avander", &"", _test_set), "Try something only the DM may do, as a player: you'll see how a refusal is explained."))
+	row.add_child(_tip(button("Undo as Avander", &"FlatButton", _test_undo), "Players can undo only their own changes. Try it."))
 	test_panel.add_child(label("Players can add but not set: try it to see how a refusal is explained.", &"Caption", true))
 	return c
 
@@ -217,7 +224,12 @@ func on_enter() -> void:
 			code_label.text = invite.text()
 		if Net.seat != null:
 			panel_of(turn_slot).visible = true
-			turn_slot.add_child(TurnQueue.new(Net.seat) if Net.seat.is_dm() else TurnPlanner.new(Net.seat))
+			if Net.seat.is_dm():
+				turn_slot.add_child(TurnQueue.new(Net.seat))
+				turn_slot.add_child(HSeparator.new())
+				turn_slot.add_child(TurnPlanner.new(Net.seat, "Play a hero"))  # AFK, absent, or just helping out
+			else:
+				turn_slot.add_child(TurnPlanner.new(Net.seat))
 			scene_button.visible = Net.seat.is_dm()
 			_on_lobby(Net.seat.lobby)
 	else:
@@ -581,3 +593,8 @@ static func _local_address() -> String:
 			if second >= 16 and second <= 31:
 				return a
 	return "127.0.0.1"
+
+
+static func _tip(c: Control, text: String) -> Control:
+	c.tooltip_text = text
+	return c

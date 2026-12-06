@@ -17,6 +17,8 @@ signal join_refused(code: StringName, message: String)
 signal kicked(message: String)
 signal notice(text: String, kind: StringName)
 signal turns_changed(view: Dictionary)
+## Phase 3 asset transfer: an "asset" message from the host, for AssetClient (core/net/assets).
+signal asset_message(body: Dictionary)
 
 var store: StateStore
 var transport: Transport
@@ -194,6 +196,8 @@ func _on_message(_peer: int, text: String) -> void:
 			_load(body.get("snapshot", {}))
 		&"events":
 			_on_events(body.get("events", []))
+		&"asset":
+			asset_message.emit(body)  # Phase 3 asset transfer
 		&"rejected":
 			_waiting.erase(str(body.get("id", "")))
 			refused.emit(StringName(str(body.get("type", ""))), StringName(str(body.get("code", ""))), str(body.get("message", "")))

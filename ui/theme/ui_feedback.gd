@@ -22,7 +22,7 @@ const MIN_GAP_MS := {&"ui.hover": 45, &"ui.type": 55, &"ui.tab": 80, &"ui.click"
 const INPUT_WINDOW_MS := 600
 ## How much each kind of button grows on hover.
 const LIFT := {&"": 1.02, &"PrimaryButton": 1.035, &"MenuTile": 1.015, &"DangerButton": 1.02, &"IconButton": 1.06, &"FlatButton": 1.0, &"Segment": 1.0, &"MenuItem": 1.0,
-	&"HeroCard": 1.03, &"CastChip": 1.04}
+	&"HeroCard": 1.03, &"CastChip": 1.04, &"TableTile": 1.01}
 const WIRED_META := &"_fx_wired"
 
 var _last_played: Dictionary[StringName, int] = {}
@@ -94,9 +94,11 @@ func _on_node_added(node: Node) -> void:
 		(node as TabBar).tab_hovered.connect(func(_i: int) -> void: play(&"ui.hover"))
 	elif node is LineEdit:
 		(node as LineEdit).text_changed.connect(func(_t: String) -> void: play_if_input(&"ui.type"))
-	elif node is Modal:
+	elif node is Control and node.has_signal(&"closed") and node.has_method(&"open"):
+		# A Modal, duck-typed: an autoload that names a project class (`is Modal`) drags the whole widget
+		# script graph into Godot 4.7.2's exit leak (docs/adr/0006). Engine classes are fine.
 		play(&"ui.open")
-		(node as Modal).closed.connect(func(_accepted: bool) -> void: play(&"ui.close"))
+		node.connect(&"closed", func(_accepted: bool) -> void: play(&"ui.close"))
 	else:
 		return
 	node.set_meta(WIRED_META, true)

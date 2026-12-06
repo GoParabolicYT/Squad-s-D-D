@@ -218,9 +218,12 @@ func _mode_of(key: String) -> String:
 	return String((m as Dictionary).get("mode", "normal")) if m is Dictionary else "normal"
 
 
-func _number(start: int, lo: int, hi: int, on_submit: Callable, width: int = 64) -> NumberField:
+func _number(start: int, lo: int, hi: int, on_submit: Callable, width: int = 64, small: bool = false) -> NumberField:
 	var f := NumberField.new(start, lo, hi)
 	f.field.custom_minimum_size.x = width
+	if small:
+		f.minus.custom_minimum_size = Vector2(28, 34)
+		f.plus.custom_minimum_size = Vector2(28, 34)
 	f.submitted.connect(on_submit)
 	return f
 
@@ -256,7 +259,9 @@ func _fill_header() -> void:
 	sum.clip_text = true
 	sum.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	who.add_child(sum)
-	var chips := SheetKit.hbox(UiTokens.SPACE_1)
+	var chips := HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", UiTokens.SPACE_1)
+	chips.add_theme_constant_override("v_separation", UiTokens.SPACE_1)
 	var status := String(CharacterData.read(rec, "meta/status", "draft"))
 	if status != "approved":
 		chips.add_child(SheetKit.chip(CharacterData.status_label(status), UiTokens.INFO, String(CharacterData.read(rec, "meta/review_note", ""))))
@@ -270,6 +275,11 @@ func _fill_header() -> void:
 		var cid := String(c.get("id", ""))
 		var text := cid.capitalize() + ((" %d" % int(c["level"])) if c.has("level") else "")
 		chips.add_child(SheetKit.chip(text, COND_COLORS.get(cid, UiTokens.WARNING), _condition_text(cid)))
+	var pilot := link.pilot_of(rec)
+	if pilot == "dm":
+		chips.add_child(SheetKit.chip("Piloted by the DM", UiTokens.ACCENT, "Their player is away: the DM plays this hero until they're back, then hands it over."))
+	elif not pilot.is_empty():
+		chips.add_child(SheetKit.chip("Stand-in: %s" % pilot, UiTokens.PLAYER, "The DM asked another player to play this hero for now."))
 	if link.is_dm() and not String(CharacterData.read(rec, "meta/owner", "")).is_empty():
 		chips.add_child(SheetKit.chip("Player: %s" % CharacterData.read(rec, "meta/owner", ""), UiTokens.PLAYER))
 	who.add_child(chips)
@@ -369,24 +379,27 @@ func _fill_banner() -> void:
 # ------------------------------------------------------------------------------------------------ Main
 
 func _tab_main() -> void:
-	var cols := _columns(3 if not compact else 2)
-	_abilities(cols[0])
-	_skills(cols[1])
 	if compact:
-		_hp_tools(cols[0])
-		_conditions(cols[0])
+		var one := _columns(1)
+		_abilities(one[0])
+		_hp_tools(one[0])
+		_conditions(one[0])
+		_skills(one[0])
 		return
-	_hp_tools(cols[2])
-	_conditions(cols[2])
-	_resources(cols[2])
+	var cols := _columns(2)
+	_abilities(cols[0])
+	_hp_tools(cols[0])
 	if dm_mode:
 		_dm_overrides(cols[0])
+	_skills(cols[1])
+	_conditions(cols[1])
+	_resources(cols[1])
 
 
 func _abilities(parent: Control) -> void:
 	var col := _section(parent, "Abilities", "abilities", "click: check")
 	var grid := GridContainer.new()
-	grid.columns = 2 if not compact else 3
+	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_2)
 	grid.add_theme_constant_override("v_separation", UiTokens.SPACE_2)
 	col.add_child(grid)
@@ -409,9 +422,15 @@ func _abilities(parent: Control) -> void:
 		var bottom := SheetKit.hbox(UiTokens.SPACE_1)
 		if dm_mode:
 			var base := int(CharacterData.read(rec, "sheet/abilities/" + ab, 10))
-			var f := _number(base, 1, 30, func(n: int) -> void: _edit({"sheet/abilities/" + ab: n}, "set base %s" % CharacterData.ABILITY_SHORT[ab]), 40)
+			var f := _number(base, 1, 30, func(n: int) -> void: _edit({"sheet/abilities/" + ab: n}, "set base %s" % CharacterData.ABILITY_SHORT[ab]), 34, true)
 			f.tooltip_text = "Base score (before race and improvements). %s" % score.explain()
-			bottom.add_child(f)
+			f.alignment = BoxContainer.ALIGNMENT_CENTER
+			v.add_child(f)
+			var total := SheetKit.label(str(score.total()), &"Muted")
+			total.tooltip_text = score.explain()
+			total.mouse_filter = Control.MOUSE_FILTER_STOP
+			total.custom_minimum_size.x = 26
+			bottom.add_child(total)
 		else:
 			var sc := SheetKit.label(str(score.total()), &"Muted")
 			sc.tooltip_text = score.explain()
@@ -440,7 +459,7 @@ func _abilities(parent: Control) -> void:
 
 
 func _skills(parent: Control) -> void:
-	var col := _section(parent, "Skills", "proficiencies", "● proficient  ◆ expertise")
+	var col := _section(parent, "Skills", "proficiencies", "● prof  ◆ expert")
 	var skills: Dictionary = d.get("skills", {})
 	var levels: Dictionary = d.get("skill_proficiency", {})
 	var ids: Array = skills.keys()
@@ -499,6 +518,10 @@ func _hp_tools(parent: Control) -> void:
 	_amount.set_value(5, true)
 	row.add_child(_amount)
 	_dtype = OptionButton.new()
+	_dtype.fit_to_longest_item = false
+	_dtype.clip_text = true
+	_dtype.custom_minimum_size.x = 110
+	_dtype.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dtype.add_item("untyped")
 	for t: Variant in SheetKit.layout().get("damage_types", []):
 		_dtype.add_item(String(t))
@@ -623,11 +646,11 @@ func _resources(parent: Control) -> void:
 	any = _uses_rows(col) or any
 	if not any:
 		col.add_child(SheetKit.label("No limited uses yet. Add a counter for anything you track.", &"Caption", true))
-	var add_row := SheetKit.hbox()
 	var name_in := LineEdit.new()
 	name_in.placeholder_text = "New counter (e.g. Lucky coin)"
 	name_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_row.add_child(name_in)
+	col.add_child(name_in)
+	var add_row := SheetKit.hbox()
 	var max_in := _number(3, 1, 99, func(_n: int) -> void: pass, 40)
 	add_row.add_child(max_in)
 	var rech := OptionButton.new()
@@ -666,6 +689,11 @@ func _uses_rows(col: Control) -> bool:
 			row.add_child(SheetKit.pips(mx, left, UiTokens.GOLD, func(_i: int, filled: bool) -> void: _use_resource(key, 1 if filled else -1), "Click a filled pip to use, an empty one to restore."))
 		else:
 			row.add_child(SheetKit.label("%d / %d" % [left, mx]))
+			col.add_child(row)
+			row = SheetKit.hbox()
+			var pad := Control.new()
+			pad.custom_minimum_size.x = 120
+			row.add_child(pad)
 			var amt := _number(1, 1, mx, func(_n: int) -> void: pass, 40)
 			row.add_child(amt)
 			row.add_child(SheetKit.small_button("Use", func() -> void: _send(CharacterModule.RESOURCE_USE, {"key": key, "n": amt.value})))
@@ -856,7 +884,7 @@ func _spell_row(e: Dictionary, sc: Dictionary) -> Control:
 	var tags: Array[String] = [String(e.get("school", "")).capitalize()]
 	var ct: Dictionary = e.get("casting_time", {}) if e.get("casting_time") is Dictionary else {}
 	if not ct.is_empty():
-		tags.append("%d %s" % [int(ct.get("amount", 1)), ct.get("unit", "action")])
+		tags.append("%d %s" % [int(ct.get("amount", 1)), String(ct.get("unit", "action")).replace("_", " ")])
 	if bool(e.get("concentration", false)):
 		tags.append("concentration")
 	if bool(e.get("ritual", false)):
@@ -962,11 +990,15 @@ func _coins(parent: Control) -> void:
 	for denom: Variant in ["pp", "gp", "ep", "sp", "cp"]:
 		var dn := String(denom)
 		var box := SheetKit.vbox(0)
-		box.add_child(SheetKit.caption(dn))
+		var cap := SheetKit.caption(dn)
+		box.add_child(cap)
 		if dm_mode:
 			box.add_child(_number(int(purse.get(dn, 0)), 0, 999999, func(n: int) -> void: _edit({"sheet/currency/" + dn: n}, "set %s" % dn), 56))
 		else:
+			box.custom_minimum_size.x = 64
+			cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			var l := SheetKit.label(str(int(purse.get(dn, 0))), &"H3")
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(l)
 		row.add_child(box)
 	col.add_child(row)
@@ -1073,15 +1105,27 @@ func _item_row(inst: Dictionary, containers: Array[Dictionary], depth: int) -> C
 	if dm_mode:
 		row.add_child(_number(qty, 0, 9999, func(n: int) -> void: _send(CharacterModule.ITEM_UPDATE, {"uid": uid, "changes": {"qty": n}}), 44))
 	var w := float(e.get("weight", 0))
-	row.add_child(SheetKit.label("%s lb" % str(snappedf(w * qty, 0.1)) if w > 0 else "", &"Caption"))
+	var wl := SheetKit.label("%s lb" % str(snappedf(w * qty, 0.1)) if w > 0 else "", &"Caption")
+	wl.custom_minimum_size.x = 64
+	wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(wl)
 	var kind := String(e.get("kind", ""))
 	if kind in ["weapon", "armor"] or bool(inst.get("equipped", false)) or e.has("attunement"):
 		var eq := SheetKit.small_button("Unequip" if bool(inst.get("equipped", false)) else "Equip", func() -> void: _item_flag(uid, "equipped", not bool(inst.get("equipped", false))), "Equipped armor and weapons drive AC and attacks.")
+		eq.custom_minimum_size.x = 84
 		row.add_child(eq)
-	var att := SheetKit.small_button("Attuned" if bool(inst.get("attuned", false)) else "Attune", func() -> void: _item_flag(uid, "attuned", not bool(inst.get("attuned", false))), "Attunement: at most three items.")
-	if bool(inst.get("attuned", false)):
-		att.add_theme_color_override("font_color", UiTokens.PLAYER)
-	row.add_child(att)
+	else:
+		var eq_slot := Control.new()
+		eq_slot.custom_minimum_size.x = 84
+		row.add_child(eq_slot)
+	# attunement: offered for items that ask for it (homebrew magic items) and for anything already attuned;
+	# the DM can attune anything (the SRD lists no magic items)
+	if bool(e.get("attunement", false)) or bool(inst.get("attuned", false)) or dm_mode:
+		var att := SheetKit.small_button("Attuned" if bool(inst.get("attuned", false)) else "Attune", func() -> void: _item_flag(uid, "attuned", not bool(inst.get("attuned", false))), "Attunement: at most three items.")
+		att.custom_minimum_size.x = 76
+		if bool(inst.get("attuned", false)):
+			att.add_theme_color_override("font_color", UiTokens.PLAYER)
+		row.add_child(att)
 	var menu := MenuButton.new()
 	menu.text = "⋯"
 	menu.tooltip_text = "Move, stash or remove"

@@ -132,6 +132,12 @@ func test_a_dm_hosts_from_the_setup_screen_and_runs_the_lobby() -> void:
 	setup.values["connection/port"] = 24996
 	setup.host_now()
 	await _settle(2)
+	if not Vault.is_open():
+		var ask := tree.get_nodes_in_group(Modal.OPEN_GROUP)
+		assert_eq(ask.size(), 1, "with no campaign open, hosting first offers to pick one")
+		if ask.size() == 1:
+			((ask[0] as Node).find_child("HostUnsaved", true, false) as Button).pressed.emit()
+		await _settle(2)
 	var prompt := tree.get_nodes_in_group(Modal.OPEN_GROUP)
 	assert_eq(prompt.size(), 1, "hosting first asks where the story stands")
 	if prompt.size() == 1:

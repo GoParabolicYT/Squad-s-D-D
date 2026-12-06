@@ -58,8 +58,9 @@ static func ensure_globals() -> void:
 
 
 ## Loads the world (or uses `world` if given) and builds terrain, sea and the content manager.
-## `secrets_path` is for tests (a synthetic fixture); the game uses the campaign file.
-func setup(world: WorldData = null, with_dm_view: bool = false, secrets_path: String = WorldSecrets.PATH) -> bool:
+## `secrets_path`: "" finds the DM's campaign file (WorldSecrets.path()), WorldSecrets.NO_FILE reads none (a
+## player's screen), anything else is a file (tests use a synthetic fixture).
+func setup(world: WorldData = null, with_dm_view: bool = false, secrets_path: String = "") -> bool:
 	ensure_globals()
 	dm_view = with_dm_view
 	data = world
@@ -94,6 +95,34 @@ func setup(world: WorldData = null, with_dm_view: bool = false, secrets_path: St
 	add_child(route_lines)
 	route_lines.setup(data, routes, data.tune.get("routes", {}) as Dictionary)
 	return true
+
+
+## Swaps the hidden places and story routes shown (a reveal at the table): `doc` has the secrets file's shape,
+## e.g. WorldSecrets.with_reveals() for the DM or WorldSecrets.from_reveals() for a player. Pins, route lines
+## and the trodden paths of the cells the changed routes cross are rebuilt; nothing is logged.
+func apply_secrets(doc: Dictionary) -> void:
+	if doc == secrets:
+		return
+	var before := routes
+	secrets = doc
+	routes = WorldSecrets.routes_in_metres(WorldSecrets.routes(secrets, data, dm_view), data)
+	labels.refresh_pins()
+	if routes != before:
+		route_lines.free()
+		route_lines = WorldRoutes.new()
+		route_lines.name = "Routes"
+		add_child(route_lines)
+		route_lines.setup(data, routes, data.tune.get("routes", {}) as Dictionary)
+		route_lines.set_origin(origin_x, origin_z)
+		var gone: Array = []
+		for r: Variant in before:
+			if not routes.has(r):
+				gone.append(r)
+		var added: Array = []
+		for r: Variant in routes:
+			if not before.has(r):
+				added.append(r)
+		content.refresh_routes(gone, added)
 
 
 func set_camera(cam: Camera3D) -> void:

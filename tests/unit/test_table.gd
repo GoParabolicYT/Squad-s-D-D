@@ -159,4 +159,4 @@ func test_handlers_never_change_the_state_directly() -> void:
 	# StateStore.strict catches handlers that write to the state; the whole dungeon build must pass it.
 	var d := Kit.dungeon()
 	assert_true(d.strict)
-	assert_eq(TableData.items(Kit.map(d, SampleDungeon.MAP_ID), "tokens").size(), 6)
+	assert_eq(TableData.items(Kit.map(d, SampleDungeon.MAP_ID), "tokens").size(), 7)

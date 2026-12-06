@@ -26,6 +26,7 @@ func _init(at: ClientSession) -> void:
 	row.add_child(spotlight)
 	combat = CheckButton.new()
 	combat.text = "Combat"
+	combat.tooltip_text = "On: only the player whose turn it is can declare. Off: anyone can, any time."
 	combat.toggled.connect(func(_on: bool) -> void: _send_spotlight())
 	row.add_child(combat)
 	add_child(row)
@@ -48,7 +49,7 @@ func refresh(view: Dictionary) -> void:
 	for i in range(decls.size() - 1, -1, -1):
 		var d := decls[i] as Dictionary
 		var s := String(d.get("status", ""))
-		if s in ["pending", "approved", "changed"]:
+		if s in ["pending", "approved", "changed", "roll", "rolled", "held"]:
 			list.add_child(_card(d))
 			shown += 1
 	empty_label.visible = shown == 0
@@ -68,8 +69,11 @@ func _card(d: Dictionary) -> PanelContainer:
 	var id := String(d["id"])
 	var status := String(d.get("status", ""))
 	var head := "%s%s" % [d.get("name", "?"), "  ·  only you see this" if bool(d.get("private", false)) else ""]
-	if status != "pending":
-		head += "  ·  happening now"
+	match status:
+		"approved", "changed": head += "  ·  happening now"
+		"roll": head += "  ·  waiting for the roll"
+		"rolled": head += "  ·  rolled: your call"
+		"held": head += "  ·  on hold"
 	col.add_child(Screen.label(head, &"H3"))
 	if not String(d.get("intent", "")).is_empty():
 		col.add_child(Screen.label(String(d["intent"]), &"Muted", true))
@@ -84,19 +88,54 @@ func _card(d: Dictionary) -> PanelContainer:
 	var note := LineEdit.new()
 	note.placeholder_text = "Note to the player (optional), e.g. \"The guard is out of reach: you can get to the crates\""
 	note.max_length = TurnDesk.MAX_TEXT
+	note.tooltip_text = "The player reads this note with your ruling."
 	col.add_child(note)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
-	if status == "pending":
-		var ok := Screen.button("Approve", &"PrimaryButton", func() -> void: _answer("approve", id, note.text))
+	if d.has("roll"):
+		col.add_child(_roll_line(d["roll"] as Dictionary))
+	if status in ["pending", "held"]:
+		var ok := Screen.button("Just do it", &"PrimaryButton", func() -> void: _answer("approve", id, note.text))
 		ok.name = "Approve"
+		ok.tooltip_text = "It happens as declared. The player is told to go ahead."
 		row.add_child(ok)
-		row.add_child(Screen.button("Change…", &"", func() -> void: _change(d, note.text)))
-		row.add_child(Screen.button("Ask to rethink", &"", func() -> void: _answer("revise", id, note.text)))
-		row.add_child(Screen.button("Decline", &"FlatButton", func() -> void: _answer("decline", id, note.text)))
+		var change := Screen.button("Change…", &"", func() -> void: _change(d, note.text))
+		change.tooltip_text = "Edit the steps as they'll really happen, then approve your version. The player sees it."
+		row.add_child(change)
+		var roll := Screen.button("Roll for it…", &"", func() -> void: _ask_roll(d, note.text, false))
+		roll.name = "RollForIt"
+		roll.tooltip_text = "Ask for a check: the skill, a DC (secret unless you say otherwise) and any advantage. Their sheet's bonus is added."
+		row.add_child(roll)
+		for spec: Array in [
+			["Contested…", &"", func() -> void: _ask_roll(d, note.text, true), "Their roll against an opponent's. You roll the opponent's side secretly on your PC."],
+			["Clarify", &"", func() -> void: _answer("revise", id, note.text), "Send it back with your note so they can rethink it."],
+			["Can't", &"FlatButton", func() -> void: _answer("decline", id, note.text), "It can't happen. Your note tells them why."]]:
+			var b := Screen.button(String(spec[0]), spec[1] as StringName, spec[2] as Callable)
+			b.tooltip_text = String(spec[3])
+			row.add_child(b)
+		if status == "pending":
+			var hold := Screen.button("Hold", &"FlatButton", func() -> void: _answer("hold", id, note.text))
+			hold.tooltip_text = "Park it and come back to it later, e.g. a readied action or a reply that needs a moment."
+			row.add_child(hold)
+		var earlier := _earlier_roll(d)
+		if not earlier.is_empty():
+			var ride := Screen.button("Let it ride (%s %d)" % [earlier["label"], int(earlier["total"])], &"FlatButton", func() -> void: _answer("ride", id, note.text, {"from": earlier["id"]}))
+			ride.tooltip_text = "Use their earlier roll instead of rolling again"
+			row.add_child(ride)
+	elif status == "roll":
+		row.add_child(Screen.label("Waiting for %s to roll…" % d.get("name", "the player"), &"Muted"))
+	elif status == "rolled":
+		var yes := Screen.button("Success", &"PrimaryButton", func() -> void: _answer("resolve", id, note.text, {"success": true}))
+		yes.name = "ResolveSuccess"
+		yes.tooltip_text = "It works. The player is told, with your note."
+		row.add_child(yes)
+		var no := Screen.button("Failure", &"", func() -> void: _answer("resolve", id, note.text, {"success": false}))
+		no.tooltip_text = "It doesn't work out. The player is told, with your note."
+		row.add_child(no)
 	else:
 		var done := Screen.button("Done: it happened", &"", func() -> void: _answer("done", id, ""))
 		done.name = "Done"
+		done.tooltip_text = "Mark it as happened. It leaves your queue; the table's feed keeps it."
 		row.add_child(done)
 	col.add_child(row)
 	return panel
@@ -108,6 +147,107 @@ func _answer(op: String, id: String, note: String, extra: Dictionary = {}) -> vo
 	var r := seat.turn_request(op, args)
 	if not r.ok:
 		Bus.toast(r.message, Bus.WARNING)
+
+
+## The roll in one line for the DM: check, dice, result, DC and the opponent's roll.
+static func _roll_line(spec: Dictionary) -> Label:
+	var text := "🎲  %s" % spec.get("label", "?")
+	if int(spec.get("dc", 0)) > 0:
+		text += "  ·  DC %d%s" % [int(spec["dc"]), " (hidden)" if bool(spec.get("dc_hidden", true)) else ""]
+	var res: Variant = spec.get("result")
+	if res is Dictionary:
+		var r := res as Dictionary
+		text += "  ·  rolled %d" % int(r.get("total", 0))
+		if int(r.get("natural", 0)) > 0:
+			text += " (natural %d)" % int(r["natural"])
+		if spec.has("beats_dc"):
+			text += "  ·  %s" % ("beats the DC" if bool(spec["beats_dc"]) else "misses the DC")
+	var opp: Variant = spec.get("opposed")
+	if opp is Dictionary:
+		text += "  ·  %s rolled %d: %s" % [spec.get("opponent", "opponent"), int((opp as Dictionary).get("total", 0)), "they win" if not bool(spec.get("wins", false)) else "the player wins"]
+	if not str(spec.get("ridden_from", "")).is_empty():
+		text += "  ·  let it ride"
+	var l := Screen.label(text, &"", true)
+	l.add_theme_color_override("font_color", UiTokens.ACCENT)
+	return l
+
+
+## This actor's most recent rolled check, for "Let it ride". {} if none.
+func _earlier_roll(d: Dictionary) -> Dictionary:
+	var decls: Array = seat.turns.get("declarations", [])
+	for i in range(decls.size() - 1, -1, -1):
+		var e := decls[i] as Dictionary
+		if e.get("id") == d.get("id") or String(e.get("actor", "")) != String(d.get("actor", "")):
+			continue
+		var spec: Variant = e.get("roll")
+		if spec is Dictionary and (spec as Dictionary).get("result") is Dictionary:
+			return {"id": e["id"], "label": (spec as Dictionary)["label"], "total": int(((spec as Dictionary)["result"] as Dictionary).get("total", 0))}
+	return {}
+
+
+## "Roll for it" / "Contested": the check, the DC (hidden by default), advantage, and the opponent.
+func _ask_roll(d: Dictionary, note_text: String, contested: bool) -> void:
+	var m := Modal.new()
+	m.name = "RollPrompt"
+	m.set_title(("Contested roll for %s" if contested else "Roll for it: %s") % d.get("name", ""))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_4)
+	var check := OptionButton.new()
+	check.name = "Check"
+	for s in TableSetup.SKILLS:
+		check.add_item(s)
+	for ability: String in ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]:
+		check.add_item("%s check" % ability)
+		check.add_item("%s save" % ability)
+	grid.add_child(Screen.label("Check"))
+	grid.add_child(check)
+	var dc := NumberField.new(15, 0, 40)
+	grid.add_child(Screen.label("DC (0 = none)" if not contested else "Their bonus"))
+	grid.add_child(dc)
+	var hidden := CheckBox.new()
+	hidden.text = "Keep the DC secret"
+	hidden.button_pressed = true
+	if not contested:
+		grid.add_child(Screen.label(""))
+		grid.add_child(hidden)
+	var opponent := LineEdit.new()
+	opponent.placeholder_text = "Who they're up against, e.g. Guard's Perception"
+	if contested:
+		grid.add_child(Screen.label("Opponent"))
+		grid.add_child(opponent)
+	var adv := LineEdit.new()
+	adv.placeholder_text = "Reasons for advantage, comma separated"
+	grid.add_child(Screen.label("Advantage"))
+	grid.add_child(adv)
+	var dis := LineEdit.new()
+	dis.placeholder_text = "Reasons for disadvantage"
+	grid.add_child(Screen.label("Disadvantage"))
+	grid.add_child(dis)
+	m.body.add_child(grid)
+	m.body.add_child(Screen.label("Their sheet's bonus for the check is added automatically. Every roll comes with a receipt anyone can verify.", &"Caption", true))
+	var id := String(d["id"])
+	var go := m.add_button("Ask for the roll", true, &"PrimaryButton", true)
+	go.name = "AskRoll"
+	m.add_button("Cancel", false)
+	go.pressed.connect(func() -> void:
+		var args := {"label": check.get_item_text(check.selected), "advantage": _reasons(adv.text), "disadvantage": _reasons(dis.text)}
+		if contested:
+			args["opponent"] = opponent.text
+			args["opponent_bonus"] = dc.value
+		else:
+			args["dc"] = dc.value
+			args["dc_hidden"] = hidden.button_pressed
+		_answer("contested" if contested else "roll", id, note_text, args))
+	m.open()
+
+
+static func _reasons(text: String) -> Array:
+	var out: Array = []
+	for part in text.split(","):
+		if not part.strip_edges().is_empty():
+			out.append(part.strip_edges())
+	return out
 
 
 ## Edit the player's steps, then approve the DM's version.

@@ -37,6 +37,11 @@ func _ready() -> void:
 	await _snap("02_host_story_tab")
 	setup.host_now()
 	await _wait(0.6)
+	for m in get_tree().get_nodes_in_group(Modal.OPEN_GROUP):
+		var unsaved := (m as Node).find_child("HostUnsaved", true, false) as Button
+		if unsaved != null:
+			unsaved.pressed.emit()
+	await _wait(0.6)
 	await _snap("03_story_prompt")
 	var prompt := get_tree().get_nodes_in_group(Modal.OPEN_GROUP)
 	((prompt[0] as Node).find_child("HostConfirmed", true, false) as Button).pressed.emit()

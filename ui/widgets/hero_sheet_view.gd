@@ -1,5 +1,8 @@
 class_name HeroSheetView
 extends VBoxContainer
+## DEPRECATED (2026-12-06): the one character model is core/character (heroes stream). The lobby uses
+## core/heroes/lobby_heroes.gd and opens the sheet screen (&"sheet" with the character id). This file stays only
+## until ui/screens/lobby_screen.gd stops using it; then delete it.
 ## A hero's sheet on screen: who they are, the six abilities, armor class, hit points, speed and proficiency,
 ## saving throws and skills (every number explains itself on hover), inventory with coins and carried
 ## weight, features, spells, conditions and notes.

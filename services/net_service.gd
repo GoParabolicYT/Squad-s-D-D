@@ -40,12 +40,17 @@ var join_state: StringName = &""
 var join_message := ""
 ## Set false to skip asking the router (tests do, through the test profile).
 var allow_upnp := true
+## Phase 3 asset transfer: maps and pictures for this PC's seat (core/net/assets/asset_client.gd).
+## Net.assets.request(sha), .path_for(sha), .ready(sha), .progress(sha), .status_text(sha, "map").
+var assets: AssetClient = AssetClient.new(AssetStore.for_cache())
 
 var _host_end: LoopbackTransport
 var _mux: MuxTransport
 var _direct: EnetTransport
 var _ends: Array[Transport] = []
 var _opener: RouterDoor = null  # Phase 3: RouterDoor replaced PortOpener (same start/is_done/finish/close)
+## Phase 8: keeps the turn desk's spotlight on whoever's turn it is in combat, for the table's lifetime.
+var _combat_link: CombatDeskLink = null
 var _event_times: Array[int] = []
 var _graveyard: Array[RefCounted] = []
 var _join_code: InviteCode = null
@@ -60,7 +65,7 @@ var _next_test := 1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	allow_upnp = AppPaths.profile() != "test"
+	allow_upnp = not AppPaths.profile().begins_with("test")  # any test profile ("test", "test-<copy>")
 
 
 func _exit_tree() -> void:
@@ -73,6 +78,7 @@ func _process(_delta: float) -> void:
 	poll()
 	if host != null:
 		host.tick()
+	_poll_assets()  # Phase 3 asset transfer
 	if _opener != null and _opener.is_done():
 		_on_router_answer(_door_answer(_opener.finish()))  # Phase 3: RouterDoor's report, read as before
 	if _reconnect_at > 0 and Time.get_ticks_msec() >= _reconnect_at:
@@ -108,11 +114,17 @@ func is_at_table() -> bool:
 func host_local(dm_name: String = "DM") -> ClientSession:
 	stop()
 	host_store = StateStore.new(Modules.registry(), Modules.initial_state())
+	if Vault.is_open():  # Phase 2: continue the open campaign, and journal every event to disk first
+		if host_store.load_snapshot(Vault.loaded).ok:
+			Vault.attach(host_store)
 	lobby = TableLobby.new()
 	_host_end = LoopbackTransport.new()
 	_ends = [_host_end]
 	host = HostSession.new(host_store, _host_end, lobby)
 	_wire_host()
+	CharacterModule.control = CharacterModule.lobby_control(lobby)  # Phase 5: sheet rights follow the lobby
+	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
+	_give_overland_reveals()
 	mode = Mode.LOCAL
 	seat = _seat(dm_name, host.dm_key)
 	hosting_started.emit()
@@ -146,14 +158,12 @@ func host_online(setup: Dictionary, profile_id: String = "") -> Result:
 	if not listening.ok:
 		return listening
 	host_store = StateStore.new(Modules.registry(), Modules.initial_state())
+	if Vault.is_open():  # Phase 2: continue the open campaign, and journal every event to disk first
+		if host_store.load_snapshot(Vault.loaded).ok:
+			Vault.attach(host_store)
 	lobby = TableLobby.new()
 	lobby.setup = cleaned
 	lobby.secret = InviteCode.new_secret()
-	if not profile_id.is_empty() and String(cleaned["story/start"]) == "continue":
-		var saved_heroes := TableProfiles.load_heroes(profile_id)
-		for hid: String in saved_heroes:
-			lobby.heroes[hid] = saved_heroes[hid]
-	lobby.ensure_heroes()  # "Start over", a new table, or a new seat: fresh sheets
 	_mux = MuxTransport.new()
 	_host_end = LoopbackTransport.new()
 	_mux.add(_host_end)
@@ -162,6 +172,11 @@ func host_online(setup: Dictionary, profile_id: String = "") -> Result:
 	_ends = [_mux]
 	host = HostSession.new(host_store, _mux, lobby)
 	_wire_host()
+	# Phase 5: who may change which character follows the lobby (TableLobby.can_control): the seated player,
+	# a stand-in (without the owner's private notes), the DM piloting a dropped player's hero.
+	CharacterModule.control = CharacterModule.lobby_control(lobby)
+	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
+	_give_overland_reveals()
 	mode = Mode.HOSTING
 	seat = _seat(str(cleaned["table/dm_name"]), host.dm_key)
 	_wire_seat(seat)
@@ -171,11 +186,11 @@ func host_online(setup: Dictionary, profile_id: String = "") -> Result:
 	if allow_upnp and bool(cleaned["connection/open_router"]) and String(cleaned["connection/address"]) in ["auto", "internet"]:
 		_opener = RouterDoor.new()  # Phase 3
 		_opener.start(port)
-	var saved := TableProfiles.save(cleaned, profile_id, lobby.heroes)
+	var saved := TableProfiles.save(cleaned, profile_id)
+	host.link_heroes(String(cleaned["story/start"]) == "fresh")  # every seat gets its character (core/character)
 	table_id = String(saved.value) if saved.ok else ""
 	_saved_setup_hash = JSON.stringify(cleaned).hash()
 	lobby.changed.connect(_on_lobby_changed)  # from here on, setup edits in the lobby are saved
-	lobby.hero_changed.connect(func(_id: String) -> void: _saved_setup_hash = 0)  # ...and hero sheets
 	hosting_started.emit()
 	return Result.success(seat)
 
@@ -277,10 +292,10 @@ func _set_reach(r: Dictionary) -> void:
 func _on_lobby_changed() -> void:
 	if mode != Mode.HOSTING:
 		return
-	var h := JSON.stringify([lobby.setup, lobby.heroes]).hash()
+	var h := JSON.stringify(lobby.setup).hash()
 	if h != _saved_setup_hash:
 		_saved_setup_hash = h
-		var saved := TableProfiles.save(lobby.setup, table_id, lobby.heroes)
+		var saved := TableProfiles.save(lobby.setup, table_id)
 		if saved.ok:
 			table_id = String(saved.value)
 
@@ -418,7 +433,12 @@ func stop() -> void:
 	if _direct != null:
 		_direct.close()
 	poll()
+	_retire(_combat_link)
+	_combat_link = null
+	OverlandModule.set_reveal_table({})  # the table closed: no hidden places held any more
 	_retire(host)
+	Vault.detach()  # not close_campaign(): host_local/host_online call stop() right after opening one
+	CharacterModule.reset_control()  # the table closed: no lobby decides sheet rights any more
 	_retire(host_store)
 	_retire(lobby)
 	_retire(seat)
@@ -473,10 +493,32 @@ func stats() -> Dictionary:
 	return s
 
 
+## Phase 9 overland: the host needs the world's reveal table (what to draw for a place the DM reveals), even
+## if the DM never opens the overland screen. world/ can be missing (helper mirrors, a player's install), so
+## its scripts are loaded by path and the step is skipped quietly without them. WorldSecrets.read() looks in
+## the DM's user data first, then res://. The table never leaves the DM's PC: OverlandModule projects per player.
+func _give_overland_reveals() -> void:
+	const SECRETS := "res://world/scripts/world_secrets.gd"
+	const DATA := "res://world/scripts/world_data.gd"
+	if not ResourceLoader.exists(SECRETS) or not ResourceLoader.exists(DATA):
+		return
+	var ws := load(SECRETS) as GDScript
+	var wd := load(DATA) as GDScript
+	if ws == null or wd == null:
+		return
+	var world: Object = wd.new()
+	if world == null or not bool(world.call(&"load_world")):
+		return
+	var table: Variant = ws.call(&"reveal_table", ws.call(&"read"), world)
+	if table is Dictionary:
+		OverlandModule.set_reveal_table(table as Dictionary)
+
+
 func _wire_host() -> void:
 	host.player_joined.connect(_on_host_player_joined)
 	host.player_left.connect(func(_actor: String, display_name: String) -> void: player_left.emit(display_name))
 	host_store.events_applied.connect(_count_events)
+	host.assets = AssetHost.new(host, AssetStore.for_table())  # Phase 3 asset transfer: the DM's files
 
 
 func _on_host_player_joined(actor: String, display_name: String, _role: StringName) -> void:
@@ -501,16 +543,16 @@ func _on_seat_lobby(view: Dictionary) -> void:
 	lobby_changed.emit(view)
 
 
-## A player keeps a copy of their hero's save file on their own PC (MASTER_PLAN 4.4, characters/).
-func _keep_my_hero(view: Dictionary) -> void:
-	var mine := String((view.get("you", {}) as Dictionary).get("seat", ""))
-	var heroes: Dictionary = view.get("heroes", {})
-	if mine.is_empty() or not heroes.has(mine) or not (heroes[mine] as Dictionary).has("abilities"):
+## A player keeps a copy of their character's save file on their own PC (MASTER_PLAN 4.4), in the
+## heroes stream's export format (CharacterIO), under characters/tables/ so it never collides with the
+## characters they keep themselves.
+func _keep_my_hero(_view: Dictionary) -> void:
+	if seat == null or seat.actor.is_empty():
 		return
-	var table := String((view.get("setup", {}) as Dictionary).get("table/campaign_name", "table"))
-	var w := AtomicFile.write_json(AppPaths.characters_dir() + "%s_%s.json" % [TableProfiles.make_slug(table), mine], {"table": table, "saved_at": int(Time.get_unix_time_from_system()), "sheet": heroes[mine]})
-	if not w.ok:
-		Log.warn(w.message)
+	for rec in CharacterModule.owned_by(seat.store.state, seat.actor):
+		var w := AtomicFile.write_text(AppPaths.characters_dir() + "tables/%s.json" % String(rec["id"]), CharacterIO.to_json(rec))
+		if not w.ok:
+			Log.warn(w.message)
 
 
 func _on_notice(text: String, kind: StringName) -> void:
@@ -543,3 +585,12 @@ func _retire_ends() -> void:
 func _retire(o: RefCounted) -> void:
 	if o != null:
 		_graveyard.append(o)
+
+
+## Phase 3 asset transfer: this PC's seat fetches what its table points at; the DM's own seat reads the
+## DM's files directly. Every frame, from _process.
+func _poll_assets() -> void:
+	assets.local = host.assets.files if host != null and host.assets != null else null
+	if assets.seat != seat:
+		assets.bind(seat)
+	assets.poll()

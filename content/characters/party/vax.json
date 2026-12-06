@@ -11,14 +11,14 @@
     },
     "meta": {
       "appearance": {
-        "model": "neutral",
+        "model": "vax",
         "height_m": 1.8,
         "scale": 1.0
       },
       "hints": {
         "class": "Class not known yet.",
         "level": "Level not known yet: set it with the DM.",
-        "appearance": "No 3D model yet: the neutral figure stands in."
+        "appearance": "Vax has a 3D model now. The 1.8 m height is a placeholder until the player says."
       }
     }
   }

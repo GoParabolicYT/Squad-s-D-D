@@ -204,7 +204,9 @@ func payload() -> Dictionary:
 	var cols := clampi(ceili((image_size.x - float(g["offset_px"][0])) / cell), 1, 400)
 	var rows := clampi(ceili((image_size.y - float(g["offset_px"][1])) / cell), 1, 400)
 	var env := String(env_pick.get_item_metadata(env_pick.selected)) if env_pick.item_count > 0 else ""
-	return {"name": name_edit.text.strip_edges(), "image": stored_path(), "image_size": [image_size.x, image_size.y],
+	# the picture is shared with players by its hash (the net layer sends it); the path is the DM's own copy
+	return {"name": name_edit.text.strip_edges(), "image": stored_path(), "image_hash": TableAssets.hash_file(image_path),
+		"image_size": [image_size.x, image_size.y],
 		"grid": g, "cols": cols, "rows": rows, "ambient": ["bright", "dim", "dark"][ambient_pick.selected],
 		"environment": env, "activate": true}
 

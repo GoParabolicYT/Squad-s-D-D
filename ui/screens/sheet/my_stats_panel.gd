@@ -18,7 +18,8 @@ func setup(l: SheetLink, character_id: String) -> void:
 
 func _ready() -> void:
 	theme_type_variation = &"HudTray"
-	custom_minimum_size.x = 560
+	add_theme_stylebox_override("panel", ThemeFactory.box(Color(UiTokens.SURFACE, 0.97), UiTokens.BORDER_STRONG, UiTokens.RADIUS_M, 1, UiTokens.SPACE_3, UiTokens.SPACE_3))
+	custom_minimum_size.x = 600
 	var col := SheetKit.vbox(UiTokens.SPACE_2)
 	add_child(col)
 	var head := SheetKit.hbox()

@@ -40,21 +40,39 @@ detail() {  # heading, then lines from stdin (max 25)
 if [ "$SKIP_TESTS" = 1 ]; then
   row a1 SKIP "Tests (skipped by --skip-tests)"; row a2 SKIP "App boot (skipped)"
 else
-  LANTERN_GODOT="$GODOT" LANTERN_MIRRORS="$MIRRORS" bash tools/dev/mirror_test.sh qa_gate > "$WORK/tests.txt" 2>&1
-  RC=$?
-  SUM="$(grep -E '^(PASSED|FAILED) +[0-9]+ passed' "$WORK/tests.txt" | tail -1)"
-  if [ $RC -eq 0 ] && echo "$SUM" | grep -q '^PASSED' && ! grep -qE 'leaked at exit|resources still in use|SCRIPT ERROR: (Parse|Compile)' "$WORK/tests.txt"; then
-    row a1 PASS "Tests: ${SUM}"
+  # The game is tested WITH its assets and world (without them every audio test fails and the boot logs errors, which
+  # looks like broken code but is a missing copy). The probe file proves the asset tree really arrived in the copy.
+  ASSET_PROBE="assets/audio/audio_catalog.json"
+  if [ ! -f "$ASSET_PROBE" ]; then
+    row a0 FAIL "Asset tree missing in the PROJECT itself: $ASSET_PROBE not found, so the real game cannot be tested (restore assets/ before gating)"
+    row a1 SKIP "Tests (not run: no assets in the project)"; row a2 SKIP "App boot (not run: no assets in the project)"
   else
-    row a1 FAIL "Tests: ${SUM:-no result line} (exit $RC)"
-    grep -E '^FAIL |^      - |SCRIPT ERROR|leaked at exit|resources still in use' "$WORK/tests.txt" | sort -u > "$WORK/t.txt"; detail "Test failures" "$WORK/t.txt"
-  fi
-  "$GODOT" --headless --path "$MIRRORS/qa_gate" --quit-after 180 -- --profile=test > "$WORK/boot.txt" 2>&1
-  if grep -qE 'Ready in [0-9]+ ms' "$WORK/boot.txt" && ! grep -qE '^(SCRIPT )?ERROR|leaked at exit|resources still in use' "$WORK/boot.txt"; then
-    row a2 PASS "App boot: $(grep -oE 'Ready in [0-9]+ ms' "$WORK/boot.txt" | head -1), no errors, no leaks"
-  else
-    row a2 FAIL "App boot: errors, leaks or never reached the menu"
-    grep -E '^(SCRIPT )?(ERROR|WARNING)|leaked|still in use' "$WORK/boot.txt" | head -25 > "$WORK/b.txt"; detail "Boot output" "$WORK/b.txt"
+    LANTERN_GODOT="$GODOT" LANTERN_MIRRORS="$MIRRORS" bash tools/dev/mirror_test.sh qa_gate --with=assets,world > "$WORK/tests.txt" 2>&1
+    RC=$?
+    if [ -f "$MIRRORS/qa_gate/$ASSET_PROBE" ]; then
+      row a0 PASS "$ASSET_PROBE present in the test copy: yes (assets and world were copied)"; ASSETS_OK=1
+    else
+      row a0 FAIL "$ASSET_PROBE present in the test copy: NO. The copy has no assets, so the test and boot results below cannot be trusted; check tools/dev/mirror_test.sh --with=assets,world"; ASSETS_OK=0
+    fi
+    SUM="$(grep -E '^(PASSED|FAILED) +[0-9]+ passed' "$WORK/tests.txt" | tail -1)"
+    if [ $ASSETS_OK = 0 ]; then
+      row a1 FAIL "Tests: not trusted (see a0). Raw result: ${SUM:-no result line}"
+    elif [ $RC -eq 0 ] && echo "$SUM" | grep -q '^PASSED' && ! grep -qE 'leaked at exit|resources still in use|SCRIPT ERROR: (Parse|Compile)' "$WORK/tests.txt"; then
+      row a1 PASS "Tests: ${SUM}"
+    else
+      row a1 FAIL "Tests: ${SUM:-no result line} (exit $RC)"
+      grep -E '^FAIL |^      - |SCRIPT ERROR|leaked at exit|resources still in use' "$WORK/tests.txt" | sort -u > "$WORK/t.txt"; detail "Test failures" "$WORK/t.txt"
+    fi
+    # The boot runs in the SAME copy the tests used (same assets, same import cache).
+    "$GODOT" --headless --path "$MIRRORS/qa_gate" --quit-after 180 -- --profile=test > "$WORK/boot.txt" 2>&1
+    if [ $ASSETS_OK = 0 ]; then
+      row a2 FAIL "App boot: not trusted (see a0)"
+    elif grep -qE 'Ready in [0-9]+ ms' "$WORK/boot.txt" && ! grep -qE '^(SCRIPT )?ERROR|leaked at exit|resources still in use' "$WORK/boot.txt"; then
+      row a2 PASS "App boot: $(grep -oE 'Ready in [0-9]+ ms' "$WORK/boot.txt" | head -1), no errors, no leaks"
+    else
+      row a2 FAIL "App boot: errors, leaks or never reached the menu"
+      grep -E '^(SCRIPT )?(ERROR|WARNING)|leaked|still in use' "$WORK/boot.txt" | head -25 > "$WORK/b.txt"; detail "Boot output" "$WORK/b.txt"
+    fi
   fi
 fi
 

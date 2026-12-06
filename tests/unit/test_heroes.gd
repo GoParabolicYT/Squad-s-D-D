@@ -1,94 +1,100 @@
 extends TestCase
-## Hero sheets (core/heroes/hero_sheet.gd) and how the lobby hands them out: a player gets their own hero's
-## save file, sees only what the table allows of the others, and edits only what the DM allows.
+## The lobby's heroes as glue over the one character model (core/heroes/lobby_heroes.gd over core/character):
+## hosting links every seat to its party starter character, sitting in a seat makes you its owner, "Start
+## over" resets it (the old version is archived), and rolls use the character's own numbers.
 
+const HEROES := ["avander", "brisky"]
+
+var host: HostSession
 var lobby: TableLobby
+var dm: ClientSession
+var loop: LoopbackTransport
+var ends: Array[Transport] = []
 
 
 func before_each() -> void:
 	lobby = TableLobby.new()
+	lobby.setup = TableSetup.preset(TableSetup.PRESET_STANDARD_2014)
 	lobby.setup["seats"] = TableSetup.validate_seats([{"id": "avander", "character": "Avander"}, {"id": "brisky", "character": "Brisky"}]).value
-	lobby.ensure_heroes()
-	lobby.add_dm("Dee")
-	lobby.admit("c_sam00000001", "Sam", "", "")
-	lobby.admit("c_kim00000001", "Kim", "", "")
-	lobby.handle("c_sam00000001", "claim_seat", {"seat": "avander"})
-	lobby.handle("c_kim00000001", "claim_seat", {"seat": "brisky"})
+	loop = LoopbackTransport.new()
+	host = HostSession.new(StateStore.new(Modules.registry(), Modules.initial_state()), loop, lobby)
+	var dm_end := LoopbackTransport.new()
+	LoopbackTransport.link(loop, dm_end)
+	dm = ClientSession.new(StateStore.new(Modules.registry()), dm_end, "Dee", host.dm_key)
+	ends = [loop, dm_end]
+	_pump()
 
 
 func after_each() -> void:
+	for t in ends:
+		t.close()
+	_pump()
+	ends.clear()
+	host = null
 	lobby = null
+	dm = null
+	loop = null
 
 
-func test_every_seat_gets_a_sheet() -> void:
-	assert_true(lobby.heroes.has("avander"))
-	assert_eq(int(lobby.heroes["avander"]["level"]), int(lobby.setup["rules/starting_level"]))
+func _pump() -> void:
+	for i in 6:
+		for t in ends:
+			t.poll()
 
 
-func test_clean_keeps_numbers_in_range_and_drops_junk() -> void:
-	var s := HeroSheet.clean({"level": 99, "abilities": {"str": 50, "dex": 14}, "skills": ["Stealth", "Lockpicking"], "inventory": [{"name": "Rope", "qty": 2}, {"name": ""}, "junk"]}, "x")
-	assert_eq(s["level"], 20)
-	assert_eq(s["abilities"]["str"], 30)
-	assert_eq(s["abilities"]["dex"], 14)
-	assert_eq(s["skills"], ["Stealth"])
-	assert_eq((s["inventory"] as Array).size(), 1)
+func _player(display_name: String) -> ClientSession:
+	var end := LoopbackTransport.new()
+	LoopbackTransport.link(loop, end)
+	ends.append(end)
+	var s := ClientSession.new(StateStore.new(Modules.registry()), end, display_name, "", {"client_id": "c_" + display_name.to_lower() + "_0000000001"})
+	_pump()
+	return s
 
 
-func test_numbers_explain_themselves() -> void:
-	var s := HeroSheet.clean({"level": 5, "abilities": {"dex": 16}, "skills": ["Stealth"], "expertise": ["Stealth"]}, "brisky")
-	var b := HeroSheet.skill_breakdown(s, "Stealth")
-	assert_eq(b.total(), 3 + 3 + 3, "Dex +3, proficiency +3, expertise +3 at level 5")
-	assert_eq(HeroSheet.proficiency(1), 2)
-	assert_eq(HeroSheet.proficiency(17), 6)
+func test_hosting_links_every_seat_to_its_starter_character() -> void:
+	host.link_heroes()
+	var linked := LobbyHeroes.linked(host.store.state)
+	for hero: String in HEROES:
+		assert_true(linked.has(hero), "%s has a character" % hero)
+	var cards: Dictionary = dm.lobby.get("heroes", {})
+	_pump()
+	cards = dm.lobby.get("heroes", {})
+	assert_eq(String((cards["avander"] as Dictionary)["name"]), "Avander", "from content/characters/party/avander.json")
+	assert_false((cards["avander"] as Dictionary).has("sheet"), "the lobby carries public cards, never a sheet")
+	host.link_heroes()
+	assert_eq(LobbyHeroes.linked(host.store.state).size(), HEROES.size(), "hosting again doesn't duplicate anyone")
 
 
-func test_a_player_gets_their_own_sheet_and_only_a_glimpse_of_others() -> void:
-	lobby.setup["play/party_hp"] = "status"
-	var sam_view: Dictionary = lobby.view_for("c_sam00000001")["heroes"]
-	assert_true((sam_view["avander"] as Dictionary).has("abilities"), "his own hero in full")
-	assert_false((sam_view["brisky"] as Dictionary).has("abilities"), "not Brisky's stats")
-	assert_false((sam_view["brisky"] as Dictionary).has("inventory"), "or inventory")
-	assert_eq(sam_view["brisky"]["health"], "Healthy")
-	var dm_view: Dictionary = lobby.view_for(TableLobby.DM_CLIENT)["heroes"]
-	assert_true((dm_view["brisky"] as Dictionary).has("abilities"), "the DM sees every sheet")
+func test_whoever_sits_in_a_seat_owns_its_character() -> void:
+	host.link_heroes()
+	var sam := _player("Sam")
+	sam.lobby_request("claim_seat", {"seat": "avander"})
+	_pump()
+	var chr := String(LobbyHeroes.linked(host.store.state)["avander"])
+	assert_eq(String((CharacterModule.record(host.store.state, chr)["meta"] as Dictionary)["owner"]), sam.actor, "Sam owns Avander now")
+	sam.lobby_request("claim_seat", {"seat": ""})
+	_pump()
+	assert_eq(String((CharacterModule.record(host.store.state, chr)["meta"] as Dictionary)["owner"]), "", "and gives him back when he stands up")
 
 
-func test_players_edit_only_what_the_table_allows() -> void:
-	lobby.setup["play/player_sheets"] = "inventory"
-	var edit := (lobby.heroes["avander"] as Dictionary).duplicate(true)
-	edit["level"] = 20
-	edit["inventory"] = [{"name": "Grappling hook", "qty": 1}]
-	edit["hp"] = {"max": 999, "current": 3, "temp": 0}
-	assert_ok(lobby.handle("c_sam00000001", "edit_hero", {"sheet": edit}))
-	var now: Dictionary = lobby.heroes["avander"]
-	assert_eq(now["level"], 1, "the level is the DM's")
-	assert_eq(now["inventory"][0]["name"], "Grappling hook", "the inventory is his")
-	assert_eq(now["hp"]["current"], 3, "so is damage taken")
-	assert_eq(now["hp"]["max"], 10, "but not the maximum")
-	lobby.setup["play/player_sheets"] = "none"
-	assert_err(lobby.handle("c_sam00000001", "edit_hero", {"sheet": edit}), &"dm_keeps")
+func test_start_over_resets_the_characters_and_keeps_the_old_ones() -> void:
+	host.link_heroes()
+	var chr := String(LobbyHeroes.linked(host.store.state)["avander"])
+	dm.lobby_request("reset_heroes")
+	_pump()
+	assert_true(CharacterModule.archive(host.store.state, chr).size() >= 1, "the old Avander is in the archive")
 
 
-func test_the_dm_catches_a_hero_up_or_starts_everyone_over() -> void:
-	var changed: Array[String] = []
-	lobby.hero_changed.connect(func(id: String) -> void: changed.append(id))
-	var caught_up := (lobby.heroes["avander"] as Dictionary).duplicate(true)
-	caught_up["level"] = 3
-	assert_ok(lobby.handle(TableLobby.DM_CLIENT, "set_hero", {"id": "avander", "sheet": caught_up}))
-	assert_eq(lobby.heroes["avander"]["level"], 3)
-	assert_err(lobby.handle("c_sam00000001", "set_hero", {"id": "avander", "sheet": caught_up}), &"dm_only")
-	assert_ok(lobby.handle(TableLobby.DM_CLIENT, "reset_heroes", {}))
-	assert_eq(lobby.heroes["avander"]["level"], 1, "start over: fresh sheets")
-	assert_true(changed.has("brisky"), "every hero is saved again")
+func test_rolls_use_the_characters_own_numbers() -> void:
+	host.link_heroes()
+	var chr := String(LobbyHeroes.linked(host.store.state)["brisky"])
+	var mods := LobbyHeroes.check_modifiers(host.store.state, chr, "Stealth")
+	assert_false(mods.is_empty(), "Stealth has a breakdown on Brisky's sheet")
+	var dex := LobbyHeroes.check_modifiers(host.store.state, chr, "Dexterity check")
+	assert_eq(dex.size(), 1)
+	assert_eq(LobbyHeroes.check_modifiers(host.store.state, chr, "Juggling"), [], "an unknown check adds nothing")
 
 
-func test_a_story_chapter_is_dm_only_but_the_day_and_the_choice_are_shared() -> void:
-	lobby.setup["story/chapter"] = "d2c1"
-	lobby.setup["story/day"] = 2
-	lobby.setup["story/start"] = "continue"
-	var seen: Dictionary = lobby.view_for("c_sam00000001")["setup"]
-	assert_false(seen.has("story/chapter"))
-	assert_eq(seen["story/day"], 2)
-	assert_eq(seen["story/start"], "continue", "players are told whether the DM continues or starts over")
-	assert_ok(TableSetup.validate("story/chapter", "d3c2"))
-	assert_err(TableSetup.validate("story/chapter", "../../etc"), &"bad_value")
+func test_lobby_sheet_ops_point_to_the_character_sheet() -> void:
+	var r := lobby.handle(TableLobby.DM_CLIENT, "set_hero", {"id": "avander", "sheet": {}})
+	assert_err(r, &"use_sheet")

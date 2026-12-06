@@ -14,18 +14,39 @@ extends RefCounted
 ## [x, y, x, y, ...]; or stops by id (`place_ids`, `stops`, `via`, or `from` / `to`) that resolve to hidden
 ## places, public places or sites.
 
-const PATH := "res://campaign/iknoxia_secrets.json"
+const FILE := "campaign/iknoxia_secrets.json"
+const PATH := "res://" + FILE  ## the project's copy (a development checkout); see path()
+const NO_FILE := "-"  ## read(NO_FILE) reads nothing: a player's screen never looks for the DM's file
 const POINT_KEYS := ["points", "points_px", "path", "polyline", "waypoints", "coords", "line"]
 const STOP_KEYS := ["place_ids", "stops", "via"]
 const REVEALED_WORDS := ["revealed", "public", "players", "all", "everyone", "known", "discovered"]
 
 
-## The parsed file, or {} when it is missing or malformed (quietly: a player's machine never has it).
-static func read(path: String = PATH) -> Dictionary:
-	if not FileAccess.file_exists(path):
+## Where the DM's file is: in the user data folder first (exported builds carry no campaign/ folder), then
+## the project's own copy; "" when there is none. Same rule as StoryOutline.path().
+static func path() -> String:
+	return campaign_path(FILE)
+
+
+## A file under campaign/ by the same rule (user data first, then the project), or "".
+static func campaign_path(rel: String) -> String:
+	var mine := AppPaths.root() + rel
+	if FileAccess.file_exists(mine):
+		return mine
+	var dev := "res://" + rel
+	return dev if FileAccess.file_exists(dev) else ""
+
+
+## The parsed file (`from`, or path() when empty), or {} when it is missing or malformed (quietly: a player's
+## machine never has it).
+static func read(from: String = "") -> Dictionary:
+	if from == NO_FILE:
+		return {}
+	var file := from if not from.is_empty() else path()
+	if file.is_empty() or not FileAccess.file_exists(file):
 		return {}
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+	if json.parse(FileAccess.get_file_as_string(file)) != OK:
 		return {}
 	var doc: Variant = json.data
 	return doc as Dictionary if doc is Dictionary else {}
@@ -179,3 +200,64 @@ static func routes_in_metres(list: Array[Dictionary], data: WorldData) -> Array:
 			zs.append(float(p.y) * data.m_per_px)
 		out.append({"xs": xs, "zs": zs, "revealed": bool(r["revealed"])})
 	return out
+
+
+# ------------------------------------------------------------------------------------------------ reveals at the table
+
+## The DM's file with the table's reveals applied: entries whose id is in `revealed` ({"place": {id: ...},
+## "route": {id: ...}}, as OverlandModule keeps them) count as revealed. Returns a copy.
+static func with_reveals(doc: Dictionary, revealed: Dictionary) -> Dictionary:
+	var out := doc.duplicate(true)
+	for pair: Array in [["places", "place"], ["routes", "route"]]:
+		var ids: Variant = revealed.get(String(pair[1]), {})
+		if not (ids is Dictionary) or not (out.get(String(pair[0])) is Array):
+			continue
+		for e: Variant in (out[String(pair[0])] as Array):
+			if e is Dictionary and (ids as Dictionary).has(String((e as Dictionary).get("id", ""))):
+				(e as Dictionary)["revealed"] = true
+	return out
+
+
+## A secrets document a player's screen can draw, made from the drawable parts the host sent for revealed
+## ids (OverlandModule's projection): places {"x_m", "z_m", "name"}, routes {"points": [[x_m, z_m], ...]}.
+## Entries the host sent no position for are skipped.
+static func from_reveals(revealed: Dictionary, data: WorldData) -> Dictionary:
+	var places_out: Array = []
+	var routes_out: Array = []
+	var pl: Variant = revealed.get("place", {})
+	if pl is Dictionary:
+		for id: String in (pl as Dictionary):
+			var d: Variant = (pl as Dictionary)[id]
+			if d is Dictionary and (d as Dictionary).has("x_m") and (d as Dictionary).has("z_m"):
+				var dd: Dictionary = d
+				places_out.append({"id": id, "name": String(dd.get("name", "")), "pos": [float(dd["x_m"]) / data.m_per_px, float(dd["z_m"]) / data.m_per_px], "revealed": true})
+	var rt: Variant = revealed.get("route", {})
+	if rt is Dictionary:
+		for id: String in (rt as Dictionary):
+			var d: Variant = (rt as Dictionary)[id]
+			if not (d is Dictionary) or not ((d as Dictionary).get("points") is Array):
+				continue
+			var pts: Array = []
+			for p: Variant in ((d as Dictionary)["points"] as Array):
+				if p is Array and (p as Array).size() >= 2:
+					pts.append([float((p as Array)[0]) / data.m_per_px, float((p as Array)[1]) / data.m_per_px])
+			if pts.size() >= 2:
+				routes_out.append({"id": id, "points": pts, "revealed": true})
+	return {"places": places_out, "routes": routes_out}
+
+
+## What the host may send players for each hidden place and route once it is revealed (OverlandModule's
+## reveal table): {"place": {id: {"x_m", "z_m", "name"}}, "route": {id: {"points": [[x_m, z_m], ...]}}}.
+## Built on the DM's machine from the campaign file; nothing is logged.
+static func reveal_table(doc: Dictionary, data: WorldData) -> Dictionary:
+	var places_out := {}
+	for d in places(doc, true):
+		var p: Vector2 = d["pos"]
+		places_out[String(d["id"])] = {"x_m": float(p.x) * data.m_per_px, "z_m": float(p.y) * data.m_per_px, "name": String(d["name"])}
+	var routes_out := {}
+	for r in routes(doc, data, true):
+		var pts: Array = []
+		for p: Vector2 in (r["px"] as PackedVector2Array):
+			pts.append([float(p.x) * data.m_per_px, float(p.y) * data.m_per_px])
+		routes_out[String(r["id"])] = {"points": pts}
+	return {"place": places_out, "route": routes_out}

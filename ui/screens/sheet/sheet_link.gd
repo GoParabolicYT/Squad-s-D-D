@@ -29,6 +29,9 @@ var session: CharacterSession = null
 var last_result: Dictionary = {}
 
 var _undo: Callable = Callable()
+## Who is playing a character right now if not its own player: "dm" (the DM pilots it while its player is
+## away), a stand-in's actor id, or "". Callable(record) -> String. use_table() reads it from the lobby.
+var pilot: Callable = Callable()
 
 
 func use_session(s: CharacterSession) -> void:
@@ -52,6 +55,7 @@ func use_table() -> void:
 	role = Store.seat.role
 	sender = func(type: StringName, payload: Dictionary) -> Result: return Store.request(type, payload)
 	_undo = Store.undo
+	pilot = _lobby_pilot
 	store.changed.connect(_on_changed)
 
 
@@ -62,6 +66,22 @@ func _drop_store() -> void:
 
 func _on_changed(path: String) -> void:
 	changed.emit(path)
+
+
+## "dm", a stand-in's actor id, or "" (see `pilot`).
+func pilot_of(rec: Dictionary) -> String:
+	return String(pilot.call(rec)) if pilot.is_valid() else ""
+
+
+## The lobby view this seat received: the seat linked to the character, and who controls it now.
+static func _lobby_pilot(rec: Dictionary) -> String:
+	var seat_id := CharacterModule.hero_seat(rec)
+	if seat_id.is_empty() or Store.seat == null:
+		return ""
+	for sv: Variant in Store.seat.lobby.get("seats", []):
+		if sv is Dictionary and String((sv as Dictionary).get("id", "")) == seat_id:
+			return String((sv as Dictionary).get("controller", ""))
+	return ""
 
 
 func state() -> Dictionary:

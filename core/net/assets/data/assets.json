@@ -1,0 +1,43 @@
+{
+ "about": "Table assets (core/net/assets): map images, handout pictures, portraits, sounds and models, sent from the DM's PC to the players' PCs by their sha256. The state only ever holds \"asset://<sha256>\" (or a {hash, size, kind, name} descriptor); the bytes travel separately, in chunks, throttled so chat and moves stay quick.",
+ "kinds": {
+  "image": ["png", "jpg", "jpeg", "webp"],
+  "audio": ["ogg", "mp3", "wav"],
+  "gltf": ["glb", "gltf"]
+ },
+ "limits": {
+  "max_asset_bytes": 67108864,
+  "max_session_bytes": 536870912,
+  "max_name": 120,
+  "max_queue": 64
+ },
+ "transfer": {
+  "chunk_bytes": 65536,
+  "peer_bytes_per_s": 1048576,
+  "total_bytes_per_s": 4194304,
+  "burst_bytes": 262144,
+  "stall_ms": 10000,
+  "resend_ms": 1000,
+  "max_tries": 5,
+  "scan_every_ms": 250
+ },
+ "skip_roots": ["chat", "presence"],
+ "folders": {
+  "host": "user://assets/",
+  "cache": "user://cache/assets/"
+ },
+ "text": {
+  "loading": "Loading {what}… {percent}%",
+  "waiting": "Waiting for {what}…",
+  "unavailable": "That picture isn't shared with you.",
+  "too_big": "That file is too big ({mb} MB). The most a table can share is {max} MB.",
+  "session_limit": "This table has sent you as much as one session allows. It will continue next session.",
+  "bad_kind": "Lantern only shares pictures (PNG, JPG, WebP), sounds (OGG, MP3, WAV) and 3D models (glTF).",
+  "not_what_it_says": "That file isn't really a {ext} file, so Lantern won't use it.",
+  "unreadable": "Lantern couldn't read that file.",
+  "unwritable": "Lantern couldn't save that file in its assets folder.",
+  "mismatch": "A picture arrived damaged, so it was thrown away. It will be sent again.",
+  "gave_up": "A picture couldn't be fetched from the DM's PC.",
+  "queue_full": "Too many pictures were asked for at once."
+ }
+}

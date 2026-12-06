@@ -1,21 +1,21 @@
 {
   "about": "The QA watcher's rulebook for Lantern: what it checks, how often, what it may and may not do, and how it helps the other sessions between audits. The scheduled tasks read this file and follow it. If this file and a task prompt disagree, this file wins. Change it only when the user asks for a rule change; note the change in change_log.",
   "version": 1,
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "owner": "the QA watcher session (Sonnet 5.5). Files it owns: docs/qa/**, tools/qa/**.",
   "schedule": {
     "audit": {
       "task_id": "lantern-qa-every-2-hours",
-      "cron": "0 */2 * * *",
-      "meaning": "Full audit at 00:00, 02:00, 04:00 ... local time (every 2 hours).",
-      "every_third_run": "Also run the whole test suite in a private copy (drop --skip-tests from the gate)."
+      "cron": "0 * * * *",
+      "meaning": "Every hour, on the hour (local time): PHASE 1 the audit, then PHASE 2 helper work for the other sessions in the same run. The owner changed this from every 2 hours to hourly on 2026-12-06 and merged the old odd-hour helper task into it. (The task id still says 2-hours; the title says hourly.)",
+      "every_third_run": "Also run the whole test suite in a private copy (drop --skip-tests from the gate): every third hourly run, so every 3 hours."
     },
     "helper_hour": {
-      "task_id": "lantern-helper-hourly",
-      "cron": "0 1-23/2 * * *",
-      "meaning": "Runs at 01:00, 03:00, 05:00 ... local time: the hour between two audits. Asks the other sessions for work and does it.",
+      "task_id": "lantern-qa-every-2-hours",
+      "cron": "0 * * * *",
+      "meaning": "No separate task any more: the helper work is PHASE 2 of every hourly run. The old task lantern-helper-hourly is paused (kept only for its history).",
       "time_budget_minutes": 50,
-      "must_stop_before": "the next audit (the next even hour). Stop and checkpoint at 50 minutes."
+      "must_stop_before": "the next hourly run. Stop and checkpoint at minute 50 of the hour."
     },
     "caveat": "Scheduled tasks only run while the Claude desktop app is open and the PC is awake. A missed run happens when the app next starts."
   },
@@ -55,7 +55,11 @@
           "Read summary.txt, tests.txt, boot.txt, tour.txt in %TEMP%/lantern_qa/out and look at the PNGs in its shots folder.",
           "Render the showcase on the private copy (party_showcase.tscn -- --render) and inspect for floating or clipping objects, z-fighting, stretched textures, props above/below the ground, overlapping props. Also inspect any world or table tour scenes that exist (tools/qa/world_tour.tscn, game/table/demo).",
           "Check text and UI work: nothing cut off, overlapping, off-screen or unreadable; screens usable at 1366x768 and 4K and at 75-200% UI scale.",
-          "Check systems do not break: failing or missing tests, boot errors, leaks, script/shader compile errors."
+          "Check systems do not break: failing or missing tests, boot errors, leaks, script/shader compile errors.",
+          "Character models (added 2026-12-06): every assets/characters/**/*.glb the game loads must have doubleSided set on its base-colour material, or capes and cloaks look see-through from the front. Check with python -I tools/qa/glb_double_sided.py --check <glb>: it must report nothing to change. If a rebuild with tools/glb_edit.py undid it, report it (High for a party hero) and re-run the tool without --check if the file is not being edited by someone else.",
+          "Character select and the table show every roster hero with a model (assets/characters/party_roster.json: model_file set, file exists, loads through AppearanceCatalog); Vax (added 2026-12-06) uses assets/characters/vax/vax.glb. Render the party front and back (the probe pattern: FigureStage per hero, see docs/qa) and look for see-through cloth, wrong height or clipping.",
+          "Before reporting a compile error or 'Could not find type X' as a game bug: (1) re-sync the private copy and retest, because the shared folder is edited every minute and a copy can catch a half-written file; (2) check the class exists in the copy (a copy that skips a folder, e.g. a bare robocopy /XD name, can lose real code: core/campaign/ was lost this way on 2026-12-06). Exclude by full path only.",
+          "FLOATING OBJECTS (owner requirement 2026-12-06, every run): enforce docs/data/grounding_rules.json. Nothing solid may hang in the air (gap over 0.02 m) or sink deeply (over 0.05 m), unless the object declares a 'floats' reason from the owner or DM (magic, flying creature, ghost, owner instruction). Run tools/qa/floating_audit.tscn on the menu scene, the party showcase and lobby stage, the table demo (props and tokens) and the world scenes in a private copy (bash tools/dev/mirror_test.sh qa_floating --with=assets,world --scene=res://tools/qa/floating_audit.tscn), and also look side-on at ground level at new or changed scenes. Report every object with its scene, node path, measured gap and owning stream as a finding; High if it is in the main menu, lobby or a scene players see first. Re-check last run's floating findings. Also grep new 3D code for hand-tuned y offsets on props (a literal y added to a model position without a measured base)."
         ],
         "mid_edit_rule": "A failing test or parse error in a file modified in the last 15 minutes may be mid-edit: mark it 'recheck', not a bug."
       },
@@ -79,7 +83,11 @@
         "do": [
           "World, levels and areas built to the story, spoiler-safe: read docs/qa/private/story_coverage.md (counts only) and report progress and the not-met sections; from public files check each public site/region has data, scripts and a test, props sit on the terrain and do not overlap (a world placement test; keep QA-009 open until one exists), only nearby areas load. If the script or the private file is missing, say 'not run'.",
           "DM control of players (QA-018): the DM can view and change every player's inventory, stats, HP, temp HP, currency, spell slots and conditions through character.dm.edit; each edit is audited and undoable; the player sees it live; player edits are limited by DM locks; tests cover each field type and a projection test proves players cannot see other players' hidden fields (tests/unit/test_leak.gd green: QA-013). When the DM sheet view exists, test it end to end over loopback with a scripted DM and 2 bots: DM sets HP, adds an item, changes a stat; each bot sees it live; undo restores it; a bot's attempt to edit another sheet is refused. If no scenario helper exists, report what is missing.",
-          "The table supports what a DM and players need to run a session: turn order and declarations, dice, maps/tokens/fog, saves, join code and lobby. List anything promised in docs/MASTER_PLAN.md phases 1-3 and 5-6 that is absent or untested."
+          "The table supports what a DM and players need to run a session: turn order and declarations, dice, maps/tokens/fog, saves, join code and lobby. List anything promised in docs/MASTER_PLAN.md phases 1-3 and 5-6 that is absent or untested.",
+          "Default player names (owner request 2026-12-06): the table's real players and its DM have default names that must be offered when a character/seat is chosen, and the table must be able to change them (type another name, edit the list). The names live in ONE data file owned by the UI-shell session and are deliberately not written in any other committed file, so do not copy them into reports or this rulebook. Check: one data source (not hard-coded in screens), join screen quick-picks, seat picker in host setup/lobby, DM name default, a name picked from the list auto-seats into a seat reserved under it, a custom name still works, and no seat is pre-assigned to a specific hero (nobody told us who plays whom). Requested from the UI-shell session on 2026-12-06.",
+          "DM can play an absent player's hero (owner expects to DM as Vax on 2026-12-06 afternoon): lobby rule seats/absent=dm_pilots and set_stand_in work, are tested, and are easy to reach at host setup.",
+          "Credits (owner request 2026-12-06): Settings > About shows the owner's creator credit line from ui/theme/credits.json 'made_by' (ui/widgets/credits_view.gd renders it first). The gate's hyg_name check allows exactly those strings in that one file. Verify it still shows and that no other file contains the name.",
+          "Party size (owner request 2026-12-06): the DM can remove any hero, and the table seats six players (table/max_players defaults to 6). With 4, 5 and 6 heroes the character-select stage (showcase PARTY, HeroStage overview camera), the hero cards, the seat chips (TableSetup.party_seats colours) and the table tokens all still work: nothing overlaps, nothing is cut off, no token or portrait is left for a removed hero. The sixth hero is a generic human (male or female) rigged for the same animation libraries and weapons as the others; until it exists, say so in the report instead of failing the check."
         ]
       },
       {
@@ -150,7 +158,7 @@
       "b": "python tools/dev/build_code_map.py --check",
       "json": "every committed-to-be JSON file parses",
       "hyg_paths": "no personal paths (drive letter + Users, or /Users/<name>/); Users/Public and Users/Default allowed",
-      "hyg_name": "Windows user name (from the environment) not in any file",
+      "hyg_name": "Windows user name (from the environment) not in any file, except the exact credit strings listed under 'made_by' in ui/theme/credits.json (the owner asked for that credit; tools/qa/phase_gate_checks.py reads them from the data)",
       "hyg_email": "no emails except the noreply identity",
       "hyg_fbx": "no .fbx in anything git would commit",
       "hyg_big": "no file over 20 MB outside LFS",
@@ -256,14 +264,14 @@
     ],
     "steps": [
       "1. Read docs/qa/helper_queue.json. If a job is in progress, continue it first (skip asking).",
-      "2. Otherwise ask the orchestrator (and, if it is working, the UI-shell and Phase 1 sessions) with one short message: say what the watcher can take (the suits_me list), and ask for task + exact files it may edit + files it must not touch. Do not wait idle: check list_sessions state; if no reply after about 10 minutes of other useful work (re-test open findings, fix items already approved), end the run quietly. Replies arrive as messages.",
+      "2. Otherwise ask the orchestrator (and, if it is working, the UI-shell and Phase 1 sessions) with one short message: say what the watcher can take (the suits_me list), and ask for task + exact files it may edit + files it must not touch. Do not wait idle: check list_sessions state; if no reply after about 10 minutes of other useful work (re-test open findings, fix items already approved), end the run quietly. Replies arrive as messages. Audit findings for an owner go in the SAME single message (no separate message per finding).",
       "3. Do a job only inside the files named. Re-run tools/qa/run_qa.ps1 (or the named tests) afterwards. Never edit a file another session modified in the last 15 minutes.",
       "4. Report back in a few lines to the session that gave the job.",
       "5. If nobody has work, do nothing further this hour; do not invent work."
     ],
-    "time_budget_rule": "Stop work at 50 minutes. If a job would run into the next audit window, do part of it, leave the files in a working state (tests passing, no half-written files), write a checkpoint in docs/qa/helper_queue.json (job, owner session, files allowed, done so far, next steps) and continue at the next helper hour after the audit.",
+    "time_budget_rule": "Audit first (aim for 25 minutes), then helper work with what is left; stop at minute 50. If a job would run into the next hourly run, do part of it, leave the files in a working state (tests passing, no half-written files), write a checkpoint in docs/qa/helper_queue.json (job, owner session, files allowed, done so far, next steps) and continue it in PHASE 2 of the next run.",
     "queue_file": "docs/qa/helper_queue.json",
-    "never_during_audit": "The helper run must not overlap the audit; it ends before the next even hour."
+    "never_during_audit": "Helper work happens only after the audit finishes, in the same run, and ends before the next hourly run. If the audit itself takes more than 40 minutes, skip asking for work this run and say so in the sync report."
   },
   "requests_from_the_user": [
     "Periodically examine Lantern for code errors, issues, text and UI problems, floating or clipping objects, broken systems; write reports so other models can fix them; investigate and fix if needed.",
@@ -273,7 +281,15 @@
     "Occasionally ask the main D&D chat for low-level work that suits the watcher and speeds things up, leaving Opus 5.5 as the primary builder.",
     "Also audit that the world, levels and areas are built to the story given, matching what the DM and players need, and that the DM can see and adjust player inventory, stats and health.",
     "The user may read story details if they ask: reading other sessions' transcripts is allowed with spoilers codenamed; reading story files only when the user says so for a question.",
-    "Every hour between the 2-hour audits, ask other chats whether there is work the watcher is best suited for; if it would run into the next audit window, do part and continue after the audit at the next in-between hour."
+    "Every hour between the 2-hour audits, ask other chats whether there is work the watcher is best suited for; if it would run into the next audit window, do part and continue after the audit at the next in-between hour.",
+    "2026-12-06: fix the party's capes/cloaks being see-through when seen from the front, in game and in character select (done: doubleSided on every character GLB; tools/qa/glb_double_sided.py).",
+    "2026-12-06: add the Vax model (the owner's file e11d35e7-...glb) to the game as Vax in character select and in game; the DM will probably play Vax tomorrow afternoon (done: assets/characters/vax/vax.glb + roster + sheet).",
+    "2026-12-06: add 'AI creative direction and implementation by <owner> - represented by Prospera Restoration LLC' to the credits (done: ui/theme/credits.json made_by).",
+    "2026-12-06: the real players and the DM have default names (given by the owner in chat) that are offered when a character is chosen and can be changed (requested from the UI-shell session; the names are kept out of committed docs on purpose).",
+    "2026-12-06: run the audits every 1 hour and include the helper work for the other chats in the same run (done: one hourly task; helper task paused).",
+    "2026-12-06: the QA watcher is in charge of making sure every session works cohesively with no conflicts, communicates properly and saves all work to the one right game folder so everything is updated at once (sync audit part 4; see its new checks).",
+    "2026-12-06: audit floating objects as part of every audit (the main menu torches float a few inches off the ground); create a JSON all project chats follow that insists nothing floats unless there is magic or another instruction (done: docs/data/grounding_rules.json).",
+    "2026-12-06: the DM can remove any character he needs to, and the table has room for one more player, six in all (the lobby already defaults to 6 seats). A sixth, generic, human-like hero (male or female) is wanted for that seat: low priority, but it must work with every animation and weapon the other heroes use (a Mixamo-rigged human). Until it exists, a sixth seat falls back to the party's existing heroes."
   ],
   "change_log": [
     {
@@ -283,6 +299,18 @@
     {
       "date": "2026-12-05",
       "change": "The user read all eight rule groups (schedule, health, the two guides, fit to purpose, sync, backup, reports and routing, spoiler firewall) and the hourly helper window and confirmed them as correct."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Owner requests: audits every hour with the helper work merged into the same run; default player names; Vax model; credits line; cape fix; QA watcher owns cohesion. Task lantern-helper-hourly paused."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Floating-object audit added to the health part; shared rule file docs/data/grounding_rules.json written for all chats (owner request)."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Owner request: the DM may remove any hero, and a sixth player seat is wanted (six in all) with a generic human-like hero (male or female) that can use every animation and weapon the others use; low priority. Recorded here; routed to the orchestrator."
     }
   ]
 }
