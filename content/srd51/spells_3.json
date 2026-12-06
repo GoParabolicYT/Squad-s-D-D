@@ -1,0 +1,1636 @@
+{
+  "type": "spell",
+  "entries": [
+    {
+      "id": "animate_dead",
+      "name": "Animate Dead",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 10
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a drop of blood, a piece of flesh, and a pinch of bone dust"
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Two more undead animated or controlled per slot level above 3rd."
+      },
+      "summary": "You raise a pile of bones or the corpse of a Medium or Small humanoid as a skeleton or zombie under your control. As a bonus action you can command any creature made by this spell within 60 feet; control lasts 24 hours, and casting the spell again instead reasserts control over up to four of your creatures.",
+      "higher_levels": "Two more undead animated or controlled per slot level above 3rd, each from a different corpse or pile of bones."
+    },
+    {
+      "id": "beacon_of_hope",
+      "name": "Beacon of Hope",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "summary": "Any number of creatures within range gain advantage on Wisdom saving throws and death saving throws, and regain the maximum possible number of hit points from any healing."
+    },
+    {
+      "id": "bestow_curse",
+      "name": "Bestow Curse",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "wizard"
+      ],
+      "save": {
+        "ability": "wis",
+        "on_success": "negates"
+      },
+      "damage": [
+        {
+          "formula": "1d8",
+          "type": "necrotic",
+          "note": "only with the last curse option: extra damage when your attacks and spells hit the target"
+        }
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Longer duration: 10 minutes (4th), 8 hours (5th), 24 hours (7th), until dispelled (9th); no concentration with a 5th-level or higher slot."
+      },
+      "summary": "A creature you touch makes a Wisdom save or suffers a curse you choose: disadvantage on checks and saves with one ability; disadvantage on attack rolls against you; a Wisdom save at the start of each of its turns or it wastes its action; or your attacks and spells deal it an extra 1d8 necrotic damage. Remove curse ends it.",
+      "higher_levels": "4th-level slot: concentration, up to 10 minutes; 5th: 8 hours; 7th: 24 hours; 9th: until dispelled. Slots of 5th level or higher remove the need for concentration."
+    },
+    {
+      "id": "blink",
+      "name": "Blink",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "summary": "At the end of each of your turns, roll a d20: on 11 or higher you vanish into the Ethereal Plane, where only other ethereal creatures can affect you. At the start of your next turn (or when the spell ends) you return to an unoccupied space you can see within 10 feet of where you vanished."
+    },
+    {
+      "id": "call_lightning",
+      "name": "Call Lightning",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "area": {
+        "shape": "cylinder",
+        "size": 5
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid"
+      ],
+      "save": {
+        "ability": "dex",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "3d10",
+          "type": "lightning",
+          "note": "+1d10 if cast outdoors in stormy conditions"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d10",
+        "applies_to": "damage"
+      },
+      "summary": "A storm cloud (60-foot radius, 10 feet tall) forms 100 feet above you. When you cast the spell and as an action on later turns, you call a bolt down to a point beneath it: each creature within 5 feet of that point makes a Dexterity save, taking 3d10 lightning damage on a failure or half on a success. Outdoors in stormy weather you take control of the existing storm instead, and the damage increases by 1d10.",
+      "higher_levels": "+1d10 damage per slot level above 3rd.",
+      "notes": "The spell fails if there is no room for the cloud 100 feet above you (e.g. a small room)."
+    },
+    {
+      "id": "clairvoyance",
+      "name": "Clairvoyance",
+      "level": 3,
+      "school": "divination",
+      "casting_time": {
+        "amount": 10,
+        "unit": "minute"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 5280
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a focus worth at least 100 gp, either a jeweled horn for hearing or a glass eye for seeing",
+        "cost_gp": 100,
+        "consumed": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "sorcerer",
+        "wizard"
+      ],
+      "summary": "You create an invisible sensor at a familiar or obvious location within 1 mile and can either see or hear through it (your choice), switching senses as an action. A creature that can see the sensor perceives a fist-sized luminous orb."
+    },
+    {
+      "id": "conjure_animals",
+      "name": "Conjure Animals",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Twice as many beasts with a 5th-level slot, three times with 7th, four times with 9th."
+      },
+      "summary": "Fey spirits take the form of beasts in unoccupied spaces you can see: one of CR 2 or lower, two of CR 1 or lower, four of CR 1/2 or lower, or eight of CR 1/4 or lower. They are friendly to you and your companions, act on their own initiative as a group, obey your verbal commands, and vanish at 0 hit points or when the spell ends.",
+      "higher_levels": "Twice as many beasts with a 5th-level slot, three times as many with a 7th, four times as many with a 9th."
+    },
+    {
+      "id": "counterspell",
+      "name": "Counterspell",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "reaction"
+      },
+      "reaction_trigger": "which you take when you see a creature within 60 feet of you casting a spell",
+      "range": {
+        "kind": "ranged",
+        "feet": 60
+      },
+      "components": {
+        "v": false,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Automatically stops a spell whose level is no higher than the slot used."
+      },
+      "summary": "You try to interrupt a creature in the act of casting a spell: a spell of 3rd level or lower fails and has no effect. For a higher-level spell, make an ability check with your spellcasting ability (DC 10 + the spell's level); on a success it fails.",
+      "higher_levels": "The interrupted spell automatically fails if its level is less than or equal to the slot level used."
+    },
+    {
+      "id": "create_food_and_water",
+      "name": "Create Food and Water",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "You create 45 pounds of bland but nourishing food and 30 gallons of clean water, enough to sustain fifteen humanoids or five steeds for 24 hours. The food spoils after 24 hours if uneaten; the water stays good."
+    },
+    {
+      "id": "daylight",
+      "name": "Daylight",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 60
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 60
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "druid",
+        "paladin",
+        "ranger",
+        "sorcerer"
+      ],
+      "summary": "A 60-foot-radius sphere of bright light spreads from a point you choose, with dim light for another 60 feet. Placed on an object you hold or one not worn or carried, it moves with the object (covering the object blocks it), and it dispels darkness created by spells of 3rd level or lower that it overlaps."
+    },
+    {
+      "id": "dispel_magic",
+      "name": "Dispel Magic",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "paladin",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Automatically ends spells whose level is no higher than the slot used."
+      },
+      "summary": "Every spell of 3rd level or lower on a creature, object or magical effect within range ends. For each higher-level spell, make an ability check with your spellcasting ability (DC 10 + the spell's level) to end it.",
+      "higher_levels": "Spells of a level less than or equal to the slot level used end automatically."
+    },
+    {
+      "id": "fear",
+      "name": "Fear",
+      "level": 3,
+      "school": "illusion",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "area": {
+        "shape": "cone",
+        "size": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a white feather or the heart of a hen"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "save": {
+        "ability": "wis",
+        "on_success": "negates"
+      },
+      "summary": "Each creature in a 30-foot cone makes a Wisdom save or drops whatever it is holding and becomes frightened. A frightened creature must Dash away from you by the safest route on each of its turns; if it ends a turn where it can't see you, it repeats the save and the spell ends for it on a success."
+    },
+    {
+      "id": "feign_death",
+      "name": "Feign Death",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a pinch of graveyard dirt"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "bard",
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "summary": "A willing creature appears dead to all outward inspection and to spells that check its status; it is blinded and incapacitated, its speed is 0, and it has resistance to all damage except psychic. Diseases and poisons affecting it have no effect until the spell ends, and you can end it early by using an action to touch the target."
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 150
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a tiny ball of bat guano and sulfur"
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "save": {
+        "ability": "dex",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "8d6",
+          "type": "fire"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d6",
+        "applies_to": "damage"
+      },
+      "summary": "A bright streak blossoms into a 20-foot-radius explosion of flame at a point in range: each creature in it makes a Dexterity save, taking 8d6 fire damage on a failure or half on a success. The fire spreads around corners and ignites flammable objects that aren't worn or carried.",
+      "higher_levels": "+1d6 damage per slot level above 3rd."
+    },
+    {
+      "id": "fly",
+      "name": "Fly",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a wing feather from any bird"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "One more creature per slot level above 3rd."
+      },
+      "summary": "A willing creature gains a flying speed of 60 feet. If it is still aloft when the spell ends, it falls unless it can stop the fall.",
+      "higher_levels": "One more creature per slot level above 3rd."
+    },
+    {
+      "id": "gaseous_form",
+      "name": "Gaseous Form",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a bit of gauze and a wisp of smoke"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "summary": "A willing creature and its gear become a misty cloud with a flying speed of 10 feet that can hover, slip through small holes and cracks, and has resistance to nonmagical damage and advantage on Strength, Dexterity and Constitution saves. In this form it can't talk, manipulate objects, attack or cast spells."
+    },
+    {
+      "id": "glyph_of_warding",
+      "name": "Glyph of Warding",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "hour"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "incense and powdered diamond worth at least 200 gp, which the spell consumes",
+        "cost_gp": 200,
+        "consumed": true
+      },
+      "duration": {
+        "kind": "until_dispelled",
+        "until_triggered": true
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "wizard"
+      ],
+      "save": {
+        "ability": "dex",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "5d8",
+          "type": "fire",
+          "note": "Explosive Runes only; the type (acid, cold, fire, lightning or thunder) is chosen when the glyph is made"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d8",
+        "applies_to": "damage",
+        "text": "Explosive Runes damage +1d8 per slot level above 3rd; a Spell Glyph can hold a spell up to the slot's level."
+      },
+      "summary": "You inscribe a nearly invisible glyph on a surface or inside a closable object, with a trigger you set; spotting it takes an Intelligence (Investigation) check against your spell save DC. Explosive Runes erupt in a 20-foot-radius sphere for 5d8 acid, cold, fire, lightning or thunder damage (Dexterity save for half), while a Spell Glyph stores a prepared spell of 3rd level or lower that takes effect when triggered.",
+      "higher_levels": "Explosive Runes damage +1d8 per slot level above 3rd; a Spell Glyph can store a spell of up to the slot's level.",
+      "notes": "The glyph covers an area no larger than 10 feet in diameter and breaks if its surface or object is moved more than 10 feet."
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a shaving of licorice root"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "summary": "A willing creature's speed doubles, it gains +2 to AC and advantage on Dexterity saves, and it gets an extra action each turn (Attack with one weapon attack only, Dash, Disengage, Hide or Use an Object). When the spell ends, it can't move or take actions until after its next turn."
+    },
+    {
+      "id": "hypnotic_pattern",
+      "name": "Hypnotic Pattern",
+      "level": 3,
+      "school": "illusion",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "area": {
+        "shape": "cube",
+        "size": 30
+      },
+      "components": {
+        "v": false,
+        "s": true,
+        "m": true,
+        "material": "a glowing stick of incense or a crystal vial filled with phosphorescent material"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "save": {
+        "ability": "wis",
+        "on_success": "negates"
+      },
+      "summary": "A twisting pattern of colors fills a 30-foot cube: each creature that sees it makes a Wisdom save or is charmed, incapacitated and has a speed of 0. The effect ends for a creature that takes damage or that someone uses an action to shake out of its stupor."
+    },
+    {
+      "id": "lightning_bolt",
+      "name": "Lightning Bolt",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "area": {
+        "shape": "line",
+        "size": 100,
+        "width": 5
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a bit of fur and a rod of amber, crystal, or glass"
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "save": {
+        "ability": "dex",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "8d6",
+          "type": "lightning"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d6",
+        "applies_to": "damage"
+      },
+      "summary": "A stroke of lightning 100 feet long and 5 feet wide blasts from you: each creature in the line makes a Dexterity save, taking 8d6 lightning damage on a failure or half on a success. It ignites flammable objects that aren't worn or carried.",
+      "higher_levels": "+1d6 damage per slot level above 3rd."
+    },
+    {
+      "id": "magic_circle",
+      "name": "Magic Circle",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 10
+      },
+      "area": {
+        "shape": "cylinder",
+        "size": 10,
+        "height": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "holy water or powdered silver and iron worth at least 100 gp, which the spell consumes",
+        "cost_gp": 100,
+        "consumed": true
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin",
+        "warlock",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "Duration +1 hour per slot level above 3rd."
+      },
+      "summary": "A 10-foot-radius, 20-foot-tall cylinder is warded against one type you choose: celestials, elementals, fey, fiends or undead. Such creatures can't willingly enter it by nonmagical means (teleporting or planar travel in needs a Charisma save), have disadvantage on attacks against targets inside, and can't charm, frighten or possess targets inside; you can reverse the circle to keep a creature of that type from leaving instead.",
+      "higher_levels": "Duration +1 hour per slot level above 3rd."
+    },
+    {
+      "id": "major_image",
+      "name": "Major Image",
+      "level": 3,
+      "school": "illusion",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "area": {
+        "shape": "cube",
+        "size": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a bit of fleece"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "scaling": {
+        "kind": "other",
+        "text": "With a 6th-level or higher slot it lasts until dispelled, without concentration."
+      },
+      "summary": "You create the image of an object, creature or other visible phenomenon no larger than a 20-foot cube, with convincing sound, smell and temperature (never strong enough to cause damage or a condition). You can move it with an action, and a creature that uses its action to examine it sees through it with a successful Intelligence (Investigation) check against your spell save DC.",
+      "higher_levels": "With a 6th-level or higher slot, the spell lasts until dispelled, without requiring concentration."
+    },
+    {
+      "id": "mass_healing_word",
+      "name": "Mass Healing Word",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "bonus_action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 60
+      },
+      "components": {
+        "v": true,
+        "s": false,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "healing": "1d4 + @mod",
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d4",
+        "applies_to": "healing"
+      },
+      "summary": "Up to six creatures you can see within range each regain 1d4 + your spellcasting modifier hit points. It has no effect on undead or constructs.",
+      "higher_levels": "+1d4 healing per slot level above 3rd."
+    },
+    {
+      "id": "meld_into_stone",
+      "name": "Meld into Stone",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 8,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "cleric",
+        "druid"
+      ],
+      "summary": "You and your gear merge into a stone object or surface large enough to hold you; you can't see outside, Wisdom (Perception) checks to hear outside are at disadvantage, and you can still cast spells on yourself or use your movement to step out where you entered. If the stone is partly destroyed or reshaped you are expelled, falling prone and taking 6d6 bludgeoning damage (50 bludgeoning if it is completely destroyed or transmuted)."
+    },
+    {
+      "id": "nondetection",
+      "name": "Nondetection",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a pinch of diamond dust worth 25 gp sprinkled over the target, which the spell consumes",
+        "cost_gp": 25,
+        "consumed": true
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 8,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "ranger",
+        "wizard"
+      ],
+      "summary": "A willing creature, or a place or object no larger than 10 feet in any dimension, can't be targeted by divination magic or perceived through magical scrying sensors for the duration."
+    },
+    {
+      "id": "phantom_steed",
+      "name": "Phantom Steed",
+      "level": 3,
+      "school": "illusion",
+      "casting_time": {
+        "amount": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "wizard"
+      ],
+      "summary": "A Large quasi-real horselike creature with saddle, bit and bridle appears for you or a creature you choose to ride; it uses riding horse statistics but has a speed of 100 feet (10 miles per hour, or 13 at a fast pace). The spell ends if the steed takes any damage or you dismiss it with an action, and when it ends the steed fades over 1 minute so the rider can dismount."
+    },
+    {
+      "id": "plant_growth",
+      "name": "Plant Growth",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 150
+      },
+      "area": {
+        "shape": "cylinder",
+        "size": 100
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "druid",
+        "ranger"
+      ],
+      "summary": "Overgrowth (1 action): normal plants in a 100-foot radius become thick and tangled, so moving through costs 4 feet for every 1 foot, and you can exclude areas of any size. Enrichment (8 hours): plants within half a mile are enriched for 1 year and yield twice the normal amount of food when harvested.",
+      "notes": "Casting time is 1 action (Overgrowth) or 8 hours (Enrichment, which affects a half-mile radius)."
+    },
+    {
+      "id": "protection_from_energy",
+      "name": "Protection from Energy",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "summary": "A willing creature you touch gains resistance to one damage type you choose: acid, cold, fire, lightning or thunder."
+    },
+    {
+      "id": "remove_curse",
+      "name": "Remove Curse",
+      "level": 3,
+      "school": "abjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin",
+        "warlock",
+        "wizard"
+      ],
+      "summary": "All curses affecting one creature or object you touch end. A cursed magic item keeps its curse, but its owner's attunement breaks so the item can be removed or discarded."
+    },
+    {
+      "id": "revivify",
+      "name": "Revivify",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "diamonds worth 300 gp, which the spell consumes",
+        "cost_gp": 300,
+        "consumed": true
+      },
+      "duration": {
+        "kind": "instantaneous"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "cleric",
+        "paladin"
+      ],
+      "summary": "A creature that has died within the last minute returns to life with 1 hit point. It can't revive a creature that died of old age, and it doesn't restore missing body parts."
+    },
+    {
+      "id": "sending",
+      "name": "Sending",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "unlimited"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a short piece of fine copper wire"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "round"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "wizard"
+      ],
+      "summary": "You send a message of 25 words or fewer to a creature you are familiar with, at any distance; it hears you in its mind, recognizes you if it knows you, and can reply in kind at once. Any creature with Intelligence 1 or more understands the meaning, and there is a 5% chance the message fails to arrive if the target is on another plane."
+    },
+    {
+      "id": "sleet_storm",
+      "name": "Sleet Storm",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 150
+      },
+      "area": {
+        "shape": "cylinder",
+        "size": 20,
+        "height": 40
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a pinch of dust and a few drops of water"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid",
+        "sorcerer",
+        "wizard"
+      ],
+      "save": {
+        "ability": "dex",
+        "on_success": "negates"
+      },
+      "summary": "Freezing rain and sleet fill a 20-foot-radius, 40-foot-high cylinder: the area is heavily obscured, exposed flames go out, and the icy ground is difficult terrain. A creature entering it for the first time on a turn or starting its turn there makes a Dexterity save or falls prone, and a creature that starts its turn there while concentrating must pass a Constitution save against your spell save DC or lose concentration."
+    },
+    {
+      "id": "slow",
+      "name": "Slow",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "area": {
+        "shape": "cube",
+        "size": 40
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a drop of molasses"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "sorcerer",
+        "wizard"
+      ],
+      "save": {
+        "ability": "wis",
+        "on_success": "negates"
+      },
+      "summary": "Up to six creatures of your choice in a 40-foot cube make a Wisdom save. On a failure a target's speed is halved, it takes -2 to AC and Dexterity saves, can't take reactions, can use only an action or a bonus action on its turn and make no more than one attack, and a spell it casts with a casting time of 1 action may be delayed a turn (d20, 11 or higher). It repeats the save at the end of each of its turns, ending the spell on itself with a success."
+    },
+    {
+      "id": "speak_with_dead",
+      "name": "Speak with Dead",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 10
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "burning incense"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric"
+      ],
+      "summary": "A corpse that still has a mouth and isn't undead can answer up to five questions you ask within the duration. It knows only what it knew in life, tends to answer briefly or cryptically, and needn't tell the truth if it sees you as an enemy; the same corpse can't be targeted again for 10 days."
+    },
+    {
+      "id": "speak_with_plants",
+      "name": "Speak with Plants",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "druid",
+        "ranger"
+      ],
+      "summary": "Plants within 30 feet of you gain limited sentience, so you can communicate with them and ask about events in the area over the past day. You can also turn plant-based difficult terrain into ordinary terrain or vice versa, and you can talk with plant creatures as if you shared a language."
+    },
+    {
+      "id": "spirit_guardians",
+      "name": "Spirit Guardians",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 15
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a holy symbol"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 10,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "cleric"
+      ],
+      "save": {
+        "ability": "wis",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "3d8",
+          "type": "radiant",
+          "note": "necrotic instead if you are evil"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d8",
+        "applies_to": "damage"
+      },
+      "summary": "Spirits guard a 15-foot radius around you, ignoring creatures you choose. An affected creature's speed is halved in the area, and when it enters for the first time on a turn or starts its turn there it makes a Wisdom save, taking 3d8 radiant damage (necrotic if you are evil) on a failure or half on a success.",
+      "higher_levels": "+1d8 damage per slot level above 3rd."
+    },
+    {
+      "id": "stinking_cloud",
+      "name": "Stinking Cloud",
+      "level": 3,
+      "school": "conjuration",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 90
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 20
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a rotten egg or several skunk cabbage leaves"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "sorcerer",
+        "wizard"
+      ],
+      "save": {
+        "ability": "con",
+        "on_success": "negates"
+      },
+      "summary": "A 20-foot-radius sphere of nauseating gas spreads around corners and heavily obscures the area. A creature completely inside it at the start of its turn makes a Constitution save against poison or spends its action that turn retching; creatures that don't breathe or are immune to poison automatically succeed. A moderate wind disperses it after 4 rounds, a strong wind after 1."
+    },
+    {
+      "id": "tiny_hut",
+      "name": "Tiny Hut",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "minute"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "area": {
+        "shape": "sphere",
+        "size": 10
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a small crystal bead"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 8,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "bard",
+        "wizard"
+      ],
+      "summary": "An immobile 10-foot-radius dome of force forms around you and holds you plus up to nine Medium or smaller creatures (the spell fails if a larger creature or more than nine others are inside). Those inside when it is cast pass through freely, but nothing else, including spells and magical effects, can get through; the interior stays comfortable and dry, and the spell ends if you leave.",
+      "notes": "The area is a hemisphere (dome)."
+    },
+    {
+      "id": "tongues",
+      "name": "Tongues",
+      "level": 3,
+      "school": "divination",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "touch"
+      },
+      "components": {
+        "v": true,
+        "s": false,
+        "m": true,
+        "material": "a small clay model of a ziggurat"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": false,
+      "classes": [
+        "bard",
+        "cleric",
+        "sorcerer",
+        "warlock",
+        "wizard"
+      ],
+      "summary": "A creature you touch understands any spoken language it hears, and when it speaks, any creature that knows at least one language and can hear it understands what it says."
+    },
+    {
+      "id": "vampiric_touch",
+      "name": "Vampiric Touch",
+      "level": 3,
+      "school": "necromancy",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "self"
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": false
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "warlock",
+        "wizard"
+      ],
+      "attack": "melee_spell",
+      "damage": [
+        {
+          "formula": "3d6",
+          "type": "necrotic",
+          "note": "you regain hit points equal to half this damage"
+        }
+      ],
+      "scaling": {
+        "kind": "slot",
+        "formula": "1d6",
+        "applies_to": "damage"
+      },
+      "summary": "Make a melee spell attack against a creature in reach: on a hit it takes 3d6 necrotic damage and you regain hit points equal to half the necrotic damage dealt. Until the spell ends, you can repeat the attack as an action on each of your turns.",
+      "higher_levels": "+1d6 damage per slot level above 3rd."
+    },
+    {
+      "id": "water_breathing",
+      "name": "Water Breathing",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a short reed or piece of straw"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 24,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "druid",
+        "ranger",
+        "sorcerer",
+        "wizard"
+      ],
+      "summary": "Up to ten willing creatures you can see within range can breathe underwater for the duration, and keep their normal mode of respiration."
+    },
+    {
+      "id": "water_walk",
+      "name": "Water Walk",
+      "level": 3,
+      "school": "transmutation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 30
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a piece of cork"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "hour"
+      },
+      "concentration": false,
+      "ritual": true,
+      "classes": [
+        "cleric",
+        "druid",
+        "ranger",
+        "sorcerer"
+      ],
+      "summary": "Up to ten willing creatures you can see within range can move across any liquid surface (water, acid, mud, snow, quicksand, even lava, though lava's heat still harms them) as if it were harmless solid ground. A submerged target is carried to the surface at 60 feet per round."
+    },
+    {
+      "id": "wind_wall",
+      "name": "Wind Wall",
+      "level": 3,
+      "school": "evocation",
+      "casting_time": {
+        "amount": 1,
+        "unit": "action"
+      },
+      "range": {
+        "kind": "ranged",
+        "feet": 120
+      },
+      "area": {
+        "shape": "wall",
+        "size": 50,
+        "width": 1,
+        "height": 15
+      },
+      "components": {
+        "v": true,
+        "s": true,
+        "m": true,
+        "material": "a tiny fan and a feather of exotic origin"
+      },
+      "duration": {
+        "kind": "timed",
+        "amount": 1,
+        "unit": "minute"
+      },
+      "concentration": true,
+      "ritual": false,
+      "classes": [
+        "druid",
+        "ranger"
+      ],
+      "save": {
+        "ability": "str",
+        "on_success": "half"
+      },
+      "damage": [
+        {
+          "formula": "3d8",
+          "type": "bludgeoning"
+        }
+      ],
+      "summary": "A wall of strong wind up to 50 feet long, 15 feet high and 1 foot thick rises from the ground; each creature in its area when it appears makes a Strength save, taking 3d8 bludgeoning damage on a failure or half on a success. It holds back fog, smoke and gases, stops Small or smaller flying creatures and objects, and deflects arrows, bolts and other ordinary projectiles so they miss (thrown boulders and siege projectiles are unaffected)."
+    }
+  ]
+}

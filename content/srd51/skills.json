@@ -1,0 +1,113 @@
+{
+  "type": "skill",
+  "entries": [
+    {
+      "id": "acrobatics",
+      "name": "Acrobatics",
+      "ability": "dex",
+      "summary": "Staying on your feet in tricky situations: balancing, tumbling, flips and dives."
+    },
+    {
+      "id": "animal_handling",
+      "name": "Animal Handling",
+      "ability": "wis",
+      "summary": "Calming, reading or controlling an animal."
+    },
+    {
+      "id": "arcana",
+      "name": "Arcana",
+      "ability": "int",
+      "summary": "Recalling lore about spells, magic items, symbols, traditions and the planes."
+    },
+    {
+      "id": "athletics",
+      "name": "Athletics",
+      "ability": "str",
+      "summary": "Climbing, jumping, swimming, and grappling or shoving."
+    },
+    {
+      "id": "deception",
+      "name": "Deception",
+      "ability": "cha",
+      "summary": "Hiding the truth convincingly, through words or actions."
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "ability": "int",
+      "summary": "Recalling lore about historical events, people, kingdoms and wars."
+    },
+    {
+      "id": "insight",
+      "name": "Insight",
+      "ability": "wis",
+      "summary": "Reading a creature's true intentions, such as spotting a lie."
+    },
+    {
+      "id": "intimidation",
+      "name": "Intimidation",
+      "ability": "cha",
+      "summary": "Influencing someone through threats, hostility or violence."
+    },
+    {
+      "id": "investigation",
+      "name": "Investigation",
+      "ability": "int",
+      "summary": "Looking for clues and making deductions from them."
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine",
+      "ability": "wis",
+      "summary": "Stabilizing a dying companion or diagnosing an illness."
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "ability": "int",
+      "summary": "Recalling lore about terrain, plants, animals and weather."
+    },
+    {
+      "id": "perception",
+      "name": "Perception",
+      "ability": "wis",
+      "summary": "Spotting, hearing or otherwise noticing something."
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "ability": "cha",
+      "summary": "Delighting an audience with music, dance, acting or storytelling."
+    },
+    {
+      "id": "persuasion",
+      "name": "Persuasion",
+      "ability": "cha",
+      "summary": "Influencing someone with tact, social graces or good nature."
+    },
+    {
+      "id": "religion",
+      "name": "Religion",
+      "ability": "int",
+      "summary": "Recalling lore about deities, rites, prayers and holy symbols."
+    },
+    {
+      "id": "sleight_of_hand",
+      "name": "Sleight of Hand",
+      "ability": "dex",
+      "summary": "Manual trickery: planting something on someone, palming or concealing an object."
+    },
+    {
+      "id": "stealth",
+      "name": "Stealth",
+      "ability": "dex",
+      "summary": "Hiding, moving silently and slipping past without being noticed."
+    },
+    {
+      "id": "survival",
+      "name": "Survival",
+      "ability": "wis",
+      "summary": "Following tracks, hunting, guiding a group through wastelands and predicting weather."
+    }
+  ]
+}

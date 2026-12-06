@@ -1,0 +1,27 @@
+{
+  "$id": "subrace.schema.json",
+  "title": "Subrace",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "race": {"title": "race", "type": "string", "x-ref": "race"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "ability_bonuses": {"$ref": "common.schema.json#/$defs/ability_map"},
+    "speed": {"$ref": "common.schema.json#/$defs/speed"},
+    "senses": {
+      "title": "senses",
+      "type": "object",
+      "properties": {"darkvision": {"title": "darkvision", "type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    },
+    "proficiencies": {"$ref": "race.schema.json#/$defs/proficiencies"},
+    "language_choices": {"title": "extra languages", "type": "integer", "minimum": 0},
+    "traits": {"title": "traits", "type": "array", "items": {"$ref": "common.schema.json#/$defs/named_text"}},
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "race", "summary", "ability_bonuses", "traits"],
+  "additionalProperties": false
+}

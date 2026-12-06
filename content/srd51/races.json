@@ -1,0 +1,202 @@
+{
+  "type": "race",
+  "entries": [
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "summary": "Stout, hardy folk with darkvision, resilience against poison and training with axes and hammers.",
+      "size": "medium",
+      "size_text": "Usually 4 to 5 feet tall and about 150 pounds; Medium.",
+      "speed": {"walk": 25},
+      "ability_bonuses": {"con": 2},
+      "age": "Mature at about the human pace but count as young until about 50; they live around 350 years.",
+      "alignment": "Mostly lawful, with a leaning toward good.",
+      "languages": ["common", "dwarvish"],
+      "senses": {"darkvision": 60},
+      "damage_resistances": ["poison"],
+      "proficiencies": {
+        "weapons": ["battleaxe", "handaxe", "light_hammer", "warhammer"],
+        "tool_choices": {"choose": 1, "from": ["smiths_tools", "brewers_supplies", "masons_tools"]}
+      },
+      "traits": [
+        {"id": "dwarven_speed", "name": "Speed", "summary": "Wearing heavy armor never lowers your speed."},
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "dwarven_resilience", "name": "Dwarven Resilience", "summary": "You have advantage on saving throws against poison and resistance to poison damage."},
+        {"id": "dwarven_combat_training", "name": "Dwarven Combat Training", "summary": "You are proficient with the battleaxe, handaxe, light hammer and warhammer."},
+        {"id": "tool_proficiency", "name": "Tool Proficiency", "summary": "You are proficient with one of your choice: smith's tools, brewer's supplies or mason's tools."},
+        {"id": "stonecunning", "name": "Stonecunning", "summary": "On Intelligence (History) checks about where stonework came from, you count as proficient and add double your proficiency bonus."}
+      ],
+      "subraces": ["hill_dwarf"]
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "summary": "Graceful, long-lived people with darkvision, sharp senses, and protection from charm and magical sleep.",
+      "size": "medium",
+      "size_text": "From under 5 to over 6 feet tall, with a slender build; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"dex": 2},
+      "age": "Physically mature about as fast as humans, but only counted as adults around 100; they can live to 750.",
+      "alignment": "Lean toward the gentler side of chaos, prizing freedom and self-expression; more often good than not.",
+      "languages": ["common", "elvish"],
+      "senses": {"darkvision": 60},
+      "proficiencies": {
+        "skills": ["perception"]
+      },
+      "traits": [
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "keen_senses", "name": "Keen Senses", "summary": "You are proficient in the Perception skill."},
+        {"id": "fey_ancestry", "name": "Fey Ancestry", "summary": "You have advantage on saving throws against being charmed, and magic can't put you to sleep."},
+        {"id": "trance", "name": "Trance", "summary": "You don't sleep; 4 hours of semiconscious meditation each day gives you the same benefit a human gets from 8 hours of sleep."}
+      ],
+      "subraces": ["high_elf"]
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "summary": "Small, nimble folk whose luck lets them reroll natural 1s and who are hard to frighten.",
+      "size": "small",
+      "size_text": "About 3 feet tall and around 40 pounds; Small.",
+      "speed": {"walk": 25},
+      "ability_bonuses": {"dex": 2},
+      "age": "Come of age at 20 and usually live into the middle of their second century.",
+      "alignment": "Most are lawful good: kind-hearted, orderly and attached to tradition.",
+      "languages": ["common", "halfling"],
+      "traits": [
+        {"id": "lucky", "name": "Lucky", "summary": "When you roll a 1 on the d20 for an attack roll, ability check or saving throw, you can reroll it and must use the new roll."},
+        {"id": "brave", "name": "Brave", "summary": "You have advantage on saving throws against being frightened."},
+        {"id": "halfling_nimbleness", "name": "Halfling Nimbleness", "summary": "You can move through the space of any creature that is larger than you."}
+      ],
+      "subraces": ["lightfoot_halfling"]
+    },
+    {
+      "id": "human",
+      "name": "Human",
+      "summary": "Adaptable and ambitious: every ability score increases by 1, and you learn one extra language.",
+      "size": "medium",
+      "size_text": "From barely 5 to well over 6 feet tall; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"str": 1, "dex": 1, "con": 1, "int": 1, "wis": 1, "cha": 1},
+      "age": "Reach adulthood in their late teens and live less than a century.",
+      "alignment": "No particular leaning; humans are found at every alignment.",
+      "languages": ["common"],
+      "language_choices": 1,
+      "traits": []
+    },
+    {
+      "id": "dragonborn",
+      "name": "Dragonborn",
+      "summary": "Draconic humanoids who can breathe destructive energy and resist the damage type of their dragon ancestry.",
+      "size": "medium",
+      "size_text": "Taller and heavier than humans, well over 6 feet and averaging almost 250 pounds; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"str": 2, "cha": 1},
+      "age": "Grow quickly, walking hours after hatching and reaching adulthood by 15; they live to around 80.",
+      "alignment": "Tend to commit firmly to good or to evil; most choose good.",
+      "languages": ["common", "draconic"],
+      "traits": [
+        {
+          "id": "draconic_ancestry",
+          "name": "Draconic Ancestry",
+          "summary": "Choose a type of dragon. It sets your breath weapon's damage type, area and saving throw, and the damage type you resist.",
+          "options": [
+            {"id": "black", "name": "Black", "damage_type": "acid", "breath": "5 by 30 ft. line (Dex. save)"},
+            {"id": "blue", "name": "Blue", "damage_type": "lightning", "breath": "5 by 30 ft. line (Dex. save)"},
+            {"id": "brass", "name": "Brass", "damage_type": "fire", "breath": "5 by 30 ft. line (Dex. save)"},
+            {"id": "bronze", "name": "Bronze", "damage_type": "lightning", "breath": "5 by 30 ft. line (Dex. save)"},
+            {"id": "copper", "name": "Copper", "damage_type": "acid", "breath": "5 by 30 ft. line (Dex. save)"},
+            {"id": "gold", "name": "Gold", "damage_type": "fire", "breath": "15 ft. cone (Dex. save)"},
+            {"id": "green", "name": "Green", "damage_type": "poison", "breath": "15 ft. cone (Con. save)"},
+            {"id": "red", "name": "Red", "damage_type": "fire", "breath": "15 ft. cone (Dex. save)"},
+            {"id": "silver", "name": "Silver", "damage_type": "cold", "breath": "15 ft. cone (Con. save)"},
+            {"id": "white", "name": "White", "damage_type": "cold", "breath": "15 ft. cone (Con. save)"}
+          ]
+        },
+        {"id": "breath_weapon", "name": "Breath Weapon", "summary": "As an action, exhale energy over the area your ancestry sets; each creature there makes the matching save (DC 8 + your Con modifier + your proficiency bonus), taking 2d6 damage on a failure or half on a success. The damage becomes 3d6 at 6th level, 4d6 at 11th and 5d6 at 16th, and the breath recharges when you finish a short or long rest."},
+        {"id": "damage_resistance", "name": "Damage Resistance", "summary": "You resist the damage type that goes with your draconic ancestry."}
+      ]
+    },
+    {
+      "id": "gnome",
+      "name": "Gnome",
+      "summary": "Small, clever and energetic folk with darkvision and advantage on Intelligence, Wisdom and Charisma saves against magic.",
+      "size": "small",
+      "size_text": "Between 3 and 4 feet tall and about 40 pounds; Small.",
+      "speed": {"walk": 25},
+      "ability_bonuses": {"int": 2},
+      "age": "Mature like humans and settle into adult life by about 40; they live 350 to almost 500 years.",
+      "alignment": "Most often good; lawful gnomes tend to be scholars and inventors, chaotic ones tricksters and wanderers.",
+      "languages": ["common", "gnomish"],
+      "senses": {"darkvision": 60},
+      "traits": [
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "gnome_cunning", "name": "Gnome Cunning", "summary": "You have advantage on all Intelligence, Wisdom and Charisma saving throws against magic."}
+      ],
+      "subraces": ["rock_gnome"]
+    },
+    {
+      "id": "half_elf",
+      "name": "Half-Elf",
+      "summary": "Of mixed human and elven blood: Charisma +2 and two other abilities +1, darkvision, fey ancestry and two extra skills.",
+      "size": "medium",
+      "size_text": "About human-sized, from 5 to 6 feet tall; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"cha": 2},
+      "ability_choices": {"choose": 2, "amount": 1, "exclude": ["cha"]},
+      "age": "Mature like humans, reaching adulthood around 20, and often live past 180.",
+      "alignment": "Share the elves' chaotic streak, valuing personal freedom and creative expression.",
+      "languages": ["common", "elvish"],
+      "language_choices": 1,
+      "senses": {"darkvision": 60},
+      "proficiencies": {
+        "skill_choices": {"choose": 2, "from": ["any"]}
+      },
+      "traits": [
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "fey_ancestry", "name": "Fey Ancestry", "summary": "You have advantage on saving throws against being charmed, and magic can't put you to sleep."},
+        {"id": "skill_versatility", "name": "Skill Versatility", "summary": "You gain proficiency in two skills of your choice."}
+      ]
+    },
+    {
+      "id": "half_orc",
+      "name": "Half-Orc",
+      "summary": "Strong and tough, with darkvision, an intimidating presence, brutal critical hits and the grit to stay up at 1 hit point.",
+      "size": "medium",
+      "size_text": "Larger and bulkier than humans, from 5 to well over 6 feet tall; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"str": 2, "con": 1},
+      "age": "Mature a little faster than humans, adult around 14, and rarely live past 75.",
+      "alignment": "Lean toward chaos and aren't strongly drawn to good; those raised among orcs are usually evil.",
+      "languages": ["common", "orc"],
+      "senses": {"darkvision": 60},
+      "proficiencies": {
+        "skills": ["intimidation"]
+      },
+      "traits": [
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "menacing", "name": "Menacing", "summary": "You are proficient in the Intimidation skill."},
+        {"id": "relentless_endurance", "name": "Relentless Endurance", "summary": "When you drop to 0 hit points but aren't killed outright, you can go to 1 hit point instead. Once used, it returns after a long rest."},
+        {"id": "savage_attacks", "name": "Savage Attacks", "summary": "When you score a critical hit with a melee weapon attack, roll one of the weapon's damage dice one more time and add it to the critical damage."}
+      ]
+    },
+    {
+      "id": "tiefling",
+      "name": "Tiefling",
+      "summary": "Humans marked by an infernal bloodline, with darkvision, fire resistance and a few innate spells.",
+      "size": "medium",
+      "size_text": "About the same size and build as humans; Medium.",
+      "speed": {"walk": 30},
+      "ability_bonuses": {"int": 1, "cha": 2},
+      "age": "Mature like humans but live a few years longer.",
+      "alignment": "Not innately evil, though many end up so; their independent nature often draws them to chaos.",
+      "languages": ["common", "infernal"],
+      "senses": {"darkvision": 60},
+      "damage_resistances": ["fire"],
+      "traits": [
+        {"id": "darkvision", "name": "Darkvision", "summary": "Within 60 feet you see dim light as if it were bright and darkness as if it were dim, though only in shades of gray."},
+        {"id": "hellish_resistance", "name": "Hellish Resistance", "summary": "You have resistance to fire damage."},
+        {"id": "infernal_legacy", "name": "Infernal Legacy", "summary": "You know the thaumaturgy cantrip. From 3rd level you can cast hellish rebuke as a 2nd-level spell once per long rest, and from 5th level darkness once per long rest; Charisma is your spellcasting ability for these."}
+      ]
+    }
+  ]
+}

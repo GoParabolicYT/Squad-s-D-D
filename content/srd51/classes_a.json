@@ -1,0 +1,3541 @@
+{
+  "type": "class",
+  "entries": [
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "summary": "A fierce warrior of primitive background who can enter a battle rage. Tough, hard-hitting and lightly armored, the barbarian relies on Strength and a big hit die.",
+      "hit_die": 12,
+      "primary_abilities": [
+        "str"
+      ],
+      "saving_throws": [
+        "str",
+        "con"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shield"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "animal_handling",
+          "athletics",
+          "intimidation",
+          "nature",
+          "perception",
+          "survival"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "greataxe"
+              }
+            ],
+            [
+              {
+                "any": "martial_melee_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "handaxe",
+                "qty": 2
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "explorers_pack"
+              },
+              {
+                "item": "javelin",
+                "qty": 4
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "2d4 * 10",
+      "spellcasting": null,
+      "multiclass": {
+        "prerequisites": {
+          "str": 13
+        },
+        "proficiencies": [
+          "shields",
+          "simple weapons",
+          "martial weapons"
+        ]
+      },
+      "subclass": {
+        "label": "Primal Path",
+        "level": 3,
+        "options": [
+          "berserker"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "rage",
+            "unarmored_defense"
+          ],
+          "columns": {
+            "rages": 2,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "reckless_attack",
+            "danger_sense"
+          ],
+          "columns": {
+            "rages": 2,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "primal_path",
+            "subclass_feature"
+          ],
+          "columns": {
+            "rages": 3,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "rages": 3,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "extra_attack",
+            "fast_movement"
+          ],
+          "columns": {
+            "rages": 3,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "feral_instinct"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 2
+          }
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "brutal_critical"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "relentless_rage"
+          ],
+          "columns": {
+            "rages": 4,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "rages": 5,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "brutal_critical"
+          ],
+          "columns": {
+            "rages": 5,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "rages": 5,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "persistent_rage"
+          ],
+          "columns": {
+            "rages": 5,
+            "rage_damage": 3
+          }
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "rages": 5,
+            "rage_damage": 4
+          }
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "brutal_critical"
+          ],
+          "columns": {
+            "rages": 6,
+            "rage_damage": 4
+          }
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "indomitable_might"
+          ],
+          "columns": {
+            "rages": 6,
+            "rage_damage": 4
+          }
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "rages": 6,
+            "rage_damage": 4
+          }
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "primal_champion"
+          ],
+          "columns": {
+            "rages": "unlimited",
+            "rage_damage": 4
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "rage",
+          "name": "Rage",
+          "level": 1,
+          "summary": "As a bonus action, enter a rage for 1 minute. While raging and not wearing heavy armor you have advantage on Strength checks and saves, add the Rage Damage bonus to melee weapon damage rolls that use Strength, and resist bludgeoning, piercing and slashing damage; you can't cast or concentrate on spells. It ends early if you're knocked unconscious or end a turn without having attacked a hostile creature or taken damage since your last turn, or as a bonus action; uses per long rest follow the Rages column.",
+          "uses": {
+            "count": "@barbarian.rages",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "unarmored_defense",
+          "name": "Unarmored Defense",
+          "level": 1,
+          "summary": "While you wear no armor, your AC equals 10 + your Dexterity modifier + your Constitution modifier. You can still use a shield."
+        },
+        {
+          "id": "reckless_attack",
+          "name": "Reckless Attack",
+          "level": 2,
+          "summary": "When you make your first attack on your turn, you can choose to attack recklessly: you have advantage on melee weapon attack rolls using Strength this turn, but attack rolls against you have advantage until your next turn."
+        },
+        {
+          "id": "danger_sense",
+          "name": "Danger Sense",
+          "level": 2,
+          "summary": "You have advantage on Dexterity saving throws against effects you can see, such as traps and spells, as long as you aren't blinded, deafened or incapacitated."
+        },
+        {
+          "id": "primal_path",
+          "name": "Primal Path",
+          "level": 3,
+          "summary": "Choose a path that shapes your rage (SRD: Path of the Berserker). It grants features at 3rd, 6th, 10th and 14th level."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "extra_attack",
+          "name": "Extra Attack",
+          "level": 5,
+          "summary": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+        },
+        {
+          "id": "fast_movement",
+          "name": "Fast Movement",
+          "level": 5,
+          "summary": "Your speed increases by 10 feet while you aren't wearing heavy armor."
+        },
+        {
+          "id": "feral_instinct",
+          "name": "Feral Instinct",
+          "level": 7,
+          "summary": "You have advantage on initiative rolls. If you're surprised at the start of combat and not incapacitated, you can act normally on your first turn if you enter a rage before doing anything else.",
+          "effects": [
+            {
+              "target": "initiative",
+              "op": "advantage"
+            }
+          ]
+        },
+        {
+          "id": "brutal_critical",
+          "name": "Brutal Critical (1 die)",
+          "level": 9,
+          "summary": "Roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack."
+        },
+        {
+          "id": "relentless_rage",
+          "name": "Relentless Rage",
+          "level": 11,
+          "summary": "If you drop to 0 hit points while raging and don't die outright, make a DC 10 Constitution save to drop to 1 hit point instead. The DC rises by 5 each time you use this and resets to 10 after a short or long rest."
+        },
+        {
+          "id": "brutal_critical",
+          "name": "Brutal Critical (2 dice)",
+          "level": 13,
+          "summary": "Brutal Critical now adds two extra weapon damage dice on a melee critical hit."
+        },
+        {
+          "id": "persistent_rage",
+          "name": "Persistent Rage",
+          "level": 15,
+          "summary": "Your rage ends early only if you fall unconscious or choose to end it."
+        },
+        {
+          "id": "brutal_critical",
+          "name": "Brutal Critical (3 dice)",
+          "level": 17,
+          "summary": "Brutal Critical now adds three extra weapon damage dice on a melee critical hit."
+        },
+        {
+          "id": "indomitable_might",
+          "name": "Indomitable Might",
+          "level": 18,
+          "summary": "If your total for a Strength check is less than your Strength score, you can use the score in place of the total."
+        },
+        {
+          "id": "primal_champion",
+          "name": "Primal Champion",
+          "level": 20,
+          "summary": "Your Strength and Constitution scores each increase by 4, and your maximum for those scores becomes 24."
+        }
+      ]
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "summary": "An inspiring magician whose music and words carry magic. Bards are versatile spellcasters and skill experts who bolster allies with Bardic Inspiration.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "cha"
+      ],
+      "saving_throws": [
+        "dex",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "hand_crossbow",
+        "longsword",
+        "rapier",
+        "shortsword"
+      ],
+      "tool_proficiencies": [],
+      "tool_choices": {
+        "choose": 3,
+        "from": [
+          "musical_instrument"
+        ]
+      },
+      "skill_choices": {
+        "choose": 3,
+        "from": [
+          "any"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "rapier"
+              }
+            ],
+            [
+              {
+                "item": "longsword"
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "diplomats_pack"
+              }
+            ],
+            [
+              {
+                "item": "entertainers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "lute"
+              }
+            ],
+            [
+              {
+                "any": "musical_instrument"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "leather_armor"
+              },
+              {
+                "item": "dagger"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4 * 10",
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "preparation": "known",
+        "ritual_casting": true,
+        "focus": "musical_instrument",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "cha": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "one skill of your choice",
+          "one musical instrument of your choice"
+        ]
+      },
+      "subclass": {
+        "label": "Bard College",
+        "level": 3,
+        "options": [
+          "lore"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "spellcasting",
+            "bardic_inspiration"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 4,
+            "bardic_inspiration": "d6"
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "jack_of_all_trades",
+            "song_of_rest"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 5,
+            "bardic_inspiration": "d6"
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "bard_college",
+            "subclass_feature",
+            "expertise"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 6,
+            "bardic_inspiration": "d6"
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 7,
+            "bardic_inspiration": "d6"
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "bardic_inspiration",
+            "font_of_inspiration"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 8,
+            "bardic_inspiration": "d8"
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "countercharm",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 9,
+            "bardic_inspiration": "d8"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 10,
+            "bardic_inspiration": "d8"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 11,
+            "bardic_inspiration": "d8"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "song_of_rest"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 12,
+            "bardic_inspiration": "d8"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "bardic_inspiration",
+            "expertise",
+            "magical_secrets"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 14,
+            "bardic_inspiration": "d10"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 15,
+            "bardic_inspiration": "d10"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 15,
+            "bardic_inspiration": "d10"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "song_of_rest"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 16,
+            "bardic_inspiration": "d10"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "magical_secrets",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 18,
+            "bardic_inspiration": "d10"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "bardic_inspiration"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 19,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 19,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "song_of_rest"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 20,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "magical_secrets"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 22,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 22,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "superior_inspiration"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 22,
+            "bardic_inspiration": "d12"
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 1,
+          "summary": "You cast bard spells with Charisma (save DC 8 + proficiency bonus + Cha modifier; spell attack proficiency bonus + Cha modifier). You know the cantrips and spells shown on the Bard table and can swap one known spell for another bard spell when you gain a level. You can cast a known spell with the ritual tag as a ritual and use a musical instrument as a spellcasting focus."
+        },
+        {
+          "id": "bardic_inspiration",
+          "name": "Bardic Inspiration (d6)",
+          "level": 1,
+          "summary": "As a bonus action, give one creature other than you within 60 feet that can hear you a d6 Bardic Inspiration die. Within the next 10 minutes it can roll the die once and add it to one ability check, attack roll or saving throw, after seeing the d20 but before the result is known; a creature can hold only one such die. You can do this a number of times equal to your Charisma modifier (minimum 1), regaining uses on a long rest.",
+          "uses": {
+            "count": "max(1, @cha.mod)",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "jack_of_all_trades",
+          "name": "Jack of All Trades",
+          "level": 2,
+          "summary": "Add half your proficiency bonus, rounded down, to any ability check that doesn't already include your proficiency bonus."
+        },
+        {
+          "id": "song_of_rest",
+          "name": "Song of Rest (d6)",
+          "level": 2,
+          "summary": "If you or friendly creatures that can hear your performance spend Hit Dice to regain hit points at the end of a short rest, each of them regains an extra 1d6 hit points."
+        },
+        {
+          "id": "bard_college",
+          "name": "Bard College",
+          "level": 3,
+          "summary": "Choose a college (SRD: College of Lore). It grants features at 3rd, 6th and 14th level."
+        },
+        {
+          "id": "expertise",
+          "name": "Expertise",
+          "level": 3,
+          "summary": "Choose two of your skill proficiencies; your proficiency bonus is doubled for ability checks that use them."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "bardic_inspiration",
+          "name": "Bardic Inspiration (d8)",
+          "level": 5,
+          "summary": "Your Bardic Inspiration die becomes a d8. Thanks to Font of Inspiration, uses now return on a short or long rest.",
+          "uses": {
+            "count": "max(1, @cha.mod)",
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "font_of_inspiration",
+          "name": "Font of Inspiration",
+          "level": 5,
+          "summary": "You regain all expended uses of Bardic Inspiration when you finish a short or long rest."
+        },
+        {
+          "id": "countercharm",
+          "name": "Countercharm",
+          "level": 6,
+          "summary": "As an action, start a performance that lasts until the end of your next turn. You and friendly creatures within 30 feet that can hear you have advantage on saves against being frightened or charmed; it ends early if you are incapacitated or silenced, or if you end it (no action)."
+        },
+        {
+          "id": "song_of_rest",
+          "name": "Song of Rest (d8)",
+          "level": 9,
+          "summary": "Song of Rest now restores an extra 1d8 hit points."
+        },
+        {
+          "id": "bardic_inspiration",
+          "name": "Bardic Inspiration (d10)",
+          "level": 10,
+          "summary": "Your Bardic Inspiration die becomes a d10.",
+          "uses": {
+            "count": "max(1, @cha.mod)",
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "expertise",
+          "name": "Expertise",
+          "level": 10,
+          "summary": "Choose two more skill proficiencies to gain Expertise in."
+        },
+        {
+          "id": "magical_secrets",
+          "name": "Magical Secrets",
+          "level": 10,
+          "summary": "Learn two spells from any class's list (each a cantrip or of a level you can cast). They count as bard spells and against your Spells Known."
+        },
+        {
+          "id": "song_of_rest",
+          "name": "Song of Rest (d10)",
+          "level": 13,
+          "summary": "Song of Rest now restores an extra 1d10 hit points."
+        },
+        {
+          "id": "magical_secrets",
+          "name": "Magical Secrets",
+          "level": 14,
+          "summary": "Learn two more spells from any class's list, as with Magical Secrets at 10th level."
+        },
+        {
+          "id": "bardic_inspiration",
+          "name": "Bardic Inspiration (d12)",
+          "level": 15,
+          "summary": "Your Bardic Inspiration die becomes a d12.",
+          "uses": {
+            "count": "max(1, @cha.mod)",
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "song_of_rest",
+          "name": "Song of Rest (d12)",
+          "level": 17,
+          "summary": "Song of Rest now restores an extra 1d12 hit points."
+        },
+        {
+          "id": "magical_secrets",
+          "name": "Magical Secrets",
+          "level": 18,
+          "summary": "Learn two more spells from any class's list, as with Magical Secrets at 10th level."
+        },
+        {
+          "id": "superior_inspiration",
+          "name": "Superior Inspiration",
+          "level": 20,
+          "summary": "When you roll initiative and have no uses of Bardic Inspiration left, you regain one use."
+        }
+      ]
+    },
+    {
+      "id": "cleric",
+      "name": "Cleric",
+      "summary": "A priestly champion who wields divine magic in service of a higher power. Clerics prepare spells from the whole cleric list and channel divinity through their chosen domain.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "wis"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shield"
+      ],
+      "weapon_proficiencies": [
+        "simple"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "history",
+          "insight",
+          "medicine",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "mace"
+              }
+            ],
+            [
+              {
+                "item": "warhammer"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "scale_mail"
+              }
+            ],
+            [
+              {
+                "item": "leather_armor"
+              }
+            ],
+            [
+              {
+                "item": "chain_mail"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "light_crossbow"
+              },
+              {
+                "item": "crossbow_bolt",
+                "qty": 20
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "priests_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "shield"
+              },
+              {
+                "any": "holy_symbol"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4 * 10",
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "preparation": "prepared",
+        "prepared_formula": "@wis.mod + @cleric.level",
+        "ritual_casting": true,
+        "focus": "holy_symbol",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "wis": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "medium armor",
+          "shields"
+        ]
+      },
+      "subclass": {
+        "label": "Divine Domain",
+        "level": 1,
+        "options": [
+          "life"
+        ]
+      },
+      "notes": "Starting equipment: the warhammer and chain mail options are only available if you are proficient with them (for example through the Life domain's heavy armor proficiency).",
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "spellcasting",
+            "divine_domain",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "channel_divinity": 0
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "channel_divinity",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "channel_divinity": 1
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3,
+            "channel_divinity": 1
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 1
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "destroy_undead"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 1
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "channel_divinity",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement",
+            "destroy_undead",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "divine_intervention"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "destroy_undead"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "destroy_undead"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "destroy_undead",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 2
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "channel_divinity"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "divine_intervention"
+          ],
+          "columns": {
+            "cantrips_known": 5,
+            "channel_divinity": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 1,
+          "summary": "You cast cleric spells with Wisdom (save DC 8 + proficiency bonus + Wis modifier; spell attack proficiency bonus + Wis modifier). After a long rest, prepare a number of cleric spells equal to your Wisdom modifier + cleric level (minimum 1) from the whole cleric list. You can cast prepared ritual spells as rituals and use a holy symbol as a spellcasting focus."
+        },
+        {
+          "id": "divine_domain",
+          "name": "Divine Domain",
+          "level": 1,
+          "summary": "Choose a domain (SRD: Life). It grants always-prepared domain spells and features at 1st, 2nd, 6th, 8th and 17th level."
+        },
+        {
+          "id": "channel_divinity",
+          "name": "Channel Divinity (1/rest)",
+          "level": 2,
+          "summary": "Channel divine energy to create one of your Channel Divinity effects: Turn Undead or your domain's effect. You get one use per short or long rest; saves against these effects use your cleric spell save DC.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          },
+          "options": [
+            {
+              "id": "turn_undead",
+              "name": "Turn Undead",
+              "summary": "As an action, present your holy symbol: each undead within 30 feet that can see or hear you makes a Wisdom save or is turned for 1 minute or until it takes damage. A turned creature must move as far from you as it can, can't willingly come within 30 feet of you, can't take reactions, and can only Dash or try to escape (Dodge if it can't move)."
+            }
+          ]
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "destroy_undead",
+          "name": "Destroy Undead (CR 1/2)",
+          "level": 5,
+          "summary": "When an undead of challenge rating 1/2 or lower fails its save against your Turn Undead, it is instantly destroyed."
+        },
+        {
+          "id": "channel_divinity",
+          "name": "Channel Divinity (2/rest)",
+          "level": 6,
+          "summary": "You can use Channel Divinity twice between rests.",
+          "uses": {
+            "count": 2,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "destroy_undead",
+          "name": "Destroy Undead (CR 1)",
+          "level": 8,
+          "summary": "Destroy Undead now affects undead of CR 1 or lower."
+        },
+        {
+          "id": "divine_intervention",
+          "name": "Divine Intervention",
+          "level": 10,
+          "summary": "As an action, describe the help you seek and roll percentile dice; if the roll is equal to or lower than your cleric level, your deity intervenes. After a success you can't use this for 7 days; otherwise you can try again after a long rest."
+        },
+        {
+          "id": "destroy_undead",
+          "name": "Destroy Undead (CR 2)",
+          "level": 11,
+          "summary": "Destroy Undead now affects undead of CR 2 or lower."
+        },
+        {
+          "id": "destroy_undead",
+          "name": "Destroy Undead (CR 3)",
+          "level": 14,
+          "summary": "Destroy Undead now affects undead of CR 3 or lower."
+        },
+        {
+          "id": "destroy_undead",
+          "name": "Destroy Undead (CR 4)",
+          "level": 17,
+          "summary": "Destroy Undead now affects undead of CR 4 or lower."
+        },
+        {
+          "id": "channel_divinity",
+          "name": "Channel Divinity (3/rest)",
+          "level": 18,
+          "summary": "You can use Channel Divinity three times between rests.",
+          "uses": {
+            "count": 3,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "divine_intervention",
+          "name": "Divine Intervention Improvement",
+          "level": 20,
+          "summary": "Your call for Divine Intervention succeeds automatically, with no roll required."
+        }
+      ]
+    },
+    {
+      "id": "druid",
+      "name": "Druid",
+      "summary": "A priest of the Old Faith who wields the powers of nature and can take the shapes of beasts. Druids prepare spells from the druid list and transform with Wild Shape.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "wis"
+      ],
+      "saving_throws": [
+        "int",
+        "wis"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shield"
+      ],
+      "armor_note": "Druids will not wear armor or use shields made of metal.",
+      "weapon_proficiencies": [
+        "club",
+        "dagger",
+        "dart",
+        "javelin",
+        "mace",
+        "quarterstaff",
+        "scimitar",
+        "sickle",
+        "sling",
+        "spear"
+      ],
+      "tool_proficiencies": [
+        "herbalism_kit"
+      ],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "arcana",
+          "animal_handling",
+          "insight",
+          "medicine",
+          "nature",
+          "perception",
+          "religion",
+          "survival"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "shield"
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "scimitar"
+              }
+            ],
+            [
+              {
+                "any": "simple_melee_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "leather_armor"
+              },
+              {
+                "item": "explorers_pack"
+              },
+              {
+                "any": "druidic_focus"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "2d4 * 10",
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "preparation": "prepared",
+        "prepared_formula": "@wis.mod + @druid.level",
+        "ritual_casting": true,
+        "focus": "druidic_focus",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "wis": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "medium armor",
+          "shields (druids will not wear armor or use shields made of metal)"
+        ]
+      },
+      "subclass": {
+        "label": "Druid Circle",
+        "level": 2,
+        "options": [
+          "land"
+        ]
+      },
+      "notes": "Starting equipment: the shield option is a wooden shield.",
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "druidic",
+            "spellcasting"
+          ],
+          "columns": {
+            "cantrips_known": 2
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "wild_shape",
+            "druid_circle",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 2
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [],
+          "columns": {
+            "cantrips_known": 2
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "wild_shape",
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "wild_shape",
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "timeless_body",
+            "beast_spells"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "archdruid"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "druidic",
+          "name": "Druidic",
+          "level": 1,
+          "summary": "You know Druidic, the secret language of druids, and can use it to leave hidden messages. Others notice such a message with a DC 15 Wisdom (Perception) check but can't read it without magic."
+        },
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 1,
+          "summary": "You cast druid spells with Wisdom (save DC 8 + proficiency bonus + Wis modifier; spell attack proficiency bonus + Wis modifier). After a long rest, prepare a number of druid spells equal to your Wisdom modifier + druid level (minimum 1). You can cast prepared ritual spells as rituals and use a druidic focus."
+        },
+        {
+          "id": "wild_shape",
+          "name": "Wild Shape",
+          "level": 2,
+          "summary": "As an action, take the shape of a beast you have seen, of CR 1/4 or lower with no flying or swimming speed, for up to half your druid level in hours. You use the beast's physical stats and hit points but keep your mental scores, proficiencies and personality; you can't cast spells, and you revert at 0 hit points (excess damage carries over) or as a bonus action. Two uses per short or long rest.",
+          "uses": {
+            "count": 2,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "druid_circle",
+          "name": "Druid Circle",
+          "level": 2,
+          "summary": "Choose a circle (SRD: Circle of the Land). It grants features at 2nd, 6th, 10th and 14th level."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "wild_shape",
+          "name": "Wild Shape Improvement",
+          "level": 4,
+          "summary": "You can take beast shapes of CR 1/2 or lower that have no flying speed.",
+          "uses": {
+            "count": 2,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "wild_shape",
+          "name": "Wild Shape Improvement",
+          "level": 8,
+          "summary": "You can take beast shapes of CR 1 or lower, including ones with a flying speed.",
+          "uses": {
+            "count": 2,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "timeless_body",
+          "name": "Timeless Body",
+          "level": 18,
+          "summary": "You age only 1 year for every 10 years that pass."
+        },
+        {
+          "id": "beast_spells",
+          "name": "Beast Spells",
+          "level": 18,
+          "summary": "You can cast druid spells while in Wild Shape, performing verbal and somatic components but not providing material components."
+        },
+        {
+          "id": "archdruid",
+          "name": "Archdruid",
+          "level": 20,
+          "summary": "You can use Wild Shape an unlimited number of times, and you ignore verbal, somatic and costless unconsumed material components of druid spells in any shape."
+        }
+      ]
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter",
+      "summary": "A master of martial combat, skilled with every weapon and armor. Fighters attack more often than anyone and push through with Second Wind and Action Surge.",
+      "hit_die": 10,
+      "primary_abilities": [
+        "str",
+        "dex"
+      ],
+      "saving_throws": [
+        "str",
+        "con"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "heavy",
+        "shield"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "acrobatics",
+          "animal_handling",
+          "athletics",
+          "history",
+          "insight",
+          "intimidation",
+          "perception",
+          "survival"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "chain_mail"
+              }
+            ],
+            [
+              {
+                "item": "leather_armor"
+              },
+              {
+                "item": "longbow"
+              },
+              {
+                "item": "arrow",
+                "qty": 20
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "any": "martial_weapon"
+              },
+              {
+                "item": "shield"
+              }
+            ],
+            [
+              {
+                "any": "martial_weapon"
+              },
+              {
+                "any": "martial_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "light_crossbow"
+              },
+              {
+                "item": "crossbow_bolt",
+                "qty": 20
+              }
+            ],
+            [
+              {
+                "item": "handaxe",
+                "qty": 2
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4 * 10",
+      "spellcasting": null,
+      "multiclass": {
+        "prerequisites_any": {
+          "str": 13,
+          "dex": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "medium armor",
+          "shields",
+          "simple weapons",
+          "martial weapons"
+        ]
+      },
+      "subclass": {
+        "label": "Martial Archetype",
+        "level": 3,
+        "options": [
+          "champion"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "fighting_style",
+            "second_wind"
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "action_surge"
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "martial_archetype",
+            "subclass_feature"
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "extra_attack"
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "indomitable"
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "extra_attack_2"
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "indomitable"
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "action_surge",
+            "indomitable"
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "subclass_feature"
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "extra_attack_3"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "fighting_style",
+          "name": "Fighting Style",
+          "level": 1,
+          "summary": "Adopt one fighting style as your specialty. You can't take the same style more than once, even if a later feature lets you choose again.",
+          "options": [
+            {
+              "id": "archery",
+              "name": "Archery",
+              "summary": "You gain a +2 bonus to attack rolls you make with ranged weapons.",
+              "effects": [
+                {
+                  "target": "attack.ranged",
+                  "op": "add",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "id": "defense",
+              "name": "Defense",
+              "summary": "While you are wearing armor, you gain a +1 bonus to AC.",
+              "effects": [
+                {
+                  "target": "ac",
+                  "op": "add",
+                  "value": 1,
+                  "while": "wearing_armor"
+                }
+              ]
+            },
+            {
+              "id": "dueling",
+              "name": "Dueling",
+              "summary": "When you wield a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon."
+            },
+            {
+              "id": "great_weapon_fighting",
+              "name": "Great Weapon Fighting",
+              "summary": "When you roll a 1 or 2 on a damage die for a melee attack with a two-handed or versatile weapon held in two hands, you can reroll the die and must use the new roll."
+            },
+            {
+              "id": "protection",
+              "name": "Protection",
+              "summary": "While wielding a shield, when a creature you can see attacks a target other than you within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll."
+            },
+            {
+              "id": "two_weapon_fighting",
+              "name": "Two-Weapon Fighting",
+              "summary": "When you engage in two-weapon fighting, you can add your ability modifier to the damage of the second attack."
+            }
+          ]
+        },
+        {
+          "id": "second_wind",
+          "name": "Second Wind",
+          "level": 1,
+          "summary": "On your turn, use a bonus action to regain hit points equal to 1d10 + your fighter level. Once used, you need a short or long rest to use it again.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "action_surge",
+          "name": "Action Surge (one use)",
+          "level": 2,
+          "summary": "On your turn, take one additional action on top of your regular action and a possible bonus action. Once used, you need a short or long rest to use it again.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "martial_archetype",
+          "name": "Martial Archetype",
+          "level": 3,
+          "summary": "Choose an archetype (SRD: Champion). It grants features at 3rd, 7th, 10th, 15th and 18th level."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 6,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 14,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "extra_attack",
+          "name": "Extra Attack",
+          "level": 5,
+          "summary": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+        },
+        {
+          "id": "indomitable",
+          "name": "Indomitable (one use)",
+          "level": 9,
+          "summary": "Reroll a saving throw that you fail; you must use the new roll. Once per long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "extra_attack_2",
+          "name": "Extra Attack (2)",
+          "level": 11,
+          "summary": "You can attack three times whenever you take the Attack action on your turn."
+        },
+        {
+          "id": "indomitable",
+          "name": "Indomitable (two uses)",
+          "level": 13,
+          "summary": "You can use Indomitable twice between long rests.",
+          "uses": {
+            "count": 2,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "action_surge",
+          "name": "Action Surge (two uses)",
+          "level": 17,
+          "summary": "You can use Action Surge twice before a rest, but only once on the same turn.",
+          "uses": {
+            "count": 2,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "indomitable",
+          "name": "Indomitable (three uses)",
+          "level": 17,
+          "summary": "You can use Indomitable three times between long rests.",
+          "uses": {
+            "count": 3,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "extra_attack_3",
+          "name": "Extra Attack (3)",
+          "level": 20,
+          "summary": "You can attack four times whenever you take the Attack action on your turn."
+        }
+      ]
+    },
+    {
+      "id": "monk",
+      "name": "Monk",
+      "summary": "A master of martial arts who harnesses the power of the body and the mystic energy of ki. Monks fight unarmored with fists and simple weapons and move with supernatural speed.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "dex",
+        "wis"
+      ],
+      "saving_throws": [
+        "str",
+        "dex"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "simple",
+        "shortsword"
+      ],
+      "tool_proficiencies": [],
+      "tool_choices": {
+        "choose": 1,
+        "from": [
+          "artisans_tools",
+          "musical_instrument"
+        ]
+      },
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "acrobatics",
+          "athletics",
+          "history",
+          "insight",
+          "religion",
+          "stealth"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "shortsword"
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dart",
+                "qty": 10
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4",
+      "spellcasting": null,
+      "multiclass": {
+        "prerequisites": {
+          "dex": 13,
+          "wis": 13
+        },
+        "proficiencies": [
+          "simple weapons",
+          "shortswords"
+        ]
+      },
+      "subclass": {
+        "label": "Monastic Tradition",
+        "level": 3,
+        "options": [
+          "open_hand"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "unarmored_defense",
+            "martial_arts"
+          ],
+          "columns": {
+            "martial_arts": "1d4",
+            "ki_points": 0,
+            "unarmored_movement": 0
+          }
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "ki",
+            "unarmored_movement"
+          ],
+          "columns": {
+            "martial_arts": "1d4",
+            "ki_points": 2,
+            "unarmored_movement": 10
+          }
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "monastic_tradition",
+            "subclass_feature",
+            "deflect_missiles"
+          ],
+          "columns": {
+            "martial_arts": "1d4",
+            "ki_points": 3,
+            "unarmored_movement": 10
+          }
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement",
+            "slow_fall"
+          ],
+          "columns": {
+            "martial_arts": "1d4",
+            "ki_points": 4,
+            "unarmored_movement": 10
+          }
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "extra_attack",
+            "stunning_strike"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 5,
+            "unarmored_movement": 10
+          }
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "ki_empowered_strikes",
+            "subclass_feature"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 6,
+            "unarmored_movement": 15
+          }
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "evasion",
+            "stillness_of_mind"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 7,
+            "unarmored_movement": 15
+          }
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 8,
+            "unarmored_movement": 15
+          }
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "unarmored_movement"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 9,
+            "unarmored_movement": 15
+          }
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "purity_of_body"
+          ],
+          "columns": {
+            "martial_arts": "1d6",
+            "ki_points": 10,
+            "unarmored_movement": 20
+          }
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 11,
+            "unarmored_movement": 20
+          }
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 12,
+            "unarmored_movement": 20
+          }
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "tongue_of_the_sun_and_moon"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 13,
+            "unarmored_movement": 20
+          }
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "diamond_soul"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 14,
+            "unarmored_movement": 25
+          }
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "timeless_body"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 15,
+            "unarmored_movement": 25
+          }
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "martial_arts": "1d8",
+            "ki_points": 16,
+            "unarmored_movement": 25
+          }
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "martial_arts": "1d10",
+            "ki_points": 17,
+            "unarmored_movement": 25
+          }
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "empty_body"
+          ],
+          "columns": {
+            "martial_arts": "1d10",
+            "ki_points": 18,
+            "unarmored_movement": 30
+          }
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "martial_arts": "1d10",
+            "ki_points": 19,
+            "unarmored_movement": 30
+          }
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "perfect_self"
+          ],
+          "columns": {
+            "martial_arts": "1d10",
+            "ki_points": 20,
+            "unarmored_movement": 30
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "unarmored_defense",
+          "name": "Unarmored Defense",
+          "level": 1,
+          "summary": "While you wear no armor and wield no shield, your AC equals 10 + your Dexterity modifier + your Wisdom modifier."
+        },
+        {
+          "id": "martial_arts",
+          "name": "Martial Arts",
+          "level": 1,
+          "summary": "While unarmed or wielding only monk weapons (shortswords and simple melee weapons without the two-handed or heavy property) and wearing no armor or shield, you can use Dexterity instead of Strength for their attack and damage rolls and roll your Martial Arts die in place of their normal damage. When you take the Attack action with an unarmed strike or monk weapon, you can make one unarmed strike as a bonus action."
+        },
+        {
+          "id": "ki",
+          "name": "Ki",
+          "level": 2,
+          "summary": "You have ki points equal to your monk level, regained when you finish a short or long rest spent at least 30 minutes meditating. Ki save DC = 8 + proficiency bonus + Wisdom modifier. You know Flurry of Blows, Patient Defense and Step of the Wind.",
+          "uses": {
+            "count": "@monk.level",
+            "recharge": "short_rest"
+          },
+          "options": [
+            {
+              "id": "flurry_of_blows",
+              "name": "Flurry of Blows",
+              "summary": "Immediately after you take the Attack action on your turn, spend 1 ki point to make two unarmed strikes as a bonus action."
+            },
+            {
+              "id": "patient_defense",
+              "name": "Patient Defense",
+              "summary": "Spend 1 ki point to take the Dodge action as a bonus action on your turn."
+            },
+            {
+              "id": "step_of_the_wind",
+              "name": "Step of the Wind",
+              "summary": "Spend 1 ki point to take the Disengage or Dash action as a bonus action on your turn; your jump distance is doubled for the turn."
+            }
+          ]
+        },
+        {
+          "id": "unarmored_movement",
+          "name": "Unarmored Movement",
+          "level": 2,
+          "summary": "Your speed increases by 10 feet while you wear no armor and wield no shield; the bonus grows with monk level as shown in the Unarmored Movement column."
+        },
+        {
+          "id": "monastic_tradition",
+          "name": "Monastic Tradition",
+          "level": 3,
+          "summary": "Choose a tradition (SRD: Way of the Open Hand). It grants features at 3rd, 6th, 11th and 17th level."
+        },
+        {
+          "id": "deflect_missiles",
+          "name": "Deflect Missiles",
+          "level": 3,
+          "summary": "When a ranged weapon attack hits you, use your reaction to reduce the damage by 1d10 + your Dexterity modifier + your monk level. If that reduces it to 0 and you have a free hand, you can catch the missile and spend 1 ki point to throw it back as part of the reaction (proficient, monk weapon, range 20/60)."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each; a score can't go above 20 this way. If the optional feat rules are in use, you can take a feat instead."
+        },
+        {
+          "id": "slow_fall",
+          "name": "Slow Fall",
+          "level": 4,
+          "summary": "When you fall, you can use your reaction to reduce the falling damage you take by five times your monk level."
+        },
+        {
+          "id": "extra_attack",
+          "name": "Extra Attack",
+          "level": 5,
+          "summary": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+        },
+        {
+          "id": "stunning_strike",
+          "name": "Stunning Strike",
+          "level": 5,
+          "summary": "When you hit another creature with a melee weapon attack, you can spend 1 ki point: the target must succeed on a Constitution saving throw or be stunned until the end of your next turn."
+        },
+        {
+          "id": "ki_empowered_strikes",
+          "name": "Ki-Empowered Strikes",
+          "level": 6,
+          "summary": "Your unarmed strikes count as magical for overcoming resistance and immunity to nonmagical attacks and damage."
+        },
+        {
+          "id": "evasion",
+          "name": "Evasion",
+          "level": 7,
+          "summary": "When an effect lets you make a Dexterity save for half damage, you take no damage on a success and half on a failure."
+        },
+        {
+          "id": "stillness_of_mind",
+          "name": "Stillness of Mind",
+          "level": 7,
+          "summary": "You can use your action to end one effect on yourself that is causing you to be charmed or frightened."
+        },
+        {
+          "id": "unarmored_movement",
+          "name": "Unarmored Movement Improvement",
+          "level": 9,
+          "summary": "You can move along vertical surfaces and across liquids on your turn without falling during the move."
+        },
+        {
+          "id": "purity_of_body",
+          "name": "Purity of Body",
+          "level": 10,
+          "summary": "You are immune to disease and poison."
+        },
+        {
+          "id": "tongue_of_the_sun_and_moon",
+          "name": "Tongue of the Sun and Moon",
+          "level": 13,
+          "summary": "You understand all spoken languages, and any creature that understands a language can understand what you say."
+        },
+        {
+          "id": "diamond_soul",
+          "name": "Diamond Soul",
+          "level": 14,
+          "summary": "You gain proficiency in all saving throws, and when you fail a save you can spend 1 ki point to reroll it and take the second result."
+        },
+        {
+          "id": "timeless_body",
+          "name": "Timeless Body",
+          "level": 15,
+          "summary": "You suffer none of the frailty of old age and can't be aged magically (you can still die of old age), and you no longer need food or water."
+        },
+        {
+          "id": "empty_body",
+          "name": "Empty Body",
+          "level": 18,
+          "summary": "As an action, spend 4 ki points to become invisible for 1 minute and resist all damage except force. You can also spend 8 ki points to cast astral projection on yourself alone without material components."
+        },
+        {
+          "id": "perfect_self",
+          "name": "Perfect Self",
+          "level": 20,
+          "summary": "When you roll initiative and have no ki points remaining, you regain 4 ki points."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3190 @@
+{
+  "type": "monster",
+  "entries": [
+    {
+      "id": "awakened_shrub",
+      "name": "Awakened Shrub",
+      "size": "small",
+      "creature_type": "plant",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 9,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 10,
+        "formula": "3d6"
+      },
+      "speed": {
+        "walk": 20
+      },
+      "abilities": {
+        "str": 3,
+        "dex": 8,
+        "con": 11,
+        "int": 10,
+        "wis": 10,
+        "cha": 6
+      },
+      "damage_vulnerabilities": [
+        "fire"
+      ],
+      "damage_resistances": [
+        "piercing"
+      ],
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "one language known by its creator",
+      "cr": "0",
+      "xp": 10,
+      "traits": [
+        {
+          "name": "False Appearance",
+          "text": "While the shrub remains motionless, it is indistinguishable from a normal shrub."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Rake",
+          "text": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 1,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 - 1",
+              "type": "slashing",
+              "average": 1
+            }
+          ]
+        }
+      ],
+      "summary": "An ordinary shrub granted awareness and mobility by magic, able to rake at foes with its branches."
+    },
+    {
+      "id": "cat",
+      "name": "Cat",
+      "size": "tiny",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 2,
+        "formula": "1d4"
+      },
+      "speed": {
+        "walk": 40,
+        "climb": 30
+      },
+      "abilities": {
+        "str": 3,
+        "dex": 15,
+        "con": 10,
+        "int": 3,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "0",
+      "xp": 10,
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "text": "The cat has advantage on Wisdom (Perception) checks that rely on smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Claws",
+          "text": "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 0,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1",
+              "type": "slashing",
+              "average": 1
+            }
+          ]
+        }
+      ],
+      "summary": "A small, agile feline hunter that climbs well and relies on a keen sense of smell."
+    },
+    {
+      "id": "commoner",
+      "name": "Commoner",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any alignment",
+      "ac": [
+        {
+          "value": 10,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 4,
+        "formula": "1d8"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "wis": 10,
+        "cha": 10
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "0",
+      "xp": 10,
+      "actions": [
+        {
+          "name": "Club",
+          "text": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 2,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4",
+              "type": "bludgeoning",
+              "average": 2
+            }
+          ]
+        }
+      ],
+      "summary": "An ordinary townsperson, farmer or laborer with no combat training to speak of."
+    },
+    {
+      "id": "jackal",
+      "name": "Jackal",
+      "size": "small",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 3,
+        "formula": "1d6"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 8,
+        "dex": 15,
+        "con": 11,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "skills": {
+        "perception": 3
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "0",
+      "xp": 10,
+      "traits": [
+        {
+          "name": "Keen Hearing and Smell",
+          "text": "The jackal has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+        },
+        {
+          "name": "Pack Tactics",
+          "text": "The jackal has advantage on an attack roll against a creature if at least one of the jackal's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +1 to hit, reach 5 ft., one target. Hit: 1 (1d4 - 1) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 1,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 - 1",
+              "type": "piercing",
+              "average": 1
+            }
+          ]
+        }
+      ],
+      "summary": "A small scavenging canine that hunts in packs and depends on sharp hearing and smell."
+    },
+    {
+      "id": "owl",
+      "name": "Owl",
+      "size": "tiny",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 11,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 1,
+        "formula": "1d4 - 1"
+      },
+      "speed": {
+        "walk": 5,
+        "fly": 60
+      },
+      "abilities": {
+        "str": 3,
+        "dex": 13,
+        "con": 8,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 3
+      },
+      "senses": {
+        "darkvision": 120,
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "0",
+      "xp": 10,
+      "traits": [
+        {
+          "name": "Flyby",
+          "text": "The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach."
+        },
+        {
+          "name": "Keen Hearing and Sight",
+          "text": "The owl has advantage on Wisdom (Perception) checks that rely on hearing or sight."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Talons",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 1 slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1",
+              "type": "slashing",
+              "average": 1
+            }
+          ]
+        }
+      ],
+      "summary": "A silent nocturnal bird of prey with superb sight and hearing."
+    },
+    {
+      "id": "rat",
+      "name": "Rat",
+      "size": "tiny",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 10,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 1,
+        "formula": "1d4 - 1"
+      },
+      "speed": {
+        "walk": 20
+      },
+      "abilities": {
+        "str": 2,
+        "dex": 11,
+        "con": 9,
+        "int": 2,
+        "wis": 10,
+        "cha": 4
+      },
+      "senses": {
+        "darkvision": 30,
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "0",
+      "xp": 10,
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "text": "The rat has advantage on Wisdom (Perception) checks that rely on smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +0 to hit, reach 5 ft., one target. Hit: 1 piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 0,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1",
+              "type": "piercing",
+              "average": 1
+            }
+          ]
+        }
+      ],
+      "summary": "A common rodent that scurries through sewers, cellars and ruins."
+    },
+    {
+      "id": "bandit",
+      "name": "Bandit",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any non-lawful alignment",
+      "ac": [
+        {
+          "value": 12,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 11,
+        "dex": 12,
+        "con": 12,
+        "int": 10,
+        "wis": 10,
+        "cha": 10
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/8",
+      "xp": 25,
+      "actions": [
+        {
+          "name": "Scimitar",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "slashing",
+              "average": 4
+            }
+          ]
+        },
+        {
+          "name": "Light Crossbow",
+          "text": "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 5 (1d8 + 1) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 3,
+            "range": {
+              "normal": 80,
+              "long": 320
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 1",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A lightly armed outlaw who preys on travelers, usually as part of a gang."
+    },
+    {
+      "id": "cultist",
+      "name": "Cultist",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any non-good alignment",
+      "ac": [
+        {
+          "value": 12,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 9,
+        "formula": "2d8"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 11,
+        "dex": 12,
+        "con": 10,
+        "int": 10,
+        "wis": 11,
+        "cha": 10
+      },
+      "skills": {
+        "deception": 2,
+        "religion": 2
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Dark Devotion",
+          "text": "The cultist has advantage on saving throws against being charmed or frightened."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "slashing",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A fanatical devotee of a dark power, sworn to serve its sinister cause."
+    },
+    {
+      "id": "giant_rat",
+      "name": "Giant Rat",
+      "size": "small",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 7,
+        "formula": "2d6"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 7,
+        "dex": 15,
+        "con": 11,
+        "int": 2,
+        "wis": 10,
+        "cha": 4
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "text": "The rat has advantage on Wisdom (Perception) checks that rely on smell."
+        },
+        {
+          "name": "Pack Tactics",
+          "text": "The rat has advantage on an attack roll against a creature if at least one of the rat's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A dog-sized rat that swarms over prey alongside the rest of its pack."
+    },
+    {
+      "id": "guard",
+      "name": "Guard",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any alignment",
+      "ac": [
+        {
+          "value": 16,
+          "source": "chain shirt, shield"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 12,
+        "con": 12,
+        "int": 10,
+        "wis": 11,
+        "cha": 10
+      },
+      "skills": {
+        "perception": 2
+      },
+      "senses": {
+        "passive_perception": 12
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/8",
+      "xp": 25,
+      "actions": [
+        {
+          "name": "Spear",
+          "text": "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "range": {
+              "normal": 20,
+              "long": 60
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "piercing",
+              "average": 4,
+              "note": "or 5 (1d8 + 1) piercing if used with two hands to make a melee attack"
+            }
+          ]
+        }
+      ],
+      "summary": "A watchful soldier who keeps the peace in a town or protects a lord's holdings."
+    },
+    {
+      "id": "kobold",
+      "name": "Kobold",
+      "size": "small",
+      "creature_type": "humanoid",
+      "subtype": "kobold",
+      "alignment": "lawful evil",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 5,
+        "formula": "2d6 - 2"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 7,
+        "dex": 15,
+        "con": 9,
+        "int": 8,
+        "wis": 7,
+        "cha": 8
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 8
+      },
+      "languages": "Common, Draconic",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Sunlight Sensitivity",
+          "text": "While in sunlight, the kobold has disadvantage on attack rolls, as well as on Wisdom (Perception) checks that rely on sight."
+        },
+        {
+          "name": "Pack Tactics",
+          "text": "The kobold has advantage on an attack roll against a creature if at least one of the kobold's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Dagger",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ]
+        },
+        {
+          "name": "Sling",
+          "text": "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4 + 2) bludgeoning damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 4,
+            "range": {
+              "normal": 30,
+              "long": 120
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "bludgeoning",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A small, reptilian tunnel dweller that relies on numbers, traps and cunning to overcome stronger foes."
+    },
+    {
+      "id": "mastiff",
+      "name": "Mastiff",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 5,
+        "formula": "1d8 + 1"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 14,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Keen Hearing and Smell",
+          "text": "The mastiff has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "piercing",
+              "average": 4
+            }
+          ],
+          "save": {
+            "ability": "str",
+            "dc": 11,
+            "on_success": "negates"
+          }
+        }
+      ],
+      "summary": "A large, loyal dog bred for guarding, hunting and war that can drag foes to the ground."
+    },
+    {
+      "id": "merfolk",
+      "name": "Merfolk",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "merfolk",
+      "alignment": "neutral",
+      "ac": [
+        {
+          "value": 11,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 10,
+        "swim": 40
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 13,
+        "con": 12,
+        "int": 11,
+        "wis": 11,
+        "cha": 12
+      },
+      "skills": {
+        "perception": 2
+      },
+      "senses": {
+        "passive_perception": 12
+      },
+      "languages": "Aquan, Common",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Amphibious",
+          "text": "The merfolk can breathe air and water."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Spear",
+          "text": "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 3 (1d6) piercing damage, or 4 (1d8) piercing damage if used with two hands to make a melee attack.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 2,
+            "reach": 5,
+            "range": {
+              "normal": 20,
+              "long": 60
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6",
+              "type": "piercing",
+              "average": 3,
+              "note": "or 4 (1d8) piercing if used with two hands to make a melee attack"
+            }
+          ]
+        }
+      ],
+      "summary": "An aquatic humanoid with a human upper body and the tail of a fish, living in coastal waters."
+    },
+    {
+      "id": "poisonous_snake",
+      "name": "Poisonous Snake",
+      "size": "tiny",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 13,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 2,
+        "formula": "1d4"
+      },
+      "speed": {
+        "walk": 30,
+        "swim": 30
+      },
+      "abilities": {
+        "str": 2,
+        "dex": 16,
+        "con": 11,
+        "int": 1,
+        "wis": 10,
+        "cha": 3
+      },
+      "senses": {
+        "blindsight": 10,
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/8",
+      "xp": 25,
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 1 piercing damage, and the target must make a DC 10 Constitution saving throw, taking 5 (2d4) poison damage on a failed save, or half as much damage on a successful one.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1",
+              "type": "piercing",
+              "average": 1
+            },
+            {
+              "formula": "2d4",
+              "type": "poison",
+              "average": 5,
+              "note": "DC 10 Constitution save for half"
+            }
+          ],
+          "save": {
+            "ability": "con",
+            "dc": 10,
+            "on_success": "half"
+          }
+        }
+      ],
+      "summary": "A small venomous snake whose bite delivers a painful dose of poison."
+    },
+    {
+      "id": "stirge",
+      "name": "Stirge",
+      "size": "tiny",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 14,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 2,
+        "formula": "1d4"
+      },
+      "speed": {
+        "walk": 10,
+        "fly": 40
+      },
+      "abilities": {
+        "str": 4,
+        "dex": 16,
+        "con": 11,
+        "int": 2,
+        "wis": 8,
+        "cha": 6
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 9
+      },
+      "languages": "—",
+      "cr": "1/8",
+      "xp": 25,
+      "actions": [
+        {
+          "name": "Blood Drain",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one creature. Hit: 5 (1d4 + 3) piercing damage, and the stirge attaches to the target. While attached, the stirge doesn't attack. Instead, at the start of each of the stirge's turns, the target loses 5 (1d4 + 3) hit points due to blood loss. The stirge can detach itself by spending 5 feet of its movement. It does so after it drains 10 hit points of blood from the target or the target dies. A creature, including the target, can use its action to detach the stirge.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 3",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A bat-winged, mosquito-like pest that latches onto victims with its proboscis and drains their blood."
+    },
+    {
+      "id": "tribal_warrior",
+      "name": "Tribal Warrior",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any alignment",
+      "ac": [
+        {
+          "value": 12,
+          "source": "hide armor"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 11,
+        "con": 12,
+        "int": 8,
+        "wis": 11,
+        "cha": 8
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "any one language",
+      "cr": "1/8",
+      "xp": 25,
+      "traits": [
+        {
+          "name": "Pack Tactics",
+          "text": "The warrior has advantage on an attack roll against a creature if at least one of the warrior's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Spear",
+          "text": "Melee or Ranged Weapon Attack: +3 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 4 (1d6 + 1) piercing damage, or 5 (1d8 + 1) piercing damage if used with two hands to make a melee attack.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "range": {
+              "normal": 20,
+              "long": 60
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "piercing",
+              "average": 4,
+              "note": "or 5 (1d8 + 1) piercing if used with two hands to make a melee attack"
+            }
+          ]
+        }
+      ],
+      "summary": "A warrior of a wilderness tribe who fights in close coordination with kin."
+    },
+    {
+      "id": "acolyte",
+      "name": "Acolyte",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any alignment",
+      "ac": [
+        {
+          "value": 10,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 9,
+        "formula": "2d8"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 10,
+        "con": 10,
+        "int": 10,
+        "wis": 14,
+        "cha": 11
+      },
+      "skills": {
+        "medicine": 4,
+        "religion": 2
+      },
+      "senses": {
+        "passive_perception": 12
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Spellcasting",
+          "text": "The acolyte is a 1st-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 12, +4 to hit with spell attacks). The acolyte has the following cleric spells prepared: Cantrips (at will): light, sacred flame, thaumaturgy. 1st level (3 slots): bless, cure wounds, sanctuary."
+        }
+      ],
+      "spellcasting": {
+        "ability": "wis",
+        "dc": 12,
+        "attack": 4,
+        "caster_level": 1,
+        "slots": {
+          "1": 3
+        },
+        "spells": {
+          "0": [
+            "light",
+            "sacred_flame",
+            "thaumaturgy"
+          ],
+          "1": [
+            "bless",
+            "cure_wounds",
+            "sanctuary"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "name": "Club",
+          "text": "Melee Weapon Attack: +2 to hit, reach 5 ft., one target. Hit: 2 (1d4) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 2,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4",
+              "type": "bludgeoning",
+              "average": 2
+            }
+          ]
+        }
+      ],
+      "summary": "A junior member of a clergy who tends a temple and wields minor divine magic."
+    },
+    {
+      "id": "boar",
+      "name": "Boar",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 11,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 11,
+        "con": 12,
+        "int": 2,
+        "wis": 9,
+        "cha": 5
+      },
+      "senses": {
+        "passive_perception": 9
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Charge",
+          "text": "If the boar moves at least 20 feet straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 3 (1d6) slashing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."
+        },
+        {
+          "name": "Relentless (Recharges after a Short or Long Rest)",
+          "text": "If the boar takes 7 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Tusk",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "slashing",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A bad-tempered wild pig that charges with its tusks and fights on through wounds that should drop it."
+    },
+    {
+      "id": "elk",
+      "name": "Elk",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 10,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 13,
+        "formula": "2d10 + 2"
+      },
+      "speed": {
+        "walk": 50
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 10,
+        "con": 12,
+        "int": 2,
+        "wis": 10,
+        "cha": 6
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Charge",
+          "text": "If the elk moves at least 20 feet straight toward a target and then hits it with a ram attack on the same turn, the target takes an extra 7 (2d6) damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ram",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "bludgeoning",
+              "average": 6
+            }
+          ]
+        },
+        {
+          "name": "Hooves",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one prone creature. Hit: 8 (2d4 + 3) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one prone creature"
+          },
+          "damage": [
+            {
+              "formula": "2d4 + 3",
+              "type": "bludgeoning",
+              "average": 8
+            }
+          ]
+        }
+      ],
+      "summary": "A large antlered deer that rams intruders and tramples them once they fall."
+    },
+    {
+      "id": "flying_sword",
+      "name": "Flying Sword",
+      "size": "small",
+      "creature_type": "construct",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 17,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 17,
+        "formula": "5d6"
+      },
+      "speed": {
+        "walk": 0,
+        "fly": 50,
+        "hover": true
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 15,
+        "con": 11,
+        "int": 1,
+        "wis": 5,
+        "cha": 1
+      },
+      "saves": {
+        "dex": 4
+      },
+      "damage_immunities": [
+        "poison",
+        "psychic"
+      ],
+      "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+      ],
+      "senses": {
+        "blindsight": 60,
+        "blind_beyond": true,
+        "passive_perception": 7
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Antimagic Susceptibility",
+          "text": "The sword is incapacitated while in the area of an antimagic field. If targeted by dispel magic, the sword must succeed on a Constitution saving throw against the caster's spell save DC or fall unconscious for 1 minute."
+        },
+        {
+          "name": "False Appearance",
+          "text": "While the sword remains motionless and isn't flying, it is indistinguishable from a normal sword."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Longsword",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 1",
+              "type": "slashing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "An animated longsword that hovers and darts through the air to strike at intruders."
+    },
+    {
+      "id": "giant_wolf_spider",
+      "name": "Giant Wolf Spider",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 13,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 40,
+        "climb": 40
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 16,
+        "con": 13,
+        "int": 3,
+        "wis": 12,
+        "cha": 4
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 7
+      },
+      "senses": {
+        "blindsight": 10,
+        "darkvision": 60,
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Spider Climb",
+          "text": "The spider can climb difficult surfaces, including upside down on ceilings, without needing to make an ability check."
+        },
+        {
+          "name": "Web Sense",
+          "text": "While in contact with a web, the spider knows the exact location of any other creature in contact with the same web."
+        },
+        {
+          "name": "Web Walker",
+          "text": "The spider ignores movement restrictions caused by webbing."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) piercing damage, and the target must make a DC 11 Constitution saving throw, taking 7 (2d6) poison damage on a failed save, or half as much damage on a successful one. If the poison damage reduces the target to 0 hit points, the target is stable but poisoned for 1 hour, even after regaining hit points, and is paralyzed while poisoned in this way.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "piercing",
+              "average": 4
+            },
+            {
+              "formula": "2d6",
+              "type": "poison",
+              "average": 7,
+              "note": "DC 11 Constitution save for half"
+            }
+          ],
+          "save": {
+            "ability": "con",
+            "dc": 11,
+            "on_success": "half"
+          }
+        }
+      ],
+      "summary": "A pony-sized hunting spider that stalks prey across walls and ceilings and paralyzes it with venom."
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "size": "small",
+      "creature_type": "humanoid",
+      "subtype": "goblinoid",
+      "alignment": "neutral evil",
+      "ac": [
+        {
+          "value": 15,
+          "source": "leather armor, shield"
+        }
+      ],
+      "hp": {
+        "average": 7,
+        "formula": "2d6"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 8,
+        "dex": 14,
+        "con": 10,
+        "int": 10,
+        "wis": 8,
+        "cha": 8
+      },
+      "skills": {
+        "stealth": 6
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 9
+      },
+      "languages": "Common, Goblin",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Nimble Escape",
+          "text": "The goblin can take the Disengage or Hide action as a bonus action on each of its turns."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Scimitar",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "slashing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Shortbow",
+          "text": "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 4,
+            "range": {
+              "normal": 80,
+              "long": 320
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A small, spiteful humanoid that favors ambushes and slips away from fights it can't win."
+    },
+    {
+      "id": "pseudodragon",
+      "name": "Pseudodragon",
+      "size": "tiny",
+      "creature_type": "dragon",
+      "subtype": "",
+      "alignment": "neutral good",
+      "ac": [
+        {
+          "value": 13,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 7,
+        "formula": "2d4 + 2"
+      },
+      "speed": {
+        "walk": 15,
+        "fly": 60
+      },
+      "abilities": {
+        "str": 6,
+        "dex": 15,
+        "con": 13,
+        "int": 10,
+        "wis": 12,
+        "cha": 10
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4
+      },
+      "senses": {
+        "blindsight": 10,
+        "darkvision": 60,
+        "passive_perception": 13
+      },
+      "languages": "understands Common and Draconic but can't speak",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Keen Senses",
+          "text": "The pseudodragon has advantage on Wisdom (Perception) checks that rely on sight, hearing, or smell."
+        },
+        {
+          "name": "Magic Resistance",
+          "text": "The pseudodragon has advantage on saving throws against spells and other magical effects."
+        },
+        {
+          "name": "Limited Telepathy",
+          "text": "The pseudodragon can magically communicate simple ideas, emotions, and images telepathically with any creature within 100 feet of it that can understand a language."
+        },
+        {
+          "name": "Variant: Familiar",
+          "text": "The pseudodragon can serve another creature as a familiar, forming a magic, telepathic bond with that willing companion. While the two are bonded, the companion can sense what the pseudodragon senses as long as they are within 1 mile of each other. While the pseudodragon is within 10 feet of its companion, the companion shares the pseudodragon's Magic Resistance trait. At any time and for any reason, the pseudodragon can end its service as a familiar, ending the telepathic bond."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ]
+        },
+        {
+          "name": "Sting",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage, and the target must succeed on a DC 11 Constitution saving throw or become poisoned for 1 hour. If the saving throw fails by 5 or more, the target falls unconscious for the same duration, or until it takes damage or another creature uses an action to shake it awake.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ],
+          "save": {
+            "ability": "con",
+            "dc": 11,
+            "on_success": "negates"
+          }
+        }
+      ],
+      "summary": "A cat-sized, red-brown dragon with a sleep-inducing sting, prized by spellcasters as a companion."
+    },
+    {
+      "id": "riding_horse",
+      "name": "Riding Horse",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 10,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 13,
+        "formula": "2d10 + 2"
+      },
+      "speed": {
+        "walk": 60
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 10,
+        "con": 12,
+        "int": 2,
+        "wis": 11,
+        "cha": 7
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "actions": [
+        {
+          "name": "Hooves",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 8 (2d4 + 3) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d4 + 3",
+              "type": "bludgeoning",
+              "average": 8
+            }
+          ]
+        }
+      ],
+      "summary": "A swift, sturdy horse trained to carry a rider over long distances."
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "size": "medium",
+      "creature_type": "undead",
+      "subtype": "",
+      "alignment": "lawful evil",
+      "ac": [
+        {
+          "value": 13,
+          "source": "armor scraps"
+        }
+      ],
+      "hp": {
+        "average": 13,
+        "formula": "2d8 + 4"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 15,
+        "int": 6,
+        "wis": 8,
+        "cha": 5
+      },
+      "damage_vulnerabilities": [
+        "bludgeoning"
+      ],
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+      ],
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 9
+      },
+      "languages": "understands the languages it knew in life but can't speak",
+      "cr": "1/4",
+      "xp": 50,
+      "actions": [
+        {
+          "name": "Shortsword",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Shortbow",
+          "text": "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 4,
+            "range": {
+              "normal": 80,
+              "long": 320
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "Animated bones that obey their creator's commands without fear or fatigue."
+    },
+    {
+      "id": "wolf",
+      "name": "Wolf",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 13,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 15,
+        "con": 12,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Keen Hearing and Smell",
+          "text": "The wolf has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+        },
+        {
+          "name": "Pack Tactics",
+          "text": "The wolf has advantage on an attack roll against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d4 + 2",
+              "type": "piercing",
+              "average": 7
+            }
+          ],
+          "save": {
+            "ability": "str",
+            "dc": 11,
+            "on_success": "negates"
+          }
+        }
+      ],
+      "summary": "A pack hunter that surrounds its prey and drags it down with its bite."
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "size": "medium",
+      "creature_type": "undead",
+      "subtype": "",
+      "alignment": "neutral evil",
+      "ac": [
+        {
+          "value": 8,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "3d8 + 9"
+      },
+      "speed": {
+        "walk": 20
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 6,
+        "con": 16,
+        "int": 3,
+        "wis": 6,
+        "cha": 5
+      },
+      "saves": {
+        "wis": 0
+      },
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        "poisoned"
+      ],
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 8
+      },
+      "languages": "understands the languages it knew in life but can't speak",
+      "cr": "1/4",
+      "xp": 50,
+      "traits": [
+        {
+          "name": "Undead Fortitude",
+          "text": "If damage reduces the zombie to 0 hit points, it must make a Constitution saving throw with a DC of 5 + the damage taken, unless the damage is radiant or from a critical hit. On a success, the zombie drops to 1 hit point instead."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Slam",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "bludgeoning",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A shambling reanimated corpse that keeps coming even after taking wounds that would fell the living."
+    },
+    {
+      "id": "ape",
+      "name": "Ape",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 19,
+        "formula": "3d8 + 6"
+      },
+      "speed": {
+        "walk": 30,
+        "climb": 30
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 14,
+        "con": 14,
+        "int": 6,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "athletics": 5,
+        "perception": 3
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The ape makes two fist attacks."
+        },
+        {
+          "name": "Fist",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "bludgeoning",
+              "average": 6
+            }
+          ]
+        },
+        {
+          "name": "Rock",
+          "text": "Ranged Weapon Attack: +5 to hit, range 25/50 ft., one target. Hit: 6 (1d6 + 3) bludgeoning damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 5,
+            "range": {
+              "normal": 25,
+              "long": 50
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "bludgeoning",
+              "average": 6
+            }
+          ]
+        }
+      ],
+      "summary": "A powerful, intelligent primate that pummels foes with its fists and hurls rocks."
+    },
+    {
+      "id": "black_bear",
+      "name": "Black Bear",
+      "size": "medium",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 11,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 19,
+        "formula": "3d8 + 6"
+      },
+      "speed": {
+        "walk": 40,
+        "climb": 30
+      },
+      "abilities": {
+        "str": 15,
+        "dex": 10,
+        "con": 14,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "text": "The bear has advantage on Wisdom (Perception) checks that rely on smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The bear makes two attacks: one with its bite and one with its claws."
+        },
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Claws",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d4 + 2",
+              "type": "slashing",
+              "average": 7
+            }
+          ]
+        }
+      ],
+      "summary": "A forest-dwelling bear that climbs well and attacks with bite and claws when threatened.",
+      "notes": "The SRD 5.1 block lists passive Perception 13 but no Perception skill."
+    },
+    {
+      "id": "crocodile",
+      "name": "Crocodile",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 19,
+        "formula": "3d10 + 3"
+      },
+      "speed": {
+        "walk": 20,
+        "swim": 20
+      },
+      "abilities": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 2,
+        "wis": 10,
+        "cha": 5
+      },
+      "skills": {
+        "stealth": 2
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Hold Breath",
+          "text": "The crocodile can hold its breath for 15 minutes."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 7 (1d10 + 2) piercing damage, and the target is grappled (escape DC 12). Until this grapple ends, the target is restrained, and the crocodile can't bite another target.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d10 + 2",
+              "type": "piercing",
+              "average": 7
+            }
+          ]
+        }
+      ],
+      "summary": "A large reptilian ambusher that lurks in rivers and swamps and clamps prey in its jaws."
+    },
+    {
+      "id": "gnoll",
+      "name": "Gnoll",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "gnoll",
+      "alignment": "chaotic evil",
+      "ac": [
+        {
+          "value": 15,
+          "source": "hide armor, shield"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "5d8"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 14,
+        "dex": 12,
+        "con": 11,
+        "int": 6,
+        "wis": 10,
+        "cha": 7
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 10
+      },
+      "languages": "Gnoll",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Rampage",
+          "text": "When the gnoll reduces a creature to 0 hit points with a melee attack on its turn, the gnoll can take a bonus action to move up to half its speed and make a bite attack."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 4 (1d4 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ]
+        },
+        {
+          "name": "Spear",
+          "text": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d6 + 2) piercing damage, or 6 (1d8 + 2) piercing damage if used with two hands to make a melee attack.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "range": {
+              "normal": 20,
+              "long": 60
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5,
+              "note": "or 6 (1d8 + 2) piercing if used with two hands to make a melee attack"
+            }
+          ]
+        },
+        {
+          "name": "Longbow",
+          "text": "Ranged Weapon Attack: +3 to hit, range 150/600 ft., one target. Hit: 5 (1d8 + 1) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 3,
+            "range": {
+              "normal": 150,
+              "long": 600
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 1",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A savage hyena-headed raider driven by an endless hunger for slaughter."
+    },
+    {
+      "id": "gray_ooze",
+      "name": "Gray Ooze",
+      "size": "medium",
+      "creature_type": "ooze",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 8,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "3d8 + 9"
+      },
+      "speed": {
+        "walk": 10,
+        "climb": 10
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 6,
+        "con": 16,
+        "int": 1,
+        "wis": 6,
+        "cha": 2
+      },
+      "skills": {
+        "stealth": 2
+      },
+      "damage_resistances": [
+        "acid",
+        "cold",
+        "fire"
+      ],
+      "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "prone"
+      ],
+      "senses": {
+        "blindsight": 60,
+        "blind_beyond": true,
+        "passive_perception": 8
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Amorphous",
+          "text": "The ooze can move through a space as narrow as 1 inch wide without squeezing."
+        },
+        {
+          "name": "Corrode Metal",
+          "text": "Any nonmagical weapon made of metal that hits the ooze corrodes. After dealing damage, the weapon takes a permanent and cumulative -1 penalty to damage rolls. If its penalty drops to -5, the weapon is destroyed. Nonmagical ammunition made of metal that hits the ooze is destroyed after dealing damage. The ooze can eat through 2-inch-thick, nonmagical metal in 1 round."
+        },
+        {
+          "name": "False Appearance",
+          "text": "While the ooze remains motionless, it is indistinguishable from an oily pool or wet rock."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Pseudopod",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage plus 7 (2d6) acid damage, and if the target is wearing nonmagical metal armor, its armor is partly corroded and takes a permanent and cumulative -1 penalty to the AC it offers. The armor is destroyed if the penalty reduces its AC to 10.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 1",
+              "type": "bludgeoning",
+              "average": 4
+            },
+            {
+              "formula": "2d6",
+              "type": "acid",
+              "average": 7
+            }
+          ]
+        }
+      ],
+      "summary": "A slick, stone-colored ooze whose acidic touch corrodes metal weapons and armor."
+    },
+    {
+      "id": "hobgoblin",
+      "name": "Hobgoblin",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "goblinoid",
+      "alignment": "lawful evil",
+      "ac": [
+        {
+          "value": 18,
+          "source": "chain mail, shield"
+        }
+      ],
+      "hp": {
+        "average": 11,
+        "formula": "2d8 + 2"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 13,
+        "dex": 12,
+        "con": 12,
+        "int": 10,
+        "wis": 10,
+        "cha": 9
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 10
+      },
+      "languages": "Common, Goblin",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Martial Advantage",
+          "text": "Once per turn, the hobgoblin can deal an extra 7 (2d6) damage to a creature it hits with a weapon attack if that creature is within 5 feet of an ally of the hobgoblin that isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Longsword",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage, or 6 (1d10 + 1) slashing damage if used with two hands.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 1",
+              "type": "slashing",
+              "average": 5,
+              "note": "or 6 (1d10 + 1) slashing if used with two hands"
+            }
+          ]
+        },
+        {
+          "name": "Longbow",
+          "text": "Ranged Weapon Attack: +3 to hit, range 150/600 ft., one target. Hit: 5 (1d8 + 1) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 3,
+            "range": {
+              "normal": 150,
+              "long": 600
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 1",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A disciplined, militaristic goblinoid soldier that fights best alongside its comrades."
+    },
+    {
+      "id": "lizardfolk",
+      "name": "Lizardfolk",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "lizardfolk",
+      "alignment": "neutral",
+      "ac": [
+        {
+          "value": 15,
+          "source": "natural armor, shield"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "4d8 + 4"
+      },
+      "speed": {
+        "walk": 30,
+        "swim": 30
+      },
+      "abilities": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 7,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4,
+        "survival": 5
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "Draconic",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Hold Breath",
+          "text": "The lizardfolk can hold its breath for 15 minutes."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The lizardfolk makes two melee attacks, each one with a different weapon."
+        },
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Heavy Club",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "bludgeoning",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Javelin",
+          "text": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "range": {
+              "normal": 30,
+              "long": 120
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Spiked Shield",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A cold-blooded, pragmatic reptilian hunter of swamps and marshes."
+    },
+    {
+      "id": "orc",
+      "name": "Orc",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "orc",
+      "alignment": "chaotic evil",
+      "ac": [
+        {
+          "value": 13,
+          "source": "hide armor"
+        }
+      ],
+      "hp": {
+        "average": 15,
+        "formula": "2d8 + 6"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 12,
+        "con": 16,
+        "int": 7,
+        "wis": 11,
+        "cha": 10
+      },
+      "skills": {
+        "intimidation": 2
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 10
+      },
+      "languages": "Common, Orc",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Aggressive",
+          "text": "As a bonus action, the orc can move up to its speed toward a hostile creature that it can see."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Greataxe",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d12 + 3",
+              "type": "slashing",
+              "average": 9
+            }
+          ]
+        },
+        {
+          "name": "Javelin",
+          "text": "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "range": {
+              "normal": 30,
+              "long": 120
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "piercing",
+              "average": 6
+            }
+          ]
+        }
+      ],
+      "summary": "A brutish, aggressive raider that rushes headlong at its enemies with a greataxe."
+    },
+    {
+      "id": "satyr",
+      "name": "Satyr",
+      "size": "medium",
+      "creature_type": "fey",
+      "subtype": "",
+      "alignment": "chaotic neutral",
+      "ac": [
+        {
+          "value": 14,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 31,
+        "formula": "7d8"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 12,
+        "dex": 16,
+        "con": 11,
+        "int": 12,
+        "wis": 10,
+        "cha": 14
+      },
+      "skills": {
+        "perception": 2,
+        "performance": 6,
+        "stealth": 5
+      },
+      "senses": {
+        "passive_perception": 12
+      },
+      "languages": "Common, Elvish, Sylvan",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Magic Resistance",
+          "text": "The satyr has advantage on saving throws against spells and other magical effects."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ram",
+          "text": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 6 (2d4 + 1) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 3,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d4 + 1",
+              "type": "bludgeoning",
+              "average": 6
+            }
+          ]
+        },
+        {
+          "name": "Shortsword",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "piercing",
+              "average": 6
+            }
+          ]
+        },
+        {
+          "name": "Shortbow",
+          "text": "Ranged Weapon Attack: +5 to hit, range 80/320 ft., one target. Hit: 6 (1d6 + 3) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 5,
+            "range": {
+              "normal": 80,
+              "long": 320
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 3",
+              "type": "piercing",
+              "average": 6
+            }
+          ]
+        }
+      ],
+      "summary": "A goat-legged fey reveler of the wild places who loves music, wine and mischief."
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any alignment",
+      "ac": [
+        {
+          "value": 13,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 16,
+        "formula": "3d8 + 3"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 11,
+        "dex": 14,
+        "con": 12,
+        "int": 11,
+        "wis": 13,
+        "cha": 11
+      },
+      "skills": {
+        "nature": 4,
+        "perception": 5,
+        "stealth": 6,
+        "survival": 5
+      },
+      "senses": {
+        "passive_perception": 15
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Keen Hearing and Sight",
+          "text": "The scout has advantage on Wisdom (Perception) checks that rely on hearing or sight."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The scout makes two melee attacks or two ranged attacks."
+        },
+        {
+          "name": "Shortsword",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Longbow",
+          "text": "Ranged Weapon Attack: +4 to hit, range 150/600 ft., one target. Hit: 6 (1d8 + 2) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 4,
+            "range": {
+              "normal": 150,
+              "long": 600
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d8 + 2",
+              "type": "piercing",
+              "average": 6
+            }
+          ]
+        }
+      ],
+      "summary": "A skilled tracker and wilderness guide who serves as hunter, lookout or ranger."
+    },
+    {
+      "id": "shadow",
+      "name": "Shadow",
+      "size": "medium",
+      "creature_type": "undead",
+      "subtype": "",
+      "alignment": "chaotic evil",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 16,
+        "formula": "3d8 + 3"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 6,
+        "dex": 14,
+        "con": 13,
+        "int": 6,
+        "wis": 10,
+        "cha": 8
+      },
+      "skills": {
+        "stealth": 4
+      },
+      "damage_vulnerabilities": [
+        "radiant"
+      ],
+      "damage_resistances": [
+        "acid",
+        "cold",
+        "fire",
+        "lightning",
+        "thunder",
+        "bps_nonmagical"
+      ],
+      "damage_immunities": [
+        "necrotic",
+        "poison"
+      ],
+      "condition_immunities": [
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained"
+      ],
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 10
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Amorphous",
+          "text": "The shadow can move through a space as narrow as 1 inch wide without squeezing."
+        },
+        {
+          "name": "Shadow Stealth",
+          "text": "While in dim light or darkness, the shadow can take the Hide action as a bonus action."
+        },
+        {
+          "name": "Sunlight Weakness",
+          "text": "While in sunlight, the shadow has disadvantage on attack rolls, ability checks, and saving throws."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Strength Drain",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) necrotic damage, and the target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a short or long rest. If a non-evil humanoid dies from this attack, a new shadow rises from the corpse 1d4 hours later.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "2d6 + 2",
+              "type": "necrotic",
+              "average": 9
+            }
+          ]
+        }
+      ],
+      "summary": "An undead shade of darkness that saps the strength of the living and spawns new shadows from its victims.",
+      "notes": "Stealth +6 in dim light or darkness."
+    },
+    {
+      "id": "thug",
+      "name": "Thug",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any non-good alignment",
+      "ac": [
+        {
+          "value": 11,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 32,
+        "formula": "5d8 + 10"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 15,
+        "dex": 11,
+        "con": 14,
+        "int": 10,
+        "wis": 10,
+        "cha": 11
+      },
+      "skills": {
+        "intimidation": 2
+      },
+      "senses": {
+        "passive_perception": 10
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Pack Tactics",
+          "text": "The thug has advantage on an attack roll against a creature if at least one of the thug's allies is within 5 feet of the creature and the ally isn't incapacitated."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The thug makes two melee attacks."
+        },
+        {
+          "name": "Mace",
+          "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 5 (1d6 + 2) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d6 + 2",
+              "type": "bludgeoning",
+              "average": 5
+            }
+          ]
+        },
+        {
+          "name": "Heavy Crossbow",
+          "text": "Ranged Weapon Attack: +2 to hit, range 100/400 ft., one target. Hit: 5 (1d10) piercing damage.",
+          "attack": {
+            "kind": "ranged_weapon",
+            "bonus": 2,
+            "range": {
+              "normal": 100,
+              "long": 400
+            },
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d10",
+              "type": "piercing",
+              "average": 5
+            }
+          ]
+        }
+      ],
+      "summary": "A hired enforcer who uses intimidation and violence, usually working with others of its kind."
+    },
+    {
+      "id": "warhorse",
+      "name": "Warhorse",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 11,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 19,
+        "formula": "3d10 + 3"
+      },
+      "speed": {
+        "walk": 60
+      },
+      "abilities": {
+        "str": 18,
+        "dex": 12,
+        "con": 13,
+        "int": 2,
+        "wis": 12,
+        "cha": 7
+      },
+      "senses": {
+        "passive_perception": 11
+      },
+      "languages": "—",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Trampling Charge",
+          "text": "If the horse moves at least 20 feet straight toward a creature and then hits it with a hooves attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the horse can make another attack with its hooves against it as a bonus action."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Hooves",
+          "text": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) bludgeoning damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 6,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d6 + 4",
+              "type": "bludgeoning",
+              "average": 11
+            }
+          ]
+        }
+      ],
+      "summary": "A strong horse trained for battle that can bowl foes over and trample them."
+    },
+    {
+      "id": "worg",
+      "name": "Worg",
+      "size": "large",
+      "creature_type": "monstrosity",
+      "subtype": "",
+      "alignment": "neutral evil",
+      "ac": [
+        {
+          "value": 13,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 26,
+        "formula": "4d10 + 4"
+      },
+      "speed": {
+        "walk": 50
+      },
+      "abilities": {
+        "str": 16,
+        "dex": 13,
+        "con": 13,
+        "int": 7,
+        "wis": 11,
+        "cha": 8
+      },
+      "skills": {
+        "perception": 4
+      },
+      "senses": {
+        "darkvision": 60,
+        "passive_perception": 14
+      },
+      "languages": "Goblin, Worg",
+      "cr": "1/2",
+      "xp": 100,
+      "traits": [
+        {
+          "name": "Keen Hearing and Smell",
+          "text": "The worg has advantage on Wisdom (Perception) checks that rely on hearing or smell."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) piercing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d6 + 3",
+              "type": "piercing",
+              "average": 10
+            }
+          ],
+          "save": {
+            "ability": "str",
+            "dc": 13,
+            "on_success": "negates"
+          }
+        }
+      ],
+      "summary": "A huge, malevolent wolf that often serves goblinoids as a mount."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "type": "damage_type",
+  "entries": [
+    {
+      "id": "acid",
+      "name": "Acid",
+      "summary": "Corrosive liquids and digestive enzymes, such as a black dragon's breath."
+    },
+    {
+      "id": "bludgeoning",
+      "name": "Bludgeoning",
+      "summary": "Blunt force: hammers, falling, constriction."
+    },
+    {
+      "id": "cold",
+      "name": "Cold",
+      "summary": "Infernal chill and frigid blasts, such as a white dragon's breath."
+    },
+    {
+      "id": "fire",
+      "name": "Fire",
+      "summary": "Flames, such as a red dragon's breath and many spells."
+    },
+    {
+      "id": "force",
+      "name": "Force",
+      "summary": "Pure magical energy focused into a damaging form, such as magic missile."
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "summary": "Electricity, such as a lightning bolt or a blue dragon's breath."
+    },
+    {
+      "id": "necrotic",
+      "name": "Necrotic",
+      "summary": "Withering life force, dealt by certain undead and spells."
+    },
+    {
+      "id": "piercing",
+      "name": "Piercing",
+      "summary": "Puncturing and impaling attacks: spears, arrows, bites."
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "summary": "Venomous stings and toxic gas."
+    },
+    {
+      "id": "psychic",
+      "name": "Psychic",
+      "summary": "Mental assaults, such as a mind flayer's psionic blast."
+    },
+    {
+      "id": "radiant",
+      "name": "Radiant",
+      "summary": "Searing, flesh-burning holy power, such as a cleric's flame strike."
+    },
+    {
+      "id": "slashing",
+      "name": "Slashing",
+      "summary": "Swords, axes and claws."
+    },
+    {
+      "id": "thunder",
+      "name": "Thunder",
+      "summary": "A concussive burst of sound, such as thunderwave."
+    }
+  ]
+}

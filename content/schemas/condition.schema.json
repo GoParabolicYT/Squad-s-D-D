@@ -1,0 +1,33 @@
+{
+  "$id": "condition.schema.json",
+  "title": "Condition",
+  "description": "A condition: reminder text (`rules`, one line per rule) and the mechanical effects the conditions engine applies. Exhaustion-style conditions list cumulative `levels` instead; the 2024 model is in `levels_2024`.",
+  "type": "object",
+  "$defs": {
+    "level": {
+      "title": "level",
+      "type": "object",
+      "properties": {
+        "level": {"title": "level", "type": "integer", "minimum": 1},
+        "text": {"title": "level text", "type": "string", "minLength": 1},
+        "effects": {"$ref": "common.schema.json#/$defs/effect_list"}
+      },
+      "required": ["level", "text", "effects"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "rules": {"title": "rules", "type": "array", "items": {"type": "string"}, "minItems": 1},
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+    "levels": {"title": "levels", "type": "array", "items": {"$ref": "#/$defs/level"}},
+    "levels_2024": {"title": "levels (2024 rules)", "type": "array", "items": {"$ref": "#/$defs/level"}},
+    "icon": {"title": "icon", "type": "string"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "summary", "rules", "effects"],
+  "additionalProperties": false
+}

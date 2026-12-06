@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "description": "Automation levels per category (Phase 4.8). The DM can change each one per campaign.",
+  "levels": [
+    {"id": "off", "label": "Off", "description": "Lantern only tracks. People do the maths and apply the results."},
+    {"id": "assist", "label": "Assist", "description": "Lantern works it out and pre-fills the result; a person confirms with one click."},
+    {"id": "auto", "label": "Auto", "description": "Lantern works it out and applies it at once. Everything can still be undone."}
+  ],
+  "categories": [
+    {"id": "attacks", "label": "Attack rolls", "description": "Hit or miss against AC, advantage and disadvantage from conditions.", "default": "assist"},
+    {"id": "damage", "label": "Damage", "description": "Damage rolls, resistance, immunity and vulnerability, applying it to hit points.", "default": "assist"},
+    {"id": "saves", "label": "Saving throws", "description": "Asking for saves, comparing them to the DC, half damage on a success.", "default": "assist"},
+    {"id": "conditions", "label": "Conditions", "description": "Applying conditions and their effects, durations and ending saves.", "default": "assist"},
+    {"id": "resources", "label": "Resources", "description": "Spending spell slots, limited uses, ammunition and recharges on rests.", "default": "auto"},
+    {"id": "movement", "label": "Movement", "description": "Measuring movement, difficult terrain and opportunity-attack prompts.", "default": "assist"},
+    {"id": "concentration", "label": "Concentration", "description": "Asking for a concentration save when a concentrating creature takes damage.", "default": "assist"},
+    {"id": "death_saves", "label": "Death saves", "description": "Asking for death saving throws at the start of a dying creature's turn.", "default": "assist"}
+  ]
+}

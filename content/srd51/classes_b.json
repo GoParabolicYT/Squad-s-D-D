@@ -1,0 +1,3677 @@
+{
+  "type": "class",
+  "entries": [
+    {
+      "id": "paladin",
+      "name": "Paladin",
+      "summary": "A holy warrior bound by a sacred oath, pairing heavy armor and martial weapons with divine magic, healing and radiant smites.",
+      "hit_die": 10,
+      "primary_abilities": [
+        "str",
+        "cha"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "heavy",
+        "shield"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "athletics",
+          "insight",
+          "intimidation",
+          "medicine",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "any": "martial_weapon"
+              },
+              {
+                "item": "shield"
+              }
+            ],
+            [
+              {
+                "any": "martial_weapon"
+              },
+              {
+                "any": "martial_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "javelin",
+                "qty": 5
+              }
+            ],
+            [
+              {
+                "any": "simple_melee_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "priests_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "chain_mail"
+              },
+              {
+                "any": "holy_symbol"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4 * 10",
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "half",
+        "preparation": "prepared",
+        "prepared_formula": "@cha.mod + floor(@paladin.level / 2)",
+        "ritual_casting": false,
+        "focus": "holy symbol",
+        "first_level": 2
+      },
+      "multiclass": {
+        "prerequisites": {
+          "str": 13,
+          "cha": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "medium armor",
+          "shields",
+          "simple weapons",
+          "martial weapons"
+        ]
+      },
+      "subclass": {
+        "label": "Sacred Oath",
+        "level": 3,
+        "options": [
+          "devotion"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "divine_sense",
+            "lay_on_hands"
+          ],
+          "spell_slots": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "fighting_style",
+            "spellcasting",
+            "divine_smite"
+          ],
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "divine_health",
+            "sacred_oath",
+            "subclass_feature"
+          ],
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "extra_attack"
+          ],
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "aura_of_protection"
+          ],
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "aura_of_courage"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "improved_divine_smite"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "cleansing_touch"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "aura_improvements"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "subclass_feature"
+          ],
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "divine_sense",
+          "name": "Divine Sense",
+          "level": 1,
+          "summary": "As an action, until the end of your next turn you know the location and type of any celestial, fiend or undead within 60 feet that isn't behind total cover, and sense any place or object within 60 feet that has been consecrated or desecrated.",
+          "uses": {
+            "count": "1 + @cha.mod",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "lay_on_hands",
+          "name": "Lay on Hands",
+          "level": 1,
+          "summary": "You have a healing pool of HP equal to 5 x your paladin level, refilled on a long rest. As an action, touch a creature to restore HP from the pool, or spend 5 HP from it to cure one disease or neutralize one poison. No effect on undead or constructs.",
+          "uses": {
+            "count": "@paladin.level * 5",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "fighting_style",
+          "name": "Fighting Style",
+          "level": 2,
+          "summary": "Choose one fighting style. You can't take the same style twice, even if you get to choose again.",
+          "options": [
+            {
+              "id": "defense",
+              "name": "Defense",
+              "summary": "+1 bonus to AC while you are wearing armor.",
+              "effects": [
+                {
+                  "target": "ac",
+                  "op": "add",
+                  "value": 1,
+                  "while": "wearing_armor"
+                }
+              ]
+            },
+            {
+              "id": "dueling",
+              "name": "Dueling",
+              "summary": "+2 bonus to damage rolls with a melee weapon you wield in one hand while you wield no other weapons."
+            },
+            {
+              "id": "great_weapon_fighting",
+              "name": "Great Weapon Fighting",
+              "summary": "When you roll a 1 or 2 on a damage die for a melee weapon attack with a two-handed or versatile weapon wielded in two hands, you can reroll that die and must use the new roll."
+            },
+            {
+              "id": "protection",
+              "name": "Protection",
+              "summary": "While wielding a shield, when a creature you can see attacks a target other than you within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll."
+            }
+          ]
+        },
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 2,
+          "summary": "Cast paladin spells using Charisma (save DC 8 + prof + Cha mod; attack bonus prof + Cha mod) and a holy symbol as focus. After a long rest, prepare Cha mod + half your paladin level (rounded down, minimum 1) spells from the paladin list of levels you have slots for."
+        },
+        {
+          "id": "divine_smite",
+          "name": "Divine Smite",
+          "level": 2,
+          "summary": "When you hit with a melee weapon attack, you can expend a spell slot to deal extra radiant damage: 2d8 for a 1st-level slot plus 1d8 per slot level above 1st (max 5d8), and +1d8 more against an undead or fiend."
+        },
+        {
+          "id": "divine_health",
+          "name": "Divine Health",
+          "level": 3,
+          "summary": "The divine magic flowing through you makes you immune to disease."
+        },
+        {
+          "id": "sacred_oath",
+          "name": "Sacred Oath",
+          "level": 3,
+          "summary": "Swear an oath (Oath of Devotion in the SRD). It grants oath spells and Channel Divinity at 3rd level and more features at 7th, 15th and 20th level. Channel Divinity can be used once per short or long rest; its save DC is your paladin spell save DC."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "extra_attack",
+          "name": "Extra Attack",
+          "level": 5,
+          "summary": "When you take the Attack action on your turn, you can attack twice instead of once."
+        },
+        {
+          "id": "aura_of_protection",
+          "name": "Aura of Protection",
+          "level": 6,
+          "summary": "While you are conscious, you and friendly creatures within 10 feet of you add your Charisma modifier (minimum +1) to saving throws."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "aura_of_courage",
+          "name": "Aura of Courage",
+          "level": 10,
+          "summary": "While you are conscious, you and friendly creatures within 10 feet of you can't be frightened."
+        },
+        {
+          "id": "improved_divine_smite",
+          "name": "Improved Divine Smite",
+          "level": 11,
+          "summary": "Whenever you hit a creature with a melee weapon, it takes an extra 1d8 radiant damage (added to Divine Smite damage if you use both)."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "cleansing_touch",
+          "name": "Cleansing Touch",
+          "level": 14,
+          "summary": "As an action, end one spell on yourself or on one willing creature you touch.",
+          "uses": {
+            "count": "max(1, @cha.mod)",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "aura_improvements",
+          "name": "Aura Improvements",
+          "level": 18,
+          "summary": "The range of your auras increases to 30 feet."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "summary": "A wilderness warrior and tracker who hunts chosen foes, masters favored terrain and draws on nature magic.",
+      "hit_die": 10,
+      "primary_abilities": [
+        "dex",
+        "wis"
+      ],
+      "saving_throws": [
+        "str",
+        "dex"
+      ],
+      "armor_proficiencies": [
+        "light",
+        "medium",
+        "shield"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "martial"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 3,
+        "from": [
+          "animal_handling",
+          "athletics",
+          "insight",
+          "investigation",
+          "nature",
+          "perception",
+          "stealth",
+          "survival"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "scale_mail"
+              }
+            ],
+            [
+              {
+                "item": "leather_armor"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "shortsword",
+                "qty": 2
+              }
+            ],
+            [
+              {
+                "any": "simple_melee_weapon"
+              },
+              {
+                "any": "simple_melee_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "longbow"
+              },
+              {
+                "item": "quiver"
+              },
+              {
+                "item": "arrow",
+                "qty": 20
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "5d4 * 10",
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "half",
+        "preparation": "known",
+        "ritual_casting": false,
+        "first_level": 2
+      },
+      "multiclass": {
+        "prerequisites": {
+          "dex": 13,
+          "wis": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "medium armor",
+          "shields",
+          "simple weapons",
+          "martial weapons",
+          "one skill from the ranger skill list"
+        ]
+      },
+      "subclass": {
+        "label": "Ranger Archetype",
+        "level": 3,
+        "options": [
+          "hunter"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "favored_enemy",
+            "natural_explorer"
+          ],
+          "columns": {
+            "spells_known": 0
+          },
+          "spell_slots": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "fighting_style",
+            "spellcasting"
+          ],
+          "columns": {
+            "spells_known": 2
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "ranger_archetype",
+            "subclass_feature",
+            "primeval_awareness"
+          ],
+          "columns": {
+            "spells_known": 3
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "spells_known": 3
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "extra_attack"
+          ],
+          "columns": {
+            "spells_known": 4
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "favored_enemy",
+            "natural_explorer"
+          ],
+          "columns": {
+            "spells_known": 4
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "spells_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement",
+            "lands_stride"
+          ],
+          "columns": {
+            "spells_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "spells_known": 6
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "natural_explorer",
+            "hide_in_plain_sight"
+          ],
+          "columns": {
+            "spells_known": 6
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "spells_known": 7
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "spells_known": 7
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "spells_known": 8
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "favored_enemy",
+            "vanish"
+          ],
+          "columns": {
+            "spells_known": 8
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "spells_known": 9
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "spells_known": 9
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [],
+          "columns": {
+            "spells_known": 10
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "feral_senses"
+          ],
+          "columns": {
+            "spells_known": 10
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "spells_known": 11
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "foe_slayer"
+          ],
+          "columns": {
+            "spells_known": 11
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "favored_enemy",
+          "name": "Favored Enemy",
+          "level": 1,
+          "summary": "Choose a favored enemy type (aberrations, beasts, celestials, constructs, dragons, elementals, fey, fiends, giants, monstrosities, oozes, plants or undead) or two humanoid races. You have advantage on Wisdom (Survival) checks to track them and on Intelligence checks to recall information about them, and learn one language they speak."
+        },
+        {
+          "id": "natural_explorer",
+          "name": "Natural Explorer",
+          "level": 1,
+          "summary": "Choose a favored terrain (arctic, coast, desert, forest, grassland, mountain, swamp or Underdark). Your proficiency bonus is doubled for Int or Wis checks about it using a proficient skill. Traveling there for an hour or more: difficult terrain doesn't slow your group, you can't get lost except by magic, you stay alert while doing other activities, you can move stealthily at a normal pace alone, you find twice as much food when foraging, and you learn the number, sizes and timing of creatures you track."
+        },
+        {
+          "id": "fighting_style",
+          "name": "Fighting Style",
+          "level": 2,
+          "summary": "Choose one fighting style. You can't take the same style twice, even if you get to choose again.",
+          "options": [
+            {
+              "id": "archery",
+              "name": "Archery",
+              "summary": "+2 bonus to attack rolls you make with ranged weapons."
+            },
+            {
+              "id": "defense",
+              "name": "Defense",
+              "summary": "+1 bonus to AC while you are wearing armor.",
+              "effects": [
+                {
+                  "target": "ac",
+                  "op": "add",
+                  "value": 1,
+                  "while": "wearing_armor"
+                }
+              ]
+            },
+            {
+              "id": "dueling",
+              "name": "Dueling",
+              "summary": "+2 bonus to damage rolls with a melee weapon you wield in one hand while you wield no other weapons."
+            },
+            {
+              "id": "two_weapon_fighting",
+              "name": "Two-Weapon Fighting",
+              "summary": "When you fight with two weapons, you add your ability modifier to the damage of the second attack."
+            }
+          ]
+        },
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 2,
+          "summary": "Cast ranger spells using Wisdom (save DC 8 + prof + Wis mod; attack bonus prof + Wis mod). You know two 1st-level ranger spells at 2nd level and learn more as shown in Spells Known; each time you gain a ranger level you can replace one known spell with another you have slots for."
+        },
+        {
+          "id": "ranger_archetype",
+          "name": "Ranger Archetype",
+          "level": 3,
+          "summary": "Choose an archetype (Hunter in the SRD). It grants features at 3rd, 7th, 11th and 15th level."
+        },
+        {
+          "id": "primeval_awareness",
+          "name": "Primeval Awareness",
+          "level": 3,
+          "summary": "As an action, expend a ranger spell slot: for 1 minute per slot level you sense whether aberrations, celestials, dragons, elementals, fey, fiends or undead are within 1 mile of you (6 miles in your favored terrain). It reveals neither their location nor their number."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "extra_attack",
+          "name": "Extra Attack",
+          "level": 5,
+          "summary": "When you take the Attack action on your turn, you can attack twice instead of once."
+        },
+        {
+          "id": "favored_enemy",
+          "name": "Favored Enemy",
+          "level": 6,
+          "summary": "Choose one additional favored enemy and learn an associated language."
+        },
+        {
+          "id": "natural_explorer",
+          "name": "Natural Explorer",
+          "level": 6,
+          "summary": "Choose one additional favored terrain."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "lands_stride",
+          "name": "Land's Stride",
+          "level": 8,
+          "summary": "Nonmagical difficult terrain costs you no extra movement, and nonmagical plants don't slow or harm you. You have advantage on saves against plants magically created or manipulated to impede movement."
+        },
+        {
+          "id": "natural_explorer",
+          "name": "Natural Explorer",
+          "level": 10,
+          "summary": "Choose one additional favored terrain."
+        },
+        {
+          "id": "hide_in_plain_sight",
+          "name": "Hide in Plain Sight",
+          "level": 10,
+          "summary": "Spend 1 minute camouflaging yourself; while you stay still against a solid surface you gain +10 to Dexterity (Stealth) checks until you move or take an action or reaction."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "favored_enemy",
+          "name": "Favored Enemy",
+          "level": 14,
+          "summary": "Choose one additional favored enemy and learn an associated language."
+        },
+        {
+          "id": "vanish",
+          "name": "Vanish",
+          "level": 14,
+          "summary": "You can take the Hide action as a bonus action, and you can't be tracked by nonmagical means unless you choose to leave a trail."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "feral_senses",
+          "name": "Feral Senses",
+          "level": 18,
+          "summary": "Not seeing a creature doesn't impose disadvantage on your attacks against it, and you know where any invisible creature within 30 feet is, unless it is hidden or you are blinded or deafened."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "foe_slayer",
+          "name": "Foe Slayer",
+          "level": 20,
+          "summary": "Once on each of your turns, add your Wisdom modifier to the attack roll or damage roll of an attack against one of your favored enemies.",
+          "uses": {
+            "count": 1,
+            "recharge": "turn"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "summary": "A skilled, stealthy expert who relies on precision strikes, cunning and a wide range of trained skills.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "dex"
+      ],
+      "saving_throws": [
+        "dex",
+        "int"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple",
+        "hand_crossbow",
+        "longsword",
+        "rapier",
+        "shortsword"
+      ],
+      "tool_proficiencies": [
+        "thieves_tools"
+      ],
+      "skill_choices": {
+        "choose": 4,
+        "from": [
+          "acrobatics",
+          "athletics",
+          "deception",
+          "insight",
+          "intimidation",
+          "investigation",
+          "perception",
+          "performance",
+          "persuasion",
+          "sleight_of_hand",
+          "stealth"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "rapier"
+              }
+            ],
+            [
+              {
+                "item": "shortsword"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "shortbow"
+              },
+              {
+                "item": "quiver"
+              },
+              {
+                "item": "arrow",
+                "qty": 20
+              }
+            ],
+            [
+              {
+                "item": "shortsword"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "burglars_pack"
+              }
+            ],
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "leather_armor"
+              },
+              {
+                "item": "dagger",
+                "qty": 2
+              },
+              {
+                "item": "thieves_tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "4d4 * 10",
+      "spellcasting": null,
+      "multiclass": {
+        "prerequisites": {
+          "dex": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "one skill from the rogue skill list",
+          "thieves' tools"
+        ]
+      },
+      "subclass": {
+        "label": "Roguish Archetype",
+        "level": 3,
+        "options": [
+          "thief"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "expertise",
+            "sneak_attack",
+            "thieves_cant"
+          ],
+          "columns": {
+            "sneak_attack": "1d6"
+          }
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "cunning_action"
+          ],
+          "columns": {
+            "sneak_attack": "1d6"
+          }
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "roguish_archetype",
+            "subclass_feature"
+          ],
+          "columns": {
+            "sneak_attack": "2d6"
+          }
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "2d6"
+          }
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "uncanny_dodge"
+          ],
+          "columns": {
+            "sneak_attack": "3d6"
+          }
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "expertise"
+          ],
+          "columns": {
+            "sneak_attack": "3d6"
+          }
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "evasion"
+          ],
+          "columns": {
+            "sneak_attack": "4d6"
+          }
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "4d6"
+          }
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sneak_attack": "5d6"
+          }
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "5d6"
+          }
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "reliable_talent"
+          ],
+          "columns": {
+            "sneak_attack": "6d6"
+          }
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "6d6"
+          }
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sneak_attack": "7d6"
+          }
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "blindsense"
+          ],
+          "columns": {
+            "sneak_attack": "7d6"
+          }
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "slippery_mind"
+          ],
+          "columns": {
+            "sneak_attack": "8d6"
+          }
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "8d6"
+          }
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sneak_attack": "9d6"
+          }
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "elusive"
+          ],
+          "columns": {
+            "sneak_attack": "9d6"
+          }
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sneak_attack": "10d6"
+          }
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "stroke_of_luck"
+          ],
+          "columns": {
+            "sneak_attack": "10d6"
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "expertise",
+          "name": "Expertise",
+          "level": 1,
+          "summary": "Choose two of your skill proficiencies, or one skill proficiency and thieves' tools. Your proficiency bonus is doubled for ability checks that use them."
+        },
+        {
+          "id": "sneak_attack",
+          "name": "Sneak Attack",
+          "level": 1,
+          "summary": "Once per turn, deal extra damage (1d6 at 1st level, rising per the Sneak Attack column) to a creature you hit with a finesse or ranged weapon attack if you have advantage, or if another enemy of the target is within 5 feet of it, isn't incapacitated, and you don't have disadvantage.",
+          "uses": {
+            "count": 1,
+            "recharge": "turn"
+          }
+        },
+        {
+          "id": "thieves_cant",
+          "name": "Thieves' Cant",
+          "level": 1,
+          "summary": "You know thieves' cant, a secret mix of dialect, jargon and code that hides messages in normal conversation (taking four times as long to convey), plus a set of secret signs and symbols."
+        },
+        {
+          "id": "cunning_action",
+          "name": "Cunning Action",
+          "level": 2,
+          "summary": "On each of your turns you can take a bonus action to Dash, Disengage or Hide."
+        },
+        {
+          "id": "roguish_archetype",
+          "name": "Roguish Archetype",
+          "level": 3,
+          "summary": "Choose an archetype (Thief in the SRD). It grants features at 3rd, 9th, 13th and 17th level."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "uncanny_dodge",
+          "name": "Uncanny Dodge",
+          "level": 5,
+          "summary": "When an attacker you can see hits you with an attack, you can use your reaction to halve the attack's damage against you."
+        },
+        {
+          "id": "expertise",
+          "name": "Expertise",
+          "level": 6,
+          "summary": "Choose two more of your proficiencies (skills or thieves' tools) to gain the Expertise benefit."
+        },
+        {
+          "id": "evasion",
+          "name": "Evasion",
+          "level": 7,
+          "summary": "When an effect lets you make a Dexterity save to take half damage, you take no damage on a success and half damage on a failure."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 10,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "reliable_talent",
+          "name": "Reliable Talent",
+          "level": 11,
+          "summary": "When you make an ability check that adds your proficiency bonus, treat a d20 roll of 9 or lower as a 10."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "blindsense",
+          "name": "Blindsense",
+          "level": 14,
+          "summary": "If you are able to hear, you are aware of the location of any hidden or invisible creature within 10 feet of you."
+        },
+        {
+          "id": "slippery_mind",
+          "name": "Slippery Mind",
+          "level": 15,
+          "summary": "You gain proficiency in Wisdom saving throws."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "elusive",
+          "name": "Elusive",
+          "level": 18,
+          "summary": "While you aren't incapacitated, no attack roll has advantage against you."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "stroke_of_luck",
+          "name": "Stroke of Luck",
+          "level": 20,
+          "summary": "Turn a missed attack against a target in range into a hit, or treat a failed ability check's d20 roll as a 20.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer",
+      "summary": "A spellcaster whose magic comes from an inborn source, able to reshape spells with sorcery points and Metamagic.",
+      "hit_die": 6,
+      "primary_abilities": [
+        "cha"
+      ],
+      "saving_throws": [
+        "con",
+        "cha"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "dagger",
+        "dart",
+        "sling",
+        "quarterstaff",
+        "light_crossbow"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "arcana",
+          "deception",
+          "insight",
+          "intimidation",
+          "persuasion",
+          "religion"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "light_crossbow"
+              },
+              {
+                "item": "crossbow_bolt",
+                "qty": 20
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "component_pouch"
+              }
+            ],
+            [
+              {
+                "any": "arcane_focus"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "dagger",
+                "qty": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "3d4 * 10",
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "preparation": "known",
+        "ritual_casting": false,
+        "focus": "arcane focus",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "cha": 13
+        },
+        "proficiencies": []
+      },
+      "subclass": {
+        "label": "Sorcerous Origin",
+        "level": 1,
+        "options": [
+          "draconic_bloodline"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "spellcasting",
+            "sorcerous_origin",
+            "subclass_feature"
+          ],
+          "columns": {
+            "sorcery_points": 0,
+            "cantrips_known": 4,
+            "spells_known": 2
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "font_of_magic"
+          ],
+          "columns": {
+            "sorcery_points": 2,
+            "cantrips_known": 4,
+            "spells_known": 3
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "metamagic"
+          ],
+          "columns": {
+            "sorcery_points": 3,
+            "cantrips_known": 4,
+            "spells_known": 4
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sorcery_points": 4,
+            "cantrips_known": 5,
+            "spells_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "sorcery_points": 5,
+            "cantrips_known": 5,
+            "spells_known": 6
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sorcery_points": 6,
+            "cantrips_known": 5,
+            "spells_known": 7
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "sorcery_points": 7,
+            "cantrips_known": 5,
+            "spells_known": 8
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sorcery_points": 8,
+            "cantrips_known": 5,
+            "spells_known": 9
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "sorcery_points": 9,
+            "cantrips_known": 5,
+            "spells_known": 10
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "metamagic"
+          ],
+          "columns": {
+            "sorcery_points": 10,
+            "cantrips_known": 6,
+            "spells_known": 11
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "sorcery_points": 11,
+            "cantrips_known": 6,
+            "spells_known": 12
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sorcery_points": 12,
+            "cantrips_known": 6,
+            "spells_known": 12
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "sorcery_points": 13,
+            "cantrips_known": 6,
+            "spells_known": 13
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sorcery_points": 14,
+            "cantrips_known": 6,
+            "spells_known": 13
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "sorcery_points": 15,
+            "cantrips_known": 6,
+            "spells_known": 14
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sorcery_points": 16,
+            "cantrips_known": 6,
+            "spells_known": 14
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "metamagic"
+          ],
+          "columns": {
+            "sorcery_points": 17,
+            "cantrips_known": 6,
+            "spells_known": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "sorcery_points": 18,
+            "cantrips_known": 6,
+            "spells_known": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "sorcery_points": 19,
+            "cantrips_known": 6,
+            "spells_known": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "sorcerous_restoration"
+          ],
+          "columns": {
+            "sorcery_points": 20,
+            "cantrips_known": 6,
+            "spells_known": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 1,
+          "summary": "Cast sorcerer spells using Charisma (save DC 8 + prof + Cha mod; attack bonus prof + Cha mod) with an arcane focus. You know 4 cantrips and two 1st-level spells at 1st level, more per the table; each time you gain a sorcerer level you can replace one known spell with another you have slots for."
+        },
+        {
+          "id": "sorcerous_origin",
+          "name": "Sorcerous Origin",
+          "level": 1,
+          "summary": "Choose the source of your power (Draconic Bloodline in the SRD). It grants features at 1st, 6th, 14th and 18th level."
+        },
+        {
+          "id": "font_of_magic",
+          "name": "Font of Magic",
+          "level": 2,
+          "summary": "You have sorcery points equal to your sorcerer level, regained on a long rest. As a bonus action, convert a spell slot into points equal to its level, or spend points to create a slot (1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7; no higher than 5th). Created slots vanish after a long rest.",
+          "uses": {
+            "count": "@sorcerer.level",
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "metamagic",
+          "name": "Metamagic",
+          "level": 3,
+          "summary": "Learn two Metamagic options, spending sorcery points to alter spells as you cast them. Only one option per spell unless noted.",
+          "options": [
+            {
+              "id": "careful_spell",
+              "name": "Careful Spell",
+              "summary": "1 point: when a spell forces saves, choose up to your Cha modifier in creatures (minimum one); they automatically succeed on the save."
+            },
+            {
+              "id": "distant_spell",
+              "name": "Distant Spell",
+              "summary": "1 point: double the range of a spell with a range of 5 feet or more, or make a touch spell's range 30 feet."
+            },
+            {
+              "id": "empowered_spell",
+              "name": "Empowered Spell",
+              "summary": "1 point: reroll up to your Cha modifier (minimum one) of the spell's damage dice and use the new rolls. Usable alongside another Metamagic option."
+            },
+            {
+              "id": "extended_spell",
+              "name": "Extended Spell",
+              "summary": "1 point: double the duration of a spell lasting 1 minute or longer, to a maximum of 24 hours."
+            },
+            {
+              "id": "heightened_spell",
+              "name": "Heightened Spell",
+              "summary": "3 points: one target of the spell has disadvantage on its first saving throw against it."
+            },
+            {
+              "id": "quickened_spell",
+              "name": "Quickened Spell",
+              "summary": "2 points: change a spell's casting time from 1 action to 1 bonus action."
+            },
+            {
+              "id": "subtle_spell",
+              "name": "Subtle Spell",
+              "summary": "1 point: cast the spell without verbal or somatic components."
+            },
+            {
+              "id": "twinned_spell",
+              "name": "Twinned Spell",
+              "summary": "Points equal to the spell's level (1 for a cantrip): a spell that targets only one creature and doesn't have a range of self targets a second creature."
+            }
+          ]
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "metamagic",
+          "name": "Metamagic",
+          "level": 10,
+          "summary": "Learn one additional Metamagic option."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "metamagic",
+          "name": "Metamagic",
+          "level": 17,
+          "summary": "Learn one additional Metamagic option."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "sorcerous_restoration",
+          "name": "Sorcerous Restoration",
+          "level": 20,
+          "summary": "You regain 4 expended sorcery points whenever you finish a short rest."
+        }
+      ]
+    },
+    {
+      "id": "warlock",
+      "name": "Warlock",
+      "summary": "A wielder of magic granted by a pact with an otherworldly patron, with few but fast-recovering spell slots and customizable invocations.",
+      "hit_die": 8,
+      "primary_abilities": [
+        "cha"
+      ],
+      "saving_throws": [
+        "wis",
+        "cha"
+      ],
+      "armor_proficiencies": [
+        "light"
+      ],
+      "weapon_proficiencies": [
+        "simple"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "arcana",
+          "deception",
+          "history",
+          "intimidation",
+          "investigation",
+          "nature",
+          "religion"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "light_crossbow"
+              },
+              {
+                "item": "crossbow_bolt",
+                "qty": 20
+              }
+            ],
+            [
+              {
+                "any": "simple_weapon"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "component_pouch"
+              }
+            ],
+            [
+              {
+                "any": "arcane_focus"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "scholars_pack"
+              }
+            ],
+            [
+              {
+                "item": "dungeoneers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "leather_armor"
+              },
+              {
+                "any": "simple_weapon"
+              },
+              {
+                "item": "dagger",
+                "qty": 2
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "4d4 * 10",
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "pact",
+        "preparation": "known",
+        "ritual_casting": false,
+        "focus": "arcane focus",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "cha": 13
+        },
+        "proficiencies": [
+          "light armor",
+          "simple weapons"
+        ]
+      },
+      "subclass": {
+        "label": "Otherworldly Patron",
+        "level": 1,
+        "options": [
+          "fiend"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "otherworldly_patron",
+            "subclass_feature",
+            "pact_magic"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 2,
+            "invocations_known": 0
+          },
+          "pact_slots": {
+            "slots": 1,
+            "slot_level": 1
+          }
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "eldritch_invocations"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 3,
+            "invocations_known": 2
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 1
+          }
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "pact_boon"
+          ],
+          "columns": {
+            "cantrips_known": 2,
+            "spells_known": 4,
+            "invocations_known": 2
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 2
+          }
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 5,
+            "invocations_known": 2
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 2
+          }
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 6,
+            "invocations_known": 3
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 3
+          }
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 7,
+            "invocations_known": 3
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 3
+          }
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 8,
+            "invocations_known": 4
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 4
+          }
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 9,
+            "invocations_known": 4
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 4
+          }
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3,
+            "spells_known": 10,
+            "invocations_known": 5
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 10,
+            "invocations_known": 5
+          },
+          "pact_slots": {
+            "slots": 2,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "mystic_arcanum"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 11,
+            "invocations_known": 5
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 11,
+            "invocations_known": 6
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [
+            "mystic_arcanum"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 12,
+            "invocations_known": 6
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 12,
+            "invocations_known": 6
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "mystic_arcanum"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 13,
+            "invocations_known": 7
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 13,
+            "invocations_known": 7
+          },
+          "pact_slots": {
+            "slots": 3,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [
+            "mystic_arcanum"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 14,
+            "invocations_known": 7
+          },
+          "pact_slots": {
+            "slots": 4,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 14,
+            "invocations_known": 8
+          },
+          "pact_slots": {
+            "slots": 4,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 15,
+            "invocations_known": 8
+          },
+          "pact_slots": {
+            "slots": 4,
+            "slot_level": 5
+          }
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "eldritch_master"
+          ],
+          "columns": {
+            "cantrips_known": 4,
+            "spells_known": 15,
+            "invocations_known": 8
+          },
+          "pact_slots": {
+            "slots": 4,
+            "slot_level": 5
+          }
+        }
+      ],
+      "features": [
+        {
+          "id": "otherworldly_patron",
+          "name": "Otherworldly Patron",
+          "level": 1,
+          "summary": "Strike a pact with an otherworldly being (the Fiend in the SRD). It grants features at 1st, 6th, 10th and 14th level."
+        },
+        {
+          "id": "pact_magic",
+          "name": "Pact Magic",
+          "level": 1,
+          "summary": "Cast warlock spells using Charisma (save DC 8 + prof + Cha mod; attack bonus prof + Cha mod) with an arcane focus. All your Pact Magic slots are the same level (per the table) and you regain them on a short or long rest. You know 2 cantrips and 2 spells at 1st level; on gaining a level you can replace one known spell."
+        },
+        {
+          "id": "eldritch_invocations",
+          "name": "Eldritch Invocations",
+          "level": 2,
+          "summary": "Learn two eldritch invocations, gaining more as shown in Invocations Known. When you gain a warlock level, you can replace one invocation you know with another you qualify for."
+        },
+        {
+          "id": "pact_boon",
+          "name": "Pact Boon",
+          "level": 3,
+          "summary": "Your patron grants you one pact boon.",
+          "options": [
+            {
+              "id": "pact_of_the_chain",
+              "name": "Pact of the Chain",
+              "summary": "Learn find familiar and cast it as a ritual; your familiar can also be an imp, pseudodragon, quasit or sprite. When you take the Attack action, you can forgo one attack to let your familiar attack with its reaction."
+            },
+            {
+              "id": "pact_of_the_blade",
+              "name": "Pact of the Blade",
+              "summary": "As an action, create a magical melee pact weapon of any form in your hand; you are proficient with it. It vanishes if more than 5 feet from you for 1 minute, if you summon again or dismiss it, or if you die. A 1-hour ritual can bind a magic weapon as your pact weapon."
+            },
+            {
+              "id": "pact_of_the_tome",
+              "name": "Pact of the Tome",
+              "summary": "Gain a Book of Shadows with three cantrips from any classes' spell lists; while it's on your person you can cast them at will and they count as warlock spells. A lost book can be replaced with a 1-hour ceremony during a rest."
+            }
+          ]
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "mystic_arcanum",
+          "name": "Mystic Arcanum",
+          "level": 11,
+          "summary": "Choose one 6th-level warlock spell as an arcanum. You can cast it once without a spell slot and regain the use on a long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "mystic_arcanum",
+          "name": "Mystic Arcanum",
+          "level": 13,
+          "summary": "Choose one 7th-level warlock spell as an arcanum. You can cast it once without a spell slot and regain the use on a long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "mystic_arcanum",
+          "name": "Mystic Arcanum",
+          "level": 15,
+          "summary": "Choose one 8th-level warlock spell as an arcanum. You can cast it once without a spell slot and regain the use on a long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "mystic_arcanum",
+          "name": "Mystic Arcanum",
+          "level": 17,
+          "summary": "Choose one 9th-level warlock spell as an arcanum. You can cast it once without a spell slot and regain the use on a long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "eldritch_master",
+          "name": "Eldritch Master",
+          "level": 20,
+          "summary": "Spend 1 minute entreating your patron to regain all your expended Pact Magic spell slots.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wizard",
+      "name": "Wizard",
+      "summary": "A scholarly mage who records spells in a spellbook, prepares them daily and recovers some magic with study.",
+      "hit_die": 6,
+      "primary_abilities": [
+        "int"
+      ],
+      "saving_throws": [
+        "int",
+        "wis"
+      ],
+      "armor_proficiencies": [],
+      "weapon_proficiencies": [
+        "dagger",
+        "dart",
+        "sling",
+        "quarterstaff",
+        "light_crossbow"
+      ],
+      "tool_proficiencies": [],
+      "skill_choices": {
+        "choose": 2,
+        "from": [
+          "arcana",
+          "history",
+          "insight",
+          "investigation",
+          "medicine",
+          "religion"
+        ]
+      },
+      "starting_equipment": [
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "quarterstaff"
+              }
+            ],
+            [
+              {
+                "item": "dagger"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "component_pouch"
+              }
+            ],
+            [
+              {
+                "any": "arcane_focus"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "scholars_pack"
+              }
+            ],
+            [
+              {
+                "item": "explorers_pack"
+              }
+            ]
+          ]
+        },
+        {
+          "choose": 1,
+          "options": [
+            [
+              {
+                "item": "spellbook"
+              }
+            ]
+          ]
+        }
+      ],
+      "starting_gold": "4d4 * 10",
+      "spellcasting": {
+        "ability": "int",
+        "progression": "full",
+        "preparation": "spellbook",
+        "prepared_formula": "@int.mod + @wizard.level",
+        "ritual_casting": true,
+        "focus": "arcane focus",
+        "first_level": 1
+      },
+      "multiclass": {
+        "prerequisites": {
+          "int": 13
+        },
+        "proficiencies": []
+      },
+      "subclass": {
+        "label": "Arcane Tradition",
+        "level": 2,
+        "options": [
+          "evocation"
+        ]
+      },
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "spellcasting",
+            "arcane_recovery"
+          ],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "arcane_tradition",
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [],
+          "columns": {
+            "cantrips_known": 3
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 4
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "subclass_feature"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "spell_mastery"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "ability_score_improvement"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "signature_spells"
+          ],
+          "columns": {
+            "cantrips_known": 5
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "features": [
+        {
+          "id": "spellcasting",
+          "name": "Spellcasting",
+          "level": 1,
+          "summary": "Cast wizard spells using Intelligence (save DC 8 + prof + Int mod; attack bonus prof + Int mod) with an arcane focus. You know 3 cantrips and start with a spellbook of six 1st-level wizard spells, adding two per wizard level; copying a found spell costs 2 hours and 50 gp per spell level. After a long rest, prepare Int mod + wizard level spells (minimum 1) from your spellbook. You can cast ritual spells from your spellbook without preparing them."
+        },
+        {
+          "id": "arcane_recovery",
+          "name": "Arcane Recovery",
+          "level": 1,
+          "summary": "Once per day when you finish a short rest, recover expended spell slots with a combined level up to half your wizard level (rounded up); none can be 6th level or higher.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "arcane_tradition",
+          "name": "Arcane Tradition",
+          "level": 2,
+          "summary": "Choose an arcane tradition (School of Evocation in the SRD). It grants features at 2nd, 6th, 10th and 14th level."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 4,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 8,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 12,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 16,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "spell_mastery",
+          "name": "Spell Mastery",
+          "level": 18,
+          "summary": "Choose a 1st-level and a 2nd-level wizard spell in your spellbook. While prepared, you can cast each at its lowest level without a spell slot. 8 hours of study lets you swap either choice."
+        },
+        {
+          "id": "ability_score_improvement",
+          "name": "Ability Score Improvement",
+          "level": 19,
+          "summary": "Increase one ability score by 2, or two ability scores by 1 each. A score can't go above 20 this way."
+        },
+        {
+          "id": "signature_spells",
+          "name": "Signature Spells",
+          "level": 20,
+          "summary": "Choose two 3rd-level wizard spells in your spellbook; they are always prepared, don't count against your prepared spells, and you can cast each once at 3rd level without a slot, regaining the use on a short or long rest."
+        }
+      ]
+    }
+  ]
+}

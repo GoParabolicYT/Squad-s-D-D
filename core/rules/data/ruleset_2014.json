@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "2014",
+  "name": "2014 rules (SRD 5.1)",
+  "content_packs": ["srd51"],
+  "values": {
+    "species_label": "race",
+    "ability_increases": "race",
+    "exhaustion": "levels_2014",
+    "weapon_mastery": false,
+    "surprise": "lose_first_turn",
+    "grapple": "contested",
+    "hit_dice_recovery": "half",
+    "crit": "double_dice",
+    "encumbrance": "capacity",
+    "concentration_dc_cap": 0,
+    "inspiration": "inspiration",
+    "potion_action": "action",
+    "spells_per_turn": "bonus_action_rule",
+    "action_list": "2014",
+    "hide": "contested",
+    "multiclass_prerequisites": true,
+    "level_up_hp": "player_choice"
+  }
+}

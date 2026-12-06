@@ -1,0 +1,41 @@
+{
+  "type": "ability",
+  "entries": [
+    {
+      "id": "str",
+      "name": "Strength",
+      "abbr": "STR",
+      "summary": "Bodily power, athletic training and raw physical force."
+    },
+    {
+      "id": "dex",
+      "name": "Dexterity",
+      "abbr": "DEX",
+      "summary": "Agility, reflexes and balance."
+    },
+    {
+      "id": "con",
+      "name": "Constitution",
+      "abbr": "CON",
+      "summary": "Health, stamina and vital force."
+    },
+    {
+      "id": "int",
+      "name": "Intelligence",
+      "abbr": "INT",
+      "summary": "Mental acuity, accuracy of recall and the ability to reason."
+    },
+    {
+      "id": "wis",
+      "name": "Wisdom",
+      "abbr": "WIS",
+      "summary": "Awareness of the surroundings, perceptiveness and insight."
+    },
+    {
+      "id": "cha",
+      "name": "Charisma",
+      "abbr": "CHA",
+      "summary": "Force of personality, confidence and the ability to influence others."
+    }
+  ]
+}

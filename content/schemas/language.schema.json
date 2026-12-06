@@ -1,0 +1,17 @@
+{
+  "$id": "language.schema.json",
+  "title": "Language",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "kind": {"title": "language kind", "type": "string", "enum": ["standard", "exotic", "secret", "custom"]},
+    "speakers": {"title": "typical speakers", "type": "string"},
+    "script": {"title": "script", "type": "string"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "kind", "speakers", "script"],
+  "additionalProperties": false
+}

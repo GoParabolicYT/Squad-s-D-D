@@ -1,0 +1,411 @@
+{
+  "type": "subclass",
+  "entries": [
+    {
+      "id": "devotion",
+      "name": "Oath of Devotion",
+      "class": "paladin",
+      "summary": "A paladin sworn to the ideals of justice, virtue and order: honesty, courage, compassion, honor and duty.",
+      "spells": {
+        "3": [
+          "protection_from_evil_and_good",
+          "sanctuary"
+        ],
+        "5": [
+          "lesser_restoration",
+          "zone_of_truth"
+        ],
+        "9": [
+          "beacon_of_hope",
+          "dispel_magic"
+        ],
+        "13": [
+          "freedom_of_movement",
+          "guardian_of_faith"
+        ],
+        "17": [
+          "commune",
+          "flame_strike"
+        ]
+      },
+      "features": [
+        {
+          "id": "oath_spells",
+          "name": "Oath Spells",
+          "level": 3,
+          "summary": "You gain oath spells at paladin levels 3, 5, 9, 13 and 17. They are always prepared and don't count against your prepared spells."
+        },
+        {
+          "id": "channel_divinity",
+          "name": "Channel Divinity",
+          "level": 3,
+          "summary": "Use one Channel Divinity option; the save DC is your paladin spell save DC.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          },
+          "options": [
+            {
+              "id": "sacred_weapon",
+              "name": "Sacred Weapon",
+              "summary": "As an action, imbue a weapon you hold for 1 minute: add your Cha modifier (minimum +1) to its attack rolls; it sheds bright light in 20 feet and dim light 20 feet beyond and counts as magical. Ends early if you drop it or fall unconscious."
+            },
+            {
+              "id": "turn_the_unholy",
+              "name": "Turn the Unholy",
+              "summary": "As an action, each fiend or undead within 30 feet that can see or hear you must make a Wisdom save or be turned for 1 minute or until it takes damage."
+            }
+          ]
+        },
+        {
+          "id": "aura_of_devotion",
+          "name": "Aura of Devotion",
+          "level": 7,
+          "summary": "While you are conscious, you and friendly creatures within 10 feet of you can't be charmed (30 feet at 18th level)."
+        },
+        {
+          "id": "purity_of_spirit",
+          "name": "Purity of Spirit",
+          "level": 15,
+          "summary": "You are always under the effects of a protection from evil and good spell."
+        },
+        {
+          "id": "holy_nimbus",
+          "name": "Holy Nimbus",
+          "level": 20,
+          "summary": "As an action, emanate sunlight for 1 minute: bright light in 30 feet and dim light 30 feet beyond. Enemies starting their turn in the bright light take 10 radiant damage, and you have advantage on saves against spells cast by fiends or undead.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "class": "ranger",
+      "summary": "A ranger who stands as a bulwark against the monsters of the wild, with techniques for big foes and crowds alike.",
+      "features": [
+        {
+          "id": "hunters_prey",
+          "name": "Hunter's Prey",
+          "level": 3,
+          "summary": "Choose one of the following features.",
+          "options": [
+            {
+              "id": "colossus_slayer",
+              "name": "Colossus Slayer",
+              "summary": "Once per turn, when you hit a creature that is below its hit point maximum with a weapon attack, it takes an extra 1d8 damage."
+            },
+            {
+              "id": "giant_killer",
+              "name": "Giant Killer",
+              "summary": "When a Large or larger creature you can see within 5 feet of you hits or misses you with an attack, you can use your reaction to attack it immediately after its attack."
+            },
+            {
+              "id": "horde_breaker",
+              "name": "Horde Breaker",
+              "summary": "Once on each of your turns when you make a weapon attack, you can make another attack with the same weapon against a different creature within 5 feet of the original target and within range."
+            }
+          ]
+        },
+        {
+          "id": "defensive_tactics",
+          "name": "Defensive Tactics",
+          "level": 7,
+          "summary": "Choose one of the following features.",
+          "options": [
+            {
+              "id": "escape_the_horde",
+              "name": "Escape the Horde",
+              "summary": "Opportunity attacks against you are made with disadvantage."
+            },
+            {
+              "id": "multiattack_defense",
+              "name": "Multiattack Defense",
+              "summary": "When a creature hits you with an attack, you gain +4 AC against all its subsequent attacks for the rest of the turn."
+            },
+            {
+              "id": "steel_will",
+              "name": "Steel Will",
+              "summary": "You have advantage on saving throws against being frightened."
+            }
+          ]
+        },
+        {
+          "id": "multiattack",
+          "name": "Multiattack",
+          "level": 11,
+          "summary": "Choose one of the following features.",
+          "options": [
+            {
+              "id": "volley",
+              "name": "Volley",
+              "summary": "As an action, make a ranged attack against any number of creatures within 10 feet of a point you can see in range, with ammunition and a separate attack roll for each."
+            },
+            {
+              "id": "whirlwind_attack",
+              "name": "Whirlwind Attack",
+              "summary": "As an action, make a melee attack against any number of creatures within 5 feet of you, with a separate attack roll for each."
+            }
+          ]
+        },
+        {
+          "id": "superior_hunters_defense",
+          "name": "Superior Hunter's Defense",
+          "level": 15,
+          "summary": "Choose one of the following features.",
+          "options": [
+            {
+              "id": "evasion",
+              "name": "Evasion",
+              "summary": "When an effect lets you make a Dexterity save for half damage, you take no damage on a success and half on a failure."
+            },
+            {
+              "id": "stand_against_the_tide",
+              "name": "Stand Against the Tide",
+              "summary": "When a hostile creature misses you with a melee attack, you can use your reaction to force it to repeat the attack against another creature (not itself) of your choice."
+            },
+            {
+              "id": "uncanny_dodge",
+              "name": "Uncanny Dodge",
+              "summary": "When an attacker you can see hits you with an attack, you can use your reaction to halve the attack's damage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thief",
+      "name": "Thief",
+      "class": "rogue",
+      "summary": "A rogue who hones burglary, agility and quick hands, and eventually masters the use of magic items.",
+      "features": [
+        {
+          "id": "fast_hands",
+          "name": "Fast Hands",
+          "level": 3,
+          "summary": "Your Cunning Action bonus action can also make a Dexterity (Sleight of Hand) check, use thieves' tools to disarm a trap or open a lock, or take the Use an Object action."
+        },
+        {
+          "id": "second_story_work",
+          "name": "Second-Story Work",
+          "level": 3,
+          "summary": "Climbing no longer costs you extra movement, and your running jump distance increases by a number of feet equal to your Dexterity modifier."
+        },
+        {
+          "id": "supreme_sneak",
+          "name": "Supreme Sneak",
+          "level": 9,
+          "summary": "You have advantage on Dexterity (Stealth) checks if you move no more than half your speed on the same turn."
+        },
+        {
+          "id": "use_magic_device",
+          "name": "Use Magic Device",
+          "level": 13,
+          "summary": "You ignore all class, race and level requirements on the use of magic items."
+        },
+        {
+          "id": "thiefs_reflexes",
+          "name": "Thief's Reflexes",
+          "level": 17,
+          "summary": "You take two turns in the first round of combat: one at your initiative and one at your initiative minus 10. Not usable when surprised."
+        }
+      ]
+    },
+    {
+      "id": "draconic_bloodline",
+      "name": "Draconic Bloodline",
+      "class": "sorcerer",
+      "summary": "A sorcerer whose magic comes from draconic ancestry, granting scales, elemental power and eventually wings.",
+      "features": [
+        {
+          "id": "dragon_ancestor",
+          "name": "Dragon Ancestor",
+          "level": 1,
+          "summary": "Choose a dragon type; its damage type is used by later features. You can speak, read and write Draconic, and your proficiency bonus is doubled on Charisma checks to interact with dragons (if it applies).",
+          "options": [
+            {
+              "id": "black",
+              "name": "Black",
+              "summary": "Black dragon ancestry: acid damage."
+            },
+            {
+              "id": "blue",
+              "name": "Blue",
+              "summary": "Blue dragon ancestry: lightning damage."
+            },
+            {
+              "id": "brass",
+              "name": "Brass",
+              "summary": "Brass dragon ancestry: fire damage."
+            },
+            {
+              "id": "bronze",
+              "name": "Bronze",
+              "summary": "Bronze dragon ancestry: lightning damage."
+            },
+            {
+              "id": "copper",
+              "name": "Copper",
+              "summary": "Copper dragon ancestry: acid damage."
+            },
+            {
+              "id": "gold",
+              "name": "Gold",
+              "summary": "Gold dragon ancestry: fire damage."
+            },
+            {
+              "id": "green",
+              "name": "Green",
+              "summary": "Green dragon ancestry: poison damage."
+            },
+            {
+              "id": "red",
+              "name": "Red",
+              "summary": "Red dragon ancestry: fire damage."
+            },
+            {
+              "id": "silver",
+              "name": "Silver",
+              "summary": "Silver dragon ancestry: cold damage."
+            },
+            {
+              "id": "white",
+              "name": "White",
+              "summary": "White dragon ancestry: cold damage."
+            }
+          ]
+        },
+        {
+          "id": "draconic_resilience",
+          "name": "Draconic Resilience",
+          "level": 1,
+          "summary": "Your hit point maximum increases by 1 per sorcerer level. While you aren't wearing armor, your AC equals 13 + your Dexterity modifier.",
+          "effects": [
+            {
+              "target": "hp_max",
+              "op": "add",
+              "value": "@sorcerer.level"
+            },
+            {
+              "target": "ac",
+              "op": "set",
+              "value": "13 + @dex.mod",
+              "while": "!wearing_armor",
+              "stacking": "unarmored_ac",
+              "text": "Base AC 13 + Dex while not wearing armor (a shield still adds)."
+            }
+          ]
+        },
+        {
+          "id": "elemental_affinity",
+          "name": "Elemental Affinity",
+          "level": 6,
+          "summary": "When you cast a spell that deals your ancestry's damage type, add your Cha modifier to one damage roll of it; you can also spend 1 sorcery point to gain resistance to that type for 1 hour."
+        },
+        {
+          "id": "dragon_wings",
+          "name": "Dragon Wings",
+          "level": 14,
+          "summary": "As a bonus action, sprout dragon wings and gain a flying speed equal to your speed until you dismiss them as a bonus action. Not while wearing armor not made to accommodate them."
+        },
+        {
+          "id": "draconic_presence",
+          "name": "Draconic Presence",
+          "level": 18,
+          "summary": "As an action, spend 5 sorcery points to exude an aura of awe or fear to 60 feet for 1 minute (concentration). Hostile creatures starting their turn in it must succeed on a Wisdom save or be charmed (awe) or frightened (fear) until it ends; a creature that succeeds is immune for 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "fiend",
+      "name": "The Fiend",
+      "class": "warlock",
+      "summary": "A warlock who has made a pact with a fiend from the lower planes, gaining fiery magic and infernal resilience.",
+      "features": [
+        {
+          "id": "expanded_spell_list",
+          "name": "Expanded Spell List",
+          "level": 1,
+          "summary": "These spells are added to the warlock spell list for you. 1st: burning hands, command; 2nd: blindness/deafness, scorching ray; 3rd: fireball, stinking cloud; 4th: fire shield, wall of fire; 5th: flame strike, hallow."
+        },
+        {
+          "id": "dark_ones_blessing",
+          "name": "Dark One's Blessing",
+          "level": 1,
+          "summary": "When you reduce a hostile creature to 0 hit points, you gain temporary hit points equal to your Cha modifier + your warlock level (minimum 1)."
+        },
+        {
+          "id": "dark_ones_own_luck",
+          "name": "Dark One's Own Luck",
+          "level": 6,
+          "summary": "When you make an ability check or saving throw, you can add a d10 to the roll, after seeing the roll but before its effects apply.",
+          "uses": {
+            "count": 1,
+            "recharge": "short_rest"
+          }
+        },
+        {
+          "id": "fiendish_resilience",
+          "name": "Fiendish Resilience",
+          "level": 10,
+          "summary": "After a short or long rest, choose a damage type; you have resistance to it until you choose another. Damage from magical or silver weapons ignores this resistance."
+        },
+        {
+          "id": "hurl_through_hell",
+          "name": "Hurl Through Hell",
+          "level": 14,
+          "summary": "When you hit a creature with an attack, banish it through the lower planes until the end of your next turn; it then returns, and if it isn't a fiend it takes 10d10 psychic damage.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "evocation",
+      "name": "School of Evocation",
+      "class": "wizard",
+      "summary": "A wizard who studies magic that creates powerful elemental effects, and learns to shape blasts around allies.",
+      "features": [
+        {
+          "id": "evocation_savant",
+          "name": "Evocation Savant",
+          "level": 2,
+          "summary": "The gold and time you must spend to copy an evocation spell into your spellbook is halved."
+        },
+        {
+          "id": "sculpt_spells",
+          "name": "Sculpt Spells",
+          "level": 2,
+          "summary": "When you cast an evocation spell affecting creatures you can see, choose up to 1 + the spell's level of them: they automatically succeed on their saves against it and take no damage where they would take half on a success."
+        },
+        {
+          "id": "potent_cantrip",
+          "name": "Potent Cantrip",
+          "level": 6,
+          "summary": "When a creature succeeds on a saving throw against your cantrip, it still takes half the cantrip's damage (if any) but suffers no other effect."
+        },
+        {
+          "id": "empowered_evocation",
+          "name": "Empowered Evocation",
+          "level": 10,
+          "summary": "Add your Intelligence modifier to one damage roll of any wizard evocation spell you cast."
+        },
+        {
+          "id": "overchannel",
+          "name": "Overchannel",
+          "level": 14,
+          "summary": "When you cast a damaging wizard spell of 1st to 5th level, deal maximum damage. The first use per long rest is free; each further use before a long rest deals you 2d12 necrotic damage per spell level, +1d12 per level for each use after that, ignoring resistance and immunity.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        }
+      ]
+    }
+  ]
+}

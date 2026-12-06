@@ -1,0 +1,250 @@
+{
+  "type": "condition",
+  "entries": [
+    {
+      "id": "blinded",
+      "name": "Blinded",
+      "summary": "Can't see: fails sight-based checks, attacks with disadvantage, and is easier to hit.",
+      "rules": [
+        "A blinded creature can't see and automatically fails any ability check that requires sight.",
+        "Attack rolls against the creature have advantage, and the creature's attack rolls have disadvantage."
+      ],
+      "effects": [
+        {"target": "check", "op": "auto_fail", "while": "requires_sight", "text": "Automatically fails ability checks that require sight."},
+        {"target": "attacked", "op": "advantage"},
+        {"target": "attack", "op": "disadvantage"}
+      ]
+    },
+    {
+      "id": "charmed",
+      "name": "Charmed",
+      "summary": "Can't attack the charmer, who has advantage on social checks against it.",
+      "rules": [
+        "A charmed creature can't attack the charmer or target the charmer with harmful abilities or magical effects.",
+        "The charmer has advantage on any ability check to interact socially with the creature."
+      ],
+      "effects": [
+        {"target": "attack", "op": "deny", "while": "target_is_source", "text": "Can't attack the charmer or target it with harmful abilities or magic."},
+        {"target": "social_checks_against", "op": "advantage", "while": "actor_is_source", "text": "The charmer has advantage on social checks against this creature."}
+      ]
+    },
+    {
+      "id": "deafened",
+      "name": "Deafened",
+      "summary": "Can't hear: fails hearing-based checks.",
+      "rules": [
+        "A deafened creature can't hear and automatically fails any ability check that requires hearing."
+      ],
+      "effects": [
+        {"target": "check", "op": "auto_fail", "while": "requires_hearing", "text": "Automatically fails ability checks that require hearing."}
+      ]
+    },
+    {
+      "id": "exhaustion",
+      "name": "Exhaustion",
+      "summary": "Six cumulative levels of fatigue, from disadvantage on checks up to death. A long rest with food and drink removes one level.",
+      "rules": [
+        "Exhaustion is measured in six levels. An effect can give a creature one or more levels, as specified in the effect's description.",
+        "Level 1: disadvantage on ability checks. Level 2: speed halved. Level 3: disadvantage on attack rolls and saving throws. Level 4: hit point maximum halved. Level 5: speed reduced to 0. Level 6: death.",
+        "The effects are cumulative: a creature suffers the effect of its current level and every lower level.",
+        "Finishing a long rest reduces a creature's exhaustion level by 1, provided it has also had some food and drink."
+      ],
+      "effects": [],
+      "levels": [
+        {"level": 1, "text": "Disadvantage on ability checks", "effects": [{"target": "check", "op": "disadvantage"}]},
+        {"level": 2, "text": "Speed halved", "effects": [{"target": "speed", "op": "mul", "value": 0.5}]},
+        {"level": 3, "text": "Disadvantage on attack rolls and saving throws", "effects": [{"target": "attack", "op": "disadvantage"}, {"target": "save", "op": "disadvantage"}]},
+        {"level": 4, "text": "Hit point maximum halved", "effects": [{"target": "hp_max", "op": "mul", "value": 0.5}]},
+        {"level": 5, "text": "Speed reduced to 0", "effects": [{"target": "speed", "op": "set", "value": 0}]},
+        {"level": 6, "text": "Death", "effects": [{"target": "dies", "op": "grant"}]}
+      ],
+      "levels_2024": [
+        {"level": 1, "text": "-2 to d20 Tests, -5 ft. speed", "effects": [{"target": "d20", "op": "add", "value": -2}, {"target": "speed", "op": "add", "value": -5}]},
+        {"level": 2, "text": "-4 to d20 Tests, -10 ft. speed", "effects": [{"target": "d20", "op": "add", "value": -2}, {"target": "speed", "op": "add", "value": -5}]},
+        {"level": 3, "text": "-6 to d20 Tests, -15 ft. speed", "effects": [{"target": "d20", "op": "add", "value": -2}, {"target": "speed", "op": "add", "value": -5}]},
+        {"level": 4, "text": "-8 to d20 Tests, -20 ft. speed", "effects": [{"target": "d20", "op": "add", "value": -2}, {"target": "speed", "op": "add", "value": -5}]},
+        {"level": 5, "text": "-10 to d20 Tests, -25 ft. speed", "effects": [{"target": "d20", "op": "add", "value": -2}, {"target": "speed", "op": "add", "value": -5}]},
+        {"level": 6, "text": "Death", "effects": [{"target": "dies", "op": "grant"}]}
+      ]
+    },
+    {
+      "id": "frightened",
+      "name": "Frightened",
+      "summary": "Disadvantage on checks and attacks while the source of fear is in sight; can't willingly move closer to it.",
+      "rules": [
+        "A frightened creature has disadvantage on ability checks and attack rolls while the source of its fear is within line of sight.",
+        "The creature can't willingly move closer to the source of its fear."
+      ],
+      "effects": [
+        {"target": "check", "op": "disadvantage", "while": "source_in_sight"},
+        {"target": "attack", "op": "disadvantage", "while": "source_in_sight"},
+        {"target": "move", "op": "deny", "while": "toward_source", "text": "Can't willingly move closer to the source of its fear."}
+      ]
+    },
+    {
+      "id": "grappled",
+      "name": "Grappled",
+      "summary": "Speed 0. Ends if the grappler is incapacitated or the creature is moved out of reach.",
+      "rules": [
+        "A grappled creature's speed becomes 0, and it can't benefit from any bonus to its speed.",
+        "The condition ends if the grappler is incapacitated.",
+        "The condition also ends if an effect removes the grappled creature from the reach of the grappler or grappling effect, such as when a creature is hurled away by the thunderwave spell."
+      ],
+      "effects": [
+        {"target": "speed", "op": "set", "value": 0, "text": "Speed 0; bonuses to speed don't apply."}
+      ]
+    },
+    {
+      "id": "incapacitated",
+      "name": "Incapacitated",
+      "summary": "Can't take actions or reactions.",
+      "rules": [
+        "An incapacitated creature can't take actions or reactions."
+      ],
+      "effects": [
+        {"target": "actions", "op": "deny"},
+        {"target": "reactions", "op": "deny"}
+      ]
+    },
+    {
+      "id": "invisible",
+      "name": "Invisible",
+      "summary": "Can't be seen without magic or a special sense; attacks against it have disadvantage and its attacks have advantage.",
+      "rules": [
+        "An invisible creature is impossible to see without the aid of magic or a special sense. For the purpose of hiding, the creature is heavily obscured. The creature's location can be detected by any noise it makes or any tracks it leaves.",
+        "Attack rolls against the creature have disadvantage, and the creature's attack rolls have advantage."
+      ],
+      "effects": [
+        {"target": "attacked", "op": "disadvantage"},
+        {"target": "attack", "op": "advantage"}
+      ]
+    },
+    {
+      "id": "paralyzed",
+      "name": "Paralyzed",
+      "summary": "Incapacitated, can't move or speak; fails Str and Dex saves; hits from within 5 feet are critical.",
+      "rules": [
+        "A paralyzed creature is incapacitated and can't move or speak.",
+        "The creature automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage.",
+        "Any attack that hits the creature is a critical hit if the attacker is within 5 feet of the creature."
+      ],
+      "effects": [
+        {"target": "condition", "op": "includes", "value": "incapacitated"},
+        {"target": "move", "op": "deny"},
+        {"target": "speech", "op": "deny"},
+        {"target": "save.str", "op": "auto_fail"},
+        {"target": "save.dex", "op": "auto_fail"},
+        {"target": "attacked", "op": "advantage"},
+        {"target": "attacked", "op": "auto_crit", "while": "within_5ft", "text": "A hit from within 5 feet is a critical hit."}
+      ]
+    },
+    {
+      "id": "petrified",
+      "name": "Petrified",
+      "summary": "Turned to stone: incapacitated, unaware, resistant to all damage, fails Str and Dex saves.",
+      "rules": [
+        "A petrified creature is transformed, along with any nonmagical object it is wearing or carrying, into a solid inanimate substance (usually stone). Its weight increases by a factor of ten, and it ceases aging.",
+        "The creature is incapacitated, can't move or speak, and is unaware of its surroundings.",
+        "Attack rolls against the creature have advantage.",
+        "The creature automatically fails Strength and Dexterity saving throws.",
+        "The creature has resistance to all damage.",
+        "The creature is immune to poison and disease, although a poison or disease already in its system is suspended, not neutralized."
+      ],
+      "effects": [
+        {"target": "condition", "op": "includes", "value": "incapacitated"},
+        {"target": "move", "op": "deny"},
+        {"target": "speech", "op": "deny"},
+        {"target": "attacked", "op": "advantage"},
+        {"target": "save.str", "op": "auto_fail"},
+        {"target": "save.dex", "op": "auto_fail"},
+        {"target": "damage", "op": "resist", "value": "all"},
+        {"target": "condition", "op": "immune", "value": "poisoned", "text": "Immune to poison and disease; any already in its system is suspended."}
+      ]
+    },
+    {
+      "id": "poisoned",
+      "name": "Poisoned",
+      "summary": "Disadvantage on attack rolls and ability checks.",
+      "rules": [
+        "A poisoned creature has disadvantage on attack rolls and ability checks."
+      ],
+      "effects": [
+        {"target": "attack", "op": "disadvantage"},
+        {"target": "check", "op": "disadvantage"}
+      ]
+    },
+    {
+      "id": "prone",
+      "name": "Prone",
+      "summary": "Lying down: crawls, attacks with disadvantage; melee attackers within 5 feet have advantage, others disadvantage.",
+      "rules": [
+        "A prone creature's only movement option is to crawl, unless it stands up and thereby ends the condition.",
+        "The creature has disadvantage on attack rolls.",
+        "An attack roll against the creature has advantage if the attacker is within 5 feet of the creature. Otherwise, the attack roll has disadvantage."
+      ],
+      "effects": [
+        {"target": "attack", "op": "disadvantage"},
+        {"target": "attacked", "op": "advantage", "while": "within_5ft"},
+        {"target": "attacked", "op": "disadvantage", "while": "!within_5ft"},
+        {"target": "move", "op": "note", "text": "Can only crawl (each foot costs 1 extra foot); standing up costs half its speed."}
+      ]
+    },
+    {
+      "id": "restrained",
+      "name": "Restrained",
+      "summary": "Speed 0; attacks with disadvantage, is easier to hit, and has disadvantage on Dex saves.",
+      "rules": [
+        "A restrained creature's speed becomes 0, and it can't benefit from any bonus to its speed.",
+        "Attack rolls against the creature have advantage, and the creature's attack rolls have disadvantage.",
+        "The creature has disadvantage on Dexterity saving throws."
+      ],
+      "effects": [
+        {"target": "speed", "op": "set", "value": 0},
+        {"target": "attacked", "op": "advantage"},
+        {"target": "attack", "op": "disadvantage"},
+        {"target": "save.dex", "op": "disadvantage"}
+      ]
+    },
+    {
+      "id": "stunned",
+      "name": "Stunned",
+      "summary": "Incapacitated, can't move, speaks falteringly; fails Str and Dex saves; easier to hit.",
+      "rules": [
+        "A stunned creature is incapacitated, can't move, and can speak only falteringly.",
+        "The creature automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage."
+      ],
+      "effects": [
+        {"target": "condition", "op": "includes", "value": "incapacitated"},
+        {"target": "move", "op": "deny"},
+        {"target": "speech", "op": "note", "text": "Can speak only falteringly."},
+        {"target": "save.str", "op": "auto_fail"},
+        {"target": "save.dex", "op": "auto_fail"},
+        {"target": "attacked", "op": "advantage"}
+      ]
+    },
+    {
+      "id": "unconscious",
+      "name": "Unconscious",
+      "summary": "Incapacitated, unaware, drops what it holds and falls prone; fails Str and Dex saves; hits from within 5 feet are critical.",
+      "rules": [
+        "An unconscious creature is incapacitated, can't move or speak, and is unaware of its surroundings.",
+        "The creature drops whatever it's holding and falls prone.",
+        "The creature automatically fails Strength and Dexterity saving throws.",
+        "Attack rolls against the creature have advantage.",
+        "Any attack that hits the creature is a critical hit if the attacker is within 5 feet of the creature."
+      ],
+      "effects": [
+        {"target": "condition", "op": "includes", "value": "incapacitated"},
+        {"target": "condition", "op": "includes", "value": "prone"},
+        {"target": "move", "op": "deny"},
+        {"target": "speech", "op": "deny"},
+        {"target": "save.str", "op": "auto_fail"},
+        {"target": "save.dex", "op": "auto_fail"},
+        {"target": "attacked", "op": "advantage"},
+        {"target": "attacked", "op": "auto_crit", "while": "within_5ft", "text": "A hit from within 5 feet is a critical hit."}
+      ]
+    }
+  ]
+}

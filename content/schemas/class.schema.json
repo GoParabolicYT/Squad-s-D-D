@@ -1,0 +1,161 @@
+{
+  "$id": "class.schema.json",
+  "title": "Class",
+  "description": "A class with its full 1-20 table. `levels` has exactly 20 rows (index 0 is level 1). Feature summaries are short rules summaries; features above 5th level may only have a one-line summary.",
+  "type": "object",
+  "$defs": {
+    "pick": {
+      "title": "equipment pick",
+      "description": "Either a real item (`item`: an item id) or a generic choice (`any`: simple_weapon, simple_melee_weapon, martial_weapon, martial_melee_weapon, musical_instrument, artisans_tools, arcane_focus, druidic_focus, holy_symbol, gaming_set).",
+      "type": "object",
+      "properties": {
+        "item": {"title": "item", "type": "string", "x-ref": "item"},
+        "any": {"title": "any item of a kind", "type": "string", "enum": ["simple_weapon", "simple_melee_weapon", "simple_ranged_weapon", "martial_weapon", "martial_melee_weapon", "musical_instrument", "artisans_tools", "arcane_focus", "druidic_focus", "holy_symbol", "gaming_set"]},
+        "qty": {"title": "quantity", "type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "feature": {
+      "title": "feature",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "level": {"title": "feature level", "type": "integer", "minimum": 1, "maximum": 20},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "options": {
+          "title": "feature options",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "common.schema.json#/$defs/id"},
+              "name": {"$ref": "common.schema.json#/$defs/name"},
+              "summary": {"$ref": "common.schema.json#/$defs/summary"},
+              "effects": {"$ref": "common.schema.json#/$defs/effect_list"}
+            },
+            "required": ["id", "name", "summary"],
+            "additionalProperties": false
+          }
+        },
+        "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+        "uses": {
+          "title": "uses",
+          "type": "object",
+          "properties": {
+            "count": {"title": "use count", "description": "A number or a formula such as '@cha.mod' or 'max(1, @cha.mod)'.", "anyOf": [{"type": "integer", "minimum": 1}, {"$ref": "common.schema.json#/$defs/formula"}]},
+            "recharge": {"title": "recharge", "type": "string", "enum": ["short_rest", "long_rest", "dawn", "turn", "round"]}
+          },
+          "required": ["count", "recharge"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "name", "level", "summary"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "hit_die": {"title": "hit die", "type": "integer", "enum": [6, 8, 10, 12]},
+    "primary_abilities": {"title": "primary abilities", "type": "array", "items": {"$ref": "common.schema.json#/$defs/ability_id"}, "minItems": 1},
+    "saving_throws": {"title": "saving throws", "type": "array", "items": {"$ref": "common.schema.json#/$defs/ability_id"}, "minItems": 2, "maxItems": 2, "uniqueItems": true},
+    "armor_proficiencies": {"title": "armor proficiencies", "type": "array", "items": {"type": "string", "enum": ["light", "medium", "heavy", "shield"]}},
+    "armor_note": {"title": "armor note", "description": "Restrictions such as the druid's 'druids will not wear armor or use shields made of metal'.", "type": "string"},
+    "weapon_proficiencies": {"title": "weapon proficiencies", "description": "'simple', 'martial', or weapon item ids.", "type": "array", "items": {"type": "string"}},
+    "tool_proficiencies": {"title": "tool proficiencies", "description": "Tool item ids.", "type": "array", "items": {"type": "string"}},
+    "tool_choices": {"title": "tool choices", "description": "from: tool ids, or a category such as 'musical_instrument' / 'artisans_tools'.", "$ref": "common.schema.json#/$defs/choice"},
+    "skill_choices": {"title": "skill choices", "description": "from: skill ids, or [\"any\"].", "$ref": "common.schema.json#/$defs/choice"},
+    "starting_equipment": {
+      "title": "starting equipment",
+      "description": "Each row: choose `choose` of the `options`; each option is a list of picks taken together.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "choose": {"title": "number to choose", "type": "integer", "minimum": 1},
+          "options": {"title": "options", "type": "array", "minItems": 1, "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pick"}}}
+        },
+        "required": ["choose", "options"],
+        "additionalProperties": false
+      }
+    },
+    "starting_gold": {"title": "starting gold", "description": "Formula in gp, e.g. '5d4 * 10'.", "$ref": "common.schema.json#/$defs/formula"},
+    "spellcasting": {
+      "title": "spellcasting",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "ability": {"$ref": "common.schema.json#/$defs/ability_id", "title": "spellcasting ability"},
+            "progression": {"title": "caster progression", "description": "How class levels count toward the multiclass spellcaster table: full (1 each), half (1/2 rounded down), third (1/3 rounded down), pact (Pact Magic, kept separate).", "type": "string", "enum": ["full", "half", "third", "pact"]},
+            "preparation": {"title": "spell preparation", "type": "string", "enum": ["prepared", "known", "spellbook"]},
+            "prepared_formula": {"title": "prepared spells", "description": "e.g. '@wis.mod + @cleric.level' (minimum 1).", "$ref": "common.schema.json#/$defs/formula"},
+            "ritual_casting": {"title": "ritual casting", "type": "boolean"},
+            "focus": {"title": "spellcasting focus", "type": "string"},
+            "first_level": {"title": "first spellcasting level", "type": "integer", "minimum": 1, "maximum": 20}
+          },
+          "required": ["ability", "progression", "preparation", "first_level"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "multiclass": {
+      "title": "multiclassing",
+      "type": "object",
+      "properties": {
+        "prerequisites": {"title": "multiclass prerequisites", "description": "Every listed ability must be at least its value.", "$ref": "common.schema.json#/$defs/ability_map"},
+        "prerequisites_any": {"title": "multiclass prerequisites (any)", "description": "At least one listed ability must reach its value (fighter: Str 13 or Dex 13).", "$ref": "common.schema.json#/$defs/ability_map"},
+        "proficiencies": {"title": "multiclass proficiencies", "type": "array", "items": {"type": "string"}}
+      },
+      "required": ["proficiencies"],
+      "additionalProperties": false
+    },
+    "subclass": {
+      "title": "subclass",
+      "type": "object",
+      "properties": {
+        "label": {"title": "subclass label", "description": "'Martial Archetype', 'Divine Domain'...", "type": "string"},
+        "level": {"title": "subclass level", "type": "integer", "minimum": 1, "maximum": 20},
+        "options": {"title": "subclass ids", "type": "array", "items": {"type": "string", "x-ref": "subclass"}}
+      },
+      "required": ["label", "level"],
+      "additionalProperties": false
+    },
+    "levels": {
+      "title": "levels",
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {"title": "level", "type": "integer", "minimum": 1, "maximum": 20},
+          "proficiency_bonus": {"title": "proficiency bonus", "type": "integer", "minimum": 2, "maximum": 6},
+          "features": {"title": "level features", "description": "Feature ids gained at this level (subclass features appear as 'subclass_feature').", "type": "array", "items": {"type": "string"}},
+          "columns": {"title": "class columns", "description": "Class-specific table columns: cantrips_known, spells_known, rages, rage_damage, martial_arts, ki_points, unarmored_movement, sneak_attack, sorcery_points, invocations_known, slot_level...", "type": "object", "additionalProperties": {"anyOf": [{"type": "integer"}, {"type": "string"}]}},
+          "spell_slots": {"title": "spell slots", "description": "Slots of levels 1-9 (9 numbers).", "type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 9, "maxItems": 9},
+          "pact_slots": {
+            "title": "pact slots",
+            "type": "object",
+            "properties": {
+              "slots": {"title": "pact slot count", "type": "integer", "minimum": 0},
+              "slot_level": {"title": "pact slot level", "type": "integer", "minimum": 1, "maximum": 5}
+            },
+            "required": ["slots", "slot_level"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["level", "proficiency_bonus", "features"],
+        "additionalProperties": false
+      }
+    },
+    "features": {"title": "features", "type": "array", "items": {"$ref": "#/$defs/feature"}},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "summary", "hit_die", "primary_abilities", "saving_throws", "armor_proficiencies", "weapon_proficiencies", "skill_choices", "starting_equipment", "spellcasting", "multiclass", "subclass", "levels", "features"],
+  "additionalProperties": false
+}

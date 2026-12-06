@@ -1,0 +1,834 @@
+{
+  "type": "item",
+  "entries": [
+    {
+      "id": "club",
+      "name": "Club",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 1,
+        "unit": "sp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d4",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "light"
+      ],
+      "summary": "Simple melee weapon: 1d4 bludgeoning, light."
+    },
+    {
+      "id": "dagger",
+      "name": "Dagger",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 2,
+        "unit": "gp"
+      },
+      "weight": 1,
+      "damage": {
+        "formula": "1d4",
+        "type": "piercing"
+      },
+      "properties": [
+        "finesse",
+        "light",
+        "thrown"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Simple melee weapon: 1d4 piercing, finesse, light, thrown (range 20/60)."
+    },
+    {
+      "id": "greatclub",
+      "name": "Greatclub",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 2,
+        "unit": "sp"
+      },
+      "weight": 10,
+      "damage": {
+        "formula": "1d8",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "two_handed"
+      ],
+      "summary": "Simple melee weapon: 1d8 bludgeoning, two-handed."
+    },
+    {
+      "id": "handaxe",
+      "name": "Handaxe",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d6",
+        "type": "slashing"
+      },
+      "properties": [
+        "light",
+        "thrown"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Simple melee weapon: 1d6 slashing, light, thrown (range 20/60)."
+    },
+    {
+      "id": "javelin",
+      "name": "Javelin",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "sp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "thrown"
+      ],
+      "range": {
+        "normal": 30,
+        "long": 120
+      },
+      "summary": "Simple melee weapon: 1d6 piercing, thrown (range 30/120)."
+    },
+    {
+      "id": "light_hammer",
+      "name": "Light Hammer",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 2,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d4",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "light",
+        "thrown"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Simple melee weapon: 1d4 bludgeoning, light, thrown (range 20/60)."
+    },
+    {
+      "id": "mace",
+      "name": "Mace",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 4,
+      "damage": {
+        "formula": "1d6",
+        "type": "bludgeoning"
+      },
+      "properties": [],
+      "summary": "Simple melee weapon: 1d6 bludgeoning."
+    },
+    {
+      "id": "quarterstaff",
+      "name": "Quarterstaff",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 2,
+        "unit": "sp"
+      },
+      "weight": 4,
+      "damage": {
+        "formula": "1d6",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "versatile"
+      ],
+      "versatile": "1d8",
+      "summary": "Simple melee weapon: 1d6 bludgeoning, versatile (1d8)."
+    },
+    {
+      "id": "sickle",
+      "name": "Sickle",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 1,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d4",
+        "type": "slashing"
+      },
+      "properties": [
+        "light"
+      ],
+      "summary": "Simple melee weapon: 1d4 slashing, light."
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {
+        "amount": 1,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "thrown",
+        "versatile"
+      ],
+      "versatile": "1d8",
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Simple melee weapon: 1d6 piercing, thrown (range 20/60), versatile (1d8)."
+    },
+    {
+      "id": "light_crossbow",
+      "name": "Light Crossbow",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 25,
+        "unit": "gp"
+      },
+      "weight": 5,
+      "damage": {
+        "formula": "1d8",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "loading",
+        "two_handed"
+      ],
+      "range": {
+        "normal": 80,
+        "long": 320
+      },
+      "summary": "Simple ranged weapon: 1d8 piercing, ammunition (range 80/320), loading, two-handed."
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 5,
+        "unit": "cp"
+      },
+      "weight": 0.25,
+      "damage": {
+        "formula": "1d4",
+        "type": "piercing"
+      },
+      "properties": [
+        "finesse",
+        "thrown"
+      ],
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Simple ranged weapon: 1d4 piercing, finesse, thrown (range 20/60)."
+    },
+    {
+      "id": "shortbow",
+      "name": "Shortbow",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 25,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "two_handed"
+      ],
+      "range": {
+        "normal": 80,
+        "long": 320
+      },
+      "summary": "Simple ranged weapon: 1d6 piercing, ammunition (range 80/320), two-handed."
+    },
+    {
+      "id": "sling",
+      "name": "Sling",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 1,
+        "unit": "sp"
+      },
+      "weight": 0,
+      "damage": {
+        "formula": "1d4",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "ammunition"
+      ],
+      "range": {
+        "normal": 30,
+        "long": 120
+      },
+      "summary": "Simple ranged weapon: 1d4 bludgeoning, ammunition (range 30/120)."
+    },
+    {
+      "id": "battleaxe",
+      "name": "Battleaxe",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 4,
+      "damage": {
+        "formula": "1d8",
+        "type": "slashing"
+      },
+      "properties": [
+        "versatile"
+      ],
+      "versatile": "1d10",
+      "summary": "Martial melee weapon: 1d8 slashing, versatile (1d10)."
+    },
+    {
+      "id": "flail",
+      "name": "Flail",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d8",
+        "type": "bludgeoning"
+      },
+      "properties": [],
+      "summary": "Martial melee weapon: 1d8 bludgeoning."
+    },
+    {
+      "id": "glaive",
+      "name": "Glaive",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 20,
+        "unit": "gp"
+      },
+      "weight": 6,
+      "damage": {
+        "formula": "1d10",
+        "type": "slashing"
+      },
+      "properties": [
+        "heavy",
+        "reach",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 1d10 slashing, heavy, reach, two-handed."
+    },
+    {
+      "id": "greataxe",
+      "name": "Greataxe",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 30,
+        "unit": "gp"
+      },
+      "weight": 7,
+      "damage": {
+        "formula": "1d12",
+        "type": "slashing"
+      },
+      "properties": [
+        "heavy",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 1d12 slashing, heavy, two-handed."
+    },
+    {
+      "id": "greatsword",
+      "name": "Greatsword",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "weight": 6,
+      "damage": {
+        "formula": "2d6",
+        "type": "slashing"
+      },
+      "properties": [
+        "heavy",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 2d6 slashing, heavy, two-handed."
+    },
+    {
+      "id": "halberd",
+      "name": "Halberd",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 20,
+        "unit": "gp"
+      },
+      "weight": 6,
+      "damage": {
+        "formula": "1d10",
+        "type": "slashing"
+      },
+      "properties": [
+        "heavy",
+        "reach",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 1d10 slashing, heavy, reach, two-handed."
+    },
+    {
+      "id": "lance",
+      "name": "Lance",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 6,
+      "damage": {
+        "formula": "1d12",
+        "type": "piercing"
+      },
+      "properties": [
+        "reach",
+        "special"
+      ],
+      "special": "You have disadvantage when you use a lance to attack a target within 5 feet of you. A lance requires two hands to wield when you aren't mounted.",
+      "summary": "Martial melee weapon: 1d12 piercing, reach, special."
+    },
+    {
+      "id": "longsword",
+      "name": "Longsword",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 15,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": {
+        "formula": "1d8",
+        "type": "slashing"
+      },
+      "properties": [
+        "versatile"
+      ],
+      "versatile": "1d10",
+      "summary": "Martial melee weapon: 1d8 slashing, versatile (1d10)."
+    },
+    {
+      "id": "maul",
+      "name": "Maul",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 10,
+      "damage": {
+        "formula": "2d6",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "heavy",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 2d6 bludgeoning, heavy, two-handed."
+    },
+    {
+      "id": "morningstar",
+      "name": "Morningstar",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 15,
+        "unit": "gp"
+      },
+      "weight": 4,
+      "damage": {
+        "formula": "1d8",
+        "type": "piercing"
+      },
+      "properties": [],
+      "summary": "Martial melee weapon: 1d8 piercing."
+    },
+    {
+      "id": "pike",
+      "name": "Pike",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 18,
+      "damage": {
+        "formula": "1d10",
+        "type": "piercing"
+      },
+      "properties": [
+        "heavy",
+        "reach",
+        "two_handed"
+      ],
+      "summary": "Martial melee weapon: 1d10 piercing, heavy, reach, two-handed."
+    },
+    {
+      "id": "rapier",
+      "name": "Rapier",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 25,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d8",
+        "type": "piercing"
+      },
+      "properties": [
+        "finesse"
+      ],
+      "summary": "Martial melee weapon: 1d8 piercing, finesse."
+    },
+    {
+      "id": "scimitar",
+      "name": "Scimitar",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 25,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": {
+        "formula": "1d6",
+        "type": "slashing"
+      },
+      "properties": [
+        "finesse",
+        "light"
+      ],
+      "summary": "Martial melee weapon: 1d6 slashing, finesse, light."
+    },
+    {
+      "id": "shortsword",
+      "name": "Shortsword",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "finesse",
+        "light"
+      ],
+      "summary": "Martial melee weapon: 1d6 piercing, finesse, light."
+    },
+    {
+      "id": "trident",
+      "name": "Trident",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 4,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "thrown",
+        "versatile"
+      ],
+      "versatile": "1d8",
+      "range": {
+        "normal": 20,
+        "long": 60
+      },
+      "summary": "Martial melee weapon: 1d6 piercing, thrown (range 20/60), versatile (1d8)."
+    },
+    {
+      "id": "war_pick",
+      "name": "War Pick",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d8",
+        "type": "piercing"
+      },
+      "properties": [],
+      "summary": "Martial melee weapon: 1d8 piercing."
+    },
+    {
+      "id": "warhammer",
+      "name": "Warhammer",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 15,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d8",
+        "type": "bludgeoning"
+      },
+      "properties": [
+        "versatile"
+      ],
+      "versatile": "1d10",
+      "summary": "Martial melee weapon: 1d8 bludgeoning, versatile (1d10)."
+    },
+    {
+      "id": "whip",
+      "name": "Whip",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "melee",
+      "cost": {
+        "amount": 2,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": {
+        "formula": "1d4",
+        "type": "slashing"
+      },
+      "properties": [
+        "finesse",
+        "reach"
+      ],
+      "summary": "Martial melee weapon: 1d4 slashing, finesse, reach."
+    },
+    {
+      "id": "blowgun",
+      "name": "Blowgun",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 1,
+      "damage": {
+        "formula": "1",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "loading"
+      ],
+      "range": {
+        "normal": 25,
+        "long": 100
+      },
+      "summary": "Martial ranged weapon: 1 piercing, ammunition (range 25/100), loading."
+    },
+    {
+      "id": "hand_crossbow",
+      "name": "Hand Crossbow",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 75,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": {
+        "formula": "1d6",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "light",
+        "loading"
+      ],
+      "range": {
+        "normal": 30,
+        "long": 120
+      },
+      "summary": "Martial ranged weapon: 1d6 piercing, ammunition (range 30/120), light, loading."
+    },
+    {
+      "id": "heavy_crossbow",
+      "name": "Heavy Crossbow",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "weight": 18,
+      "damage": {
+        "formula": "1d10",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "heavy",
+        "loading",
+        "two_handed"
+      ],
+      "range": {
+        "normal": 100,
+        "long": 400
+      },
+      "summary": "Martial ranged weapon: 1d10 piercing, ammunition (range 100/400), heavy, loading, two-handed."
+    },
+    {
+      "id": "longbow",
+      "name": "Longbow",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "weight": 2,
+      "damage": {
+        "formula": "1d8",
+        "type": "piercing"
+      },
+      "properties": [
+        "ammunition",
+        "heavy",
+        "two_handed"
+      ],
+      "range": {
+        "normal": 150,
+        "long": 600
+      },
+      "summary": "Martial ranged weapon: 1d8 piercing, ammunition (range 150/600), heavy, two-handed."
+    },
+    {
+      "id": "net",
+      "name": "Net",
+      "kind": "weapon",
+      "category": "martial",
+      "range_type": "ranged",
+      "cost": {
+        "amount": 1,
+        "unit": "gp"
+      },
+      "weight": 3,
+      "damage": null,
+      "properties": [
+        "special",
+        "thrown"
+      ],
+      "range": {
+        "normal": 5,
+        "long": 15
+      },
+      "special": "A Large or smaller creature hit by a net is restrained until it is freed. A net has no effect on creatures that are formless, or creatures that are Huge or larger. A creature can use its action to make a DC 10 Strength check, freeing itself or another creature within its reach on a success. Dealing 5 slashing damage to the net (AC 10) also frees the creature without harming it, ending the effect and destroying the net. When you use an action, bonus action, or reaction to attack with a net, you can make only one attack regardless of the number of attacks you can normally make.",
+      "summary": "Martial ranged weapon: no damage, special, thrown (range 5/15)."
+    }
+  ]
+}

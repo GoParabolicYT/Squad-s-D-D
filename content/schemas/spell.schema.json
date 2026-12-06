@@ -1,0 +1,120 @@
+{
+  "$id": "spell.schema.json",
+  "title": "Spell",
+  "description": "One spell. damage and healing are given at the spell's own level (cantrips: at character levels 1-4); scaling says how they grow. Formulas may use @mod (the caster's spellcasting modifier), @level (character level), @slot (slot level) and @prof.",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "level": {"title": "level", "description": "0 for a cantrip.", "type": "integer", "minimum": 0, "maximum": 9},
+    "school": {"title": "school", "type": "string", "enum": ["abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation"]},
+    "casting_time": {
+      "title": "casting time",
+      "type": "object",
+      "properties": {
+        "amount": {"title": "casting time amount", "type": "integer", "minimum": 1},
+        "unit": {"title": "casting time unit", "type": "string", "enum": ["action", "bonus_action", "reaction", "minute", "hour"]}
+      },
+      "required": ["amount", "unit"],
+      "additionalProperties": false
+    },
+    "reaction_trigger": {"title": "reaction trigger", "description": "For reaction spells: 'which you take when you are hit by an attack...'.", "type": "string"},
+    "range": {
+      "title": "range",
+      "type": "object",
+      "properties": {
+        "kind": {"title": "range kind", "type": "string", "enum": ["self", "touch", "ranged", "sight", "unlimited", "special"]},
+        "feet": {"title": "range in feet", "description": "For kind 'ranged'. One mile is 5280.", "type": "integer", "minimum": 0}
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "area": {
+      "title": "area",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "shape": {"title": "area shape", "type": "string", "enum": ["cone", "cube", "cylinder", "line", "sphere", "square", "wall"]},
+            "size": {"title": "area size", "description": "Feet: cone length, cube side, sphere/cylinder radius, line length, square side, wall length.", "type": "integer", "minimum": 1},
+            "width": {"title": "area width", "type": "integer", "minimum": 1},
+            "height": {"title": "area height", "type": "integer", "minimum": 1}
+          },
+          "required": ["shape", "size"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "components": {
+      "title": "components",
+      "type": "object",
+      "properties": {
+        "v": {"title": "verbal component", "type": "boolean"},
+        "s": {"title": "somatic component", "type": "boolean"},
+        "m": {"title": "material component", "type": "boolean"},
+        "material": {"title": "material text", "type": "string"},
+        "cost_gp": {"title": "material cost", "description": "Gold value of a costly material (0 when none).", "type": "number", "minimum": 0},
+        "consumed": {"title": "material consumed", "type": "boolean"}
+      },
+      "required": ["v", "s", "m"],
+      "additionalProperties": false
+    },
+    "duration": {
+      "title": "duration",
+      "type": "object",
+      "properties": {
+        "kind": {"title": "duration kind", "type": "string", "enum": ["instantaneous", "timed", "until_dispelled", "special"]},
+        "amount": {"title": "duration amount", "type": "integer", "minimum": 1},
+        "unit": {"title": "duration unit", "type": "string", "enum": ["round", "minute", "hour", "day"]},
+        "until_triggered": {"title": "or until triggered", "type": "boolean"}
+      },
+      "required": ["kind"],
+      "additionalProperties": false
+    },
+    "concentration": {"title": "concentration", "type": "boolean"},
+    "ritual": {"title": "ritual", "type": "boolean"},
+    "classes": {"title": "classes", "type": "array", "items": {"$ref": "common.schema.json#/$defs/class_id"}, "minItems": 1, "uniqueItems": true},
+    "attack": {"title": "spell attack", "anyOf": [{"type": "null"}, {"type": "string", "enum": ["melee_spell", "ranged_spell"]}]},
+    "save": {
+      "title": "saving throw",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "ability": {"$ref": "common.schema.json#/$defs/ability_id", "title": "saving throw ability"},
+            "on_success": {"title": "on a successful save", "type": "string", "enum": ["half", "none", "negates", "special"]}
+          },
+          "required": ["ability", "on_success"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "damage": {"$ref": "common.schema.json#/$defs/damage_list"},
+    "healing": {"title": "healing", "anyOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/formula", "title": "healing formula"}]},
+    "scaling": {
+      "title": "scaling",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"title": "scaling kind", "description": "cantrip: add `formula` at character levels 5, 11 and 17. slot: add `formula` per slot level above the spell's level. other: only text.", "type": "string", "enum": ["cantrip", "slot", "other"]},
+            "formula": {"$ref": "common.schema.json#/$defs/formula", "title": "scaling formula"},
+            "applies_to": {"title": "scaling applies to", "type": "string", "enum": ["damage", "healing", "other"]},
+            "text": {"title": "scaling text", "type": "string"}
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "higher_levels": {"title": "at higher levels", "type": "string"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "level", "school", "casting_time", "range", "components", "duration", "concentration", "ritual", "classes", "summary"],
+  "additionalProperties": false
+}

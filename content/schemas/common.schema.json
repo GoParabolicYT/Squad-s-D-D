@@ -1,0 +1,175 @@
+{
+  "$id": "common.schema.json",
+  "title": "Shared building blocks",
+  "description": "Pieces every content type reuses. Lantern's validator supports this subset of JSON Schema: type, properties, required, additionalProperties, propertyNames, items, minItems, maxItems, uniqueItems, enum, const, minimum, maximum, minLength, pattern, anyOf, $ref (local and to other files in this folder), title, description, plus two extensions: format 'formula' (checked by the formula engine) and x-ref '<type>' (the value must be the id of an entry of that type in some loaded pack).",
+  "$defs": {
+    "id": {
+      "title": "id",
+      "description": "Lowercase letters, digits and underscores, starting with a letter or digit. Unique within its type.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    },
+    "name": {"title": "name", "type": "string", "minLength": 1},
+    "summary": {"title": "summary", "description": "A concise plain-English summary for cards and tooltips.", "type": "string", "minLength": 1},
+    "tags": {"title": "tags", "type": "array", "items": {"type": "string"}},
+    "notes": {"title": "notes", "type": "string"},
+    "formula": {
+      "title": "formula",
+      "description": "Dice and arithmetic: '2d6 + 3', '1d8 + @str.mod + @prof', 'max(1, @con.mod)', 'floor(@level / 2)'. References start with @.",
+      "type": "string",
+      "minLength": 1,
+      "format": "formula"
+    },
+    "ability_id": {"title": "ability", "type": "string", "enum": ["str", "dex", "con", "int", "wis", "cha"]},
+    "skill_id": {
+      "title": "skill",
+      "type": "string",
+      "enum": ["acrobatics", "animal_handling", "arcana", "athletics", "deception", "history", "insight", "intimidation", "investigation", "medicine", "nature", "perception", "performance", "persuasion", "religion", "sleight_of_hand", "stealth", "survival"]
+    },
+    "damage_type_id": {
+      "title": "damage type",
+      "type": "string",
+      "enum": ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]
+    },
+    "condition_id": {
+      "title": "condition",
+      "type": "string",
+      "enum": ["blinded", "charmed", "deafened", "exhaustion", "frightened", "grappled", "incapacitated", "invisible", "paralyzed", "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious"]
+    },
+    "class_id": {
+      "title": "class",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$",
+      "x-ref": "class"
+    },
+    "size": {"title": "size", "type": "string", "enum": ["tiny", "small", "medium", "large", "huge", "gargantuan"]},
+    "cost": {
+      "title": "cost",
+      "type": "object",
+      "properties": {
+        "amount": {"title": "cost amount", "type": "number", "minimum": 0},
+        "unit": {"title": "cost unit", "type": "string", "enum": ["cp", "sp", "ep", "gp", "pp"]}
+      },
+      "required": ["amount", "unit"],
+      "additionalProperties": false
+    },
+    "weight": {"title": "weight", "description": "Pounds. 0 when the book shows a dash.", "type": "number", "minimum": 0},
+    "damage": {
+      "title": "damage",
+      "type": "object",
+      "properties": {
+        "formula": {"$ref": "#/$defs/formula", "title": "damage formula"},
+        "type": {"$ref": "#/$defs/damage_type_id", "title": "damage type"},
+        "average": {"title": "average damage", "description": "The number printed before the dice in a stat block: '5 (1d6 + 2)'.", "type": "integer", "minimum": 0},
+        "instances": {"title": "number of instances", "description": "Darts, rays or beams that each deal this damage.", "type": "integer", "minimum": 1},
+        "note": {"title": "damage note", "type": "string"}
+      },
+      "required": ["formula", "type"],
+      "additionalProperties": false
+    },
+    "damage_list": {"title": "damage", "type": "array", "items": {"$ref": "#/$defs/damage"}},
+    "speed": {
+      "title": "speed",
+      "type": "object",
+      "properties": {
+        "walk": {"title": "walking speed", "type": "integer", "minimum": 0},
+        "fly": {"title": "flying speed", "type": "integer", "minimum": 0},
+        "swim": {"title": "swimming speed", "type": "integer", "minimum": 0},
+        "climb": {"title": "climbing speed", "type": "integer", "minimum": 0},
+        "burrow": {"title": "burrowing speed", "type": "integer", "minimum": 0},
+        "hover": {"title": "hover", "type": "boolean"}
+      },
+      "required": ["walk"],
+      "additionalProperties": false
+    },
+    "ability_scores": {
+      "title": "ability scores",
+      "type": "object",
+      "properties": {
+        "str": {"title": "Strength", "type": "integer", "minimum": 1, "maximum": 30},
+        "dex": {"title": "Dexterity", "type": "integer", "minimum": 1, "maximum": 30},
+        "con": {"title": "Constitution", "type": "integer", "minimum": 1, "maximum": 30},
+        "int": {"title": "Intelligence", "type": "integer", "minimum": 1, "maximum": 30},
+        "wis": {"title": "Wisdom", "type": "integer", "minimum": 1, "maximum": 30},
+        "cha": {"title": "Charisma", "type": "integer", "minimum": 1, "maximum": 30}
+      },
+      "required": ["str", "dex", "con", "int", "wis", "cha"],
+      "additionalProperties": false
+    },
+    "ability_map": {
+      "title": "ability bonuses",
+      "description": "Ability id to a whole number, e.g. {\"con\": 2}.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/ability_id"},
+      "additionalProperties": {"type": "integer"}
+    },
+    "skill_map": {
+      "title": "skill bonuses",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/skill_id"},
+      "additionalProperties": {"type": "integer"}
+    },
+    "choice": {
+      "title": "choice",
+      "description": "Pick `choose` of the ids in `from`. from: [\"any\"] means any id of that kind.",
+      "type": "object",
+      "properties": {
+        "choose": {"title": "number to choose", "type": "integer", "minimum": 1},
+        "from": {"title": "options", "type": "array", "items": {"type": "string"}, "minItems": 1}
+      },
+      "required": ["choose", "from"],
+      "additionalProperties": false
+    },
+    "named_text": {
+      "title": "trait",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/name"},
+        "text": {"title": "text", "type": "string", "minLength": 1},
+        "summary": {"$ref": "#/$defs/summary"},
+        "effects": {"$ref": "#/$defs/effect_list"},
+        "options": {"title": "options", "type": "array", "items": {"type": "object"}}
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "effect": {
+      "title": "effect",
+      "description": "One mechanical change (Phase 4.5). target: the stat it touches ('ac', 'speed', 'attack', 'attack.ranged', 'attacked', 'check', 'check.dex', 'save', 'save.str', 'skill.stealth', 'damage', 'damage.melee', 'hp_max', 'initiative', 'actions', 'reactions', 'move', 'speech', 'condition'). op: how. value: a number, a formula string, or an id. while: a flag that must hold ('wearing_armor', '!wearing_armor', 'within_5ft', 'source_in_sight'...). stacking: 'stack' (default for add), or a key: only the best effect with the same key counts.",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "target": {"title": "effect target", "type": "string", "minLength": 1},
+        "op": {
+          "title": "effect operation",
+          "type": "string",
+          "enum": ["add", "set", "min", "max", "mul", "advantage", "disadvantage", "auto_fail", "auto_succeed", "deny", "resist", "immune", "vulnerable", "auto_crit", "grant", "includes", "note"]
+        },
+        "value": {"title": "effect value"},
+        "while": {
+          "title": "effect condition",
+          "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]
+        },
+        "source": {"title": "effect source", "type": "string"},
+        "layer": {"title": "effect layer", "type": "string", "enum": ["base", "species", "class", "feats", "items", "conditions", "temporary", "override"]},
+        "duration": {
+          "title": "effect duration",
+          "type": "object",
+          "properties": {
+            "unit": {"title": "duration unit", "type": "string", "enum": ["round", "minute", "hour", "day", "until_short_rest", "until_long_rest", "until_dispelled", "permanent"]},
+            "amount": {"title": "duration amount", "type": "integer", "minimum": 0},
+            "ends_on_save": {"$ref": "#/$defs/ability_id"}
+          },
+          "required": ["unit"],
+          "additionalProperties": false
+        },
+        "stacking": {"title": "stacking", "type": "string"},
+        "text": {"title": "reminder text", "type": "string"}
+      },
+      "required": ["target", "op"],
+      "additionalProperties": false
+    },
+    "effect_list": {"title": "effects", "type": "array", "items": {"$ref": "#/$defs/effect"}}
+  }
+}

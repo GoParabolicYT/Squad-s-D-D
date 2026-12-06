@@ -1,0 +1,191 @@
+{
+  "$id": "character.schema.json",
+  "title": "Character",
+  "description": "A player character as saved data (Phase 4 defines it; Phase 5 sheets build on it). Only choices and state are stored: every derived number (modifiers, AC, saves, attacks, spell DC, HP max) is computed by core/rules/character_rules.gd from this plus the content packs, so it can always explain itself. Ids refer to content entries (race, class, item...).",
+  "type": "object",
+  "$defs": {
+    "string_list": {"type": "array", "items": {"type": "string"}}
+  },
+  "properties": {
+    "schema_version": {"title": "schema version", "type": "integer", "minimum": 1},
+    "id": {"title": "id", "type": "string"},
+    "name": {"$ref": "common.schema.json#/$defs/name", "title": "character name"},
+    "player": {"title": "player", "type": "string"},
+    "ruleset": {"title": "ruleset", "type": "string", "enum": ["2014", "2024", "custom"]},
+    "species": {"title": "race or species", "type": "string", "x-ref": "race"},
+    "subspecies": {"title": "subrace", "type": "string", "x-ref": "subrace"},
+    "species_choices": {
+      "title": "race choices",
+      "description": "Choices the race asks for: abilities (half-elf +1s), skills, languages, tool, draconic_ancestry...",
+      "type": "object"
+    },
+    "background": {"title": "background", "type": "string", "x-ref": "background"},
+    "abilities": {"$ref": "common.schema.json#/$defs/ability_scores", "title": "base ability scores", "description": "Scores before race bonuses and ability score increases (rolled, point-buy or standard array)."},
+    "ability_increases": {"$ref": "common.schema.json#/$defs/ability_map", "title": "ability score increases", "description": "Totals from Ability Score Improvements and feats."},
+    "classes": {
+      "title": "classes",
+      "description": "The first entry is the class taken at 1st level (it decides saving throws and full starting proficiencies).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"title": "class", "type": "string", "x-ref": "class"},
+          "level": {"title": "class level", "type": "integer", "minimum": 1, "maximum": 20},
+          "subclass": {"title": "subclass", "type": "string", "x-ref": "subclass"},
+          "hp_rolls": {"title": "hit point rolls", "description": "Hit die results for each level after the first in this class; missing ones use the fixed average.", "type": "array", "items": {"type": "integer", "minimum": 1}}
+        },
+        "required": ["id", "level"],
+        "additionalProperties": false
+      }
+    },
+    "choices": {
+      "title": "class choices",
+      "description": "Feature choices by feature id: {\"fighting_style\": [\"defense\"], \"favored_enemy\": [\"undead\"]}.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/string_list"}
+    },
+    "proficiencies": {
+      "title": "proficiencies",
+      "description": "Chosen or extra proficiencies on top of the ones the class, race and background give.",
+      "type": "object",
+      "properties": {
+        "saves": {"title": "saving throw proficiencies", "type": "array", "items": {"$ref": "common.schema.json#/$defs/ability_id"}},
+        "skills": {"title": "skill proficiencies", "type": "array", "items": {"$ref": "common.schema.json#/$defs/skill_id"}},
+        "expertise": {"title": "expertise", "type": "array", "items": {"$ref": "common.schema.json#/$defs/skill_id"}},
+        "armor": {"title": "armor proficiencies", "$ref": "#/$defs/string_list"},
+        "weapons": {"title": "weapon proficiencies", "$ref": "#/$defs/string_list"},
+        "tools": {"title": "tool proficiencies", "$ref": "#/$defs/string_list"},
+        "languages": {"title": "languages", "$ref": "#/$defs/string_list"}
+      },
+      "additionalProperties": false
+    },
+    "features": {"title": "extra features", "description": "Feature ids granted outside the class table (homebrew, DM gifts).", "$ref": "#/$defs/string_list"},
+    "feats": {"title": "feats", "type": "array", "items": {"type": "string", "x-ref": "feat"}},
+    "inventory": {
+      "title": "inventory",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "uid": {"title": "item instance id", "type": "string"},
+          "item": {"title": "item", "type": "string", "x-ref": "item"},
+          "name": {"title": "custom name", "type": "string"},
+          "qty": {"title": "quantity", "type": "integer", "minimum": 0},
+          "equipped": {"title": "equipped", "type": "boolean"},
+          "attuned": {"title": "attuned", "type": "boolean"},
+          "two_handed": {"title": "held in two hands", "description": "For versatile weapons.", "type": "boolean"},
+          "container": {"title": "inside container", "description": "uid of the container holding it.", "type": "string"},
+          "effects": {"$ref": "common.schema.json#/$defs/effect_list"}
+        },
+        "required": ["item"],
+        "additionalProperties": false
+      }
+    },
+    "currency": {
+      "title": "coins",
+      "type": "object",
+      "properties": {
+        "cp": {"type": "integer", "minimum": 0}, "sp": {"type": "integer", "minimum": 0}, "ep": {"type": "integer", "minimum": 0},
+        "gp": {"type": "integer", "minimum": 0}, "pp": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "hp": {
+      "title": "hit points",
+      "type": "object",
+      "properties": {
+        "current": {"title": "current hit points", "type": "integer"},
+        "temp": {"title": "temporary hit points", "type": "integer", "minimum": 0},
+        "max_reduction": {"title": "hit point maximum reduction", "type": "integer", "minimum": 0},
+        "method": {"title": "hit point method", "type": "string", "enum": ["average", "rolled"]}
+      },
+      "additionalProperties": false
+    },
+    "hit_dice_spent": {"title": "hit dice spent", "description": "By die size: {\"10\": 1}.", "type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "death_saves": {
+      "title": "death saves",
+      "type": "object",
+      "properties": {
+        "successes": {"type": "integer", "minimum": 0, "maximum": 3},
+        "failures": {"type": "integer", "minimum": 0, "maximum": 3}
+      },
+      "additionalProperties": false
+    },
+    "conditions": {
+      "title": "conditions",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"title": "condition", "type": "string", "x-ref": "condition"},
+          "level": {"title": "exhaustion level", "type": "integer", "minimum": 1, "maximum": 6},
+          "source": {"title": "condition source", "type": "string"},
+          "duration": {"$ref": "common.schema.json#/$defs/effect/properties/duration"}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      }
+    },
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list", "title": "active effects"},
+    "flags": {"title": "flags", "description": "Situation flags effects can depend on: {\"raging\": true}.", "type": "object", "additionalProperties": {"type": "boolean"}},
+    "overrides": {
+      "title": "DM overrides",
+      "description": "DM fiat: a stat id (\"ac\", \"speed\", \"save.dex\", \"skill.stealth\", \"hp_max\"...) set to a value, with the reason logged.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "value": {"title": "override value", "type": "integer"},
+          "reason": {"title": "override reason", "type": "string"},
+          "by": {"title": "set by", "type": "string"}
+        },
+        "required": ["value", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "title": "limited uses",
+      "description": "By feature id; made with ActionModel.make_uses().",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "max": {"title": "maximum uses", "type": "integer", "minimum": 0},
+          "used": {"title": "uses spent", "type": "integer", "minimum": 0},
+          "recharge": {"title": "recharge", "type": "string", "enum": ["short_rest", "long_rest", "dawn", "turn", "round", "recharge_roll", "never"]},
+          "recharge_on": {"title": "recharges on a d6 of at least", "type": "integer", "minimum": 1, "maximum": 6}
+        },
+        "required": ["max", "used", "recharge"],
+        "additionalProperties": false
+      }
+    },
+    "spellcasting": {
+      "title": "spellcasting",
+      "type": "object",
+      "properties": {
+        "slots_used": {"title": "spell slots used", "type": "array", "items": {"type": "integer", "minimum": 0}, "maxItems": 9},
+        "pact_slots_used": {"title": "pact slots used", "type": "integer", "minimum": 0},
+        "known": {"title": "spells known", "type": "array", "items": {"type": "string", "x-ref": "spell"}},
+        "prepared": {"title": "spells prepared", "type": "array", "items": {"type": "string", "x-ref": "spell"}},
+        "concentrating_on": {"title": "concentrating on", "anyOf": [{"type": "null"}, {"type": "string"}]}
+      },
+      "additionalProperties": false
+    },
+    "inspiration": {"title": "inspiration", "type": "boolean"},
+    "xp": {"title": "experience points", "type": "integer", "minimum": 0},
+    "details": {
+      "title": "details",
+      "type": "object",
+      "properties": {
+        "alignment": {"type": "string"}, "age": {"type": "string"}, "height": {"type": "string"}, "weight": {"type": "string"},
+        "appearance": {"type": "string"}, "backstory": {"type": "string"}, "personality_traits": {"type": "string"},
+        "ideals": {"type": "string"}, "bonds": {"type": "string"}, "flaws": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "notes": {"title": "notes", "type": "string"}
+  },
+  "required": ["schema_version", "name", "abilities", "classes"],
+  "additionalProperties": false
+}

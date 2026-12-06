@@ -1,0 +1,32 @@
+{
+  "$id": "feat.schema.json",
+  "title": "Feat",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "category": {"title": "feat category", "description": "2024 categories; 2014 feats are 'general'.", "type": "string", "enum": ["general", "origin", "fighting_style", "epic_boon"]},
+    "prerequisites": {
+      "title": "prerequisites",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ability": {"$ref": "common.schema.json#/$defs/ability_id"},
+          "min": {"title": "minimum score", "type": "integer", "minimum": 1},
+          "level": {"title": "minimum level", "type": "integer", "minimum": 1},
+          "text": {"title": "prerequisite text", "type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "benefits": {"title": "benefits", "type": "array", "items": {"type": "string"}, "minItems": 1},
+    "ability_increases": {"$ref": "common.schema.json#/$defs/ability_map"},
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "summary", "prerequisites", "benefits"],
+  "additionalProperties": false
+}

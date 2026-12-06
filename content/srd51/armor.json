@@ -1,0 +1,266 @@
+{
+  "type": "item",
+  "entries": [
+    {
+      "id": "padded_armor",
+      "name": "Padded Armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "cost": {
+        "amount": 5,
+        "unit": "gp"
+      },
+      "weight": 8,
+      "ac": {
+        "base": 11,
+        "dex": true,
+        "dex_max": null
+      },
+      "stealth_disadvantage": true,
+      "don": "1 minute",
+      "doff": "1 minute",
+      "summary": "Light armor: AC 11 + Dex modifier; disadvantage on Stealth checks."
+    },
+    {
+      "id": "leather_armor",
+      "name": "Leather Armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 10,
+      "ac": {
+        "base": 11,
+        "dex": true,
+        "dex_max": null
+      },
+      "stealth_disadvantage": false,
+      "don": "1 minute",
+      "doff": "1 minute",
+      "summary": "Light armor: AC 11 + Dex modifier."
+    },
+    {
+      "id": "studded_leather_armor",
+      "name": "Studded Leather Armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "cost": {
+        "amount": 45,
+        "unit": "gp"
+      },
+      "weight": 13,
+      "ac": {
+        "base": 12,
+        "dex": true,
+        "dex_max": null
+      },
+      "stealth_disadvantage": false,
+      "don": "1 minute",
+      "doff": "1 minute",
+      "summary": "Light armor: AC 12 + Dex modifier."
+    },
+    {
+      "id": "hide_armor",
+      "name": "Hide Armor",
+      "kind": "armor",
+      "armor_category": "medium",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 12,
+      "ac": {
+        "base": 12,
+        "dex": true,
+        "dex_max": 2
+      },
+      "stealth_disadvantage": false,
+      "don": "5 minutes",
+      "doff": "1 minute",
+      "summary": "Medium armor: AC 12 + Dex modifier (max 2)."
+    },
+    {
+      "id": "chain_shirt",
+      "name": "Chain Shirt",
+      "kind": "armor",
+      "armor_category": "medium",
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "weight": 20,
+      "ac": {
+        "base": 13,
+        "dex": true,
+        "dex_max": 2
+      },
+      "stealth_disadvantage": false,
+      "don": "5 minutes",
+      "doff": "1 minute",
+      "summary": "Medium armor: AC 13 + Dex modifier (max 2)."
+    },
+    {
+      "id": "scale_mail",
+      "name": "Scale Mail",
+      "kind": "armor",
+      "armor_category": "medium",
+      "cost": {
+        "amount": 50,
+        "unit": "gp"
+      },
+      "weight": 45,
+      "ac": {
+        "base": 14,
+        "dex": true,
+        "dex_max": 2
+      },
+      "stealth_disadvantage": true,
+      "don": "5 minutes",
+      "doff": "1 minute",
+      "summary": "Medium armor: AC 14 + Dex modifier (max 2); disadvantage on Stealth checks."
+    },
+    {
+      "id": "breastplate",
+      "name": "Breastplate",
+      "kind": "armor",
+      "armor_category": "medium",
+      "cost": {
+        "amount": 400,
+        "unit": "gp"
+      },
+      "weight": 20,
+      "ac": {
+        "base": 14,
+        "dex": true,
+        "dex_max": 2
+      },
+      "stealth_disadvantage": false,
+      "don": "5 minutes",
+      "doff": "1 minute",
+      "summary": "Medium armor: AC 14 + Dex modifier (max 2)."
+    },
+    {
+      "id": "half_plate",
+      "name": "Half Plate",
+      "kind": "armor",
+      "armor_category": "medium",
+      "cost": {
+        "amount": 750,
+        "unit": "gp"
+      },
+      "weight": 40,
+      "ac": {
+        "base": 15,
+        "dex": true,
+        "dex_max": 2
+      },
+      "stealth_disadvantage": true,
+      "don": "5 minutes",
+      "doff": "1 minute",
+      "summary": "Medium armor: AC 15 + Dex modifier (max 2); disadvantage on Stealth checks."
+    },
+    {
+      "id": "ring_mail",
+      "name": "Ring Mail",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "cost": {
+        "amount": 30,
+        "unit": "gp"
+      },
+      "weight": 40,
+      "ac": {
+        "base": 14,
+        "dex": false,
+        "dex_max": null
+      },
+      "stealth_disadvantage": true,
+      "don": "10 minutes",
+      "doff": "5 minutes",
+      "summary": "Heavy armor: AC 14; disadvantage on Stealth checks."
+    },
+    {
+      "id": "chain_mail",
+      "name": "Chain Mail",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "cost": {
+        "amount": 75,
+        "unit": "gp"
+      },
+      "weight": 55,
+      "ac": {
+        "base": 16,
+        "dex": false,
+        "dex_max": null
+      },
+      "stealth_disadvantage": true,
+      "don": "10 minutes",
+      "doff": "5 minutes",
+      "str_requirement": 13,
+      "summary": "Heavy armor: AC 16; needs Strength 13 (otherwise speed drops by 10 feet); disadvantage on Stealth checks."
+    },
+    {
+      "id": "splint_armor",
+      "name": "Splint Armor",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "cost": {
+        "amount": 200,
+        "unit": "gp"
+      },
+      "weight": 60,
+      "ac": {
+        "base": 17,
+        "dex": false,
+        "dex_max": null
+      },
+      "stealth_disadvantage": true,
+      "don": "10 minutes",
+      "doff": "5 minutes",
+      "str_requirement": 15,
+      "summary": "Heavy armor: AC 17; needs Strength 15 (otherwise speed drops by 10 feet); disadvantage on Stealth checks."
+    },
+    {
+      "id": "plate_armor",
+      "name": "Plate Armor",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "cost": {
+        "amount": 1500,
+        "unit": "gp"
+      },
+      "weight": 65,
+      "ac": {
+        "base": 18,
+        "dex": false,
+        "dex_max": null
+      },
+      "stealth_disadvantage": true,
+      "don": "10 minutes",
+      "doff": "5 minutes",
+      "str_requirement": 15,
+      "summary": "Heavy armor: AC 18; needs Strength 15 (otherwise speed drops by 10 feet); disadvantage on Stealth checks."
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "kind": "armor",
+      "armor_category": "shield",
+      "cost": {
+        "amount": 10,
+        "unit": "gp"
+      },
+      "weight": 6,
+      "ac": {
+        "bonus": 2
+      },
+      "stealth_disadvantage": false,
+      "don": "1 action",
+      "doff": "1 action",
+      "summary": "Carried in one hand: +2 AC. You can benefit from only one shield at a time."
+    }
+  ]
+}

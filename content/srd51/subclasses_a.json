@@ -1,0 +1,305 @@
+{
+  "type": "subclass",
+  "entries": [
+    {
+      "id": "berserker",
+      "name": "Path of the Berserker",
+      "class": "barbarian",
+      "summary": "A path of untrammeled fury that trades exhaustion for extra attacks and makes the barbarian immune to fear and charm while raging.",
+      "features": [
+        {
+          "id": "frenzy",
+          "name": "Frenzy",
+          "level": 3,
+          "summary": "When you rage you can choose to frenzy: for the rest of that rage you can make a single melee weapon attack as a bonus action on each of your turns after this one. When the rage ends, you suffer one level of exhaustion."
+        },
+        {
+          "id": "mindless_rage",
+          "name": "Mindless Rage",
+          "level": 6,
+          "summary": "You can't be charmed or frightened while raging; such effects on you when you start raging are suspended for the rage."
+        },
+        {
+          "id": "intimidating_presence",
+          "name": "Intimidating Presence",
+          "level": 10,
+          "summary": "As an action, choose a creature within 30 feet that can see or hear you: it makes a Wisdom save (DC 8 + proficiency bonus + Cha modifier) or is frightened of you until the end of your next turn. You can extend it each turn with your action; it ends if the creature ends its turn out of sight or over 60 feet away. A creature that succeeds is immune to this feature for 24 hours."
+        },
+        {
+          "id": "retaliation",
+          "name": "Retaliation",
+          "level": 14,
+          "summary": "When a creature within 5 feet of you damages you, you can use your reaction to make a melee weapon attack against it."
+        }
+      ]
+    },
+    {
+      "id": "lore",
+      "name": "College of Lore",
+      "class": "bard",
+      "summary": "Bards who gather knowledge from every source, gaining extra skills, cutting words that undermine foes, and spells from other classes.",
+      "features": [
+        {
+          "id": "bonus_proficiencies",
+          "name": "Bonus Proficiencies",
+          "level": 3,
+          "summary": "You gain proficiency with three skills of your choice."
+        },
+        {
+          "id": "cutting_words",
+          "name": "Cutting Words",
+          "level": 3,
+          "summary": "When a creature you can see within 60 feet makes an attack roll, ability check or damage roll, use your reaction and one Bardic Inspiration use to roll the die and subtract it from the roll, after the roll but before the outcome or damage is determined. Creatures that can't hear you or are immune to being charmed are unaffected."
+        },
+        {
+          "id": "additional_magical_secrets",
+          "name": "Additional Magical Secrets",
+          "level": 6,
+          "summary": "Learn two spells from any class's list (each a cantrip or of a level you can cast). They count as bard spells but don't count against your Spells Known."
+        },
+        {
+          "id": "peerless_skill",
+          "name": "Peerless Skill",
+          "level": 14,
+          "summary": "When you make an ability check, you can expend one use of Bardic Inspiration and add the die roll to the check, after rolling but before learning the result."
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "name": "Life Domain",
+      "class": "cleric",
+      "summary": "A domain devoted to positive energy and healing. Life clerics wear heavy armor and make every healing spell stronger.",
+      "spells": {
+        "1": [
+          "bless",
+          "cure_wounds"
+        ],
+        "3": [
+          "lesser_restoration",
+          "spiritual_weapon"
+        ],
+        "5": [
+          "beacon_of_hope",
+          "revivify"
+        ],
+        "7": [
+          "death_ward",
+          "guardian_of_faith"
+        ],
+        "9": [
+          "mass_cure_wounds",
+          "raise_dead"
+        ]
+      },
+      "features": [
+        {
+          "id": "domain_spells",
+          "name": "Life Domain Spells",
+          "level": 1,
+          "summary": "You always have your domain spells prepared, and they don't count against your prepared spells: bless and cure wounds (1st), lesser restoration and spiritual weapon (3rd), beacon of hope and revivify (5th), death ward and guardian of faith (7th), mass cure wounds and raise dead (9th)."
+        },
+        {
+          "id": "bonus_proficiency",
+          "name": "Bonus Proficiency",
+          "level": 1,
+          "summary": "You gain proficiency with heavy armor."
+        },
+        {
+          "id": "disciple_of_life",
+          "name": "Disciple of Life",
+          "level": 1,
+          "summary": "When a spell of 1st level or higher you cast restores hit points to a creature, it regains an extra 2 + the spell's level hit points."
+        },
+        {
+          "id": "preserve_life",
+          "name": "Channel Divinity: Preserve Life",
+          "level": 2,
+          "summary": "As an action, present your holy symbol and restore hit points equal to five times your cleric level, divided as you choose among creatures within 30 feet. A creature can't be raised above half its hit point maximum this way, and undead and constructs can't be healed."
+        },
+        {
+          "id": "blessed_healer",
+          "name": "Blessed Healer",
+          "level": 6,
+          "summary": "When you cast a spell of 1st level or higher that restores hit points to another creature, you regain 2 + the spell's level hit points."
+        },
+        {
+          "id": "divine_strike",
+          "name": "Divine Strike",
+          "level": 8,
+          "summary": "Once on each of your turns when you hit a creature with a weapon attack, you can deal an extra 1d8 radiant damage; this becomes 2d8 at 14th level."
+        },
+        {
+          "id": "supreme_healing",
+          "name": "Supreme Healing",
+          "level": 17,
+          "summary": "When you would roll dice to restore hit points with a spell, use the highest number possible for each die instead."
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "name": "Circle of the Land",
+      "class": "druid",
+      "summary": "Druids tied to a particular land, who recover spell slots in meditation and gain circle spells drawn from their chosen terrain.",
+      "features": [
+        {
+          "id": "bonus_cantrip",
+          "name": "Bonus Cantrip",
+          "level": 2,
+          "summary": "You learn one additional druid cantrip of your choice."
+        },
+        {
+          "id": "natural_recovery",
+          "name": "Natural Recovery",
+          "level": 2,
+          "summary": "During a short rest, recover expended spell slots with a combined level of up to half your druid level (rounded up), none of 6th level or higher. Once per long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "circle_spells",
+          "name": "Circle Spells",
+          "level": 2,
+          "summary": "Choose the land where you became a druid. At druid levels 3, 5, 7 and 9 you gain that land's circle spells; they are always prepared, don't count against your prepared spells, and count as druid spells even if they aren't on the druid list.",
+          "options": [
+            {
+              "id": "arctic",
+              "name": "Arctic",
+              "summary": "3rd: hold person, spike growth; 5th: sleet storm, slow; 7th: freedom of movement, ice storm; 9th: commune with nature, cone of cold."
+            },
+            {
+              "id": "coast",
+              "name": "Coast",
+              "summary": "3rd: mirror image, misty step; 5th: water breathing, water walk; 7th: control water, freedom of movement; 9th: conjure elemental, scrying."
+            },
+            {
+              "id": "desert",
+              "name": "Desert",
+              "summary": "3rd: blur, silence; 5th: create food and water, protection from energy; 7th: blight, hallucinatory terrain; 9th: insect plague, wall of stone."
+            },
+            {
+              "id": "forest",
+              "name": "Forest",
+              "summary": "3rd: barkskin, spider climb; 5th: call lightning, plant growth; 7th: divination, freedom of movement; 9th: commune with nature, tree stride."
+            },
+            {
+              "id": "grassland",
+              "name": "Grassland",
+              "summary": "3rd: invisibility, pass without trace; 5th: daylight, haste; 7th: divination, freedom of movement; 9th: dream, insect plague."
+            },
+            {
+              "id": "mountain",
+              "name": "Mountain",
+              "summary": "3rd: spider climb, spike growth; 5th: lightning bolt, meld into stone; 7th: stone shape, stoneskin; 9th: passwall, wall of stone."
+            },
+            {
+              "id": "swamp",
+              "name": "Swamp",
+              "summary": "3rd: acid arrow, darkness; 5th: water walk, stinking cloud; 7th: freedom of movement, locate creature; 9th: insect plague, scrying."
+            },
+            {
+              "id": "underdark",
+              "name": "Underdark",
+              "summary": "3rd: spider climb, web; 5th: gaseous form, stinking cloud; 7th: greater invisibility, stone shape; 9th: cloudkill, insect plague."
+            }
+          ]
+        },
+        {
+          "id": "lands_stride",
+          "name": "Land's Stride",
+          "level": 6,
+          "summary": "Nonmagical difficult terrain costs you no extra movement, and nonmagical plants don't slow or hurt you. You have advantage on saves against plants magically created or manipulated to impede movement, such as entangle."
+        },
+        {
+          "id": "natures_ward",
+          "name": "Nature's Ward",
+          "level": 10,
+          "summary": "You can't be charmed or frightened by elementals or fey, and you are immune to poison and disease."
+        },
+        {
+          "id": "natures_sanctuary",
+          "name": "Nature's Sanctuary",
+          "level": 14,
+          "summary": "A beast or plant creature that attacks you must make a Wisdom save against your spell save DC or pick a different target (or automatically miss); on a success it is immune for 24 hours. The creature knows of this effect before attacking."
+        }
+      ]
+    },
+    {
+      "id": "champion",
+      "name": "Champion",
+      "class": "fighter",
+      "summary": "An archetype focused on raw physical power honed to deadly perfection, with expanded critical hits and tireless resilience.",
+      "features": [
+        {
+          "id": "improved_critical",
+          "name": "Improved Critical",
+          "level": 3,
+          "summary": "Your weapon attacks score a critical hit on a roll of 19 or 20."
+        },
+        {
+          "id": "remarkable_athlete",
+          "name": "Remarkable Athlete",
+          "level": 7,
+          "summary": "Add half your proficiency bonus (rounded up) to Strength, Dexterity and Constitution checks that don't already use it; your running long jump grows by feet equal to your Strength modifier."
+        },
+        {
+          "id": "additional_fighting_style",
+          "name": "Additional Fighting Style",
+          "level": 10,
+          "summary": "Choose a second option from the Fighting Style class feature."
+        },
+        {
+          "id": "superior_critical",
+          "name": "Superior Critical",
+          "level": 15,
+          "summary": "Your weapon attacks score a critical hit on a roll of 18-20."
+        },
+        {
+          "id": "survivor",
+          "name": "Survivor",
+          "level": 18,
+          "summary": "At the start of each of your turns, if you have no more than half your hit points left (but more than 0), you regain 5 + your Constitution modifier hit points."
+        }
+      ]
+    },
+    {
+      "id": "open_hand",
+      "name": "Way of the Open Hand",
+      "class": "monk",
+      "summary": "Masters of unarmed combat who knock foes around with Flurry of Blows, heal themselves, and can kill with a single touch.",
+      "features": [
+        {
+          "id": "open_hand_technique",
+          "name": "Open Hand Technique",
+          "level": 3,
+          "summary": "When you hit a creature with an attack from Flurry of Blows, impose one effect: it makes a Dexterity save or falls prone; it makes a Strength save or you push it up to 15 feet away; or it can't take reactions until the end of your next turn."
+        },
+        {
+          "id": "wholeness_of_body",
+          "name": "Wholeness of Body",
+          "level": 6,
+          "summary": "As an action, regain hit points equal to three times your monk level. Once per long rest.",
+          "uses": {
+            "count": 1,
+            "recharge": "long_rest"
+          }
+        },
+        {
+          "id": "tranquility",
+          "name": "Tranquility",
+          "level": 11,
+          "summary": "At the end of a long rest you gain the effect of a sanctuary spell (DC 8 + Wis modifier + proficiency bonus) that lasts until the start of your next long rest or ends early as normal."
+        },
+        {
+          "id": "quivering_palm",
+          "name": "Quivering Palm",
+          "level": 17,
+          "summary": "When you hit a creature with an unarmed strike, spend 3 ki points to set up lethal vibrations lasting a number of days equal to your monk level. Later, as an action while on the same plane, end them: the target makes a Constitution save, dropping to 0 hit points on a failure or taking 10d10 necrotic damage on a success. Only one creature at a time; you can end them harmlessly at no action cost."
+        }
+      ]
+    }
+  ]
+}

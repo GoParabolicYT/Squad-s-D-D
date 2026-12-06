@@ -1,0 +1,16 @@
+{
+  "type": "feat",
+  "entries": [
+    {
+      "id": "grappler",
+      "name": "Grappler",
+      "summary": "You fight well up close: you attack creatures you are grappling with advantage and can pin them.",
+      "category": "general",
+      "prerequisites": [{"ability": "str", "min": 13}],
+      "benefits": [
+        "You have advantage on attack rolls against a creature you are grappling.",
+        "As an action you can try to pin a creature you have grappled by making another grapple check; on a success, you and the creature are both restrained until the grapple ends."
+      ]
+    }
+  ]
+}

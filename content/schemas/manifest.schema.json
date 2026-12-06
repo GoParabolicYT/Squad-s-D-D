@@ -1,0 +1,21 @@
+{
+  "$id": "manifest.schema.json",
+  "title": "Content pack manifest",
+  "description": "manifest.json at the root of a content pack folder. Every other .json file in the folder (and its subfolders) is a content file: {\"type\": \"spell\", \"entries\": [...]}.",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "version": {"title": "version", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "license": {"title": "license", "type": "string", "minLength": 1},
+    "attribution": {"title": "attribution", "type": "string"},
+    "depends": {"title": "depends on", "description": "Pack ids that must be loaded first.", "type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}},
+    "load_order": {"title": "load order", "description": "Lower loads first. Later packs replace entries with the same type and id (homebrew overrides).", "type": "integer"},
+    "ruleset": {"title": "ruleset", "type": "string", "enum": ["2014", "2024", "any"]},
+    "schema_version": {"title": "schema version", "type": "integer", "minimum": 1},
+    "description": {"title": "description", "type": "string"},
+    "authors": {"title": "authors", "type": "array", "items": {"type": "string"}}
+  },
+  "required": ["id", "name", "version", "license", "load_order", "schema_version"],
+  "additionalProperties": false
+}

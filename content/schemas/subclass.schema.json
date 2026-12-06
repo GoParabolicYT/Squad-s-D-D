@@ -1,0 +1,22 @@
+{
+  "$id": "subclass.schema.json",
+  "title": "Subclass",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "class": {"title": "class", "type": "string", "x-ref": "class"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "features": {"title": "features", "type": "array", "items": {"$ref": "class.schema.json#/$defs/feature"}},
+    "spells": {
+      "title": "subclass spells",
+      "description": "Always-prepared spells keyed by the class level that grants them: {\"1\": [\"bless\", \"cure_wounds\"]}.",
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string", "x-ref": "spell"}}
+    },
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "class", "summary", "features"],
+  "additionalProperties": false
+}

@@ -1,0 +1,15 @@
+{
+  "$id": "ability.schema.json",
+  "title": "Ability",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/ability_id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "abbr": {"title": "abbreviation", "type": "string", "minLength": 3, "maxLength": 3},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "abbr", "summary"],
+  "additionalProperties": false
+}

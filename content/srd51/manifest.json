@@ -1,0 +1,13 @@
+{
+  "id": "srd51",
+  "name": "System Reference Document 5.1",
+  "version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "attribution": "This work includes material taken from the System Reference Document 5.1 (\"SRD 5.1\") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "depends": [],
+  "load_order": 0,
+  "ruleset": "2014",
+  "schema_version": 1,
+  "description": "The 2014 fifth-edition rules content released under CC-BY-4.0: classes, races, spells, equipment, conditions and monsters.",
+  "authors": ["Wizards of the Coast LLC (original material)", "Lantern contributors (data entry)"]
+}

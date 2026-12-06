@@ -1,0 +1,44 @@
+{
+  "$id": "background.schema.json",
+  "title": "Background",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "skill_proficiencies": {"title": "skill proficiencies", "type": "array", "items": {"$ref": "common.schema.json#/$defs/skill_id"}},
+    "tool_proficiencies": {"title": "tool proficiencies", "type": "array", "items": {"type": "string"}},
+    "language_choices": {"title": "extra languages", "type": "integer", "minimum": 0},
+    "equipment": {
+      "title": "equipment",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item": {"title": "item", "type": "string", "x-ref": "item"},
+          "any": {"title": "any item of a kind", "type": "string"},
+          "qty": {"title": "quantity", "type": "integer", "minimum": 1},
+          "text": {"title": "description", "type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "starting_gold": {"title": "starting gold", "type": "integer", "minimum": 0},
+    "feature": {"$ref": "common.schema.json#/$defs/named_text"},
+    "characteristics": {
+      "title": "suggested characteristics",
+      "type": "object",
+      "properties": {
+        "personality_traits": {"type": "array", "items": {"type": "string"}},
+        "ideals": {"type": "array", "items": {"type": "string"}},
+        "bonds": {"type": "array", "items": {"type": "string"}},
+        "flaws": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "summary", "skill_proficiencies", "feature"],
+  "additionalProperties": false
+}

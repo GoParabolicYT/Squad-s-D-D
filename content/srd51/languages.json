@@ -1,0 +1,133 @@
+{
+  "type": "language",
+  "entries": [
+    {
+      "id": "common",
+      "name": "Common",
+      "kind": "standard",
+      "speakers": "Humans",
+      "script": "Common",
+      "summary": "Standard language spoken by humans; written in the Common script."
+    },
+    {
+      "id": "dwarvish",
+      "name": "Dwarvish",
+      "kind": "standard",
+      "speakers": "Dwarves",
+      "script": "Dwarvish",
+      "summary": "Standard language spoken by dwarves; written in the Dwarvish script."
+    },
+    {
+      "id": "elvish",
+      "name": "Elvish",
+      "kind": "standard",
+      "speakers": "Elves",
+      "script": "Elvish",
+      "summary": "Standard language spoken by elves; written in the Elvish script."
+    },
+    {
+      "id": "giant",
+      "name": "Giant",
+      "kind": "standard",
+      "speakers": "Ogres, giants",
+      "script": "Dwarvish",
+      "summary": "Standard language spoken by ogres, giants; written in the Dwarvish script."
+    },
+    {
+      "id": "gnomish",
+      "name": "Gnomish",
+      "kind": "standard",
+      "speakers": "Gnomes",
+      "script": "Dwarvish",
+      "summary": "Standard language spoken by gnomes; written in the Dwarvish script."
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "kind": "standard",
+      "speakers": "Goblinoids",
+      "script": "Dwarvish",
+      "summary": "Standard language spoken by goblinoids; written in the Dwarvish script."
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "kind": "standard",
+      "speakers": "Halflings",
+      "script": "Common",
+      "summary": "Standard language spoken by halflings; written in the Common script."
+    },
+    {
+      "id": "orc",
+      "name": "Orc",
+      "kind": "standard",
+      "speakers": "Orcs",
+      "script": "Dwarvish",
+      "summary": "Standard language spoken by orcs; written in the Dwarvish script."
+    },
+    {
+      "id": "abyssal",
+      "name": "Abyssal",
+      "kind": "exotic",
+      "speakers": "Demons",
+      "script": "Infernal",
+      "summary": "Exotic language spoken by demons; written in the Infernal script."
+    },
+    {
+      "id": "celestial",
+      "name": "Celestial",
+      "kind": "exotic",
+      "speakers": "Celestials",
+      "script": "Celestial",
+      "summary": "Exotic language spoken by celestials; written in the Celestial script."
+    },
+    {
+      "id": "draconic",
+      "name": "Draconic",
+      "kind": "exotic",
+      "speakers": "Dragons, dragonborn",
+      "script": "Draconic",
+      "summary": "Exotic language spoken by dragons, dragonborn; written in the Draconic script."
+    },
+    {
+      "id": "deep_speech",
+      "name": "Deep Speech",
+      "kind": "exotic",
+      "speakers": "Aboleths, cloakers",
+      "script": "—",
+      "summary": "Exotic language spoken by aboleths, cloakers; it has no script."
+    },
+    {
+      "id": "infernal",
+      "name": "Infernal",
+      "kind": "exotic",
+      "speakers": "Devils",
+      "script": "Infernal",
+      "summary": "Exotic language spoken by devils; written in the Infernal script."
+    },
+    {
+      "id": "primordial",
+      "name": "Primordial",
+      "kind": "exotic",
+      "speakers": "Elementals",
+      "script": "Dwarvish",
+      "summary": "Exotic language spoken by elementals; written in the Dwarvish script."
+    },
+    {
+      "id": "sylvan",
+      "name": "Sylvan",
+      "kind": "exotic",
+      "speakers": "Fey creatures",
+      "script": "Elvish",
+      "summary": "Exotic language spoken by fey creatures; written in the Elvish script."
+    },
+    {
+      "id": "undercommon",
+      "name": "Undercommon",
+      "kind": "exotic",
+      "speakers": "Underworld traders",
+      "script": "Elvish",
+      "summary": "Exotic language spoken by underworld traders; written in the Elvish script."
+    }
+  ]
+}

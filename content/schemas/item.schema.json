@@ -1,0 +1,175 @@
+{
+  "$id": "item.schema.json",
+  "title": "Item",
+  "description": "Weapons, armor, shields, gear, tools, ammunition and packs share one id space. `kind` picks the shape (the x-switch extension: the validator checks the case schema named by the value of `kind`).",
+  "type": "object",
+  "x-switch": {
+    "on": "kind",
+    "cases": {
+      "weapon": {"$ref": "#/$defs/weapon"},
+      "armor": {"$ref": "#/$defs/armor"},
+      "gear": {"$ref": "#/$defs/gear"},
+      "tool": {"$ref": "#/$defs/tool"},
+      "ammunition": {"$ref": "#/$defs/ammunition"},
+      "pack": {"$ref": "#/$defs/pack"}
+    }
+  },
+  "$defs": {
+    "weapon": {
+      "title": "Weapon",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "weapon"},
+        "category": {"title": "weapon category", "type": "string", "enum": ["simple", "martial"]},
+        "range_type": {"title": "melee or ranged", "type": "string", "enum": ["melee", "ranged"]},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "damage": {"title": "weapon damage", "anyOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/damage"}]},
+        "versatile": {"$ref": "common.schema.json#/$defs/formula", "title": "versatile damage"},
+        "properties": {
+          "title": "weapon properties",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "enum": ["ammunition", "finesse", "heavy", "light", "loading", "reach", "special", "thrown", "two_handed", "versatile"]}
+        },
+        "range": {
+          "title": "range",
+          "type": "object",
+          "properties": {
+            "normal": {"title": "normal range", "type": "integer", "minimum": 1},
+            "long": {"title": "long range", "type": "integer", "minimum": 1}
+          },
+          "required": ["normal", "long"],
+          "additionalProperties": false
+        },
+        "mastery": {"title": "weapon mastery (2024)", "type": "string", "enum": ["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"]},
+        "special": {"title": "special rules", "type": "string"},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "category", "range_type", "cost", "weight", "damage", "properties"],
+      "additionalProperties": false
+    },
+    "armor": {
+      "title": "Armor",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "armor"},
+        "armor_category": {"title": "armor category", "type": "string", "enum": ["light", "medium", "heavy", "shield"]},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "ac": {
+          "title": "armor class",
+          "type": "object",
+          "properties": {
+            "base": {"title": "base AC", "type": "integer", "minimum": 0},
+            "dex": {"title": "adds Dexterity", "type": "boolean"},
+            "dex_max": {"title": "Dexterity cap", "anyOf": [{"type": "null"}, {"type": "integer", "minimum": 0}]},
+            "bonus": {"title": "AC bonus", "description": "Shields: added to whatever AC you have.", "type": "integer"}
+          },
+          "additionalProperties": false
+        },
+        "str_requirement": {"title": "Strength requirement", "type": "integer", "minimum": 0},
+        "stealth_disadvantage": {"title": "stealth disadvantage", "type": "boolean"},
+        "don": {"title": "time to don", "type": "string"},
+        "doff": {"title": "time to doff", "type": "string"},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "armor_category", "cost", "weight", "ac", "stealth_disadvantage"],
+      "additionalProperties": false
+    },
+    "gear": {
+      "title": "Gear",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "gear"},
+        "category": {"title": "gear category", "type": "string", "enum": ["adventuring_gear", "arcane_focus", "druidic_focus", "holy_symbol", "container", "clothing", "consumable", "light_source", "kit"]},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "capacity": {"title": "capacity", "type": "string"},
+        "uses": {"title": "uses", "type": "integer", "minimum": 1},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "category", "cost", "weight", "summary"],
+      "additionalProperties": false
+    },
+    "tool": {
+      "title": "Tool",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "tool"},
+        "tool_category": {"title": "tool category", "type": "string", "enum": ["artisans_tools", "gaming_set", "musical_instrument", "other"]},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "tool_category", "cost", "weight", "summary"],
+      "additionalProperties": false
+    },
+    "ammunition": {
+      "title": "Ammunition",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "ammunition"},
+        "bundle": {"title": "bundle size", "description": "How many come for the listed cost and weight (arrows: 20).", "type": "integer", "minimum": 1},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "bundle", "cost", "weight", "summary"],
+      "additionalProperties": false
+    },
+    "pack": {
+      "title": "Equipment pack",
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "kind": {"const": "pack"},
+        "cost": {"$ref": "common.schema.json#/$defs/cost"},
+        "weight": {"$ref": "common.schema.json#/$defs/weight"},
+        "contents": {
+          "title": "contents",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {"title": "item", "type": "string", "x-ref": "item"},
+              "qty": {"title": "quantity", "type": "integer", "minimum": 1}
+            },
+            "required": ["item", "qty"],
+            "additionalProperties": false
+          }
+        },
+        "summary": {"$ref": "common.schema.json#/$defs/summary"},
+        "tags": {"$ref": "common.schema.json#/$defs/tags"},
+        "notes": {"$ref": "common.schema.json#/$defs/notes"}
+      },
+      "required": ["id", "name", "kind", "cost", "weight", "contents", "summary"],
+      "additionalProperties": false
+    }
+  }
+}

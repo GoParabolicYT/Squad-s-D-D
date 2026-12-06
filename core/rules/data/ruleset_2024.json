@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "2024",
+  "name": "2024 rules (SRD 5.2.1)",
+  "content_packs": ["srd521"],
+  "values": {
+    "species_label": "species",
+    "ability_increases": "background",
+    "exhaustion": "minus_2024",
+    "weapon_mastery": true,
+    "surprise": "initiative_disadvantage",
+    "grapple": "save_dc",
+    "hit_dice_recovery": "all",
+    "crit": "double_dice",
+    "encumbrance": "capacity",
+    "concentration_dc_cap": 30,
+    "inspiration": "heroic_inspiration",
+    "potion_action": "bonus_action",
+    "spells_per_turn": "one_slot_per_turn",
+    "action_list": "2024",
+    "hide": "dc15_invisible",
+    "multiclass_prerequisites": true,
+    "level_up_hp": "player_choice"
+  }
+}

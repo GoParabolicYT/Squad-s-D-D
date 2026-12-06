@@ -1,0 +1,15 @@
+{
+  "$id": "skill.schema.json",
+  "title": "Skill",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "ability": {"$ref": "common.schema.json#/$defs/ability_id", "title": "default ability"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "ability", "summary"],
+  "additionalProperties": false
+}

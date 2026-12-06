@@ -1,0 +1,12 @@
+{
+  "$id": "content_file.schema.json",
+  "title": "Content file",
+  "description": "A content file inside a pack: one type, many entries. Each entry is checked against <type>.schema.json.",
+  "type": "object",
+  "properties": {
+    "type": {"title": "type", "type": "string", "enum": ["ability", "skill", "condition", "damage_type", "language", "item", "spell", "monster", "class", "subclass", "race", "subrace", "background", "feat"]},
+    "entries": {"title": "entries", "type": "array", "items": {"type": "object"}}
+  },
+  "required": ["type", "entries"],
+  "additionalProperties": false
+}

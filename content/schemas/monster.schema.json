@@ -1,0 +1,169 @@
+{
+  "$id": "monster.schema.json",
+  "title": "Monster",
+  "description": "A full stat block. Bonuses are totals as printed (a +4 save is 4). Damage averages are the printed numbers: the validator checks them against the formulas (average = floor of the dice average plus the modifier).",
+  "type": "object",
+  "$defs": {
+    "resistance": {
+      "title": "damage type",
+      "description": "A damage type id, or one of: bps_nonmagical ('bludgeoning, piercing, and slashing from nonmagical attacks'), bps_nonmagical_nonsilvered ('...that aren't silvered'), bps_nonmagical_nonadamantine ('...that aren't adamantine').",
+      "type": "string",
+      "enum": ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder", "bps_nonmagical", "bps_nonmagical_nonsilvered", "bps_nonmagical_nonadamantine"]
+    },
+    "action": {
+      "title": "action",
+      "type": "object",
+      "properties": {
+        "name": {"$ref": "common.schema.json#/$defs/name"},
+        "text": {"title": "action text", "type": "string", "minLength": 1},
+        "attack": {
+          "title": "attack",
+          "type": "object",
+          "properties": {
+            "kind": {"title": "attack kind", "type": "string", "enum": ["melee_weapon", "ranged_weapon", "melee_or_ranged_weapon", "melee_spell", "ranged_spell"]},
+            "bonus": {"title": "attack bonus", "type": "integer"},
+            "reach": {"title": "reach", "type": "integer", "minimum": 0},
+            "range": {
+              "title": "range",
+              "type": "object",
+              "properties": {
+                "normal": {"title": "normal range", "type": "integer", "minimum": 0},
+                "long": {"title": "long range", "type": "integer", "minimum": 0}
+              },
+              "required": ["normal"],
+              "additionalProperties": false
+            },
+            "targets": {"title": "targets", "type": "string"}
+          },
+          "required": ["kind", "bonus"],
+          "additionalProperties": false
+        },
+        "damage": {"$ref": "common.schema.json#/$defs/damage_list"},
+        "save": {
+          "title": "saving throw",
+          "type": "object",
+          "properties": {
+            "ability": {"$ref": "common.schema.json#/$defs/ability_id", "title": "saving throw ability"},
+            "dc": {"title": "save DC", "type": "integer", "minimum": 1},
+            "on_success": {"title": "on a successful save", "type": "string", "enum": ["half", "none", "negates", "special"]}
+          },
+          "required": ["ability", "dc"],
+          "additionalProperties": false
+        },
+        "recharge": {"title": "recharge", "description": "'5-6', '6', '4-6', or 'short_rest' / 'long_rest'.", "type": "string", "pattern": "^([1-6](-6)?|short_rest|long_rest)$"},
+        "uses": {
+          "title": "uses",
+          "type": "object",
+          "properties": {
+            "count": {"title": "use count", "type": "integer", "minimum": 1},
+            "per": {"title": "uses per", "type": "string", "enum": ["day", "short_rest", "long_rest"]}
+          },
+          "required": ["count", "per"],
+          "additionalProperties": false
+        },
+        "cost": {"title": "legendary action cost", "type": "integer", "minimum": 1}
+      },
+      "required": ["name", "text"],
+      "additionalProperties": false
+    },
+    "action_list": {"title": "actions", "type": "array", "items": {"$ref": "#/$defs/action"}}
+  },
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "size": {"$ref": "common.schema.json#/$defs/size"},
+    "creature_type": {"title": "creature type", "type": "string", "enum": ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"]},
+    "subtype": {"title": "subtype", "description": "'goblinoid', 'any race', 'shapechanger', 'demon'... Empty when none.", "type": "string"},
+    "alignment": {"title": "alignment", "type": "string", "minLength": 1},
+    "ac": {
+      "title": "armor class",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {"title": "armor class", "type": "integer", "minimum": 1},
+          "source": {"title": "armor source", "description": "'natural armor', 'leather armor, shield'; empty when none.", "type": "string"},
+          "condition": {"title": "armor condition", "description": "When this AC applies, for creatures with several ('in bear form').", "type": "string"}
+        },
+        "required": ["value"],
+        "additionalProperties": false
+      }
+    },
+    "hp": {
+      "title": "hit points",
+      "type": "object",
+      "properties": {
+        "average": {"title": "average hit points", "type": "integer", "minimum": 1},
+        "formula": {"$ref": "common.schema.json#/$defs/formula", "title": "hit point formula"}
+      },
+      "required": ["average", "formula"],
+      "additionalProperties": false
+    },
+    "speed": {"$ref": "common.schema.json#/$defs/speed"},
+    "abilities": {"$ref": "common.schema.json#/$defs/ability_scores"},
+    "saves": {"title": "saving throws", "$ref": "common.schema.json#/$defs/ability_map"},
+    "skills": {"title": "skills", "$ref": "common.schema.json#/$defs/skill_map"},
+    "damage_vulnerabilities": {"title": "damage vulnerabilities", "type": "array", "items": {"$ref": "#/$defs/resistance"}, "uniqueItems": true},
+    "damage_resistances": {"title": "damage resistances", "type": "array", "items": {"$ref": "#/$defs/resistance"}, "uniqueItems": true},
+    "damage_immunities": {"title": "damage immunities", "type": "array", "items": {"$ref": "#/$defs/resistance"}, "uniqueItems": true},
+    "damage_notes": {"title": "damage notes", "type": "string"},
+    "condition_immunities": {"title": "condition immunities", "type": "array", "items": {"$ref": "common.schema.json#/$defs/condition_id"}, "uniqueItems": true},
+    "senses": {
+      "title": "senses",
+      "type": "object",
+      "properties": {
+        "darkvision": {"title": "darkvision", "type": "integer", "minimum": 0},
+        "blindsight": {"title": "blindsight", "type": "integer", "minimum": 0},
+        "blind_beyond": {"title": "blind beyond blindsight", "type": "boolean"},
+        "tremorsense": {"title": "tremorsense", "type": "integer", "minimum": 0},
+        "truesight": {"title": "truesight", "type": "integer", "minimum": 0},
+        "passive_perception": {"title": "passive Perception", "type": "integer", "minimum": 0}
+      },
+      "required": ["passive_perception"],
+      "additionalProperties": false
+    },
+    "languages": {"title": "languages", "description": "As printed: 'Common, Goblin'. Use '—' for none.", "type": "string"},
+    "telepathy": {"title": "telepathy", "type": "integer", "minimum": 0},
+    "cr": {"title": "challenge rating", "type": "string", "enum": ["0", "1/8", "1/4", "1/2", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"]},
+    "xp": {"title": "XP", "type": "integer", "minimum": 0},
+    "traits": {"title": "traits", "type": "array", "items": {"$ref": "common.schema.json#/$defs/named_text"}},
+    "spellcasting": {
+      "title": "spellcasting",
+      "type": "object",
+      "properties": {
+        "ability": {"$ref": "common.schema.json#/$defs/ability_id"},
+        "dc": {"title": "spell save DC", "type": "integer"},
+        "attack": {"title": "spell attack bonus", "type": "integer"},
+        "caster_level": {"title": "caster level", "type": "integer", "minimum": 1},
+        "slots": {"title": "spell slots", "type": "object", "additionalProperties": {"type": "integer"}},
+        "spells": {"title": "spells by level", "description": "{\"0\": [\"fire_bolt\"], \"1\": [\"magic_missile\"]} or innate: {\"at_will\": [...], \"1/day\": [...]}", "type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}}
+      },
+      "additionalProperties": false
+    },
+    "actions": {"$ref": "#/$defs/action_list"},
+    "bonus_actions": {"$ref": "#/$defs/action_list"},
+    "reactions": {"$ref": "#/$defs/action_list"},
+    "legendary_actions": {
+      "title": "legendary actions",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "per_round": {"title": "legendary actions per round", "type": "integer", "minimum": 1},
+            "text": {"title": "legendary actions text", "type": "string"},
+            "actions": {"$ref": "#/$defs/action_list"}
+          },
+          "required": ["per_round", "actions"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "size", "creature_type", "alignment", "ac", "hp", "speed", "abilities", "senses", "languages", "cr", "xp", "actions"],
+  "additionalProperties": false
+}

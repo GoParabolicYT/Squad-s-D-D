@@ -1,0 +1,27 @@
+{
+  "type": "background",
+  "entries": [
+    {
+      "id": "acolyte",
+      "name": "Acolyte",
+      "summary": "You served a temple and know its rites; you gain Insight and Religion, two extra languages, and the Shelter of the Faithful feature.",
+      "skill_proficiencies": ["insight", "religion"],
+      "tool_proficiencies": [],
+      "language_choices": 2,
+      "equipment": [
+        {"any": "holy_symbol"},
+        {"item": "prayer_book"},
+        {"item": "incense", "qty": 5},
+        {"item": "vestments"},
+        {"item": "common_clothes"},
+        {"item": "pouch"}
+      ],
+      "starting_gold": 15,
+      "feature": {
+        "id": "shelter_of_the_faithful",
+        "name": "Shelter of the Faithful",
+        "summary": "You and your companions can get free healing and care at temples and shrines of your faith (you supply any spell components), and fellow believers will keep you at a modest lifestyle. A temple you have ties to will also help you with requests that aren't dangerous, as long as you stay in good standing."
+      }
+    }
+  ]
+}

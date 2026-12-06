@@ -1,0 +1,67 @@
+{
+  "type": "subrace",
+  "entries": [
+    {
+      "id": "hill_dwarf",
+      "name": "Hill Dwarf",
+      "race": "dwarf",
+      "summary": "Dwarves with keen intuition and unusual toughness: Wisdom +1 and extra hit points every level.",
+      "ability_bonuses": {"wis": 1},
+      "traits": [
+        {"id": "dwarven_toughness", "name": "Dwarven Toughness", "summary": "Your hit point maximum increases by 1, and by 1 more each time you gain a level."}
+      ],
+      "effects": [
+        {"target": "hp_max", "op": "add", "value": "@level", "source": "Dwarven Toughness"}
+      ]
+    },
+    {
+      "id": "high_elf",
+      "name": "High Elf",
+      "race": "elf",
+      "summary": "Sharp-minded elves trained in elven blades and bows, who know a wizard cantrip and an extra language.",
+      "ability_bonuses": {"int": 1},
+      "proficiencies": {
+        "weapons": ["longsword", "shortsword", "shortbow", "longbow"]
+      },
+      "language_choices": 1,
+      "traits": [
+        {"id": "elf_weapon_training", "name": "Elf Weapon Training", "summary": "You are proficient with the longsword, shortsword, shortbow and longbow."},
+        {"id": "cantrip", "name": "Cantrip", "summary": "You know one cantrip of your choice from the wizard spell list, using Intelligence as your spellcasting ability."},
+        {"id": "extra_language", "name": "Extra Language", "summary": "You can speak, read and write one additional language of your choice."}
+      ]
+    },
+    {
+      "id": "lightfoot_halfling",
+      "name": "Lightfoot Halfling",
+      "race": "halfling",
+      "summary": "Easygoing halflings who are good at slipping out of sight: Charisma +1 and natural stealth.",
+      "ability_bonuses": {"cha": 1},
+      "traits": [
+        {"id": "naturally_stealthy", "name": "Naturally Stealthy", "summary": "You can try to hide even when the only thing obscuring you is a creature at least one size larger than you."}
+      ]
+    },
+    {
+      "id": "rock_gnome",
+      "name": "Rock Gnome",
+      "race": "gnome",
+      "summary": "Hardy, inventive gnomes: Constitution +1, expert knowledge of devices, and small clockwork gadgets.",
+      "ability_bonuses": {"con": 1},
+      "proficiencies": {
+        "tools": ["tinkers_tools"]
+      },
+      "traits": [
+        {"id": "artificers_lore", "name": "Artificer's Lore", "summary": "On Intelligence (History) checks about magic items, alchemical objects or technological devices, add twice your proficiency bonus instead of any proficiency bonus you would normally add."},
+        {
+          "id": "tinker",
+          "name": "Tinker",
+          "summary": "You are proficient with tinker's tools. With 1 hour and 10 gp of materials you can build a Tiny clockwork device (AC 5, 1 hit point) that runs for 24 hours unless you spend an hour maintaining it; you can take it apart as an action to recover the materials, and you can have up to three working at once.",
+          "options": [
+            {"id": "clockwork_toy", "name": "Clockwork Toy", "summary": "A little clockwork creature or person that, set on the ground, moves 5 feet in a random direction on each of your turns and makes fitting noises."},
+            {"id": "fire_starter", "name": "Fire Starter", "summary": "Makes a tiny flame for lighting a candle, torch or campfire; using it takes your action."},
+            {"id": "music_box", "name": "Music Box", "summary": "Plays one song at moderate volume when opened, stopping when the song ends or the box is closed."}
+          ]
+        }
+      ]
+    }
+  ]
+}

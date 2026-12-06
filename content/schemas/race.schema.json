@@ -1,0 +1,61 @@
+{
+  "$id": "race.schema.json",
+  "title": "Race",
+  "description": "A race (2014) / species (2024). The label shown follows the ruleset.",
+  "type": "object",
+  "$defs": {
+    "proficiencies": {
+      "title": "proficiencies",
+      "type": "object",
+      "properties": {
+        "armor": {"title": "armor proficiencies", "type": "array", "items": {"type": "string", "enum": ["light", "medium", "heavy", "shield"]}},
+        "weapons": {"title": "weapon proficiencies", "type": "array", "items": {"type": "string"}},
+        "tools": {"title": "tool proficiencies", "type": "array", "items": {"type": "string"}},
+        "skills": {"title": "skill proficiencies", "type": "array", "items": {"$ref": "common.schema.json#/$defs/skill_id"}},
+        "tool_choices": {"$ref": "common.schema.json#/$defs/choice", "title": "tool choices"},
+        "skill_choices": {"$ref": "common.schema.json#/$defs/choice", "title": "skill choices"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "name": {"$ref": "common.schema.json#/$defs/name"},
+    "summary": {"$ref": "common.schema.json#/$defs/summary"},
+    "size": {"$ref": "common.schema.json#/$defs/size"},
+    "size_text": {"title": "size text", "type": "string"},
+    "speed": {"$ref": "common.schema.json#/$defs/speed"},
+    "ability_bonuses": {"$ref": "common.schema.json#/$defs/ability_map"},
+    "ability_choices": {
+      "title": "ability choices",
+      "description": "Free increases, e.g. the half-elf's 'two other abilities of your choice increase by 1'.",
+      "type": "object",
+      "properties": {
+        "choose": {"title": "number to choose", "type": "integer", "minimum": 1},
+        "amount": {"title": "increase", "type": "integer", "minimum": 1},
+        "exclude": {"title": "excluded abilities", "type": "array", "items": {"$ref": "common.schema.json#/$defs/ability_id"}}
+      },
+      "required": ["choose", "amount"],
+      "additionalProperties": false
+    },
+    "age": {"title": "age", "type": "string"},
+    "alignment": {"title": "alignment", "type": "string"},
+    "languages": {"title": "languages", "type": "array", "items": {"type": "string", "x-ref": "language"}},
+    "language_choices": {"title": "extra languages", "type": "integer", "minimum": 0},
+    "senses": {
+      "title": "senses",
+      "type": "object",
+      "properties": {"darkvision": {"title": "darkvision", "type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    },
+    "damage_resistances": {"title": "damage resistances", "type": "array", "items": {"$ref": "common.schema.json#/$defs/damage_type_id"}},
+    "proficiencies": {"$ref": "#/$defs/proficiencies"},
+    "traits": {"title": "traits", "type": "array", "items": {"$ref": "common.schema.json#/$defs/named_text"}},
+    "subraces": {"title": "subraces", "type": "array", "items": {"type": "string", "x-ref": "subrace"}},
+    "effects": {"$ref": "common.schema.json#/$defs/effect_list"},
+    "tags": {"$ref": "common.schema.json#/$defs/tags"},
+    "notes": {"$ref": "common.schema.json#/$defs/notes"}
+  },
+  "required": ["id", "name", "summary", "size", "speed", "ability_bonuses", "languages", "traits"],
+  "additionalProperties": false
+}
