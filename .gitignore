@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+glbenv/
+
+# Editors / OS
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Tool temp files
+*.tmp
+
+# Godot
+.godot/
+*.import.tmp

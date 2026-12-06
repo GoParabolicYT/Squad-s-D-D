@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "about": "The party's player characters, with their 3D models and the animation sets that suit them. Player-known information only. Set ids and slots refer to assets/animations/animation_library.json.",
+  "shared_model_facts": {
+    "source": "Tripo (AI-generated), glTF 2.0 binary (.glb)",
+    "rig": "Mixamo skeleton, 65 bones named mixamorig:*. It's the same skeleton as all 20 animation packs, so every clip in the library plays on these models.",
+    "mesh": "One mesh and one material per model. Anything the character holds or wears (weapons, shield, cape, wings) is part of the body mesh and moves with the bones it's weighted to.",
+    "consequences": [
+      "Pick each character's combat set to match what is in their hands; e.g. a bow animation on a model with a fused sword will look wrong.",
+      "Weapon draw/stow clips would leave a fused weapon in the hand. To swap or stow gear, split the weapon off in Blender and attach it to a hand bone with BoneAttachment3D (MASTER_PLAN 5.11)."
+    ],
+    "scale": "Each model is normalized to about 1 unit at its largest dimension. Scale it on import so the height matches the character's size category.",
+    "textures": "3 embedded textures per model (about 30 MB). Import them VRAM-compressed and capped at 2048 px for tabletop tokens; keep full resolution only for portrait renders.",
+    "optional_extensions": "KHR_materials_specular, KHR_materials_volume and FB_ngon_encoding are present but none is required. Godot imports the models fine and ignores any it doesn't use."
+  },
+  "godot_import": {
+    "retarget": "BoneMap with SkeletonProfileHumanoid and the skeleton renamed to GeneralSkeleton, the same settings as the animation library, so every clip maps 1:1.",
+    "lods": "Leave 'Generate LODs' on: about 50k triangles is fine up close, but LODs keep a crowded map fast.",
+    "token_scene": "Each character becomes game/tokens/<id>.tscn: the model + an AnimationTree that reads the library's sets and slots + a base ring in the player's color."
+  },
+  "characters": [
+    {
+      "id": "brisky",
+      "name": "Brisky",
+      "model_file": "assets/characters/brisky/brisky_nohair.glb",
+      "triangles": 52983,
+      "class": "Rogue",
+      "ancestry": "Gnome",
+      "size": "Small",
+      "suggested_height_m": 1.0,
+      "animation_sets": {
+        "melee": "axe_1h (stand-in for shortsword or dagger until a light-blade set exists)",
+        "ranged": "bow (shortbow)",
+        "exploration": "adventure (cover, sneaking, falls)",
+        "out_of_combat": "base_m or base_f (player's choice) / unarmed",
+        "swap_ins": [
+          "injured (Bloodied)",
+          "drunk (Poisoned, DM option)"
+        ]
+      },
+      "signature_moments": {
+        "Sneak Attack": "axe_1h.attack.backhand + a crit flash on the target",
+        "Cunning Action: Hide": "adventure.stealth.cover.enter → adventure.stealth.sneak.*",
+        "Cunning Action: Dash / Disengage": "move.run.f, or borrow caster.move.sprint (Brisky's own sets have no sprint clip) / bow.dodge.dive",
+        "Uncanny Dodge": "bow.dodge.<dir> on the incoming hit",
+        "Thieves' tools / disarm a trap": "village.interact.kneel",
+        "Sleight of Hand": "village.interact.reach_high"
+      },
+      "gaps": [
+        "No dual-dagger or light-blade set yet. Search Mixamo for 'dagger', 'stab' and 'dual' clips to fill it."
+      ],
+      "check_in_godot": [
+        "What is fused in the hands (weapon or empty)?",
+        "Small-size scale looks right next to Medium allies"
+      ],
+      "original_model_file": "assets/characters/brisky/brisky_original.glb",
+      "model_edits": [
+        "Hair clump behind the head removed. Tripo had fused it into the body, so the back of the head, neck and upper back under it were rebuilt as a smooth skinned patch (bald skin above, shirt green below, vertex-coloured material brisky_back_patch). Up close the rebuilt back is plainer than the original texture. Rebuild: python -I tools/glb_edit.py brisky_nohair <original> <out>"
+      ],
+      "source_file_name": "Chang.glb"
+    },
+    {
+      "id": "avander",
+      "name": "Avander",
+      "model_file": "assets/characters/avander/avander.glb",
+      "triangles": 54312,
+      "class": "Warrior (exact class to confirm)",
+      "ancestry": "Avian",
+      "size": "Medium",
+      "suggested_height_m": 1.8,
+      "animation_sets": {
+        "melee": "greatsword or sword_shield, depending on what the model holds",
+        "exploration": "adventure (falls, hard landings and rolls suit a winged character)",
+        "out_of_combat": "base_m / unarmed",
+        "swap_ins": [
+          "injured",
+          "drunk"
+        ]
+      },
+      "signature_moments": {
+        "Combat start": "taunt.battlecry (axe_1h set) or buff.power_up",
+        "Leaping strikes": "greatsword.attack.leap / axe_1h.attack.leap",
+        "Landing from above": "adventure.air.land_hard → adventure.air.land_roll on a good save"
+      },
+      "gaps": [
+        "The rig has no wing bones, so the wings ride rigidly on the back. If Avander can fly or glide, add wing bones in Blender later for flapping and folding."
+      ],
+      "check_in_godot": [
+        "What weapon is fused in the hands?",
+        "Do the wings clip through the arms during big swings?"
+      ],
+      "source_file_name": "avian warrior 3d model.glb"
+    },
+    {
+      "id": "itachi",
+      "name": "Itachi",
+      "model_file": "assets/characters/itachi/itachi_void.glb",
+      "triangles": 53383,
+      "class": "Mage (exact class to confirm)",
+      "size": "Medium",
+      "suggested_height_m": 1.8,
+      "animation_sets": {
+        "combat": "caster (bolts, area blasts, wards, buffs, full locomotion)",
+        "exploration": "caster crouch set + adventure",
+        "swap_ins": [
+          "injured",
+          "drunk"
+        ]
+      },
+      "signature_moments": {
+        "Attack cantrip": "caster.magic.bolt_1h (rotate takes 1-3)",
+        "Area spell": "caster.magic.area, synced to the template's effect",
+        "Shield reaction": "caster.defend.ward_hit",
+        "Concentration / summon": "caster.magic.cast_2h, then idle with a concentration aura"
+      },
+      "gaps": [],
+      "check_in_godot": [
+        "Is a staff or focus fused in a hand? If so, it fits the caster set as-is.",
+        "Does a long robe or cape clip through the legs on run and crouch clips?"
+      ],
+      "original_model_file": "assets/characters/itachi/itachi_original.glb",
+      "model_edits": [
+        "Face, neck and everything under the hood moved to a separate unlit pure-black material (itachi_void, KHR_materials_unlit): no features show under any lighting. Hood and cape unchanged. Rebuild: python -I tools/glb_edit.py itachi_void <original> <out>"
+      ],
+      "source_file_name": "dark mage 3d model.glb"
+    },
+    {
+      "id": "greythorn",
+      "name": "Fahlawn'mi Greythorn",
+      "name_confirmed": false,
+      "model_file": "assets/characters/greythorn/greythorn.glb",
+      "triangles": 49332,
+      "class": "Paladin",
+      "size": "Medium",
+      "suggested_height_m": 1.85,
+      "animation_sets": {
+        "melee": "sword_shield if the model carries a shield, otherwise greatsword",
+        "spells": "sword_shield.magic.cast_armed / greatsword.magic.cast_armed (casting without lowering the weapon)",
+        "out_of_combat": "base_m / unarmed",
+        "swap_ins": [
+          "injured",
+          "drunk"
+        ]
+      },
+      "signature_moments": {
+        "Divine Smite": "greatsword.attack.leap or the slash takes + a radiant effect",
+        "Channel Divinity / Aura": "sword_shield.buff.power_up",
+        "Lay on Hands": "sword_shield.magic.cast_armed on the ally",
+        "Protecting an ally": "sword_shield.defend.crouch_block_idle (shield wall)"
+      },
+      "gaps": [],
+      "check_in_godot": [
+        "Shield fused on the arm or not?",
+        "Heavy armor plates clipping on crouch and shield-wall clips"
+      ],
+      "source_file_name": "knight armor 3d model.glb"
+    },
+    {
+      "id": "vax",
+      "name": "Vax",
+      "model_file": null,
+      "note": "No model provided yet."
+    }
+  ]
+}
