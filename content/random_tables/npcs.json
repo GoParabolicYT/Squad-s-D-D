@@ -1,0 +1,84 @@
+{
+ "about": "Quick NPC details (Phase 9.9). Original text.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "npc_quirk",
+   "name": "NPC quirk",
+   "category": "NPCs",
+   "entries": [
+    {
+     "text": "speaks in questions"
+    },
+    {
+     "text": "never makes eye contact"
+    },
+    {
+     "text": "laughs too loudly"
+    },
+    {
+     "text": "is always eating something"
+    },
+    {
+     "text": "quotes a grandmother constantly"
+    },
+    {
+     "text": "collects buttons"
+    },
+    {
+     "text": "fidgets with a coin"
+    },
+    {
+     "text": "is unfailingly polite, even when threatening"
+    },
+    {
+     "text": "mixes up everyone's names"
+    },
+    {
+     "text": "hums old marching songs"
+    },
+    {
+     "text": "keeps a pet mouse in a pocket"
+    },
+    {
+     "text": "is convinced the weather is personal"
+    },
+    {
+     "text": "whispers secrets to strangers"
+    },
+    {
+     "text": "has a dramatic scar and a different story for it every time"
+    },
+    {
+     "text": "insists on haggling over everything"
+    },
+    {
+     "text": "sniffs things before touching them"
+    },
+    {
+     "text": "writes everything down in a tiny book"
+    },
+    {
+     "text": "is very proud of a terrible moustache"
+    },
+    {
+     "text": "refuses to say the name of the river"
+    },
+    {
+     "text": "salutes everyone"
+    }
+   ]
+  },
+  {
+   "id": "npc_quick",
+   "name": "A quick NPC",
+   "category": "NPCs",
+   "entries": [
+    {
+     "text": "{@name_any}, who {@npc_quirk}."
+    }
+   ],
+   "about": "A name and a quirk, for when the party talks to someone unexpected."
+  }
+ ]
+}

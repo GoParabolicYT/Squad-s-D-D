@@ -1,0 +1,35 @@
+{
+ "about": "Lantern's starting calendar (Phase 9.7): an invented, setting-neutral one the DM replaces with their own world's. Months have any number of days; weekdays any count; moons any cycle length in days (fractions allowed); holidays fall on a month and day. 'start' is where a new campaign's clock begins.",
+ "name": "The Common Reckoning",
+ "year_suffix": "CR",
+ "epoch_year": 1,
+ "weekday_offset": 0,
+ "hours_per_day": 24,
+ "months": [
+  {"name": "Deepwinter", "days": 30},
+  {"name": "Thawing", "days": 30},
+  {"name": "Seedtime", "days": 30},
+  {"name": "Rains", "days": 30},
+  {"name": "Blossom", "days": 30},
+  {"name": "Highsun", "days": 30},
+  {"name": "Goldfield", "days": 30},
+  {"name": "Harvest", "days": 30},
+  {"name": "Leaffall", "days": 30},
+  {"name": "Mistmoon", "days": 30},
+  {"name": "Frostfall", "days": 30},
+  {"name": "Longnight", "days": 30}
+ ],
+ "weekdays": ["Moonday", "Emberday", "Tideday", "Thornday", "Hearthday", "Starday", "Restday"],
+ "moons": [
+  {"name": "The Pale Moon", "cycle": 29.5, "offset": 0},
+  {"name": "The Wanderer", "cycle": 11, "offset": 4}
+ ],
+ "holidays": [
+  {"name": "New Year's Morning", "month": 1, "day": 1},
+  {"name": "First Bloom", "month": 5, "day": 1},
+  {"name": "Midsummer Night", "month": 6, "day": 15},
+  {"name": "Harvest Home", "month": 8, "day": 30},
+  {"name": "The Long Night", "month": 12, "day": 21}
+ ],
+ "start": {"year": 1247, "month": 3, "day": 12, "hour": 8, "minute": 0}
+}

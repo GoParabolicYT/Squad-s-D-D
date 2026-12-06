@@ -1,0 +1,139 @@
+{
+ "about": "Codex page templates (Phase 9.3, campaign feature C2). Each template is a list of sections; each section can be revealed on its own. Field types: text, long, number, list, colors, refs (links to other pages), table. Edit freely: the codex reads this file.",
+ "version": 1,
+ "templates": [
+  {
+   "id": "npc", "name": "Person (NPC)", "icon": "person", "category": "People",
+   "sections": [
+    {"id": "identity", "title": "Name & role", "reveal_first": true, "fields": [
+     {"key": "known_as", "label": "Known as", "type": "text"},
+     {"key": "ancestry", "label": "Ancestry", "type": "text"},
+     {"key": "occupation", "label": "Occupation", "type": "text"},
+     {"key": "location", "label": "Usually found", "type": "refs"}
+    ]},
+    {"id": "appearance", "title": "Appearance", "reveal_first": true, "hint": "What anyone would notice at a glance."},
+    {"id": "personality", "title": "Personality", "hint": "Manner, voice, what they want."},
+    {"id": "background", "title": "Background"},
+    {"id": "relations", "title": "Ties", "fields": [
+     {"key": "allies", "label": "Friends", "type": "refs"},
+     {"key": "rivals", "label": "Enemies", "type": "refs"},
+     {"key": "factions", "label": "Belongs to", "type": "refs"}
+    ]},
+    {"id": "secrets", "title": "Secrets", "hint": "Stays with the DM until revealed."}
+   ]
+  },
+  {
+   "id": "faction", "name": "Faction", "icon": "banner", "category": "Factions",
+   "sections": [
+    {"id": "identity", "title": "Heraldry", "reveal_first": true, "fields": [
+     {"key": "motto", "label": "Motto", "type": "text"},
+     {"key": "colors", "label": "Colours", "type": "colors"},
+     {"key": "sigil", "label": "Sigil", "type": "text"},
+     {"key": "type", "label": "Kind", "type": "text"},
+     {"key": "region", "label": "Region", "type": "text"}
+    ]},
+    {"id": "overview", "title": "Overview", "reveal_first": true},
+    {"id": "relations", "title": "Allies & rivals", "fields": [
+     {"key": "allies", "label": "Allies", "type": "refs"},
+     {"key": "rivals", "label": "Rivals", "type": "refs"}
+    ]},
+    {"id": "members", "title": "Notable members", "fields": [
+     {"key": "leaders", "label": "Leaders", "type": "refs"}
+    ]},
+    {"id": "secrets", "title": "Secrets"}
+   ]
+  },
+  {
+   "id": "settlement", "name": "Settlement", "icon": "castle", "category": "Places",
+   "sections": [
+    {"id": "overview", "title": "Overview", "reveal_first": true, "fields": [
+     {"key": "population", "label": "Population", "type": "number"},
+     {"key": "region", "label": "Region", "type": "text"},
+     {"key": "ruler", "label": "Ruled by", "type": "refs"}
+    ]},
+    {"id": "sites", "title": "Notable sites", "fields": [
+     {"key": "notable_sites", "label": "Sites", "type": "list"}
+    ]},
+    {"id": "districts", "title": "Districts & below the streets"},
+    {"id": "people", "title": "People of note", "fields": [
+     {"key": "residents", "label": "Residents", "type": "refs"}
+    ]},
+    {"id": "secrets", "title": "Secrets"}
+   ]
+  },
+  {
+   "id": "place", "name": "Place", "icon": "map", "category": "Places",
+   "sections": [
+    {"id": "overview", "title": "Overview", "reveal_first": true, "fields": [
+     {"key": "region", "label": "Region", "type": "text"},
+     {"key": "terrain", "label": "Terrain", "type": "text"}
+    ]},
+    {"id": "features", "title": "Features"},
+    {"id": "secrets", "title": "Secrets"}
+   ]
+  },
+  {
+   "id": "creature", "name": "Creature", "icon": "claw", "category": "Bestiary",
+   "sections": [
+    {"id": "overview", "title": "Overview", "reveal_first": true, "fields": [
+     {"key": "rarity", "label": "Rarity", "type": "text"},
+     {"key": "suggested_cr", "label": "Suggested CR", "type": "text"},
+     {"key": "habitat", "label": "Habitat", "type": "text"}
+    ]},
+    {"id": "appearance", "title": "Appearance", "reveal_first": true},
+    {"id": "abilities", "title": "Abilities", "fields": [
+     {"key": "abilities", "label": "Abilities", "type": "list"}
+    ]},
+    {"id": "lore", "title": "Lore"},
+    {"id": "secrets", "title": "Weaknesses & secrets"}
+   ]
+  },
+  {
+   "id": "artifact", "name": "Artifact", "icon": "gem", "category": "Items",
+   "sections": [
+    {"id": "overview", "title": "Overview", "reveal_first": true, "fields": [
+     {"key": "rarity", "label": "Rarity", "type": "text"},
+     {"key": "attunement", "label": "Attunement", "type": "text"}
+    ]},
+    {"id": "appearance", "title": "Appearance", "reveal_first": true},
+    {"id": "properties", "title": "Properties", "fields": [
+     {"key": "properties", "label": "Properties", "type": "list"}
+    ]},
+    {"id": "history", "title": "History"},
+    {"id": "secrets", "title": "Curses & secrets"}
+   ]
+  },
+  {
+   "id": "item", "name": "Item", "icon": "bag", "category": "Items",
+   "sections": [
+    {"id": "overview", "title": "Overview", "reveal_first": true},
+    {"id": "secrets", "title": "Hidden properties"}
+   ]
+  },
+  {
+   "id": "history", "name": "History", "icon": "scroll", "category": "History",
+   "sections": [
+    {"id": "overview", "title": "What happened", "reveal_first": true, "fields": [
+     {"key": "when", "label": "When", "type": "text"},
+     {"key": "involved", "label": "Who was involved", "type": "refs"}
+    ]},
+    {"id": "truth", "title": "What really happened"}
+   ]
+  },
+  {
+   "id": "reference", "name": "Reference table", "icon": "table", "category": "Reference",
+   "sections": [
+    {"id": "overview", "title": "About", "reveal_first": true},
+    {"id": "table", "title": "Table", "reveal_first": true, "fields": [
+     {"key": "table", "label": "Rows", "type": "table"}
+    ]}
+   ]
+  },
+  {
+   "id": "page", "name": "Blank page", "icon": "page", "category": "Notes",
+   "sections": [
+    {"id": "body", "title": "Text", "reveal_first": true}
+   ]
+  }
+ ]
+}

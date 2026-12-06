@@ -1,0 +1,23 @@
+{
+ "about": "The Session Zero checklist (Phase 9.14): what the table agrees on before play. Each item gets a status (agreed / talk about it / not for us) and a note. Edit, add or remove items freely.",
+ "version": 1,
+ "statuses": {"": "Not yet", "agreed": "Agreed", "talk": "Talk about it", "no": "Not for us"},
+ "items": [
+  {"id": "tone", "group": "Tone & content", "title": "Tone of the campaign", "hint": "Heroic, gritty, comic, horror... and how serious most sessions feel."},
+  {"id": "themes", "group": "Tone & content", "title": "Themes we're excited about", "hint": "Intrigue, exploration, war, found family, mystery..."},
+  {"id": "lines_veils", "group": "Tone & content", "title": "Lines and veils listed", "hint": "Lines never appear. Veils happen off-screen. Add them anonymously in Safety."},
+  {"id": "x_card", "group": "Safety", "title": "X-card explained", "hint": "Anyone can tap it, no reason needed. The DM sees no name and changes course."},
+  {"id": "open_door", "group": "Safety", "title": "Open door agreed", "hint": "Anyone may step away or leave at any time, no explanation needed."},
+  {"id": "check_ins", "group": "Safety", "title": "Check-ins", "hint": "How and when we check in during heavy scenes."},
+  {"id": "pvp", "group": "Table", "title": "Player vs player", "hint": "Allowed? Only with consent? Never?"},
+  {"id": "secrets", "group": "Table", "title": "Secrets between players", "hint": "Are private notes and secret goals welcome?"},
+  {"id": "phones", "group": "Table", "title": "Table etiquette", "hint": "Phones, side chat, food breaks, out-of-character talk."},
+  {"id": "party_ties", "group": "Characters", "title": "Why the party sticks together", "hint": "A shared reason the characters travel together."},
+  {"id": "backstories", "group": "Characters", "title": "Backstories shared with the DM", "hint": "What the DM may weave into the story."},
+  {"id": "death", "group": "Characters", "title": "Character death", "hint": "How lethal is the game? What happens after a death?"},
+  {"id": "rules", "group": "House rules", "title": "Ruleset and house rules", "hint": "2014 or 2024 rules, optional rules, homebrew."},
+  {"id": "rolls", "group": "House rules", "title": "Rolling in the open", "hint": "Which rolls the DM makes secretly; fudging or not."},
+  {"id": "absent", "group": "Scheduling", "title": "Absent players", "hint": "Does the DM run their character, or does it fade into the background?"},
+  {"id": "schedule", "group": "Scheduling", "title": "When we play", "hint": "Day, time, length, and how we cancel."}
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "about": "Starting points for new Tracks (docs/MASTER_PLAN.md section 6). Every value here can be changed per track in the app: ranges, tier labels and thresholds, named states, how much the players see, and alerts. 'tiers' are checked from the top: a value at or above 'at' gets that label. 'states' turn a track into a named scale (the value is the state's position). Alert ops: full, empty, at_least, at_most, tier (the tier label changed). {name}, {label} and {value} in a message are filled in.",
+ "version": 1,
+ "displays": {
+  "exact": "Exact number",
+  "label": "Label only",
+  "bar": "Vague bar",
+  "hidden": "Hidden"
+ },
+ "presets": {
+  "influence": {
+   "name": "Influence", "kind": "influence", "min": 0, "max": 100, "value": 50, "display": "label",
+   "tiers": [
+    {"at": 90, "label": "Supreme"},
+    {"at": 75, "label": "Very High"},
+    {"at": 55, "label": "High"},
+    {"at": 35, "label": "Moderate"},
+    {"at": 15, "label": "Low"},
+    {"at": 0, "label": "Minor"}
+   ],
+   "alerts": [{"op": "tier", "message": "{name} is now {label}."}]
+  },
+  "clock": {
+   "name": "Clock", "kind": "clock", "min": 0, "max": 6, "value": 0, "display": "exact",
+   "alerts": [{"op": "full", "message": "{name} has filled ({value}/6)."}]
+  },
+  "standing": {
+   "name": "Standing", "kind": "standing", "value": 3, "display": "label",
+   "states": ["Banned", "Hostile", "Unwelcome", "Neutral", "Welcome", "Honoured"],
+   "alerts": [{"op": "at_most", "value": 0, "message": "The party is now {label} in {name}."}]
+  },
+  "stance": {
+   "name": "Stance", "kind": "stance", "value": 1, "display": "label",
+   "states": ["Opposed", "Neutral", "Loyal"]
+  },
+  "renown": {
+   "name": "Renown", "kind": "renown", "min": 0, "max": 50, "value": 0, "display": "exact",
+   "tiers": [
+    {"at": 50, "label": "Legend"},
+    {"at": 25, "label": "Champion"},
+    {"at": 10, "label": "Trusted"},
+    {"at": 3, "label": "Known"},
+    {"at": 0, "label": "Stranger"}
+   ]
+  },
+  "custom": {
+   "name": "Track", "kind": "custom", "min": 0, "max": 10, "value": 0, "display": "hidden"
+  }
+ }
+}

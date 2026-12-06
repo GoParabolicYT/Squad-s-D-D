@@ -1,0 +1,163 @@
+{
+ "about": "Trinkets (Phase 9.9): fifty small curiosities. Original text.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "trinket",
+   "name": "Trinket",
+   "category": "Loot",
+   "entries": [
+    {
+     "text": "a wooden whistle that only birds seem to hear"
+    },
+    {
+     "text": "a single glass eye, blue, that rolls to face whoever is speaking"
+    },
+    {
+     "text": "a pressed flower that never fades"
+    },
+    {
+     "text": "a key with no teeth"
+    },
+    {
+     "text": "a tin soldier with its face scratched off"
+    },
+    {
+     "text": "a letter addressed to you, unopened, in your own handwriting"
+    },
+    {
+     "text": "a smooth black pebble that is always warm"
+    },
+    {
+     "text": "a spoon bent into a perfect spiral"
+    },
+    {
+     "text": "a lock of silver hair tied with red thread"
+    },
+    {
+     "text": "a tiny bell with no clapper that rings anyway, once a day"
+    },
+    {
+     "text": "a map of a town that does not appear on any other map"
+    },
+    {
+     "text": "a coin from a kingdom nobody remembers"
+    },
+    {
+     "text": "a thimble carved from bone"
+    },
+    {
+     "text": "a jar of sand that glows faintly at midnight"
+    },
+    {
+     "text": "a feather from a bird that changes colour with your mood"
+    },
+    {
+     "text": "a deck of cards with one card missing: the one you think of"
+    },
+    {
+     "text": "a child's drawing of a dragon, signed and dated a century ago"
+    },
+    {
+     "text": "a ring too small for any finger"
+    },
+    {
+     "text": "a pocket mirror that shows the room a moment late"
+    },
+    {
+     "text": "a rusty nail from a famous shipwreck (says the label)"
+    },
+    {
+     "text": "a wax seal stamped with an unknown crest"
+    },
+    {
+     "text": "a candle stub that relights itself once"
+    },
+    {
+     "text": "a compass that points to the nearest bakery"
+    },
+    {
+     "text": "a glove for a six-fingered hand"
+    },
+    {
+     "text": "a vial of ink that writes in reverse"
+    },
+    {
+     "text": "a broken quill that once belonged to a famous poet (allegedly)"
+    },
+    {
+     "text": "a pebble with a hole worn through it"
+    },
+    {
+     "text": "a knot of rope nobody can untie"
+    },
+    {
+     "text": "a hollow egg painted with stars"
+    },
+    {
+     "text": "a toy horse that always ends up facing north"
+    },
+    {
+     "text": "a page torn from a spellbook, entirely in doodles"
+    },
+    {
+     "text": "a dried seahorse in a glass locket"
+    },
+    {
+     "text": "a bead that hums when held near running water"
+    },
+    {
+     "text": "a tooth from something big"
+    },
+    {
+     "text": "a playing piece from an unknown board game"
+    },
+    {
+     "text": "a recipe for soup that ends mid-sentence"
+    },
+    {
+     "text": "a scrap of tapestry showing half a battle"
+    },
+    {
+     "text": "a tiny portrait of a stranger who looks a lot like you"
+    },
+    {
+     "text": "an hourglass whose sand flows upwards"
+    },
+    {
+     "text": "a soldier's medal with the name filed off"
+    },
+    {
+     "text": "a seashell that whispers in a language you almost understand"
+    },
+    {
+     "text": "a small iron box, locked, that rattles"
+    },
+    {
+     "text": "a lucky rabbit's foot (it has not been lucky)"
+    },
+    {
+     "text": "a wooden mask with no eyeholes"
+    },
+    {
+     "text": "a ribbon that ties itself into a bow"
+    },
+    {
+     "text": "a smooth chunk of amber holding a tiny key"
+    },
+    {
+     "text": "a fork with a family crest and a bite mark"
+    },
+    {
+     "text": "a stone that is lighter than it looks"
+    },
+    {
+     "text": "a fishing hook made of gold (barely)"
+    },
+    {
+     "text": "an invitation to a party that happened fifty years ago"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "about": "Loot (Phase 9.9): coins, gems, art and useful finds by challenge. Original text; magic items named generically so the DM picks them.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "gem_10gp",
+   "name": "Gems (10 gp)",
+   "category": "Loot",
+   "entries": [
+    {
+     "text": "a cloudy blue quartz"
+    },
+    {
+     "text": "a polished agate banded in brown"
+    },
+    {
+     "text": "a chip of green glass that turns out to be real malachite"
+    },
+    {
+     "text": "a smoky moonstone"
+    },
+    {
+     "text": "a tiny red garnet"
+    },
+    {
+     "text": "a striped tiger-eye"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "art_25gp",
+   "name": "Art objects (25 gp)",
+   "category": "Loot",
+   "entries": [
+    {
+     "text": "a silver ring engraved with leaves"
+    },
+    {
+     "text": "a carved bone dice set in a velvet pouch"
+    },
+    {
+     "text": "a copper locket holding a faded portrait"
+    },
+    {
+     "text": "a small brass hourglass"
+    },
+    {
+     "text": "an embroidered silk handkerchief"
+    },
+    {
+     "text": "a pewter goblet with a dented rim"
+    },
+    {
+     "text": "a wooden icon of a forgotten saint, flecked with gold leaf"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "art_250gp",
+   "name": "Art objects (250 gp)",
+   "category": "Loot",
+   "entries": [
+    {
+     "text": "a gold bracelet set with tiny pearls"
+    },
+    {
+     "text": "a silver-inlaid hunting horn"
+    },
+    {
+     "text": "a jade figurine of a sleeping fox"
+    },
+    {
+     "text": "a painted miniature of a noble family"
+    },
+    {
+     "text": "an ivory chess set missing one knight"
+    },
+    {
+     "text": "a crystal decanter with a stopper shaped like a swan"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "loot_mundane",
+   "name": "Useful finds",
+   "category": "Loot",
+   "entries": [
+    {
+     "text": "a coil of good silk rope"
+    },
+    {
+     "text": "a sealed jar of fine lamp oil"
+    },
+    {
+     "text": "a set of masterwork lockpicks wrapped in oilcloth"
+    },
+    {
+     "text": "a well-kept map case (empty)"
+    },
+    {
+     "text": "a bundle of [[1d6]] torches"
+    },
+    {
+     "text": "a bottle of excellent brandy"
+    },
+    {
+     "text": "a whetstone and a jar of gun-grease that smells of cloves"
+    },
+    {
+     "text": "a merchant's ledger in an unfamiliar cipher"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "loot_minor",
+   "name": "Loot: a small find (CR 0-4)",
+   "category": "Loot",
+   "entries": [
+    {
+     "weight": 3,
+     "text": "[[3d6]] copper pieces"
+    },
+    {
+     "weight": 3,
+     "text": "[[2d6]] silver pieces"
+    },
+    {
+     "weight": 2,
+     "text": "[[1d6]] gold pieces and {@loot_mundane}"
+    },
+    {
+     "weight": 2,
+     "text": "{@gem_10gp} (10 gp)"
+    },
+    {
+     "weight": 1,
+     "text": "{@art_25gp} (25 gp)"
+    },
+    {
+     "weight": 1,
+     "text": "a potion of healing"
+    },
+    {
+     "weight": 2,
+     "text": "{@trinket}"
+    }
+   ]
+  },
+  {
+   "id": "loot_moderate",
+   "name": "Loot: a good haul (CR 5-10)",
+   "category": "Loot",
+   "entries": [
+    {
+     "weight": 3,
+     "text": "[[2d6*10]] gold pieces"
+    },
+    {
+     "weight": 2,
+     "text": "[[4d6]] gold pieces and {@art_25gp} (25 gp)"
+    },
+    {
+     "weight": 2,
+     "text": "{@gem_10gp} (10 gp) and {@gem_10gp} (10 gp)"
+    },
+    {
+     "weight": 1,
+     "text": "{@art_250gp} (250 gp)"
+    },
+    {
+     "weight": 2,
+     "text": "[[1d4]] potions of healing"
+    },
+    {
+     "weight": 1,
+     "text": "a spell scroll of a 1st-level spell"
+    },
+    {
+     "weight": 1,
+     "text": "{@loot_mundane} and [[3d6]] gold pieces"
+    }
+   ]
+  },
+  {
+   "id": "loot_major",
+   "name": "Loot: a hoard's worth (CR 11-16)",
+   "category": "Loot",
+   "entries": [
+    {
+     "weight": 3,
+     "text": "[[4d6*10]] gold pieces and [[2d6]] platinum pieces"
+    },
+    {
+     "weight": 2,
+     "text": "{@art_250gp} (250 gp)"
+    },
+    {
+     "weight": 2,
+     "text": "two pieces of art: {@art_250gp} and {@art_25gp}"
+    },
+    {
+     "weight": 1,
+     "text": "a potion of greater healing and [[2d6*10]] gold pieces"
+    },
+    {
+     "weight": 1,
+     "text": "a spell scroll of a 3rd-level spell"
+    },
+    {
+     "weight": 1,
+     "text": "an uncommon magic item of the DM's choice"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "about": "Rumours (Phase 9.9): generic tavern talk with placeholders. Original text.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "rumour_subject",
+   "name": "Rumour subjects",
+   "category": "Rumours",
+   "entries": [
+    {
+     "text": "the miller's eldest"
+    },
+    {
+     "text": "a hooded stranger at the crossroads"
+    },
+    {
+     "text": "the old watchtower"
+    },
+    {
+     "text": "the town guard captain"
+    },
+    {
+     "text": "a travelling circus"
+    },
+    {
+     "text": "the well in the market square"
+    },
+    {
+     "text": "the abbey on the hill"
+    },
+    {
+     "text": "a merchant from the coast"
+    },
+    {
+     "text": "the ferryman"
+    },
+    {
+     "text": "a band of mercenaries camped by the river"
+    },
+    {
+     "text": "the local lord's steward"
+    },
+    {
+     "text": "a fortune-teller"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "rumour_claim",
+   "name": "Rumour claims",
+   "category": "Rumours",
+   "entries": [
+    {
+     "text": "has been seen talking to wolves after dark"
+    },
+    {
+     "text": "is hiding a fortune in old coins"
+    },
+    {
+     "text": "owes money to very dangerous people"
+    },
+    {
+     "text": "has not aged a day in twenty years"
+    },
+    {
+     "text": "is looking for brave folk and pays in gold"
+    },
+    {
+     "text": "was replaced by a double last winter"
+    },
+    {
+     "text": "keeps a map to a forgotten tomb"
+    },
+    {
+     "text": "is poisoning the water, or so the drunks say"
+    },
+    {
+     "text": "has a cellar that goes deeper than any cellar should"
+    },
+    {
+     "text": "is secretly in love with a rival's heir"
+    },
+    {
+     "text": "sold something they shouldn't have to the wrong buyer"
+    },
+    {
+     "text": "hears voices from under the floor"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "rumour",
+   "name": "Rumour",
+   "category": "Rumours",
+   "entries": [
+    {
+     "weight": 3,
+     "text": "They say {@rumour_subject} {@rumour_claim}."
+    },
+    {
+     "weight": 1,
+     "text": "Lights have been seen in the marsh again, moving against the wind."
+    },
+    {
+     "weight": 1,
+     "text": "A caravan due last week never arrived, and nobody has gone to look."
+    },
+    {
+     "weight": 1,
+     "text": "Someone is buying up every lantern in town, and paying double."
+    },
+    {
+     "weight": 1,
+     "text": "The harvest festival will be cancelled unless the missing bell is found."
+    },
+    {
+     "weight": 1,
+     "text": "A reward of [[2d6*10]] gold pieces is posted for a stolen prize pig."
+    },
+    {
+     "weight": 1,
+     "text": "Two noble families are about to settle an old feud with a wedding, or a duel."
+    },
+    {
+     "weight": 1,
+     "text": "Miners broke into a cave full of carvings and refuse to go back down."
+    },
+    {
+     "weight": 1,
+     "text": "Wolves are bolder this year; one walked into the chapel during a service."
+    },
+    {
+     "weight": 1,
+     "text": "An old soldier swears the bridge troll is back, and politer than before."
+    }
+   ],
+   "about": "Tavern talk: some true, some not. The DM decides."
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "about": "Weather by season (Phase 9.9), with the mechanical effect in plain words. Original text.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "weather_spring",
+   "name": "Weather: spring",
+   "category": "Weather",
+   "dice": "1d20",
+   "entries": [
+    {
+     "range": [
+      1,
+      6
+     ],
+     "text": "Mild and bright, a light breeze."
+    },
+    {
+     "range": [
+      7,
+      10
+     ],
+     "text": "Overcast and cool."
+    },
+    {
+     "range": [
+      11,
+      14
+     ],
+     "text": "Showers on and off all day."
+    },
+    {
+     "range": [
+      15,
+      16
+     ],
+     "text": "Morning fog that burns off by noon. Heavily obscured beyond 30 feet."
+    },
+    {
+     "range": [
+      17,
+      18
+     ],
+     "text": "Heavy rain. Lightly obscured beyond 60 feet; disadvantage on Wisdom (Perception) checks that rely on sight or hearing; open flames struggle."
+    },
+    {
+     "range": [
+      19,
+      19
+     ],
+     "text": "Strong wind and sudden gusts. Disadvantage on ranged weapon attack rolls; open flames are blown out; flying is hard work."
+    },
+    {
+     "range": [
+      20,
+      20
+     ],
+     "text": "A thunderstorm rolls in by evening. Lightly obscured beyond 60 feet; disadvantage on Wisdom (Perception) checks that rely on sight or hearing; open flames struggle."
+    }
+   ]
+  },
+  {
+   "id": "weather_summer",
+   "name": "Weather: summer",
+   "category": "Weather",
+   "dice": "1d20",
+   "entries": [
+    {
+     "range": [
+      1,
+      7
+     ],
+     "text": "Hot and clear."
+    },
+    {
+     "range": [
+      8,
+      11
+     ],
+     "text": "Warm with high clouds."
+    },
+    {
+     "range": [
+      12,
+      14
+     ],
+     "text": "Sultry and still; insects everywhere."
+    },
+    {
+     "range": [
+      15,
+      16
+     ],
+     "text": "Brief, heavy afternoon storm. Lightly obscured beyond 60 feet; disadvantage on Wisdom (Perception) checks that rely on sight or hearing; open flames struggle."
+    },
+    {
+     "range": [
+      17,
+      18
+     ],
+     "text": "Scorching heat. Creatures without water make a DC 5 Constitution saving throw each hour (+1 per hour) or gain a level of exhaustion; heavy armour or clothing gives disadvantage."
+    },
+    {
+     "range": [
+      19,
+      19
+     ],
+     "text": "Dry wind and dust. Disadvantage on ranged weapon attack rolls; open flames are blown out; flying is hard work."
+    },
+    {
+     "range": [
+      20,
+      20
+     ],
+     "text": "A violent thunderstorm with hail. Lightly obscured beyond 60 feet; disadvantage on Wisdom (Perception) checks that rely on sight or hearing; open flames struggle."
+    }
+   ]
+  },
+  {
+   "id": "weather_autumn",
+   "name": "Weather: autumn",
+   "category": "Weather",
+   "dice": "1d20",
+   "entries": [
+    {
+     "range": [
+      1,
+      5
+     ],
+     "text": "Crisp and clear."
+    },
+    {
+     "range": [
+      6,
+      9
+     ],
+     "text": "Grey and drizzly."
+    },
+    {
+     "range": [
+      10,
+      12
+     ],
+     "text": "Windy, leaves everywhere."
+    },
+    {
+     "range": [
+      13,
+      15
+     ],
+     "text": "Thick fog in the low ground. Heavily obscured beyond 30 feet."
+    },
+    {
+     "range": [
+      16,
+      18
+     ],
+     "text": "Cold, steady rain. Lightly obscured beyond 60 feet; disadvantage on Wisdom (Perception) checks that rely on sight or hearing; open flames struggle."
+    },
+    {
+     "range": [
+      19,
+      19
+     ],
+     "text": "A gale. Disadvantage on ranged weapon attack rolls; open flames are blown out; flying is hard work."
+    },
+    {
+     "range": [
+      20,
+      20
+     ],
+     "text": "An early frost and a hard freeze overnight. Below freezing: creatures without cold-weather gear make a DC 10 Constitution saving throw each hour or gain a level of exhaustion."
+    }
+   ]
+  },
+  {
+   "id": "weather_winter",
+   "name": "Weather: winter",
+   "category": "Weather",
+   "dice": "1d20",
+   "entries": [
+    {
+     "range": [
+      1,
+      5
+     ],
+     "text": "Cold and clear; frost underfoot."
+    },
+    {
+     "range": [
+      6,
+      9
+     ],
+     "text": "Overcast and bitter."
+    },
+    {
+     "range": [
+      10,
+      12
+     ],
+     "text": "Light snow."
+    },
+    {
+     "range": [
+      13,
+      15
+     ],
+     "text": "Freezing fog. Heavily obscured beyond 30 feet."
+    },
+    {
+     "range": [
+      16,
+      18
+     ],
+     "text": "Heavy snow: the ground is difficult terrain. Below freezing: creatures without cold-weather gear make a DC 10 Constitution saving throw each hour or gain a level of exhaustion."
+    },
+    {
+     "range": [
+      19,
+      19
+     ],
+     "text": "A howling wind. Disadvantage on ranged weapon attack rolls; open flames are blown out; flying is hard work. Below freezing: creatures without cold-weather gear make a DC 10 Constitution saving throw each hour or gain a level of exhaustion."
+    },
+    {
+     "range": [
+      20,
+      20
+     ],
+     "text": "A blizzard. Heavily obscured; difficult terrain. Below freezing: creatures without cold-weather gear make a DC 10 Constitution saving throw each hour or gain a level of exhaustion."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,962 @@
+{
+ "about": "Names by ancestry (Phase 9.9). Original invented names; add your world's own in a campaign table.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "human_given",
+   "name": "Human given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Alder"
+    },
+    {
+     "text": "Bren"
+    },
+    {
+     "text": "Casimir"
+    },
+    {
+     "text": "Dalla"
+    },
+    {
+     "text": "Edrin"
+    },
+    {
+     "text": "Fenna"
+    },
+    {
+     "text": "Garrick"
+    },
+    {
+     "text": "Hesta"
+    },
+    {
+     "text": "Ivo"
+    },
+    {
+     "text": "Jessamy"
+    },
+    {
+     "text": "Kael"
+    },
+    {
+     "text": "Linnet"
+    },
+    {
+     "text": "Marek"
+    },
+    {
+     "text": "Nessa"
+    },
+    {
+     "text": "Orrin"
+    },
+    {
+     "text": "Pell"
+    },
+    {
+     "text": "Quilla"
+    },
+    {
+     "text": "Roderic"
+    },
+    {
+     "text": "Sabine"
+    },
+    {
+     "text": "Tobin"
+    },
+    {
+     "text": "Ulla"
+    },
+    {
+     "text": "Varro"
+    },
+    {
+     "text": "Wren"
+    },
+    {
+     "text": "Yara"
+    },
+    {
+     "text": "Corwen"
+    },
+    {
+     "text": "Maddox"
+    },
+    {
+     "text": "Isolde"
+    },
+    {
+     "text": "Tamsin"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "human_family",
+   "name": "Human family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Ashdown"
+    },
+    {
+     "text": "Barrow"
+    },
+    {
+     "text": "Coldwater"
+    },
+    {
+     "text": "Dunmore"
+    },
+    {
+     "text": "Fairweather"
+    },
+    {
+     "text": "Greaves"
+    },
+    {
+     "text": "Holloway"
+    },
+    {
+     "text": "Ironside"
+    },
+    {
+     "text": "Kettle"
+    },
+    {
+     "text": "Larkspur"
+    },
+    {
+     "text": "Marsh"
+    },
+    {
+     "text": "Oakes"
+    },
+    {
+     "text": "Pennywhistle"
+    },
+    {
+     "text": "Quarry"
+    },
+    {
+     "text": "Redfern"
+    },
+    {
+     "text": "Stoneleigh"
+    },
+    {
+     "text": "Thatcher"
+    },
+    {
+     "text": "Vance"
+    },
+    {
+     "text": "Whitlock"
+    },
+    {
+     "text": "Hartwell"
+    },
+    {
+     "text": "Brookfield"
+    },
+    {
+     "text": "Mercer"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_human",
+   "name": "Human name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@human_given} {@human_family}"
+    }
+   ]
+  },
+  {
+   "id": "elf_given",
+   "name": "Elf given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Aelinor"
+    },
+    {
+     "text": "Caelith"
+    },
+    {
+     "text": "Elowen"
+    },
+    {
+     "text": "Faelar"
+    },
+    {
+     "text": "Ilyrien"
+    },
+    {
+     "text": "Laethis"
+    },
+    {
+     "text": "Merivel"
+    },
+    {
+     "text": "Naerys"
+    },
+    {
+     "text": "Orythel"
+    },
+    {
+     "text": "Saelwyn"
+    },
+    {
+     "text": "Thaliel"
+    },
+    {
+     "text": "Vaeris"
+    },
+    {
+     "text": "Lyssara"
+    },
+    {
+     "text": "Eredan"
+    },
+    {
+     "text": "Sylvaen"
+    },
+    {
+     "text": "Iriseth"
+    },
+    {
+     "text": "Cirathel"
+    },
+    {
+     "text": "Aravel"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "elf_family",
+   "name": "Elf family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Moonbrook"
+    },
+    {
+     "text": "Silverfrond"
+    },
+    {
+     "text": "Dawnwhisper"
+    },
+    {
+     "text": "Leafsong"
+    },
+    {
+     "text": "Starweave"
+    },
+    {
+     "text": "Mistvale"
+    },
+    {
+     "text": "Thornglade"
+    },
+    {
+     "text": "Brightwater"
+    },
+    {
+     "text": "Willowmere"
+    },
+    {
+     "text": "Nightbloom"
+    },
+    {
+     "text": "Sunthistle"
+    },
+    {
+     "text": "Rainpetal"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_elf",
+   "name": "Elf name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@elf_given} {@elf_family}"
+    }
+   ]
+  },
+  {
+   "id": "dwarf_given",
+   "name": "Dwarf given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Brokk"
+    },
+    {
+     "text": "Dagny"
+    },
+    {
+     "text": "Grimma"
+    },
+    {
+     "text": "Hulda"
+    },
+    {
+     "text": "Kragmar"
+    },
+    {
+     "text": "Morda"
+    },
+    {
+     "text": "Ragni"
+    },
+    {
+     "text": "Torvald"
+    },
+    {
+     "text": "Vondra"
+    },
+    {
+     "text": "Belgrin"
+    },
+    {
+     "text": "Dunmar"
+    },
+    {
+     "text": "Ingra"
+    },
+    {
+     "text": "Odvar"
+    },
+    {
+     "text": "Sigrun"
+    },
+    {
+     "text": "Halvek"
+    },
+    {
+     "text": "Branna"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "dwarf_family",
+   "name": "Dwarf family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Anvilheart"
+    },
+    {
+     "text": "Coalbeard"
+    },
+    {
+     "text": "Deepdelver"
+    },
+    {
+     "text": "Flintfist"
+    },
+    {
+     "text": "Granitebrow"
+    },
+    {
+     "text": "Ironvein"
+    },
+    {
+     "text": "Orefinder"
+    },
+    {
+     "text": "Stonemantle"
+    },
+    {
+     "text": "Copperkettle"
+    },
+    {
+     "text": "Emberforge"
+    },
+    {
+     "text": "Slatehand"
+    },
+    {
+     "text": "Goldmortar"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_dwarf",
+   "name": "Dwarf name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@dwarf_given} {@dwarf_family}"
+    }
+   ]
+  },
+  {
+   "id": "halfling_given",
+   "name": "Halfling given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Bramble"
+    },
+    {
+     "text": "Cosmo"
+    },
+    {
+     "text": "Daisy"
+    },
+    {
+     "text": "Fennick"
+    },
+    {
+     "text": "Hazel"
+    },
+    {
+     "text": "Jory"
+    },
+    {
+     "text": "Lottie"
+    },
+    {
+     "text": "Nettle"
+    },
+    {
+     "text": "Pip"
+    },
+    {
+     "text": "Rosie"
+    },
+    {
+     "text": "Tansy"
+    },
+    {
+     "text": "Wilby"
+    },
+    {
+     "text": "Odo"
+    },
+    {
+     "text": "Marigold"
+    },
+    {
+     "text": "Clem"
+    },
+    {
+     "text": "Poppy"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "halfling_family",
+   "name": "Halfling family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Applebottom"
+    },
+    {
+     "text": "Burrows"
+    },
+    {
+     "text": "Goodbarrel"
+    },
+    {
+     "text": "Hearthstone"
+    },
+    {
+     "text": "Honeypot"
+    },
+    {
+     "text": "Puddlefoot"
+    },
+    {
+     "text": "Quickstep"
+    },
+    {
+     "text": "Tealeaf"
+    },
+    {
+     "text": "Thistledown"
+    },
+    {
+     "text": "Warmhollow"
+    },
+    {
+     "text": "Butterwick"
+    },
+    {
+     "text": "Mossbank"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_halfling",
+   "name": "Halfling name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@halfling_given} {@halfling_family}"
+    }
+   ]
+  },
+  {
+   "id": "gnome_given",
+   "name": "Gnome given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Alvo"
+    },
+    {
+     "text": "Bimble"
+    },
+    {
+     "text": "Dabbin"
+    },
+    {
+     "text": "Fizzwick"
+    },
+    {
+     "text": "Nimmy"
+    },
+    {
+     "text": "Pockle"
+    },
+    {
+     "text": "Quibble"
+    },
+    {
+     "text": "Tinka"
+    },
+    {
+     "text": "Wizzle"
+    },
+    {
+     "text": "Zook"
+    },
+    {
+     "text": "Orla"
+    },
+    {
+     "text": "Sprig"
+    },
+    {
+     "text": "Timbo"
+    },
+    {
+     "text": "Ellywick"
+    },
+    {
+     "text": "Nackle"
+    },
+    {
+     "text": "Bree"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "gnome_family",
+   "name": "Gnome family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Fiddlegear"
+    },
+    {
+     "text": "Brasskettle"
+    },
+    {
+     "text": "Gearwhistle"
+    },
+    {
+     "text": "Sprocketson"
+    },
+    {
+     "text": "Tinkertop"
+    },
+    {
+     "text": "Puzzlewick"
+    },
+    {
+     "text": "Sparkbottle"
+    },
+    {
+     "text": "Copperpot"
+    },
+    {
+     "text": "Whirligig"
+    },
+    {
+     "text": "Glimmerstone"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_gnome",
+   "name": "Gnome name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@gnome_given} {@gnome_family}"
+    }
+   ]
+  },
+  {
+   "id": "orc_given",
+   "name": "Orc / Half-orc given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Bruk"
+    },
+    {
+     "text": "Durza"
+    },
+    {
+     "text": "Grisha"
+    },
+    {
+     "text": "Hrogg"
+    },
+    {
+     "text": "Karsk"
+    },
+    {
+     "text": "Morka"
+    },
+    {
+     "text": "Raghna"
+    },
+    {
+     "text": "Ugra"
+    },
+    {
+     "text": "Vrask"
+    },
+    {
+     "text": "Zogra"
+    },
+    {
+     "text": "Torga"
+    },
+    {
+     "text": "Mazgul"
+    },
+    {
+     "text": "Skarn"
+    },
+    {
+     "text": "Hulka"
+    },
+    {
+     "text": "Ghora"
+    },
+    {
+     "text": "Brakka"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "orc_family",
+   "name": "Orc / Half-orc family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Stonejaw"
+    },
+    {
+     "text": "Ashhand"
+    },
+    {
+     "text": "Longstride"
+    },
+    {
+     "text": "Ironhide"
+    },
+    {
+     "text": "Redtusk"
+    },
+    {
+     "text": "Thunderborn"
+    },
+    {
+     "text": "Grimfang"
+    },
+    {
+     "text": "Wolfbrother"
+    },
+    {
+     "text": "Bonebreaker"
+    },
+    {
+     "text": "Stormcaller"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_orc",
+   "name": "Orc / Half-orc name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@orc_given} {@orc_family}"
+    }
+   ]
+  },
+  {
+   "id": "tiefling_given",
+   "name": "Tiefling given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Ash"
+    },
+    {
+     "text": "Cinder"
+    },
+    {
+     "text": "Hope"
+    },
+    {
+     "text": "Mercy"
+    },
+    {
+     "text": "Solace"
+    },
+    {
+     "text": "Vesper"
+    },
+    {
+     "text": "Caelix"
+    },
+    {
+     "text": "Damaris"
+    },
+    {
+     "text": "Iskra"
+    },
+    {
+     "text": "Malenka"
+    },
+    {
+     "text": "Sereth"
+    },
+    {
+     "text": "Velkor"
+    },
+    {
+     "text": "Ember"
+    },
+    {
+     "text": "Quietude"
+    },
+    {
+     "text": "Nyx"
+    },
+    {
+     "text": "Torment"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "tiefling_family",
+   "name": "Tiefling family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "of the Burning Road"
+    },
+    {
+     "text": "Halloway"
+    },
+    {
+     "text": "Vantre"
+    },
+    {
+     "text": "Ashgrove"
+    },
+    {
+     "text": "Morrow"
+    },
+    {
+     "text": "Blackwood"
+    },
+    {
+     "text": "Cindervale"
+    },
+    {
+     "text": "Nightingale"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_tiefling",
+   "name": "Tiefling name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@tiefling_given} {@tiefling_family}"
+    }
+   ]
+  },
+  {
+   "id": "dragonborn_given",
+   "name": "Dragonborn given names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Drevak"
+    },
+    {
+     "text": "Isvara"
+    },
+    {
+     "text": "Kaltrix"
+    },
+    {
+     "text": "Morvenna"
+    },
+    {
+     "text": "Raszek"
+    },
+    {
+     "text": "Sorvath"
+    },
+    {
+     "text": "Tazira"
+    },
+    {
+     "text": "Vorrin"
+    },
+    {
+     "text": "Zhalka"
+    },
+    {
+     "text": "Kethra"
+    },
+    {
+     "text": "Ombrax"
+    },
+    {
+     "text": "Sulvane"
+    },
+    {
+     "text": "Draxis"
+    },
+    {
+     "text": "Yrsa"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "dragonborn_family",
+   "name": "Dragonborn family names",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "Ashscale"
+    },
+    {
+     "text": "Embercrest"
+    },
+    {
+     "text": "Frostclaw"
+    },
+    {
+     "text": "Stormhide"
+    },
+    {
+     "text": "Goldspire"
+    },
+    {
+     "text": "Venomfang"
+    },
+    {
+     "text": "Cinderwing"
+    },
+    {
+     "text": "Brightscale"
+    },
+    {
+     "text": "Thundermaw"
+    },
+    {
+     "text": "Ironhorn"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "name_dragonborn",
+   "name": "Dragonborn name",
+   "category": "Names",
+   "entries": [
+    {
+     "text": "{@dragonborn_given} {@dragonborn_family}"
+    }
+   ]
+  },
+  {
+   "id": "name_any",
+   "name": "Any name",
+   "category": "Names",
+   "entries": [
+    {
+     "weight": 6,
+     "text": "{@name_human}"
+    },
+    {
+     "weight": 2,
+     "text": "{@name_elf}"
+    },
+    {
+     "weight": 2,
+     "text": "{@name_dwarf}"
+    },
+    {
+     "weight": 2,
+     "text": "{@name_halfling}"
+    },
+    {
+     "weight": 1,
+     "text": "{@name_gnome}"
+    },
+    {
+     "weight": 1,
+     "text": "{@name_orc}"
+    },
+    {
+     "weight": 1,
+     "text": "{@name_tiefling}"
+    },
+    {
+     "weight": 1,
+     "text": "{@name_dragonborn}"
+    }
+   ],
+   "about": "A name of any ancestry, weighted towards humans."
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "about": "Built-in layouts of the DM command center (Phase 9.2). A layout is columns of areas; each area is tabs of panel ids. Widths and heights are stretch ratios. 'popped' panels open in their own window (a second monitor when there is one). The DM's own layouts are saved beside the settings as dm_layouts.json in the same shape.",
+ "version": 1,
+ "default": "Live",
+ "layouts": {
+  "Live": {
+   "about": "Running a session: the session and party on the left, story in the middle, the world on the right.",
+   "columns": [
+    {"width": 0.9, "areas": [
+     {"height": 1.2, "tabs": ["session", "safety"], "current": 0},
+     {"height": 1.0, "tabs": ["vitals", "initiative", "intent_queue"], "current": 0}
+    ]},
+    {"width": 1.2, "areas": [
+     {"height": 1.2, "tabs": ["npcs", "codex", "handouts", "quests"], "current": 0},
+     {"height": 1.0, "tabs": ["tables", "roll_log", "notes"], "current": 0}
+    ]},
+    {"width": 1.0, "areas": [
+     {"height": 1.2, "tabs": ["influence", "clocks", "web"], "current": 0},
+     {"height": 1.0, "tabs": ["calendar", "soundboard"], "current": 0}
+    ]}
+   ],
+   "popped": []
+  },
+  "Prep": {
+   "about": "Between sessions: write the codex, NPCs, handouts and quests; tune factions, clocks and the calendar.",
+   "columns": [
+    {"width": 1.4, "areas": [
+     {"height": 1.0, "tabs": ["codex", "npcs", "handouts", "quests", "notes"], "current": 0}
+    ]},
+    {"width": 1.0, "areas": [
+     {"height": 1.0, "tabs": ["influence", "web", "clocks"], "current": 0},
+     {"height": 1.0, "tabs": ["calendar", "session", "safety", "tables"], "current": 0}
+    ]}
+   ],
+   "popped": []
+  },
+  "Laptop": {
+   "about": "One small screen (1366x768): two columns, fewer areas.",
+   "columns": [
+    {"width": 1.0, "areas": [
+     {"height": 1.0, "tabs": ["session", "vitals", "notes", "safety"], "current": 0},
+     {"height": 0.8, "tabs": ["tables", "initiative", "roll_log", "intent_queue", "soundboard"], "current": 0}
+    ]},
+    {"width": 1.2, "areas": [
+     {"height": 1.0, "tabs": ["npcs", "codex", "quests", "handouts"], "current": 0},
+     {"height": 0.8, "tabs": ["influence", "clocks", "web", "calendar"], "current": 0}
+    ]}
+   ],
+   "popped": []
+  },
+  "Two screens": {
+   "about": "The table on this monitor, the story tools on the second: the codex and influence pop out.",
+   "columns": [
+    {"width": 1.0, "areas": [
+     {"height": 1.0, "tabs": ["session", "vitals", "safety"], "current": 0},
+     {"height": 1.0, "tabs": ["tables", "initiative", "roll_log", "soundboard"], "current": 0}
+    ]},
+    {"width": 1.0, "areas": [
+     {"height": 1.0, "tabs": ["npcs", "quests", "handouts", "notes"], "current": 0},
+     {"height": 1.0, "tabs": ["clocks", "calendar", "web"], "current": 0}
+    ]}
+   ],
+   "popped": ["codex", "influence"]
+  }
+ }
+}

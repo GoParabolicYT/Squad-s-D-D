@@ -1,0 +1,428 @@
+{
+ "about": "Taverns (Phase 9.9): names, features, keepers and suppers. Original text.",
+ "version": 1,
+ "tables": [
+  {
+   "id": "tavern_adjective",
+   "name": "Tavern adjectives",
+   "category": "Taverns",
+   "entries": [
+    {
+     "text": "Gilded"
+    },
+    {
+     "text": "Drowsy"
+    },
+    {
+     "text": "Crooked"
+    },
+    {
+     "text": "Laughing"
+    },
+    {
+     "text": "Sleeping"
+    },
+    {
+     "text": "Wandering"
+    },
+    {
+     "text": "Prancing"
+    },
+    {
+     "text": "Rusty"
+    },
+    {
+     "text": "Silver"
+    },
+    {
+     "text": "Salty"
+    },
+    {
+     "text": "Thirsty"
+    },
+    {
+     "text": "Honest"
+    },
+    {
+     "text": "Merry"
+    },
+    {
+     "text": "Lucky"
+    },
+    {
+     "text": "Wobbling"
+    },
+    {
+     "text": "Copper"
+    },
+    {
+     "text": "Green"
+    },
+    {
+     "text": "Howling"
+    },
+    {
+     "text": "Velvet"
+    },
+    {
+     "text": "Brass"
+    },
+    {
+     "text": "Mossy"
+    },
+    {
+     "text": "Tipsy"
+    },
+    {
+     "text": "Smoking"
+    },
+    {
+     "text": "Blind"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "tavern_noun",
+   "name": "Tavern nouns",
+   "category": "Taverns",
+   "entries": [
+    {
+     "text": "Goose"
+    },
+    {
+     "text": "Lantern"
+    },
+    {
+     "text": "Kettle"
+    },
+    {
+     "text": "Stag"
+    },
+    {
+     "text": "Barrel"
+    },
+    {
+     "text": "Anchor"
+    },
+    {
+     "text": "Fiddle"
+    },
+    {
+     "text": "Owl"
+    },
+    {
+     "text": "Wyvern"
+    },
+    {
+     "text": "Cauldron"
+    },
+    {
+     "text": "Boot"
+    },
+    {
+     "text": "Hare"
+    },
+    {
+     "text": "Mermaid"
+    },
+    {
+     "text": "Badger"
+    },
+    {
+     "text": "Tankard"
+    },
+    {
+     "text": "Crown"
+    },
+    {
+     "text": "Pig"
+    },
+    {
+     "text": "Candle"
+    },
+    {
+     "text": "Dragon"
+    },
+    {
+     "text": "Ferret"
+    },
+    {
+     "text": "Griffin"
+    },
+    {
+     "text": "Harp"
+    },
+    {
+     "text": "Mule"
+    },
+    {
+     "text": "Wheel"
+    }
+   ],
+   "hidden": true
+  },
+  {
+   "id": "tavern_name",
+   "name": "Tavern name",
+   "category": "Taverns",
+   "entries": [
+    {
+     "weight": 4,
+     "text": "The {@tavern_adjective} {@tavern_noun}"
+    },
+    {
+     "weight": 2,
+     "text": "The {@tavern_noun} and {@tavern_noun}"
+    },
+    {
+     "weight": 1,
+     "text": "The {@tavern_noun}'s Rest"
+    },
+    {
+     "weight": 1,
+     "text": "{@human_given}'s {@tavern_noun}"
+    }
+   ]
+  },
+  {
+   "id": "tavern_feature",
+   "name": "Tavern feature",
+   "category": "Taverns",
+   "dice": "1d20",
+   "entries": [
+    {
+     "range": [
+      1,
+      1
+     ],
+     "text": "Every table has a different chair, and regulars fight over the one good armchair."
+    },
+    {
+     "range": [
+      2,
+      2
+     ],
+     "text": "A cat with one ear sleeps on the bar and is said to bring luck to whoever it chooses."
+    },
+    {
+     "range": [
+      3,
+      3
+     ],
+     "text": "The walls are covered in carved names; carving yours costs a round for the house."
+    },
+    {
+     "range": [
+      4,
+      4
+     ],
+     "text": "A trapdoor behind the bar is always locked, and the keeper changes the subject when asked."
+    },
+    {
+     "range": [
+      5,
+      5
+     ],
+     "text": "A bard plays the same three songs, badly, with tremendous confidence."
+    },
+    {
+     "range": [
+      6,
+      6
+     ],
+     "text": "The ceiling is hung with dried herbs, and the whole room smells of rosemary and smoke."
+    },
+    {
+     "range": [
+      7,
+      7
+     ],
+     "text": "Arm-wrestling matches are settled on a scarred oak table; the champion has not lost in a year."
+    },
+    {
+     "range": [
+      8,
+      8
+     ],
+     "text": "Half the floor is a converted barge, and the room tilts slightly when it rains."
+    },
+    {
+     "range": [
+      9,
+      9
+     ],
+     "text": "A notice board by the door is thick with jobs, lost pets and angry letters."
+    },
+    {
+     "range": [
+      10,
+      10
+     ],
+     "text": "The hearth is big enough to roast a whole boar, and most evenings it does."
+    },
+    {
+     "range": [
+      11,
+      11
+     ],
+     "text": "Patrons pay with a story instead of coin on the first night of each month."
+    },
+    {
+     "range": [
+      12,
+      12
+     ],
+     "text": "A tame crow steals shiny things and returns them for a crust of bread."
+    },
+    {
+     "range": [
+      13,
+      13
+     ],
+     "text": "The cellar is said to be haunted by a polite ghost who only wants the floors swept."
+    },
+    {
+     "range": [
+      14,
+      14
+     ],
+     "text": "Mismatched lanterns from a dozen lands hang over every table."
+    },
+    {
+     "range": [
+      15,
+      15
+     ],
+     "text": "There is a strict rule against singing, which nobody obeys after midnight."
+    },
+    {
+     "range": [
+      16,
+      16
+     ],
+     "text": "A long-running card game in the corner has had the same four players for three days."
+    },
+    {
+     "range": [
+      17,
+      17
+     ],
+     "text": "The privy is the cleanest in the region, and the keeper is very proud of it."
+    },
+    {
+     "range": [
+      18,
+      18
+     ],
+     "text": "Travellers leave a coin in a jar for the next stranger who cannot pay."
+    },
+    {
+     "range": [
+      19,
+      19
+     ],
+     "text": "A map of the region covers one wall, scribbled with warnings by past guests."
+    },
+    {
+     "range": [
+      20,
+      20
+     ],
+     "text": "Everything on the menu is cooked in one enormous, ancient iron pot."
+    }
+   ]
+  },
+  {
+   "id": "keeper_quirk",
+   "name": "Innkeeper quirk",
+   "category": "Taverns",
+   "entries": [
+    {
+     "text": "hums constantly and never finishes a sentence"
+    },
+    {
+     "text": "remembers every guest's name and drink"
+    },
+    {
+     "text": "is suspicious of anyone wearing a hat"
+    },
+    {
+     "text": "collects teeth and asks politely for yours"
+    },
+    {
+     "text": "laughs at their own jokes before the punchline"
+    },
+    {
+     "text": "keeps a crossbow under the bar and mentions it often"
+    },
+    {
+     "text": "waters the ale and denies it with a straight face"
+    },
+    {
+     "text": "used to be an adventurer and will not stop saying so"
+    },
+    {
+     "text": "speaks only in whispers"
+    },
+    {
+     "text": "is terrified of the cat"
+    },
+    {
+     "text": "trades gossip for gossip, never for coin"
+    },
+    {
+     "text": "insists on being called Captain"
+    }
+   ]
+  },
+  {
+   "id": "tavern_dish",
+   "name": "Dish of the day",
+   "category": "Taverns",
+   "entries": [
+    {
+     "text": "mutton stew with dumplings"
+    },
+    {
+     "text": "river trout baked in clay"
+    },
+    {
+     "text": "black bread and sharp cheese"
+    },
+    {
+     "text": "pigeon pie"
+    },
+    {
+     "text": "leek and potato soup"
+    },
+    {
+     "text": "spiced sausages with mustard"
+    },
+    {
+     "text": "honey-glazed turnips (an acquired taste)"
+    },
+    {
+     "text": "a mystery roast the keeper won't name"
+    },
+    {
+     "text": "fried mushrooms on toast"
+    },
+    {
+     "text": "apple cake with cream"
+    }
+   ]
+  },
+  {
+   "id": "tavern",
+   "name": "A whole tavern",
+   "category": "Taverns",
+   "entries": [
+    {
+     "text": "{@tavern_name}. {@tavern_feature} The keeper, {@name_any}, {@keeper_quirk}. Tonight: {@tavern_dish} for [[1d4+1]] cp."
+    }
+   ],
+   "about": "A tavern in one roll: name, feature, keeper and supper."
+  }
+ ]
+}

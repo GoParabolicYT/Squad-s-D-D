@@ -1,0 +1,28 @@
+{
+ "about": "The DM soundboard (Phase 9.2): one button per cue. 'cue' is the audio director's cue id (assets/audio/audio_catalog.json); the board only asks for it to be played. 'key' is a hint shown on the button.",
+ "groups": [
+  {"name": "Stingers", "cues": [
+   {"label": "Thunder", "cue": "sting_thunder", "key": "1"},
+   {"label": "Door slam", "cue": "sting_door", "key": "2"},
+   {"label": "Scream", "cue": "sting_scream", "key": "3"},
+   {"label": "Bell toll", "cue": "sting_bell", "key": "4"},
+   {"label": "Dramatic hit", "cue": "sting_dramatic", "key": "5"},
+   {"label": "Victory", "cue": "sting_victory", "key": "6"}
+  ]},
+  {"name": "Ambience", "cues": [
+   {"label": "Tavern", "cue": "amb_tavern"},
+   {"label": "Forest night", "cue": "amb_forest_night"},
+   {"label": "Rain", "cue": "amb_rain"},
+   {"label": "Cave drips", "cue": "amb_cave"},
+   {"label": "Market", "cue": "amb_market"},
+   {"label": "Silence", "cue": "amb_stop"}
+  ]},
+  {"name": "Music", "cues": [
+   {"label": "Explore", "cue": "music_explore"},
+   {"label": "Tension", "cue": "music_tension"},
+   {"label": "Combat", "cue": "music_combat"},
+   {"label": "Sad", "cue": "music_sad"},
+   {"label": "Stop music", "cue": "music_stop"}
+  ]}
+ ]
+}
