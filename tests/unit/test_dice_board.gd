@@ -1,12 +1,27 @@
 extends TestCase
 ## The dice board (what the tray looks like): it builds headless, nothing you can see is inside the dice's
-## collider box except the felt, styles and landing dents work, and the quality tiers switch the costly parts.
+## collider box except the felt, styles and landing dents work, the quality tiers switch the costly parts, nothing
+## floats, the owner's locked lighting stays as it was picked, and scanned textures respect the 4K world cap.
 
 const W := 7.2
 const D := 4.6
 const WALL_H := 0.62
 const WALL_T := 0.34
 const LID := 3.4
+const MAX_GAP := 0.02    # docs/data/grounding_rules.json
+const MAX_SINK := 0.05
+## The lighting the owner picked (2026-12-06, the High shot with the room sky and the reflection probe). Locked:
+## change dice_board.json "lighting" only together with a re-render that still matches the reference renders.
+const LOCKED := {
+	"environment": {"ambient_energy": 0.38, "exposure": 1.1, "white": 8.0, "agx_contrast": 1.3},
+	"sky": {"lamp_energy": 6.0, "candle_energy": 1.2, "window_energy": 0.5},
+	"key": {"energy": 1.45, "pitch": -54.0, "yaw": -36.0},
+	"fill": {"energy": 0.28, "specular": 0.3, "pitch": -35.0, "yaw": 50.0},
+	"rim": {"energy": 0.75, "specular": 1.4, "pitch": -18.0, "yaw": 172.0},
+	"lamp": {"energy": 7.0, "angle": 36.0, "attenuation": 2.4},
+	"candles": {"prop_energy": 1.6, "background_energy": 1.2, "range": 4.5, "attenuation": 1.4},
+}
+const LOCKED_HIGH := {"key_shadow_blur": 1.4, "key_angular": 2.4, "haze": true, "reflection_probe": true, "dof": true, "dof_amount": 0.16}
 
 
 func _board() -> DiceBoard:
@@ -198,3 +213,91 @@ func test_no_nodes_left_behind() -> void:
 	await tree.process_frame
 	await tree.process_frame
 	assert_eq(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), before, "every node freed")
+
+
+## Grounding: every prop and background piece stands on the table (its measured lowest point within 2 cm above or
+## 5 cm into it), coins lie on the table or on the coin below, and the tray itself sits on the table.
+func test_nothing_floats() -> void:
+	var board := _board()
+	var floating: Array[String] = []
+	for group: String in ["Props", "Background"]:
+		for c: Node in board.get_node(group).get_children():
+			var item := c as Node3D
+			if item == null or item.name == "Coins":
+				continue
+			var bottom := DiceBoard.bounds_of(item).position.y
+			if bottom - DiceBoard.TABLE_Y > MAX_GAP or DiceBoard.TABLE_Y - bottom > MAX_SINK:
+				floating.append("%s/%s base %.3f" % [group, item.name, bottom])
+	var coins := board.get_node("Props/Coins") as Node3D
+	var tops: Array[float] = [DiceBoard.TABLE_Y]
+	var bases: Array[float] = []
+	for c: Node in coins.get_children():
+		var box := DiceBoard.bounds_of(c as Node3D)
+		tops.append(coins.position.y + box.end.y)
+		bases.append(coins.position.y + box.position.y)
+	assert_eq(bases.size(), 11, "nine stacked coins and two strays")
+	for base: float in bases:
+		var resting := false
+		for top: float in tops:
+			if base - top <= MAX_GAP and top - base <= MAX_SINK and absf(base - top) <= MAX_GAP:
+				resting = true
+		if not resting:
+			floating.append("a coin at %.3f" % base)
+	assert_eq(floating, [] as Array[String], "floating or sunken props")
+	assert_almost(DiceBoard.bounds_of(board.get_node("Rim") as Node3D).position.y, DiceBoard.TABLE_Y, MAX_GAP, "the tray stands on the table")
+	board.queue_free()
+	await tree.process_frame
+
+
+## The locked lighting: the data file still holds the picked numbers, and the stage really uses them on High.
+func test_the_lighting_is_locked() -> void:
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DiceBoard.CONFIG_PATH))
+	var lighting: Dictionary = cfg.get("lighting", {})
+	for section: String in LOCKED:
+		var want: Dictionary = LOCKED[section]
+		var have: Dictionary = lighting.get(section, {})
+		for key: String in want:
+			assert_almost(float(have.get(key, -999.0)), float(want[key]), 1e-6, "lighting.%s.%s is locked" % [section, key])
+	var high: Dictionary = (cfg.get("tiers", {}) as Dictionary).get("high", {})
+	for key: String in LOCKED_HIGH:
+		assert_eq(high.get(key), LOCKED_HIGH[key], "tiers.high.%s is locked" % key)
+	var stage := DiceStage.new()
+	stage.forced_tier = "high"
+	tree.root.add_child(stage)
+	assert_almost(stage.key_light.light_energy, 1.45, 1e-5)
+	assert_almost(rad_to_deg(stage.key_light.rotation.x), -54.0, 1e-3)
+	assert_almost(rad_to_deg(stage.key_light.rotation.y), -36.0, 1e-3)
+	assert_almost(stage.key_light.light_angular_distance, 2.4, 1e-5, "soft contact-hardening shadows on High")
+	assert_almost(stage.key_light.shadow_blur, 1.4, 1e-5)
+	assert_almost(stage.fill_light.light_energy, 0.28, 1e-5)
+	assert_almost(stage.rim_light.light_specular, 1.4, 1e-5)
+	assert_almost(stage.lamp.light_energy, 7.0, 1e-5)
+	assert_almost(stage.env.tonemap_exposure, 1.1, 1e-5)
+	assert_almost(stage.env.ambient_light_energy, 0.38, 1e-5)
+	assert_eq(stage.env.background_mode, Environment.BG_SKY, "the room sky is the background")
+	assert_eq(stage.env.reflected_light_source, Environment.REFLECTION_SOURCE_SKY)
+	assert_true(stage.probe.visible, "the reflection probe is on at High")
+	assert_true(stage.env.volumetric_fog_enabled, "lamp haze at High")
+	var sky := stage.env.sky.sky_material as ShaderMaterial
+	assert_almost(float(sky.get_shader_parameter("lamp_energy")), 6.0, 1e-5)
+	assert_almost(float(sky.get_shader_parameter("candle_energy")), 1.2, 1e-5)
+	stage.queue_free()
+	await tree.process_frame
+
+
+## Scanned textures: game-world surfaces are capped at 4K (docs/data/asset_quality.json), and the board uses the
+## maps exactly when the files are on this machine (the procedural wood stands in otherwise).
+func test_scanned_wood_respects_the_world_cap() -> void:
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DiceBoard.CONFIG_PATH))
+	var board := _board()
+	for part: Array in [["rim", board.wood_material], ["table", board.table_material]]:
+		var maps: Dictionary = (cfg.get(part[0], {}) as Dictionary).get("maps", {})
+		var present := true
+		for key: String in ["albedo", "normal", "arm"]:
+			var path := String(maps.get(key, ""))
+			assert_true(path.begins_with("res://assets/hq/"), "%s %s map comes from the library" % [part[0], key])
+			assert_false(path.contains("_8k") or path.contains("_16k"), "%s %s map above the 4K world cap" % [part[0], key])
+			present = present and ResourceLoader.exists(path)
+		assert_eq(board.uses_maps(part[1]), present, "%s uses its scans exactly when they are here" % part[0])
+	board.queue_free()
+	await tree.process_frame

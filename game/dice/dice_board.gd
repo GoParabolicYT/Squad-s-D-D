@@ -21,6 +21,7 @@ const SURFACES: Array[String] = ["felt", "velvet", "leather", "wood"]
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
 const MAX_LANDINGS := 8
 const TABLE_Y := -0.62
+const COIN_HEIGHT := 0.04
 ## Render layer (bit value) of everything the board draws. The table, props and room are on it alone, so the stage's
 ## rim light (meant for dice edges) skips them: no glare streaks across the table.
 const SCENERY_LAYER := 2
@@ -46,6 +47,9 @@ var _flicker_t := 0.0
 var _base_energy: Dictionary = {}       # light -> its unflickered energy
 var _flames: Array[ShaderMaterial] = []
 var _flames_moving := true
+## Scanned textures and models, loaded once per run and shared by every board (the menu cabin's and the dice
+## stage's): opening the dice tray never waits on a disk read. release_library() lets them go.
+static var _library: Dictionary = {}
 
 
 func _ready() -> void:
@@ -155,7 +159,7 @@ func step(delta: float) -> void:
 		for l: OmniLight3D in candle_lights:
 			var base: float = _base_energy.get(l, l.light_energy)
 			var n := sin(_flicker_t * 7.3 + i * 1.7) * 0.5 + sin(_flicker_t * 13.1 + i * 3.1) * 0.3 + sin(_flicker_t * 2.3 + i) * 0.2
-			l.light_energy = base * (1.0 + 0.07 * n)
+			l.light_energy = base * (1.0 + _light_f("candles", "flicker", 0.07) * n)
 			i += 1
 
 
@@ -204,11 +208,13 @@ func _make_materials() -> void:
 	wood_material.set_shader_parameter("rim_top", wall_height)
 	wood_material.set_shader_parameter("rim_width", wall_thickness)
 	wood_material.set_shader_parameter("tray_half", Vector2(width * 0.5, depth * 0.5))
+	_apply_maps(wood_material, rim.get("maps", {}))
 	var table: Dictionary = config.get("table", {})
 	table_material = ShaderMaterial.new()
 	table_material.shader = TABLE_SHADER
 	table_material.set_shader_parameter("wood_light", Color(String(table.get("wood_light", "#5a3820"))))
 	table_material.set_shader_parameter("wood_dark", Color(String(table.get("wood_dark", "#22130a"))))
+	_apply_maps(table_material, table.get("maps", {}))
 	brass_material = StandardMaterial3D.new()
 	brass_material.albedo_color = Color(String(rim.get("brass", "#c79b55")))
 	brass_material.metallic = 1.0
@@ -221,6 +227,146 @@ func _make_materials() -> void:
 	brass_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	brass_material.uv1_triplanar = true
 	brass_material.uv1_scale = Vector3(3, 3, 3)
+
+
+## Hands a wood shader its scanned texture set ({"albedo", "normal", "arm"} paths, "size" in world units, "tint"
+## [r, g, b] linear, "normal_strength"). The files live in assets/hq/ (git-ignored, fetched from the manifest), so
+## when any is missing the shader keeps its procedural wood. Returns whether the maps are in use.
+func _apply_maps(mat: ShaderMaterial, maps: Dictionary) -> bool:
+	var paths: Array[String] = []
+	for key: String in ["albedo", "normal", "arm"]:
+		var path := String(maps.get(key, ""))
+		if path.is_empty() or not ResourceLoader.exists(path):
+			mat.set_shader_parameter("use_maps", false)
+			return false
+		paths.append(path)
+	mat.set_shader_parameter("albedo_map", _library_load(paths[0]))
+	mat.set_shader_parameter("normal_map", _library_load(paths[1]))
+	mat.set_shader_parameter("arm_map", _library_load(paths[2]))
+	mat.set_shader_parameter("map_size", float(maps.get("size", 6.0)))
+	var tint: Array = maps.get("tint", [1.0, 1.0, 1.0])
+	mat.set_shader_parameter("map_tint", Vector3(float(tint[0]), float(tint[1]), float(tint[2])) if tint.size() >= 3 else Vector3.ONE)
+	mat.set_shader_parameter("normal_strength", float(maps.get("normal_strength", 1.0)))
+	mat.set_shader_parameter("use_maps", true)
+	return true
+
+
+## A library model from dice_board.json "models" (files in assets/hq/, fetched from the manifest), or null when
+## they aren't on this machine (callers then build a procedural stand-in). "node" keeps one top node of the file.
+func _model(key: String) -> Node3D:
+	var spec: Dictionary = (config.get("models", {}) as Dictionary).get(key, {})
+	var path := String(spec.get("scene", ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var packed := _library_load(path) as PackedScene
+	var root: Node3D = packed.instantiate() as Node3D if packed != null else null
+	if root == null:
+		return null
+	var keep := String(spec.get("node", ""))
+	if not keep.is_empty():
+		var wanted := root.get_node_or_null(NodePath(keep)) as Node3D
+		if wanted == null:
+			root.free()
+			return null
+		for c: Node in root.get_children():
+			if c != wanted:
+				root.remove_child(c)
+				c.free()
+		wanted.position = Vector3.ZERO   # the file lines several models up along x
+	root.name = "Model"
+	root.set_meta(&"source", String(spec.get("source", path)))
+	return root
+
+
+## Every mesh under `root` (itself included).
+func _meshes(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		var mi := n as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			out.append(mi)
+		stack.append_array(n.get_children())
+	return out
+
+
+## `node`'s transform in `root`'s space (no scene tree needed).
+func _relative(root: Node3D, node: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node3D = node
+	while n != null and n != root:
+		xf = n.transform * xf
+		n = n.get_parent() as Node3D
+	return xf
+
+
+## The box round everything `node` draws, in its parent's space (flames and other "floats" parts left out).
+static func bounds_of(node: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var stack: Array = [[node, node.transform]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var n: Node3D = item[0]
+		var xf: Transform3D = item[1]
+		if n.has_meta(&"floats") or not n.visible:
+			continue
+		var gi := n as GeometryInstance3D
+		if gi != null:
+			var box: AABB = xf * gi.get_aabb()
+			out = box if first else out.merge(box)
+			first = false
+		for c: Node in n.get_children():
+			var c3 := c as Node3D
+			if c3 != null:
+				stack.append([c3, xf * c3.transform])
+	return out
+
+
+## Grounding rule (docs/data/grounding_rules.json): moves `node` up or down so its lowest point sits on `surface_y`
+## (in its parent's space). Measured, never a hand-tuned height.
+func _rest_on(node: Node3D, surface_y: float) -> void:
+	node.position.y += surface_y - bounds_of(node).position.y
+
+
+## Scales `node` evenly so it stands `height` tall.
+func _fit_height(node: Node3D, height: float) -> void:
+	node.scale = Vector3.ONE
+	var h := bounds_of(node).size.y
+	if h > 1e-5:
+		node.scale = Vector3.ONE * (height / h)
+
+
+static func _library_load(path: String) -> Resource:
+	if not _library.has(path):
+		_library[path] = load(path)
+	return _library[path]
+
+
+## Drops the shared scanned textures and models (boards still showing keep theirs until they're freed).
+static func release_library() -> void:
+	_library.clear()
+
+
+## Whether a wood material shows its scanned maps (false: procedural stand-in).
+func uses_maps(mat: ShaderMaterial) -> bool:
+	return mat != null and bool(mat.get_shader_parameter("use_maps"))
+
+
+## A number from dice_board.json "lighting" (locked to the reference shot).
+func _light_f(section: String, key: String, fallback: float) -> float:
+	var d: Dictionary = (config.get("lighting", {}) as Dictionary).get(section, {})
+	return float(d.get(key, fallback))
+
+
+func _light_col(section: String, key: String, fallback: Color) -> Color:
+	var d: Dictionary = (config.get("lighting", {}) as Dictionary).get(section, {})
+	var v: Variant = d.get(key)
+	if v is Array and (v as Array).size() >= 3:
+		var a: Array = v
+		return Color(float(a[0]), float(a[1]), float(a[2]))
+	return fallback
 
 
 func _set_layers(node: Node, layers: int) -> void:
@@ -480,25 +626,28 @@ func _build_props() -> void:
 	gold.roughness_texture = brass_material.roughness_texture
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
+	# Stacked coin on coin (each one's base on the face below), and two strays lying flat on the table.
 	for i in range(9):
-		_coin(coins, gold, Vector3(rng.randf_range(-0.025, 0.025), 0.02 + i * 0.041, rng.randf_range(-0.025, 0.025)), rng.randf() * TAU, 0.0)
-	_coin(coins, gold, Vector3(0.42, 0.02, 0.28), 0.6, 0.0)
-	_coin(coins, gold, Vector3(0.3, 0.06, -0.38), 1.9, 12.0)
-	# A beeswax candle on a brass dish at the back left.
-	_candle(props, Vector3(-hw - 0.9, TABLE_Y, -hd + 0.35), 0.82, 0.13, 1.6)
+		_coin(coins, gold, Vector3(rng.randf_range(-0.025, 0.025), COIN_HEIGHT * (0.5 + i), rng.randf_range(-0.025, 0.025)), rng.randf() * TAU)
+	_coin(coins, gold, Vector3(0.42, COIN_HEIGHT * 0.5, 0.28), 0.6)
+	_coin(coins, gold, Vector3(0.3, COIN_HEIGHT * 0.5, -0.38), 1.9)
+	# A pillar candle on a brass dish at the back left. (The library's candlesticks hold thin tapers, which read as
+	# matchsticks at this scale; the wax here is shader-made: drips, translucency, glow under the flame.)
+	_candle(props, Vector3(-hw - 0.9, TABLE_Y, -hd + 0.35), 0.82, 0.13, _light_f("candles", "prop_energy", 1.6))
 
 
-func _coin(parent: Node3D, mat: Material, at: Vector3, spin: float, tilt_deg: float) -> void:
+func _coin(parent: Node3D, mat: Material, at: Vector3, spin: float) -> void:
 	var mi := MeshInstance3D.new()
+	mi.name = "Coin"
 	var c := CylinderMesh.new()
 	c.top_radius = 0.17
 	c.bottom_radius = 0.17
-	c.height = 0.04
+	c.height = COIN_HEIGHT
 	c.radial_segments = 32
 	mi.mesh = c
 	mi.material_override = mat
 	mi.position = at
-	mi.rotation = Vector3(deg_to_rad(tilt_deg), spin, 0.0)
+	mi.rotation = Vector3(0.0, spin, 0.0)
 	parent.add_child(mi)
 
 
@@ -542,26 +691,34 @@ func _candle(parent: Node3D, at: Vector3, height: float, radius: float, light_en
 	wick.material_override = wick_mat
 	wick.position.y = 0.05 + height + 0.03
 	root.add_child(wick)
+	return _add_flame(root, Vector3(0.0, 0.05 + height + 0.06, 0.0), radius, at, light_energy)
+
+
+## A flame card standing on `wick` (in `root`'s space) and, when `light_energy` > 0, its light. Returns the light.
+func _add_flame(root: Node3D, wick: Vector3, radius: float, at: Vector3, light_energy: float) -> OmniLight3D:
 	var flame := MeshInstance3D.new()
+	flame.name = "Flame"
 	var q := QuadMesh.new()
 	q.size = Vector2(radius * 1.1, radius * 2.4)
 	flame.mesh = q
 	var fm := ShaderMaterial.new()
 	fm.shader = FLAME_SHADER
 	fm.set_shader_parameter("flicker_seed", at.x * 3.1 + at.z)
+	fm.set_shader_parameter("energy", _light_f("candles", "flame_energy", 6.0))
 	flame.material_override = fm
 	_flames.append(fm)
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flame.position.y = 0.05 + height + 0.06 + radius * 0.9
+	flame.position = wick + Vector3(0.0, radius * 0.9, 0.0)
+	flame.set_meta(&"floats", "a flame: not solid (docs/data/grounding_rules.json)")
 	root.add_child(flame)
 	if light_energy <= 0.0:
 		return null
 	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.66, 0.34)
+	light.light_color = _light_col("candles", "color", Color(1.0, 0.66, 0.34))
 	light.light_energy = light_energy
-	light.omni_range = 4.5
-	light.omni_attenuation = 1.4
-	light.position.y = flame.position.y + 0.05
+	light.omni_range = _light_f("candles", "range", 4.5)
+	light.omni_attenuation = _light_f("candles", "attenuation", 1.4)
+	light.position = flame.position + Vector3(0.0, 0.05, 0.0)
 	light.shadow_enabled = false
 	root.add_child(light)
 	candle_lights.append(light)
@@ -574,19 +731,85 @@ func _build_background() -> void:
 	var far := -depth * 0.5 - wall_thickness
 	for spec: Array in [[Vector3(-3.6, TABLE_Y, far - 2.3), 1.1, 0.12], [Vector3(-3.05, TABLE_Y, far - 2.6), 0.75, 0.11], [Vector3(-3.35, TABLE_Y, far - 2.95), 0.5, 0.1],
 			[Vector3(4.6, TABLE_Y, far - 4.2), 0.9, 0.12], [Vector3(0.6, TABLE_Y, far - 6.0), 1.2, 0.13]]:
-		var l := _candle(background, spec[0], spec[1], spec[2], 1.2)
+		var l := _candle(background, spec[0], spec[1], spec[2], _light_f("candles", "background_energy", 1.2))
 		background_lights.append(l)
-		_flames[-1].set_shader_parameter("energy", 10.0)   # bright cores make round bokeh discs out of focus
+		# Bright cores make round bokeh discs out of focus.
+		_flames[-1].set_shader_parameter("energy", _light_f("candles", "background_flame_energy", 10.0))
 	# Further back, a few more flames with no light of their own: out of focus they become small warm discs.
 	for spec: Array in [[Vector3(-6.2, TABLE_Y, far - 7.5), 0.9], [Vector3(-1.8, TABLE_Y, far - 8.6), 0.6], [Vector3(2.4, TABLE_Y, far - 9.4), 1.0],
 			[Vector3(6.8, TABLE_Y, far - 7.0), 0.7], [Vector3(-4.4, TABLE_Y, far - 10.5), 1.3], [Vector3(4.9, TABLE_Y, far - 11.0), 0.8]]:
 		_candle(background, spec[0], spec[1], 0.11, 0.0)
-		_flames[-1].set_shader_parameter("energy", 12.0)
-	# A lantern: dark iron frame round a glowing glass core.
+		_flames[-1].set_shader_parameter("energy", _light_f("candles", "far_flame_energy", 12.0))
+	# A lantern: a scanned hurricane lantern with a glowing globe, or (without the files) an iron frame round a
+	# glowing glass core.
 	var lantern := Node3D.new()
 	lantern.name = "Lantern"
 	lantern.position = Vector3(2.7, TABLE_Y, far - 2.6)
 	background.add_child(lantern)
+	if not _scanned_lantern(lantern):
+		_box_lantern(lantern)
+	# Old books at the back right: a scanned row of volumes, or (without the files) a stack of three.
+	if not _scanned_books(Vector3(5.7, TABLE_Y, far - 1.2)):
+		_box_books(Vector3(5.7, TABLE_Y, far - 1.2))
+
+
+func _scanned_lantern(lantern: Node3D) -> bool:
+	var model := _model("lantern")
+	if model == null:
+		return false
+	var spec: Dictionary = (config.get("models", {}) as Dictionary).get("lantern", {})
+	lantern.add_child(model)
+	_fit_height(model, float(spec.get("height", 1.75)))
+	model.rotation.y = deg_to_rad(float(spec.get("yaw", 0.0)))
+	_rest_on(model, 0.0)
+	var globe := Vector3(0.0, 0.5, 0.0)
+	for mi: MeshInstance3D in _meshes(model):
+		if String(mi.name).to_lower().contains("glass"):
+			globe = _relative(lantern, mi) * mi.get_aabb().get_center()
+			var glow := StandardMaterial3D.new()
+			glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			var tint := _light_col("lantern", "glass", Color(0.3, 0.18, 0.08))
+			glow.albedo_color = Color(tint, 0.55)
+			glow.emission_enabled = true
+			glow.emission = _light_col("lantern", "emission", Color(1.0, 0.62, 0.28))
+			glow.emission_energy_multiplier = _light_f("lantern", "globe_emission_energy", 3.0)
+			glow.roughness = 0.1
+			glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mi.material_override = glow
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lantern_light(lantern, globe)
+	return true
+
+
+func _lantern_light(lantern: Node3D, at: Vector3) -> void:
+	var ll := OmniLight3D.new()
+	ll.light_color = _light_col("lantern", "light_color", Color(1.0, 0.65, 0.32))
+	ll.light_energy = _light_f("lantern", "light_energy", 1.1)
+	ll.omni_range = _light_f("lantern", "range", 5.0)
+	ll.position = at
+	lantern.add_child(ll)
+	candle_lights.append(ll)
+	background_lights.append(ll)
+	_base_energy[ll] = ll.light_energy
+
+
+func _scanned_books(at: Vector3) -> bool:
+	var model := _model("books")
+	if model == null:
+		return false
+	var spec: Dictionary = (config.get("models", {}) as Dictionary).get("books", {})
+	var books := Node3D.new()
+	books.name = "Books"
+	books.position = at
+	background.add_child(books)
+	books.add_child(model)
+	_fit_height(model, float(spec.get("height", 0.8)))
+	model.rotation.y = deg_to_rad(float(spec.get("yaw", 0.0)))
+	_rest_on(model, 0.0)
+	return true
+
+
+func _box_lantern(lantern: Node3D) -> void:
 	var iron := StandardMaterial3D.new()
 	iron.albedo_color = Color(0.09, 0.08, 0.08)
 	iron.metallic = 0.8
@@ -622,24 +845,18 @@ func _build_background() -> void:
 	gm.size = Vector3(0.4, 0.82, 0.4)
 	glass.mesh = gm
 	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color(0.3, 0.18, 0.08)
+	glow.albedo_color = _light_col("lantern", "glass", Color(0.3, 0.18, 0.08))
 	glow.emission_enabled = true
-	glow.emission = Color(1.0, 0.62, 0.28)
-	glow.emission_energy_multiplier = 1.5
+	glow.emission = _light_col("lantern", "emission", Color(1.0, 0.62, 0.28))
+	glow.emission_energy_multiplier = _light_f("lantern", "emission_energy", 1.5)
 	glow.roughness = 0.2
 	glass.material_override = glow
-	glass.position.y = 0.49
+	glass.position.y = 0.06 + 0.41   # standing on the base plate (its top is at 0.06)
 	lantern.add_child(glass)
-	var ll := OmniLight3D.new()
-	ll.light_color = Color(1.0, 0.65, 0.32)
-	ll.light_energy = 1.1
-	ll.omni_range = 5.0
-	ll.position.y = 0.5
-	lantern.add_child(ll)
-	candle_lights.append(ll)
-	background_lights.append(ll)
-	_base_energy[ll] = 1.1
-	# A stack of old books at the back right.
+	_lantern_light(lantern, Vector3(0.0, 0.5, 0.0))
+
+
+func _box_books(at: Vector3) -> void:
 	var leather := StandardMaterial3D.new()
 	leather.roughness = 0.7
 	var colors := [Color("4a1e18"), Color("1f2c3a"), Color("3d3020")]
@@ -651,6 +868,6 @@ func _build_background() -> void:
 		var mat := leather.duplicate() as StandardMaterial3D
 		mat.albedo_color = colors[i]
 		book.material_override = mat
-		book.position = Vector3(5.7, TABLE_Y + 0.08 + i * 0.16, far - 1.2)
+		book.position = at + Vector3(0.0, 0.08 + i * 0.16, 0.0)
 		book.rotation.y = deg_to_rad(8.0 - i * 9.0)
 		background.add_child(book)

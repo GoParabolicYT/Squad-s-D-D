@@ -63,7 +63,7 @@ void fragment() {
 			rough = 0.15;
 			spec = 0.7;
 		} else if (pattern == 2) {
-			float veins = 1.0 - smoothstep(0.02, 0.09, abs(cell - 0.5) * (0.6 + n));
+			float veins = 1.0 - smoothstep(0.0, 0.07, cell * (0.6 + n));
 			float crystal = smoothstep(0.55, 0.9, n2) * 0.5 + veins;
 			float frost = (1.0 - smoothstep(0.5, 1.0, edge_r)) * (0.35 + crystal);
 			albedo = mix(fx_color.rgb, vec3(1.0), crystal * 0.5);
@@ -72,7 +72,7 @@ void fragment() {
 			rough = 0.25;
 			spec = 0.6;
 		} else if (pattern == 3) {
-			float veins = 1.0 - smoothstep(0.0, 0.07, abs(cell - 0.5) + (r * 0.1));
+			float veins = 1.0 - smoothstep(0.0, 0.06, cell + r * 0.04);
 			albedo = fx_color.rgb;
 			emit = fx_color2.rgb * veins * disc * glow * (0.6 + 0.4 * sin(TIME * 3.0 + n * 9.0)) * (1.0 - p * 0.7);
 			a = disc * (0.7 + 0.3 * n);

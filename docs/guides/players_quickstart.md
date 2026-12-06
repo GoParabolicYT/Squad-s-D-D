@@ -4,7 +4,7 @@ Lantern is our table for heroes, turns and dice. Voice stays in Discord. From yo
 
 ## Install
 
-1. Double-click **Lantern_Setup_0.1.0.exe** (your DM has it).
+1. Double-click **Lantern_Setup_0.1.0.exe** (your DM has it). If it came with files like **Lantern_Setup_0.1.0-1.bin**, keep them in the same folder.
 2. If Windows says **Windows protected your PC**, click **More info**, then **Run anyway**. That's expected: the installer isn't signed yet.
 3. Click through. No administrator rights needed. Leave **Allow Lantern through Windows Firewall** unticked: only the DM needs it.
 4. Open **Lantern** from the Start menu.

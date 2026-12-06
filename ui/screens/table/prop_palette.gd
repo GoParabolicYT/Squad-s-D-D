@@ -135,6 +135,32 @@ func _on_prop_selected(id: String) -> void:
 		view.request(PropModule.DELETE, {"map": view.map_id, "id": id})
 		view.controller.select_prop("")))
 	detail.add_child(row)
+	if view.state().has(InteriorModule.ROOT) and view.link != null and view.link.is_dm:
+		_add_handling(id, rec)
+
+
+## The DM's weight for this prop (what heroes need to lift it; "fixed" = bolted down) and "Fling…" to
+## throw it at a spot (PropHandling.WEIGH / FLING).
+func _add_handling(id: String, rec: Dictionary) -> void:
+	var w := PropHandling.weight_of(view.state(), view.map_id, rec)
+	var lb := SpinBox.new()
+	lb.min_value = 0.0
+	lb.max_value = 100000.0
+	lb.step = 1.0
+	lb.suffix = "lb"
+	lb.value = float(w.get("lb", 0.0))
+	lb.value_changed.connect(func(v: float) -> void:
+		view.request(PropHandling.WEIGH, {"map": view.map_id, "prop": id, "lb": v}))
+	detail.add_child(_row("Weight", lb))
+	var fixed := CheckBox.new()
+	fixed.text = "Fixed in place"
+	fixed.button_pressed = bool(w.get("fixed", false))
+	fixed.toggled.connect(func(on: bool) -> void:
+		view.request(PropHandling.WEIGH, {"map": view.map_id, "prop": id, "fixed": on}))
+	detail.add_child(fixed)
+	detail.add_child(Screen.button("Fling…", &"FlatButton", func() -> void:
+		view.controller.ask_point("Click where it lands", func(cell: Vector2) -> void:
+			view.request(PropHandling.FLING, {"map": view.map_id, "prop": id, "to": [cell.x, cell.y]}))))
 
 
 func _patch(id: String, patch: Dictionary) -> void:

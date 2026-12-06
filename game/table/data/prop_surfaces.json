@@ -1,0 +1,78 @@
+{
+ "about": "Poly Haven 4K PBR sets (assets/hq/polyhaven, CC0) for the scene builder's prop surfaces (game/table/props/prop_builder.gd). Each part keeps its own colour: the albedo texture is tinted by colour / mean (the texture's average colour), so the grain, chips and weave show at the part's colour. 'albedo': '' uses only the normal and ORM maps (detail without the pattern, e.g. cloth). Mapped triplanar in the part's own space; tile_m is the metres one texture repeat covers. Surfaces not listed (metal, gold, glass, water, glow, paper, plaster, bone, dark) stay shader-made. Asset rule: docs/data/asset_quality.json.",
+ "version": 1,
+ "surfaces": {
+  "wood": {
+   "set": "rough_wood",
+   "albedo": "res://assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg",
+   "normal": "res://assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg",
+   "tile_m": 0.9,
+   "mean": [
+    0.4157,
+    0.3843,
+    0.3412
+   ]
+  },
+  "bark": {
+   "set": "bark_brown_02",
+   "albedo": "res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_diff_4k.jpg",
+   "normal": "res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/bark_brown_02/bark_brown_02_arm_4k.jpg",
+   "tile_m": 1.2,
+   "mean": [
+    0.3725,
+    0.3373,
+    0.251
+   ]
+  },
+  "stone": {
+   "set": "stacked_stone_wall",
+   "albedo": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_diff_4k.jpg",
+   "normal": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_arm_4k.jpg",
+   "tile_m": 1.4,
+   "mean": [
+    0.3725,
+    0.2706,
+    0.1882
+   ]
+  },
+  "rock": {
+   "set": "stacked_stone_wall",
+   "albedo": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_diff_4k.jpg",
+   "normal": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_arm_4k.jpg",
+   "tile_m": 2.2,
+   "mean": [
+    0.3725,
+    0.2706,
+    0.1882
+   ]
+  },
+  "cloth": {
+   "set": "wool_boucle",
+   "albedo": "",
+   "normal": "res://assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg",
+   "tile_m": 0.35,
+   "mean": [
+    0.4627,
+    0.4275,
+    0.3804
+   ]
+  },
+  "leaf": {
+   "set": "forest_leaves_02",
+   "albedo": "res://assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_diffuse_4k.jpg",
+   "normal": "res://assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_nor_gl_4k.jpg",
+   "orm": "res://assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_arm_4k.jpg",
+   "tile_m": 0.8,
+   "mean": [
+    0.5569,
+    0.4392,
+    0.2275
+   ]
+  }
+ }
+}

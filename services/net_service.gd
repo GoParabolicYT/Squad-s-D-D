@@ -21,6 +21,8 @@ signal code_changed(code_text: String)
 signal reach_changed(reach: Dictionary)
 ## For a joining player: &"connecting", &"hello", &"waiting", &"joined", &"reconnecting", &"failed", &"left".
 signal join_state_changed(state: StringName, text: String)
+## Phase 6: a sheet button's roll came back from the DM's PC, in the sheet's own result shape (SheetRolls).
+signal sheet_rolled(request: Dictionary, result: Dictionary)
 
 enum Mode { OFFLINE, LOCAL, HOSTING, JOINING, JOINED }
 
@@ -51,6 +53,8 @@ var _ends: Array[Transport] = []
 var _opener: RouterDoor = null  # Phase 3: RouterDoor replaced PortOpener (same start/is_done/finish/close)
 ## Phase 8: keeps the turn desk's spotlight on whoever's turn it is in combat, for the table's lifetime.
 var _combat_link: CombatDeskLink = null
+## Phase 6.7 in battle: heroes' opportunity attacks become reaction prompts for their controllers.
+var _combat_reactions: CombatReactions = null
 var _event_times: Array[int] = []
 var _graveyard: Array[RefCounted] = []
 var _join_code: InviteCode = null
@@ -61,6 +65,9 @@ var _reconnect_at := 0
 var _leaving := false
 var _saved_setup_hash := 0
 var _next_test := 1
+var _sheet_waiting: Array[Dictionary] = []  # sheet rolls this player asked for, oldest first
+var _seen_rolls: Dictionary = {}  # free-roll ids already heard in the turn view
+var _rolls_primed := false
 
 
 func _ready() -> void:
@@ -124,6 +131,9 @@ func host_local(dm_name: String = "DM") -> ClientSession:
 	_wire_host()
 	CharacterModule.control = CharacterModule.lobby_control(lobby)  # Phase 5: sheet rights follow the lobby
 	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
+	_combat_reactions = CombatReactions.new(host.store, host.turns, lobby, host.dice)
+	_use_table_dice()
+	host.turns.spotlight_changed.connect(_on_spotlight)  # interiors: everyone's view follows whose turn it is
 	_give_overland_reveals()
 	mode = Mode.LOCAL
 	seat = _seat(dm_name, host.dm_key)
@@ -149,10 +159,12 @@ func remove_test_player(s: ClientSession) -> void:
 # ------------------------------------------------------------------------------------------------ hosting
 
 ## Opens the DM's table to the network with `setup` (TableSetup values). Ok: the DM's seat.
-func host_online(setup: Dictionary, profile_id: String = "") -> Result:
+## `any_port`: let the OS pick a free port instead of the setup's (tests and rehearsals: never fixed ports,
+## QA-025). The join code always carries the port actually opened.
+func host_online(setup: Dictionary, profile_id: String = "", any_port: bool = false) -> Result:
 	stop()
 	var cleaned := TableSetup.clean(setup)
-	var port := int(cleaned["connection/port"])
+	var port := 0 if any_port else int(cleaned["connection/port"])
 	var direct := EnetTransport.new()
 	var listening := direct.listen(port, HostKey.server_options(), int(cleaned["table/max_players"]) + 6)
 	if not listening.ok:
@@ -176,6 +188,9 @@ func host_online(setup: Dictionary, profile_id: String = "") -> Result:
 	# a stand-in (without the owner's private notes), the DM piloting a dropped player's hero.
 	CharacterModule.control = CharacterModule.lobby_control(lobby)
 	_combat_link = CombatDeskLink.new(host.store, host.turns)  # Phase 8: the spotlight follows initiative
+	_combat_reactions = CombatReactions.new(host.store, host.turns, lobby, host.dice)
+	_use_table_dice()
+	host.turns.spotlight_changed.connect(_on_spotlight)  # interiors: everyone's view follows whose turn it is
 	_give_overland_reveals()
 	mode = Mode.HOSTING
 	seat = _seat(str(cleaned["table/dm_name"]), host.dm_key)
@@ -208,12 +223,19 @@ func listen_port() -> int:
 	return _direct.local_port() if _direct != null and mode == Mode.HOSTING else 0
 
 
+## The port friends connect to: the one actually opened (the setup's, or the OS's pick for any_port).
+func _open_port() -> int:
+	if _direct != null and _direct.local_port() > 0:
+		return _direct.local_port()
+	return int(lobby.setup.get("connection/port", InviteCode.DEFAULT_PORT)) if lobby != null else InviteCode.DEFAULT_PORT
+
+
 func _make_code() -> void:
 	var address := String(reach.get("address", "127.0.0.1"))
-	var r := InviteCode.create(address, int(lobby.setup.get("connection/port", InviteCode.DEFAULT_PORT)), lobby.secret)
+	var r := InviteCode.create(address, _open_port(), lobby.secret)
 	if not r.ok:
 		Bus.toast("The address %s can't go in a join code (%s). Using this PC's address instead." % [address, r.message], Bus.WARNING)
-		r = InviteCode.create("127.0.0.1", int(lobby.setup.get("connection/port", InviteCode.DEFAULT_PORT)), lobby.secret)
+		r = InviteCode.create("127.0.0.1", _open_port(), lobby.secret)
 	invite = r.value
 	lobby.code_text = invite.text()
 	lobby.changed.emit()
@@ -277,7 +299,7 @@ static func _door_answer(r: Result) -> Dictionary:
 
 
 func _reach(state: StringName, address: String, headline: String, detail: String) -> Dictionary:
-	return {"state": state, "address": address, "headline": headline, "detail": detail, "port": int(lobby.setup.get("connection/port", InviteCode.DEFAULT_PORT)) if lobby != null else InviteCode.DEFAULT_PORT,
+	return {"state": state, "address": address, "headline": headline, "detail": detail, "port": _open_port(),
 		"home": NetAddresses.home_address(), "confirmed": bool(reach.get("confirmed", false))}
 
 
@@ -435,6 +457,13 @@ func stop() -> void:
 	poll()
 	_retire(_combat_link)
 	_combat_link = null
+	_retire(_combat_reactions)
+	_combat_reactions = null
+	TableDice.clear()  # the table closed: chat and random tables fall back to their own dice
+	_sheet_waiting.clear()
+	_seen_rolls.clear()
+	_rolls_primed = false
+	RandomTableModule.use_dice(Callable())
 	OverlandModule.set_reveal_table({})  # the table closed: no hidden places held any more
 	_retire(host)
 	Vault.detach()  # not close_campaign(): host_local/host_online call stop() right after opening one
@@ -514,6 +543,25 @@ func _give_overland_reveals() -> void:
 		OverlandModule.set_reveal_table(table as Dictionary)
 
 
+## Every roll outside the battle and the turn desk (chat's /r, random tables) uses the table's one dice host.
+func _use_table_dice() -> void:
+	TableDice.use(host.dice)
+	RandomTableModule.use_dice(_table_die)
+
+
+## Whose turn it is changed: the interiors' "turn" camera follows that hero (dispatched as the DM, once per change).
+func _on_spotlight(actor: String, _combat: bool) -> void:
+	if host == null:
+		return
+	var r := host.store.dispatch(LobbyHeroes.turn_command(lobby, actor), CommandContext.new(HostSession.DM_ACTOR, CommandContext.DM, int(Time.get_unix_time_from_system() * 1000.0)))
+	if not r.ok and r.code != &"no_change":
+		Log.warn("Interiors couldn't follow the turn: %s" % r.message)
+
+
+func _table_die(sides: int) -> int:
+	return TableDice.die(sides)
+
+
 func _wire_host() -> void:
 	host.player_joined.connect(_on_host_player_joined)
 	host.player_left.connect(func(_actor: String, display_name: String) -> void: player_left.emit(display_name))
@@ -535,6 +583,61 @@ func _on_host_player_joined(actor: String, display_name: String, _role: StringNa
 func _wire_seat(s: ClientSession) -> void:
 	s.lobby_changed.connect(_on_seat_lobby)
 	s.notice.connect(_on_notice)
+	s.turns_changed.connect(_on_seat_turns)
+	s.refused.connect(_on_seat_refused)
+
+
+## A sheet button's roll (a RollHook request) at a table: rolled on the DM's PC with the table's dice
+## (TurnDesk.free_roll), never on a player's PC. On the DM's PC the result comes back at once; on a player's
+## PC this returns {"pending": true, ...} and `sheet_rolled` brings the result. {} with no table, or for what
+## the table's dice don't roll this way (ability scores): the sheet keeps its own roll. `hidden`: only you and
+## the DM see it.
+func sheet_roll(hook: Dictionary, hidden: bool = false) -> Dictionary:
+	var req := SheetRolls.to_request(hook)
+	if req == null or seat == null:
+		return {}
+	var seed := Crypto.new().generate_random_bytes(8).hex_encode()
+	if host != null:
+		var who := seat.actor if not seat.actor.is_empty() else HostSession.DM_ACTOR
+		var r := host.turns.free_roll(who, seat.display_name, req.to_dict(), seed, hidden)
+		if not r.ok:
+			Bus.toast(r.message, Bus.WARNING)
+			return {}
+		var out := SheetRolls.to_hook_result(r.value, hook)
+		sheet_rolled.emit(hook, out)
+		return out
+	if mode != Mode.JOINED:
+		return {}
+	var sent := seat.turn_request("free_roll", {"request": req.to_dict(), "seed": seed, "hidden": hidden})
+	if not sent.ok:
+		Bus.toast(sent.message, Bus.WARNING)
+		return {}
+	_sheet_waiting.append(hook)
+	return {"pending": true, "label": String(hook.get("label", "")), "formula": String(hook.get("formula", ""))}
+
+
+## A player's PC: the DM's PC rolled one of our sheet rolls (it shows up in the turn view's "rolls").
+func _on_seat_turns(view: Dictionary) -> void:
+	if mode != Mode.JOINED or seat == null:
+		return
+	for e: Variant in view.get("rolls", []):
+		if not e is Dictionary:
+			continue
+		var entry: Dictionary = e
+		var id := str(entry.get("id", ""))
+		if id.is_empty() or _seen_rolls.has(id):
+			continue
+		_seen_rolls[id] = true
+		if _rolls_primed and str(entry.get("actor", "")) == seat.actor and not _sheet_waiting.is_empty():
+			var hook: Dictionary = _sheet_waiting.pop_front()
+			var res: Variant = entry.get("result", {})
+			sheet_rolled.emit(hook, SheetRolls.to_hook_result(res as Dictionary if res is Dictionary else {}, hook))
+	_rolls_primed = true
+
+
+func _on_seat_refused(command_type: StringName, _code: StringName, _message: String) -> void:
+	if command_type == &"turn.free_roll" and not _sheet_waiting.is_empty():
+		_sheet_waiting.pop_front()  # that roll never happened: don't pair the next result with it
 
 
 func _on_seat_lobby(view: Dictionary) -> void:

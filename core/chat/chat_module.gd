@@ -288,7 +288,9 @@ static func default_roll(expr: String) -> Result:
 			continue
 		var rolls := PackedStringArray()
 		for i in int(term["count"]):
-			var r := _fair(crypto, int(term["sides"]))
+			# Phase 6 (Phase 1 session): on the DM's PC with a table open, every die comes from the table's
+			# one dice host (committed and receipted, like every other roll at the table).
+			var r := TableDice.die(int(term["sides"])) if TableDice.active() else _fair(crypto, int(term["sides"]))
 			all_rolls.append(r)
 			rolls.append(str(r))
 			total += sgn * r

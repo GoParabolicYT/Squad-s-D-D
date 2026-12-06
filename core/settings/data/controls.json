@@ -1,0 +1,67 @@
+{
+	"version": 1,
+	"about": "Every keyboard shortcut Lantern has, as the Settings screen's Controls tab lists them. Each key \"input/<name>\" is bound to the input action \"lantern_<name>\". \"also\": extra keys that always do the same thing (not rebindable). Esc always cancels and goes back, and Shift always speeds up moving the view.",
+	"groups": [
+		{
+			"name": "Everywhere",
+			"actions": [
+				{"key": "input/undo", "label": "Undo", "default": "Ctrl+Z", "help": "Takes back your last action (the DM can take back anyone's). With Shift held on the table, it redoes instead."},
+				{"key": "input/redo", "label": "Redo", "default": "Ctrl+Y", "help": "Puts back what you just undid."},
+				{"key": "input/fullscreen", "label": "Full screen on or off", "default": "F11", "help": ""},
+				{"key": "input/diagnostics", "label": "Show performance and diagnostics", "default": "F3", "help": "Frame rate, network traffic and a button to copy a report for bug reports."}
+			]
+		},
+		{
+			"name": "Moving the view",
+			"actions": [
+				{"key": "input/pan_forward", "label": "Move the view forward", "default": "W", "help": "On the table and on the world map. Hold Shift on the world map to move faster."},
+				{"key": "input/pan_back", "label": "Move the view back", "default": "S", "help": ""},
+				{"key": "input/pan_left", "label": "Move the view left", "default": "A", "help": ""},
+				{"key": "input/pan_right", "label": "Move the view right", "default": "D", "help": ""},
+				{"key": "input/turn_left", "label": "Turn the view left", "default": "Q", "help": "On the table it turns a quarter of the way round each press; on the world map it turns while held."},
+				{"key": "input/turn_right", "label": "Turn the view right", "default": "E", "help": ""},
+				{"key": "input/follow_mine", "label": "Go to my hero", "default": "F", "help": "Brings the view to your own token on the table, or to the party on the world map."},
+				{"key": "input/frame_map", "label": "See the whole map", "default": "Home", "help": "Fits the whole battle map in view. On the world map it goes to the party."},
+				{"key": "input/tactical_view", "label": "Top-down view on or off", "default": "T", "help": "Looks straight down on the table, like a battle mat."},
+				{"key": "input/photo_mode", "label": "Photo mode on or off", "default": "P", "help": "A free camera for taking a picture of the table: drag to frame, wheel to get close."},
+				{"key": "input/atlas", "label": "Atlas on or off", "default": "Tab", "help": "Shows or hides the world map's atlas."}
+			]
+		},
+		{
+			"name": "Tokens and paths",
+			"actions": [
+				{"key": "input/nudge_up", "label": "Nudge up", "default": "Up", "help": "Moves your selected tokens one square. With nothing selected, or with Shift held, it moves the view instead (on the world map it always moves the view)."},
+				{"key": "input/nudge_down", "label": "Nudge down", "default": "Down", "help": ""},
+				{"key": "input/nudge_left", "label": "Nudge left", "default": "Left", "help": ""},
+				{"key": "input/nudge_right", "label": "Nudge right", "default": "Right", "help": ""},
+				{"key": "input/waypoint", "label": "Add a waypoint", "default": "Space", "help": "While dragging a token, marks a turn in its path. With the ruler, starts a new leg."},
+				{"key": "input/confirm_move", "label": "Finish a move", "default": "Enter", "also": ["Kp Enter"], "help": "With the Move tool, moves the token along the path you clicked out."},
+				{"key": "input/delete", "label": "Delete", "default": "Delete", "also": ["Backspace"], "help": "Removes the selected prop, or the DM's selected tokens."}
+			]
+		},
+		{
+			"name": "Table tools",
+			"actions": [
+				{"key": "input/tool_select", "label": "Select", "default": "1", "help": "Pick tokens and look at them."},
+				{"key": "input/tool_move", "label": "Move", "default": "2", "help": "Click out a path square by square, then finish the move."},
+				{"key": "input/tool_ruler", "label": "Ruler", "default": "3", "help": "Measure distances, leg by leg."},
+				{"key": "input/tool_template", "label": "Spell areas", "default": "4", "help": "Cones, spheres, lines and cubes, to see who's caught in a spell."},
+				{"key": "input/tool_ping", "label": "Ping", "default": "5", "help": "Points everyone to a spot on the map."},
+				{"key": "input/tool_draw", "label": "Draw", "default": "6", "help": "Sketch on the map."},
+				{"key": "input/tool_wall", "label": "Walls (DM)", "default": "7", "help": "Draw the map's walls."},
+				{"key": "input/tool_fog", "label": "Fog (DM)", "default": "8", "help": "Hide or reveal parts of the map."},
+				{"key": "input/tool_prop", "label": "Props (DM)", "default": "9", "help": "Place scenery from the prop catalogue."}
+			]
+		},
+		{
+			"name": "Props (DM)",
+			"actions": [
+				{"key": "input/prop_turn", "label": "Turn the prop", "default": "R", "help": "Turns the prop in your hand, or the selected one, 45°. Hold Shift for 15°."},
+				{"key": "input/prop_smaller", "label": "Make the prop smaller", "default": "BracketLeft", "help": ""},
+				{"key": "input/prop_bigger", "label": "Make the prop bigger", "default": "BracketRight", "help": ""},
+				{"key": "input/prop_copy", "label": "Copy the prop", "default": "Ctrl+D", "help": "Places a copy of the selected prop next to it."},
+				{"key": "input/prop_snap", "label": "Snap props to the grid on or off", "default": "G", "help": ""}
+			]
+		}
+	]
+}

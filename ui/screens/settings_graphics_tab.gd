@@ -31,6 +31,8 @@ const EFFECTS: Array[Array] = [
 	["Volumetric fog", "volumetric_fog", "fog_scale", "Light shafts and mist you can see lamps through."],
 	["Depth of field", "dof", "", "The miniature look: soft focus away from the table."],
 	["Colour grade", "adjustments", "", "Each location's colour mood."],
+	["Heat distortion", "distortion", "distortion_scale", "The air shimmers over flames and lamps, more with distance, and blasts bend the light around them. Off while Reduce motion is on."],
+	["God rays", "god_rays", "god_rays_scale", "Bright lamps and the sky's light stream out in faint rays through the haze."],
 ]
 
 var _examples: Dictionary = {}

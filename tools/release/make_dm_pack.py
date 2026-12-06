@@ -168,6 +168,24 @@ def write_pack(entries, dest, today):
     return len(listing), sum(e["size"] for e in listing)
 
 
+def verify(dest, entries):
+    """Re-reads the finished pack: every source file is in it once, with its size, and every CRC checks out.
+    Returns how many files were confirmed; raises PackError (counts only) when anything is off."""
+    with zipfile.ZipFile(dest) as z:
+        infos = {i.filename: i for i in z.infolist() if not i.filename.endswith("/")}
+        if z.testzip() is not None:
+            raise PackError("The pack failed its own check (a file's checksum is wrong). It was deleted; try again.")
+        manifest = json.loads(z.read(MANIFEST).decode("utf-8"))
+    wanted = {rel: os.path.getsize(full) for full, rel in entries}
+    missing = sum(1 for rel in wanted if rel not in infos)
+    wrong = sum(1 for rel, size in wanted.items() if rel in infos and infos[rel].file_size != size)
+    extra = sum(1 for name in infos if name != MANIFEST and name not in wanted)
+    listed = {e["path"] for e in manifest.get("files", [])}
+    if missing or wrong or extra or listed != set(wanted) or manifest.get("kind") != KIND:
+        raise PackError("The pack failed its own check (%d missing, %d wrong size, %d unexpected). It was deleted; try again." % (missing, wrong, extra))
+    return len(wanted)
+
+
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     flags = [a for a in argv if a.startswith("--")]
@@ -193,8 +211,14 @@ def main(argv):
     today = datetime.datetime.now().replace(microsecond=0)
     dest = os.path.join(out_dir, "Lantern_DM_Pack_%s%s" % (today.date().isoformat(), EXT))
     count, size = write_pack(entries, dest, today)
+    try:
+        confirmed = verify(dest, entries)
+    except BaseException:
+        os.remove(dest)
+        raise
     packed = os.path.getsize(dest)
     print("DM pack written: %d files, %s (%s packed)%s." % (count, human(size), human(packed), note))
+    print("Checked: all %d files of campaign/%s are in the pack, byte for byte." % (confirmed, " and world/reference/" if any(rel.startswith(TOP + REFERENCE_AS + "/") for _, rel in entries) else ""))
     print("Saved as %s" % dest)
     print("Give it only to the DM. In Lantern: Host a game > Campaigns > Load DM campaign pack...")
     return 0

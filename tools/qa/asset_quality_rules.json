@@ -1,0 +1,57 @@
+{
+  "about": "How tools/qa/asset_quality_check.py measures the owner's rule 9 (docs/data/asset_quality.json: only the highest-quality assets). This file only says WHERE each role applies and which numbers count; the rule itself lives in asset_quality.json. Edit it when a new folder of surfaces appears. Owned by the QA watcher.",
+  "roles": {
+    "player_character": {"fail_below": 8192, "warn_below": 8192, "fail_above": 8192, "cap": "8K", "what": "the heroes and players (the character models): 8K, the owner's cap and target"},
+    "world": {"fail_below": 2048, "warn_below": 4096, "fail_above": 4096, "cap": "4K", "what": "game-world surfaces and props: the cabin menu, the dice box and table, interiors, terrain, buildings, minis' stages. Best available UP TO the 4K cap (a Poly Haven asset is compared with the API in g3)"},
+    "world_background": {"fail_below": 1024, "warn_below": 2048, "fail_above": 4096, "cap": "4K", "what": "far scenery and effects: 2K is enough, never above the 4K world cap"},
+    "npc": {"fail_below": 1024, "warn_below": 2048, "fail_above": 2048, "cap": "2K", "what": "NPCs, monsters and enemies (every non-player creature): 2K maximum"},
+    "hdri": {"fail_below": 4096, "warn_below": 8192, "cap": "none", "what": "skies and reflections: the largest the source offers that an 8 GB GPU can hold"},
+    "data": {"fail_below": 0, "warn_below": 0, "cap": "none", "what": "data maps (biome, region and mask images that the code reads, never drawn as a surface): not audited for size"}
+  },
+  "owner_caps": "docs/data/asset_quality.json owner_caps (2026-12-06 ~01:50): 8K for the heroes, 4K maximum for the game world, 2K maximum for NPCs and monsters; use the best available UP TO the cap; below the cap when better was obtainable fails, above the cap fails too; must run well on an 8 GB GPU at the High tier.",
+  "grace_minutes": 30,
+  "grace_note": "A library folder whose files arrived in the last grace_minutes is still being downloaded or registered: its manifest and map problems are warnings until then, failures after.",
+  "image_paths": [
+    {"prefix": "ui/theme/cabin/", "role": "world"},
+    {"prefix": "ui/theme/menu_scene/", "role": "world_background"},
+    {"prefix": "game/dice/", "role": "world"},
+    {"prefix": "game/interiors/", "role": "world"},
+    {"prefix": "game/table/", "role": "world"},
+    {"prefix": "game/vfx/", "role": "world_background"},
+    {"prefix": "world/terrain/", "role": "data", "note": "iknoxia_biomes / iknoxia_masks are read by the world generator as data. If a terrain SURFACE texture is added here, give it the world role"},
+    {"prefix": "world/atlas/", "role": "data"},
+    {"prefix": "assets/monsters/", "role": "npc"},
+    {"prefix": "assets/npcs/", "role": "npc"},
+    {"prefix": "game/monsters/", "role": "npc"},
+    {"prefix": "game/npcs/", "role": "npc"},
+    {"prefix": "assets/hq/", "role": "world", "note": "library assets default to the world role (4K cap); a manifest entry may say role: npc or player_character"}
+  ],
+  "ignore_images": [
+    "ui/theme/hero_portraits/", "ui/theme/graphics_examples/", "showcase/renders/", "world/previews/", "world/reference/",
+    "docs/", "tests/", "tools/", ".godot/", ".git/", "campaign/"
+  ],
+  "roster": {"file": "assets/characters/party_roster.json", "role": "player_character"},
+  "model_paths": [
+    {"prefix": "assets/dice/", "role": "world"}
+  ],
+  "alternative_suffixes": ["_8k", "_4k", "_hq", "_hires"],
+  "upscaled_suffixes": ["_8k"],
+  "upscale_tool": "tools/upscale_textures.py",
+  "upscale_note": "Owner decision 2026-12-06 (docs/data/asset_quality.json upscales): an _8k model made by tools/upscale_textures.py is an upscale of the native 4K source, not a better version obtainable (no source detail, 4x the memory, git-ignored, slow and crashy imports). The table minis stay on the native 4K file; close-up views may use an _8k copy where it exists on that machine. Only a native higher-resolution export counts.",
+  "hq": {
+    "folder": "assets/hq/",
+    "manifest": "assets/hq/manifest.json",
+    "sources": ["polyhaven", "sketchfab", "polypizza", "meshy"],
+    "required_entry_fields": ["source", "id", "name", "licence", "resolution", "files", "sha256", "used_in"],
+    "credits_file": "ui/theme/credits.json"
+  },
+  "pbr_map_words": {
+    "albedo": ["diff", "diffuse", "albedo", "basecolor", "base_color", "color", "col"],
+    "normal": ["nor_gl", "nor_dx", "normal", "nrm", "nor"],
+    "roughness": ["rough", "roughness", "rgh"],
+    "ao": ["ao", "occlusion"],
+    "arm": ["arm", "orm"],
+    "metal": ["metal", "metallic", "metalness", "rm"],
+    "height": ["disp", "displacement", "height"]
+  }
+}

@@ -7,8 +7,7 @@
   ./tools/dev/net_smoke.ps1
 #>
 param(
-  [string]$Godot = $env:LANTERN_GODOT,
-  [int]$Port = 24990
+  [string]$Godot = $env:LANTERN_GODOT
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -31,7 +30,7 @@ function Start-Side([string]$name, [string[]]$extra) {
 }
 
 $sides = [ordered]@{}
-$sides["host"] = Start-Side "host" @("--profile=smoke_host", "--role=host", "--port=$Port", "--code-file=$codeFile", "--players=2")
+$sides["host"] = Start-Side "host" @("--profile=smoke_host", "--role=host", "--code-file=$codeFile", "--players=2")
 Start-Sleep -Milliseconds 300
 $sides["sam"] = Start-Side "sam" @("--profile=smoke_sam", "--role=client", "--name=Sam", "--code-file=$codeFile")
 $sides["kim"] = Start-Side "kim" @("--profile=smoke_kim", "--role=client", "--name=Kim", "--code-file=$codeFile")

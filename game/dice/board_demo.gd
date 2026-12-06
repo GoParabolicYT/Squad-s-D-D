@@ -204,6 +204,8 @@ func _perf() -> void:
 		"tier": tier, "size": "%dx%d" % [size.x, size.y], "dice": _held.get_child_count(),
 		"gpu_ms": snappedf(gpu / frames, 0.01), "render_cpu_ms": snappedf(cpu / frames, 0.01),
 		"frame_ms": snappedf(frame_ms, 0.01), "worst_frame_ms": snappedf(worst, 0.01),
+		"video_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"texture_mem_mb": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
 		"adapter": RenderingServer.get_video_adapter_name(),
 	}
 	print("board_demo perf: ", JSON.stringify(report))

@@ -8,6 +8,11 @@ extends Control
 ## for screens with 3D of their own (the lobby's hero stage), so the GPU isn't drawing two scenes at once.
 ## Reduced motion holds it too. A held picture is drawn again when the window or the graphics settings
 ## change. Purely decorative: it never takes the mouse.
+##
+## God rays (menu_scene/menu_rays.gdshader) are drawn over the finished picture, streaming from wherever the
+## circle is on screen; Graphics' post-processing scales them.
+
+const RAYS := preload("res://ui/theme/menu_scene/menu_rays.gdshader")
 
 enum Mode { LIVE, STILL }
 
@@ -19,6 +24,7 @@ var scene: MenuScene3D
 var viewport: SubViewport
 
 var _hold_left := 0.0
+var _rays: ShaderMaterial
 
 
 func _init(start_mode: Mode = Mode.LIVE, dim: float = 0.0) -> void:
@@ -31,6 +37,9 @@ func _init(start_mode: Mode = Mode.LIVE, dim: float = 0.0) -> void:
 	view.stretch = true
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rays = ShaderMaterial.new()
+	_rays.shader = RAYS
+	view.material = _rays
 	add_child(view)
 	viewport = SubViewport.new()
 	viewport.own_world_3d = true
@@ -53,12 +62,14 @@ func _init(start_mode: Mode = Mode.LIVE, dim: float = 0.0) -> void:
 
 func _ready() -> void:
 	Settings.changed.connect(_on_setting_changed)
-	Graphics.changed.connect(_draw_for_a_moment)
+	Graphics.changed.connect(_on_graphics_changed)
 	resized.connect(_draw_for_a_moment)
+	_on_graphics_changed()
 	_apply_motion()
 
 
 func _process(delta: float) -> void:
+	_aim_rays()
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		if _hold_left <= 0.0:
@@ -66,6 +77,22 @@ func _process(delta: float) -> void:
 			set_process(not scene.still)
 	if not scene.still and size.x > 0.0 and size.y > 0.0:
 		scene.set_pointer(get_local_mouse_position() / size * 2.0 - Vector2.ONE)
+
+
+## The rays stream from the circle, wherever the breathing camera puts it on screen.
+func _aim_rays() -> void:
+	var cam := scene.camera
+	if cam == null or not cam.is_inside_tree() or viewport.size.x <= 0 or viewport.size.y <= 0:
+		return
+	var view := Vector2(viewport.size)
+	_rays.set_shader_parameter(&"center", cam.unproject_position(scene.circle.global_position) / view)
+	_rays.set_shader_parameter(&"aspect", view.x / view.y)
+
+
+func _on_graphics_changed() -> void:
+	var rays := float(Graphics.feature("god_rays_scale")) if Graphics.feature("god_rays_scale") != null else 1.0
+	_rays.set_shader_parameter(&"samples", roundi(lerpf(12.0, 28.0, clampf(rays, 0.0, 1.0))) if rays > 0.0 else 0)
+	_draw_for_a_moment()
 
 
 func _on_setting_changed(key: String, _value: Variant) -> void:

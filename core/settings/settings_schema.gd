@@ -5,11 +5,56 @@ extends RefCounted
 ## in SettingsService. Values are checked here, so a hand-edited settings file can't break anything.
 ##
 ## Types: bool, float (min/max/step, shown as % when "percent"), choice (options + option_labels), key.
+##
+## The keyboard shortcuts (the Controls section) are data: core/settings/data/controls.json, one entry per
+## input action, grouped as the Settings screen shows them. A new shortcut is one line there, and the code
+## that listens for it asks for its action ("input/undo" is the action "lantern_undo").
 
 const FORMAT := 1
+const CONTROLS_FILE := "res://core/settings/data/controls.json"
+
+static var _controls: Array[Dictionary] = []
 
 
 static func entries() -> Array[Dictionary]:
+	var out := _general()
+	out.append_array(controls())
+	out.append_array(_accessibility())
+	return out
+
+
+## Every keyboard shortcut (loaded once): "key" entries in the Controls section, each with its "group",
+## its input "action" and the "also" keys that always do the same thing.
+static func controls() -> Array[Dictionary]:
+	if not _controls.is_empty():
+		return _controls
+	var r := JsonUtil.read_file(CONTROLS_FILE)
+	if not r.ok or not r.value is Dictionary:
+		push_error("Settings: the shortcuts couldn't be read (%s)." % (r.message if not r.ok else "not an object"))
+		return _controls
+	for g: Variant in (r.value as Dictionary).get("groups", []):
+		var group := g as Dictionary
+		for a: Variant in group.get("actions", []):
+			var d := a as Dictionary
+			var key := String(d["key"])
+			var also := PackedStringArray()
+			for extra: Variant in d.get("also", []):
+				also.append(str(extra))
+			_controls.append({"key": key, "section": "Controls", "group": String(group["name"]), "type": "key",
+				"default": String(d["default"]), "label": String(d["label"]), "help": String(d.get("help", "")),
+				"action": StringName("lantern_" + key.get_slice("/", 1)), "also": also})
+	return _controls
+
+
+## Setting key -> input action, for every shortcut ("input/undo" -> &"lantern_undo").
+static func actions() -> Dictionary:
+	var out := {}
+	for e in controls():
+		out[e["key"]] = e["action"]
+	return out
+
+
+static func _general() -> Array[Dictionary]:
 	return [
 		# Display
 		{"key": "display/ui_scale_auto", "section": "Display", "type": "bool", "default": true,
@@ -46,7 +91,7 @@ static func entries() -> Array[Dictionary]:
 		{"key": "graphics/post", "section": "Graphics", "type": "choice", "default": "high",
 			"options": ["high", "low", "off"], "option_labels": ["High", "Low", "Off"],
 			"label": "Post-processing",
-			"help": "Glow, ambient shadows in corners, bounce light, reflections, volumetric fog, depth of field and the colour grade. Low dials them all back a lot. Off removes them completely."},
+			"help": "Glow, ambient shadows in corners, bounce light, reflections, volumetric fog, depth of field, heat shimmer, god rays and the colour grade. Low dials them all back a lot. Off removes them completely."},
 		{"key": "graphics/quality", "section": "Graphics", "type": "choice", "default": "high",
 			"options": ["high", "medium", "low"], "option_labels": ["High", "Medium", "Low"],
 			"label": "Base quality",
@@ -62,16 +107,11 @@ static func entries() -> Array[Dictionary]:
 			"label": "Effects", "help": "Dice, spells, doors and footsteps."},
 		{"key": "audio/interface", "section": "Audio", "type": "float", "default": 0.6, "min": 0.0, "max": 1.0, "step": 0.05, "percent": true,
 			"label": "Interface", "help": "Clicks and notification sounds."},
-		# Controls
-		{"key": "input/undo", "section": "Controls", "type": "key", "default": "Ctrl+Z",
-			"label": "Undo", "help": "Takes back your last action (the DM can take back anyone's)."},
-		{"key": "input/redo", "section": "Controls", "type": "key", "default": "Ctrl+Y",
-			"label": "Redo", "help": "Puts back what you just undid."},
-		{"key": "input/fullscreen", "section": "Controls", "type": "key", "default": "F11",
-			"label": "Full screen on or off", "help": ""},
-		{"key": "input/diagnostics", "section": "Controls", "type": "key", "default": "F3",
-			"label": "Show performance and diagnostics", "help": "Frame rate, network traffic and a button to copy a report for bug reports."},
-		# Accessibility
+	]
+
+
+static func _accessibility() -> Array[Dictionary]:
+	return [
 		{"key": "access/reduce_motion", "section": "Accessibility", "type": "bool", "default": false,
 			"label": "Reduce motion", "help": "Turns off fades, slides and camera sweeps."},
 		{"key": "access/high_contrast", "section": "Accessibility", "type": "bool", "default": false,

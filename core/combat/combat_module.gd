@@ -1220,7 +1220,7 @@ static func _h_condition_add(state: Dictionary, cmd: Command, ctx: CommandContex
 				timer["skip"] = 1  # "until the end of its NEXT turn" when it's that creature's turn now
 			_put(tx, "timers/%s" % tid, timer)
 			words = " " + CombatRules.describe_duration(timer, func(x: String) -> String: return _name(tx, x))
-		_log(tx, "condition", "%s is %s%s%s." % [c["name"], cond, (" (%s)" % source) if not source.is_empty() else "", words], "", bool(c.get("hidden", false)), {"target": id})
+		_log(tx, "condition", "%s is %s%s%s." % [c["name"], cond, (" (%s)" % source) if not source.is_empty() else "", words], "", bool(c.get("hidden", false)), {"target": id, "fx": {"kind": "condition", "target": id, "condition": cond}})
 	return tx.done()
 
 

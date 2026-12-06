@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "about": "Monster and NPC combat AI (core/combat/ai): generic behaviour profiles, which SRD monster plays which profile, on-hit riders the AI resolves, special moves, and fallback stat blocks for SRD 5.1 monsters the content pack doesn't have yet. Story-specific names never go here: a private mapping (campaign/monsters/behaviour.json, same 'monsters' shape plus 'by_name') is merged on the DM's PC when it exists.",
+  "modes": [
+    {"id": "auto", "label": "AI runs it", "about": "The AI plays the turn step by step with short pauses; the DM can pause or take over at any moment."},
+    {"id": "suggest", "label": "AI suggests", "about": "The AI shows its plan (path, target, action, reasons); the DM presses Do it, steps through it, or plays the turn by hand."},
+    {"id": "off", "label": "DM only", "about": "No AI for this creature: the DM plays it."}
+  ],
+  "default_mode": "suggest",
+  "fallback_profile": "brute",
+  "step_delay_ms": 900,
+  "target_features": ["near", "wounded", "low_ac", "focus", "sticky", "helpless", "prone", "isolated", "caster", "threat", "smallest", "loud", "in_reach", "rider_ok", "near_leader"],
+  "helpless_conditions": ["paralyzed", "stunned", "unconscious", "petrified", "restrained", "incapacitated"],
+  "unseen_conditions": ["invisible", "hidden"],
+  "hide_terrain_words": ["grass", "brush", "bush", "reed", "foliage", "undergrowth", "thicket", "fern", "obscur", "fog", "smoke", "dark", "shadow", "crops", "wheat"],
+  "exit_words": ["exit", "escape", "flee", "retreat", "tunnel", "way out"],
+  "leader_words": ["alpha", "captain", "boss", "leader", "chief", "fanatic", "matriarch", "sergeant"],
+  "caster_classes": ["wizard", "sorcerer", "warlock", "cleric", "druid", "bard", "artificer"],
+  "half_caster_classes": ["paladin", "ranger"],
+  "martial_classes": ["fighter", "barbarian", "paladin", "monk", "ranger", "rogue"],
+  "profiles": {
+    "brute": {
+      "label": "Brute",
+      "about": "Goes for the closest or most-hurt enemy and keeps hitting the same one (focus fire). Dashes when nobody is in reach.",
+      "target": {"near": 3.0, "wounded": 1.5, "focus": 1.5, "sticky": 1.5, "in_reach": 1.0, "helpless": 0.5},
+      "move": "engage", "attack": "melee", "keep_ft": 0, "dash_if_far": true, "avoid_oa": 0.3, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.0, "flee_hp": 0, "leader_down": false, "half_strength": false, "outnumbered": 0.0, "on_break": "flee"}
+    },
+    "pack": {
+      "label": "Pack hunter",
+      "about": "Gangs up: the paralysed and the prone first, then whoever a pack-mate is already next to (Pack Tactics, flanking), then the isolated.",
+      "target": {"near": 2.0, "helpless": 4.0, "prone": 3.0, "focus": 2.5, "isolated": 1.5, "wounded": 1.0, "in_reach": 1.0, "rider_ok": 0.5},
+      "move": "engage", "attack": "melee", "keep_ft": 0, "dash_if_far": true, "avoid_oa": 0.5, "flank": 0.6, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.5, "flee_hp": 0, "leader_down": true, "half_strength": false, "outnumbered": 0.0, "on_break": "flee"}
+    },
+    "ranged_kiter": {
+      "label": "Ranged kiter",
+      "about": "Shoots from range, keeps its distance, steps behind cover and away from melee; picks off casters and the lightly armoured.",
+      "target": {"near": 1.0, "wounded": 1.0, "caster": 1.5, "low_ac": 1.0, "loud": 0.5, "sticky": 0.5},
+      "move": "kite", "attack": "ranged", "keep_ft": 30, "dash_if_far": false, "avoid_oa": 2.0, "flank": 0.0, "ev_weight": 1.0, "cover": 0.6,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.25, "flee_hp": 0, "leader_down": true, "half_strength": true, "outnumbered": 0.0, "on_break": "surrender"}
+    },
+    "skirmisher": {
+      "label": "Skirmisher",
+      "about": "Hit and run: strikes the isolated or the caster, then slips away with Disengage (or Hides) so nobody gets a free swing.",
+      "target": {"near": 1.5, "wounded": 1.0, "isolated": 1.5, "caster": 1.0, "low_ac": 0.5},
+      "move": "skirmish", "attack": "best", "keep_ft": 20, "dash_if_far": false, "avoid_oa": 2.0, "flank": 0.0, "ev_weight": 1.0, "cover": 0.4,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.3, "flee_hp": 2, "leader_down": true, "half_strength": false, "outnumbered": 0.0, "on_break": "flee"}
+    },
+    "caster": {
+      "label": "Caster",
+      "about": "Control first (a save-or-suck spell on the most dangerous fighter), then damage; never drops one concentration spell for another; keeps its distance.",
+      "target": {"threat": 2.5, "caster": 1.0, "near": 0.5, "wounded": 0.5},
+      "move": "stay_back", "attack": "best", "keep_ft": 25, "dash_if_far": false, "avoid_oa": 2.0, "flank": 0.0, "ev_weight": 1.2, "cover": 0.5,
+      "abilities": ["control", "recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.2, "flee_hp": 0, "leader_down": false, "half_strength": false, "outnumbered": 0.0, "on_break": "flee"}
+    },
+    "ambusher": {
+      "label": "Ambusher",
+      "about": "Stays hidden while it closes in, then strikes the isolated or smallest from surprise (advantage); fades back into cover when hurt.",
+      "target": {"isolated": 2.0, "smallest": 1.5, "wounded": 1.0, "near": 1.5, "helpless": 1.0, "prone": 1.0},
+      "move": "ambush", "attack": "melee", "keep_ft": 0, "dash_if_far": false, "avoid_oa": 0.5, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.5, "flee_hp": 0, "leader_down": false, "half_strength": false, "outnumbered": 0.0, "on_break": "fade"}
+    },
+    "guard": {
+      "label": "Guard",
+      "about": "Holds its post: attacks whoever comes within its leash, otherwise readies an attack and stays put.",
+      "target": {"in_reach": 3.0, "near": 2.0, "sticky": 1.0},
+      "move": "hold", "attack": "best", "keep_ft": 0, "leash_ft": 15, "dash_if_far": false, "avoid_oa": 1.0, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.0, "flee_hp": 0, "leader_down": false, "half_strength": false, "outnumbered": 0.0, "on_break": "surrender"}
+    },
+    "cowardly": {
+      "label": "Cowardly",
+      "about": "Fights only while it is winning: runs at half HP, when its leader falls or when outnumbered two to one.",
+      "target": {"wounded": 1.5, "near": 1.0, "low_ac": 1.0, "helpless": 1.0},
+      "move": "engage", "attack": "best", "keep_ft": 0, "dash_if_far": false, "avoid_oa": 1.5, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": false, "flee_below": 0.5, "flee_hp": 0, "leader_down": true, "half_strength": true, "outnumbered": 2.0, "on_break": "flee"}
+    },
+    "undead": {
+      "label": "Undead / mindless",
+      "about": "Relentless: never flees, goes for the nearest living thing and follows noise.",
+      "target": {"near": 3.0, "loud": 1.5, "helpless": 1.0, "focus": 1.0, "in_reach": 1.0},
+      "move": "engage", "attack": "melee", "keep_ft": 0, "dash_if_far": true, "avoid_oa": 0.0, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "morale": {"never": true}
+    },
+    "boss": {
+      "label": "Boss",
+      "about": "Changes how it fights as it is hurt (phases by HP); its minions break when it falls.",
+      "target": {"threat": 1.5, "near": 1.5, "wounded": 1.0, "in_reach": 1.0},
+      "move": "engage", "attack": "best", "keep_ft": 0, "dash_if_far": false, "avoid_oa": 1.0, "flank": 0.0, "ev_weight": 1.0,
+      "abilities": ["recharge", "multiattack", "best"],
+      "leader": true,
+      "morale": {"never": true},
+      "phases": [
+        {"above": 0.67, "profile": "guard", "say": "Phase 1: holds its position and commands; the minions engage first.", "leash_ft": 10},
+        {"above": 0.34, "profile": "brute", "say": "Phase 2: wades into melee, protected by its guards."},
+        {"above": 0.0, "profile": "brute", "say": "Phase 3: badly hurt, it runs for its escape route or begs to parley.", "flee": true, "or_parley": true}
+      ]
+    }
+  },
+  "monsters": {
+    "ghoul": {"profile": "pack", "ambush": true, "morale": {"never": true}, "target": {"near": 2.0, "helpless": 5.0, "prone": 3.0, "loud": 1.0, "focus": 1.5, "in_reach": 1.0, "rider_ok": 0.3}, "note": "Claws to paralyse, then the bite on the paralysed (automatic critical hit within 5 ft.)."},
+    "ghast": {"profile": "pack", "leader": true, "ambush": true, "morale": {"never": true}, "pack_centre": 1.0, "note": "Stays in the middle of the pack for its stench; its claws paralyse elves too."},
+    "dire_wolf": {"profile": "pack", "note": "Bite to knock prone, then the pack piles on the prone; flees at half HP or when the alpha falls."},
+    "wolf": {"profile": "pack"},
+    "jackal": {"profile": "pack"},
+    "hyena": {"profile": "pack"},
+    "lion": {"profile": "ambusher", "pounce": {"min_ft": 20, "on": "claw", "dc": 13, "bonus": "bite"}},
+    "saber_toothed_tiger": {"profile": "ambusher", "pounce": {"min_ft": 20, "on": "claw", "dc": 14, "bonus": "bite"}},
+    "panther": {"profile": "ambusher", "pounce": {"min_ft": 20, "on": "claw", "dc": 12, "bonus": "bite"}},
+    "giant_boar": {"profile": "brute", "morale": {"never": true}, "charge": {"min_ft": 20, "on": "tusk", "extra": "2d6", "type": "slashing", "dc": 13}, "note": "Relentless (once per rest): 10 damage or less that would drop it leaves it at 1 HP instead."},
+    "boar": {"profile": "brute", "morale": {"never": true}, "charge": {"min_ft": 20, "on": "tusk", "extra": "1d6", "type": "slashing", "dc": 11}},
+    "bandit": {"profile": "ranged_kiter"},
+    "thug": {"profile": "pack", "morale": {"never": false, "flee_below": 0.25, "leader_down": true, "half_strength": true, "on_break": "surrender"}},
+    "bandit_captain": {"profile": "brute", "leader": true, "target": {"threat": 2.5, "near": 1.5, "in_reach": 1.0, "sticky": 1.0}, "morale": {"never": false, "flee_below": 0.3, "on_break": "flee"}, "note": "Parry (reaction): +2 AC against one melee hit it sees coming."},
+    "goblin": {"profile": "skirmisher", "attack": "ranged", "move": "kite", "keep_ft": 30, "morale": {"never": false, "flee_below": 0.0, "flee_hp": 2, "leader_down": true, "half_strength": true, "on_break": "flee"}},
+    "goblin_boss": {"profile": "boss", "exit": "escape"},
+    "hobgoblin": {"profile": "brute"},
+    "cultist": {"profile": "brute", "screen": true, "target": {"near": 2.0, "near_leader": 2.0, "focus": 1.0, "in_reach": 1.0}, "morale": {"never": false, "flee_below": 0.3, "leader_down": true, "on_break": "flee"}},
+    "cult_fanatic": {"profile": "caster", "leader": true, "morale": {"never": true}},
+    "acolyte": {"profile": "caster"},
+    "priest": {"profile": "caster", "leader": true},
+    "orc": {"profile": "brute", "aggressive": true},
+    "ogre": {"profile": "brute", "note": "Grabs and slams: the DM may swap an attack for a grapple."},
+    "gladiator": {"profile": "brute", "target": {"threat": 2.0, "near": 1.5, "in_reach": 1.0}},
+    "veteran": {"profile": "brute"},
+    "specter": {"profile": "skirmisher", "attack": "melee", "morale": {"never": true}, "note": "Incorporeal Movement: it can pass through walls; the grid path here still goes around them."},
+    "mimic": {"profile": "guard", "leash_ft": 5, "morale": {"never": true}, "note": "False Appearance: it waits as an object until someone touches it."},
+    "skeleton": {"profile": "undead"},
+    "zombie": {"profile": "undead"},
+    "warhorse_skeleton": {"profile": "undead"},
+    "commoner": {"profile": "cowardly"},
+    "guard": {"profile": "guard"},
+    "scout": {"profile": "ranged_kiter"},
+    "spy": {"profile": "skirmisher"},
+    "giant_spider": {"profile": "ambusher"},
+    "bugbear": {"profile": "ambusher"}
+  },
+  "leaders": {
+    "goblin": ["goblin_boss"],
+    "hobgoblin": ["goblin_boss"],
+    "bandit": ["bandit_captain"],
+    "thug": ["bandit_captain"],
+    "cultist": ["cult_fanatic", "priest"],
+    "ghoul": ["ghast"],
+    "dire_wolf": [],
+    "wolf": []
+  },
+  "riders": {
+    "ghoul:claws": {"condition": "paralyzed", "save": {"ability": "con", "dc": 10}, "duration": {"kind": "save_ends", "save": {"ability": "con", "dc": 10}}, "immune_species": ["elf", "high_elf", "wood_elf", "dark_elf", "drow", "eladrin", "sea_elf", "shadar_kai"], "immune_types": ["undead"], "value": 10.0, "label": "Ghoul claws: paralysis"},
+    "ghast:claws": {"condition": "paralyzed", "save": {"ability": "con", "dc": 10}, "duration": {"kind": "save_ends", "save": {"ability": "con", "dc": 10}}, "immune_species": [], "immune_types": ["undead"], "value": 10.0, "label": "Ghast claws: paralysis"},
+    "dire_wolf:bite": {"condition": "prone", "save": {"ability": "str", "dc": 13}, "duration": {"kind": "until_removed"}, "immune_species": [], "immune_types": [], "value": 4.0, "label": "Dire wolf bite: knocked prone"},
+    "wolf:bite": {"condition": "prone", "save": {"ability": "str", "dc": 11}, "duration": {"kind": "until_removed"}, "immune_species": [], "immune_types": [], "value": 4.0, "label": "Wolf bite: knocked prone"},
+    "mimic:pseudopod": {"condition": "grappled", "automatic": true, "duration": {"kind": "until_removed"}, "immune_species": [], "immune_types": [], "value": 3.0, "label": "Mimic pseudopod: stuck (Adhesive)"},
+    "cult_fanatic:hold_person": {"condition": "paralyzed", "save": {"ability": "wis", "dc": 11}, "duration": {"kind": "save_ends", "save": {"ability": "wis", "dc": 11}}, "immune_species": [], "immune_types": ["undead", "construct", "beast"], "value": 12.0, "label": "Hold Person"}
+  },
+  "extra_actions": {
+    "cult_fanatic": [
+      {"name": "Hold Person", "list": "actions", "spell": true, "concentration": "Hold Person", "per_fight": 2, "range": 60, "control": true, "humanoids_only": true,
+       "save": {"ability": "wis", "dc": 11, "on_success": "negates"}, "conditions": [{"condition": "paralyzed", "duration": {"kind": "save_ends", "save": {"ability": "wis", "dc": 11}}}], "damage": []},
+      {"name": "Spiritual Weapon", "list": "bonus_actions", "spell": true, "per_fight": 1, "lasting": true, "range": 60,
+       "attack": {"kind": "melee_spell", "bonus": 3, "reach": 65}, "damage": [{"formula": "1d8 + 2", "type": "force", "average": 6}]},
+      {"name": "Inflict Wounds", "list": "actions", "spell": true, "per_fight": 3,
+       "attack": {"kind": "melee_spell", "bonus": 3, "reach": 5}, "damage": [{"formula": "3d10", "type": "necrotic", "average": 16}]},
+      {"name": "Sacred Flame", "list": "actions", "spell": true, "range": 60,
+       "save": {"ability": "dex", "dc": 11, "on_success": "none"}, "damage": [{"formula": "1d8", "type": "radiant", "average": 4}]}
+    ]
+  },
+  "fallback_stats": {
+    "giant_boar": {
+      "id": "giant_boar", "name": "Giant Boar", "size": "large", "creature_type": "beast", "subtype": "", "alignment": "unaligned",
+      "ac": [{"value": 12, "source": "natural armor"}], "hp": {"average": 42, "formula": "5d10 + 15"}, "speed": {"walk": 40},
+      "abilities": {"str": 17, "dex": 10, "con": 16, "int": 2, "wis": 7, "cha": 5}, "senses": {"passive_perception": 8}, "languages": "—", "cr": "2", "xp": 450,
+      "traits": [{"name": "Charge", "text": "If the boar moves at least 20 feet straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 7 (2d6) slashing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."},
+        {"name": "Relentless (Recharges after a Short or Long Rest)", "text": "If the boar takes 10 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead."}],
+      "actions": [{"name": "Tusk", "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.", "attack": {"kind": "melee_weapon", "bonus": 5, "reach": 5, "targets": "one target"}, "damage": [{"formula": "2d6 + 3", "type": "slashing", "average": 10}]}]
+    },
+    "saber_toothed_tiger": {
+      "id": "saber_toothed_tiger", "name": "Saber-Toothed Tiger", "size": "large", "creature_type": "beast", "subtype": "", "alignment": "unaligned",
+      "ac": [{"value": 12, "source": ""}], "hp": {"average": 52, "formula": "7d10 + 14"}, "speed": {"walk": 40},
+      "abilities": {"str": 18, "dex": 14, "con": 15, "int": 3, "wis": 12, "cha": 8}, "skills": {"perception": 3, "stealth": 6}, "senses": {"passive_perception": 13}, "languages": "—", "cr": "2", "xp": 450,
+      "traits": [{"name": "Keen Smell", "text": "The tiger has advantage on Wisdom (Perception) checks that rely on smell."},
+        {"name": "Pounce", "text": "If the tiger moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the tiger can make one bite attack against it as a bonus action."}],
+      "actions": [{"name": "Bite", "text": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (1d10 + 5) piercing damage.", "attack": {"kind": "melee_weapon", "bonus": 6, "reach": 5, "targets": "one target"}, "damage": [{"formula": "1d10 + 5", "type": "piercing", "average": 10}]},
+        {"name": "Claw", "text": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.", "attack": {"kind": "melee_weapon", "bonus": 6, "reach": 5, "targets": "one target"}, "damage": [{"formula": "2d6 + 5", "type": "slashing", "average": 12}]}]
+    },
+    "panther": {
+      "id": "panther", "name": "Panther", "size": "medium", "creature_type": "beast", "subtype": "", "alignment": "unaligned",
+      "ac": [{"value": 12, "source": ""}], "hp": {"average": 13, "formula": "3d8"}, "speed": {"walk": 50, "climb": 40},
+      "abilities": {"str": 14, "dex": 15, "con": 10, "int": 3, "wis": 14, "cha": 7}, "skills": {"perception": 4, "stealth": 6}, "senses": {"passive_perception": 14}, "languages": "—", "cr": "1/4", "xp": 50,
+      "traits": [{"name": "Keen Smell", "text": "The panther has advantage on Wisdom (Perception) checks that rely on smell."},
+        {"name": "Pounce", "text": "If the panther moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 12 Strength saving throw or be knocked prone. If the target is prone, the panther can make one bite attack against it as a bonus action."}],
+      "actions": [{"name": "Bite", "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage.", "attack": {"kind": "melee_weapon", "bonus": 4, "reach": 5, "targets": "one target"}, "damage": [{"formula": "1d6 + 2", "type": "piercing", "average": 5}]},
+        {"name": "Claw", "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) slashing damage.", "attack": {"kind": "melee_weapon", "bonus": 4, "reach": 5, "targets": "one target"}, "damage": [{"formula": "1d4 + 2", "type": "slashing", "average": 4}]}]
+    },
+    "cult_fanatic": {
+      "id": "cult_fanatic", "name": "Cult Fanatic", "size": "medium", "creature_type": "humanoid", "subtype": "any race", "alignment": "any non-good alignment",
+      "ac": [{"value": 13, "source": "leather armor"}], "hp": {"average": 33, "formula": "6d8 + 6"}, "speed": {"walk": 30},
+      "abilities": {"str": 11, "dex": 14, "con": 12, "int": 10, "wis": 13, "cha": 14}, "skills": {"deception": 4, "persuasion": 4, "religion": 2}, "senses": {"passive_perception": 11}, "languages": "any one language (usually Common)", "cr": "2", "xp": 450,
+      "traits": [{"name": "Dark Devotion", "text": "The fanatic has advantage on saving throws against being charmed or frightened."},
+        {"name": "Spellcasting", "text": "The fanatic is a 4th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 11, +3 to hit with spell attacks). Cantrips: light, sacred flame, thaumaturgy. 1st level (4 slots): command, inflict wounds, shield of faith. 2nd level (3 slots): hold person, spiritual weapon."}],
+      "actions": [{"name": "Multiattack", "text": "The fanatic makes two melee attacks."},
+        {"name": "Dagger", "text": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 4 (1d4 + 2) piercing damage.", "attack": {"kind": "melee_or_ranged_weapon", "bonus": 4, "reach": 5, "range": {"normal": 20, "long": 60}, "targets": "one creature"}, "damage": [{"formula": "1d4 + 2", "type": "piercing", "average": 4}]}]
+    },
+    "goblin_boss": {
+      "id": "goblin_boss", "name": "Goblin Boss", "size": "small", "creature_type": "humanoid", "subtype": "goblinoid", "alignment": "neutral evil",
+      "ac": [{"value": 17, "source": "chain shirt, shield"}], "hp": {"average": 21, "formula": "6d6"}, "speed": {"walk": 30},
+      "abilities": {"str": 10, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 10}, "skills": {"stealth": 6}, "senses": {"darkvision": 60, "passive_perception": 9}, "languages": "Common, Goblin", "cr": "1", "xp": 200,
+      "traits": [{"name": "Nimble Escape", "text": "It can take the Disengage or Hide action as a bonus action on each of its turns."}],
+      "actions": [{"name": "Multiattack", "text": "It makes two attacks with its scimitar. The second attack has disadvantage."},
+        {"name": "Scimitar", "text": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.", "attack": {"kind": "melee_weapon", "bonus": 4, "reach": 5, "targets": "one target"}, "damage": [{"formula": "1d6 + 2", "type": "slashing", "average": 5}]},
+        {"name": "Javelin", "text": "Melee or Ranged Weapon Attack: +2 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 3 (1d6) piercing damage.", "attack": {"kind": "melee_or_ranged_weapon", "bonus": 2, "reach": 5, "range": {"normal": 30, "long": 120}, "targets": "one target"}, "damage": [{"formula": "1d6", "type": "piercing", "average": 3}]}],
+      "reactions": [{"name": "Redirect Attack", "text": "When a creature it can see targets it with an attack, it picks an ally of its kind within 5 feet: the two swap places and the ally becomes the target."}]
+    }
+  }
+}

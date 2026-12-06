@@ -31,6 +31,10 @@ var practice := false
 var _local_store: StateStore
 var _toast_left := 0.0
 var _seen_sig := ""
+## Puts the scenic loading screen between places (game/interiors/space_director.gd): the view builds the
+## director's shown map, which only moves once the loading screen covers the swap.
+var director: SpaceDirector
+var _portal := ""   # the portal whose panel is open ("" = none)
 
 
 func _init() -> void:
@@ -78,11 +82,18 @@ func on_enter() -> void:
 	view.selection_changed.connect(_on_selection)
 	view.map_changed.connect(_on_map_changed)
 	link = _make_link()
+	director = SpaceDirector.new()
+	director.name = "SpaceDirector"
+	add_child(director)
+	director.watch(link, TableInteriors.my_hero(Net.seat.lobby if Net.seat != null else {}, link.is_dm))
+	view.map_source = director.shown_map
+	director.swap.connect(_on_swap)
 	view.bind(link)
 	link.changed.connect(_on_state_changed)
 	toolbar.attach(view)
 	palette.attach(view)
 	view.controller.tool_changed.connect(_on_tool_changed)
+	view.controller.portal_selected.connect(_on_portal_selected)
 	if Net.seat != null:
 		Net.lobby_changed.connect(_on_lobby)
 		_on_lobby(Net.seat.lobby)
@@ -95,6 +106,10 @@ func on_exit() -> void:
 		Net.lobby_changed.disconnect(_on_lobby)
 	toolbar.detach()
 	palette.detach()
+	view.map_source = Callable()
+	if director != null:
+		director.queue_free()
+		director = null
 	view.unbind()
 	if link != null:
 		link.detach()
@@ -104,6 +119,10 @@ func on_exit() -> void:
 func handle_back() -> bool:
 	if not view.selected.is_empty():
 		view.select([] as Array[String])
+		return true
+	# Esc with nothing selected: the table's menu (the frame's PauseMenu), not straight out of the table.
+	if tool_holder != null and tool_holder.has_method(&"open_menu"):
+		tool_holder.call(&"open_menu")
 		return true
 	return false
 
@@ -134,8 +153,10 @@ func _make_link() -> TableLink:
 	practice = true
 	var reg := ActionRegistry.new()
 	TableModule.register(reg)
+	InteriorModule.register(reg)
 	var start := {"format": 1}
 	TableModule.initial(start)
+	InteriorModule.initial(start)
 	_local_store = StateStore.new(reg, start)
 	for c: Dictionary in SampleDungeon.commands():
 		_local_store.dispatch(Command.create(StringName(c["type"]), c["payload"], "dm"), CommandContext.new("dm", CommandContext.DM, 1000))
@@ -143,6 +164,8 @@ func _make_link() -> TableLink:
 
 
 func _on_lobby(lobby_view: Dictionary) -> void:
+	if director != null and link != null:
+		director.hero = TableInteriors.my_hero(lobby_view, link.is_dm)
 	set_phase(String(lobby_view.get("phase", "")), String(lobby_view.get("scene_note", "")))
 
 
@@ -261,6 +284,8 @@ func _on_state_changed(_path: String) -> void:
 		_refresh_dm_panel.call_deferred()
 	if not view.selected.is_empty():
 		_on_selection.call_deferred(view.selected)
+	elif not _portal.is_empty():
+		_show_portal.call_deferred(_portal)
 
 
 func _refresh_dm_panel() -> void:
@@ -294,6 +319,15 @@ func _refresh_dm_panel() -> void:
 	scene_row.add_child(button("Save scene…", &"FlatButton", _save_scene))
 	scene_row.add_child(button("Load scene…", &"FlatButton", _load_scene))
 	dm_box.add_child(scene_row)
+	if Store.registry.has_command(InteriorModule.USE) or practice:
+		var int_row := HBoxContainer.new()
+		var pack := TableInteriors.default_pack_dir()
+		var quick := button("Load interiors", &"PrimaryButton", func() -> void: load_interiors(pack))
+		quick.disabled = pack.is_empty()
+		quick.tooltip_text = ("Builds every interior in %s: each floor as a map, with its doors and stairs." % pack) if not pack.is_empty() else "There's no interiors pack on this PC: choose its folder."
+		int_row.add_child(quick)
+		int_row.add_child(button("Interiors folder…", &"FlatButton", _pick_interiors))
+		dm_box.add_child(int_row)
 	# view as
 	var as_pick := OptionButton.new()
 	as_pick.tooltip_text = "Preview what a player sees (fog and all)"
@@ -374,6 +408,35 @@ func _file_dialog(save: bool, on_path: Callable) -> void:
 	fd.popup_centered(Vector2i(900, 600))
 
 
+## Loads an interiors pack (index.json and its scene files) as table maps, doors and stairs. Maps already
+## on the table are skipped, so loading twice is safe.
+func load_interiors(dir: String = "") -> Result:
+	var r := TableInteriors.load_pack(view.state(), view.request, dir)
+	if not r.ok:
+		_on_message(r.message, &"warning")
+		return r
+	var v: Dictionary = r.value
+	var refused: Array = v["refused"]
+	_on_message("Interiors loaded: %d maps%s." % [(v["maps"] as Array).size(), (", %d steps refused" % refused.size()) if not refused.is_empty() else ""], &"info")
+	return r
+
+
+func _pick_interiors() -> void:
+	var fd := FileDialog.new()
+	fd.file_mode = FileDialog.FILE_MODE_OPEN_DIR
+	fd.access = FileDialog.ACCESS_FILESYSTEM
+	fd.use_native_dialog = true
+	var start := TableInteriors.default_pack_dir()
+	if not start.is_empty():
+		fd.current_dir = ProjectSettings.globalize_path(start)
+	fd.dir_selected.connect(func(path: String) -> void:
+		load_interiors(path)
+		fd.queue_free())
+	fd.canceled.connect(fd.queue_free)
+	add_child(fd)
+	fd.popup_centered(Vector2i(900, 600))
+
+
 func _save_scene() -> void:
 	_file_dialog(true, func(path: String) -> void:
 		var r := TableSceneIO.save_file(path, view.map())
@@ -401,6 +464,11 @@ func load_scene(path: String) -> Result:
 # ------------------------------------------------------------------------------------------------ token actions
 
 func _on_selection(ids: Array[String]) -> void:
+	if not ids.is_empty():
+		_portal = ""
+	elif not _portal.is_empty():
+		_show_portal(_portal)
+		return
 	for c in context_box.get_children():
 		c.queue_free()
 	context_panel.visible = ids.size() == 1 and view.tokens.has(ids[0]) and not palette_panel.visible
@@ -453,11 +521,136 @@ func _on_selection(ids: Array[String]) -> void:
 		turn_row.add_child(button("⟲ Turn", &"FlatButton", _turn.bind(id, -45.0)))
 		turn_row.add_child(button("Turn ⟳", &"FlatButton", _turn.bind(id, 45.0)))
 		context_box.add_child(turn_row)
+		_add_interior_actions(id, tok)
 	context_box.add_child(button("Follow with the camera", &"FlatButton", func() -> void:
 		view.camera.set_follow(view.tokens[id] as Node3D)))
 	if dm:
 		context_box.add_child(button("Remove from the map", &"DangerButton", func() -> void:
 			view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})))
+
+
+# ------------------------------------------------------------------------------------------------ interiors
+
+## Doors and stairs to other places near this token, and lifting, dragging, throwing and helping
+## (docs/INTERIORS.md; the host checks every rule again).
+func _add_interior_actions(id: String, tok: Dictionary) -> void:
+	var st := view.state()
+	if not st.has(InteriorModule.ROOT):
+		return
+	var hero := TokenModule.hero_of(tok)
+	if not hero.is_empty():
+		for p in TableInteriors.portals_near(st, view.map_id, tok, link.is_dm and link.eyes().is_empty()):
+			var pid := String(p.get("id", ""))
+			context_box.add_child(button("Go through %s (to %s)" % [TableInteriors.portal_label(p), TableInteriors.portal_destination(st, p)],
+				&"PrimaryButton", func() -> void: _go_through(pid, [hero])))
+	var h := TableInteriors.handling(st, view.map(), tok)
+	var held: Dictionary = h["held"]
+	if not held.is_empty():
+		var what := TableInteriors.prop_label(TableInteriors.held_prop(held))
+		context_box.add_child(label("Carrying the %s" % what, &"Caption"))
+		var carry_row := HBoxContainer.new()
+		carry_row.add_child(button("Put it down", &"FlatButton", func() -> void:
+			view.request(PropHandling.DROP, {"map": view.map_id, "token": id})))
+		carry_row.add_child(button("Throw it…", &"FlatButton", func() -> void:
+			view.controller.ask_point("Click where to throw the %s" % what, func(cell: Vector2) -> void:
+				view.request(PropHandling.THROW, {"map": view.map_id, "token": id, "at": [cell.x, cell.y]}))))
+		context_box.add_child(carry_row)
+		return
+	var near: Array = h["reach"]
+	if not String(h["helping"]).is_empty():
+		context_box.add_child(button("Stop helping", &"FlatButton", func() -> void:
+			view.request(PropHandling.HELP, {"map": view.map_id, "token": id, "clear": true})))
+	if near.is_empty():
+		return
+	var pick := OptionButton.new()
+	for rec: Variant in near:
+		pick.add_item(TableInteriors.prop_label(rec as Dictionary).capitalize())
+		pick.set_item_metadata(pick.item_count - 1, String((rec as Dictionary).get("id", "")))
+	context_box.add_child(pick)
+	var chosen := func() -> String: return String(pick.get_item_metadata(maxi(pick.selected, 0)))
+	var row := HBoxContainer.new()
+	row.add_child(button("Lift", &"FlatButton", func() -> void:
+		view.request(PropHandling.LIFT, {"map": view.map_id, "token": id, "prop": chosen.call()})))
+	row.add_child(button("Drag…", &"FlatButton", func() -> void:
+		var prop_id := String(chosen.call())
+		view.controller.ask_point("Click where to drag it", func(cell: Vector2) -> void:
+			view.request(PropHandling.DRAG, {"map": view.map_id, "token": id, "prop": prop_id, "to": [cell.x, cell.y]}))))
+	row.add_child(button("Help lift", &"FlatButton", func() -> void:
+		view.request(PropHandling.HELP, {"map": view.map_id, "token": id, "prop": chosen.call()})))
+	context_box.add_child(row)
+
+
+func _go_through(portal_id: String, heroes: Array) -> void:
+	var r := TableInteriors.go_through(view.request, portal_id, heroes)
+	if not r.ok and r.code == &"no_heroes":
+		_on_message(r.message, &"info")
+
+
+func _on_portal_selected(id: String) -> void:
+	_portal = id
+	if id.is_empty():
+		_on_selection(view.selected)
+		return
+	view.select([] as Array[String])
+	_show_portal(id)
+
+
+## A clicked door or stairway: where it leads, "Go through" for the heroes close enough, and for the DM
+## lock and hide.
+func _show_portal(id: String) -> void:
+	for c in context_box.get_children():
+		c.queue_free()
+	var st := view.state()
+	var dm_view := link.is_dm and link.eyes().is_empty()
+	var portal: Dictionary = {}
+	for p in InteriorModule.portals_in(st, view.map_id, dm_view):
+		if String(p.get("id", "")) == id:
+			portal = p
+	context_panel.visible = not portal.is_empty() and not palette_panel.visible
+	if portal.is_empty():
+		_portal = ""
+		return
+	context_box.add_child(label(TableInteriors.portal_label(portal).capitalize(), &"H3"))
+	context_box.add_child(label("Leads to %s%s" % [TableInteriors.portal_destination(st, portal), " · locked" if bool(portal.get("locked", false)) else ""], &"Caption"))
+	var heroes: Array[String] = []
+	var names: Array[String] = []
+	var m := view.map()
+	for tid: String in TableData.items(m, "tokens"):
+		var t := TableData.item(m, "tokens", tid)
+		var hero := TokenModule.hero_of(t)
+		if hero.is_empty() or not view.can_control(tid):
+			continue
+		for p in TableInteriors.portals_near(st, view.map_id, t, dm_view):
+			if String(p.get("id", "")) == id and not heroes.has(hero):
+				heroes.append(hero)
+				names.append(String(t.get("name", hero)))
+	if heroes.is_empty():
+		context_box.add_child(label("Walk a hero up to it first.", &"Muted", true))
+	else:
+		context_box.add_child(button("Go through: %s" % ", ".join(names), &"PrimaryButton", func() -> void: _go_through(id, heroes)))
+	if link.is_dm:
+		var row := HBoxContainer.new()
+		var locked := bool(portal.get("locked", false))
+		row.add_child(button("Unlock" if locked else "Lock", &"FlatButton", func() -> void:
+			view.request(InteriorModule.PORTAL_LOCK, {"id": id, "locked": not locked})))
+		var hidden := bool(portal.get("hidden", false))
+		row.add_child(button("Reveal" if hidden else "Hide", &"FlatButton", func() -> void:
+			view.request(InteriorModule.PORTAL_REVEAL, {"id": id, "hidden": not hidden})))
+		context_box.add_child(row)
+
+
+func _on_swap(_map_id: String) -> void:
+	view.rebuild()
+	if director == null:
+		return
+	if not is_inside_tree():
+		director.loaded()
+		return
+	director.progress(0.75)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if director != null:
+		director.loaded()
 
 
 func _change_hp(id: String, delta: int) -> void:

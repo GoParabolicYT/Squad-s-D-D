@@ -2,7 +2,22 @@ extends TestCase
 ## RouterDoor (MASTER_PLAN 3.2): opening the DM's door over UPnP and explaining what went wrong. Every test
 ## uses a fake router: nothing here ever asks a real router for anything.
 
-const PORT := 24850
+## An OS-checked free UDP port, picked per run so two test runs at the same time never fight over one fixed port
+## (QA-025). Falls back to the old number only if fifty tries all fail.
+static func free_udp_port() -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in 50:
+		var candidate := rng.randi_range(30000, 59999)
+		var peer := PacketPeerUDP.new()
+		var err := peer.bind(candidate)
+		peer.close()
+		if err == OK:
+			return candidate
+	return 24850
+
+
+var test_port: int = free_udp_port()
 
 var fake: FakeRouter
 var door: RouterDoor
@@ -55,7 +70,7 @@ func test_the_same_ipv6_address_written_two_ways_is_the_same() -> void:
 # ------------------------------------------------------------------------------------------------ opening the door
 
 func test_open_and_close_round_trip() -> void:
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_ok(r)
 	var report: Dictionary = r.value
 	assert_eq(report["verdict"], "open")
@@ -68,11 +83,11 @@ func test_open_and_close_round_trip() -> void:
 	assert_eq(report["lan_ip"], "192.168.1.20")
 	assert_has(report["message"], "203.0.113.7")
 	assert_eq(fake.mappings.size(), 1)
-	var mapping: Dictionary = fake.mappings[PORT]
+	var mapping: Dictionary = fake.mappings[test_port]
 	assert_eq(mapping["protocol"], "UDP")
 	assert_eq(mapping["description"], "Lantern")
 	assert_eq(mapping["lease"], 14400, "leased, so a crash can't leave it open forever")
-	assert_eq(door.mapped_port, PORT)
+	assert_eq(door.mapped_port, test_port)
 
 	var closed := door.close()
 	assert_ok(closed)
@@ -86,7 +101,7 @@ func test_open_and_close_round_trip() -> void:
 func test_the_background_api_matches_port_opener() -> void:
 	assert_null(door.finish(), "nothing started yet")
 	assert_false(door.is_done())
-	door.start(PORT)
+	door.start(test_port)
 	var until := Time.get_ticks_msec() + 3000
 	while not door.is_done() and Time.get_ticks_msec() < until:
 		OS.delay_msec(1)
@@ -101,7 +116,7 @@ func test_the_background_api_matches_port_opener() -> void:
 
 func test_carrier_grade_nat_is_detected() -> void:
 	fake.outside = "100.72.1.9"
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_err(r, RouterDoor.VERDICT_CGNAT)
 	assert_has(r.message, "carrier-grade NAT")
 	assert_has(r.message, "100.72.1.9")
@@ -115,26 +130,26 @@ func test_carrier_grade_nat_is_detected() -> void:
 
 func test_a_router_behind_another_router_is_detected() -> void:
 	fake.outside = "192.168.0.50"
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_err(r, RouterDoor.VERDICT_DOUBLE_NAT)
 	assert_has(r.message, "bridge mode")
 	assert_has(String(r.details["guide"]), "UDP")
 
 
 func test_an_address_typed_by_the_dm_that_differs_is_flagged() -> void:
-	var r := door.open(PORT, "198.51.100.9")
+	var r := door.open(test_port, "198.51.100.9")
 	assert_err(r, RouterDoor.VERDICT_MISMATCH)
 	assert_has(r.message, "198.51.100.9")
 	assert_has(r.message, "203.0.113.7")
 	door.close()
 	door = RouterDoor.new(fake)
-	assert_ok(door.open(PORT, "203.0.113.7"), "the same address is fine")
-	assert_ok(RouterDoor.new(fake).open(PORT + 1, "2001:db8::7"), "an IPv6 address isn't compared with the IPv4 one")
+	assert_ok(door.open(test_port, "203.0.113.7"), "the same address is fine")
+	assert_ok(RouterDoor.new(fake).open(test_port + 1, "2001:db8::7"), "an IPv6 address isn't compared with the IPv4 one")
 
 
 func test_a_router_that_refuses_gets_the_port_forwarding_guide() -> void:
 	fake.answer = &"not_authorized"
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_err(r, RouterDoor.VERDICT_REFUSED)
 	assert_has(r.message, "turned the request down")
 	assert_eq(r.details["code"], "not_authorized")
@@ -142,7 +157,7 @@ func test_a_router_that_refuses_gets_the_port_forwarding_guide() -> void:
 	var guide: String = r.details["guide"]
 	assert_has(guide, "Forward a port by hand")
 	assert_has(guide, "UDP")
-	assert_has(guide, str(PORT))
+	assert_has(guide, str(test_port))
 	assert_has(guide, "192.168.1.20", "names this PC's address")
 	assert_has(guide, "http://192.168.1.1", "points at the router's own page")
 	assert_eq(fake.mappings.size(), 0)
@@ -151,23 +166,23 @@ func test_a_router_that_refuses_gets_the_port_forwarding_guide() -> void:
 
 func test_a_port_another_device_uses_is_explained() -> void:
 	fake.answer = &"conflict"
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_err(r, RouterDoor.VERDICT_REFUSED)
 	assert_has(r.message, "Another device")
 
 
 func test_a_router_that_only_takes_permanent_forwards_still_works() -> void:
 	fake.only_permanent = true
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_ok(r)
 	assert_eq(door.mapped_lease, 0)
-	assert_eq((fake.mappings[PORT] as Dictionary)["lease"], 0)
+	assert_eq((fake.mappings[test_port] as Dictionary)["lease"], 0)
 	assert_ok(door.close())
 
 
 func test_no_router_explains_and_guides() -> void:
 	fake.found = false
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_err(r, RouterDoor.VERDICT_NO_ROUTER)
 	assert_false(r.details["router_found"])
 	assert_has(r.message, "UPnP")
@@ -192,13 +207,13 @@ func test_a_bad_port_is_refused_before_asking_the_router() -> void:
 func test_ipv6_is_offered_when_ipv4_is_blocked() -> void:
 	fake.outside = "100.72.1.9"
 	fake.locals.append("2001:db8:1::20")
-	var r := door.open(PORT)
+	var r := door.open(test_port)
 	assert_has(r.message, "2001:db8:1::20")
 	assert_eq(r.details["ipv6"], PackedStringArray(["2001:db8:1::20"]))
 
 
 func test_close_failure_says_when_the_forward_ends_by_itself() -> void:
-	assert_ok(door.open(PORT))
+	assert_ok(door.open(test_port))
 	fake.delete_answer = &"not_authorized"
 	var r := door.close()
 	assert_err(r, &"not_authorized")
@@ -206,7 +221,7 @@ func test_close_failure_says_when_the_forward_ends_by_itself() -> void:
 
 
 func test_guide_steps_are_numbered() -> void:
-	var steps := door.guide_steps(PORT, "192.168.1.20", "192.168.1.1")
+	var steps := door.guide_steps(test_port, "192.168.1.20", "192.168.1.1")
 	assert_true(steps.size() >= 4)
 	for i in range(steps.size()):
 		assert_true(steps[i].begins_with("%d. " % (i + 1)), steps[i])
@@ -215,7 +230,7 @@ func test_guide_steps_are_numbered() -> void:
 
 func test_every_code_and_verdict_has_words() -> void:
 	for code: StringName in [RouterDoor.OK, RouterDoor.NO_ROUTER, RouterDoor.NO_UPNP, RouterDoor.NOT_AUTHORIZED, RouterDoor.CONFLICT, RouterDoor.ONLY_PERMANENT, RouterDoor.REFUSED, RouterDoor.NOT_FOUND, RouterDoor.ERROR]:
-		assert_false(door.code_text(code, PORT).is_empty(), String(code))
+		assert_false(door.code_text(code, test_port).is_empty(), String(code))
 	for verdict: StringName in [RouterDoor.VERDICT_OPEN, RouterDoor.VERDICT_NO_ROUTER, RouterDoor.VERDICT_REFUSED, RouterDoor.VERDICT_CGNAT, RouterDoor.VERDICT_DOUBLE_NAT, RouterDoor.VERDICT_MISMATCH, RouterDoor.VERDICT_NO_ADDRESS]:
 		var t := door.verdict_text(verdict, {})
 		assert_false(String(t["headline"]).is_empty(), String(verdict))

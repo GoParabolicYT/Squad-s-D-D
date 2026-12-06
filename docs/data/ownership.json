@@ -10,7 +10,7 @@
  ],
  "never_edit": [
   "tests/framework/** (unless you own Phase 1)",
-  "campaign/** (spoiler-isolated helpers only)",
+  "campaign/** (only the streams that own a campaign/ subfolder write there; everyone may READ it since the owner lifted spoiler protections on 2026-12-06)",
   "assets/characters/** (read only)"
  ],
  "streams": [
@@ -35,7 +35,12 @@
     "tools/dev/net_smoke.ps1",
     "core/heroes/** (lobby 'Choose your hero' flow only; character data via core/character)",
     "showcase/**",
-    "ui/screens/{host_setup_screen,join_screen,table_demo}.gd"
+    "ui/screens/{host_setup_screen,join_screen,table_demo}.gd",
+    "core/powers/** (DM god powers: synced fx casts, hazard zones; persistent weather/lighting/fire go through the table's commands)",
+    "game/powers/**",
+    "ui/screens/powers/**",
+    "campaign/encounters/** (story encounter presets; spawn through the battle stream's combatant commands)",
+    "tests/unit/test_powers*.gd"
    ],
    "note": "Owns the table phase (prep/setting the scene/live/paused), seats, roles, X-card, per-player projection, and the whole declaration system (turn steps + Phase 6.5 intent queue). Handed to ui_shell 2026-12-06: ui/screens/lobby_screen.gd (casting board); the lobby model ops stay in core/lobby."
   },
@@ -149,20 +154,18 @@
    "id": "ui_shell",
    "what": "Main menu, pause menu, table frame, settings + Graphics tab (a separate session the user started)",
    "owns": [
-    "ui/theme/**",
     "ui/screens/main_menu.gd",
-    "ui/screens/settings_screen.gd",
-    "core/settings/settings_schema.gd",
-    "services/settings_service.gd",
+    "ui/theme/menu_scene_3d.gd",
+    "ui/theme/menu_backdrop.gd",
+    "ui/theme/menu_scene/**",
+    "ui/theme/fx/** (light haze)",
+    "ui/theme/saved/** (frozen backdrop, .gdignore)",
     "services/graphics_service.gd",
     "services/ui_sound_service.gd (thin layer over the Audio director; no own sound assets)",
-    "ui/widgets/pause_menu.gd",
-    "ui/widgets/table_frame*.gd or table_hud*.gd (the frame only; the tool palette belongs to 'table')",
-    "ui/screens/lobby_screen.gd",
-    "ui/widgets/{hero_select,hero_card,cast_chip}.gd",
-    "tests/unit/test_hero_select.gd"
+    "ui/widgets/credits_view.gd",
+    "ui/theme/credits.json"
    ],
-   "note": "Shares ui/theme and settings with phase1 until Phase 1 reports done. Menu entries for new screens are routed through this stream."
+   "note": "Shares ui/theme and settings with phase1 until Phase 1 reports done. Menu entries for new screens are routed through this stream. 2026-12-06 01:40: split. Secondary Helper session (local_b6115184) keeps the main menu, its 3D night backdrop (also shown through the cabin window), Graphics and the light haze; Host/Join/lobby/frame/pause/settings moved to stream ui_table."
   },
   {
    "id": "heroes",
@@ -170,10 +173,8 @@
    "owns": [
     "core/character/**",
     "game/character/**",
-    "ui/screens/sheet/**",
-    "ui/screens/builder/**",
     "content/characters/**",
-    "tests/unit/test_{character,sheet,builder,inventory,levelup,rest,appearance}*.gd"
+    "tests/unit/test_{character,inventory,levelup,rest,appearance}*.gd"
    ],
    "note": "Owns the one character model. Exposes DM 'catch up' (direct edits with audit + undo) and 'start over' (rebuild, old version restorable) for the lobby's hero picker (phase1, core/heroes)."
   },
@@ -238,9 +239,11 @@
     "tests/unit/test_navgrid*.gd",
     "tests/unit/test_handling*.gd",
     "tests/unit/test_loading*.gd",
-    "campaign/interiors/**"
+    "campaign/interiors/**",
+    "tests/unit/test_prop_handling*.gd",
+    "game/interiors/data/interior_surfaces.json"
    ],
-   "note": "Separate session. Reads TableModule, TableMovement, PropModule, OverlandModule, TurnDesk and TableSceneIO without editing them. Its new loading screen needs its own class name: LoadingScreen is taken by ui/screens/loading_screen.gd (the app's boot screen). Story interiors live only in git-ignored campaign/interiors/; public files carry no story content. Model requests for the monsters stream go through a file in campaign/, never through chat."
+   "note": "Separate session. Reads TableModule, TableMovement, PropModule, OverlandModule, TurnDesk and TableSceneIO without editing them. Its new loading screen needs its own class name: LoadingScreen is taken by ui/screens/loading_screen.gd (the app's boot screen). Story interiors live only in git-ignored campaign/interiors/; public files carry no story content. Model requests for the monsters stream go through a file in campaign/, never through chat. Session local_14356d21 (titled 'Lantern Main Menu + MP Worker' by the app, but it does interiors only). Loading screen class: SceneLoadingScreen."
   },
   {
    "id": "cabin",
@@ -251,7 +254,61 @@
     "tests/unit/test_cabin*.gd"
    ],
    "note": "Helper of the orchestrator. Instances the dice board (game/dice, read-only) and the night scene (ui/theme/menu_scene_3d.gd, UI session's, read-only). The UI session hooks it into main_menu.gd. Audio lines for game/audio/audio_director.gd go through the orchestrator. Uses the public atlas only, never campaign/."
+  },
+  {
+   "id": "planner",
+   "what": "Days 1-3 production plan: reads the story and DM docs and the current build, writes the complete checklist of every system, location, world area, interior, enemy (with AI), NPC, encounter, handout and sound days 1-3 need, with owner stream and status, and keeps it current",
+   "owns": [
+    "campaign/plan/**",
+    "tools/story/plan_check.py"
+   ],
+   "note": "Helper of the orchestrator. Reads everything, edits only its own files. campaign/plan/ is git-ignored; the public repo never gets story content."
+  },
+  {
+   "id": "ui_table",
+   "what": "Host, Join and lobby screens, the composed game table (GameTableScreen with the combat entry), the table frame and pause menu, settings and full key rebinding",
+   "owns": [
+    "ui/screens/game_table/**",
+    "ui/screens/{host_setup_screen,join_screen,lobby_screen}.gd",
+    "ui/widgets/{pause_menu,table_frame,table_tile,code_seal,journey_steps,hero_select,hero_card,cast_chip}.gd",
+    "ui/theme/** except what ui_shell and cabin own (tokens, theme factory, ui_motion)",
+    "ui/screens/settings_screen.gd",
+    "core/settings/settings_schema.gd",
+    "core/settings/data/controls.json",
+    "services/settings_service.gd",
+    "tests/unit/test_ui_chrome.gd",
+    "tests/unit/test_hero_select.gd",
+    "tests/unit/test_game_table*.gd"
+   ],
+   "note": "Session 'Restyle Host and lobby, key binds, pause menu' (local_6bea1159). Small reviewed touches in others' files: game/table/table_controller.gd (input actions), ui/screens/table/table_screen.gd (Esc opens PauseMenu), ui/screens/overland/overland_screen.gd (input actions), ui/screens/vault/campaigns_screen.gd (backdrop and tooltips; the release stream also adds a marked DM-pack hook there: re-read before editing), ui/screens/table_demo.gd. Keeps a no-campaign/ rule from the owner."
+  },
+  {
+   "id": "monster_ai",
+   "what": "Monster and NPC combat AI for days 1-3 (D*-AI-* in campaign/plan): behaviour profiles per enemy (brute, pack, ranged kiter, caster, ambusher, guard, flee at low HP, boss phases), movement on the grid, target choice, DM approve/auto modes",
+   "owns": [
+    "core/combat/ai/**",
+    "core/combat/data/ai_profiles.json",
+    "ui/screens/combat/ai_*",
+    "tests/unit/test_monster_ai*.gd"
+   ],
+   "note": "Helper of the orchestrator. Calls into combat through a hook the battle stream adds; never edits other core/combat files."
+  },
+  {
+   "id": "sheet_ui",
+   "what": "The party list and character sheet screens: high quality, informative, accurate, every field editable (DM all, players their own), live-updating, XP bar with DM-awarded XP, themed with subtle effects",
+   "owns": [
+    "ui/screens/sheet/**",
+    "ui/screens/builder/**",
+    "ui/widgets/sheet_*.gd",
+    "ui/widgets/xp_*.gd",
+    "tests/unit/test_sheet_ui*.gd",
+    "tests/unit/test_builder*.gd"
+   ],
+   "note": "Helper of the orchestrator (2026-12-06 02:20). Data and commands come from core/character (heroes stream); this stream only presents and edits through those commands."
   }
  ],
- "testing": "Never run Godot against the shared folder while others work: use tools/dev/mirror_test.sh <name> (a private copy with its own .godot cache)."
+ "testing": "Never run Godot against the shared folder while others work: use tools/dev/mirror_test.sh <name> (a private copy with its own .godot cache).",
+ "shared_folders": {
+  "assets/hq/": "Each <source>/<id>/ folder belongs to the stream that downloaded it, with its asset.json sidecar; manifest.json is generated by tools/qa (QA session)."
+ }
 }

@@ -27,6 +27,7 @@ func _ready() -> void:
 	add_child(router)
 	var overlays := _layer("Overlays")
 	add_child(overlays)
+	overlays.add_to_group(SceneLoadingScreen.LAYER_GROUP)  # interiors: the scenic loading screen opens here, under dialogs and toasts
 	modal_layer = _layer("Dialogs")
 	modal_layer.add_to_group(Modal.LAYER_GROUP)
 	overlays.add_child(modal_layer)
@@ -83,7 +84,7 @@ func _register_screens() -> void:
 	# Phase 8: the battle screen. It needs a "link" param (CombatLink: store, send, viewer, dice, undo); the
 	# composed table opens it. Without one it says so.
 	router.register(&"combat", func() -> Screen: return CombatScreen.new())
-	# Phase 2 world: the overland map with party travel. Loaded by path because it uses the world/ classes,
+	# Phase 7 world + Phase 9 overland travel: the 3D overland map. Loaded by path because it uses the world/ classes,
 	# which helper mirrors may leave out. No params at a table; {"view_as": "player"} for a practice view.
 	router.register(&"overland", func() -> Screen:
 		return (load("res://ui/screens/overland/overland_screen.gd") as GDScript).new() as Screen)

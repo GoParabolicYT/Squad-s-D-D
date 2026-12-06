@@ -14,6 +14,8 @@ extends Node
 signal tool_changed(tool: StringName)
 signal measured(text: String)
 signal prop_selected(id: String)
+## A portal marker (door, stairs, ladder…) was clicked ("" when the click hit nothing).
+signal portal_selected(id: String)
 
 const SELECT := &"select"
 const MOVE := &"move"
@@ -61,6 +63,13 @@ var _panning := false
 var _hover := ""
 var _last_cell := Vector2(INF, INF)
 var _box: ColorRect
+## A one-off "click a spot" request (throw at, drag to): func(cell: Vector2). Esc or right-click cancels.
+var _ask: Callable = Callable()
+## Walking routes from NavGrid (round walls, furniture and creatures) for moves on square grids.
+var use_routes := true
+var _route_doors := PackedStringArray()
+var _route_key := ""
+var _route_wps: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -84,7 +93,21 @@ func set_tool(t: StringName) -> void:
 	tool_changed.emit(t)
 
 
+## Asks the user to click a spot on the board; `then` gets the cell. Anything else in progress is cancelled.
+func ask_point(prompt: String, then: Callable) -> void:
+	cancel()
+	_ask = then
+	view.message.emit(prompt + " (Esc to cancel)", &"info")
+
+
+func asking() -> bool:
+	return _ask.is_valid()
+
+
 func cancel() -> void:
+	if _ask.is_valid():
+		_ask = Callable()
+		view.message.emit("Cancelled.", &"info")
 	_pressed = false
 	_dragging_token = ""
 	_waypoints.clear()
@@ -152,6 +175,9 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 				cam.zoom_by(-1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0, cam.board_point(mb.position))
 			return
 		MOUSE_BUTTON_RIGHT:
+			if mb.pressed and _ask.is_valid():
+				cancel()
+				return
 			if mb.pressed and tool == WALL and _wall_start != Vector2.INF:
 				_wall_start = Vector2.INF
 				view.overlay.clear_ruler()
@@ -170,6 +196,12 @@ func _mouse_button(mb: InputEventMouseButton) -> void:
 		_:
 			return
 	var cell := _cell_at(mb.position)
+	if mb.pressed and _ask.is_valid():
+		var then := _ask
+		_ask = Callable()
+		if is_finite(cell.x):
+			then.call(cell)
+		return
 	if mb.pressed and mb.double_click:
 		_double_click(cell, mb.position)
 		return
@@ -205,6 +237,10 @@ func _press(cell: Vector2, mb: InputEventMouseButton) -> void:
 					_drag_start_cell = TableData.token_pos(TableData.token(view.state(), view.map_id, hit))
 					_waypoints.clear()
 			else:
+				var portal := TableInteriors.portal_at(view.state(), view.map_id, cell, view.link.is_dm and view.link.eyes().is_empty())
+				portal_selected.emit(portal)
+				if not portal.is_empty():
+					return
 				_box_start = Vector3(mb.position.x, mb.position.y, 1.0 if mb.shift_pressed else 0.0)
 		MOVE:
 			if view.selected.is_empty():
@@ -361,27 +397,41 @@ func _mouse_motion(mm: InputEventMouseMotion) -> void:
 				tpl.clear()
 
 
+## The table's shortcuts are input actions, so Settings → Controls can change them (the list and the
+## defaults: core/settings/data/controls.json). Esc stays Esc: it always cancels.
+const NUDGE_ACTIONS := {&"lantern_nudge_up": Vector2(0, -1), &"lantern_nudge_down": Vector2(0, 1), &"lantern_nudge_left": Vector2(-1, 0), &"lantern_nudge_right": Vector2(1, 0)}
+const PAN_ACTIONS := {&"lantern_pan_forward": Vector3(0, 0, 1), &"lantern_pan_back": Vector3(0, 0, -1), &"lantern_pan_left": Vector3(-1, 0, 0), &"lantern_pan_right": Vector3(1, 0, 0)}
+
+
+## Whether `k` is the shortcut `action`. `exact`: the modifiers must match too (so Ctrl+D isn't D);
+## otherwise extra modifiers are allowed (Shift+Up still nudges, Shift+R still turns).
+static func _is(k: InputEventKey, action: StringName, exact: bool = true) -> bool:
+	return InputMap.has_action(action) and k.is_action_pressed(action, true, exact)
+
+
 func _key(k: InputEventKey) -> void:
 	var cam := view.camera
 	var ctrl := k.ctrl_pressed or k.meta_pressed
 	if tool == PROP and _prop_key(k, ctrl):
 		return
-	match k.keycode:
-		KEY_ESCAPE:
-			if _dragging_token.is_empty() and _ruler.is_empty() and _move_waypoints.is_empty() and _wall_start == Vector2.INF:
-				view.select([] as Array[String])
-			cancel()
-		KEY_SPACE:
-			if not _dragging_token.is_empty():
-				_waypoints.append(_last_cell)
-			elif tool == RULER and not _ruler.is_empty():
-				_ruler.append(_ruler.back())
-		KEY_ENTER, KEY_KP_ENTER:
-			if tool == MOVE and not _move_waypoints.is_empty():
-				_commit_click_move()
-		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT:
-			var d := {KEY_UP: Vector2(0, -1), KEY_DOWN: Vector2(0, 1), KEY_LEFT: Vector2(-1, 0), KEY_RIGHT: Vector2(1, 0)}
-			var step: Vector2 = d[k.keycode]
+	if k.keycode == KEY_ESCAPE:
+		if _dragging_token.is_empty() and _ruler.is_empty() and _move_waypoints.is_empty() and _wall_start == Vector2.INF:
+			view.select([] as Array[String])
+		cancel()
+		return
+	if _is(k, &"lantern_waypoint"):
+		if not _dragging_token.is_empty():
+			_waypoints.append(_last_cell)
+		elif tool == RULER and not _ruler.is_empty():
+			_ruler.append(_ruler.back())
+		return
+	if _is(k, &"lantern_confirm_move"):
+		if tool == MOVE and not _move_waypoints.is_empty():
+			_commit_click_move()
+		return
+	for action: StringName in NUDGE_ACTIONS:
+		if _is(k, action, false):
+			var step: Vector2 = NUDGE_ACTIONS[action]
 			var mine: Array[String] = []
 			for id in view.selected:
 				if view.can_control(id):
@@ -390,37 +440,38 @@ func _key(k: InputEventKey) -> void:
 				cam.pan_world(Vector3(step.x, 0, -step.y) * 2.0)
 			else:
 				_nudge(mine, _screen_step(step))
-		KEY_W, KEY_A, KEY_S, KEY_D:
-			if ctrl:
+			return
+	if not ctrl:
+		for action: StringName in PAN_ACTIONS:
+			if _is(k, action, false):
+				cam.pan_world((PAN_ACTIONS[action] as Vector3) * 2.0)
 				return
-			var pan := {KEY_W: Vector3(0, 0, 1), KEY_S: Vector3(0, 0, -1), KEY_A: Vector3(-1, 0, 0), KEY_D: Vector3(1, 0, 0)}
-			cam.pan_world((pan[k.keycode] as Vector3) * 2.0)
-		KEY_Q:
-			cam.yaw += 45.0
-		KEY_E:
-			cam.yaw -= 45.0
-		KEY_T:
-			cam.set_tactical(not cam.tactical)
-		KEY_F:
-			follow_mine()
-		KEY_P:
-			cam.set_photo(not cam.photo)
-			view.message.emit("Photo mode: drag to frame, wheel to get close. P to leave." if cam.photo else "Back to the table.", &"info")
-		KEY_HOME:
-			cam.frame_rect(view.board.world_rect)
-		KEY_DELETE, KEY_BACKSPACE:
-			if view.link.is_dm:
-				for id: String in view.selected.duplicate():
-					view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})
-		KEY_Z:
-			if ctrl:
-				view.request(StateStore.REDO if k.shift_pressed else StateStore.UNDO, {})
-		KEY_Y:
-			if ctrl:
-				view.request(StateStore.REDO, {})
-		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-			if not ctrl:
-				set_tool(TOOLS[k.keycode - KEY_1])
+	if _is(k, &"lantern_turn_left"):
+		cam.yaw += 45.0
+	elif _is(k, &"lantern_turn_right"):
+		cam.yaw -= 45.0
+	elif _is(k, &"lantern_tactical_view"):
+		cam.set_tactical(not cam.tactical)
+	elif _is(k, &"lantern_follow_mine"):
+		follow_mine()
+	elif _is(k, &"lantern_photo_mode"):
+		cam.set_photo(not cam.photo)
+		view.message.emit("Photo mode: drag to frame, wheel to get close. %s to leave." % Settings.shortcut_text("input/photo_mode") if cam.photo else "Back to the table.", &"info")
+	elif _is(k, &"lantern_frame_map"):
+		cam.frame_rect(view.board.world_rect)
+	elif _is(k, &"lantern_delete"):
+		if view.link.is_dm:
+			for id: String in view.selected.duplicate():
+				view.request(TokenModule.DELETE, {"map": view.map_id, "id": id})
+	elif _is(k, &"lantern_undo", false):
+		view.request(StateStore.REDO if k.shift_pressed else StateStore.UNDO, {})  # Ctrl+Shift+Z redoes too
+	elif _is(k, &"lantern_redo"):
+		view.request(StateStore.REDO, {})
+	else:
+		for i in range(TOOLS.size()):
+			if _is(k, StringName("lantern_tool_" + String(TOOLS[i]))):
+				set_tool(TOOLS[i])
+				return
 
 
 # ------------------------------------------------------------------------------------------------ props
@@ -473,47 +524,47 @@ func _prop_snap_point(p: Vector2, rec: Dictionary) -> Vector2:
 
 
 ## R turns (Shift: 15°), [ and ] resize, Ctrl+D copies, Delete removes, G toggles snapping, Esc drops the
-## prop in hand. Works on the prop being placed, else on the selected one.
-func _prop_key(k: InputEventKey, ctrl: bool) -> bool:
+## prop in hand (the defaults: Settings → Controls changes all but Esc). Works on the prop being placed,
+## else on the selected one.
+func _prop_key(k: InputEventKey, _ctrl: bool) -> bool:
 	var rec := TableData.item(view.map(), PropModule.COLL, selected_prop) if not selected_prop.is_empty() else {}
-	match k.keycode:
-		KEY_R:
-			var step := (15.0 if k.shift_pressed else 45.0)
-			if not prop_def.is_empty() or rec.is_empty():
-				prop_rot = fposmod(prop_rot + step, 360.0)
-				measured.emit("Turn %d°" % roundi(prop_rot))
-			else:
-				view.request(PropModule.UPDATE, {"map": view.map_id, "id": selected_prop, "patch": {"rot": fposmod(float(rec.get("rot", 0.0)) + step, 360.0)}})
+	if _is(k, &"lantern_prop_turn", false):
+		var step := (15.0 if k.shift_pressed else 45.0)
+		if not prop_def.is_empty() or rec.is_empty():
+			prop_rot = fposmod(prop_rot + step, 360.0)
+			measured.emit("Turn %d°" % roundi(prop_rot))
+		else:
+			view.request(PropModule.UPDATE, {"map": view.map_id, "id": selected_prop, "patch": {"rot": fposmod(float(rec.get("rot", 0.0)) + step, 360.0)}})
+		return true
+	if _is(k, &"lantern_prop_smaller") or _is(k, &"lantern_prop_bigger"):
+		var d := 0.25 if _is(k, &"lantern_prop_bigger") else -0.25
+		if not prop_def.is_empty() or rec.is_empty():
+			prop_scale = clampf(prop_scale + d, 0.25, 4.0)
+			measured.emit("Size × %.2f" % prop_scale)
+		else:
+			view.request(PropModule.UPDATE, {"map": view.map_id, "id": selected_prop, "patch": {"scale": clampf(float(rec.get("scale", 1.0)) + d, 0.25, 4.0)}})
+		return true
+	if _is(k, &"lantern_prop_copy"):
+		if not rec.is_empty():
+			var copy := rec.duplicate(true)
+			copy.erase("id")
+			copy["x"] = float(rec.get("x", 0.0)) + 1.0
+			copy["seed"] = int(rec.get("seed", 0)) + 1
+			view.request(PropModule.CREATE, {"map": view.map_id, "prop": copy})
 			return true
-		KEY_BRACKETLEFT, KEY_BRACKETRIGHT:
-			var d := 0.25 if k.keycode == KEY_BRACKETRIGHT else -0.25
-			if not prop_def.is_empty() or rec.is_empty():
-				prop_scale = clampf(prop_scale + d, 0.25, 4.0)
-				measured.emit("Size × %.2f" % prop_scale)
-			else:
-				view.request(PropModule.UPDATE, {"map": view.map_id, "id": selected_prop, "patch": {"scale": clampf(float(rec.get("scale", 1.0)) + d, 0.25, 4.0)}})
+	if _is(k, &"lantern_delete"):
+		if not rec.is_empty():
+			view.request(PropModule.DELETE, {"map": view.map_id, "id": selected_prop})
+			select_prop("")
 			return true
-		KEY_D:
-			if ctrl and not rec.is_empty():
-				var copy := rec.duplicate(true)
-				copy.erase("id")
-				copy["x"] = float(rec.get("x", 0.0)) + 1.0
-				copy["seed"] = int(rec.get("seed", 0)) + 1
-				view.request(PropModule.CREATE, {"map": view.map_id, "prop": copy})
-				return true
-		KEY_DELETE, KEY_BACKSPACE:
-			if not rec.is_empty():
-				view.request(PropModule.DELETE, {"map": view.map_id, "id": selected_prop})
-				select_prop("")
-				return true
-		KEY_G:
-			prop_snap = not prop_snap
-			view.message.emit("Snapping to the grid is %s." % ("on" if prop_snap else "off"), &"info")
+	if _is(k, &"lantern_prop_snap"):
+		prop_snap = not prop_snap
+		view.message.emit("Snapping to the grid is %s." % ("on" if prop_snap else "off"), &"info")
+		return true
+	if k.keycode == KEY_ESCAPE:
+		if not prop_def.is_empty():
+			pick_prop("")
 			return true
-		KEY_ESCAPE:
-			if not prop_def.is_empty():
-				pick_prop("")
-				return true
 	return false
 
 
@@ -556,11 +607,32 @@ func _preview_drag(cell: Vector2) -> void:
 	_last_cell = TableGrid.snap(_grid(), cell, fp)
 	var wps: Array[Vector2] = _waypoints.duplicate()
 	wps.append(_last_cell)
-	_show_plan(m, tok, wps)
+	_show_plan(m, tok, _routed(m, tok, wps))
+
+
+## The way a token walks through the waypoints the user gave: NavGrid's route round walls, furniture and
+## creatures (opening unlocked doors on the way) when the grid is square, else the straight legs. Cached
+## per goal, so dragging stays smooth. Doors to open first are kept for the commit.
+func _routed(m: Dictionary, tok: Dictionary, wps: Array[Vector2]) -> Array[Vector2]:
+	var key := JsonUtil.stringify([String(tok.get("id", "")), TableData.token_pos(tok), wps])
+	if key == _route_key:
+		return _route_wps
+	_route_key = key
+	_route_doors = PackedStringArray()
+	_route_wps = wps.duplicate()
+	if use_routes and TableGrid.type_of(m.get("grid", {})) == TableGrid.SQUARE:
+		var r := TableInteriors.route(m, tok, wps, view.link.actor, view.link.is_dm)
+		if r.ok and not (r.value["waypoints"] as Array).is_empty():
+			_route_wps.assign(r.value["waypoints"])
+			_route_doors = r.value["doors"]
+	return _route_wps
 
 
 func _show_plan(m: Dictionary, tok: Dictionary, wps: Array[Vector2]) -> void:
-	var planned := TableMovement.plan(m, tok, wps)
+	var map_now := m
+	for d in _route_doors:
+		map_now = TableInteriors.with_door_open(map_now, d)
+	var planned := TableMovement.plan(map_now, tok, wps)
 	var fp := TableData.footprint(String(tok.get("size", "medium")))
 	var start := TableData.token_pos(tok)
 	if planned.ok:
@@ -583,11 +655,9 @@ func _commit_drag(cell: Vector2) -> void:
 	var tok := TableData.token(view.state(), view.map_id, _dragging_token)
 	var fp := TableData.footprint(String(tok.get("size", "medium")))
 	var end := TableGrid.snap(_grid(), cell, fp)
-	var path: Array = []
-	for w in _waypoints:
-		path.append([w.x, w.y])
-	path.append([end.x, end.y])
-	var r := view.request(TokenModule.MOVE, {"map": view.map_id, "id": _dragging_token, "path": path})
+	var wps: Array[Vector2] = _waypoints.duplicate()
+	wps.append(end)
+	var r := _send_move(tok, _routed(view.map(), tok, wps))
 	if r.ok and _is_request(r):
 		view.message.emit("Move sent to the DM for approval.", &"info")
 	# the rest of a multi-selection moves by the same offset
@@ -599,6 +669,18 @@ func _commit_drag(cell: Vector2) -> void:
 		var dest := TableData.token_pos(t) + delta
 		view.request(TokenModule.MOVE, {"map": view.map_id, "id": id, "path": [[dest.x, dest.y]]})
 	_waypoints.clear()
+
+
+## Opens the doors the route goes through (unlocked ones; a free object interaction), then moves.
+func _send_move(tok: Dictionary, wps: Array[Vector2]) -> Result:
+	for d in _route_doors:
+		view.request(WallModule.DOOR_TOGGLE, {"map": view.map_id, "id": d})
+	var path: Array = []
+	for w in wps:
+		path.append([w.x, w.y])
+	_route_key = ""
+	_route_doors = PackedStringArray()
+	return view.request(TokenModule.MOVE, {"map": view.map_id, "id": String(tok.get("id", "")), "path": path})
 
 
 func _is_request(r: Result) -> bool:
@@ -621,7 +703,7 @@ func _preview_click_move(hover: Vector2 = Vector2.INF) -> void:
 	if hover != Vector2.INF:
 		wps.append(TableGrid.snap(_grid(), hover, fp))
 	_waypoints = wps.slice(0, _move_waypoints.size())
-	_show_plan(view.map(), tok, wps)
+	_show_plan(view.map(), tok, _routed(view.map(), tok, wps))
 
 
 func _commit_click_move() -> void:
@@ -630,11 +712,10 @@ func _commit_click_move() -> void:
 		return
 	var tok := TableData.token(view.state(), view.map_id, id)
 	var fp := TableData.footprint(String(tok.get("size", "medium")))
-	var path: Array = []
+	var wps: Array[Vector2] = []
 	for w in _move_waypoints:
-		var s := TableGrid.snap(_grid(), w, fp)
-		path.append([s.x, s.y])
-	view.request(TokenModule.MOVE, {"map": view.map_id, "id": id, "path": path})
+		wps.append(TableGrid.snap(_grid(), w, fp))
+	_send_move(tok, _routed(view.map(), tok, wps))
 	_move_waypoints.clear()
 	_waypoints.clear()
 	view.overlay.clear_path()

@@ -48,18 +48,24 @@ const BASE: Dictionary[String, Dictionary] = {
 ## Low keeps volumetric fog, thinner and on a coarser grid ("fog_detail" per axis, so about 30 % of the
 ## froxels): the art direction's "high" tier has volumetric fog "low", and a night scene's haze is most of
 ## its mood. Without it Low looked almost the same as Off.
+## Distortion (heat shimmer over lights and flames, blast shockwaves) and god rays (light streaming from
+## bright lamps and the sky) reach shaders through the global uniforms lantern_distortion and
+## lantern_god_rays, which GraphicsService keeps equal to these scales.
 const POST: Dictionary[String, Dictionary] = {
 	"high": {
 		"ssao": true, "ssao_scale": 1.0, "ssao_quality": 3, "ssil": true, "ssil_quality": 2, "ssr": true,
 		"glow": true, "glow_scale": 1.0, "volumetric_fog": true, "fog_scale": 1.0, "fog_detail": 1.0, "dof": true, "adjustments": true,
+		"distortion": true, "distortion_scale": 1.0, "god_rays": true, "god_rays_scale": 1.0,
 	},
 	"low": {
 		"ssao": true, "ssao_scale": 0.5, "ssao_quality": 1, "ssil": false, "ssil_quality": 0, "ssr": false,
 		"glow": true, "glow_scale": 0.5, "volumetric_fog": true, "fog_scale": 0.6, "fog_detail": 0.67, "dof": false, "adjustments": true,
+		"distortion": true, "distortion_scale": 0.6, "god_rays": true, "god_rays_scale": 0.5,
 	},
 	"off": {
 		"ssao": false, "ssao_scale": 0.0, "ssao_quality": 0, "ssil": false, "ssil_quality": 0, "ssr": false,
 		"glow": false, "glow_scale": 0.0, "volumetric_fog": false, "fog_scale": 0.0, "fog_detail": 1.0, "dof": false, "adjustments": false,
+		"distortion": false, "distortion_scale": 0.0, "god_rays": false, "god_rays_scale": 0.0,
 	},
 }
 ## The smallest volumetric fog grid we ever ask for (froxels across, depth slices).

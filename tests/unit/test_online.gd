@@ -4,10 +4,7 @@ extends TestCase
 ## stale codes, version mismatches, kicks and bans, reconnecting, an unreachable DM, the Net service's
 ## hosting, and a leak scan of every byte a player receives.
 
-const BASE_PORT := 24910
 const TIMEOUT_MS := 6000
-
-static var _port_offset := 0
 
 var port := 0
 var host: HostSession
@@ -21,8 +18,6 @@ var heard: Dictionary[String, PackedStringArray] = {}  # every message each gues
 
 
 func before_each() -> void:
-	port = BASE_PORT + _port_offset
-	_port_offset += 1
 	lobby = TableLobby.new()
 	lobby.secret = PackedByteArray([7, 7, 7, 7])
 	lobby.setup = TableSetup.preset(TableSetup.PRESET_OUR_CAMPAIGN)
@@ -33,7 +28,8 @@ func before_each() -> void:
 	var loop := LoopbackTransport.new()
 	mux.add(loop)
 	host_direct = EnetTransport.new()
-	assert_ok(host_direct.listen(port, HostKey.server_options()))
+	assert_ok(host_direct.listen(0, HostKey.server_options()))  # the OS picks a free port (QA-025: never fixed ports)
+	port = host_direct.local_port()
 	mux.add(host_direct)
 	host = HostSession.new(StateStore.new(Modules.registry(), Modules.initial_state()), mux, lobby)
 	var dm_end := LoopbackTransport.new()
@@ -186,7 +182,7 @@ func test_the_lobby_reaches_players_without_anything_private() -> void:
 func test_an_unreachable_dm_times_out_with_a_reason() -> void:
 	var t := EnetTransport.new()
 	t.connect_timeout_ms = 1200
-	assert_ok(t.connect_to("127.0.0.1", port + 500))  # nobody listens there
+	assert_ok(t.connect_to("127.0.0.1", _free_port()))  # nobody listens there
 	var reason := [&""]
 	t.connection_failed.connect(func(r: StringName) -> void: reason[0] = r)
 	ends.append(t)
@@ -203,9 +199,8 @@ func test_a_port_in_use_is_explained() -> void:
 
 func test_the_net_service_hosts_for_real_and_a_friend_joins_with_its_code() -> void:
 	var setup := TableSetup.preset(TableSetup.PRESET_ONE_SHOT)
-	setup["connection/port"] = port + 100
 	setup["connection/address"] = "this_pc"
-	var r := Net.host_online(setup)
+	var r := Net.host_online(setup, "", true)
 	assert_ok(r)
 	if not r.ok:
 		return
@@ -339,3 +334,47 @@ func test_the_dm_asks_for_a_roll_and_only_its_player_can_make_it() -> void:
 		return false), "the DM sees the roll")
 	pump(100)
 	assert_false("\n".join(heard["c_sam_000000001"]).contains("\"dc\":14"), "the hidden DC never went to Sam's PC")
+
+
+func test_the_dm_asks_everyone_for_a_roll_over_the_network() -> void:
+	var sam := friend("Sam", "c_sam_000000001")
+	var kim := friend("Kim", "c_kim_000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined() and kim.is_joined()))
+	dm.turn_request("call", {"who": ["all"], "label": "Arcana", "secret": true})
+	dm.turn_request("call", {"who": ["all"], "label": "Perception", "dc": 12, "dc_hidden": true})
+	assert_true(pump_until(func() -> bool: return (sam.turns.get("calls", []) as Array).size() == 1), "Sam is asked once (the secret one never reaches him)")
+	var id := String((sam.turns["calls"] as Array)[0]["id"])
+	sam.turn_request("call_roll", {"id": id, "seed": "s"})
+	kim.turn_request("call_roll", {"id": id, "seed": "k"})
+	assert_true(pump_until(func() -> bool:
+		for c: Variant in dm.turns.get("calls", []):
+			if String((c as Dictionary)["id"]) == id and String((c as Dictionary)["status"]) == "closed":
+				return true
+		return false), "both rolled; the DM sees it closed")
+	pump(100)
+	var all := "\n".join(heard["c_sam_000000001"])
+	assert_false(all.contains("Arcana"), "nothing about the secret roll reached Sam's PC")
+	assert_false(all.contains("\"dc\":12"), "nor the hidden DC")
+	var passives: Dictionary = dm.turns.get("passives", {})
+	assert_true(passives is Dictionary, "the DM gets the passive-scores panel")
+
+
+func test_a_reaction_prompt_reaches_the_player_over_the_network() -> void:
+	var sam := friend("Sam", "c_sam_000000001")
+	assert_true(pump_until(func() -> bool: return sam.is_joined()))
+	var got := [&""]
+	host.turns.reaction_answered.connect(func(_i: String, _a: String, choice: StringName, _t: Dictionary) -> void: got[0] = choice)
+	host.turns.prompt_reaction(sam.actor, {"kind": "opportunity_attack", "text": "The guard leaves your reach: opportunity attack?"})
+	assert_true(pump_until(func() -> bool: return (sam.turns.get("reactions", []) as Array).size() == 1), "Sam is asked")
+	var id := String((sam.turns["reactions"] as Array)[0]["id"])
+	sam.turn_request("react", {"id": id, "choice": "use"})
+	assert_true(pump_until(func() -> bool: return got[0] == &"use"), "the host (and the battle) hear his answer")
+
+
+## A port nobody is listening on: bound by the OS for a moment, then released.
+static func _free_port() -> int:
+	var u := PacketPeerUDP.new()
+	u.bind(0, "127.0.0.1")
+	var p := u.get_local_port()
+	u.close()
+	return p

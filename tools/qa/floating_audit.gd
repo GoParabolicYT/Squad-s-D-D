@@ -1,32 +1,37 @@
 extends Node
 ## QA: the floating-object audit (docs/data/grounding_rules.json). Loads 3D scenes, then for every solid mesh
-## casts rays down (and sideways, for wall-mounted things) against every OTHER mesh and lists the ones with no
-## support within the grounding tolerance. Characters are judged by their lowest toe bone.
+## casts rays down (from the object's top, so a foundation sunk into a slope still counts as supported), and
+## sideways and up (so wall-mounted and hanging things count), against every OTHER mesh, and lists the objects
+## with no support within the grounding tolerance. Characters are judged by their lowest toe bone.
 ##
-##   Godot --path <copy> res://tools/qa/floating_audit.tscn -- --profile=test
+##   Godot --path <copy> res://tools/qa/floating_audit.tscn -- --profile=test-qa
 ##   env AUDIT_TARGETS  comma list of: menu, showcase, or a res://...tscn path   (default "menu,showcase")
 ##   env AUDIT_OUT      folder for floating_<target>.txt (default: only prints)
 ##   env AUDIT_FRAMES   frames to let a scene settle before measuring (default 90)
 ##
-## Prints lines "FLOATING <target> <node path> gap=<m> ..." and "FEET ...", then "AUDIT <target>: n floating".
-## A node (or any ancestor) with meta "floats" = "<reason>" is skipped: that is how the owner or the DM
-## allows magic or flying things. Lights, particles, glows, fog, sky and water are not solid and are skipped.
+## Prints "FLOATING <target> <what> gap=<m> ..." and "FEET ...", then "AUDIT <target>: n floating", and "EMPTY <target>"
+## when a target built no meshes at all (nothing was checked, which must never read as clean).
+## Each line names the mesh type, its size, where it is, its parent chain and the surface that is nearest below
+## it, because code-built scenes have anonymous node names. A node (or any ancestor) with meta "floats" =
+## "<reason>" is skipped: that is how the owner or the DM allows magic or flying things. Lights, particles,
+## glows, fog, sky and water are not solid and are skipped. Anything wider than BIG_GROUND is treated as the
+## ground itself: it supports others and is not audited.
 
 const MAX_GAP := 0.02
-const MAX_SINK := 0.15      # only reported when this deep, because bases and feet may sink a little
 const FEET_GAP := 0.08      # a bone is not the sole of the foot: allow for that before calling it floating
-const RAY_DEPTH := 4.0
-const START_ABOVE := 0.06   # rays start a little above the object's lowest point, to catch slight sinking
-const BIG_GROUND := 18.0    # a mesh wider than this is the ground itself: it supports others, it is not audited
+const RAY_DEPTH := 80.0     # how far below an object we look for what holds it (a bigger gap is still reported, with its size)
+const BIG_GROUND := 18.0
 const SKIP_WORDS: PackedStringArray = ["glow", "flame", "fire", "spark", "ember", "mist", "fog", "halo", "beam", "godray",
-	"shadow", "decal", "marker", "sky", "star", "cloud", "water", "river", "label", "plate", "ring", "particle", "smoke", "vfx",
-	"aura", "bokeh", "light", "circle", "rune", "window", "beacon", "ground", "terrain", "floor", "grid", "board", "ridge", "mountain"]
+	"shadow", "decal", "marker", "sky", "star", "cloud", "water", "river", "label", "plate", "particle", "smoke", "vfx",
+	"aura", "bokeh", "light", "circle", "rune", "beacon", "terrain", "grid"]
+## Whole-name matches (a substring such as "air" would also hit "stair").
+const NON_SOLID_NAMES: PackedStringArray = ["air", "haze", "dust", "motes", "fireflies", "wisp", "wisps"]
 
 var _meshes: Array[MeshInstance3D] = []
 var _boxes: Array[AABB] = []
-var _tris: Dictionary = {}     # instance id -> TriangleMesh (or null when the mesh has none)
-var _skip_under: Array[Node] = []
+var _tris: Dictionary = {}     # mesh instance id -> TriangleMesh (or null when the mesh has none)
 var _total := 0
+var _empty := 0
 var _target := ""
 var _lines: PackedStringArray = PackedStringArray()
 
@@ -37,7 +42,7 @@ func _ready() -> void:
 	var frames := int(OS.get_environment("AUDIT_FRAMES")) if OS.get_environment("AUDIT_FRAMES") != "" else 90
 	for t: String in targets:
 		await _run_target(t.strip_edges(), frames)
-	print("AUDIT done: %d floating or unsupported object(s) in total" % _total)
+	print("AUDIT done: %d floating or unsupported object(s) in total, %d empty target(s)" % [_total, _empty])
 	get_tree().quit(0)
 
 
@@ -72,7 +77,12 @@ func _run_target(t: String, frames: int) -> void:
 	var n := _audit_meshes()
 	n += _audit_feet(root)
 	_total += n
-	print("AUDIT %s: %d floating or unsupported object(s) among %d solid meshes" % [t, n, _meshes.size()])
+	print("AUDIT %s: %d floating or unsupported object(s) among %d meshes" % [t, n, _meshes.size()])
+	if _meshes.is_empty():
+		# A scan of nothing is not a clean scan. The usual cause: the scene awaits a render (the table demo's
+		# DungeonPainter never finishes under --headless), so run that target in a window instead.
+		_empty += 1
+		print("EMPTY %s: no 3D meshes were built, so nothing was checked (scenes that wait for a render need a window: run without --headless)" % t)
 	var out := OS.get_environment("AUDIT_OUT")
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out)
@@ -112,6 +122,8 @@ func _is_solid(mi: MeshInstance3D) -> bool:
 	for w: String in SKIP_WORDS:
 		if path.contains(w):
 			return false
+	if String(mi.name).to_lower() in NON_SOLID_NAMES:
+		return false
 	if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 		return false
 	if _under_skeleton(mi):
@@ -125,6 +137,8 @@ func _is_solid(mi: MeshInstance3D) -> bool:
 			return false
 		if sm.blend_mode != BaseMaterial3D.BLEND_MODE_MIX or sm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 			return false
+		if sm.emission_enabled and sm.emission_energy_multiplier >= 2.0:
+			return false  # a bright glow (a will-o'-wisp, the glass of a lamp, an ember disc) is light, not a solid
 	elif mat is ShaderMaterial:
 		var sh := (mat as ShaderMaterial).shader
 		if sh != null:
@@ -147,39 +161,59 @@ func _under_skeleton(n: Node) -> bool:
 # ------------------------------------------------------------------------------------------------ props
 
 func _audit_meshes() -> int:
-	var found := 0
+	var held: Dictionary = {}      # mesh index -> true: it sits on something, hangs, or is attached to a thing that does
+	var pending: Dictionary = {}   # mesh index -> why it looks unsupported
 	for i in _meshes.size():
 		var mi := _meshes[i]
 		var box := _boxes[i]
-		if box.size.x > BIG_GROUND or box.size.z > BIG_GROUND or box.size.x < 0.04 or box.size.z < 0.04 or box.size.y < 0.02:
+		if box.size.x > BIG_GROUND or box.size.z > BIG_GROUND:
+			held[i] = true  # the ground itself
+			continue
+		if box.size.x < 0.04 or box.size.z < 0.04 or box.size.y < 0.02:
 			continue
 		if not _is_solid(mi):
 			continue
 		var bottom := box.position.y
-		var best := INF
-		var support_found := false
+		var top := box.end.y
+		var best := INF           # smallest gap over the footprint samples; negative = the base is sunk into something
+		var below: MeshInstance3D = null
 		for p: Vector2 in _footprint(box):
-			var hit_y := _down(Vector3(p.x, bottom + START_ABOVE, p.y), mi)
-			if is_nan(hit_y):
+			var hit := _down(Vector3(p.x, top, p.y), mi)
+			if hit.is_empty():
 				continue
-			var gap := bottom - hit_y
-			if gap < -START_ABOVE:
-				continue  # a surface above the start point: not under us
-			support_found = true
-			if absf(gap) < absf(best):
+			var gap := bottom - float(hit["y"])
+			if gap < best:
 				best = gap
-		if support_found and best <= MAX_GAP and best >= -MAX_SINK:
+				below = hit["mesh"] as MeshInstance3D
+		if best <= MAX_GAP:
+			held[i] = true  # on the ground, on another object, or sunk into it
 			continue
-		if support_found and best < -MAX_SINK:
-			_report("SUNK", mi, "sink=%.2f m" % -best)
-			found += 1
+		if _touches_side(mi, box) or _hangs_from_above(mi, box):
+			held[i] = true  # held by a wall or post beside it, or hanging from something above it
 			continue
-		if _touches_side(mi, box):
-			continue  # held by a wall or a post beside it
-		var what := "gap=%.3f m above the surface below" % best if support_found else "no surface under it within %.0f m and nothing beside it" % RAY_DEPTH
-		_report("FLOATING", mi, what + ", lowest point y=%.2f" % bottom)
-		found += 1
-	return found
+		var what := "no surface under it and nothing beside or above it"
+		if best != INF:
+			what = "gap=%.3f m above %s" % [best, _describe(below)]
+		pending[i] = what
+	# Parts attached to something that is held are held too (a brace ring around a brazier's legs, a bracket on a
+	# post): contact is judged by bounding boxes grown by MAX_GAP, so a part floating INSIDE another part's box
+	# passes. Look at those from the side.
+	var changed := true
+	while changed and not pending.is_empty():
+		changed = false
+		for i: int in pending.keys():
+			var grown := _boxes[i].grow(MAX_GAP)
+			for j: int in held.keys():
+				if grown.intersects(_boxes[j]):
+					held[i] = true
+					pending.erase(i)
+					changed = true
+					break
+	var idx: Array = pending.keys()
+	idx.sort()
+	for i: int in idx:
+		_report("FLOATING", _meshes[i], String(pending[i]))
+	return idx.size()
 
 
 func _footprint(box: AABB) -> Array[Vector2]:
@@ -188,9 +222,9 @@ func _footprint(box: AABB) -> Array[Vector2]:
 	return [c, c + Vector2(h.x, h.y), c + Vector2(-h.x, h.y), c + Vector2(h.x, -h.y), c + Vector2(-h.x, -h.y)]
 
 
-## World y of the highest surface of any other mesh under (x, z) below `start`, or NAN.
-func _down(start: Vector3, except: MeshInstance3D) -> float:
-	var best := NAN
+## The highest surface of any other mesh under (x, z) at or below `start`: {"y": world y, "mesh": the mesh}, or {}.
+func _down(start: Vector3, except: MeshInstance3D) -> Dictionary:
+	var best := {}
 	for j in _meshes.size():
 		var m := _meshes[j]
 		if m == except or _is_child_of(m, except) or _is_child_of(except, m):
@@ -199,12 +233,10 @@ func _down(start: Vector3, except: MeshInstance3D) -> float:
 		if start.x < b.position.x or start.x > b.end.x or start.z < b.position.z or start.z > b.end.z or b.position.y > start.y:
 			continue
 		var y := _hit_y(m, start, Vector3.DOWN)
-		if is_nan(y):
+		if is_nan(y) or y > start.y + 0.001 or start.y - y > RAY_DEPTH:
 			continue
-		if start.y - y > RAY_DEPTH or y > start.y + 0.001:
-			continue
-		if is_nan(best) or y > best:
-			best = y
+		if best.is_empty() or y > float(best["y"]):
+			best = {"y": y, "mesh": m}
 	return best
 
 
@@ -213,9 +245,7 @@ func _hit_y(m: MeshInstance3D, from: Vector3, dir: Vector3) -> float:
 	if tm == null:
 		return NAN
 	var inv := m.global_transform.affine_inverse()
-	var lf := inv * from
-	var ld := (inv.basis * dir).normalized()
-	var r: Dictionary = tm.intersect_ray(lf, ld)
+	var r: Dictionary = tm.intersect_ray(inv * from, (inv.basis * dir).normalized())
 	if r.is_empty():
 		return NAN
 	return (m.global_transform * (r["position"] as Vector3)).y
@@ -228,20 +258,37 @@ func _triangles(m: MeshInstance3D) -> TriangleMesh:
 	return _tris[id] as TriangleMesh
 
 
-## Wall-mounted things: something solid within a few centimetres to the side at mid height.
+## Wall-mounted things: something solid within a couple of centimetres to the side, at mid height.
 func _touches_side(mi: MeshInstance3D, box: AABB) -> bool:
 	var mid := box.get_center()
-	var reach := Vector2(box.size.x, box.size.z) * 0.5 + Vector2(MAX_GAP * 1.5, MAX_GAP * 1.5)
 	for d: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
-		var dist := reach.x if absf(d.x) > 0.5 else reach.y
+		var half := box.size.x * 0.5 if absf(d.x) > 0.5 else box.size.z * 0.5
+		var reach := half + MAX_GAP
 		for j in _meshes.size():
 			var m := _meshes[j]
 			if m == mi or _is_child_of(m, mi) or _is_child_of(mi, m):
 				continue
-			if not _boxes[j].grow(MAX_GAP * 2.0).has_point(mid + d * dist):
+			if not _boxes[j].grow(MAX_GAP * 2.0).has_point(mid + d * reach):
 				continue
-			var y := _hit_dist(m, mid, d)
-			if y >= 0.0 and y <= dist:
+			var dist := _hit_dist(m, mid, d)
+			if dist >= 0.0 and dist <= reach:
+				return true
+	return false
+
+
+## Hanging things: a ceiling, beam or hook within a couple of centimetres above the top.
+func _hangs_from_above(mi: MeshInstance3D, box: AABB) -> bool:
+	for p: Vector2 in _footprint(box):
+		var from := Vector3(p.x, box.end.y - 0.01, p.y)
+		for j in _meshes.size():
+			var m := _meshes[j]
+			if m == mi or _is_child_of(m, mi) or _is_child_of(mi, m):
+				continue
+			var b := _boxes[j]
+			if from.x < b.position.x or from.x > b.end.x or from.z < b.position.z or from.z > b.end.z or b.end.y < from.y:
+				continue
+			var dist := _hit_dist(m, from, Vector3.UP)
+			if dist >= 0.0 and dist <= MAX_GAP + 0.01:
 				return true
 	return false
 
@@ -281,7 +328,7 @@ func _audit_feet(root: Node) -> int:
 					at = w
 		if low == INF:
 			continue
-		var best := NAN
+		var best := {}
 		for j in _meshes.size():
 			var m := _meshes[j]
 			if sk.is_ancestor_of(m):
@@ -290,21 +337,46 @@ func _audit_feet(root: Node) -> int:
 			if at.x < bx.position.x or at.x > bx.end.x or at.z < bx.position.z or at.z > bx.end.z:
 				continue
 			var y := _hit_y(m, Vector3(at.x, low + 0.4, at.z), Vector3.DOWN)
-			if not is_nan(y) and y <= low + 0.4 and (is_nan(best) or y > best):
-				best = y
-		var label := String(sk.get_path())
-		if is_nan(best):
-			_lines.append("FEET %s %s no surface under the lowest toe (y=%.2f)" % [_target, label, low])
+			if not is_nan(y) and y <= low + 0.4 and (best.is_empty() or y > float(best["y"])):
+				best = {"y": y, "mesh": m}
+		var label := String(sk.get_parent().name) + "/" + String(sk.name)
+		if best.is_empty():
+			_lines.append("FEET %s %s: no surface under the lowest toe (y=%.2f)" % [_target, label, low])
 			print(_lines[-1])
 			found += 1
-		elif low - best > FEET_GAP:
-			_lines.append("FEET %s %s lowest toe %.3f m above the surface (bone estimate, limit %.2f)" % [_target, label, low - best, FEET_GAP])
-			print(_lines[-1])
-			found += 1
+		else:
+			var gap := low - float(best["y"])
+			if gap > FEET_GAP:
+				_lines.append("FEET %s %s: lowest toe %.3f m above %s (bone estimate, limit %.2f)" % [_target, label, gap, _describe(best["mesh"] as MeshInstance3D), FEET_GAP])
+				print(_lines[-1])
+				found += 1
 	return found
 
 
+# ------------------------------------------------------------------------------------------------ output
+
+## Code-built scenes have anonymous node names (@Node3D@37), so say what the thing is: its mesh type, size,
+## world position and the names of its parents.
+func _describe(mi: MeshInstance3D) -> String:
+	if mi == null:
+		return "?"
+	var box := mi.global_transform * mi.get_aabb()
+	var chain := PackedStringArray()
+	var p: Node = mi.get_parent()
+	var depth := 0
+	while p != null and depth < 3:
+		var nm := String(p.name)
+		if not nm.begins_with("@"):
+			chain.append(nm)
+		p = p.get_parent()
+		depth += 1
+	var own := "" if String(mi.name).begins_with("@") else String(mi.name)
+	return "%s %s size=(%.2f,%.2f,%.2f) base=(%.2f,%.2f,%.2f) in [%s]" % [
+		mi.mesh.get_class(), own, box.size.x, box.size.y, box.size.z,
+		box.get_center().x, box.position.y, box.get_center().z, ", ".join(chain)]
+
+
 func _report(kind: String, mi: MeshInstance3D, what: String) -> void:
-	var line := "%s %s %s %s" % [kind, _target, String(mi.get_path()), what]
+	var line := "%s %s %s: %s" % [kind, _target, _describe(mi), what]
 	_lines.append(line)
 	print(line)

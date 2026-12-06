@@ -1,0 +1,14 @@
+{
+	"about": "First-run graphics pick (GraphicsDetect, core/settings/graphics_detect.gd). On a player's first launch Lantern reads the graphics adapter's type and name and starts at the tier below, so a laptop holds 30 fps without anyone opening Settings. Only settings still at their defaults change, and the player can raise them any time. Patterns are case-insensitive regular expressions matched against the adapter name; the first list that matches wins, then the adapter type decides.",
+	"tiers": {
+		"high": {},
+		"medium": {"graphics/quality": "medium", "graphics/post": "low", "graphics/msaa": 4},
+		"low": {"graphics/quality": "low", "graphics/post": "low", "graphics/upscaler": "balanced"}
+	},
+	"by_type": {"discrete": "high", "integrated": "low", "virtual": "low", "cpu": "low", "other": "medium"},
+	"name_rules": [
+		{"tier": "low", "why": "software or remote renderers", "patterns": ["llvmpipe", "swiftshader", "microsoft basic render", "\\bwarp\\b"]},
+		{"tier": "medium", "why": "entry-level discrete GPUs", "patterns": ["\\bmx ?\\d{3}", "\\bgt ?\\d{3,4}\\b", "gtx ?(7\\d\\d|9[0-5]0|10[0-5]0)\\b", "\\brx ?(4|5)[0-6]0\\b", "\\barc\\b.*\\ba3\\d0", "quadro (k|p)\\d{3,4}\\b"]},
+		{"tier": "medium", "why": "integrated GPUs that run a lit 3D table well", "patterns": ["radeon\\D*(7[68]0m|8[0-9]0m)", "\\barc\\b.*\\b1[34]0v\\b", "radeon\\D*(680m|660m)"]}
+	]
+}

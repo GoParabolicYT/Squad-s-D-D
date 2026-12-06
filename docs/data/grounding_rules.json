@@ -65,7 +65,15 @@
     "4. Never silence the audit by adding a floats reason without an owner or DM instruction."
   ],
   "known_findings": [
-    {"id": "QA-026", "date": "2026-12-06", "what": "Main menu torches float a few inches above the ground (reported by the owner).", "scene": "ui/theme/menu_scene_3d.gd", "owner": "ui_shell", "status": "open"}
+    {
+      "id": "QA-026",
+      "date": "2026-12-06",
+      "what": "Main menu torches float a few inches above the ground (reported by the owner).",
+      "scene": "ui/theme/menu_scene_3d.gd",
+      "owner": "ui_shell",
+      "status": "fixed",
+      "fix": "2026-12-06: the lights along the castle path had no support. Each is now a lantern on a post planted in the hill, its base at the lowest ground under its footprint (MenuScene3D._lamp). floating_audit target menu: 0 floating among 168 meshes."
+    }
   ],
   "responsibility": "All chats follow this rule. The QA watcher audits it every hour and reports violations to the owning stream; the orchestrator links this file from docs/data/project.json."
 }

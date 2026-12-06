@@ -8,7 +8,6 @@ extends Node
 const TIMEOUT_MS := 45000
 
 var role := ""
-var port := 24990
 var code_file := ""
 var display_name := "Friend"
 var players := 2
@@ -25,7 +24,6 @@ func _ready() -> void:
 			continue
 		match kv[0]:
 			"role": role = kv[1]
-			"port": port = kv[1].to_int()
 			"code-file": code_file = kv[1]
 			"name": display_name = kv[1]
 			"players": players = kv[1].to_int()
@@ -39,12 +37,11 @@ func _ready() -> void:
 
 func _host() -> void:
 	var setup := TableSetup.preset(TableSetup.PRESET_OUR_CAMPAIGN)
-	setup["connection/port"] = port
 	setup["connection/address"] = "this_pc"
 	setup["connection/open_router"] = false
 	setup["table/dm_notes"] = "SMOKE-SECRET-NOTE"
 	setup["seats"] = [{"character": "Avander", "player": "Sam"}, {"character": "Brisky", "player": "Kim"}]
-	var r := Net.host_online(setup)
+	var r := Net.host_online(setup, "", true)  # the OS picks a free port (QA-025); the code carries it
 	if not r.ok:
 		_finish(false, "couldn't host: " + r.message)
 		return

@@ -47,8 +47,17 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutputDir}
 OutputBaseFilename=Lantern_Setup_{#AppVersion}
+#ifdef Span
+; Over ~2 GB (full-resolution library assets): Setup can't hold it all, so the data goes into 2 GB slices
+; next to it (Lantern_Setup_<version>-1.bin, -2.bin, ...). Keep them in the same folder as the .exe.
+DiskSpanning=yes
+DiskSliceSize=max
+Compression=lzma2/fast
+SolidCompression=no
+#else
 Compression=lzma2/max
 SolidCompression=yes
+#endif
 LZMANumBlockThreads=4
 WizardStyle=modern
 UninstallDisplayName=Lantern

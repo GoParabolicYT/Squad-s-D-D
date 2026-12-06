@@ -140,3 +140,168 @@ func test_let_it_ride_and_hold() -> void:
 	assert_ok(desk.answer("hold", third, {}))
 	assert_eq(desk.declaration(third)["status"], TurnDesk.HELD)
 	assert_ok(desk.answer("approve", third, {}), "a held turn can be picked up later")
+
+
+func _two() -> Array:
+	return [{"actor": "p_sam", "name": "Sam", "hero": "avander"}, {"actor": "p_kim", "name": "Kim", "hero": "brisky"}]
+
+
+func test_the_dm_asks_everyone_and_a_group_check_follows_the_half_rule() -> void:
+	var r := desk.call_for_rolls(_two(), {"label": "Stealth", "dc": 1, "group": true})
+	assert_ok(r)
+	var id := String(r.value)
+	assert_eq(String(desk.roll_call(id)["status"]), "open")
+	assert_eq(notices.filter(func(n: Dictionary) -> bool: return String(n["text"]).contains("Stealth")).size(), 2, "each player is asked")
+	assert_ok(desk.answer_call(id, "p_sam"))
+	assert_err(desk.answer_call(id, "p_sam"), &"rolled", "once each")
+	assert_err(desk.answer_call(id, "p_nobody"), &"not_asked")
+	assert_ok(desk.answer_call(id, "p_kim"))
+	var call := desk.roll_call(id)
+	assert_eq(String(call["status"]), "closed", "closed when everyone has rolled")
+	assert_true(bool(call["group_success"]), "DC 1: everyone beats it, so the group succeeds")
+
+
+func test_secret_rolls_happen_behind_the_screen() -> void:
+	notices.clear()
+	var id := String(desk.call_for_rolls(_two(), {"label": "Arcana", "secret": true}).value)
+	var call := desk.roll_call(id)
+	assert_eq(String(call["status"]), "closed", "rolled at once")
+	for t: Variant in call["targets"]:
+		assert_true((t as Dictionary).has("result"))
+	assert_eq(notices.size(), 0, "nobody is told")
+	assert_false(JSON.stringify(desk.view_for("p_sam", false)).contains("Arcana"), "and players never see it")
+	assert_true(JSON.stringify(desk.view_for("dm", true)).contains("Arcana"))
+
+
+func test_a_player_sees_only_their_own_row_and_no_hidden_dc() -> void:
+	var id := String(desk.call_for_rolls(_two(), {"label": "Perception", "dc": 14, "dc_hidden": true}).value)
+	desk.answer_call(id, "p_kim")
+	var sam_calls: Array = desk.view_for("p_sam", false)["calls"]
+	assert_eq(sam_calls.size(), 1)
+	assert_eq((sam_calls[0]["targets"] as Array).size(), 1, "only Sam's own row")
+	assert_false((sam_calls[0] as Dictionary).has("dc"))
+	assert_ok(desk.close_call(id), "the DM can end it with Sam still to roll")
+	assert_err(desk.answer_call(id, "p_sam"), &"no_call")
+
+
+func test_never_means_the_dice_fall_where_they_fall() -> void:
+	desk.fudging = "never"
+	var id := String(desk.call_for_rolls(_two(), {"label": "Arcana", "secret": true}).value)
+	assert_err(desk.override({"call": id, "who": "p_sam"}, 20), &"no_fudging")
+
+
+func test_privately_the_dm_may_change_only_hidden_rolls_and_nobody_is_told() -> void:
+	desk.fudging = "privately"
+	notices.clear()
+	var secret := String(desk.call_for_rolls(_two(), {"label": "Arcana", "secret": true}).value)
+	assert_ok(desk.override({"call": secret, "who": "p_sam"}, 19, "the plot needs it"))
+	assert_eq(int(desk.roll_call(secret)["targets"][0]["result"]["total"]), 19)
+	assert_eq(notices.size(), 0, "nobody is told")
+	assert_eq(desk.overrides().size(), 1, "but it's in the DM's log")
+	assert_false(bool(desk.overrides()[0]["told"]))
+	var open := String(desk.call_for_rolls(_two(), {"label": "Perception"}).value)
+	desk.answer_call(open, "p_sam")
+	assert_err(desk.override({"call": open, "who": "p_sam"}, 1), &"players_see_it", "a roll players saw can't be changed privately")
+	assert_false(JSON.stringify(desk.view_for("p_sam", false)).contains("overridden_from"))
+
+
+func test_openly_any_roll_can_change_and_the_table_is_told() -> void:
+	desk.fudging = "openly"
+	var id := String(desk.submit("p_sam", "Sam", plan("Climb")).value)
+	desk.answer("roll", id, {"label": "Athletics", "dc": 12, "dc_hidden": false})
+	desk.player_roll(id)
+	var before := int(desk.declaration(id)["roll"]["result"]["total"])
+	notices.clear()
+	assert_ok(desk.override({"declaration": id, "side": "player"}, 15, "a lucky handhold"))
+	var told := notices.filter(func(n: Dictionary) -> bool: return n["to"] == "all" and String(n["text"]).contains("%d → 15" % before))
+	assert_eq(told.size(), 1, "the table hears the old and new totals")
+	assert_true(bool(desk.declaration(id)["roll"]["beats_dc"]), "and the verdict follows the new total")
+	assert_true(JSON.stringify(desk.view_for("p_sam", false)).contains("overridden_from"), "players can see it was changed")
+
+
+func test_a_reaction_prompt_is_answered_and_the_battle_hears_it() -> void:
+	var heard := []
+	desk.reaction_answered.connect(func(id: String, actor: String, choice: StringName, trigger: Dictionary) -> void: heard.append([actor, choice, trigger]))
+	var id := String(desk.prompt_reaction("p_sam", {"kind": "opportunity_attack", "text": "The guard leaves your reach: opportunity attack?", "trigger": {"target": "guard"}}).value)
+	assert_eq((desk.view_for("p_sam", false)["reactions"] as Array).size(), 1, "Sam sees the prompt")
+	assert_eq((desk.view_for("p_kim", false)["reactions"] as Array).size(), 0, "Kim doesn't")
+	assert_err(desk.answer_reaction("p_kim", id, &"use"), &"not_yours")
+	assert_ok(desk.answer_reaction("p_sam", id, &"use"))
+	assert_eq(heard.size(), 1)
+	assert_eq(heard[0][1], &"use")
+	assert_eq((heard[0][2] as Dictionary)["target"], "guard", "the trigger comes back to the battle")
+	assert_err(desk.answer_reaction("p_sam", id, &"pass"), &"gone", "answered once")
+
+
+func test_standing_choices_settle_reactions_without_asking() -> void:
+	var heard: Array[StringName] = []
+	desk.reaction_answered.connect(func(_i: String, _a: String, choice: StringName, _t: Dictionary) -> void: heard.append(choice))
+	assert_ok(desk.set_reaction_pref("p_sam", "shield", "auto"))
+	assert_ok(desk.set_reaction_pref("p_sam", "opportunity_attack", "never"))
+	desk.prompt_reaction("p_sam", {"kind": "shield"})
+	desk.prompt_reaction("p_sam", {"kind": "opportunity_attack"})
+	assert_eq(heard, [&"use", &"pass"] as Array[StringName])
+	assert_eq((desk.view_for("p_sam", false)["reactions"] as Array).size(), 0, "nothing left to ask")
+	assert_err(desk.set_reaction_pref("p_sam", "shield", "sometimes"), &"bad_pref")
+
+
+func test_silence_lets_a_reaction_pass_when_the_timer_runs_out() -> void:
+	var now := [1000]
+	desk.clock = func() -> int: return int(now[0])
+	var heard: Array[StringName] = []
+	desk.reaction_answered.connect(func(_i: String, _a: String, choice: StringName, _t: Dictionary) -> void: heard.append(choice))
+	desk.prompt_reaction("p_sam", {"kind": "counterspell", "seconds": 5})
+	desk.tick()
+	assert_eq(heard.size(), 0, "still time")
+	now[0] = 7000
+	desk.tick()
+	assert_eq(heard, [&"pass"] as Array[StringName], "silence passes")
+
+
+func test_the_battle_asks_for_a_reaction_and_the_dm_can_answer_for_an_absent_player() -> void:
+	var heard: Array[StringName] = []
+	desk.reaction_answered.connect(func(_i: String, _a: String, choice: StringName, _t: Dictionary) -> void: heard.append(choice))
+	var id := desk.ask_reaction("p_kim", "uncanny_dodge", {"attacker": "ogre"}, 15)
+	assert_false(id.is_empty())
+	assert_ok(desk.answer_reaction_for(id, &"use"), "Kim is AFK: the DM answers for her")
+	assert_eq(heard, [&"use"] as Array[StringName])
+
+
+func test_the_spotlight_signal_fires_once_per_real_change() -> void:
+	var seen: Array[String] = []
+	desk.spotlight_changed.connect(func(actor: String, _c: bool) -> void: seen.append(actor))
+	desk.set_spotlight("p_sam", true)
+	desk.set_spotlight("p_sam", true)
+	desk.set_spotlight("p_kim", true)
+	assert_eq(seen, ["p_sam", "p_kim"] as Array[String], "the same turn twice is one change")
+
+
+func test_a_sheet_roll_is_rolled_on_the_host_and_shared() -> void:
+	var req := RollRequest.new(&"check", "Athletics", "1d20").add_modifier("Str", 3)
+	var r := desk.free_roll("p_sam", "Sam", req.to_dict(), "sam-seed")
+	assert_ok(r)
+	assert_true(int((r.value as Dictionary)["total"]) >= 4 and int((r.value as Dictionary)["total"]) <= 23)
+	assert_false(((r.value as Dictionary)["receipt"] as Dictionary).is_empty(), "with a receipt")
+	assert_eq((desk.view_for("p_kim", false)["rolls"] as Array).size(), 1, "the table sees it")
+	desk.free_roll("p_sam", "Sam", RollRequest.new(&"check", "Insight", "1d20").to_dict(), "", true)
+	assert_eq((desk.view_for("p_kim", false)["rolls"] as Array).size(), 1, "a hidden one only the roller and the DM see")
+	assert_eq((desk.view_for("dm", true)["rolls"] as Array).size(), 2)
+
+
+func test_a_sheet_button_request_becomes_a_table_roll_and_back() -> void:
+	var hook := RollHook.d20("attack", "Longsword", 5, "c1", "attack.longsword", "advantage", "Str +3, prof +2")
+	hook["crit_on"] = 19
+	var req := SheetRolls.to_request(hook)
+	assert_not_null(req)
+	assert_eq(String(req.source), "attack")
+	assert_eq(req.dice, "1d20")
+	assert_eq(req.advantage_state(), 1, "advantage carries over")
+	assert_eq(req.crit_range, 19)
+	var r := desk.free_roll("p_sam", "Sam", req.to_dict(), "seed")
+	assert_ok(r)
+	var shown := SheetRolls.to_hook_result(r.value, hook)
+	assert_eq(int(shown["total"]), int((r.value as Dictionary)["total"]))
+	assert_eq((shown["dice"] as Array).size(), 2, "both d20s with advantage")
+	assert_eq((shown["kept"] as Array).size(), 1)
+	assert_false(bool(shown["provisional"]), "a table roll, not a local one")
+	assert_null(SheetRolls.to_request(RollHook.ability_scores()), "ability scores stay with the builder")

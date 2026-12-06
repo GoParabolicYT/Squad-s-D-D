@@ -71,6 +71,7 @@ func _init(authoritative: StateStore, t: Transport, table_lobby: TableLobby = nu
 	turns.changed.connect(_broadcast_turns)
 	turns.modifiers_for = _hero_modifiers  # a method Callable: no reference cycle (see TurnDesk.modifiers_for)
 	lobby.start_over_requested.connect(link_heroes.bind(true))
+	lobby.seat_removed.connect(_on_seat_removed)
 	store.events_applied.connect(_on_character_events)
 	turns.notice.connect(_on_turn_notice)
 	_sync_turn_mode()
@@ -98,6 +99,7 @@ func peer_of(client_id: String) -> int:
 
 ## Call about once a frame: drops silent connections and refreshes everyone's ping.
 func tick() -> void:
+	turns.tick()  # Phase 6.7: reaction prompts pass when their timer runs out
 	var now := Time.get_ticks_msec()
 	for peer: int in _pending.keys():
 		if now - _pending[peer] > HELLO_TIMEOUT_MS:
@@ -277,6 +279,41 @@ func _on_turn(peer: int, who: Dictionary, body: Dictionary) -> void:
 			r = turns.withdraw(actor, str(args.get("id", "")))
 		"approve", "change", "revise", "decline", "done", "roll", "contested", "hold", "ride", "resolve":
 			r = turns.answer(op, str(args.get("id", "")), args) if dm else Result.fail(&"dm_only", "Only the DM answers declarations.")
+		"call":
+			# Phase 6.6: the DM asks one, several or everyone for a roll (secret, group, DC).
+			if dm:
+				r = turns.call_for_rolls(_call_targets(args.get("who", ["all"])), args)
+			else:
+				r = Result.fail(&"dm_only", "Only the DM asks for rolls.")
+		"call_roll":
+			# The asked player rolls; the DM may roll for someone ("who") who can't right now.
+			var by := str(args.get("who", actor)) if dm else actor
+			r = turns.answer_call(str(args.get("id", "")), by, str(args.get("seed", "")).left(64))
+		"override":
+			# Phase 6.9: the DM changes a total, as the table's "Changing a die result" rule allows.
+			if dm:
+				var where := {}
+				if args.has("call"):
+					where = {"call": str(args["call"]), "who": str(args.get("who", ""))}
+				else:
+					where = {"declaration": str(args.get("id", "")), "side": str(args.get("side", "player"))}
+				r = turns.override(where, int(args.get("total", 0)), str(args.get("note", "")))
+			else:
+				r = Result.fail(&"dm_only", "Only the DM can change a roll.")
+		"react":
+			# Phase 6.7: the player answers a reaction prompt (Use it / Let it pass).
+			if dm and bool(args.get("for_player", false)):
+				r = turns.answer_reaction_for(str(args.get("id", "")), StringName(str(args.get("choice", "pass"))))
+			else:
+				r = turns.answer_reaction(actor, str(args.get("id", "")), StringName(str(args.get("choice", "pass"))))
+		"react_pref":
+			r = turns.set_reaction_pref(actor, str(args.get("kind", "")), str(args.get("mode", "ask")))
+		"free_roll":
+			# A sheet button's roll (Phase 6): rolled here with the table's dice, never on the player's PC.
+			var req: Variant = args.get("request", {})
+			r = turns.free_roll(actor, String(who["name"]), req as Dictionary if req is Dictionary else {}, str(args.get("seed", "")).left(64), bool(args.get("hidden", false)))
+		"call_close":
+			r = turns.close_call(str(args.get("id", ""))) if dm else Result.fail(&"dm_only", "Only the DM closes a roll.")
 		"roll_now":
 			# The player (or whoever controls the hero right now) rolls what the DM asked for.
 			var d := turns.declaration(str(args.get("id", "")))
@@ -310,6 +347,7 @@ func _hero_modifiers(decl: Dictionary, label: String) -> Array:
 
 func _sync_turn_mode() -> void:
 	turns.mode = str(lobby.setup.get("play/declarations", "always"))
+	turns.fudging = str(lobby.setup.get("play/fudging", "never"))
 
 
 func _broadcast_turns() -> void:
@@ -317,7 +355,38 @@ func _broadcast_turns() -> void:
 		var p := lobby.person(_client_of[peer])
 		if p.is_empty() or p["status"] == TableLobby.WAITING:
 			continue
-		transport.send(peer, Envelope.encode(&"turns", {"turns": turns.view_for(String(p["actor"]), TableLobby.is_dm_role(p["role"]))}))
+		var dm_view := TableLobby.is_dm_role(p["role"])
+		var view := turns.view_for(String(p["actor"]), dm_view)
+		if dm_view:
+			view["passives"] = _passives()  # Phase 6.6: the DM's passive-scores panel
+		transport.send(peer, Envelope.encode(&"turns", {"turns": view}))
+
+
+## Who a roll call goes to: ["all"] = every player here, else the actors given. [{"actor", "name", "hero"}]
+func _call_targets(raw: Variant) -> Array:
+	var wanted: Array = raw as Array if raw is Array else ["all"]
+	var out: Array = []
+	for p in lobby.people():
+		if p["role"] != TableLobby.ROLE_PLAYER or p["status"] != TableLobby.HERE:
+			continue
+		if wanted.has("all") or wanted.has(String(p["actor"])):
+			out.append({"actor": p["actor"], "name": p["name"], "hero": p["seat"]})
+	return out
+
+
+## Passive Perception, Insight and Investigation (10 + the check's modifier) per seated hero, for the DM.
+func _passives() -> Dictionary:
+	var out := {}
+	var linked := LobbyHeroes.linked(store.state)
+	for hero: String in linked:
+		var row := {"name": lobby.hero_name(hero)}
+		for check: String in ["Perception", "Insight", "Investigation"]:
+			var total := 10
+			for m: Variant in LobbyHeroes.check_modifiers(store.state, String(linked[hero]), check):
+				total += int((m as Dictionary).get("value", 0))
+			row[check.to_lower()] = total
+		out[hero] = row
+	return out
 
 
 func _on_turn_notice(to: String, text: String, kind: StringName) -> void:
@@ -361,11 +430,32 @@ func _version_message(their_app: String) -> String:
 ## from the party's starter file; `fresh` resets linked ones ("Start over"). Runs as the DM.
 func link_heroes(fresh: bool = false) -> void:
 	var ctx := CommandContext.new(DM_ACTOR, CommandContext.DM, int(clock.call()))
-	for cmd in LobbyHeroes.setup_commands(store.state, _seat_ids(), fresh):
+	var names := {}
+	for s: Variant in lobby.setup.get("seats", []):
+		names[String((s as Dictionary).get("id", ""))] = String((s as Dictionary).get("character", ""))
+	var cmds := LobbyHeroes.setup_commands(store.state, _seat_ids(), fresh, names, int(lobby.setup.get("rules/starting_level", 1)))
+	var pol := LobbyHeroes.policy_command(lobby.setup)  # D2-SYS-68: the setup's levelling rule applies to the campaign
+	if pol != null:
+		cmds.append(pol)
+	for cmd in cmds:
 		var r := store.dispatch(cmd, ctx)
 		if not r.ok and r.code != &"no_change":
 			problem.emit(r.message)
 	_broadcast_lobby()
+
+
+## A hero's seat was removed: its character is unlinked (kept, with its sheet, in the campaign's characters,
+## so the DM can bring it back or delete it from the Characters screen). The table drops its token on
+## `hero_removed`.
+signal hero_removed(hero_id: String, character_id: String)
+
+
+func _on_seat_removed(hero: String) -> void:
+	var chr := str(LobbyHeroes.linked(store.state).get(hero, ""))
+	if not chr.is_empty():
+		var ctx := CommandContext.new(DM_ACTOR, CommandContext.DM, int(clock.call()))
+		store.dispatch(Command.create(LobbyHeroes.CLAIM, {"id": chr, "owner": "", "seat": ""}), ctx)
+	hero_removed.emit(hero, chr)
 
 
 func _seat_ids() -> PackedStringArray:

@@ -40,6 +40,38 @@ func test_a_synthetic_pack_loads_into_the_campaign_folder() -> void:
 	assert_eq(DmPackImport.result_text(r), text)
 
 
+## A pack made by tools/release/make_dm_pack.py itself from a made-up tree (story outline, a monster model
+## stored uncompressed, an interior, and a world/reference image), so the importer is proven against the
+## tool's real zip format, not only against Godot's own ZIPPacker.
+const TOOL_PACK := "UEsDBBQAAAAIAOIJhl2S/gK+FwAAABUAAAAbAAAAY2FtcGFpZ24vaW50ZXJpb3JzL2lubi5qc29uq1Yqys/PLVayUohWSlTSUVBKUoqtBQBQSwMEFAAAAAAA" \
+	+ "4gmGXWDbJ/0YAAAAGAAAABcAAABjYW1wYWlnbi9tb25zdGVycy9tLmdsYmdsVEYCAAAAZmFrZSBtb2RlbCBieXRlc1BLAwQUAAAACADiCYZdZISDihsAAAAZ" \
+	+ "AAAAGwAAAGNhbXBhaWduL3N0b3J5X291dGxpbmUuanNvbqtWKk7OSM1NVLJSMNRRUEpJrCxWslKIjq0FAFBLAwQUAAAAAADiCYZdRxga2wcAAAAHAAAAIAAA" \
+	+ "AGNhbXBhaWduL3dvcmxkX3JlZmVyZW5jZS9tYXAucG5nUE5HREFUQVBLAwQUAAAACADiCYZdkcM19oIBAADCAgAAFAAAAGxhbnRlcm5fZG1fcGFjay5qc29u" \
+	+ "hdFNbtwwDAXgvU8heJ3MUJSoH5+juyIYUBI1cTKWB7aDIA1y98KDbpK2yPIB5MMH8r1T/fPYSj+o/sJtk6UdynS6cn7u7zrV13mZeOsHpfeUF+FNbsMI6O41" \
+	+ "3oP7AXrQNADdFvL80vZ5u4f0tsnaD8r7W9d4uaWfnVLvnVKqv/L2uJdlnq48nttx3AXjvKzHsbXD0zq3vVSpfh1/ST8o1H/iIyO5fdVB9lUXtrWCDh69eOcD" \
+	+ "sPWlgBgG9BGpBF1MBUrBVp1F+1C8DkWS7julPu7+L5rmtm6yrMfpcL6kLxr7l8ZRjFk7zYTaGfCWQDsbNOhKlcAXBglEnMQ7LSySvKXgqxQQkfydZt3m5e00" \
+	+ "v2yXscm/7kNfRajBUMSaM3P0GANKNT5lgzF5YyCH5AgqY82x1FRZChr24glpv9J3otd5uZTTIlUWaVmOE18P13b+zNrf/1lVLDlHAYO1LkINzlgOCclYYULU" \
+	+ "5ABMyC6DI8gxagueYuLiwLDgTdWph+6j+w1QSwECFAAUAAAACADiCYZdkv4CvhcAAAAVAAAAGwAAAAAAAAAAAAAApAEAAAAAY2FtcGFpZ24vaW50ZXJpb3Jz" \
+	+ "L2lubi5qc29uUEsBAhQAFAAAAAAA4gmGXWDbJ/0YAAAAGAAAABcAAAAAAAAAAAAAAKQBUAAAAGNhbXBhaWduL21vbnN0ZXJzL20uZ2xiUEsBAhQAFAAAAAgA" \
+	+ "4gmGXWSEg4obAAAAGQAAABsAAAAAAAAAAAAAAKQBnQAAAGNhbXBhaWduL3N0b3J5X291dGxpbmUuanNvblBLAQIUABQAAAAAAOIJhl1HGBrbBwAAAAcAAAAg" \
+	+ "AAAAAAAAAAAAAACkAfEAAABjYW1wYWlnbi93b3JsZF9yZWZlcmVuY2UvbWFwLnBuZ1BLAQIUABQAAAAIAOIJhl2RwzX2ggEAAMICAAAUAAAAAAAAAAAAAACk" \
+	+ "ATYBAABsYW50ZXJuX2RtX3BhY2suanNvblBLBQYAAAAABQAFAGcBAADqAgAAAAA="
+
+
+func test_a_pack_made_by_the_pack_tool_loads() -> void:
+	var path := tmp + "tool.lanterndm"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(Marshalls.base64_to_raw(TOOL_PACK))
+	f.close()
+	var r := DmPack.install(path, dest)
+	assert_ok(r)
+	assert_eq(int((r.value as Dictionary).get("files", 0)), 4)
+	assert_eq(FileAccess.get_file_as_string(dest + "/story_outline.json"), "{\"schema\": 1, \"days\": []}")
+	assert_eq(FileAccess.get_file_as_string(dest + "/interiors/inn.json"), "{\"rooms\": [\"a\", \"b\"]}")
+	assert_eq(FileAccess.get_file_as_bytes(dest + "/monsters/m.glb").size(), 24, "a stored (uncompressed) model unpacks byte for byte")
+	assert_eq(FileAccess.get_file_as_string(dest + "/world_reference/map.png"), "PNGDATA")
+
+
 func test_the_resolver_finds_a_loaded_pack_first() -> void:
 	var pack := _pack("ok.lanterndm", {"campaign/iknoxia_secrets.json": "{\"places\": []}"})
 	assert_ok(DmPack.install(pack, dest))

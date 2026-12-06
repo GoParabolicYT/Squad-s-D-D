@@ -107,6 +107,10 @@ func _on_events(events: Array[GameEvent]) -> void:
 		if e.type != TokenModule.MOVED or e.is_undo() or e.is_redo():
 			continue
 		for op: Dictionary in CombatReach.for_move_event(link.store.state, e.payload):
+			# Phase 6.7 (Phase 1 session): a hero's opportunity attack is offered to whoever controls the hero
+			# as a reaction prompt (core/combat/combat_reactions.gd); the DM's toast is for monsters and NPCs.
+			if not str(CombatState.combatant(link.store.state, String(op["attacker"])).get("character", "")).is_empty():
+				continue
 			opportunities.append(op)
 			if is_inside_tree():
 				Bus.toast(String(op["text"]), &"warning", "Attack", _opportunity.bind(op))

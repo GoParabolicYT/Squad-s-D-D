@@ -30,12 +30,14 @@ static func linked(state: Dictionary) -> Dictionary:
 
 ## The commands that give every seat its character (run by the DM's seat when hosting starts).
 ## `fresh`: "Start over": reset linked characters to their starter file.
-static func setup_commands(state: Dictionary, seat_ids: PackedStringArray, fresh: bool) -> Array[Command]:
+static func setup_commands(state: Dictionary, seat_ids: PackedStringArray, fresh: bool, seat_names: Dictionary = {}, starting_level: int = 1) -> Array[Command]:
 	var out: Array[Command] = []
 	var have := linked(state)
 	for hero in seat_ids:
 		var starter := CharacterIO.load_starter(hero)
-		var record: Dictionary = starter.value if starter.ok else {}
+		# No starter file (a generic seat until the owner supplies a hero): a named human placeholder.
+		var record: Dictionary = starter.value if starter.ok else {"sheet": {"name": _seat_name(hero, seat_names), "species": "human"}}
+		record = at_level(record, starting_level)  # only used below for new or started-over heroes
 		if have.has(hero):
 			if fresh:
 				out.append(Command.create(RESET, {"id": have[hero], "record": record}))
@@ -44,6 +46,44 @@ static func setup_commands(state: Dictionary, seat_ids: PackedStringArray, fresh
 		out.append(Command.create(CREATE, {"record": record, "new_id": id, "source": "starter:" + hero}))
 		out.append(Command.create(CLAIM, {"id": id, "owner": "", "seat": hero}))  # linked to the seat, nobody's yet
 	return out
+
+
+## A new hero's record at the table's starting level (D2-SYS-68; the setup says "for new characters"): its
+## first class gains the missing levels (HP refills to the new maximum when it's created); a hero with no
+## class yet keeps none and carries meta "target_level" for whoever finishes it in the builder.
+static func at_level(record: Dictionary, level: int) -> Dictionary:
+	var out := record.duplicate(true)
+	if level <= 1:
+		return out
+	if not out.get("sheet") is Dictionary:
+		out["sheet"] = {}
+	var sheet: Dictionary = out["sheet"]
+	var classes: Array = sheet.get("classes", []) if sheet.get("classes") is Array else []
+	if classes.is_empty() or not classes[0] is Dictionary:
+		if not out.get("meta") is Dictionary:
+			out["meta"] = {}
+		(out["meta"] as Dictionary)["target_level"] = level
+		return out
+	var have := CharacterData.total_level(sheet)
+	if have >= level:
+		return out
+	var first: Dictionary = classes[0]
+	first["level"] = int(first.get("level", 1)) + level - have
+	if sheet.get("hp") is Dictionary:
+		(sheet["hp"] as Dictionary).erase("current")  # filled in at the new maximum on creation
+	return out
+
+
+## The table's levelling rule (milestone or XP) as the campaign's character policy. Null if the setup has none.
+static func policy_command(setup: Dictionary) -> Command:
+	var lv := String(setup.get("rules/levelling", ""))
+	if not lv in ["milestone", "xp"]:
+		return null
+	return Command.create(CharacterModule.POLICY, {"changes": {"levelling": lv}})
+
+
+static func _seat_name(hero: String, seat_names: Dictionary) -> String:
+	return str(seat_names.get(hero, hero.capitalize()))
 
 
 ## The DM's command making `owner` (an actor id, "" for nobody) play the character linked to `hero`.
@@ -98,6 +138,16 @@ static func check_modifiers(state: Dictionary, character_id: String, check: Stri
 	for part: Dictionary in (b as Breakdown).parts:
 		out.append({"label": str(part.get("label", "")), "value": int(part.get("value", 0))})
 	return out
+
+
+## The DM's command pointing the interiors' "turn" camera at whoever's turn it is: their seat (hero id),
+## or "" for nobody's (the DM's creatures). `actor` is the spotlight (TurnDesk).
+static func turn_command(lobby: TableLobby, actor: String) -> Command:
+	var hero := ""
+	for p in lobby.people():
+		if String(p["actor"]) == actor:
+			hero = String(p["seat"])
+	return Command.create(InteriorModule.TURN, {"hero": hero})
 
 
 ## Cards straight from the seats, for screens and tests without a game state (previews, UI tests):

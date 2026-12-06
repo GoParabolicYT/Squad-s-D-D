@@ -71,14 +71,14 @@ vec4 vfx_shape(vec2 uv, float t, float v, vec3 n, vec3 view) {
 		float n2 = texture(noise_tex, nuv * 2.3 + vec2(0.37, -TIME * 0.6)).r;
 		float d = length(uv * vec2(1.05, 0.8) + vec2(0.0, 0.18 - uv.y * 0.12));
 		float edge = d + (n1 * 0.55 + n2 * 0.35 - 0.45) * (0.65 + t * 0.9);
-		float body = 1.0 - smoothstep(0.35, 0.95, edge);
+		float body = (1.0 - smoothstep(0.35, 0.95, edge)) * (1.0 - smoothstep(0.8, 1.0, r));
 		float heat = clamp(1.0 - edge * 1.35, 0.0, 1.0);
-		return vec4(vec3(0.55 + 2.4 * heat * heat), body);
+		return vec4(vec3(0.6 + 1.5 * heat * heat), body);
 	} else if (shape == 3) {
 		vec2 nuv = uv * 0.36 + vec2(v * 3.7, v * 1.9) + vec2(TIME * 0.02, -TIME * 0.035);
 		float n1 = texture(noise_tex, nuv).r;
 		float n2 = texture(noise_tex, nuv * 2.7 + vec2(0.21, 0.43)).r;
-		float body = 1.0 - smoothstep(0.25, 1.0, r + (n1 * 0.6 + n2 * 0.4 - 0.5) * 0.7 + t * 0.15);
+		float body = (1.0 - smoothstep(0.25, 1.0, r + (n1 * 0.6 + n2 * 0.4 - 0.5) * 0.7 + t * 0.15)) * (1.0 - smoothstep(0.78, 1.0, r));
 		float shade = mix(0.75, 1.15, clamp(0.5 - uv.y * 0.35 + (n1 - 0.5) * 0.6, 0.0, 1.0));
 		return vec4(vec3(shade), body * body);
 	} else if (shape == 4) {

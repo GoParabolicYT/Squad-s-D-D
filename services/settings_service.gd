@@ -8,7 +8,8 @@ signal changed(key: String, value: Variant)
 const SAVE_DELAY := 0.5
 ## Volume setting -> audio bus. The bus names are AudioDirector's (the `Audio` autoload).
 const BUSES := {"audio/master": "Master", "audio/music": "Music", "audio/ambience": "Ambience", "audio/effects": "Effects", "audio/interface": "Interface"}
-const ACTIONS := {"input/undo": &"lantern_undo", "input/redo": &"lantern_redo", "input/fullscreen": &"lantern_fullscreen", "input/diagnostics": &"lantern_diagnostics"}
+# Keyboard shortcuts: SettingsSchema.controls() (core/settings/data/controls.json) says which setting
+# drives which input action; _apply binds it.
 
 var file_path := AppPaths.settings_file()
 var apply_to_engine := true  # tests switch this off so they don't resize windows or mute audio
@@ -154,8 +155,9 @@ func _schedule_save() -> void:
 
 
 func _apply(key: String) -> void:
-	if ACTIONS.has(key):
-		_bind(ACTIONS[key], String(get_value(key)))  # input works headless too, and tests use it
+	var e := SettingsSchema.entry(key)
+	if e.has("action"):
+		_bind(e["action"], String(get_value(key)), e.get("also", PackedStringArray()))  # input works headless too, and tests use it
 	if not apply_to_engine or not is_inside_tree():
 		return
 	var headless := DisplayServer.get_name() == "headless"
@@ -190,7 +192,8 @@ func _set_volume(bus_name: String, linear: float) -> void:
 	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(linear, 0.001)))
 
 
-func _bind(action: StringName, combo: String) -> void:
+## The action answers to `combo` and to the fixed `also` keys (Backspace for Delete, say).
+func _bind(action: StringName, combo: String, also: PackedStringArray = PackedStringArray()) -> void:
 	var parsed := KeyCombo.parse(combo)
 	if not parsed.ok:
 		return
@@ -198,3 +201,7 @@ func _bind(action: StringName, combo: String) -> void:
 		InputMap.add_action(action)
 	InputMap.action_erase_events(action)
 	InputMap.action_add_event(action, parsed.value)
+	for extra in also:
+		var more := KeyCombo.parse(extra)
+		if more.ok:
+			InputMap.action_add_event(action, more.value)

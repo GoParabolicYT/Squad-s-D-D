@@ -9,6 +9,10 @@ var list: VBoxContainer
 var spotlight: OptionButton
 var combat: CheckButton
 var empty_label: Label
+var presets: OptionButton
+var calls_box: VBoxContainer
+var passives_box: GridContainer
+var _fudging := "never"
 
 
 func _init(at: ClientSession) -> void:
@@ -30,6 +34,29 @@ func _init(at: ClientSession) -> void:
 	combat.toggled.connect(func(_on: bool) -> void: _send_spotlight())
 	row.add_child(combat)
 	add_child(row)
+	var ask_row := HBoxContainer.new()
+	ask_row.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	var ask := Screen.button("🎲  Ask for a roll…", &"PrimaryButton", func() -> void: ask_for_roll(""))
+	ask.name = "AskForRoll"
+	ask.tooltip_text = "Ask one, several or every player for a check or save: open, secret (rolled behind your screen) or as a group check."
+	ask_row.add_child(ask)
+	presets = OptionButton.new()
+	presets.name = "RollPresets"
+	presets.tooltip_text = "Your quick picks (edit them under Edit setup → At the table → Your roll presets)"
+	presets.item_selected.connect(func(i: int) -> void:
+		if i > 0:
+			ask_for_roll(presets.get_item_text(i))
+		presets.select(0))
+	ask_row.add_child(presets)
+	add_child(ask_row)
+	calls_box = VBoxContainer.new()
+	calls_box.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	add_child(calls_box)
+	passives_box = GridContainer.new()
+	passives_box.columns = 4
+	passives_box.add_theme_constant_override("h_separation", UiTokens.SPACE_4)
+	passives_box.tooltip_text = "Passive scores (10 + the check's modifier), from each hero's sheet. Only you see these."
+	add_child(passives_box)
 	empty_label = Screen.label("No declarations yet. When a player sends their turn, it appears here for you to approve.", &"Caption", true)
 	add_child(empty_label)
 	list = VBoxContainer.new()
@@ -53,7 +80,11 @@ func refresh(view: Dictionary) -> void:
 			list.add_child(_card(d))
 			shown += 1
 	empty_label.visible = shown == 0
+	_fudging = String(view.get("fudging", "never"))
 	combat.set_pressed_no_signal(bool(view.get("in_combat", false)))
+	_refresh_calls(view.get("calls", []) as Array)
+	_refresh_passives(view.get("passives", {}) as Dictionary)
+	_refresh_presets()
 	var spot := String(view.get("spotlight", ""))
 	for i in spotlight.item_count:
 		if String(spotlight.get_item_metadata(i)) == spot:
@@ -125,6 +156,15 @@ func _card(d: Dictionary) -> PanelContainer:
 	elif status == "roll":
 		row.add_child(Screen.label("Waiting for %s to roll…" % d.get("name", "the player"), &"Muted"))
 	elif status == "rolled":
+		var spec_r: Dictionary = d.get("roll", {})
+		if _fudging == "openly" and spec_r.get("result") is Dictionary:
+			var adj_p := Screen.button("Adjust their roll…", &"FlatButton", func() -> void: _adjust({"id": id, "side": "player"}, int((spec_r["result"] as Dictionary).get("total", 0)), "%s's %s" % [d.get("name", "?"), spec_r.get("label", "")]))
+			adj_p.tooltip_text = "Change the player's total. The table is told (this table's rule: openly)."
+			row.add_child(adj_p)
+		if _fudging != "never" and spec_r.get("opposed") is Dictionary:
+			var adj_o := Screen.button("Adjust the opponent…", &"FlatButton", func() -> void: _adjust({"id": id, "side": "opponent"}, int((spec_r["opposed"] as Dictionary).get("total", 0)), String(spec_r.get("opponent", "the opponent"))))
+			adj_o.tooltip_text = "Change the opponent's hidden total. %s" % ("The table is told." if _fudging == "openly" else "Nobody is told.")
+			row.add_child(adj_o)
 		var yes := Screen.button("Success", &"PrimaryButton", func() -> void: _answer("resolve", id, note.text, {"success": true}))
 		yes.name = "ResolveSuccess"
 		yes.tooltip_text = "It works. The player is told, with your note."
@@ -147,6 +187,178 @@ func _answer(op: String, id: String, note: String, extra: Dictionary = {}) -> vo
 	var r := seat.turn_request(op, args)
 	if not r.ok:
 		Bus.toast(r.message, Bus.WARNING)
+
+
+## Recent roll calls: who rolled what, who's still to roll (Roll for them), the group verdict, Close.
+func _refresh_calls(calls: Array) -> void:
+	for child in calls_box.get_children():
+		child.queue_free()
+	var shown := 0
+	for i in range(calls.size() - 1, -1, -1):
+		var call := calls[i] as Dictionary
+		if shown >= 3:
+			break
+		shown += 1
+		var panel := PanelContainer.new()
+		panel.theme_type_variation = &"Sunken"
+		var col := VBoxContainer.new()
+		panel.add_child(col)
+		var head := "🎲  %s%s%s%s" % [call["label"], "  ·  secret" if bool(call.get("secret", false)) else "", "  ·  group" if bool(call.get("group", false)) else "",
+			("  ·  DC %d" % int(call["dc"])) if int(call.get("dc", 0)) > 0 else ""]
+		if call.has("group_success"):
+			head += "  ·  the group %s" % ("succeeds" if bool(call["group_success"]) else "fails")
+		col.add_child(Screen.label(head, &"H3"))
+		var id := String(call["id"])
+		for tv: Variant in call.get("targets", []):
+			var t := tv as Dictionary
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", UiTokens.SPACE_2)
+			var res: Variant = t.get("result")
+			var text := String(t.get("name", "?")) + ": "
+			if res is Dictionary:
+				text += "%d" % int((res as Dictionary).get("total", 0))
+				if t.has("beats_dc"):
+					text += "  ✓" if bool(t["beats_dc"]) else "  ✗"
+			else:
+				text += "waiting…"
+			var l := Screen.label(text)
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(l)
+			if res is Dictionary and (_fudging == "openly" or (_fudging == "privately" and bool(call.get("secret", false)))):
+				var who_adj := String(t["actor"])
+				var adj := Screen.button("Adjust…", &"FlatButton", func() -> void: _adjust({"call": id, "who": who_adj}, int((res as Dictionary).get("total", 0)), "%s's %s" % [t.get("name", "?"), call["label"]]))
+				adj.tooltip_text = "Change this total. %s" % ("The table is told." if _fudging == "openly" else "Players never see this roll, so nobody is told.")
+				row.add_child(adj)
+			if not (res is Dictionary) and String(call.get("status", "")) == "open":
+				var who := String(t["actor"])
+				var for_them := Screen.button("Roll for them", &"FlatButton", func() -> void: seat.turn_request("call_roll", {"id": id, "who": who}))
+				for_them.tooltip_text = "Roll this for them (AFK, or their connection dropped). Uses their sheet's bonus."
+				row.add_child(for_them)
+			col.add_child(row)
+		if String(call.get("status", "")) == "open":
+			var close := Screen.button("Close", &"FlatButton", func() -> void: seat.turn_request("call_close", {"id": id}))
+			close.tooltip_text = "End this roll; anyone who hasn't rolled is left out."
+			col.add_child(close)
+		calls_box.add_child(panel)
+
+
+func _refresh_passives(passives: Dictionary) -> void:
+	for child in passives_box.get_children():
+		child.queue_free()
+	if passives.is_empty():
+		return
+	for h: String in ["Passive", "Perception", "Insight", "Investigation"]:
+		passives_box.add_child(Screen.label(h, &"Caption"))
+	for hero: String in passives:
+		var row := passives_box
+		var p := passives[hero] as Dictionary
+		row.add_child(Screen.label(String(p.get("name", hero))))
+		for k: String in ["perception", "insight", "investigation"]:
+			row.add_child(Screen.label(str(int(p.get(k, 10))), &"Value"))
+
+
+func _refresh_presets() -> void:
+	var list: Array = (seat.lobby.get("setup", {}) as Dictionary).get("play/roll_presets", [])
+	presets.clear()
+	presets.add_item("Quick roll…")
+	for line: Variant in list:
+		presets.add_item(str(line))
+
+
+## "Ask for a roll": who, the check, DC (secret by default), secret or group, advantage. `preset_line` like
+## "Everyone: Stealth group DC 12" or "Secret: Perception" fills the dialog in.
+func ask_for_roll(preset_line: String) -> void:
+	var m := Modal.new()
+	m.name = "RollCall"
+	m.set_title("Ask for a roll")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_4)
+	grid.add_child(Screen.label("Who"))
+	var who_box := VBoxContainer.new()
+	var everyone := CheckBox.new()
+	everyone.text = "Everyone at the table"
+	everyone.button_pressed = true
+	who_box.add_child(everyone)
+	var picks: Array[CheckBox] = []
+	for p: Variant in seat.lobby.get("people", []):
+		var pd := p as Dictionary
+		if String(pd.get("role", "")) == "player":
+			var cb := CheckBox.new()
+			cb.text = String(pd["name"])
+			cb.set_meta(&"actor", String(pd["actor"]))
+			cb.disabled = true
+			who_box.add_child(cb)
+			picks.append(cb)
+	everyone.toggled.connect(func(on: bool) -> void:
+		for cb in picks:
+			cb.disabled = on)
+	grid.add_child(who_box)
+	var check := OptionButton.new()
+	for s in TableSetup.SKILLS:
+		check.add_item(s)
+	for ability: String in ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]:
+		check.add_item("%s check" % ability)
+		check.add_item("%s save" % ability)
+	grid.add_child(Screen.label("Check"))
+	grid.add_child(check)
+	var dc := NumberField.new(0, 0, 40)
+	grid.add_child(Screen.label("DC (0 = none)"))
+	grid.add_child(dc)
+	var hidden := CheckBox.new()
+	hidden.text = "Keep the DC secret"
+	hidden.button_pressed = true
+	var secret := CheckBox.new()
+	secret.text = "Roll it secretly (behind the screen: players never know)"
+	var group := CheckBox.new()
+	group.text = "Group check (the group succeeds if at least half do)"
+	for cb: CheckBox in [hidden, secret, group]:
+		grid.add_child(Screen.label(""))
+		grid.add_child(cb)
+	m.body.add_child(grid)
+	var line := preset_line.to_lower()
+	if not line.is_empty():
+		for i in check.item_count:
+			if line.contains(check.get_item_text(i).to_lower()):
+				check.select(i)
+		secret.button_pressed = line.begins_with("secret") or line.contains(" secret")
+		group.button_pressed = line.contains("group")
+		var at := line.find("dc ")
+		if at != -1:
+			dc.set_value(line.substr(at + 3).to_int())
+	var go := m.add_button("Ask", true, &"PrimaryButton", true)
+	go.name = "AskCall"
+	m.add_button("Cancel", false)
+	go.pressed.connect(func() -> void:
+		var who: Array = ["all"]
+		if not everyone.button_pressed:
+			who = []
+			for cb in picks:
+				if cb.button_pressed:
+					who.append(String(cb.get_meta(&"actor")))
+		seat.turn_request("call", {"who": who, "label": check.get_item_text(check.selected), "dc": dc.value,
+			"dc_hidden": hidden.button_pressed, "secret": secret.button_pressed, "group": group.button_pressed}))
+	m.open()
+
+
+## Phase 6.9: change a total, as the table's rule allows. `where` goes to the host's "override" op.
+func _adjust(where: Dictionary, current: int, what: String) -> void:
+	var m := Modal.new()
+	m.set_title("Adjust %s" % what)
+	m.set_message("Rolled %d. %s" % [current, "The table will be told the old and new totals." if _fudging == "openly" else "Players never see this roll; the change is in your private log."])
+	var total := NumberField.new(current, -20, 80)
+	m.body.add_child(total)
+	var note := LineEdit.new()
+	note.placeholder_text = "Why (optional; in your log, and told to the table if open)"
+	m.body.add_child(note)
+	var ok := m.add_button("Change it", true, &"PrimaryButton", true)
+	m.add_button("Cancel", false)
+	ok.pressed.connect(func() -> void:
+		var args := where.duplicate()
+		args["total"] = total.value
+		args["note"] = note.text
+		seat.turn_request("override", args))
+	m.open()
 
 
 ## The roll in one line for the DM: check, dice, result, DC and the opponent's roll.

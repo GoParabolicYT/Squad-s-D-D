@@ -1,0 +1,29 @@
+{
+  "type": "race",
+  "entries": [
+    {
+      "id": "avian",
+      "name": "Avian (homebrew)",
+      "summary": "Homebrew, not SRD: winged bird-folk who fly on broad feathered wings and fight with hooked talons. If a player's own sheet uses a published avian race, the DM changes the numbers here or on the sheet.",
+      "size": "medium",
+      "size_text": "About 5 feet tall; hollow bones keep them light (80 to 100 pounds). Medium.",
+      "speed": {"walk": 25, "fly": 50},
+      "ability_bonuses": {"dex": 2, "wis": 1},
+      "age": "Mature at about 3 and rarely live past 30.",
+      "alignment": "Most avians are good and value freedom over law.",
+      "languages": ["common", "primordial"],
+      "proficiencies": {"weapons": ["avian_talons"]},
+      "traits": [
+        {"id": "flight", "name": "Flight", "summary": "You have a flying speed of 50 feet. You can't use it while wearing medium or heavy armor."},
+        {"id": "talons", "name": "Talons", "summary": "Your talons are natural weapons you're proficient with: an unarmed strike with them deals 1d4 + Strength slashing damage. (Equip the Talons item to see the attack on the sheet.)"},
+        {"id": "sky_born", "name": "Sky-born", "summary": "You speak Common and Primordial (its Auran dialect)."}
+      ],
+      "effects": [
+        {"target": "speed.fly", "op": "set", "value": 0, "while": "wearing_medium_armor", "text": "No flying in medium armor."},
+        {"target": "speed.fly", "op": "set", "value": 0, "while": "wearing_heavy_armor", "text": "No flying in heavy armor."}
+      ],
+      "tags": ["homebrew", "not_srd"],
+      "notes": "Lantern homebrew in the style of the classic bird-folk races. The fly speed shows on the sheet as a separate speed (derived speeds.fly) and drops to 0 in medium or heavy armor."
+    }
+  ]
+}

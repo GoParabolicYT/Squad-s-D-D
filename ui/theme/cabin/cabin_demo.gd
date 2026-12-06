@@ -1,0 +1,211 @@
+extends Node
+## Cabin look harness (ui/theme/cabin/): builds the menu cabin at a fixed size and quality tier, and saves the room
+## view, the middle of the glide and the table close-up; with --perf it measures frame times in the room and at
+## the table, and how long the cabin takes to appear (and the longest frame while it does).
+##   godot --path <mirror> res://ui/theme/cabin/cabin_demo.tscn -- --shot <absolute folder>
+##       every tier in --tiers (default high,low) at every size in --sizes (default 1366x768,2560x1440), then quits
+##   ... -- --perf [--shot <folder>]        frame times per tier at 1366x768 (written to the folder as JSON too)
+##   ... -- --tier high --size 1366x768     just shows the cabin (move the mouse; G glides, R returns)
+
+const SHOTS: Array[String] = ["room", "glide", "table"]
+
+var tier := "high"
+var size := Vector2i(1366, 768)
+var out_dir := ""
+var viewport: SubViewport
+var scene: CabinScene
+var _view: TextureRect
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	tier = _arg(args, "--tier", "high")
+	var s := _arg(args, "--size", "")
+	if s.contains("x"):
+		size = _parse_size(s)
+	out_dir = _arg(args, "--shot", "")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	viewport = SubViewport.new()
+	viewport.set_meta(&"gfx_ignore", true)
+	viewport.own_world_3d = true
+	viewport.audio_listener_enable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	_view = TextureRect.new()
+	_view.texture = viewport.get_texture()
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_view)
+	if args.has("--perf"):
+		_perf.call_deferred(args)
+	elif not out_dir.is_empty():
+		_render.call_deferred(args)
+	else:
+		_show(tier, size, false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or scene == null:
+		return
+	if key.keycode == KEY_G:
+		scene.glide_to_table()
+	elif key.keycode == KEY_R:
+		scene.return_to_room()
+
+
+func _process(_delta: float) -> void:
+	if scene != null and not scene.still and _view.size.x > 0.0:
+		scene.set_pointer(_view.get_local_mouse_position() / _view.size * 2.0 - Vector2.ONE)
+
+
+func _arg(args: PackedStringArray, key: String, fallback: String) -> String:
+	var i := args.find(key)
+	return args[i + 1] if i >= 0 and i + 1 < args.size() else fallback
+
+
+static func _parse_size(s: String) -> Vector2i:
+	return Vector2i(maxi(64, s.get_slice("x", 0).to_int()), maxi(64, s.get_slice("x", 1).to_int()))
+
+
+## A fresh cabin at this tier and size (the old one freed). Returns once it is built.
+func _show(t: String, at: Vector2i, still: bool) -> Dictionary:
+	if scene != null:
+		scene.queue_free()
+		scene = null
+		await get_tree().process_frame
+	tier = t
+	size = at
+	viewport.size = at
+	_apply_renderer()
+	scene = CabinScene.new()
+	scene.forced_tier = t
+	scene.still = still
+	scene.with_sound = false
+	scene.reduce_motion_override = 0
+	var started := Time.get_ticks_usec()
+	var worst := 0.0
+	var last := started
+	viewport.add_child(scene)
+	while not scene.built:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
+		if (now - started) > 60 * 1000000:
+			push_error("cabin_demo: the cabin did not build in 60 s")
+			break
+	return {"load_ms": snappedf((Time.get_ticks_usec() - started) / 1000.0, 1.0), "worst_load_frame_ms": snappedf(worst, 0.1)}
+
+
+## What Graphics would do for this tier (the demo pins the tier, so it does it itself).
+func _apply_renderer() -> Dictionary:
+	var values := SettingsSchema.defaults()
+	values["graphics/quality"] = {"low": "low", "medium": "medium"}.get(tier, "high")
+	values["graphics/post"] = "low" if tier == "low" else "high"
+	values["graphics/upscaler"] = "off"
+	var p := GraphicsProfile.compute(values, size, size)
+	RenderingServer.directional_shadow_atlas_set_size(int(p["shadow_atlas"]), true)
+	var filter := int(p["shadow_filter"]) as RenderingServer.ShadowQuality
+	RenderingServer.directional_soft_shadow_filter_set_quality(filter)
+	RenderingServer.positional_soft_shadow_filter_set_quality(filter)
+	var ssao := int(p["ssao_quality"]) as RenderingServer.EnvironmentSSAOQuality
+	RenderingServer.environment_set_ssao_quality(ssao, true, 0.5, 2, 50.0, 300.0)
+	var fog: Vector2i = p["fog_volume"]
+	RenderingServer.environment_set_volumetric_fog_volume_size(fog.x, fog.y)
+	viewport.msaa_3d = Viewport.MSAA_8X if int(p["msaa"]) == 8 else Viewport.MSAA_4X
+	viewport.use_debanding = true
+	viewport.anisotropic_filtering_level = int(p["anisotropy"]) as Viewport.AnisotropicFiltering
+	viewport.positional_shadow_atlas_size = int(p["positional_atlas"])
+	viewport.mesh_lod_threshold = float(p["lod_threshold"])
+	viewport.texture_mipmap_bias = float(p["mip_bias"])
+	return p
+
+
+# ------------------------------------------------------------------------------------------------ shots
+
+func _pose(shot: String) -> void:
+	match shot:
+		"room":
+			scene.snap_to(false)
+		"glide":
+			scene.pose_glide(0.5)
+		"table":
+			scene.snap_to(true)
+
+
+func _render(args: PackedStringArray) -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var tiers := _arg(args, "--tiers", "high,low").split(",", false)
+	var sizes := _arg(args, "--sizes", "1366x768,2560x1440").split(",", false)
+	for t: String in tiers:
+		for sz: String in sizes:
+			var info: Dictionary = await _show(t, _parse_size(sz), true)
+			print("cabin_demo: built %s %s in %s ms (longest frame %s ms)" % [t, sz, info["load_ms"], info["worst_load_frame_ms"]])
+			for shot: String in SHOTS:
+				_pose(shot)
+				for i in range(50):
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var img := viewport.get_texture().get_image()
+				var path := out_dir.path_join("%s_%dx%d_%s.png" % [t, size.x, size.y, shot])
+				img.save_png(path)
+				print("cabin_demo: wrote ", path)
+	scene.queue_free()
+	scene = null
+	await get_tree().process_frame
+	get_tree().quit()
+
+
+func _perf(args: PackedStringArray) -> void:
+	var tiers := _arg(args, "--tiers", "high,low").split(",", false)
+	var at := _parse_size(_arg(args, "--size", "1366x768"))
+	var all: Array[Dictionary] = []
+	for t: String in tiers:
+		var info: Dictionary = await _show(t, at, false)
+		var row := {"tier": t, "size": "%dx%d" % [at.x, at.y], "adapter": RenderingServer.get_video_adapter_name()}
+		row.merge(info)
+		for shot: String in ["room", "table"]:
+			_pose(shot)
+			var m: Dictionary = await _measure()
+			for k: String in m:
+				row["%s_%s" % [shot, k]] = m[k]
+		row["video_mem_mb"] = snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 1.0)
+		row["texture_mem_mb"] = snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 1.0)
+		print("cabin_demo perf: ", JSON.stringify(row))
+		all.append(row)
+	if not out_dir.is_empty():
+		DirAccess.make_dir_recursive_absolute(out_dir)
+		var f := FileAccess.open(out_dir.path_join("perf_%dx%d.json" % [at.x, at.y]), FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(all, "  "))
+			f.close()
+	scene.queue_free()
+	scene = null
+	await get_tree().process_frame
+	get_tree().quit()
+
+
+func _measure() -> Dictionary:
+	var rid := viewport.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	for i in range(90):
+		await get_tree().process_frame
+	var gpu := 0.0
+	var cpu := 0.0
+	var frames := 240
+	var start := Time.get_ticks_usec()
+	var worst := 0.0
+	var last := start
+	for i in range(frames):
+		await get_tree().process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
+	var frame_ms := (Time.get_ticks_usec() - start) / 1000.0 / frames
+	return {"gpu_ms": snappedf(gpu / frames, 0.01), "render_cpu_ms": snappedf(cpu / frames, 0.01),
+		"frame_ms": snappedf(frame_ms, 0.01), "fps": snappedf(1000.0 / maxf(frame_ms, 0.01), 0.1), "worst_frame_ms": snappedf(worst, 0.01)}

@@ -14,6 +14,7 @@ var _ghost: Node3D
 var _ghost_def := ""
 var _mark: MeshInstance3D
 var _t := 0.0
+var _flights: Dictionary = {}  # prop id -> {from, to, t, dur, h, spin}
 
 
 func sync(map: Dictionary, quality: Dictionary) -> void:
@@ -88,8 +89,43 @@ func _collect_lights() -> void:
 			_lights.append({"light": omni, "base": omni.light_energy, "seed": float(hash(id) % 1000)})
 
 
+## Flies a prop that was just thrown from `from_cells` to where it now stands, along a short arc.
+func fly(id: String, from_cells: Vector2, to_cells: Vector2) -> void:
+	if not nodes.has(id) or not is_finite(from_cells.x):
+		return
+	var n: Node3D = nodes[id]
+	var to := n.position
+	var from := Vector3(from_cells.x * mpc, 0.0, from_cells.y * mpc)
+	var dist := from.distance_to(to)
+	if dist < 0.05:
+		return
+	_flights[id] = {"from": from, "to": to, "t": 0.0, "dur": clampf(dist / 9.0, 0.35, 1.1), "h": clampf(dist * 0.28, 0.4, 3.0),
+		"spin": n.rotation.y}
+	n.position = from
+
+
+func flying() -> bool:
+	return not _flights.is_empty()
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	for id: String in _flights.keys():
+		var f: Dictionary = _flights[id]
+		var n: Node3D = nodes.get(id, null)
+		if n == null or not is_instance_valid(n):
+			_flights.erase(id)
+			continue
+		var t := minf(float(f["t"]) + delta / float(f["dur"]), 1.0)
+		f["t"] = t
+		var from: Vector3 = f["from"]
+		var to: Vector3 = f["to"]
+		n.position = from.lerp(to, t) + Vector3.UP * float(f["h"]) * 4.0 * t * (1.0 - t)
+		n.rotation.x = (1.0 - t) * t * 4.0 * 0.6
+		if t >= 1.0:
+			n.position = to
+			n.rotation.x = 0.0
+			_flights.erase(id)
 	for d: Dictionary in _lights:
 		var l: OmniLight3D = d["light"]
 		if not is_instance_valid(l):

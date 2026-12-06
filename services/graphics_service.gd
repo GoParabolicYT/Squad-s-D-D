@@ -8,7 +8,12 @@ extends Node
 ## values) and Graphics scales it: post-processing High keeps everything the scene asked for, Low dials it
 ## back, Off removes it. Nodes are picked up automatically when they enter the tree:
 ##   WorldEnvironment (environment + camera attributes), Camera3D (attributes), DirectionalLight3D
-##   (shadow distance), GPUParticles2D/3D (amount), SubViewport (AA, upscaling, LOD, textures).
+##   (shadow distance), GPUParticles2D/3D (amount), SubViewport (AA, upscaling, LOD, textures), and lights:
+##   every OmniLight3D reaching past HAZE_MIN_RANGE gets heat haze over it (ui/theme/fx/light_haze.gdshader).
+##   On a light, meta "no_haze" = true opts out, "haze" = true opts in (spotlights, candles) and "haze_size"
+##   sets the haze's size in metres.
+## Distortion and god rays reach shaders as the global uniforms lantern_distortion and lantern_god_rays
+## (project.godot [shader_globals]); distortion is 0 while Reduce motion is on.
 ## Set metadata "gfx_ignore" = true on a node to opt out. A scene that rebuilds its Environment in code
 ## after entering the tree calls `Graphics.apply_to_environment(env, true)` to record the new identity.
 ##
@@ -28,11 +33,18 @@ const KEYS := ["display/window_mode", "display/resolution", "graphics/upscaler",
 const BASE_META := &"_lantern_gfx_base"
 const IGNORE_META := &"gfx_ignore"
 const TRACK_GROUP := &"lantern_gfx"
+const HAZE_SHADER := preload("res://ui/theme/fx/light_haze.gdshader")
+const HAZE_MIN_RANGE := 2.0  # metres: smaller lights (candles) stay still unless they ask for haze
+const NO_HAZE_META := &"no_haze"
+const HAZE_META := &"haze"
+const HAZE_SIZE_META := &"haze_size"
+const HAZED_META := &"_lantern_hazed"
 
 var apply_to_engine := true  # tests switch this off so they don't resize windows
 
 var _profile: Dictionary = {}
 var _headless := false
+var _haze_material: ShaderMaterial
 
 
 func _ready() -> void:
@@ -185,6 +197,8 @@ func _expected_view(overrides: Dictionary) -> Vector2i:
 
 
 func _on_setting_changed(key: String, _value: Variant) -> void:
+	if key == "access/reduce_motion" and apply_to_engine:
+		_set_globals()
 	if not KEYS.has(key):
 		return
 	_recompute()
@@ -241,12 +255,20 @@ func _apply_global() -> void:
 	RenderingServer.environment_set_ssil_quality(ssil, true, 0.5, 4, 50.0, 300.0)
 	var fog: Vector2i = p["fog_volume"]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fog.x, fog.y)
+	_set_globals()
+
+
+## The distortion and god-ray strengths every effect shader reads.
+func _set_globals() -> void:
+	var calm := bool(Settings.get_value("access/reduce_motion"))
+	RenderingServer.global_shader_parameter_set(&"lantern_distortion", 0.0 if calm else float(_profile["distortion_scale"]))
+	RenderingServer.global_shader_parameter_set(&"lantern_god_rays", float(_profile["god_rays_scale"]))
 
 
 func _on_node_added(node: Node) -> void:
 	if not apply_to_engine or node.has_meta(IGNORE_META):
 		return
-	if node is WorldEnvironment or node is Camera3D or node is DirectionalLight3D or node is GPUParticles3D \
+	if node is WorldEnvironment or node is Camera3D or node is Light3D or node is GPUParticles3D \
 			or node is GPUParticles2D or node is SubViewport:
 		node.add_to_group(TRACK_GROUP)
 		_visit.call_deferred(node)  # scenes often set their environment right after adding the node
@@ -272,6 +294,10 @@ func _visit(node: Node) -> void:
 			sun.set_meta(BASE_META, sun.directional_shadow_max_distance)
 		sun.directional_shadow_max_distance = float(sun.get_meta(BASE_META)) * float(_profile["shadow_distance"])
 		return
+	var lamp := node as Light3D
+	if lamp != null:
+		_haze_for(lamp)
+		return
 	var p3 := node as GPUParticles3D
 	if p3 != null:
 		if not p3.has_meta(BASE_META):
@@ -287,3 +313,34 @@ func _visit(node: Node) -> void:
 	var sub := node as SubViewport
 	if sub != null:
 		apply_to_viewport(sub)
+
+
+## Heat haze over a light: a small card that bends what's behind it (ui/theme/fx/light_haze.gdshader). All
+## the cards share one material; each light's warmth and seed are instance uniforms.
+func _haze_for(lamp: Light3D) -> void:
+	if lamp.has_meta(HAZED_META) or lamp.has_meta(NO_HAZE_META) or not lamp.is_inside_tree():
+		return
+	var omni := lamp as OmniLight3D
+	if not lamp.has_meta(HAZE_META) and (omni == null or omni.omni_range <= HAZE_MIN_RANGE):
+		return
+	var reach := omni.omni_range if omni != null else 6.0
+	var size := float(lamp.get_meta(HAZE_SIZE_META, clampf(reach * 0.09, 0.25, 2.0)))
+	if _haze_material == null:
+		_haze_material = ShaderMaterial.new()
+		_haze_material.shader = HAZE_SHADER
+		_haze_material.render_priority = -64  # before flames, sparks and glows, which stay crisp on top
+	var card := MeshInstance3D.new()
+	card.name = "HeatHaze"
+	card.set_meta(IGNORE_META, true)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size * 1.4)
+	card.mesh = quad
+	card.material_override = _haze_material
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	card.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	var c := lamp.light_color
+	card.set_instance_shader_parameter(&"warmth", clampf((c.r - c.b) * 1.6 + 0.15, 0.0, 1.0))
+	card.set_instance_shader_parameter(&"seed", float(lamp.get_instance_id() % 997) * 0.37)
+	card.position = lamp.global_basis.inverse() * Vector3(0.0, size * 0.45, 0.0)  # heat rises
+	lamp.add_child(card)
+	lamp.set_meta(HAZED_META, true)

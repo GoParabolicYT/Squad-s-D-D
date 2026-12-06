@@ -18,11 +18,11 @@ const AUDIO_MIX := "res://assets/audio/audio_mix.json"
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
 const ROLES: Array[String] = ["impact", "area", "ground", "linger", "ambient", "travel"]
 const LAYER_TYPES: Array[String] = ["particles", "ring", "decal", "shell", "distort", "bolt", "tendrils", "shafts",
-	"flash", "arc", "beam", "thrust", "weapon", "whiff", "dissolve", "materialize", "blink", "screen_flash"]
+	"flash", "arc", "beam", "thrust", "weapon", "whiff", "dissolve", "materialize", "blink", "screen_flash", "blast"]
 const SHAPES: Dictionary = {"glow": 0, "spark": 1, "flame": 2, "smoke": 3, "star": 4, "ring": 5, "droplet": 6,
 	"flake": 7, "hex": 8, "shard": 9, "wisp": 10, "chunk": 11, "crystal": 12, "bubble": 13}
 const BILLBOARDS: Dictionary = {"cam": 0, "vel": 1, "ground": 2, "mesh": 3}
-const GEOMETRIES: Array[String] = ["point", "sphere", "cone", "column", "line", "beam", "target", "teleport"]
+const GEOMETRIES: Array[String] = ["point", "sphere", "cube", "cone", "column", "line", "beam", "target", "teleport"]
 const PALETTE_KEYS: Array[String] = ["core", "main", "edge", "dark", "light"]
 const EMIT_SHAPES: Dictionary = {"point": 0, "sphere": 1, "shell": 2, "disc": 3, "ring": 4, "cone": 5, "line": 6, "column": 7, "dome": 8}
 const VEL_MODES: Dictionary = {"dir": 0, "out": 1, "in": 2, "axis": 3, "up": 4, "swirl": 5}
@@ -92,6 +92,22 @@ func has_kind(kind: String) -> bool:
 
 func kind_def(kind: String) -> Dictionary:
 	return (data.get("kinds", {}) as Dictionary).get(kind, {})
+
+
+## Explosive items and weapons (alchemist's fire, bombs, powder kegs...): id -> entry.
+func items() -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in (data.get("items", {}) as Dictionary):
+		if k != "about":
+			out.append(k)
+	return out
+
+
+func item(id: String) -> Dictionary:
+	if id == "about":
+		return {}
+	var v: Variant = (data.get("items", {}) as Dictionary).get(id, {})
+	return v if v is Dictionary else {}
 
 
 func motif(name: String) -> Dictionary:
@@ -225,6 +241,31 @@ func resolve(kind: String, damage_type: String, params: Dictionary = {}) -> Dict
 			var layer := _layer(md, "impact")
 			layer["motif"] = String(m)
 			impacts.append(layer)
+	# Explosions (spell bursts, bombs, kegs): shockwave, air burst, lingering heat, shake.
+	var boom := float(params.get("explosion", entry.get("explosion", kd.get("explosion", 0.0))))
+	var ex: Dictionary = data.get("explosion", {})
+	var shake_extra := 0.0
+	if boom > 0.0:
+		var replaced: Array = ex.get("replaces", [])
+		var kept: Array = []
+		for l: Variant in motifs:
+			if not replaced.has(String((l as Dictionary).get("motif", ""))):
+				kept.append(l)
+		motifs = kept
+		for m: Variant in ex.get("motifs", []):
+			var md := motif(String(m))
+			if not md.is_empty():
+				var layer := _layer(md, "area")
+				layer["motif"] = String(m)
+				layer["xscale"] = boom
+				motifs.append(layer)
+		shake_extra = float(ex.get("shake", 0.4)) * minf(boom, 1.5)
+	for m: Variant in params.get("extra_motifs", []):
+		var md := motif(String(m))
+		if not md.is_empty():
+			var layer := _layer(md, "area")
+			layer["motif"] = String(m)
+			motifs.append(layer)
 	# Light: the style's, scaled by the kind (and the entry).
 	var light: Dictionary = (sd.get("light", {}) as Dictionary).duplicate()
 	var kl: Dictionary = (kd.get("light", {}) as Dictionary).duplicate()
@@ -254,7 +295,7 @@ func resolve(kind: String, damage_type: String, params: Dictionary = {}) -> Dict
 			id = String(sd.get("sound", ""))
 		if not id.is_empty():
 			sounds.append({"id": id, "at": String(sdict.get("at", "impact"))})
-	var shake := float(entry.get("shake", float(kd.get("shake", 0.0)) * (0.6 + float(sd.get("shake", 0.3)))))
+	var shake := float(params.get("shake", entry.get("shake", float(kd.get("shake", 0.0)) * (0.6 + float(sd.get("shake", 0.3)))))) + shake_extra
 	var dissolve: Dictionary = sd.get("dissolve", {})
 	var out := {
 		"kind": k, "requested_kind": kind, "damage_type": damage_type, "style": style, "warning": warning,
@@ -266,6 +307,7 @@ func resolve(kind: String, damage_type: String, params: Dictionary = {}) -> Dict
 		"peak_s": float(kd.get("peak_s", 0.2)), "count": int(params.get("count", entry.get("count", 1))),
 		"critical": bool(kd.get("critical", false)) or String(params.get("priority", "")) == "critical",
 		"dissolve": {"edge": colour_ref(String(dissolve.get("edge", "main")), pal), "char": colour_ref(String(dissolve.get("char", "dark")), pal)},
+		"explosion": boom,
 	}
 	if override.a > 0.0:
 		out["dissolve"] = {"edge": pal["light"], "char": pal["dark"]}
@@ -404,9 +446,47 @@ func validate() -> PackedStringArray:
 			for l: Variant in e.get("extra", []) + e.get("layers", []):
 				_check_layer(l, "entries.%s.%s[%d]" % [kname, sname, i], out)
 				i += 1
+	var ex: Dictionary = data.get("explosion", {})
+	for m: Variant in ex.get("motifs", []):
+		if not motifs.has(String(m)):
+			out.append("explosion: unknown motif '%s'" % m)
+	for id: String in items():
+		var it := item(id)
+		if not kinds_d.has(String(it.get("kind", ""))):
+			out.append("items.%s: unknown kind '%s'" % [id, it.get("kind", "")])
+		if not all_styles.has(String(it.get("damage_type", ""))):
+			out.append("items.%s: unknown damage type '%s'" % [id, it.get("damage_type", "")])
+		for m: Variant in it.get("extra", []):
+			if not motifs.has(String(m)):
+				out.append("items.%s: unknown motif '%s'" % [id, m])
+		if float(it.get("explosion", 0.0)) <= 0.0:
+			out.append("items.%s: an explosive item needs an explosion scale above 0" % id)
 	for c: String in data.get("conditions", {}):
 		if not all_styles.has(String((data["conditions"] as Dictionary)[c])):
 			out.append("conditions.%s: unknown style" % c)
+	var acts: Dictionary = data.get("actions", {}) if data.get("actions") is Dictionary else {}
+	for id: String in acts:
+		if id == "about":
+			continue
+		var a: Variant = acts[id]
+		if not (a is Dictionary):
+			out.append("actions.%s: must be an object" % id)
+			continue
+		var ad: Dictionary = a
+		if not kinds_d.has(String(ad.get("kind", ""))):
+			out.append("actions.%s: unknown kind '%s'" % [id, ad.get("kind", "")])
+		var dt := String(ad.get("damage_type", ""))
+		if not dt.is_empty() and not all_styles.has(dt):
+			out.append("actions.%s: unknown damage type '%s'" % [id, dt])
+		if not ["target", "caster", "front"].has(String(ad.get("at", "target"))):
+			out.append("actions.%s: 'at' must be target, caster or front" % id)
+		if ad.has("condition") and not (data.get("conditions", {}) as Dictionary).has(String(ad["condition"])):
+			out.append("actions.%s: unknown condition '%s'" % [id, ad["condition"]])
+		if ad.has("colour_override") and parse_colour_value(ad["colour_override"]).a <= 0.0:
+			out.append("actions.%s: bad colour" % id)
+		for m: Variant in ad.get("extra_motifs", []):
+			if not motifs.has(String(m)):
+				out.append("actions.%s: unknown motif '%s'" % [id, m])
 	return out
 
 

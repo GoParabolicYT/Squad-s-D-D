@@ -98,3 +98,73 @@ func test_rolls_use_the_characters_own_numbers() -> void:
 func test_lobby_sheet_ops_point_to_the_character_sheet() -> void:
 	var r := lobby.handle(TableLobby.DM_CLIENT, "set_hero", {"id": "avander", "sheet": {}})
 	assert_err(r, &"use_sheet")
+
+
+func test_six_seats_with_a_placeholder_for_the_sixth_hero() -> void:
+	var seats := TableSetup.party_seats()
+	assert_true(seats.size() >= 6, "room for six players")
+	var by_id := {}
+	for s: Variant in seats:
+		by_id[String((s as Dictionary)["id"])] = s
+	assert_eq(String((by_id.get("vax", {}) as Dictionary).get("color", "")), "#ff8fd0", "Vax's seat matches his pink ring")
+	lobby.setup["seats"] = TableSetup.validate_seats([{"id": "hero6", "character": "Hero 6"}]).value
+	host.link_heroes()
+	var chr := String(LobbyHeroes.linked(host.store.state).get("hero6", ""))
+	assert_false(chr.is_empty(), "the generic seat gets a placeholder character")
+	assert_eq(CharacterOps.name_of(CharacterModule.record(host.store.state, chr)), "Hero 6")
+
+
+func test_removing_a_seat_unlinks_its_character_and_keeps_the_sheet() -> void:
+	host.link_heroes()
+	var chr := String(LobbyHeroes.linked(host.store.state)["brisky"])
+	var gone := [""]
+	host.hero_removed.connect(func(hero: String, _c: String) -> void: gone[0] = hero)
+	dm.lobby_request("remove_seat", {"seat": "brisky"})
+	_pump()
+	assert_eq(gone[0], "brisky", "the table hears it (to drop the token)")
+	assert_false(LobbyHeroes.linked(host.store.state).has("brisky"), "unlinked from the seat")
+	assert_false(CharacterModule.record(host.store.state, chr).is_empty(), "but the character and its sheet are kept")
+
+
+func test_the_interiors_camera_follows_whose_turn_it_is() -> void:
+	var sam := _player("Sam")
+	sam.lobby_request("claim_seat", {"seat": "avander"})
+	_pump()
+	var cmd := LobbyHeroes.turn_command(lobby, sam.actor)
+	assert_eq(String(cmd.payload["hero"]), "avander", "Sam's turn: the cameras go to Avander's place")
+	var r := host.store.dispatch(cmd, CommandContext.new(HostSession.DM_ACTOR, CommandContext.DM, 0))
+	assert_true(r.ok or r.code == &"no_change", r.message)
+	assert_eq(String(InteriorModule.camera(host.store.state).get("turn", "")), "avander")
+	assert_eq(String(LobbyHeroes.turn_command(lobby, "").payload["hero"]), "", "a monster's turn: nobody's hero")
+
+
+func test_a_players_sheet_roll_is_rolled_on_the_dms_pc() -> void:
+	var sam := _player("Sam")
+	var heard: Array = []
+	sam.turns_changed.connect(func(view: Dictionary) -> void: heard.append(view))
+	var req := SheetRolls.to_request(RollHook.d20("check", "Stealth", 7))
+	assert_ok(sam.turn_request("free_roll", {"request": req.to_dict(), "seed": "abc"}))
+	_pump()
+	assert_false(heard.is_empty(), "the turn view came back")
+	var rolls: Array = (heard.back() as Dictionary).get("rolls", [])
+	assert_eq(rolls.size(), 1)
+	assert_eq(String((rolls[0] as Dictionary)["actor"]), sam.actor)
+	var total := int(((rolls[0] as Dictionary)["result"] as Dictionary)["total"])
+	assert_true(total >= 8 and total <= 27, "1d20+7")
+
+
+func test_the_setup_sets_milestone_levelling_and_new_heroes_start_at_its_level() -> void:
+	lobby.setup["rules/levelling"] = "milestone"
+	lobby.setup["rules/starting_level"] = 3
+	host.link_heroes()
+	assert_eq(String(CharacterModule.policy(host.store.state)["levelling"]), "milestone", "the campaign follows the setup")
+	var brisky := CharacterModule.record(host.store.state, String(LobbyHeroes.linked(host.store.state)["brisky"]))
+	assert_eq(CharacterData.total_level(brisky["sheet"]), 3, "Brisky's starter is caught up to level 3")
+	var hp := int(CharacterData.read(brisky, "sheet/hp/current", 0))
+	assert_true(hp > 10, "with level-3 hit points (%d)" % hp)
+	var stub := LobbyHeroes.at_level({"sheet": {"name": "Hero 6"}}, 3)
+	assert_eq(int((stub["meta"] as Dictionary)["target_level"]), 3, "a hero with no class yet is marked to finish at level 3")
+	lobby.setup["rules/starting_level"] = 5
+	host.link_heroes()
+	brisky = CharacterModule.record(host.store.state, String(LobbyHeroes.linked(host.store.state)["brisky"]))
+	assert_eq(CharacterData.total_level(brisky["sheet"]), 3, "an existing hero isn't changed: only new ones start at the setup's level")

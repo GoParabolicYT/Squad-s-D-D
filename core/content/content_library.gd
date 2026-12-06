@@ -32,7 +32,17 @@ const TYPE_PLURALS := {
 	"subrace": "Subraces", "background": "Backgrounds", "feat": "Feats",
 }
 const SRD_DIR := "res://content/srd51"
+## Lantern's own small homebrew pack (the avian race, generic loot and keepsake items): every table has it.
+const EXTRAS_DIR := "res://content/lantern_extras"
 const MANIFEST := "manifest.json"
+
+
+## The packs that ship with Lantern, in load order (the SRD, then Lantern's extras). Homebrew comes after.
+static func builtin_dirs() -> PackedStringArray:
+	var out := PackedStringArray([SRD_DIR])
+	if FileAccess.file_exists(EXTRAS_DIR.path_join(MANIFEST)):
+		out.append(EXTRAS_DIR)
+	return out
 const MAX_FILE_BYTES := 8 * 1024 * 1024  # a content file bigger than this is refused (homebrew packs come from friends)
 
 var schemas: ContentSchema

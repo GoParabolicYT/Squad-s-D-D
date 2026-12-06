@@ -9,7 +9,7 @@ You host the game: your PC is the server, and friends connect straight to it wit
 3. Tick **Allow Lantern through Windows Firewall**. Windows asks for administrator permission once and adds a firewall rule named **Lantern**. You need this: your players connect to your PC.
 4. Skipped it, or said no? The first time you host, Windows shows its own **Allow access** prompt: tick both **Private** and **Public** networks, then click **Allow**. (Or later: open the Lantern folder, right-click **lantern_firewall.cmd** and choose **Run as administrator**.)
 
-Send your players the same installer; they don't need the firewall option.
+Send your players the same installer (and any **Lantern_Setup_0.1.0-1.bin**, **-2.bin**… files that came with it: they belong in the same folder); they don't need the firewall option.
 
 Uninstalling (Windows **Settings > Apps > Lantern > Uninstall**, or **Uninstall Lantern** in the Start menu) removes the program but keeps saves, campaigns, characters and settings in `%APPDATA%\Lantern`. Reinstalling picks them up again.
 

@@ -3910,6 +3910,261 @@
         }
       ],
       "summary": "A newly hatched red dragon, already greedy and quick to breathe fire."
+    },
+    {
+      "id": "giant_boar",
+      "name": "Giant Boar",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": "natural armor"
+        }
+      ],
+      "hp": {
+        "average": 42,
+        "formula": "5d10 + 15"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 17,
+        "dex": 10,
+        "con": 16,
+        "int": 2,
+        "wis": 7,
+        "cha": 5
+      },
+      "senses": {
+        "passive_perception": 8
+      },
+      "languages": "—",
+      "cr": "2",
+      "xp": 450,
+      "traits": [
+        {
+          "name": "Charge",
+          "text": "If the boar moves at least 20 feet straight toward a target and then hits it with a tusk attack on the same turn, the target takes an extra 7 (2d6) slashing damage. If the target is a creature, it must succeed on a DC 13 Strength saving throw or be knocked prone."
+        },
+        {
+          "name": "Relentless (Recharges after a Short or Long Rest)",
+          "text": "If the boar takes 10 damage or less that would reduce it to 0 hit points, it is reduced to 1 hit point instead."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Tusk",
+          "text": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 10 (2d6 + 3) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 5,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d6 + 3",
+              "type": "slashing",
+              "average": 10
+            }
+          ]
+        }
+      ],
+      "summary": "A huge, bad-tempered wild boar whose charge can knock a rider from the saddle."
+    },
+    {
+      "id": "saber_toothed_tiger",
+      "name": "Saber-Toothed Tiger",
+      "size": "large",
+      "creature_type": "beast",
+      "subtype": "",
+      "alignment": "unaligned",
+      "ac": [
+        {
+          "value": 12,
+          "source": ""
+        }
+      ],
+      "hp": {
+        "average": 52,
+        "formula": "7d10 + 14"
+      },
+      "speed": {
+        "walk": 40
+      },
+      "abilities": {
+        "str": 18,
+        "dex": 14,
+        "con": 15,
+        "int": 3,
+        "wis": 12,
+        "cha": 8
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 6
+      },
+      "senses": {
+        "passive_perception": 13
+      },
+      "languages": "—",
+      "cr": "2",
+      "xp": 450,
+      "traits": [
+        {
+          "name": "Keen Smell",
+          "text": "The tiger has advantage on Wisdom (Perception) checks that rely on smell."
+        },
+        {
+          "name": "Pounce",
+          "text": "If the tiger moves at least 20 feet straight toward a creature and then hits it with a claw attack on the same turn, that target must succeed on a DC 14 Strength saving throw or be knocked prone. If the target is prone, the tiger can make one bite attack against it as a bonus action."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Bite",
+          "text": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 10 (1d10 + 5) piercing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 6,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "1d10 + 5",
+              "type": "piercing",
+              "average": 10
+            }
+          ]
+        },
+        {
+          "name": "Claw",
+          "text": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.",
+          "attack": {
+            "kind": "melee_weapon",
+            "bonus": 6,
+            "reach": 5,
+            "targets": "one target"
+          },
+          "damage": [
+            {
+              "formula": "2d6 + 5",
+              "type": "slashing",
+              "average": 12
+            }
+          ]
+        }
+      ],
+      "summary": "A prehistoric great cat with dagger-long fangs that stalks its prey through tall grass."
+    },
+    {
+      "id": "cult_fanatic",
+      "name": "Cult Fanatic",
+      "size": "medium",
+      "creature_type": "humanoid",
+      "subtype": "any race",
+      "alignment": "any non-good alignment",
+      "ac": [
+        {
+          "value": 13,
+          "source": "leather armor"
+        }
+      ],
+      "hp": {
+        "average": 33,
+        "formula": "6d8 + 6"
+      },
+      "speed": {
+        "walk": 30
+      },
+      "abilities": {
+        "str": 11,
+        "dex": 14,
+        "con": 12,
+        "int": 10,
+        "wis": 13,
+        "cha": 14
+      },
+      "skills": {
+        "deception": 4,
+        "persuasion": 4,
+        "religion": 2
+      },
+      "senses": {
+        "passive_perception": 11
+      },
+      "languages": "any one language (usually Common)",
+      "cr": "2",
+      "xp": 450,
+      "traits": [
+        {
+          "name": "Dark Devotion",
+          "text": "The fanatic has advantage on saving throws against being charmed or frightened."
+        },
+        {
+          "name": "Spellcasting",
+          "text": "The fanatic is a 4th-level spellcaster. Its spellcasting ability is Wisdom (spell save DC 11, +3 to hit with spell attacks). The fanatic has the following cleric spells prepared:\nCantrips (at will): light, sacred flame, thaumaturgy\n1st level (4 slots): command, inflict wounds, shield of faith\n2nd level (3 slots): hold person, spiritual weapon"
+        }
+      ],
+      "spellcasting": {
+        "ability": "wis",
+        "dc": 11,
+        "attack": 3,
+        "caster_level": 4,
+        "slots": {
+          "1": 4,
+          "2": 3
+        },
+        "spells": {
+          "0": [
+            "light",
+            "sacred_flame",
+            "thaumaturgy"
+          ],
+          "1": [
+            "command",
+            "inflict_wounds",
+            "shield_of_faith"
+          ],
+          "2": [
+            "hold_person",
+            "spiritual_weapon"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "name": "Multiattack",
+          "text": "The fanatic makes two melee attacks."
+        },
+        {
+          "name": "Dagger",
+          "text": "Melee or Ranged Weapon Attack: +4 to hit, reach 5 ft. or range 20/60 ft., one creature. Hit: 4 (1d4 + 2) piercing damage.",
+          "attack": {
+            "kind": "melee_or_ranged_weapon",
+            "bonus": 4,
+            "reach": 5,
+            "range": {
+              "normal": 20,
+              "long": 60
+            },
+            "targets": "one creature"
+          },
+          "damage": [
+            {
+              "formula": "1d4 + 2",
+              "type": "piercing",
+              "average": 4
+            }
+          ]
+        }
+      ],
+      "summary": "A zealous cult leader who leads lesser cultists in prayer and battle with dark divine magic."
     }
   ]
 }

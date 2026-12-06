@@ -8,7 +8,10 @@ extends RefCounted
 ## Every part casts a shadow; glowing parts and flames don't.
 
 const CATALOGUE := "res://game/table/data/props.json"
+const SURFACE_SETS := "res://game/table/data/prop_surfaces.json"
 const FLAME := preload("res://game/table/shaders/flame.gdshader")
+## How far a prop's lowest point is set into the floor (m): none floats, and no seam shows under it.
+const GROUND_SINK := 0.004
 const SURFACES := {
 	"wood": {"rough": 0.78, "metal": 0.0}, "bark": {"rough": 0.95, "metal": 0.0}, "stone": {"rough": 0.9, "metal": 0.0},
 	"rock": {"rough": 0.95, "metal": 0.0}, "metal": {"rough": 0.45, "metal": 0.75}, "gold": {"rough": 0.32, "metal": 0.95},
@@ -19,6 +22,8 @@ const SURFACES := {
 
 static var _catalogue: Dictionary = {}
 static var _materials: Dictionary = {}
+static var _surfaces: Dictionary = {}
+static var _textures: Dictionary = {}
 
 
 static func catalogue() -> Dictionary:
@@ -71,10 +76,12 @@ static func _material(color: Color, surface: String) -> Material:
 	var key := "%s|%s" % [color.to_html(false), surface]
 	if _materials.has(key):
 		return _materials[key]
-	var m := StandardMaterial3D.new()
 	var s: Dictionary = SURFACES.get(surface, SURFACES["wood"])
-	m.albedo_color = color
-	m.roughness = float(s["rough"])
+	var m: BaseMaterial3D = _pbr(color, surface)
+	if m == null:
+		m = StandardMaterial3D.new()
+		m.albedo_color = color
+		m.roughness = float(s["rough"])
 	m.metallic = float(s["metal"])
 	if surface == "glow":
 		m.emission_enabled = true
@@ -92,6 +99,45 @@ static func _material(color: Color, surface: String) -> Material:
 		m.rim = 0.15
 	_materials[key] = m
 	return m
+
+
+## The surface's Poly Haven PBR set (game/table/data/prop_surfaces.json) at this part's colour, mapped
+## triplanar in the part's own space; null when the surface has no set or its textures aren't on this PC.
+static func _pbr(color: Color, surface: String) -> BaseMaterial3D:
+	if _surfaces.is_empty():
+		var r := JsonUtil.read_file(SURFACE_SETS)
+		_surfaces = (r.value as Dictionary).get("surfaces", {"-": {}}) if r.ok and r.value is Dictionary else {"-": {}}
+	var e: Dictionary = _surfaces.get(surface, {})
+	if e.is_empty():
+		return null
+	var normal := _tex(String(e.get("normal", "")))
+	var orm := _tex(String(e.get("orm", "")))
+	if normal == null or orm == null:
+		return null
+	var m := ORMMaterial3D.new()
+	var albedo := _tex(String(e.get("albedo", "")))
+	var mean := _v3(e.get("mean", [0.5, 0.5, 0.5]))
+	if albedo != null:
+		m.albedo_texture = albedo
+		m.albedo_color = Color(clampf(color.r / maxf(mean.x, 0.05), 0.0, 3.0), clampf(color.g / maxf(mean.y, 0.05), 0.0, 3.0), clampf(color.b / maxf(mean.z, 0.05), 0.0, 3.0))
+	else:
+		m.albedo_color = color
+	m.normal_enabled = true
+	m.normal_texture = normal
+	m.orm_texture = orm
+	m.uv1_triplanar = true
+	m.uv1_triplanar_sharpness = 3.0
+	m.uv1_scale = Vector3.ONE / maxf(float(e.get("tile_m", 1.0)), 0.05)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+static func _tex(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if not _textures.has(path):
+		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _textures[path]
 
 
 ## The prop as a node (metres, standing on y = 0, facing its record's rotation is up to the caller).
@@ -138,8 +184,42 @@ static func build(def_id: String, rec: Dictionary) -> Dictionary:
 			mi.scale = _v3(p["scale"])
 		if surface == "glow" or surface == "water":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if surface == "glow":
+			mi.set_meta(&"not_solid", true)
 		root.add_child(mi)
+	# the grounding rule: stand the prop on its measured lowest point (a hair into the floor, so no seam)
+	var drop := lowest_point(root) + GROUND_SINK
+	if absf(drop) > 0.001:
+		for c in root.get_children():
+			(c as Node3D).position.y -= drop
+		for i in flames.size():
+			flames[i].y -= drop
 	return {"node": root, "flames": flames}
+
+
+## The lowest point of a built prop's solid parts (metres, in the prop's own frame), for the grounding rule.
+## Glowing parts (light cards, wisps) and flames don't count: they aren't solid.
+static func lowest_point(root: Node3D) -> float:
+	var low := INF
+	var stack: Array[Array] = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var n: Node = item[0]
+		var xf: Transform3D = item[1]
+		for c in n.get_children():
+			var c3 := c as Node3D
+			if c3 == null:
+				continue
+			var cx := xf * c3.transform
+			var mi := c3 as MeshInstance3D
+			if mi != null and mi.mesh != null and not mi.has_meta(&"not_solid"):
+				var mesh_low := INF
+				var arrays := mi.mesh.surface_get_arrays(0)
+				for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					mesh_low = minf(mesh_low, (cx * v).y)
+				low = minf(low, mesh_low)
+			stack.append([c3, cx])
+	return low if is_finite(low) else 0.0
 
 
 static func _v3(v: Variant) -> Vector3:
@@ -160,15 +240,15 @@ static func _mesh(shape: String, p: Dictionary) -> Mesh:
 			c.top_radius = float(p.get("r", 0.5))
 			c.bottom_radius = float(p.get("r2", p.get("r", 0.5)))
 			c.height = float(p.get("h", 1.0))
-			c.radial_segments = int(p.get("sides", 16))
+			c.radial_segments = int(p.get("sides", 32))
 			c.rings = 1
 			return c
 		"sphere":
 			var s := SphereMesh.new()
 			s.radius = float(p.get("r", 0.5))
 			s.height = s.radius * 2.0
-			s.radial_segments = 16
-			s.rings = 8
+			s.radial_segments = 32
+			s.rings = 16
 			return s
 		"capsule":
 			var k := CapsuleMesh.new()
@@ -181,8 +261,8 @@ static func _mesh(shape: String, p: Dictionary) -> Mesh:
 			var th := float(p.get("t", 0.05))
 			t.inner_radius = r - th
 			t.outer_radius = r + th
-			t.rings = 24
-			t.ring_segments = 8
+			t.rings = 48
+			t.ring_segments = 16
 			return t
 	return null
 
@@ -221,4 +301,5 @@ static func _flame(root: Node3D, at: Vector3, size: float, seed: float) -> void:
 	mi.material_override = fm
 	mi.position = at + Vector3(0, 0.36 * size, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta(&"not_solid", true)
 	root.add_child(mi)

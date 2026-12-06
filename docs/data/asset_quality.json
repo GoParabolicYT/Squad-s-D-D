@@ -1,9 +1,18 @@
 {
  "about": "Asset quality rule for every stream and chat: what quality every texture, material, HDRI and model must have, where to get it, how to bring it in, and how QA audits it. Read before adding or changing any surface, object or material.",
- "version": 1,
+ "version": 2,
  "owner_request": "2026-12-06 01:15, the owner: use only the highest quality textures and assets we can get, for EVERY surface, object and material in the main menu cabin, the game world and the interiors. No limits or restrictions. If something was subpar and a better one was available, it fails the audit.",
- "rule": "Every visible surface, object and material uses the highest quality version obtainable from our sources. Lower quality is allowed only where it is invisible to the player (the quality tiers below say how to scale for slower PCs at run time; they never justify a low-quality source asset).",
- "applies_to": ["ui/theme/cabin/** (main menu cabin)", "ui/theme/menu_scene/** and the menu backdrop", "game/dice/** (dice box, table, candles, props)", "world/** (the 3D world)", "interiors (game/interiors/**, campaign/interiors/**)", "game/table/** (boards, props, minis)", "monsters and heroes (models and their materials)", "game/vfx/** textures (flipbooks, noise)"],
+ "rule": "Every visible surface, object and material uses the highest quality version obtainable from our sources, up to the owner's caps: 8K for player characters, 4K for the game world, 2K for NPCs and monsters. It must run well on an 8 GB GPU at the High tier.",
+ "applies_to": [
+  "ui/theme/cabin/** (main menu cabin)",
+  "ui/theme/menu_scene/** and the menu backdrop",
+  "game/dice/** (dice box, table, candles, props)",
+  "world/** (the 3D world)",
+  "interiors (game/interiors/**, campaign/interiors/**)",
+  "game/table/** (boards, props, minis)",
+  "monsters and heroes (models and their materials)",
+  "game/vfx/** textures (flipbooks, noise)"
+ ],
  "sources": [
   {
    "id": "polyhaven",
@@ -36,10 +45,10 @@
  ],
  "minimum_quality": {
   "texture_resolution": {
-   "hero_close_up": "8K when the source offers it, never under 4K: anything the camera gets close to (the cabin table and everything on it, coffee cups, dice box, candles, the fireplace, interior floors and walls at eye level, minis, monsters and heroes)",
-   "mid_ground": "4K minimum (furniture across a room, building walls in a town street, terrain near the camera)",
+   "hero_close_up": "game-world close-ups (the cabin table and everything on it, cups, dice box, candles, fireplace, interior floors and walls at eye level): 4K (the cap); player characters: 8K; NPCs and monsters: 2K (the cap)",
+   "mid_ground": "2K-4K, never above the 4K world cap",
    "background": "2K minimum, 4K when it fills a large part of the screen",
-   "hdri": "the largest the source offers (16K+ on Poly Haven) for skies and reflections"
+   "hdri": "the largest the source offers for skies and reflections (HDRIs are not mipmapped surface textures; 8K+ fine if VRAM allows on an 8 GB GPU)"
   },
   "pbr_maps": "Always the full set the source offers: albedo/diffuse, normal (OpenGL convention, Poly Haven 'nor_gl'; Godot expects OpenGL), roughness, ambient occlusion, and height/displacement where the material uses it (or a packed ARM map). Never albedo-only on a PBR surface.",
   "texel_density": "No visible pixels, blur or obvious tiling at the closest camera distance on 2560x1440. Use min_size_m and triplanar or detail/macro variation to hide repetition on big surfaces.",
@@ -47,7 +56,7 @@
   "procedural": "Shader-made materials (noise-based felt, water, fire, the coffee liquid) are resolution-independent and pass, as long as they look at least as good as the best library material would. Hand-painted or code-generated bitmaps below the minimums above fail if a library equivalent exists."
  },
  "godot_import": {
-  "compression": "VRAM compressed, high quality (BPTC on desktop); normal maps imported as normal maps; albedo sRGB, data maps linear",
+  "compression": "VRAM compressed. Game-world textures: compress/high_quality=false (BC1/BC3 albedo, BC5 normals): half the VRAM of BPTC, minutes instead of 45+ min per import at 4K, and no visible loss at play distance; this is what lets 4K worlds fit 8 GB GPUs. Player-character close-ups: BPTC (high_quality=true) allowed. Normal maps always imported as normal maps; albedo sRGB, data maps linear.",
   "mipmaps": true,
   "filtering": "anisotropic 16x via the material's texture_filter",
   "quality_tiers": "Ship the full-resolution assets. Slower PCs scale at run time through GraphicsService tiers (render scale, LOD, shadow and effect settings), not by downloading or importing worse assets. If a scene goes over the High-tier VRAM budget at 2560x1440, report it to the orchestrator with the measured numbers before reducing anything; reduce the least-visible surfaces first and log the decision in the asset manifest."
@@ -55,9 +64,10 @@
  "storage": {
   "folder": "assets/hq/<source>/<asset id>/ for shared assets; campaign/<...>/ for private story assets (never in the public repo)",
   "git": "assets/hq/ is git-ignored (big files stay out of git and out of the 1 GB LFS quota). Commit only assets/hq/manifest.json.",
-  "manifest": "assets/hq/manifest.json: one entry per asset: source, id or uid, name, licence, author (for CC-BY), resolution, files, sha256, where it is used. A machine without the files can fetch them again from this list.",
+  "manifest": "Each downloaded asset folder carries its own sidecar assets/hq/<source>/<id>/asset.json (source, id, name, licence, author for CC-BY, resolution, files, sha256, used_in), written by the stream that downloads it. tools/qa merges the sidecars into the committed assets/hq/manifest.json at each gate. No two helpers ever edit the same manifest file.",
   "backup": "assets/hq/ goes into the local backup zip with campaign/ after each phase gate.",
-  "installer": "The release build includes assets/hq/ (export include filter); raw .blend/.fbx sources never go in the build."
+  "installer": "The release build includes assets/hq/ (export include filter); raw .blend/.fbx sources never go in the build.",
+  "owner": "Whoever downloads an asset folder owns it and its sidecar; the merged manifest.json is generated by QA's tool."
  },
  "blender_sharing": {
   "why": "There is one Blender with the MCP add-on (portable Blender 4.5.15 under Documents/Codex/Tools/BlenderMCP), and every helper and chat drives the same instance.",
@@ -76,5 +86,15 @@
    "an asset is missing from assets/hq/manifest.json, or its licence or credit is missing"
   ],
   "passes_when": "every surface is at the best quality obtainable, or a reduction is recorded in the manifest with the measured reason and the orchestrator's OK"
- }
+ },
+ "owner_caps": {
+  "when": "2026-12-06 ~01:50, owner, via the operator chat",
+  "owner_words": "8K only for the heroes and players (the character models). Game-world textures stay at the highest quality that still performs well. Most GPUs in the friend group have 8 GB of memory and some have 12 GB or more, so: 4K maximum for the game world and 2K maximum for NPCs.",
+  "player_characters": "8K (the heroes: Avander, Brisky, Itachi, Greythorn, Vax, and the sixth seat's hero)",
+  "game_world": "4K maximum: environments, props, interiors, the cabin main menu, the dice box and table, terrain, buildings",
+  "npcs": "2K maximum: NPCs and monsters/enemies (every non-player creature)",
+  "vram_target": "must run well on an 8 GB GPU at the High tier",
+  "how_the_audit_reads_it": "use the best quality available UP TO the cap for that category; below the cap when a better version was obtainable still fails; above the cap fails too"
+ },
+ "upscales": "Upscaled textures (ESRGAN or similar) are NOT 'a better version obtainable': they add no source detail and cost 4x memory. Only native higher-resolution sources count. Player characters: the tabletop minis use the native 4K model; close-up views (character select, sheet) may use an 8K file where it exists on that machine, falling back to 4K. Native 8K hero exports, if the owner has them, replace both."
 }

@@ -249,3 +249,16 @@ func test_newcomers_can_join_a_running_session() -> void:
 	assert_eq(admit("c_new00000001", "Nia").value["status"], TableLobby.HERE, "late join on: straight in")
 	lobby.setup["table/late_join"] = false
 	assert_eq(admit("c_new00000002", "Ola").value["status"], TableLobby.WAITING, "late join off: the DM lets them in")
+
+
+func test_the_dm_removes_a_character_from_the_table_cleanly() -> void:
+	admit("c_sam00000001", "Sam")  # seated as Avander (s1)
+	var removed_seats: Array[String] = []
+	lobby.seat_removed.connect(func(id: String) -> void: removed_seats.append(id))
+	assert_err(lobby.handle("c_sam00000001", "remove_seat", {"seat": "s1"}), &"dm_only")
+	notices.clear()
+	assert_ok(lobby.handle(TableLobby.DM_CLIENT, "remove_seat", {"seat": "s1"}))
+	assert_eq(removed_seats, ["s1"] as Array[String])
+	assert_eq(lobby.person("c_sam00000001")["seat"], "", "Sam stands up")
+	assert_false(JSON.stringify(lobby.setup["seats"]).contains("\"s1\""), "the seat is gone")
+	assert_eq(notices.filter(func(n: Dictionary) -> bool: return n["to"] == "c_sam00000001").size(), 1, "and Sam is told")

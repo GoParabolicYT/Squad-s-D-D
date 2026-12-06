@@ -54,7 +54,7 @@ static func find(map: Dictionary, tok: Dictionary, goal: Vector2, opts: Dictiona
 	if search.has("error"):
 		return Result.fail(&"too_complex", String(search["error"]))
 	var end_key := int(search["end"])
-	if end_key < 0:
+	if end_key < 0 or (not closest and not bool(search["reached"])):
 		return Result.fail(&"no_path", "There's no way to walk there: walls, closed doors or furniture block every route. Open a door, or ask the DM.")
 	var out := p.unwind(end_key, search)
 	return Result.success(out)
@@ -300,10 +300,10 @@ class Planner:
 				return {"error": "That trip is too long to plan in one go. Pick a nearer spot first."}
 			var a := anchor_of_key(k)
 			var gk := float(g[k])
-			if a == target:
+			var standable := k == s0 or (can_stand(a) and creature_at(a).is_empty())
+			if a == target and standable:
 				found = k
 				break
-			var standable := k == s0 or (can_stand(a) and creature_at(a).is_empty())
 			if standable:
 				var dist := centre(a).distance_to(centre(target))
 				if dist < best_d - 1e-6 or (absf(dist - best_d) <= 1e-6 and gk < best_g):

@@ -12,7 +12,10 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 
 instance uniform vec4 fx_color : source_color = vec4(1.0);
 instance uniform vec4 fx_a = vec4(0.5, 0.03, 0.12, 0.0);  // radius 0..1, strength, ring width, seed
-instance uniform vec4 fx_b = vec4(1.0, 0.0, 0.0, 0.0);    // alpha
+instance uniform vec4 fx_b = vec4(1.0, 0.0, 0.0, 0.0);    // alpha, blast floor for the distortion scale
+// Graphics keeps this current (0 with reduced motion or post-processing off). Blasts keep a floor (fx_b.y)
+// so a shockwave still reads gently.
+global uniform float lantern_distortion;
 
 varying vec3 v_local;
 varying vec2 v_right;
@@ -53,26 +56,34 @@ void fragment() {
 	vec2 uv = UV * 2.0 - 1.0;
 	vec3 outc = vec3(0.0);
 	float mask = 0.0;
+	float dscale = max(lantern_distortion, fx_b.y);
 	if (mode == 0 || mode == 1) {
 		vec2 p = mode == 0 ? v_local.xz * 2.0 : uv;
 		float r = length(p);
 		float ring = exp(-pow((r - rr) / w, 2.0));
+		// The leading edge: a sharper band just outside the ring's centre line.
+		float lead = exp(-pow((r - rr - w * 0.55) / (w * 0.45), 2.0));
 		float n = texture(noise_tex, vec2(atan(p.y, p.x) * 0.5 + seed, r)).r;
 		vec2 dir = r > 0.0001 ? p / r : vec2(0.0);
 		vec2 sdir = mode == 0 ? (v_right * dir.x + v_fwd * dir.y) : dir;
 		sdir = vec2(sdir.x, -sdir.y);
 		float l = length(sdir);
 		sdir = l > 0.0001 ? sdir / l : vec2(0.0);
-		vec2 off = sdir * ring * strength * (0.7 + 0.6 * n) * alpha;
-		outc = textureLod(screen_tex, SCREEN_UV - off, 0.0).rgb;
-		outc += fx_color.rgb * ring * ring * 0.08 * alpha;
-		mask = clamp(ring * 1.6, 0.0, 1.0) * (1.0 - smoothstep(0.92, 1.0, r));
+		float falloff = pow(clamp(1.0 - rr, 0.0, 1.0), 1.5) * 0.8 + 0.2;
+		vec2 off = sdir * ring * strength * (0.7 + 0.6 * n) * alpha * falloff * dscale;
+		vec2 split = sdir * lead * strength * 0.22 * alpha * falloff * dscale;
+		float cr = textureLod(screen_tex, SCREEN_UV - off - split, 0.0).r;
+		float cg = textureLod(screen_tex, SCREEN_UV - off, 0.0).g;
+		float cb = textureLod(screen_tex, SCREEN_UV - off + split, 0.0).b;
+		outc = vec3(cr, cg, cb);
+		outc += fx_color.rgb * (lead * 0.35 + ring * ring * 0.08) * alpha * falloff;
+		mask = clamp(max(ring, lead) * 1.6, 0.0, 1.0) * (1.0 - smoothstep(0.92, 1.0, r));
 	} else if (mode == 2) {
 		float h = UV.y;
 		vec2 nuv = vec2(UV.x * 1.2 + seed, UV.y * 1.6 + TIME * 0.9);
 		vec2 n = vec2(texture(noise_tex, nuv).r, texture(noise_tex, nuv + vec2(0.37, 0.11)).r) - 0.5;
 		float m = (1.0 - smoothstep(0.55, 1.0, abs(uv.x))) * smoothstep(0.0, 0.25, 1.0 - h) * (1.0 - smoothstep(0.75, 1.0, 1.0 - h));
-		vec2 off = n * strength * m * alpha;
+		vec2 off = n * strength * m * alpha * dscale;
 		outc = textureLod(screen_tex, SCREEN_UV + off, 0.0).rgb;
 		mask = clamp(m * 1.5, 0.0, 1.0) * alpha;
 	} else if (mode == 3) {
@@ -83,7 +94,7 @@ void fragment() {
 			rings += exp(-pow((r - ri) / w, 2.0)) * step(0.0, ri);
 		}
 		vec2 dir = r > 0.0001 ? vec2(uv.x, -uv.y) / r : vec2(0.0);
-		vec2 off = dir * rings * strength * alpha;
+		vec2 off = dir * rings * strength * alpha * dscale;
 		float cr = textureLod(screen_tex, SCREEN_UV - off * 1.6, 0.0).r;
 		float cg = textureLod(screen_tex, SCREEN_UV - off * 0.6, 0.0).g;
 		float cb = textureLod(screen_tex, SCREEN_UV + off * 0.8, 0.0).b;

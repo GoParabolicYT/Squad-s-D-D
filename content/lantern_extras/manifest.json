@@ -1,0 +1,13 @@
+{
+  "id": "lantern_extras",
+  "name": "Lantern extras (homebrew)",
+  "version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "attribution": "Original homebrew written for Lantern. Not part of the System Reference Document 5.1.",
+  "depends": ["srd51"],
+  "load_order": 50,
+  "ruleset": "any",
+  "schema_version": 1,
+  "description": "Small original additions every table gets with Lantern: a winged avian race (homebrew, not SRD) and generic items for loot and keepsakes (magic bracers whose powers the DM sets, badges, keys, trophies). Every entry is tagged \"homebrew\".",
+  "authors": ["Lantern contributors"]
+}

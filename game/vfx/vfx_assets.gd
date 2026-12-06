@@ -2,10 +2,16 @@ class_name VfxAssets
 extends RefCounted
 ## The VFX library's shared resources: generated noise textures, procedural meshes (shards, ice crystals,
 ## rock chunks, the slash arc, an arrow) and the few shader materials every effect draws with. Built once
-## per VfxPlayer; nothing is loaded from disk except the shaders, so the library adds no texture files.
+## per VfxPlayer; nothing ships on disk except the shaders: the two 2K noise textures are generated on the
+## first launch and cached in user://vfx_cache/. Sprite shapes (flames, smoke, sparks, flakes, shards) are
+## drawn analytically in the shaders, so they stay sharp at any resolution (asset_quality.json: <= 4K world cap).
 ##
 ## Materials are shared: particle colours travel in the particle buffer and per-use mesh values in instance
 ## uniforms, so a 10-target fireball reuses the same handful of pipelines (see VfxPlayer.warm_up).
+
+const NOISE_SIZE := 2048
+const CACHE_DIR := "user://vfx_cache/"
+const CACHE_VERSION := 1
 
 const SHADER_PROCESS := preload("res://game/vfx/shaders/vfx_process.gdshader")
 const SHADER_SPRITE_ADD := preload("res://game/vfx/shaders/vfx_sprite_add.gdshader")
@@ -41,6 +47,8 @@ var chunk: ArrayMesh
 var crystal: ArrayMesh
 var arrow: ArrayMesh
 var arrow_material: StandardMaterial3D
+var flask_material: StandardMaterial3D
+var bomb_material: StandardMaterial3D
 var dissolve: ShaderMaterial
 var built := false
 
@@ -54,8 +62,8 @@ func build() -> void:
 	if built:
 		return
 	built = true
-	noise = _noise_texture(FastNoiseLite.TYPE_SIMPLEX_SMOOTH, 7, 0.018, 5)
-	cells = _noise_texture(FastNoiseLite.TYPE_CELLULAR, 11, 0.03, 1)
+	noise = _noise_texture(FastNoiseLite.TYPE_SIMPLEX_SMOOTH, 7, 0.00225, 7, NOISE_SIZE)
+	cells = _noise_texture(FastNoiseLite.TYPE_CELLULAR, 11, 0.00375, 1, NOISE_SIZE)
 	quad = QuadMesh.new()
 	quad.size = Vector2(1, 1)
 	ground = PlaneMesh.new()
@@ -76,6 +84,17 @@ func build() -> void:
 	arrow_material = StandardMaterial3D.new()
 	arrow_material.vertex_color_use_as_albedo = true
 	arrow_material.roughness = 0.55
+	flask_material = StandardMaterial3D.new()
+	flask_material.albedo_color = Color(1.0, 0.55, 0.2)
+	flask_material.emission_enabled = true
+	flask_material.emission = Color(1.0, 0.45, 0.1)
+	flask_material.emission_energy_multiplier = 2.5
+	flask_material.roughness = 0.1
+	flask_material.metallic_specular = 0.9
+	bomb_material = StandardMaterial3D.new()
+	bomb_material.albedo_color = Color(0.12, 0.12, 0.13)
+	bomb_material.metallic = 0.7
+	bomb_material.roughness = 0.4
 	dissolve = ShaderMaterial.new()
 	dissolve.shader = SHADER_DISSOLVE
 	dissolve.set_shader_parameter("noise_tex", noise)
@@ -166,6 +185,8 @@ func all_materials() -> Array[Material]:
 		out.append(m as Material)
 	out.append(dissolve)
 	out.append(arrow_material)
+	out.append(flask_material)
+	out.append(bomb_material)
 	return out
 
 
@@ -175,20 +196,31 @@ func sprite_materials() -> Dictionary:
 
 # ------------------------------------------------------------------------------------------------ textures
 
-func _noise_texture(type: int, seed: int, freq: float, octaves: int) -> ImageTexture:
-	var n := FastNoiseLite.new()
-	n.noise_type = type as FastNoiseLite.NoiseType
-	n.seed = seed
-	n.frequency = freq
-	n.fractal_octaves = octaves
-	if type == FastNoiseLite.TYPE_CELLULAR:
-		n.fractal_type = FastNoiseLite.FRACTAL_NONE
-		n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-		n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
-	else:
-		n.fractal_type = FastNoiseLite.FRACTAL_FBM
-	var img := n.get_seamless_image(256, 256, false, false, 0.1, true)
-	img.convert(Image.FORMAT_RGBA8)
+## A seamless 2K noise, single channel (L8: 4 MB, 5.6 MB with mips). Generated once per user and cached
+## under user://vfx_cache/, so later launches only decode a PNG. Shaders read .r.
+func _noise_texture(type: int, seed: int, freq: float, octaves: int, size: int) -> ImageTexture:
+	var path := CACHE_DIR + "%s_%d_%d_v%d.png" % ["cells" if type == FastNoiseLite.TYPE_CELLULAR else "noise", seed, size, CACHE_VERSION]
+	var img: Image = null
+	if FileAccess.file_exists(path):
+		img = Image.load_from_file(path)
+	if img == null or img.get_width() != size or img.get_height() != size:
+		var n := FastNoiseLite.new()
+		n.noise_type = type as FastNoiseLite.NoiseType
+		n.seed = seed
+		n.frequency = freq
+		n.fractal_octaves = octaves
+		if type == FastNoiseLite.TYPE_CELLULAR:
+			n.fractal_type = FastNoiseLite.FRACTAL_NONE
+			n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+			n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
+		else:
+			n.fractal_type = FastNoiseLite.FRACTAL_FBM
+		img = n.get_seamless_image(size, size, false, false, 0.1, true)
+		img.convert(Image.FORMAT_L8)
+		DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+		img.save_png(path)
+	if img.get_format() != Image.FORMAT_L8:
+		img.convert(Image.FORMAT_L8)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 

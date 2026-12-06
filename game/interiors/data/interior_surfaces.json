@@ -1,0 +1,50 @@
+{
+  "about": "Floor and wall materials for interiors, by kind of place (InteriorModule space kinds) with overrides by floor name (the part of a map id after '__'). Every set is a Poly Haven CC0 PBR set at 4K (the game-world cap in docs/data/asset_quality.json v2): albedo, OpenGL normal, packed ARM (AO, roughness, metal) and height, stored in assets/hq/polyhaven/<id>/ and listed in assets/hq/manifest.json. tile_m is the real-world size of one texture repeat, so a 5 ft square (1.524 m) shows the right number of planks or stones. A set whose files are missing falls back to the table's procedural shaders. Read through InteriorSurfaces (game/interiors/interior_surfaces.gd).",
+  "version": 1,
+  "folder": "res://assets/hq/polyhaven/",
+  "resolution": "4k",
+  "sets": {
+    "dark_wooden_planks": {"name": "Dark Wooden Planks", "tile_m": 2.0, "use": "tavern and inn floors"},
+    "weathered_planks": {"name": "Weathered Planks", "tile_m": 2.0, "use": "cottage, shop, tower and lodge floors"},
+    "monastery_stone_floor": {"name": "Monastery Stone Floor", "tile_m": 1.8, "use": "great hall flagstones", "file_prefix": "msfloor", "why_prefix": "the standard file name passes Windows' 260-character path limit inside the shared project folder"},
+    "slate_floor": {"name": "Slate Floor", "tile_m": 2.29, "use": "cellar and vault floors"},
+    "cobblestone_floor_04": {"name": "Cobblestone Floor 04", "tile_m": 1.5, "use": "dungeon floors"},
+    "dirt_floor": {"name": "Dirt Floor", "tile_m": 2.07, "use": "cave and goblin lair floors"},
+    "forest_ground_04": {"name": "Forest Ground 04", "tile_m": 3.15, "use": "open yards inside a palisade"},
+    "plastered_stone_wall": {"name": "Plastered Stone Wall", "tile_m": 2.5, "use": "tavern, inn and shop walls"},
+    "brown_planks_03": {"name": "Brown Planks 03", "tile_m": 1.0, "use": "timber cottage walls"},
+    "rustic_stone_wall_02": {"name": "Rustic Stone Wall 02", "tile_m": 1.5, "use": "hall, tower and lodge walls"},
+    "stacked_stone_wall": {"name": "Stacked Stone Wall", "tile_m": 2.0, "use": "cellar walls"},
+    "stone_wall": {"name": "Stone Wall", "tile_m": 2.0, "use": "dungeon and vault walls"},
+    "rock_wall_10": {"name": "Rock Wall 10", "tile_m": 1.8, "use": "cave and lair walls"},
+    "bark_brown_02": {"name": "Bark Brown 02", "tile_m": 1.0, "use": "palisade logs"}
+  },
+  "kinds": {
+    "tavern": {"floor": "dark_wooden_planks", "wall": "plastered_stone_wall"},
+    "inn": {"floor": "dark_wooden_planks", "wall": "plastered_stone_wall"},
+    "hall": {"floor": "monastery_stone_floor", "wall": "rustic_stone_wall_02"},
+    "house": {"floor": "weathered_planks", "wall": "plastered_stone_wall"},
+    "cottage": {"floor": "weathered_planks", "wall": "brown_planks_03"},
+    "shop": {"floor": "weathered_planks", "wall": "plastered_stone_wall"},
+    "temple": {"floor": "monastery_stone_floor", "wall": "rustic_stone_wall_02"},
+    "tower": {"floor": "weathered_planks", "wall": "rustic_stone_wall_02"},
+    "keep": {"floor": "monastery_stone_floor", "wall": "rustic_stone_wall_02"},
+    "vault": {"floor": "slate_floor", "wall": "stone_wall"},
+    "cellar": {"floor": "slate_floor", "wall": "stacked_stone_wall"},
+    "cave": {"floor": "dirt_floor", "wall": "rock_wall_10"},
+    "lair": {"floor": "dirt_floor", "wall": "rock_wall_10"},
+    "dungeon": {"floor": "cobblestone_floor_04", "wall": "stone_wall"},
+    "sewer": {"floor": "cobblestone_floor_04", "wall": "stacked_stone_wall"},
+    "ship": {"floor": "weathered_planks", "wall": "brown_planks_03"},
+    "village": {"floor": "forest_ground_04", "wall": "plastered_stone_wall"},
+    "outdoors": {"floor": "forest_ground_04", "wall": "rock_wall_10"},
+    "interior": {"floor": "weathered_planks", "wall": "plastered_stone_wall"},
+    "other": {"floor": "weathered_planks", "wall": "plastered_stone_wall"}
+  },
+  "floors": {
+    "cellar": {"floor": "slate_floor", "wall": "stacked_stone_wall"},
+    "vault": {"floor": "slate_floor", "wall": "stone_wall"},
+    "gate": {"floor": "forest_ground_04", "wall": "bark_brown_02"},
+    "yard": {"floor": "forest_ground_04", "wall": "bark_brown_02"}
+  }
+}

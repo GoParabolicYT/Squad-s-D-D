@@ -43,6 +43,29 @@ func test_every_catalogue_prop_builds() -> void:
 		n.free()
 
 
+func test_the_interiors_props_are_in_the_catalogue() -> void:
+	for id: String in ["forge" if PropBuilder.defs().has("forge") else "anvil", "bunk_bed", "weapon_rack", "trapdoor", "spiral_stairs", "service_counter", "loot_pile"]:
+		assert_false(PropBuilder.def(id).is_empty(), "%s is missing" % id)
+	assert_has(PropBuilder.search("bunk"), "bunk_bed")
+	assert_true(PropBuilder.defs().size() >= 131)
+
+
+## The grounding rule (docs/data/grounding_rules.json): every prop's lowest solid point sits on the floor,
+## within 2 cm above it or 5 cm into it, unless its def says why it floats ("floats": "<reason>").
+func test_every_prop_stands_on_the_floor() -> void:
+	var bad: Array[String] = []
+	for id: String in PropBuilder.defs():
+		if PropBuilder.def(id).has("floats"):
+			continue
+		var built := PropBuilder.build(id, PropBuilder.record(id, Vector2.ZERO))
+		var n: Node3D = built["node"]
+		var low := PropBuilder.lowest_point(n)
+		n.free()
+		if low > 0.02 or low < -0.05:
+			bad.append("%s (%.2f m)" % [id, low])
+	assert_eq(bad, [] as Array[String], "props off the floor")
+
+
 func test_placing_turning_copying_and_deleting_props_undo() -> void:
 	assert_ok(place("crate", Vector2(2.5, 2.5)))
 	assert_eq(props().size(), 1)

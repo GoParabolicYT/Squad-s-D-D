@@ -79,8 +79,9 @@ static func check(paths: PackedStringArray) -> Dictionary:
 
 
 ## The whole check of an exported pack: check() on its paths; every .import and .remap in it must point at a
-## file that is also in it; and each of `required` (source paths such as "showcase/mixamo_local/x.fbx")
-## must ship as an imported resource (its .import plus the imported file). Value: check()'s verdict plus
+## file that is also in it; and each of `required` (source paths such as "showcase/mixamo_local/x.fbx" or
+## "assets/hq/manifest.json") must ship: an imported resource as its .import plus the imported file, plain
+## data as itself (never a raw .fbx/.blend, which check() fails anyway). Value: check()'s verdict plus
 ## {"engine", "format", "broken_remaps": [paths], "missing_required": [paths]}; "ok" covers all of it.
 static func check_pack(pck_path: String, required: PackedStringArray = PackedStringArray()) -> Result:
 	var read := PckIndex.read(pck_path)
@@ -111,7 +112,7 @@ static func check_pack(pck_path: String, required: PackedStringArray = PackedStr
 	for req in required:
 		var src := req.trim_prefix("res://")
 		var targets: PackedStringArray = targets_of.get(src + ".import", targets_of.get(src + ".remap", PackedStringArray()))
-		var shipped := false
+		var shipped := present.has(src) and rule_for(src).is_empty()  # plain data (JSON) ships as itself
 		for t in targets:
 			shipped = shipped or present.has(t)
 		if not shipped:

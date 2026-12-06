@@ -38,6 +38,12 @@ var _dirty := false
 var _built_sig := ""
 var _textures: Dictionary = {}
 var _declutter_t := 0.0
+var portals: PortalsView
+## The spell and attack effects over the board (VfxPlayer, D2-SYS-42).
+var vfx: VfxPlayer
+var _last_throw_seen := -1
+## func() -> String: the map to show (SpaceDirector.shown_map). Unset: the link's map.
+var map_source: Callable = Callable()
 var _lobby_seats: Dictionary = {}      # hero ids the lobby has seats for -> true
 ## Map images shared by hash between PCs (the net layer's content-addressed assets).
 var assets := TableAssets.new()
@@ -67,6 +73,9 @@ func _ready() -> void:
 	props = PropsView.new()
 	props.name = "Props"
 	add_child(props)
+	portals = PortalsView.new()
+	portals.name = "Portals"
+	add_child(portals)
 	tokens_root = Node3D.new()
 	tokens_root.name = "Tokens"
 	add_child(tokens_root)
@@ -79,6 +88,13 @@ func _ready() -> void:
 	camera = TableCamera.new()
 	camera.name = "CameraRig"
 	add_child(camera)
+	# the spell and attack effects (game/vfx): it warms itself up off-screen and connects to every
+	# CombatPresenter's combat_fx by itself
+	vfx = VfxPlayer.new()
+	vfx.name = "Vfx"
+	vfx.table_view = self
+	vfx.camera = camera.cam
+	add_child(vfx)
 	controller = TableController.new()
 	controller.name = "Controller"
 	controller.view = self
@@ -162,6 +178,14 @@ func set_lobby_view(v: Dictionary) -> void:
 			select(keep)
 
 
+## Which map this screen shows: the link's, unless a SpaceDirector holds it back while the loading screen
+## covers a change of place (set `map_source` to director.shown_map; the director then calls rebuild()).
+func shown_map() -> String:
+	if map_source.is_valid():
+		return String(map_source.call())
+	return link.map_id() if link != null else ""
+
+
 func set_quality(name: String) -> void:
 	quality_name = name
 	rebuild()
@@ -202,13 +226,14 @@ func rebuild() -> void:
 	if link == null:
 		return
 	quality = TableQuality.tier(quality_name)
-	map_id = link.map_id()
+	map_id = shown_map()
 	var m := map()
 	for c in tokens_root.get_children():
 		c.queue_free()
 	tokens.clear()
 	selected.clear()
 	_built_sig = ""
+	_last_throw_seen = int((InteriorModule.root(state()).get("last_throw", {}) as Dictionary).get("at_ms", -1)) if state().has(InteriorModule.ROOT) else -1
 	if m.is_empty():
 		board.build({"cols": 20, "rows": 14, "grid": TableGrid.default_grid()}, null)
 		env_node.apply("dungeon_torchlight", quality, board.world_rect)
@@ -396,7 +421,7 @@ func _sync() -> void:
 	_dirty = false
 	if link == null:
 		return
-	var want := link.map_id()
+	var want := shown_map()
 	if want != map_id:
 		rebuild()
 		return
@@ -412,6 +437,9 @@ func _sync() -> void:
 	lights.sync(m, quality, float((env_node.preset).get("torch_flicker", 1.0)))
 	props.sync(m, quality)
 	props.visible = not shroud
+	portals.sync(state(), map_id, dm_view and link.is_dm, mpc)
+	portals.visible = not shroud
+	_animate_throw()
 	_sync_tokens(m, eyes, dm_view)
 	var colors := {}
 	for id: String in TableData.items(m, "tokens"):
@@ -425,6 +453,21 @@ func _sync() -> void:
 	if not dm_view:
 		fog.redraw(state(), m, eyes, quality, shroud)
 	controller.on_state_changed()
+
+
+## A prop thrown or flung on this map flies along its arc from where it left to where it landed (the
+## state already has it at the landing spot; this is only the show).
+func _animate_throw() -> void:
+	if not state().has(InteriorModule.ROOT):
+		return
+	var t: Dictionary = InteriorModule.root(state()).get("last_throw", {})
+	var at_ms := int(t.get("at_ms", -1))
+	if t.is_empty() or at_ms == _last_throw_seen:
+		return
+	_last_throw_seen = at_ms
+	if String(t.get("map", "")) != map_id:
+		return
+	props.fly(String(t.get("prop", "")), TableModule.point(t.get("from")), TableModule.point(t.get("to")))
 
 
 func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:

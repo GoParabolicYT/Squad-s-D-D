@@ -2,7 +2,22 @@ extends TestCase
 ## The Connection Doctor (MASTER_PLAN 3.12): each check, the fix it names, and the summary. A fake probe
 ## stands in for this PC, the router and the DM's PC, so nothing on the real network is touched.
 
-const PORT := 24850
+## An OS-checked free UDP port, picked per run so two test runs at the same time never fight over one fixed port
+## (QA-025). Falls back to the old number only if fifty tries all fail.
+static func free_udp_port() -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in 50:
+		var candidate := rng.randi_range(30000, 59999)
+		var peer := PacketPeerUDP.new()
+		var err := peer.bind(candidate)
+		peer.close()
+		if err == OK:
+			return candidate
+	return 24850
+
+
+var test_port: int = free_udp_port()
 const DM_IDS := ["network", "local_port", "firewall", "router", "mapping", "outside", "ipv6"]
 const PLAYER_IDS := ["code", "network", "reach_v4", "reach_v6"]
 
@@ -23,11 +38,11 @@ func by_id(results: Array[Dictionary]) -> Dictionary:
 
 
 func dm_run(context: Dictionary = {}) -> Array[Dictionary]:
-	return doc.run(NetDoctor.DM, probe, {"port": PORT}.merged(context, true))
+	return doc.run(NetDoctor.DM, probe, {"port": test_port}.merged(context, true))
 
 
 func code_for(address: String) -> String:
-	var made := InviteCode.create(address, PORT, PackedByteArray([1, 2, 3, 4]))
+	var made := InviteCode.create(address, test_port, PackedByteArray([1, 2, 3, 4]))
 	return (made.value as InviteCode).text()
 
 
@@ -73,7 +88,7 @@ func test_a_busy_port_names_the_fix() -> void:
 	probe.listen_ok = false
 	var r: Dictionary = by_id(dm_run())["local_port"]
 	assert_eq(r["status"], NetDoctor.FAIL)
-	assert_has(String(r["found"]), str(PORT))
+	assert_has(String(r["found"]), str(test_port))
 	assert_has(String(r["fix"]), "different port")
 
 
@@ -234,7 +249,7 @@ func test_a_bad_code_stops_everything_else() -> void:
 
 
 func test_the_whole_invite_message_works_as_the_code() -> void:
-	var made := InviteCode.create("203.0.113.7", PORT, PackedByteArray([1, 2, 3, 4]))
+	var made := InviteCode.create("203.0.113.7", test_port, PackedByteArray([1, 2, 3, 4]))
 	probe.answers = {"203.0.113.7": {"code": "ok", "ms": 20}}
 	var results := doc.run(NetDoctor.PLAYER, probe, {"code_text": (made.value as InviteCode).invite_message()})
 	assert_eq(results[0]["status"], NetDoctor.PASS)
@@ -264,7 +279,7 @@ func test_the_screen_runs_the_checks_on_a_worker_and_fills_every_row() -> void:
 	probe.addrs.append("2001:db8:1::20")
 	probe.rule = NetDoctor.RULE_MISSING
 	var screen := DoctorScreen.new()
-	screen.params = {"side": "dm", "probe": probe, "context": {"port": PORT}}
+	screen.params = {"side": "dm", "probe": probe, "context": {"port": test_port}}
 	tree.root.add_child(screen)
 	screen.on_enter()
 	assert_true(screen.is_running(), "the checks start at once, off the main thread")
@@ -290,7 +305,7 @@ func test_the_screen_shows_given_results_without_running() -> void:
 	probe.router = {"code": RouterDoor.NO_ROUTER, "gateway": ""}
 	var finished := dm_run()
 	var screen := DoctorScreen.new()
-	screen.params = {"side": "dm", "results": finished, "context": {"port": PORT}}
+	screen.params = {"side": "dm", "results": finished, "context": {"port": test_port}}
 	tree.root.add_child(screen)
 	screen.on_enter()
 	await wait_frames(1)

@@ -62,6 +62,8 @@ func release_particles(p: GPUParticles3D) -> void:
 		return
 	p.emitting = false
 	p.visible = false
+	p.preprocess = 0.0
+	p.one_shot = true
 	var b := int(p.get_meta("vfx_bucket", 8))
 	if not _particles.has(b):
 		_particles[b] = []
@@ -115,6 +117,8 @@ func light() -> OmniLight3D:
 		l.light_specular = 0.6
 		l.omni_attenuation = 1.4
 		l.light_volumetric_fog_energy = 1.5
+		l.set_meta("no_haze", true)  # the Graphics heat-haze card is for lamps; effects make their own
+		l.set_meta("gfx_ignore", true)
 		l.visible = false
 		root.add_child(l)
 		created += 1

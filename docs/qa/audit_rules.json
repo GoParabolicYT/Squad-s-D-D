@@ -21,6 +21,20 @@
   },
   "spoiler_firewall": {
     "why": "The user is a PLAYER in this campaign. The story must not be spoiled to them.",
+    "lifted": {
+      "date": "2026-12-06",
+      "by": "the owner, directly in the QA chat",
+      "words": "The spoiler firewall is lifted. You may read campaign/ and all story content. Committed and public-repo files stay story-free.",
+      "now_allowed": [
+        "read, list and search campaign/ and all story content (the story-fit and DM-control audits can check the real story directly, and helper jobs that depend on the story can be taken)"
+      ],
+      "still_required": [
+        "nothing from campaign/ goes into any committed or public-repo file (reports in docs/qa/, tests, test names, commit messages, code comments, data files): reports keep counts and codenames; detailed story findings go only in the git-ignored docs/qa/private/",
+        "campaign/ stays git-ignored and out of git and public backups (gate check hyg_campaign); zips stay local",
+        "do not paste story into chat replies unless the owner asks for it"
+      ],
+      "note": "default_rules 1 and 4 below no longer bind reading; rules 2, 3, 5 and 6 and reports_are_public still do."
+    },
     "default_rules": [
       "Never open, read, list the contents of, search inside, or quote anything in the project's campaign/ folder.",
       "Never write story names, places, plot or monster details into reports, messages, chat or committed files.",
@@ -98,7 +112,9 @@
           "Confirm they all write into the one Lantern project folder. Search Desktop, Documents, Downloads, source, OneDrive, D:/ and the temp folder for stray project.godot files named Lantern or directories named lantern*. Expected private test copies: %TEMP%/lantern_mirrors/*, %TEMP%/lantern_qa, the scratchpad; none may contain campaign/ except the 'monsters' mirror (the story-isolated helper uses it on purpose).",
           "Check git status, git log origin/<branch>..<branch>, git ls-remote backup: how many files are uncommitted and for how long, whether anything exists only on disk, whether the backup repo and campaign-snapshots hold recent copies, whether the project still lives in a session scratch folder (deleted with its session).",
           "Check new files are in the owning stream's folders (docs/data/ownership.json), are tested and registered, and that code referenced by data files exists.",
-          "Check docs (MASTER_PLAN status table, PLAN_OF_ACTION, phases.json, GAME_FEEL_AUDIT) match what has actually been built."
+          "Check docs (MASTER_PLAN status table, PLAN_OF_ACTION, phases.json, GAME_FEEL_AUDIT) match what has actually been built.",
+          "IDLE-SESSION PAIRING (owner request 2026-12-06): from the list_sessions result take every Lantern session EXCEPT the project updater ('Latern Project Updater'). If one is idle (state idle, or unread with a live process and nothing queued), find open work for it: the orchestrator's open items first (the main chat has priority; read the newest messages to the watcher, docs/qa/helper_queue.json, open QA findings, PLAN_OF_ACTION and phases.json), then send ONE short message to the idle session AND copy the orchestrator: the task, the exact files, who it works with. Respect docs/data/ownership.json and never put two sessions on one file. Do not repeat the same pairing within 3 hours; list each pairing under 'idle pairings' in the sync report.",
+          "COOPERATION AUDIT: in every sync report give one line per working session (working, idle, or blocked on whom), and grade the hand-offs: were requests answered, were hand-offs written down (files, ledger, queue), was any work duplicated or any instruction contradictory (two sessions on one file, two owners for one folder), was any session blocked on another. Name the fix and who makes it."
         ]
       },
       {
@@ -155,6 +171,7 @@
     "checks": {
       "a1": "tests in a private copy (tools/dev/mirror_test.sh qa_gate); fails on engine leaks or compile errors",
       "a2": "app boot in that copy: no errors, no leaks, reaches the menu",
+      "a3": "session rehearsal in the same copy (tools/dev/session_rehearsal.ps1): a DM and six friends as seven processes over real UDP play the prototype flow end to end; FAIL on a non-zero exit, a hang, or no REHEARSAL PASSED",
       "b": "python tools/dev/build_code_map.py --check",
       "json": "every committed-to-be JSON file parses",
       "hyg_paths": "no personal paths (drive letter + Users, or /Users/<name>/); Users/Public and Users/Default allowed",
@@ -165,7 +182,11 @@
       "hyg_campaign": "campaign/ is git-ignored and nothing from it would be committed",
       "paths": "relative paths at most 200 characters",
       "lfs": "LFS total against the 1 GB quota",
-      "f": "story coverage: tools/qa/story_coverage.py; reports not-met count only; docs/qa/private/ must be git-ignored"
+      "f": "story coverage: tools/qa/story_coverage.py; reports not-met count only; docs/qa/private/ must be git-ignored",
+      "g1": "owner rule 9 (docs/data/asset_quality.json): texture and model sizes against the owner's caps (8K heroes, 4K world, 2K NPCs): below the cap with a better version obtainable FAILs, above the cap FAILs; missing normal or roughness maps warn",
+      "g2": "assets/hq/manifest.json: every library folder has an entry with source, id, name, licence, resolution, files, sha256, used_in; CC-BY credits in ui/theme/credits.json; a texture set has albedo, normal, roughness (or ARM) and AO; files that arrived in the last 30 minutes only warn",
+      "g3": "every Poly Haven asset against min(what the Poly Haven API offers, the cap of its role): below it without a lower_resolution_reason FAILs, above the cap FAILs (read-only, only the asset id is sent)",
+      "h": "owner rule 10, days 1-3 readiness: P0/P1 counts from tools/story/plan_check.py --counts (SKIP until it and campaign/plan/days_1_3.json exist; WARN while any P0 is open); counts only in committed reports, detail in the git-ignored docs/qa/private/"
     }
   },
   "reporting": {
@@ -289,7 +310,9 @@
     "2026-12-06: run the audits every 1 hour and include the helper work for the other chats in the same run (done: one hourly task; helper task paused).",
     "2026-12-06: the QA watcher is in charge of making sure every session works cohesively with no conflicts, communicates properly and saves all work to the one right game folder so everything is updated at once (sync audit part 4; see its new checks).",
     "2026-12-06: audit floating objects as part of every audit (the main menu torches float a few inches off the ground); create a JSON all project chats follow that insists nothing floats unless there is magic or another instruction (done: docs/data/grounding_rules.json).",
-    "2026-12-06: the DM can remove any character he needs to, and the table has room for one more player, six in all (the lobby already defaults to 6 seats). A sixth, generic, human-like hero (male or female) is wanted for that seat: low priority, but it must work with every animation and weapon the other heroes use (a Mixamo-rigged human). Until it exists, a sixth seat falls back to the party's existing heroes."
+    "2026-12-06 (owner, via the orchestrator): ONLY THE HIGHEST-QUALITY ASSETS. Textures and models must be the best obtainable UP TO the owner's caps (2026-12-06 ~01:50: 8K for the heroes, 4K at most for the game world, 2K at most for NPCs and monsters, and it must run well on an 8 GB GPU at the High tier; full PBR sets; every library asset in assets/hq/manifest.json with its licence); if something was subpar and a better one was available it fails the audit, and so does anything above its cap. Spec: docs/data/asset_quality.json. Checked by tools/qa/asset_quality_check.py (gate rows g1 to g3, every hourly audit).",
+    "2026-12-06: the DM can remove any character he needs to, and the table has room for one more player, six in all (the lobby already defaults to 6 seats). A sixth, generic, human-like hero (male or female) is wanted for that seat: low priority, but it must work with every animation and weapon the other heroes use (a Mixamo-rigged human). Until it exists, a sixth seat falls back to the party's existing heroes.",
+    "2026-12-06 (owner, in the QA chat): if any chat other than the project updater chat goes idle, make sure it works together with the other chats, especially the main chat, to finish tasks faster, as a team; keep auditing their work and their cooperation. Implemented as the idle-session pairing and cooperation audit in part 4_sync."
   ],
   "change_log": [
     {
@@ -310,7 +333,16 @@
     },
     {
       "date": "2026-12-06",
+      "change": "The owner lifted the spoiler firewall for reading (said directly in the QA chat): the watcher may read campaign/ and all story content; committed and public-repo files stay story-free. See spoiler_firewall.lifted."
+    },
+    {
+      "date": "2026-12-06",
+      "change": "Owner rule 9 (highest-quality assets only) added to the health part: tools/qa/asset_quality_check.py (rows g1 to g3 of the phase gate and the hourly run); rules for where each size minimum and cap applies are in tools/qa/asset_quality_rules.json. Reworked 2026-12-06 for the owner's resolution caps (8K heroes, 4K world, 2K NPCs): below the cap with something better obtainable FAILs, above the cap FAILs, the cap is judged on the short side, and a Poly Haven asset is compared with min(what the API offers, its cap)."
+    },
+    {
+      "date": "2026-12-06",
       "change": "Owner request: the DM may remove any hero, and a sixth player seat is wanted (six in all) with a generic human-like hero (male or female) that can use every animation and weapon the others use; low priority. Recorded here; routed to the orchestrator."
-    }
+    },
+    {"date": "2026-12-06", "change": "Owner request: idle chats (not the project updater) are paired with open work, main chat first, and cooperation is audited. Added to part 4_sync (idle pairing, cooperation audit) and to the hourly prompt."}
   ]
 }

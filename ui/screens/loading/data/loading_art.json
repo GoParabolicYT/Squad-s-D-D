@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "about": "Scenery behind the travelling loading screen (scene_loading_screen.gd). Each entry: path (an existing picture in the project), tags (the screen shows the entry sharing the most tags with the destination's art_tags, else any), credit (shown small when not empty) and, optionally, crop [x, y, w, h] (the part of the picture to use, 0 to 1, e.g. to leave out a caption baked into a render), hires (a bigger copy, decoded in the background and swapped in on large windows) and focus [x, y] (the point the slow drift centres on, 0 to 1 of the whole picture). Pictures are cover-fitted, never stretched. The showcase renders sit in a .gdignore folder, so they are read straight from disk while developing and are missing from exported builds; the screen then uses the next match or its painted backdrop.",
+ "art": [
+  {"path": "res://world/previews/clean_1x.png", "tags": ["overland", "world", "map", "travel", "village", "coast", "mountains", "forest"], "credit": "",
+   "crop": [0.03, 0.04, 0.94, 0.9], "focus": [0.42, 0.55]},
+  {"path": "res://showcase/renders/06_world.png", "hires": "res://showcase/renders/4k/06_world.png", "tags": ["forest", "woods", "ruins", "temple", "night", "party", "travel", "overland", "torchlight"], "credit": "",
+   "crop": [0.0, 0.16, 1.0, 0.7], "focus": [0.58, 0.5]},
+  {"path": "res://showcase/renders/02_front.png", "hires": "res://showcase/renders/4k/02_front.png", "tags": ["ruins", "temple", "dungeon", "interior", "party", "night", "torchlight"], "credit": "",
+   "crop": [0.0, 0.16, 1.0, 0.7], "focus": [0.5, 0.48]},
+  {"path": "res://showcase/renders/01_cinematic.png", "hires": "res://showcase/renders/4k/01_cinematic.png", "tags": ["party", "ruins", "night", "torchlight", "dungeon", "combat"], "credit": "",
+   "crop": [0.0, 0.16, 1.0, 0.7], "focus": [0.45, 0.55]},
+  {"path": "res://showcase/renders/03_behind.png", "hires": "res://showcase/renders/4k/03_behind.png", "tags": ["party", "night", "torchlight", "combat", "travel"], "credit": "",
+   "crop": [0.0, 0.16, 1.0, 0.7], "focus": [0.5, 0.56]},
+  {"path": "res://showcase/renders/04_tabletop.png", "hires": "res://showcase/renders/4k/04_tabletop.png", "tags": ["tabletop", "combat", "grid", "party", "torchlight"], "credit": "",
+   "crop": [0.0, 0.16, 1.0, 0.7], "focus": [0.5, 0.5]}
+ ]
+}

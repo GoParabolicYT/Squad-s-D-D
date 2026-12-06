@@ -5,7 +5,8 @@
 #
 # Checks, in order (each PASS / FAIL / WARN):
 #   a) the whole test suite in a private copy (tools/dev/mirror_test.sh qa_gate: the shared .godot cache is never used),
-#      plus a boot of the app in that copy that fails on errors or leaks at exit
+#      plus a boot of the app in that copy that fails on errors or leaks at exit (a2), and the session rehearsal in the
+#      same copy (a3: a DM and six friends as seven processes over real UDP, tools/dev/session_rehearsal.ps1, about a minute)
 #   b) python tools/dev/build_code_map.py --check
 #   c) every committed-to-be *.json parses
 #   d) repo hygiene over `git ls-files -co --exclude-standard`: personal paths, the Windows user name, emails other
@@ -14,6 +15,12 @@
 #   e) LFS size total against the 1 GB quota
 #   f) story coverage: runs tools/qa/story_coverage.py (reads campaign/ itself; the gate never does) and reports
 #      only "not run", OK, or how many targets are not met; the numbers stay in the git-ignored docs/qa/private/
+#   g) asset quality, the owner's rule 9 (docs/data/asset_quality.json): g1 texture and model sizes against the minimums and
+#      missing maps, g2 the assets/hq manifest with licences, g3 Poly Haven resolutions against its public API (read-only,
+#      one GET per asset id). LANTERN_AQ_MODE=warn turns its FAILs into WARNs (only for a rule's first days).
+#      assets/hq/manifest.json is rebuilt first from the per-folder sidecars (tools/qa/hq_manifest_merge.py); g2 needs every folder to have its asset.json.
+#   h) days 1-3 readiness (owner rule 10): P0/P1 counts from `tools/story/plan_check.py --counts` (SKIP while the script or
+#      campaign/plan/days_1_3.json does not exist; WARN while any P0 is open; counts only, detail stays in docs/qa/private/)
 # Writes docs/qa/gate_<label>_<date>.md and exits 0 only when nothing FAILED (WARN does not fail the gate).
 # Never opens campaign/ files and never pushes anything. Does not need Godot to run checks b to e.
 set -u
@@ -73,6 +80,24 @@ else
       row a2 FAIL "App boot: errors, leaks or never reached the menu"
       grep -E '^(SCRIPT )?(ERROR|WARNING)|leaked|still in use' "$WORK/boot.txt" | head -25 > "$WORK/b.txt"; detail "Boot output" "$WORK/b.txt"
     fi
+    # a3) the session rehearsal in the SAME copy: a DM and six friends as seven Godot processes over real UDP, playing the
+    #     prototype flow end to end (host, join by invite, seat, ready, a ruled roll, a dropped line and reconnect, close).
+    #     About a minute. It picks free ports itself (QA-025), so it may run next to another gate.
+    REH="$MIRRORS/qa_gate/tools/dev/session_rehearsal.ps1"
+    if [ ! -f "$REH" ]; then
+      row a3 SKIP "Session rehearsal: not run (tools/dev/session_rehearsal.ps1 is not in the test copy)"
+    elif [ "$ASSETS_OK" = 0 ]; then
+      row a3 FAIL "Session rehearsal: not trusted (see a0)"
+    else
+      LANTERN_GODOT="$GODOT" timeout 900 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$REH")" > "$WORK/rehearsal.txt" 2>&1
+      RHC=$?
+      if [ $RHC -eq 0 ] && grep -q 'REHEARSAL PASSED' "$WORK/rehearsal.txt"; then
+        row a3 PASS "Session rehearsal: a DM and six friends (seven processes over UDP) played the prototype flow end to end, every seat OK, no leaks"
+      else
+        row a3 FAIL "Session rehearsal: failed or hung (exit $RHC); the seven seats' own lines are in the details"
+        grep -E '^---- |REHEARSAL|SCRIPT ERROR|leaked at exit|hung' "$WORK/rehearsal.txt" | head -40 > "$WORK/r.txt"; detail "Session rehearsal" "$WORK/r.txt"
+      fi
+    fi
   fi
 fi
 
@@ -121,6 +146,79 @@ if [ -f tools/qa/story_coverage.py ]; then
   fi
 else
   row f SKIP "Story coverage: not run (tools/qa/story_coverage.py does not exist yet)"
+fi
+
+# --- g) asset quality (the owner's rule 9: docs/data/asset_quality.json) --------------------------------------------
+if [ -f tools/qa/asset_quality_check.py ]; then
+  # The committed assets/hq/manifest.json is GENERATED from the per-folder sidecars (assets/hq/<source>/<id>/asset.json), so no two
+  # helpers edit one file. Entries already in the manifest are kept (a clean checkout has no assets/hq folders).
+  if [ -f tools/qa/hq_manifest_merge.py ]; then
+    python -I tools/qa/hq_manifest_merge.py "$ROOT" > "$WORK/merge.txt" 2>&1 || { echo "hq_manifest_merge.py reported problems:"; cat "$WORK/merge.txt"; }
+  fi
+  AQ_FLAGS="--online"; [ "${LANTERN_AQ_MODE:-}" = "warn" ] && AQ_FLAGS="--online --mode=warn"
+  python -I tools/qa/asset_quality_check.py "$ROOT" "$WORK/aq.json" $AQ_FLAGS > "$WORK/aq.txt" 2>&1
+  if [ -s "$WORK/aq.json" ]; then
+    python -I - "$WORK/aq.json" "$WORK/aq_rows.txt" "$WORK/aq_det.txt" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+with open(sys.argv[2], "w", encoding="utf-8") as rows, open(sys.argv[3], "w", encoding="utf-8") as det:
+    for r in d["results"]:
+        rows.write(f"{r['id']}\t{r['status']}\t{r['title']}\n")
+        if r["details"]:
+            det.write(f"### {r['title']}\n")
+            for line in r["details"]:
+                det.write(f"    {line}\n")
+            if r["more"]:
+                det.write(f"    ...and {r['more']} more\n")
+PY
+    while IFS=$'\t' read -r id st title; do row "$id" "$st" "$title"; done < "$WORK/aq_rows.txt"
+    DETAILS+=("$(cat "$WORK/aq_det.txt")")
+  else
+    row g FAIL "Asset quality check crashed (tools/qa/asset_quality_check.py)"; detail "asset_quality_check.py output" "$WORK/aq.txt"
+  fi
+else
+  row g SKIP "Asset quality: not run (tools/qa/asset_quality_check.py does not exist yet)"
+fi
+
+# --- h) days 1-3 readiness (owner rule 10; counts only: the plan checker reads campaign/ itself, this gate never does) -------
+# Contract with tools/story/plan_check.py: `python -I tools/story/plan_check.py --counts` prints ONE JSON object of integers
+# only, {"P0": {"done": 12, "open": 3, ...}, "P1": {...}}: priority -> status -> count. Anything else is refused here, so no
+# story text can reach a committed report. The detail (which item, which stream) stays in the git-ignored docs/qa/private/.
+if [ ! -f tools/story/plan_check.py ]; then
+  row h SKIP "Days 1-3 readiness: not run (tools/story/plan_check.py does not exist yet)"
+elif [ ! -f campaign/plan/days_1_3.json ]; then
+  row h SKIP "Days 1-3 readiness: not run (this folder has no campaign/plan/days_1_3.json; campaign/ is git-ignored, so only the live project folder has it)"
+else
+  python -I tools/story/plan_check.py --counts > "$WORK/plan.json" 2> "$WORK/plan.err"; PRC=$?
+  if [ $PRC -ne 0 ]; then
+    row h FAIL "Days 1-3 readiness: plan_check.py failed (exit $PRC); its message is on screen only"; tail -3 "$WORK/plan.err" | cut -c1-160 >&2
+  else
+    python -I - "$WORK/plan.json" > "$WORK/plan_row.txt" <<'PY'
+import json, sys
+DONE = {"done", "complete", "completed", "playable", "verified", "ok", "shipped"}
+BAD = "WARN\tDays 1-3 readiness: plan_check.py --counts is not in the counts-only shape (priority -> status -> integer); nothing was copied into this report"
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+    ok = isinstance(d, dict) and d and all(
+        isinstance(p, str) and p.startswith("P") and isinstance(v, dict) and v
+        and all(isinstance(n, int) and not isinstance(n, bool) and n >= 0 for n in v.values()) for p, v in d.items())
+except Exception:
+    ok = False
+if not ok:
+    print(BAD)
+else:
+    parts, p0_open = [], None
+    for p in sorted(d):
+        total = sum(d[p].values())
+        done = sum(n for k, n in d[p].items() if k.lower() in DONE)
+        parts.append("%s %d of %d done" % (p, done, total))
+        if p == "P0":
+            p0_open = total - done
+    status = "PASS" if p0_open == 0 else "WARN"
+    print("%s\tDays 1-3 readiness: %s (counts only; detail in the git-ignored docs/qa/private/)" % (status, ", ".join(parts)))
+PY
+    IFS=$'\t' read -r HST HTITLE < "$WORK/plan_row.txt"; row h "${HST:-WARN}" "${HTITLE:-Days 1-3 readiness: no result}"
+  fi
 fi
 
 # --- report ---------------------------------------------------------------------------------------------------------

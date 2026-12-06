@@ -126,7 +126,8 @@ void fragment() {
 		float n2 = texture(noise_tex, vec2(UV.x * 3.0 - TIME * 0.4, along * fx_a.z * 1.7 - TIME * 5.0 + seed)).r;
 		float ends = smoothstep(0.0, 0.04, along) * (1.0 - smoothstep(0.96, 1.0, along));
 		float soft = vfx_soft_depth(depth_tex, SCREEN_UV, INV_PROJECTION_MATRIX, VERTEX, 0.12);
-		out_rgb = (col * (0.6 + n) + vec3(core * core * 1.5)) * intensity;
+		float hot = pow(core, 10.0);
+		out_rgb = (mix(col2, col, hot) * (0.7 + n) + vec3(hot * 0.6)) * intensity;
 		out_a = clamp(core * (0.55 + 0.6 * n * n2 * 2.0), 0.0, 1.0) * ends * alpha * soft;
 	} else if (mode == 3) {
 		float head = fx_a.x * 1.3;
@@ -165,18 +166,19 @@ void fragment() {
 	} else if (mode == 7) {
 		float across = UV.y * 2.0 - 1.0;
 		float tail = clamp(1.0 - UV.x, 0.0, 1.0);
-		float core = exp(-across * across * 4.0);
+		float core = exp(-across * across * 2.6);
+		float hot = exp(-across * across * 18.0);
 		float n = texture(noise_tex, vec2(UV.x * 2.0 - TIME * 1.5 + seed, UV.y * 0.5)).r;
-		out_rgb = (mix(col2, col, tail) * (0.7 + 0.5 * n) + vec3(core * tail * tail * 1.2)) * intensity;
+		out_rgb = (mix(col2, col, tail) * (0.7 + 0.5 * n) + vec3(hot * tail * tail * 0.9)) * intensity;
 		out_a = clamp(core * pow(tail, 1.6) * (0.6 + 0.4 * n), 0.0, 1.0) * alpha;
 	} else {
 		vec2 uv = UV * 2.0 - 1.0;
 		float r = length(uv);
 		float ang = atan(uv.y, uv.x);
 		float n = texture(noise_tex, vec2(ang * 0.318 + TIME * 0.6 + seed, r * 0.7 - TIME * 1.8)).r;
-		float corona = 1.0 - smoothstep(0.25, 1.0, r + (n - 0.5) * 0.55);
-		float core = pow(clamp(1.0 - r * 2.0, 0.0, 1.0), 1.5);
-		out_rgb = (mix(col2, col, corona) * corona + vec3(core * 2.5)) * intensity;
+		float corona = 1.0 - smoothstep(0.2, 1.0, r + (n - 0.5) * 0.6);
+		float core = pow(clamp(1.0 - r * 2.6, 0.0, 1.0), 1.5);
+		out_rgb = (mix(col2, col, corona) * corona * 1.3 + vec3(core * 1.8)) * intensity;
 		out_a = clamp(corona * 0.85 + core, 0.0, 1.0) * alpha;
 	}
 	ALBEDO = out_rgb;

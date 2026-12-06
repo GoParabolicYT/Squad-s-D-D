@@ -84,6 +84,17 @@ func test_raw_clips_fail_but_imported_clips_pass() -> void:
 	assert_false(bool((no_target.value as Dictionary)["ok"]), "an .import whose imported file is missing fails")
 
 
+func test_required_library_assets_must_ship() -> void:
+	var tex := "assets/hq/polyhaven/wood/wood_diff_8k.jpg"
+	var imported := ".godot/imported/wood_diff_8k.jpg-%s.bptc.ctex" % ("res://" + tex).md5_text()
+	var required := PackedStringArray(["assets/hq/manifest.json", tex])
+	var ok := ReleaseCheck.check_pack(_pack("hq.pck", {"assets/hq/manifest.json": "{}",
+		tex + ".import": "[remap]\npath.bptc=\"res://%s\"\n" % imported, imported: "texture"}), required)
+	assert_true(bool((ok.value as Dictionary)["ok"]), "8K library textures and the manifest ship: %s" % [ReleaseCheck.report(ok.value as Dictionary)])
+	var gone := ReleaseCheck.check_pack(_pack("nohq.pck", {"project.binary": "x"}), required)
+	assert_eq((gone.value as Dictionary)["missing_required"], ["assets/hq/manifest.json", tex])
+
+
 func test_imported_files_without_a_source_fail_without_naming_them() -> void:
 	var orphan := ".godot/imported/hidden_place.png-%s.ctex" % "res://campaign/hidden_place.png".md5_text()
 	var r := ReleaseCheck.check_pack(_pack("orphan.pck", {orphan: "tex", "project.binary": "x"}))

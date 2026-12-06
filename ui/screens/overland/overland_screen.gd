@@ -759,13 +759,25 @@ func _input(e: InputEvent) -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus is LineEdit or focus is TextEdit:
 		return
-	match k.keycode:
-		KEY_TAB:
-			_toggle_atlas()
-			get_viewport().set_input_as_handled()
-		KEY_F, KEY_HOME:
-			focus_party()
-			get_viewport().set_input_as_handled()
+	# Shortcuts are input actions (Settings → Controls; defaults Tab, F and Home).
+	if _shortcut(k, &"lantern_atlas"):
+		_toggle_atlas()
+		get_viewport().set_input_as_handled()
+	elif _shortcut(k, &"lantern_follow_mine") or _shortcut(k, &"lantern_frame_map"):
+		focus_party()
+		get_viewport().set_input_as_handled()
+
+
+static func _shortcut(k: InputEventKey, action: StringName) -> bool:
+	return InputMap.has_action(action) and k.is_action_pressed(action, false, true)
+
+
+## Whether any of `actions` is held (the move-the-view keys and the arrows both move the world map).
+static func _held(actions: Array[StringName]) -> bool:
+	for action in actions:
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			return true
+	return false
 
 
 # ------------------------------------------------------------------------------------------------ frame
@@ -809,17 +821,17 @@ func _keyboard_pan(delta: float) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var v := Vector2.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+	if _held([&"lantern_pan_forward", &"lantern_nudge_up"]):
 		v.y += 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+	if _held([&"lantern_pan_back", &"lantern_nudge_down"]):
 		v.y -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+	if _held([&"lantern_pan_right", &"lantern_nudge_right"]):
 		v.x += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+	if _held([&"lantern_pan_left", &"lantern_nudge_left"]):
 		v.x -= 1.0
-	if Input.is_key_pressed(KEY_Q):
+	if _held([&"lantern_turn_left"]):
 		cam.orbit(-260.0 * delta, 0.0)
-	if Input.is_key_pressed(KEY_E):
+	if _held([&"lantern_turn_right"]):
 		cam.orbit(260.0 * delta, 0.0)
 	if v == Vector2.ZERO:
 		return

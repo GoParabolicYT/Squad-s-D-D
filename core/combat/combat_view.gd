@@ -26,7 +26,7 @@ const OWN_FIELDS: Array[String] = ["init", "init_text", "tiebreak", "dex", "ac",
 	"concentration", "stats", "monster", "stat", "uses", "legendary", "legendary_resist", "knock_out"]
 const LOG_FIELDS: Array[String] = ["id", "kind", "text", "round", "tx"]
 const LOG_REFS: Array[String] = ["actor", "target"]
-const FX_FIELDS: Array[String] = ["kind", "damage_type", "amount"]
+const FX_FIELDS: Array[String] = ["kind", "damage_type", "amount", "condition", "ranged", "spell", "vfx", "radius_ft", "length_ft", "width_ft"]
 const PROMPT_FIELDS: Array[String] = ["id", "kind", "target", "dc", "text", "timer"]
 const TIMER_FIELDS: Array[String] = ["id", "target", "condition", "kind", "rounds", "save", "skip", "source"]
 

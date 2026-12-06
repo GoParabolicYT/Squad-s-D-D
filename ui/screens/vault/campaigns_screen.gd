@@ -19,11 +19,7 @@ var _file_dialog: FileDialog = null
 
 func _init() -> void:
 	super()
-	var bg := ColorRect.new()
-	bg.color = UiTokens.BG
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	add_child(MenuBackdrop.new(MenuBackdrop.Mode.STILL, 0.55))  # the menu's night scene, held still and dimmed
 	var column := layout_with_bar("Campaigns", "Main menu")
 	var backups := button("Backups…", &"FlatButton", open_backup_settings)
 	backups.name = "Backups"
@@ -36,6 +32,7 @@ func _init() -> void:
 	bar_row.add_child(DmPackImport.new())  # [release hook] "Load DM campaign pack…" (ui/screens/vault/dm_pack_import.gd); DM only
 	new_button = button("New campaign", &"PrimaryButton", open_new_dialog)
 	new_button.name = "New"
+	new_button.tooltip_text = "Start a new campaign: a name and the rules edition. Everything after that is saved as you play."
 	bar_row.add_child(new_button)
 
 	var margin := MarginContainer.new()
@@ -151,14 +148,23 @@ func _row(c: Dictionary) -> Control:
 	tm.custom_minimum_size.x = 140
 	tm.tooltip_text = "See every session, checkpoint and action; preview or restore any point."
 	row.add_child(tm)
-	row.add_child(_row_button("Duplicate", &"FlatButton", duplicate_campaign.bind(id)))
-	row.add_child(_row_button("Export…", &"FlatButton", pick_export.bind(id, String(c["name"]))))
+	var copy := _row_button("Duplicate", &"FlatButton", duplicate_campaign.bind(id))
+	copy.tooltip_text = "Makes a full copy, e.g. to try something out without touching the real campaign."
+	row.add_child(copy)
+	var export := _row_button("Export…", &"FlatButton", pick_export.bind(id, String(c["name"])))
+	export.tooltip_text = "Saves the whole campaign as one .lantern file, to back it up or share it."
+	row.add_child(export)
 	var delete := _row_button("Delete", &"FlatButton", delete_campaign.bind(id, String(c["name"])))
 	delete.add_theme_color_override("font_color", UiTokens.DANGER)
 	delete.add_theme_color_override("font_hover_color", UiTokens.DANGER.lightened(0.2))
 	delete.tooltip_text = "Moves it to Lantern's trash. Undo brings it back."
 	row.add_child(delete)
 	return panel
+
+
+static func _tip(c: Control, text: String) -> Control:
+	c.tooltip_text = text
+	return c
 
 
 func _row_button(text: String, variation: StringName, on_press: Callable) -> Button:
@@ -189,8 +195,8 @@ func _empty_state() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", UiTokens.SPACE_2)
 	c.add_child(row)
-	row.add_child(button("Create your first campaign", &"PrimaryButton", open_new_dialog))
-	row.add_child(button("Import a .lantern file…", &"FlatButton", pick_import))
+	row.add_child(_tip(button("Create your first campaign", &"PrimaryButton", open_new_dialog), "A name and the rules edition; everything after that is saved as you play."))
+	row.add_child(_tip(button("Import a .lantern file…", &"FlatButton", pick_import), "Add a campaign someone shared with you, or one of your backups."))
 	center.add_child(panel_of(c))
 	return center
 

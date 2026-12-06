@@ -1,0 +1,1147 @@
+{
+ "about": "One entry per library asset in assets/hq/ (rules: docs/data/asset_quality.json). Fields: source, id, name, licence, author, resolution, files, sha256, used_in.",
+ "assets": [
+  {
+   "source": "polyhaven",
+   "id": "Lantern_01",
+   "name": "Lantern 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Rajil Jose Macatangay",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/Lantern_01",
+   "files": [
+    "assets/hq/polyhaven/Lantern_01/Lantern_01.bin",
+    "assets/hq/polyhaven/Lantern_01/Lantern_01_4k.gltf",
+    "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_arm_4k.jpg",
+    "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_diff_4k.jpg",
+    "assets/hq/polyhaven/Lantern_01/textures/Lantern_01_brass_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "Lantern_01.bin": "cb0c7eaaea361546201ba1c4324581ac7147c221851657b6e23d2f854beabe49",
+    "Lantern_01_4k.gltf": "a9424aa1f946774bbd092812b77fe9f6e9180daf89de84e79836b822603234b9",
+    "textures/Lantern_01_brass_arm_4k.jpg": "b8d483174abd41b1c7ada1acbafdc3d3225e6c404f8348c748d72abc446241a9",
+    "textures/Lantern_01_brass_diff_4k.jpg": "e7a83bf05d2a88e47ffd0d7fa82bf5e46ae7c18f67115469da7faf8cc2af3378",
+    "textures/Lantern_01_brass_nor_gl_4k.jpg": "a35b0e0ae7def4d51f176fa55398841d583fb266ee206b658c7c0ede3659c498"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "Rockingchair_01",
+   "name": "Rockingchair 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Jorge Camacho",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/Rockingchair_01",
+   "files": [
+    "assets/hq/polyhaven/Rockingchair_01/Rockingchair_01.bin",
+    "assets/hq/polyhaven/Rockingchair_01/Rockingchair_01_4k.gltf",
+    "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_arm_4k.jpg",
+    "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_diff_4k.jpg",
+    "assets/hq/polyhaven/Rockingchair_01/textures/Rockingchair_01_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "Rockingchair_01.bin": "6c7c3c32a033a3697d9adf3e8c9d966265cf11b519717d92c1eb5a9cffe736e2",
+    "Rockingchair_01_4k.gltf": "ae48d37506ced734b2310dac016065859deb546a2d86f8d114a8ea01a914e87d",
+    "textures/Rockingchair_01_arm_4k.jpg": "e2cd39dc675651cccc284ef48a4b0b7a940f8ff5ce5bac9adce3fcac7295fef9",
+    "textures/Rockingchair_01_diff_4k.jpg": "c3f468adcc1deea60d4d57c434689268c240a11ab2e0f50ee610ce2585ff2dcf",
+    "textures/Rockingchair_01_nor_gl_4k.jpg": "c2374a2b1822cfd20c1ffbe12659d9b33bd690f2aabbf44cbab6f67190cab9ab"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "bark_brown_02",
+   "name": "Bark Brown 02",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/bark_brown_02",
+   "files": [
+    "assets/hq/polyhaven/bark_brown_02/bark_brown_02_arm_4k.jpg",
+    "assets/hq/polyhaven/bark_brown_02/bark_brown_02_diff_4k.jpg",
+    "assets/hq/polyhaven/bark_brown_02/bark_brown_02_disp_4k.jpg",
+    "assets/hq/polyhaven/bark_brown_02/bark_brown_02_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "bark_brown_02_arm_4k.jpg": "92d71c187b1f87dd034d130867c5ab08973afafafeb1be513bf675357edce3ff",
+    "bark_brown_02_diff_4k.jpg": "6c8a25592af62af9630091d5153f5dbabe3a8e8863dc03724a3027a7b3036c39",
+    "bark_brown_02_disp_4k.jpg": "822da0b3123d83d8af12588dac9ec8bbf23bbac282baf8569a5f7fa45d041bd0",
+    "bark_brown_02_nor_gl_4k.jpg": "f42d78f47337c438645cb69231e8bed28966c8fae24777a47ff8d4da1de5b652"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "binder_notebook",
+   "name": "Binder Notebook",
+   "type": "model",
+   "licence": "CC0",
+   "author": "DaDrood",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/binder_notebook",
+   "files": [
+    "assets/hq/polyhaven/binder_notebook/binder_notebook.bin",
+    "assets/hq/polyhaven/binder_notebook/binder_notebook_4k.gltf",
+    "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_arm_4k.jpg",
+    "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_diff_4k.jpg",
+    "assets/hq/polyhaven/binder_notebook/textures/binder_notebook_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "binder_notebook.bin": "68e28e6fac708a6e172230c42debd990e48819566fa07f222415467b1034b9c0",
+    "binder_notebook_4k.gltf": "d4c2a905634ada1d83ce0c2362cadc9393ab7e9c9b25152f2912e890465bd104",
+    "textures/binder_notebook_arm_4k.jpg": "0bc5aff716c9cf88c964778f14a7b455124e91378f826ed3095fcae4aa41266f",
+    "textures/binder_notebook_diff_4k.jpg": "ccb31537ec4037423f0ef3a88a931c54e90ea0f0b8c6c0b4240d4a30173425f0",
+    "textures/binder_notebook_nor_gl_4k.jpg": "fd627941abfab7788925e4ca7e63a80d00f359c27fbea5a821b839419d9b6016"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "bolt_action_rifle_7_62",
+   "name": "Bolt Action Rifle 7.62",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Mateusz Sadek",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/bolt_action_rifle_7_62",
+   "files": [
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/bolt_action_rifle_7_62.bin",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/bolt_action_rifle_7_62_4k.gltf",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_arm_4k.jpg",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_diff_4k.jpg",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_accesories_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_arm_4k.jpg",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_diff_4k.jpg",
+    "assets/hq/polyhaven/bolt_action_rifle_7_62/textures/bolt_action_rifle_7_62_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "bolt_action_rifle_7_62.bin": "c9a32b6471ef08b6d901f9c1865a31c22d37b254a3f772a3c3348d0fa8203ed0",
+    "bolt_action_rifle_7_62_4k.gltf": "877ee473761fee10c46e01a128131208826a26fa2271eddefde9b2e695bf6044",
+    "textures/bolt_action_rifle_7_62_accesories_arm_4k.jpg": "d9136c083193b5fcc7d0abbd83eefc8d06823ad7d62d34b7fdca7d26e9776479",
+    "textures/bolt_action_rifle_7_62_accesories_diff_4k.jpg": "b1ff608d697f1579e2c12321678af57c4c305162bfc90f48d133add224872762",
+    "textures/bolt_action_rifle_7_62_accesories_nor_gl_4k.jpg": "4fa90437378ba206aaebd80f77c9e55a5bf07951a630e3a3601cb71de8c01a9c",
+    "textures/bolt_action_rifle_7_62_arm_4k.jpg": "2930bb8b3b1aaa5c2a385b41dd734633fe19053028812b979ae59f075f8bc858",
+    "textures/bolt_action_rifle_7_62_diff_4k.jpg": "bda7bff5b84e740ed4382727f5e2ccbe576d39509815d5829fd10f280062334c",
+    "textures/bolt_action_rifle_7_62_nor_gl_4k.jpg": "45c46a8a954a29e1b8ffb70bdcbd921e0607af71fe518989b4e47a89367700a3"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "book_encyclopedia_set_01",
+   "name": "Book Encyclopedia Set 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "John Malcolm",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "files": [
+    "assets/hq/polyhaven/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/book_encyclopedia_set_01_4k.gltf",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_4k.jpg",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_4k.jpg",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_4k.jpg",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_4k.jpg"
+   ],
+   "sha256": {
+    "book_encyclopedia_set_01.bin": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba",
+    "book_encyclopedia_set_01_4k.gltf": "580dbb45c7f9fa06a15ba8da107b23d54e0b1b3a4fe84c98a4c260fa388bd055",
+    "textures/book_encyclopedia_set_01_cover_arm_4k.jpg": "a3a1fe4e8d0b0a7bd61fc86c34f35628d0e4785a150fff4c783b7ebf5d87196a",
+    "textures/book_encyclopedia_set_01_cover_diff_4k.jpg": "9834993358cce538c573751321674ab51d3bd4118dec9ff90d7ceeb71b3b5a76",
+    "textures/book_encyclopedia_set_01_cover_nor_gl_4k.jpg": "eac070d23c35761a6e30433c27f21b2f1e98ba85add7b8dadb13d6ebdf45468a",
+    "textures/book_encyclopedia_set_01_paper_diff_4k.jpg": "abc312314afc929f33951bab1c7c83813bfb1b687c83e8450e1dd70348305499",
+    "textures/book_encyclopedia_set_01_paper_nor_gl_4k.jpg": "5c9d9a4e2209d4076ddf8b918322ba248e7b802d171c43bc0d82d63828f668a5",
+    "textures/book_encyclopedia_set_01_paper_roughness_4k.jpg": "0c89f4f81d5e1e2c735c3da57fb25e0d04742ff204a481c669fe199022f36b54"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "brass_candleholders",
+   "name": "Brass Candleholders",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Tina",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/brass_candleholders",
+   "files": [
+    "assets/hq/polyhaven/brass_candleholders/brass_candleholders.bin",
+    "assets/hq/polyhaven/brass_candleholders/brass_candleholders_4k.gltf",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_arm_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_diff_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_01_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_arm_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_diff_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_02_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_arm_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_diff_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_03_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_arm_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_diff_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_candles_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/brass_candleholders/textures/brass_candleholders_flame_diff_4k.jpg"
+   ],
+   "sha256": {
+    "brass_candleholders.bin": "a2f406ea19e6e606ba6b618958cb496b2c18a41fa580409512afd6e644878d51",
+    "brass_candleholders_4k.gltf": "e8930ee1a67654fc785f23a0ea68704d61e89265db77ec7dc85c934705a04970",
+    "textures/brass_candleholders_01_arm_4k.jpg": "51c80b3b32f026ce674c37ea92120f3b4b60ac792ca3e1c59613afb1b1c0ba5a",
+    "textures/brass_candleholders_01_diff_4k.jpg": "9bf419aae7e1c369cb0d19dfb952d24d1c9743e84ebfaeb9ab176a1f4e26058b",
+    "textures/brass_candleholders_01_nor_gl_4k.jpg": "58ea5021c5b173833a17fb617030ef78981cf649147d63e3a22a8aff279e7c6c",
+    "textures/brass_candleholders_02_arm_4k.jpg": "6803a2c9edc87b17a30464e7f324b4811f9d89ab1b6c7599ddff092f47a305b7",
+    "textures/brass_candleholders_02_diff_4k.jpg": "63eb60fd95b5a78663833502fccb3ba9b70ba113fb7d8a4019cbf06aa1fd2f35",
+    "textures/brass_candleholders_02_nor_gl_4k.jpg": "e838496aa20cb6bd026103f9aad7859221f723e40eed8756b6a25d2e444bebe1",
+    "textures/brass_candleholders_03_arm_4k.jpg": "7478065dd8651afdb555affb31cc2328fc5279562e4207d29a7c28fd5124466f",
+    "textures/brass_candleholders_03_diff_4k.jpg": "3d176d664fa0f7638b9fab2650c3e4e064034e5e3cc947560b3cf7a9202cb5b6",
+    "textures/brass_candleholders_03_nor_gl_4k.jpg": "3ad71dde7118aa94cc250bd1346be228189a93e903365a738b78d3231bdb1666",
+    "textures/brass_candleholders_candles_arm_4k.jpg": "806457b9766f40fe81183a4a3a3fccd31ba906120fe44bfbed052950b40b99ec",
+    "textures/brass_candleholders_candles_diff_4k.jpg": "bd96960a1f762359a2c5aad62d3746679ac7c62bfeba1a81dcb118fd6b197593",
+    "textures/brass_candleholders_candles_nor_gl_4k.jpg": "98fdabaeb207c2cfb71f4e95fb9c2d41132f00e189ed9b96e6253d13601a0653",
+    "textures/brass_candleholders_flame_diff_4k.jpg": "3388bc473af5db0662b35df8d4fe255a0b04443332d24037465ebbdaf49138e1"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "brown_leather",
+   "name": "Brown Leather",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/brown_leather",
+   "files": [
+    "assets/hq/polyhaven/brown_leather/brown_leather_albedo_4k.jpg",
+    "assets/hq/polyhaven/brown_leather/brown_leather_arm_4k.jpg",
+    "assets/hq/polyhaven/brown_leather/brown_leather_disp_4k.jpg",
+    "assets/hq/polyhaven/brown_leather/brown_leather_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "brown_leather_albedo_4k.jpg": "0f126e18988acac12ec9489faa300507bf4d274dbde3c3447296d210b7561b4a",
+    "brown_leather_arm_4k.jpg": "4834abf5c729f041e74ebc264133985550f98645f247cc50754cc18cf05d12b4",
+    "brown_leather_disp_4k.jpg": "b519409b9d5005ceb27976a3781e726b1fe901d1e2c70dd4762aba33a9226765",
+    "brown_leather_nor_gl_4k.jpg": "d006853ae07c4a5e1edb2369bb35205f9a297cff785a5ff8117a5fe631668a12"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "brown_planks_03",
+   "name": "Brown Planks 03",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/brown_planks_03/",
+   "files": [
+    "brown_planks_03_diff_4k.jpg",
+    "brown_planks_03_nor_gl_4k.jpg",
+    "brown_planks_03_arm_4k.jpg",
+    "brown_planks_03_disp_4k.jpg"
+   ],
+   "sha256": {
+    "brown_planks_03_diff_4k.jpg": "c9187e81b382c387cac4ee16d0f5ec2883e75d616716593dbe6a555b7cf8c624",
+    "brown_planks_03_nor_gl_4k.jpg": "b749f105c118ebeb6a029928571cf690d463ec16fd8f503c27f23ce50c964458",
+    "brown_planks_03_arm_4k.jpg": "ee7c3f7254a7be15348c67b6a2ace570bcf059740b35ff18db8e182076bf25e0",
+    "brown_planks_03_disp_4k.jpg": "1a80636d48226f0e4a2af3e91fe5589bb674054b6c451eed2102d2614ad8cf4d"
+   },
+   "dimensions_m": [
+    1.0,
+    1.0
+   ],
+   "url": "https://polyhaven.com/a/brown_planks_03",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (cottage walls; ship walls)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "cobblestone_floor_04",
+   "name": "Cobblestone Floor 04",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/cobblestone_floor_04/",
+   "files": [
+    "cobblestone_floor_04_diff_4k.jpg",
+    "cobblestone_floor_04_nor_gl_4k.jpg",
+    "cobblestone_floor_04_arm_4k.jpg",
+    "cobblestone_floor_04_disp_4k.jpg"
+   ],
+   "sha256": {
+    "cobblestone_floor_04_diff_4k.jpg": "504d0358a0bedacea6f3c14e9bd87888b54bc5eb93b7733d0b2460a2487a2cda",
+    "cobblestone_floor_04_nor_gl_4k.jpg": "62db5f5e5a5ea9734441cb4f5126fc4854b8072dace3f3d863ff870108814937",
+    "cobblestone_floor_04_arm_4k.jpg": "6858f4482233ba319f9e4870d99f69c4c37806e4fbda07331c00d50f9b029869",
+    "cobblestone_floor_04_disp_4k.jpg": "2d61bad2aeccb72d51e3679ed482317f495dd5f3344de118805489b2a0ce324d"
+   },
+   "dimensions_m": [
+    1.5,
+    1.5
+   ],
+   "url": "https://polyhaven.com/a/cobblestone_floor_04",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (dungeon floors; sewer floors)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "dark_planks",
+   "name": "Dark Planks",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/dark_planks",
+   "files": [
+    "assets/hq/polyhaven/dark_planks/dark_planks_arm_4k.jpg",
+    "assets/hq/polyhaven/dark_planks/dark_planks_diff_4k.jpg",
+    "assets/hq/polyhaven/dark_planks/dark_planks_disp_4k.jpg",
+    "assets/hq/polyhaven/dark_planks/dark_planks_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "dark_planks_arm_4k.jpg": "846f0541f29eb8ef90aad70c0178ebcd043395def50f073e971e92e11303654b",
+    "dark_planks_diff_4k.jpg": "1d66c0ba4a55be2570b4333e58a61504ad0bd33810dd59c4a808233560bf1f1a",
+    "dark_planks_disp_4k.jpg": "894f1e8d3482396041a35be701e790ea5d19f7373591b6291c573aa839884cd0",
+    "dark_planks_nor_gl_4k.jpg": "e1e31564b42bb149bad57bce1827563d1fe7f0bc45dfc6f6bfb9615643ef24e6"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "dark_wood",
+   "name": "Dark Wood",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Dimitrios Savva (photography), Rico Cilliers (tiling), Dario Barresi (baking)",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps)",
+   "url": "https://polyhaven.com/a/dark_wood",
+   "files": [
+    "assets/hq/polyhaven/dark_wood/dark_wood_diff_4k.jpg",
+    "assets/hq/polyhaven/dark_wood/dark_wood_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/dark_wood/dark_wood_arm_4k.jpg"
+   ],
+   "sha256": {
+    "dark_wood_diff_4k.jpg": "23b0d56932232c77b453f3db2b135f1a6375744be4b667c4b0f9f0ccb68a1481",
+    "dark_wood_nor_gl_4k.jpg": "64c16692046e350fd1647ae1cd4c587f762e57e6f2eceb4b0a4620ba0f2966a4",
+    "dark_wood_arm_4k.jpg": "a19b44d88294a79b983fc2639f4dcb45e0bcdeaf60c81f2f2e3fdb32bc485ff7"
+   },
+   "maps": "albedo, OpenGL normal, ARM pack (AO, roughness, metal); no height map (the varnished rim uses no parallax)",
+   "used_in": [
+    "game/dice (the dice tray's wooden rim: game/dice/data/dice_board.json rim.maps)"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "dark_wooden_planks",
+   "name": "Dark Wooden Planks",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Amal Kumar",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/dark_wooden_planks",
+   "files": [
+    "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_arm_4k.jpg",
+    "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_diff_4k.jpg",
+    "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_disp_4k.jpg",
+    "assets/hq/polyhaven/dark_wooden_planks/dark_wooden_planks_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "dark_wooden_planks_arm_4k.jpg": "9de8aff731e4cc6ac5f6949008ff46420712559fdb6b990cbefb6bb1c00412d1",
+    "dark_wooden_planks_diff_4k.jpg": "bb5352923d3a7ccf47f0b48b10e29c86b1d3cdc22cdd57cd2f7610103c493778",
+    "dark_wooden_planks_disp_4k.jpg": "234d774b8b15d349be8e0aef85c27065c016df24c12e6cba9f9f0d0d10704b58",
+    "dark_wooden_planks_nor_gl_4k.jpg": "f406821b159608e04e0cfe933a909a1f7e9713e6eb0106c0c7cb6bb1666134fa"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "dirt_floor",
+   "name": "Dirt Floor",
+   "licence": "CC0",
+   "author": "eye-candy.xyz",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/dirt_floor/",
+   "files": [
+    "dirt_floor_diff_4k.jpg",
+    "dirt_floor_nor_gl_4k.jpg",
+    "dirt_floor_arm_4k.jpg",
+    "dirt_floor_disp_4k.jpg"
+   ],
+   "sha256": {
+    "dirt_floor_diff_4k.jpg": "70e89c658c7ca3c3104971b1bd5d3c7970c499c709404c7f3ac0f55eb1b06964",
+    "dirt_floor_nor_gl_4k.jpg": "b3aed8a795ee1d92586bba9c211363a291d15c2b80b0075409c1532b1c5e7f10",
+    "dirt_floor_arm_4k.jpg": "282e96fa36dc531d00fce2d2bdc1a2dd451eb9e2b7677de98e373419ed6d51b6",
+    "dirt_floor_disp_4k.jpg": "f023da52985bc0cea25935dbfa03dc63b64e5bf852ad371b100312b557e88013"
+   },
+   "dimensions_m": [
+    2.07,
+    2.07
+   ],
+   "url": "https://polyhaven.com/a/dirt_floor",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (cave floors; lair floors)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "forest_ground_04",
+   "name": "Forest Ground 04",
+   "licence": "CC0",
+   "author": "Rob Tuytel, Rico Cilliers",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/forest_ground_04/",
+   "files": [
+    "forest_ground_04_diff_4k.jpg",
+    "forest_ground_04_nor_gl_4k.jpg",
+    "forest_ground_04_arm_4k.jpg",
+    "forest_ground_04_disp_4k.jpg"
+   ],
+   "sha256": {
+    "forest_ground_04_diff_4k.jpg": "6f5668c7d6a6ee9878c3e9f5f6ae5d4710056fae1a63c51906a28e29d8fa8b37",
+    "forest_ground_04_nor_gl_4k.jpg": "1dbcb73a272af0e3414c8f2894bb4473bb4e97d3cdb6e68f38999e4816bbc2ba",
+    "forest_ground_04_arm_4k.jpg": "19de53434f0f11ff8625f4f0fd0e2d7b9033dc7e36c8a020a2be4d17b279a135",
+    "forest_ground_04_disp_4k.jpg": "3b6027204d568c4b5cde51f01d0682c0e0238774b551d97fbede4453386f5fcc"
+   },
+   "dimensions_m": [
+    3.15,
+    3.15
+   ],
+   "url": "https://polyhaven.com/a/forest_ground_04",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (any gate floors; any yard floors)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "forest_leaves_02",
+   "name": "Forest Leaves 02",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/forest_leaves_02",
+   "files": [
+    "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_arm_4k.jpg",
+    "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_diffuse_4k.jpg",
+    "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_disp_4k.jpg",
+    "assets/hq/polyhaven/forest_leaves_02/forest_leaves_02_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "forest_leaves_02_arm_4k.jpg": "0e41c55d8bb60e192218e68426fbc98686ecb0101eae375a23271d5e3e843e31",
+    "forest_leaves_02_diffuse_4k.jpg": "e713aa7e0d7cf16705dd3ad5c32d72e5495b45957b5264a3f3b448111e9e9178",
+    "forest_leaves_02_disp_4k.jpg": "6bcb981052f84aa4609cb0224cc1b7ebe337a8c21ea2a04c9950a5db5ae4a14c",
+    "forest_leaves_02_nor_gl_4k.jpg": "0666140761d688ae6b246103676ee0d131588ee29326edec4803c50c61fa9d9b"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "hatchet",
+   "name": "Hatchet",
+   "type": "model",
+   "licence": "CC0",
+   "author": "James Ray Cock, Ulan Cabanilla",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/hatchet",
+   "files": [
+    "assets/hq/polyhaven/hatchet/hatchet.bin",
+    "assets/hq/polyhaven/hatchet/hatchet_4k.gltf",
+    "assets/hq/polyhaven/hatchet/textures/hatchet_arm_4k.jpg",
+    "assets/hq/polyhaven/hatchet/textures/hatchet_diff_4k.jpg",
+    "assets/hq/polyhaven/hatchet/textures/hatchet_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "hatchet.bin": "f4dc3fe12fc317eadae59d1c3ebd2ce8475bbfe0743c91a3bb754648781fda4b",
+    "hatchet_4k.gltf": "6bc883f92eaae387d8fabe04947927275d96d0ac9ccf949df1abec9e7879e62e",
+    "textures/hatchet_arm_4k.jpg": "a072b8ee3cd7393b341dc856dcab447b423ec640978d2ddc12b2141c5ba6df54",
+    "textures/hatchet_diff_4k.jpg": "13ef986ca34f9bc85ed4c3afe51c2becb6916b8ad6f2eded5ccaaea9448563f2",
+    "textures/hatchet_nor_gl_4k.jpg": "05f7e9c3ba51d4c22e6a8ddac10ec4c7cd7fd24257ba6207dd43b7e6d2576bbd"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "mantel_clock_01",
+   "name": "Mantel Clock 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Yann Kervran, Rico Cilliers",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/mantel_clock_01",
+   "files": [
+    "assets/hq/polyhaven/mantel_clock_01/mantel_clock_01.bin",
+    "assets/hq/polyhaven/mantel_clock_01/mantel_clock_01_4k.gltf",
+    "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_arm_4k.jpg",
+    "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_diff_4k.jpg",
+    "assets/hq/polyhaven/mantel_clock_01/textures/mantel_clock_01_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "mantel_clock_01.bin": "95e2b4820daaea592aa3e354bb06aa78c2e747fb89939b54eaf51140294d40c7",
+    "mantel_clock_01_4k.gltf": "661c26d66bbbe371c2f1351ea3dfc3328d1575e8322a7e7288abd632907dfadd",
+    "textures/mantel_clock_01_arm_4k.jpg": "359d569e86bf5597dc4d48af0572322185548e2c6d2b13ae4a295df1f5f3d25d",
+    "textures/mantel_clock_01_diff_4k.jpg": "ca1d5e3eeb1dcbc9c7b931dc47b06af1e1dc5c134fe676e1003f494cf708c4db",
+    "textures/mantel_clock_01_nor_gl_4k.jpg": "af656141413715b6943a128c4f4d235e27955cec76927cb266e422371be55f54"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "monastery_stone_floor",
+   "name": "Monastery Stone Floor",
+   "licence": "CC0",
+   "author": "Amal Kumar",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/monastery_stone_floor/",
+   "files": [
+    "msfloor_diff_4k.jpg",
+    "msfloor_nor_gl_4k.jpg",
+    "msfloor_arm_4k.jpg",
+    "msfloor_disp_4k.jpg"
+   ],
+   "sha256": {
+    "msfloor_diff_4k.jpg": "c1e1a3af80ed28d8de30f8b8c8583c4e8c9243d6f6b60f010a858f421e5c4253",
+    "msfloor_nor_gl_4k.jpg": "cf2ea05c00a94d99bd0a39a07b71ec346c3e97d30a47e15931d18f37d49ad723",
+    "msfloor_arm_4k.jpg": "ac311f924da0a848d082cc75be54ba95a09bbd6c7eb589ca8a31cfff5752787c",
+    "msfloor_disp_4k.jpg": "12c15e4fe561646cd97e1a3a16c0ddc9d7a3a9333f380aee58879d134b3bbf8a"
+   },
+   "dimensions_m": [
+    1.8,
+    1.8
+   ],
+   "url": "https://polyhaven.com/a/monastery_stone_floor",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (hall floors; keep floors; temple floors)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "painted_wooden_chair_02",
+   "name": "Painted Wooden Chair 02",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kirill Sannikov",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/painted_wooden_chair_02",
+   "files": [
+    "assets/hq/polyhaven/painted_wooden_chair_02/painted_wooden_chair_02.bin",
+    "assets/hq/polyhaven/painted_wooden_chair_02/painted_wooden_chair_02_4k.gltf",
+    "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_arm_4k.jpg",
+    "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_diff_4k.jpg",
+    "assets/hq/polyhaven/painted_wooden_chair_02/textures/painted_wooden_chair_02_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "painted_wooden_chair_02.bin": "6125c4ac10e1b53803bf468eb21769fd43a3669564bfc8885a9346c8302e121f",
+    "painted_wooden_chair_02_4k.gltf": "13fe68f149b82700459c241439768285f42f9bf0d2f106927e4fdb0686bb83a7",
+    "textures/painted_wooden_chair_02_arm_4k.jpg": "ea62fb455b2a4073319597c722e8e528ee9ab52ddf24e50462d06b9766f595e7",
+    "textures/painted_wooden_chair_02_diff_4k.jpg": "bb6f66f0592500f376d85e386ae6d2a1fabef8731753efedcc91d64def1f2376",
+    "textures/painted_wooden_chair_02_nor_gl_4k.jpg": "da0aaa40dc600139ee50e93bd16e5d512cb0094059f0fd455f2d4ba66cbe6c58"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastered_stone_wall",
+   "name": "Plastered Stone Wall",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "16k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/plastered_stone_wall/",
+   "files": [
+    "plastered_stone_wall_diff_4k.jpg",
+    "plastered_stone_wall_nor_gl_4k.jpg",
+    "plastered_stone_wall_arm_4k.jpg",
+    "plastered_stone_wall_disp_4k.jpg"
+   ],
+   "sha256": {
+    "plastered_stone_wall_diff_4k.jpg": "f92029b13bd30c01394c3c03493a65121196a8eb8a143ef7a53673588534b070",
+    "plastered_stone_wall_nor_gl_4k.jpg": "807f087aec147749dfa6fbb9b78b7e9fc33788f27078523e274943bc5f83585c",
+    "plastered_stone_wall_arm_4k.jpg": "15f9fb178794fa3285a61690a62d9f95c1ea6b6d0a9c4291a54a5d025b48ecd4",
+    "plastered_stone_wall_disp_4k.jpg": "968a9e626953694fa706d58387aa902d28d9c6d53ebb4f01ea27f8a67e4ed6a7"
+   },
+   "dimensions_m": [
+    2.5,
+    2.5
+   ],
+   "url": "https://polyhaven.com/a/plastered_stone_wall",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (house walls; inn walls; interior walls; other walls; shop walls; tavern walls)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "pocket_watch",
+   "name": "Pocket Watch",
+   "type": "model",
+   "licence": "CC0",
+   "author": "PierreB3D",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/pocket_watch",
+   "files": [
+    "assets/hq/polyhaven/pocket_watch/pocket_watch.bin",
+    "assets/hq/polyhaven/pocket_watch/pocket_watch_4k.gltf",
+    "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_arm_4k.jpg",
+    "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_diff_4k.jpg",
+    "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_glass_rough_4k.jpg",
+    "assets/hq/polyhaven/pocket_watch/textures/pocket_watch_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "pocket_watch.bin": "95a268728180a2616ecc65b9b63f6b89404b68a0fcac8071ba969d6b77c2ff0e",
+    "pocket_watch_4k.gltf": "e997cf6d6aa046fc39b7796c66a5dd3b06a3980f1bba24556b085dae0bdcb499",
+    "textures/pocket_watch_arm_4k.jpg": "de63d61e28e7c62e43a63d1027dcf77e223be436f81f4ca4e5ad07a75510dd1e",
+    "textures/pocket_watch_diff_4k.jpg": "a671d6022498af14278a9fac4a0af364e67ccae932dd86e4b3a684996a26c15a",
+    "textures/pocket_watch_glass_rough_4k.jpg": "d1287dd1e18c384cd668fb439c41b7d1fd420b486c1ab9a5cb9ec6cf076bdb0e",
+    "textures/pocket_watch_nor_gl_4k.jpg": "97933d7cddf327638419f473f6aadb1e95c44a429abdbda8d5e1ab0b5f7921f6"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "pot_enamel_01",
+   "name": "Pot Enamel 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Kuutti Siitonen",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/pot_enamel_01",
+   "files": [
+    "assets/hq/polyhaven/pot_enamel_01/pot_enamel_01.bin",
+    "assets/hq/polyhaven/pot_enamel_01/pot_enamel_01_4k.gltf",
+    "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_arm_4k.jpg",
+    "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_diff_4k.jpg",
+    "assets/hq/polyhaven/pot_enamel_01/textures/pot_enamel_01_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "pot_enamel_01.bin": "134771c9f71269f791ad9e52910f25542e94b5e83adff1c9acc620c93d486d13",
+    "pot_enamel_01_4k.gltf": "714d4854b402a4c784ece2b7e370fe2c10c686d996d95e582101d03d138fb09d",
+    "textures/pot_enamel_01_arm_4k.jpg": "ddb1fe94398c6d038ffdee0e69d21565171993e50e9ff24ea68f558b0248cebb",
+    "textures/pot_enamel_01_diff_4k.jpg": "c3a01f8c6caa5a53001e9058547bfd50124b95dc5379c285ab799e4416c1fffb",
+    "textures/pot_enamel_01_nor_gl_4k.jpg": "e10987ce33c53f874a8e1b93d5fc009b00487f7d3209e2c0145ab0687a87a892"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "rock_wall_10",
+   "name": "Rock Wall 10",
+   "licence": "CC0",
+   "author": "Amal Kumar",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/rock_wall_10/",
+   "files": [
+    "rock_wall_10_diff_4k.jpg",
+    "rock_wall_10_nor_gl_4k.jpg",
+    "rock_wall_10_arm_4k.jpg",
+    "rock_wall_10_disp_4k.jpg"
+   ],
+   "sha256": {
+    "rock_wall_10_diff_4k.jpg": "631cee0e58957b1b542076c37b1750e5599ae2039cd86c5c52dfa76537ed26e3",
+    "rock_wall_10_nor_gl_4k.jpg": "b3c22f81aefb9f31c9260e5e27e7bda3bd7a91d71beb7f39045e56143489ff81",
+    "rock_wall_10_arm_4k.jpg": "c00b9dba33c935ec198eeba732a44368237234127c03fe7955445ac17170a515",
+    "rock_wall_10_disp_4k.jpg": "6c5375022001d5fd53ddd13bc1486b9237de70b1967d797f7f268124ff65a5e6"
+   },
+   "dimensions_m": [
+    1.8,
+    1.8
+   ],
+   "url": "https://polyhaven.com/a/rock_wall_10",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (cave walls; lair walls)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "rough_wood",
+   "name": "Rough Wood",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Rob Tuytel",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/rough_wood",
+   "files": [
+    "assets/hq/polyhaven/rough_wood/rough_wood_arm_4k.jpg",
+    "assets/hq/polyhaven/rough_wood/rough_wood_diff_4k.jpg",
+    "assets/hq/polyhaven/rough_wood/rough_wood_disp_4k.jpg",
+    "assets/hq/polyhaven/rough_wood/rough_wood_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "rough_wood_arm_4k.jpg": "e9f19a69a76a9fd93e290634fe1691aa7c2d2763811c7cc2e3e94dab172ce661",
+    "rough_wood_diff_4k.jpg": "2a7714192151b892e1fc3850e0d83beac385b933e7615b356d5537aa42ad3410",
+    "rough_wood_disp_4k.jpg": "f4b75f2904617e17f0bb07a71a5abedb4c40dda5c61181df1e37ca69d29505e2",
+    "rough_wood_nor_gl_4k.jpg": "6d01bfa129d42d90a6b58bdc1dcf358a37bbbeca9422ac6e974ed2457ff01c05"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "round_spectacles",
+   "name": "Round Spectacles",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Sean Buckley",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/round_spectacles",
+   "files": [
+    "assets/hq/polyhaven/round_spectacles/round_spectacles.bin",
+    "assets/hq/polyhaven/round_spectacles/round_spectacles_4k.gltf",
+    "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_arm_4k.jpg",
+    "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_diff_4k.jpg",
+    "assets/hq/polyhaven/round_spectacles/textures/round_spectacles_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "round_spectacles.bin": "211ccd70fa6e46269c865921051cf77cfd19b5accf76e85e4c024b91c3347540",
+    "round_spectacles_4k.gltf": "3a65e0759aa9ba31241c81afc9edee8b1edcc973d008c3502475ba12e6051c58",
+    "textures/round_spectacles_arm_4k.jpg": "923357899c2a3f81fbafde4c07a41b29588627a850ec9f58756c24dc3a64a9ec",
+    "textures/round_spectacles_diff_4k.jpg": "6c65a3c2e8d2a0af46a049ef3628128c12286bad3eb423d9f5e2b7a84bc0e0ba",
+    "textures/round_spectacles_nor_gl_4k.jpg": "7df3452b1c6e731cc5fbc72dff9dc9238b077059aa3f3691be28d1e85b69266b"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "rubber_boots",
+   "name": "Rubber Boots",
+   "type": "model",
+   "licence": "CC0",
+   "author": "L",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/rubber_boots",
+   "files": [
+    "assets/hq/polyhaven/rubber_boots/rubber_boots.bin",
+    "assets/hq/polyhaven/rubber_boots/rubber_boots_4k.gltf",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_arm_4k.jpg",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_diff_4k.jpg",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_arm_4k.jpg",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_diff_4k.jpg",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_dirty_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/rubber_boots/textures/rubber_boots_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "rubber_boots.bin": "2b0aa0fcf7ed8363bdb9a7f200c64620780ef3581f44b63cc55ef5f7bc6c6a9c",
+    "rubber_boots_4k.gltf": "876ea5f53fde575359a11749884a59b1af50f60b4a51766e6021f7e80326d95c",
+    "textures/rubber_boots_arm_4k.jpg": "1ebbd8044d915b63cd6da6f22c1887090150b915d21180671ac7f87310d24aac",
+    "textures/rubber_boots_diff_4k.jpg": "e8ce1d786dc40faa498259815a05444defe8a7a20e0d269de79f466326c2f9a5",
+    "textures/rubber_boots_dirty_arm_4k.jpg": "770b85b39d9940b86330507e597a69bab0e3e7c95147926798073a4d77e052d3",
+    "textures/rubber_boots_dirty_diff_4k.jpg": "0b292ff195dcc98b8872a27b8642e5989e96288ce882812a9b65eee64a900c14",
+    "textures/rubber_boots_dirty_nor_gl_4k.jpg": "4662fbcc57774d025a6b3ce615030157ecbf4b3ea69bd25129fab8f07d382d45",
+    "textures/rubber_boots_nor_gl_4k.jpg": "e71a010bd64fcc80f40e0450286c18f7166dd0731ce5c2de517de0e68d547b55"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "rustic_stone_wall_02",
+   "name": "Rustic Stone Wall 02",
+   "licence": "CC0",
+   "author": "Amal Kumar",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "16k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/rustic_stone_wall_02/",
+   "files": [
+    "rustic_stone_wall_02_diff_4k.jpg",
+    "rustic_stone_wall_02_nor_gl_4k.jpg",
+    "rustic_stone_wall_02_arm_4k.jpg",
+    "rustic_stone_wall_02_disp_4k.jpg"
+   ],
+   "sha256": {
+    "rustic_stone_wall_02_diff_4k.jpg": "6af530fedc6374f2c2bf56aac4a8f406568056c529c0c214d1dc847dee6da162",
+    "rustic_stone_wall_02_nor_gl_4k.jpg": "6f40af90ed8482fb756a1adc7846cf9f4ebebe0683541490d751ecbc7bc3425b",
+    "rustic_stone_wall_02_arm_4k.jpg": "61aaa8c1936ca3c6e471179d04c44e821b78646ea43c66f9fa8058004943ea37",
+    "rustic_stone_wall_02_disp_4k.jpg": "fb7e018a2bd8193ff2e52b915d6cf1a317e1f64bf7804bc27cdc680e7bfe57eb"
+   },
+   "dimensions_m": [
+    1.5,
+    1.5
+   ],
+   "url": "https://polyhaven.com/a/rustic_stone_wall_02",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (hall walls; keep walls; temple walls; tower walls)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "seadogs_compass",
+   "name": "Seadogs Compass",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Benny Weimer",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/seadogs_compass",
+   "files": [
+    "assets/hq/polyhaven/seadogs_compass/seadogs_compass.bin",
+    "assets/hq/polyhaven/seadogs_compass/seadogs_compass_4k.gltf",
+    "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_arm_4k.jpg",
+    "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_diff_4k.jpg",
+    "assets/hq/polyhaven/seadogs_compass/textures/seadogs_compass_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "seadogs_compass.bin": "59089793269ffa10d7d180de5611b2bb276288f929fde93b2b705f7e83b246b5",
+    "seadogs_compass_4k.gltf": "b238e83aec0620db4fa3632f0170bf3444994d7233f276ed89bdf64bf0c70181",
+    "textures/seadogs_compass_arm_4k.jpg": "fe9cc5902e279f8c7f74bb1f04e3c5ded6a95badf59a0a9ed181996139dae35a",
+    "textures/seadogs_compass_diff_4k.jpg": "707c4f0fcc75c3a5d29dae96ff00ad61c404d268a0591c0e03a0cffb6502881e",
+    "textures/seadogs_compass_nor_gl_4k.jpg": "a20d06a17b3f4a6c3cee5c4acfa06e0c4ea5af7ce48c1394266251431b39e459"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "slate_floor",
+   "name": "Slate Floor",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Dimitrios Savva",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/slate_floor",
+   "files": [
+    "assets/hq/polyhaven/slate_floor/slate_floor_arm_4k.jpg",
+    "assets/hq/polyhaven/slate_floor/slate_floor_diff_4k.jpg",
+    "assets/hq/polyhaven/slate_floor/slate_floor_disp_4k.jpg",
+    "assets/hq/polyhaven/slate_floor/slate_floor_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "slate_floor_arm_4k.jpg": "20ec587878d03f90e72e76d360c0b621adffa6885d4c70f7c793e736e76fdab9",
+    "slate_floor_diff_4k.jpg": "04d6a16e128afb6cab7a56f9b6f12cd0a0aeae258a13f1a3c4e84bb32ac7f57d",
+    "slate_floor_disp_4k.jpg": "1b35c23e3d46c939f1b5315d57a15c9bcc2f382e4c75ae963ef998569a889284",
+    "slate_floor_nor_gl_4k.jpg": "0104b0020ce5afbc501146ae2b20de454c899ff2a2c21fa237180e5a54fcd2ae"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "stacked_stone_wall",
+   "name": "Stacked Stone Wall",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Dimitrios Savva",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/stacked_stone_wall",
+   "files": [
+    "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_arm_4k.jpg",
+    "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_diff_4k.jpg",
+    "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_disp_4k.jpg",
+    "assets/hq/polyhaven/stacked_stone_wall/stacked_stone_wall_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "stacked_stone_wall_arm_4k.jpg": "773295936e45325016e8df823f044790f590bd5eb6f29db0877ff5d7ba62cf30",
+    "stacked_stone_wall_diff_4k.jpg": "6a45542455e48dcb9c4575aa6d53cf3e85ce6c4349f4d2ccca1c48636da91b2a",
+    "stacked_stone_wall_disp_4k.jpg": "ba8b0a35882381b8f631c9ddb9a63c589033067ea9d009edb8907e31e24deb01",
+    "stacked_stone_wall_nor_gl_4k.jpg": "da5a85c30f14d65380778e5d3f604202253de7a533708de3218638dbb08b7a37"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "stationery_supplies",
+   "name": "Stationery Supplies",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Mateusz Sadek",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/stationery_supplies",
+   "files": [
+    "assets/hq/polyhaven/stationery_supplies/stationery_supplies.bin",
+    "assets/hq/polyhaven/stationery_supplies/stationery_supplies_4k.gltf",
+    "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_arm_4k.jpg",
+    "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_diff_4k.jpg",
+    "assets/hq/polyhaven/stationery_supplies/textures/stationery_supplies_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "stationery_supplies.bin": "475d839c3569551710607cfc71416aa50a3715cd02d56da8c86271982feacb6e",
+    "stationery_supplies_4k.gltf": "7a56d87c54d8a1e1b2ef0b135d339fd3a65c0796441129ed85ed781f3d8c0873",
+    "textures/stationery_supplies_arm_4k.jpg": "9c211677e6ea24cd3df006f9295be99265d5f2645d25f5f34b9e2712983b2633",
+    "textures/stationery_supplies_diff_4k.jpg": "2a61ba925229297f899f6088a94e6c5afeb18cf79505f28f3d3c7a5996c722cc",
+    "textures/stationery_supplies_nor_gl_4k.jpg": "6767b903b6ac959aa09da75ed4e4f979cf202c4bd5aa234425df22c5b1ee4966"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "stone_wall",
+   "name": "Stone Wall",
+   "licence": "CC0",
+   "author": "Dario Barresi, Charlotte Baglioni",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/stone_wall/",
+   "files": [
+    "stone_wall_diff_4k.jpg",
+    "stone_wall_nor_gl_4k.jpg",
+    "stone_wall_arm_4k.jpg",
+    "stone_wall_disp_4k.jpg"
+   ],
+   "sha256": {
+    "stone_wall_diff_4k.jpg": "e856fd603e26e00f995d649fe4b61a41527b15ac4df96e54faab9d2f2c20186e",
+    "stone_wall_nor_gl_4k.jpg": "714614c249a3872d3430cd4d480a9785e9195850cd24c045c8c7e08643e72230",
+    "stone_wall_arm_4k.jpg": "1f517871d936019606716db46e85c86d9336c3b9fc509167cb354b2ee368afbc",
+    "stone_wall_disp_4k.jpg": "da1b40421a502b776b1b5d13ed99e2311003eab35c5d4f935727fee217e85c28"
+   },
+   "dimensions_m": [
+    2.0,
+    2.0
+   ],
+   "url": "https://polyhaven.com/a/stone_wall",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (any vault walls; dungeon walls; vault walls)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "treasure_chest",
+   "name": "Treasure Chest",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Rico Cilliers",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/treasure_chest",
+   "files": [
+    "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_arm_4k.jpg",
+    "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_diff_4k.jpg",
+    "assets/hq/polyhaven/treasure_chest/textures/treasure_chest_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/treasure_chest/treasure_chest.bin",
+    "assets/hq/polyhaven/treasure_chest/treasure_chest_4k.gltf"
+   ],
+   "sha256": {
+    "textures/treasure_chest_arm_4k.jpg": "65051179039ea6239ab66c112c3444ca3203c031b9b1ec12365cb4496832afb1",
+    "textures/treasure_chest_diff_4k.jpg": "ef34adca8e3ddfd7fc14fde9227957f0703d53fb2cb07830e0044638fb40c632",
+    "textures/treasure_chest_nor_gl_4k.jpg": "e3942764029f988ad85596c371e21c75f734a7907efd628865f43905fab1d391",
+    "treasure_chest.bin": "6e8fd5b5c641c3535bf26767fc7b0e7295c314d43613726da9679ee8cffecb03",
+    "treasure_chest_4k.gltf": "4af6c193b99fcb4a2c5c6c1c3aa191631764ef1a6551782a5ad980073c2a66cc"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "vintage_binocular",
+   "name": "Vintage Binoculars",
+   "type": "model",
+   "licence": "CC0",
+   "author": "Luke",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/vintage_binocular",
+   "files": [
+    "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_arm_4k.jpg",
+    "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_diff_4k.jpg",
+    "assets/hq/polyhaven/vintage_binocular/textures/vintage_binocular_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/vintage_binocular/vintage_binocular.bin",
+    "assets/hq/polyhaven/vintage_binocular/vintage_binocular_4k.gltf"
+   ],
+   "sha256": {
+    "textures/vintage_binocular_arm_4k.jpg": "03cce952d71d2e748978e400a779f314061ad795c5913b6315e13a9a47432780",
+    "textures/vintage_binocular_diff_4k.jpg": "1a9bd26f89881fc2cde5378bb0f7e1360032ff0c100d5249611e43273768e83a",
+    "textures/vintage_binocular_nor_gl_4k.jpg": "c8d32d2737d5459fa7f7cbb92d22be15f5d5db65581a4f7717834c0cf3edd7fc",
+    "vintage_binocular.bin": "d20f4ece8d4236a83ff88bd5892b6f78d9808ab60bf239a8eb87d7d6cea6f80a",
+    "vintage_binocular_4k.gltf": "7f898267bb7d2333e01e26b83dbd78aa2e41e80e458fadcafeee49d6c4048983"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "weathered_planks",
+   "name": "Weathered Planks",
+   "licence": "CC0",
+   "author": "Dario Barresi, Dimitrios Savva",
+   "type": "texture",
+   "resolution": "4k",
+   "max_available": "8k",
+   "lower_resolution_reason": "4K is the game-world cap (docs/data/asset_quality.json v2, owner_caps); the source offers more",
+   "folder": "assets/hq/polyhaven/weathered_planks/",
+   "files": [
+    "weathered_planks_diff_4k.jpg",
+    "weathered_planks_nor_gl_4k.jpg",
+    "weathered_planks_arm_4k.jpg",
+    "weathered_planks_disp_4k.jpg"
+   ],
+   "sha256": {
+    "weathered_planks_diff_4k.jpg": "e270daa7ac5aed9d8c0f55e1bdccb219405ec581d4fabce9eda8785acf5df484",
+    "weathered_planks_nor_gl_4k.jpg": "61f8e3cf3bcdfc208f70b373883e07ce6136e96b9700d92862fbe50de4905fd7",
+    "weathered_planks_arm_4k.jpg": "ea210b0003725dcc039cd4d5beed0cfe45993a10fb43f41b184a41a0378297b0",
+    "weathered_planks_disp_4k.jpg": "04eb82a779eef6cc52e949d4996d8d7f33fe8492b3fa695224289157bc73ed04"
+   },
+   "dimensions_m": [
+    2.0,
+    2.0
+   ],
+   "url": "https://polyhaven.com/a/weathered_planks",
+   "used_in": [
+    "interiors: game/interiors/data/interior_surfaces.json (cottage floors; house floors; interior floors; other floors; ship floors; shop floors; tower floors)"
+   ],
+   "added_by": "interiors stream",
+   "added": "2026-12-06"
+  },
+  {
+   "source": "polyhaven",
+   "id": "wood_table_worn",
+   "name": "Wood Table Worn",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/wood_table_worn",
+   "files": [
+    "assets/hq/polyhaven/wood_table_worn/wood_table_worn_arm_4k.jpg",
+    "assets/hq/polyhaven/wood_table_worn/wood_table_worn_diff_4k.jpg",
+    "assets/hq/polyhaven/wood_table_worn/wood_table_worn_disp_4k.jpg",
+    "assets/hq/polyhaven/wood_table_worn/wood_table_worn_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "wood_table_worn_arm_4k.jpg": "3ebe65b81b1e9c9459f86d10f6c620a7437cbe960af733406abd023dedb10654",
+    "wood_table_worn_diff_4k.jpg": "1261fb3ab3fad39259528ea3db8b401fbfa2e09fc833e0913ca489938985cb9d",
+    "wood_table_worn_disp_4k.jpg": "5d2c3cb6da0914cf444f269e9c92083a87a2f3cb8e39cd1e28f9093c3182ac45",
+    "wood_table_worn_nor_gl_4k.jpg": "8cec3d34bbea6de2699796826b6632a6962e24f17a6456734d570e0e51325ba9"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wooden_crate_01",
+   "name": "Wooden Crate 01",
+   "type": "model",
+   "licence": "CC0",
+   "author": "James Ray Cock",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/wooden_crate_01",
+   "files": [
+    "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_arm_4k.jpg",
+    "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_diff_4k.jpg",
+    "assets/hq/polyhaven/wooden_crate_01/textures/wooden_crate_01_nor_gl_4k.jpg",
+    "assets/hq/polyhaven/wooden_crate_01/wooden_crate_01.bin",
+    "assets/hq/polyhaven/wooden_crate_01/wooden_crate_01_4k.gltf"
+   ],
+   "sha256": {
+    "textures/wooden_crate_01_arm_4k.jpg": "a4db1439f5fb66e3f95c4ab010134a1e18708fd6b1929dcfbb6a62d92545aaae",
+    "textures/wooden_crate_01_diff_4k.jpg": "1bc2150a731fd37660df301032bef92fc997543a57f9b4ec7287aed3911cfa1f",
+    "textures/wooden_crate_01_nor_gl_4k.jpg": "b82edeae46f4a8a29b05ebe84b790da87464267fff656cbca03f62162a8d41ff",
+    "wooden_crate_01.bin": "85f381f8035f7a6f2f3b848640894c6d3333b261946dd8a338c0fe19e0bea21e",
+    "wooden_crate_01_4k.gltf": "a8de14190171613e9b17f78b5593bb9b47b9a8b3efb392247f920c1f4e6ae42d"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  },
+  {
+   "source": "polyhaven",
+   "id": "wool_boucle",
+   "name": "Wool Boucle",
+   "type": "texture",
+   "licence": "CC0",
+   "author": "colormass, Rico Cilliers",
+   "resolution": "4k",
+   "url": "https://polyhaven.com/a/wool_boucle",
+   "files": [
+    "assets/hq/polyhaven/wool_boucle/wool_boucle_arm_4k.jpg",
+    "assets/hq/polyhaven/wool_boucle/wool_boucle_diff_4k.jpg",
+    "assets/hq/polyhaven/wool_boucle/wool_boucle_disp_4k.jpg",
+    "assets/hq/polyhaven/wool_boucle/wool_boucle_nor_gl_4k.jpg"
+   ],
+   "sha256": {
+    "wool_boucle_arm_4k.jpg": "8b0fb7e474e31f20a0b51357afaea99102ca5ab1fd5d9a6b0ffe83e4efe8ddb5",
+    "wool_boucle_diff_4k.jpg": "ca604f99e27916d6789ef8a22112cdc636d9026fa330833489e26ab31924b688",
+    "wool_boucle_disp_4k.jpg": "d27b45e25575f058b47a27b3e2c8912617ada758ed59d8390b7bf346a471103e",
+    "wool_boucle_nor_gl_4k.jpg": "2679a6618c55f0d14fe7098695da4733ab28b02c49929a1d1f8a0fa2ad3b41b8"
+   },
+   "used_in": [
+    "ui/theme/cabin"
+   ]
+  }
+ ]
+}

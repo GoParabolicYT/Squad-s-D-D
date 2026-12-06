@@ -7,7 +7,43 @@
     "ultra":  {"dof": true,  "dof_amount": 0.2,  "haze": true,  "fibre_detail": 1.0, "props": true, "background_lights": true,  "candle_shadows": true,  "key_shadow_blur": 1.8, "key_angular": 2.4, "ssao": true,  "flicker": true,  "reflection_probe": true}
   },
   "felt": {"color": "#1d3b2c", "sheen": 0.8, "wear": 0.55, "dust": 0.5},
-  "rim": {"inner_radius": 0.05, "outer_radius": 0.08, "arc_steps": 7, "wood_light": "#5f3c24", "wood_dark": "#26140a", "brass": "#c79b55"},
-  "table": {"size": 46.0, "wood_light": "#4a3020", "wood_dark": "#1a0f08"},
-  "landing": {"seconds": 1.5, "radius": 0.28}
+  "rim": {"inner_radius": 0.05, "outer_radius": 0.08, "arc_steps": 7, "wood_light": "#5f3c24", "wood_dark": "#26140a", "brass": "#c79b55",
+    "maps": {"source": "polyhaven/dark_wood (CC0, 4K: the world cap; assets/hq/manifest.json)", "albedo": "res://assets/hq/polyhaven/dark_wood/dark_wood_diff_4k.jpg", "normal": "res://assets/hq/polyhaven/dark_wood/dark_wood_nor_gl_4k.jpg", "arm": "res://assets/hq/polyhaven/dark_wood/dark_wood_arm_4k.jpg", "size": 5.5, "tint": [0.64, 0.96, 1.0], "normal_strength": 1.0}},
+  "table": {"size": 46.0, "wood_light": "#4a3020", "wood_dark": "#1a0f08",
+    "maps": {"source": "polyhaven/wood_table_worn (CC0, 4K: the world cap; assets/hq/manifest.json)", "albedo": "res://assets/hq/polyhaven/wood_table_worn/wood_table_worn_diff_4k.jpg", "normal": "res://assets/hq/polyhaven/wood_table_worn/wood_table_worn_nor_gl_4k.jpg", "arm": "res://assets/hq/polyhaven/wood_table_worn/wood_table_worn_arm_4k.jpg", "size": 5.5, "tint": [0.74, 0.9, 1.0], "normal_strength": 1.0}},
+  "landing": {"seconds": 1.5, "radius": 0.28},
+  "models": {
+    "_doc": "Scanned library models for the props (assets/hq/, git-ignored; assets/hq/manifest.json says how to fetch them). Without the files the board builds its procedural stand-ins. Sizes are in board units, placed by their measured base (docs/data/grounding_rules.json).",
+    "lantern": {"scene": "res://assets/hq/polyhaven/Lantern_01/Lantern_01_4k.gltf", "height": 2.3, "yaw": 20.0, "source": "polyhaven/Lantern_01 (CC0)"},
+    "books": {"scene": "res://assets/hq/polyhaven/book_encyclopedia_set_01/book_encyclopedia_set_01_4k.gltf", "height": 0.8, "yaw": -20.0, "source": "polyhaven/book_encyclopedia_set_01 (CC0)"}
+  },
+  "lighting": {
+    "_doc": "LOCKED. The look the owner picked (2026-12-06, the High test shot with the room sky and the reflection probe). Reference renders: reference_lighting_high_2560x1440_*.png from game/dice/board_demo.tscn. Change a value here only if a re-render still matches them; tests/unit/test_dice_board.gd checks these numbers. Per-tier switches (shadow softness, haze, probe, depth of field) are in tiers.",
+    "environment": {
+      "ambient_color": [0.32, 0.36, 0.56], "ambient_energy": 0.38,
+      "sky_radiance_size": 128,
+      "tonemap": "agx", "exposure": 1.1, "white": 8.0, "agx_contrast": 1.3,
+      "glow": {"intensity": 0.75, "strength": 1.0, "bloom": 0.0, "hdr_threshold": 1.0, "hdr_luminance_cap": 6.0, "blend": "softlight", "levels": [0.0, 1.0, 1.0, 0.7, 0.35]},
+      "ssao": {"radius": 0.6, "intensity": 2.2, "power": 1.6, "detail": 0.7, "horizon": 0.06, "sharpness": 0.98, "light_affect": 0.1},
+      "ssr": false, "ssil": false, "sdfgi": false,
+      "fog": {"color": "#100d16", "density": 0.018, "aerial_perspective": 0.25, "sky_affect": 0.0},
+      "volumetric_fog": {"density": 0.012, "albedo": [0.8, 0.82, 0.95], "anisotropy": 0.6, "length": 40.0, "ambient_inject": 0.02, "sky_affect": 0.0},
+      "adjustments": {"contrast": 1.06, "saturation": 1.06, "lut": [[0.0, [0.018, 0.012, 0.045]], [0.18, [0.16, 0.15, 0.2]], [0.5, [0.5, 0.49, 0.5]], [1.0, [1.0, 0.97, 0.92]]]}
+    },
+    "sky": {
+      "walls": [0.045, 0.04, 0.07], "ceiling": [0.32, 0.22, 0.14], "floor": [0.05, 0.03, 0.02], "ceiling_band": [0.15, 0.75], "floor_band": [-0.02, -0.3],
+      "lamp": [1.0, 0.72, 0.42], "lamp_energy": 6.0, "lamp_dir": [-0.18, 0.97, 0.08], "lamp_size": 0.22, "lamp_halo": [0.2, 0.7],
+      "candle": [1.0, 0.6, 0.28], "candle_energy": 1.2,
+      "glows": [[-0.35, 0.04, -1.0, 0.06, 1.0], [0.3, 0.06, -1.0, 0.05, 0.8], [-1.0, 0.05, -0.3, 0.07, 0.6], [0.1, 0.02, -1.0, 0.45, 0.3]],
+      "window": [0.4, 0.5, 0.85], "window_energy": 0.5, "window_rect": [0.25, 0.36, 0.16, 0.3], "window_soft": 0.04
+    },
+    "key": {"color": [1.0, 0.84, 0.66], "energy": 1.45, "pitch": -54.0, "yaw": -36.0, "shadow_bias": 0.03, "shadow_normal_bias": 1.2, "shadow_max_distance": 26.0, "shadow_opacity": 0.9},
+    "fill": {"color": [0.58, 0.68, 1.0], "energy": 0.28, "specular": 0.3, "pitch": -35.0, "yaw": 50.0},
+    "rim": {"color": [0.7, 0.78, 1.0], "energy": 0.75, "specular": 1.4, "pitch": -18.0, "yaw": 172.0},
+    "lamp": {"color": [1.0, 0.76, 0.5], "energy": 7.0, "range": 15.0, "angle": 36.0, "attenuation": 2.4, "position": [-1.6, 8.0, 0.8], "aim": [0.3, 0.0, 0.1], "volumetric_fog_energy": 1.6},
+    "probe": {"size": [18.0, 7.0, 16.0], "position": [0.0, 1.2, -1.0], "origin_offset": [0.0, 0.4, 1.0], "max_distance": 40.0, "intensity": 1.0},
+    "camera": {"fov": 36.0, "near": 0.05, "far": 80.0, "focus_offset": 0.3, "transition_base": 0.8, "transition_per_distance": 0.14},
+    "candles": {"color": [1.0, 0.66, 0.34], "prop_energy": 1.6, "background_energy": 1.2, "range": 4.5, "attenuation": 1.4, "flicker": 0.07, "flame_energy": 6.0, "background_flame_energy": 10.0, "far_flame_energy": 12.0},
+    "lantern": {"glass": [0.3, 0.18, 0.08], "emission": [1.0, 0.62, 0.28], "emission_energy": 1.5, "globe_emission_energy": 3.0, "light_color": [1.0, 0.65, 0.32], "light_energy": 1.1, "range": 5.0}
+  }
 }

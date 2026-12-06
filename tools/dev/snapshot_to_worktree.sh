@@ -13,7 +13,7 @@ set -u
 SNAP="${1:?snapshot dir}"; WT="${2:?worktree dir}"; LIVE="${3:-}"
 [ -e "$WT/.git" ] || { echo "$WT is not a git worktree"; exit 2; }
 w() { cygpath -w "$1"; }
-XD=("$(w "$SNAP/.godot")" "$(w "$WT/.godot")" "$(w "$SNAP/campaign")" "$(w "$SNAP/showcase")" \
+XD=("$(w "$SNAP/.git")" "$(w "$SNAP/.godot")" "$(w "$WT/.godot")" "$(w "$SNAP/campaign")" "$(w "$SNAP/showcase")" \
     "$(w "$SNAP/world/reference")" "$(w "$SNAP/docs/qa/private")" "$(w "$WT/showcase")")
 MSYS_NO_PATHCONV=1 robocopy "$(w "$SNAP")" "$(w "$WT")" /MIR /XD "${XD[@]}" /XF .git "*.orig" "*.tmp" \
   /NFL /NDL /NJH /NJS /NP >/dev/null

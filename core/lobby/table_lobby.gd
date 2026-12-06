@@ -17,6 +17,8 @@ signal admitted(client_id: String)
 signal removed(client_id: String, message: String)
 ## The DM chose "Start over": HostSession resets every seated hero's character (core/character).
 signal start_over_requested
+## The DM removed a hero's seat (HostSession unlinks its character; the table removes its token).
+signal seat_removed(hero_id: String)
 
 const ROLE_DM := &"dm"
 const ROLE_CO_DM := &"co_dm"
@@ -317,6 +319,25 @@ func _dm_op(me: Dictionary, op: String, args: Dictionary) -> Result:
 				if _people[id]["role"] == ROLE_PLAYER:
 					_people[id]["seat"] = ""
 			notice.emit("players", "The DM cleared every seat: pick (or wait for) your hero again.", INFO)
+		"remove_seat":
+			# The DM removes a character from the table: the seat and its card go, its player stands up.
+			var gone := str(args.get("seat", ""))
+			if _seat_by_id(gone).is_empty():
+				return Result.fail(&"no_seat", "That hero isn't at this table.")
+			var label := _seat_label(_seat_by_id(gone))
+			var kept: Array = []
+			for s: Variant in setup.get("seats", []):
+				if String((s as Dictionary).get("id", "")) != gone:
+					kept.append(s)
+			setup["seats"] = kept
+			stand_ins.erase(gone)
+			hero_cards.erase(gone)
+			for id in _order:
+				if String(_people[id]["seat"]) == gone:
+					_people[id]["seat"] = ""
+					notice.emit(id, "The DM took %s off the table. Pick another hero, or wait for the DM." % label, INFO)
+			notice.emit("dm", "%s is off the table. Their sheet is kept with the campaign (Characters)." % label, INFO)
+			seat_removed.emit(gone)
 		"set_stand_in":
 			var sid := str(args.get("seat", ""))
 			if _seat_by_id(sid).is_empty():

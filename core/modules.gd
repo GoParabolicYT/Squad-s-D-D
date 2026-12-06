@@ -17,12 +17,15 @@ static func registry() -> ActionRegistry:
 	StoryModules.register_all(reg)
 	# Phase 7: maps, tokens, walls, doors, lights, props (TableModule registers Token/Wall/Prop too).
 	TableModule.register(reg)
+	# Interiors: places, portals (doors, stairs, trapdoors), where each hero is, follow-the-turn and DM focus.
+	# It sets the table's active map and views, so it registers after TableModule.
+	InteriorModule.register(reg)
 	# Phase 5: characters (sheets, inventory, HP, level-up, rests; DM catch-up and start-over).
 	CharacterModule.register(reg)
 	# Phase 8: the battle (initiative, attacks, saves, conditions, death, rewind). It uses Table and
 	# Character commands, so it registers after them. Players see it through CombatModule.project.
 	CombatModule.register(reg)
-	# Phase 2 world: the party on the overland map (travel, pace, pings, DM reveals of places and routes).
+	# Phase 7 world + Phase 9 overland travel: the party on the overland map (travel, pace, pings, DM reveals of places and routes).
 	OverlandModule.register(reg)
 	return reg
 
@@ -34,6 +37,7 @@ static func initial_state() -> Dictionary:
 	PresenceModule.initial(state)
 	StoryModules.initial_all(state)
 	TableModule.initial(state)
+	InteriorModule.initial(state)
 	CharacterModule.initial(state)
 	CombatModule.initial(state)
 	OverlandModule.initial(state)

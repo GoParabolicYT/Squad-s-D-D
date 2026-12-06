@@ -13,6 +13,11 @@ var private_box: CheckBox
 var send_button: Button
 var status: Label
 var roll_button: Button
+## Phase 6.6: the DM's roll requests to this player ("Everyone, Perception"), each with its own Roll button.
+var calls_box: VBoxContainer
+## Phase 6.7: reaction prompts ("The guard leaves your reach: opportunity attack?") with a countdown.
+var reactions_box: VBoxContainer
+var _reaction_deadlines: Dictionary = {}  # prompt id -> local ticks when it closes
 var _roll_id := ""
 var warnings: Label
 ## "Playing as": shown when this person may act for more than one hero (a stand-in, or the DM).
@@ -76,6 +81,17 @@ func _init(at: ClientSession, title_text: String = "Your turn") -> void:
 	roll_button.custom_minimum_size.y = 52
 	roll_button.visible = false
 	add_child(roll_button)
+	calls_box = VBoxContainer.new()
+	calls_box.name = "RollCalls"
+	add_child(calls_box)
+	reactions_box = VBoxContainer.new()
+	reactions_box.name = "Reactions"
+	add_child(reactions_box)
+	move_child(reactions_box, 1)  # right under the title: a reaction can't wait
+	var prefs := Screen.button("Reaction settings…", &"FlatButton", open_reaction_settings)
+	prefs.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	prefs.tooltip_text = "For each kind of reaction: always ask me, never ask (let it pass), or use it automatically."
+	add_child(prefs)
 	add_step("move")
 	add_step("action")
 	seat.turns_changed.connect(_on_turns)
@@ -181,6 +197,93 @@ func roll_now() -> void:
 		_show(r.message, UiTokens.WARNING)
 
 
+func _refresh_calls(calls: Array) -> void:
+	for child in calls_box.get_children():
+		child.queue_free()
+	for c: Variant in calls:
+		var call := c as Dictionary
+		var t: Dictionary = (call.get("targets", [{}]) as Array)[0] if not (call.get("targets", []) as Array).is_empty() else {}
+		var res: Variant = t.get("result")
+		if res is Dictionary:
+			if String(call.get("status", "")) == "open":
+				calls_box.add_child(Screen.label("You rolled %d for %s. Waiting for the others…" % [int((res as Dictionary).get("total", 0)), call["label"]], &"Muted", true))
+			continue
+		if String(call.get("status", "")) != "open":
+			continue
+		var id := String(call["id"])
+		var b := Screen.button("🎲  Roll %s%s" % [call["label"], ("  (DC %d)" % int(call["dc"])) if call.has("dc") and int(call.get("dc", 0)) > 0 else ""], &"PrimaryButton", func() -> void:
+			seat.turn_request("call_roll", {"id": id, "seed": Crypto.new().generate_random_bytes(8).hex_encode()}))
+		b.name = "CallRoll"
+		b.custom_minimum_size.y = 52
+		b.tooltip_text = "The DM asks for this roll. It's rolled on the DM's PC with your sheet's bonus, sealed beforehand and mixed with a value from yours."
+		calls_box.add_child(b)
+
+
+func _refresh_reactions(prompts: Array, host_now: int) -> void:
+	for child in reactions_box.get_children():
+		child.queue_free()
+	_reaction_deadlines.clear()
+	for pv: Variant in prompts:
+		var p := pv as Dictionary
+		if String(p.get("status", "")) != "open":
+			continue
+		var id := String(p["id"])
+		_reaction_deadlines[id] = Time.get_ticks_msec() + maxi(0, int(p["deadline_ms"]) - host_now)
+		var panel := PanelContainer.new()
+		panel.theme_type_variation = &"Sunken"
+		var col := VBoxContainer.new()
+		panel.add_child(col)
+		var head := Screen.label("⚡  " + String(p["text"]), &"H3", true)
+		head.add_theme_color_override("font_color", UiTokens.WARNING)
+		col.add_child(head)
+		var timer := Screen.label("", &"Caption")
+		timer.name = "Countdown_" + id
+		col.add_child(timer)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", UiTokens.SPACE_2)
+		var use := Screen.button("Use it", &"PrimaryButton", func() -> void: seat.turn_request("react", {"id": id, "choice": "use"}))
+		use.name = "UseReaction"
+		use.tooltip_text = "Spend your reaction on this. You get one per round."
+		row.add_child(use)
+		var skip := Screen.button("Let it pass", &"", func() -> void: seat.turn_request("react", {"id": id, "choice": "pass"}))
+		skip.tooltip_text = "Keep your reaction. If you don't answer before the timer ends, it passes."
+		row.add_child(skip)
+		col.add_child(row)
+		reactions_box.add_child(panel)
+
+
+func _process(_delta: float) -> void:
+	for id: String in _reaction_deadlines:
+		var l := reactions_box.find_child("Countdown_" + id, true, false) as Label
+		if l != null:
+			l.text = "%d s to decide" % maxi(0, int(ceil((int(_reaction_deadlines[id]) - Time.get_ticks_msec()) / 1000.0)))
+
+
+## Each kind of reaction: always ask, never ask (let it pass), or use automatically.
+func open_reaction_settings() -> void:
+	var m := Modal.new()
+	m.set_title("Reaction settings")
+	m.set_message("When something triggers one of your reactions, Lantern can ask you, let it pass, or use it for you.")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", UiTokens.SPACE_4)
+	var prefs: Dictionary = seat.turns.get("reaction_prefs", {})
+	for kind: String in TurnDesk.REACTION_KINDS:
+		grid.add_child(Screen.label(String(TurnDesk.REACTION_KINDS[kind])))
+		var pick := OptionButton.new()
+		for pair: Array in [["ask", "Always ask me"], ["never", "Never ask (let it pass)"], ["auto", "Use it automatically"]]:
+			pick.add_item(String(pair[1]))
+			pick.set_item_metadata(pick.item_count - 1, String(pair[0]))
+			if String(prefs.get(kind, "ask")) == String(pair[0]):
+				pick.select(pick.item_count - 1)
+		var k := kind
+		pick.item_selected.connect(func(i: int) -> void: seat.turn_request("react_pref", {"kind": k, "mode": String(pick.get_item_metadata(i))}))
+		grid.add_child(pick)
+	m.body.add_child(grid)
+	m.add_button("Done", true, &"PrimaryButton", true)
+	m.open()
+
+
 func withdraw(id: String) -> void:
 	seat.turn_request("withdraw", {"id": id})
 
@@ -206,6 +309,8 @@ func _on_turns(view: Dictionary) -> void:
 	send_button.disabled = mode == "combat" and bool(view.get("in_combat", false)) and not spot.is_empty() and spot != seat.actor
 	send_button.tooltip_text = "It isn't your turn yet: plan ahead, and send it when it is." if send_button.disabled else "Send your plan to the DM"
 	roll_button.visible = false
+	_refresh_calls(view.get("calls", []) as Array)
+	_refresh_reactions(view.get("reactions", []) as Array, int(view.get("now_ms", 0)))
 	if mine.is_empty():
 		return
 	var note := String(mine.get("note", ""))

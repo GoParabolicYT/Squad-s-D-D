@@ -258,15 +258,12 @@ func handle_back() -> bool:
 	if online:
 		if not Net.is_at_table():
 			return false
-		if Net.seat != null and Net.seat.is_dm():
-			var back := Confirm.ask("Back to the lobby?", "Everyone goes back to the lobby with you. The table stays as it is.", "Back to the lobby", false, "Stay")
-			back.confirmed.connect(func() -> void: Net.seat.lobby_request("back_to_lobby"))
-		else:
-			var leave := Confirm.ask("Leave the table?", "You can come back any time with the same code: your seat is kept.", "Leave", true, "Stay")
-			leave.confirmed.connect(func() -> void:
-				_leaving = true
-				Net.leave()
-				Bus.home())
+		# The table's menu: settings, the books, and the way out for your role (each asks first).
+		var menu := PauseMenu.new(Net.seat != null and Net.seat.is_dm(), true)
+		menu.chosen.connect(func(entry: StringName) -> void:
+			if entry != &"lobby":
+				_leaving = true)
+		menu.open()
 		return true
 	var d := Confirm.ask("Leave the table?", "Everyone at the table will be disconnected. This demo table isn't saved: saving arrives in Phase 2.", "Leave", true, "Stay")
 	d.confirmed.connect(func() -> void:

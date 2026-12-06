@@ -95,6 +95,7 @@ static func _build() -> Array[Dictionary]:
 		_f("play/secret_rolls", "At the table", "Rolls", "Checks the DM rolls secretly", "multi", ["Insight", "Perception"], true, "When a player asks for one of these, the result goes only to you.", {"options": _skill_options()}),
 		_f("play/player_rolls", "At the table", "Rolls", "Players' rolls", "choice", "public", true, "", {"options": [["public", "Everyone sees them"], ["dm_and_roller", "Only the roller and the DM"]]}),
 		_f("play/dm_rolls", "At the table", "Rolls", "The DM's rolls", "choice", "hidden", true, "", {"options": [["hidden", "Hidden unless the DM shows them"], ["public", "Everyone sees them"]]}),
+		_f("play/roll_presets", "At the table", "Rolls", "Your roll presets", "list", ["Everyone: Perception", "Everyone: Stealth group", "Everyone: Dexterity save", "Secret: Perception", "Secret: Insight"], false, "Quick picks for Ask for a roll. One per line, e.g. \"Everyone: Wisdom save DC 13\". Add \"secret\" to roll behind the screen, \"group\" for a group check."),
 		_f("play/manual_dice", "At the table", "Rolls", "Physical dice", "bool", true, true, "Players may roll real dice and type the result."),
 		_f("play/fudging", "At the table", "Rolls", "Changing a die result", "choice", "never", false, "Only you see this choice.", {"options": [["never", "Never: dice fall where they fall"], ["privately", "I may adjust my hidden rolls"], ["openly", "I may adjust, and the table is told"]]}),
 		_f("play/initiative", "At the table", "Combat", "Initiative", "choice", "individual", true, "", {"options": [["individual", "Everyone rolls"], ["group", "One roll per group of monsters"], ["side", "Side initiative (players vs monsters)"], ["popcorn", "Popcorn (whoever acted picks who's next)"]]}),
@@ -150,13 +151,19 @@ static func _build() -> Array[Dictionary]:
 ## One seat per party starter character (content/characters/party/*.json, core/character), with the colors
 ## the showcase gives them. The seat id is the hero id, which links the seat to its character (LobbyHeroes).
 static func party_seats() -> Array:
-	var colors := {"greythorn": "#ffc752", "avander": "#b86bff", "itachi": "#4dbfff", "brisky": "#73eb6b"}
+	var colors := {"greythorn": "#ffc752", "avander": "#b86bff", "itachi": "#4dbfff", "brisky": "#73eb6b", "vax": "#ff8fd0"}
 	var out: Array = []
+	var have: Array[String] = []
 	for c in CharacterIO.starters():
+		have.append(str(c.get("id", "")))
 		var id := str(c.get("id", ""))
 		if id.is_empty():
 			continue
 		out.append({"id": id, "character": str(c.get("name", id)), "player": "", "color": str(colors.get(id, SEAT_COLORS[out.size() % SEAT_COLORS.size()]))})
+	# The table seats six: until the owner supplies a sixth hero, a generic one holds the place.
+	while out.size() < 6:
+		var n := out.size() + 1
+		out.append({"id": "hero%d" % n, "character": "Hero %d" % n, "player": "", "color": SEAT_COLORS[(n - 1) % SEAT_COLORS.size()]})
 	return out
 
 

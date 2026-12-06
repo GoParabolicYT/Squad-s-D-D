@@ -44,8 +44,8 @@
   "No personal paths, names, emails or campaign story in committed files; campaign/ is git-ignored. One deliberate exception, at the owner's request: the creator credit (\"made_by\") in ui/theme/credits.json, shown by ui/widgets/credits_view.gd; the QA gate allows exactly those strings in that one file.",
   "Mixamo FBX never committed (showcase/mixamo_local/ is git-ignored); big generated assets stay out of git.",
   "Nothing floats: no solid object hovers or sinks unless the owner or DM says so (magic). Place things by their measured base, never a hand-tuned y; tolerances, exceptions and the hourly check are in docs/data/grounding_rules.json.",
-  "Only the highest quality assets: every surface, object and material uses the best version obtainable from our sources (Poly Haven, Sketchfab, Poly Pizza, Meshy); subpar when better was available fails the audit. Sources, minimums, storage (assets/hq/, git-ignored, manifest committed), Blender lock and audit: docs/data/asset_quality.json.",
-  "TOP PRIORITY (owner, 2026-12-06): the campaign's first three days (chapters) must be 100% complete and playable before anything else in the story: every system, location, world area, interior, enemy with its AI, NPC, encounter, handout, sound and music they use. The next session starts at day 2 and will likely reach day 3; day 1 was played already but must work too. Then the rest of the story, in order. Per-stream checklists are private in campaign/plan/ (spoiler-isolated): read your own file when you need it, never quote story content in chat or in public files."
+  "Only the highest quality assets, up to the owner's caps: 8K for player characters, 4K max for the game world, 2K max for NPCs and monsters (most of the group has 8 GB GPUs). Every surface uses the best version obtainable from our sources (Poly Haven, Sketchfab, Poly Pizza, Meshy) up to its cap; subpar when better was available fails the audit. Sources, caps, storage (assets/hq/, git-ignored, manifest committed), Blender lock and audit: docs/data/asset_quality.json.",
+  "TOP PRIORITY (owner, 2026-12-06): the campaign's first three days (chapters) must be 100% complete and playable before anything else in the story: every system, location, world area, interior, enemy with its AI, NPC, encounter, handout, sound and music they use. The next session starts at day 2 and will likely reach day 3; day 1 was played already but must work too. Then the rest of the story, in order. Per-stream checklists are in campaign/plan/ (git-ignored). Spoiler protections for development are LIFTED (owner, 2026-12-06): every helper may read campaign/ and the DM docs freely to plan and build. Still: story content never goes into the public repo, and the in-game spoiler firewall (what players see at the table) stays."
  ],
  "spoilers": {
   "rule": "The repo holds zero campaign content. The user is a player in the campaign.",
@@ -60,6 +60,9 @@
   {"id": "avander", "note": "the user's character"},
   {"id": "itachi"},
   {"id": "greythorn", "name": "Fahlawn'mi Greythorn"},
-  {"id": "brisky", "height_m": 0.914, "note": "a 3 ft gnome"}
- ]
+  {"id": "brisky", "height_m": 0.914, "note": "a 3 ft gnome"},
+  {"id": "vax", "note": "fifth hero (model supplied by the owner); pink table ring #ff8fd0"},
+  {"id": "seat6", "note": "owner request 2026-12-06: room for a SIXTH player. Needs a generic human hero (male or female, low priority) on the Mixamo 65-bone rig (mixamorig:*) so every animation and weapon the others use works with no retargeting; the owner supplies it (e.g. a stock Mixamo human from his account). Until then a placeholder."}
+ ],
+ "table": {"max_players": 6, "dm_can_remove_any_character": true, "note": "4, 5 and 6 heroes must all work: stage, cards, seat colours, tokens, removal (QA hourly check in docs/qa/audit_rules.json)"}
 }

@@ -2,18 +2,19 @@ class_name DiceStage
 extends Node3D
 ## A lit dice tray, ready to look at, in the Lantern look (docs/ART_DIRECTION.md, docs/data/art_direction.json):
 ## a warm lantern key with soft shadows, a cool soft fill, a cool rim so dice edges glint, a lamp beam with a little
-## haze, AgX tonemapping with blacks lifted to navy, controlled glow so the DM's fire numbers bloom, and a far
-## depth of field that keeps the tray crisp while the candles behind it melt into bokeh.
+## haze, a dark room whose lamp-lit ceiling and far glows give brass, varnish and dice something to reflect, AgX
+## tonemapping with blacks lifted to navy, controlled glow so the DM's fire numbers bloom, and a far depth of field
+## that keeps the tray crisp while the candles behind it melt into bokeh.
 ##
-## Quality follows the Graphics autoload (it also scales the environment and turns depth of field off where the
-## tier says so). `forced_tier` pins a tier instead, for renders and tests. Used by the dice demo, the Dice Workshop
-## preview (inside its own SubViewport) and the gallery renders.
+## Every lighting value is data: game/dice/data/dice_board.json "lighting" (LOCKED to the owner's chosen reference
+## shot; see the note there) and "tiers" (what each quality tier switches). Nothing here is tuned by hand.
+##
+## Quality follows the Graphics autoload (it also scales the environment and turns depth of field off where its
+## settings say so). `forced_tier` pins a tier instead, for renders and tests. Used by the dice demo, the Dice
+## Workshop preview (inside its own SubViewport) and the gallery renders.
 
 const TIERS: Array[String] = ["low", "medium", "high", "ultra"]
 const ROOM_SKY_SHADER := preload("res://game/dice/shaders/board_room_sky.gdshader")
-const SSAO_INTENSITY := 2.2
-const GLOW_INTENSITY := 0.75
-const FOG_DENSITY := 0.012
 
 var tray: DiceTray
 var camera: Camera3D
@@ -23,8 +24,9 @@ var key_light: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var rim_light: DirectionalLight3D
 var lamp: SpotLight3D
-var attributes: CameraAttributesPractical
 var probe: ReflectionProbe   # local reflections for brass, varnish and dice (Medium and up)
+var attributes: CameraAttributesPractical
+var lighting: Dictionary = {}   # dice_board.json "lighting"
 var orbit_speed := 0.0      # radians per second (Workshop turntable)
 var forced_tier := ""       # set before adding to the tree, or call apply_quality() after
 var quality := "high"
@@ -38,19 +40,19 @@ func _ready() -> void:
 	tray = DiceTray.new()
 	tray.name = "DiceTray"
 	add_child(tray)
+	if tray.board != null:
+		lighting = tray.board.config.get("lighting", {})
 	_build_environment()
 	_build_lights()
 	_build_probe()
+	var cam := _section("camera")
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = 36.0
-	camera.near = 0.05
-	camera.far = 80.0
+	camera.fov = _f(cam, "fov", 36.0)
+	camera.near = _f(cam, "near", 0.05)
+	camera.far = _f(cam, "far", 80.0)
 	attributes = CameraAttributesPractical.new()
 	attributes.dof_blur_far_enabled = true
-	attributes.dof_blur_far_distance = 11.0
-	attributes.dof_blur_far_transition = 4.5
-	attributes.dof_blur_amount = 0.09
 	attributes.dof_blur_near_enabled = false
 	if not forced_tier.is_empty():
 		attributes.set_meta(&"gfx_ignore", true)
@@ -89,21 +91,16 @@ func apply_quality() -> void:
 	if tray != null and tray.board != null:
 		tray.board.set_quality(quality)
 		t = tray.board.tier_settings()
-	key_light.shadow_blur = float(t.get("key_shadow_blur", 1.4))
-	# Contact-hardening (PCSS) shadows cost about 7 ms at 1440p on a mid-range GPU, so only Ultra gets them.
+	key_light.shadow_blur = float(t.get("key_shadow_blur", 1.0))
+	# Contact-hardening (PCSS) shadows: part of the reference look on High and Ultra, and its most costly part.
 	key_light.light_angular_distance = float(t.get("key_angular", 0.0))
 	var haze := bool(t.get("haze", false))
-	lamp.light_volumetric_fog_energy = 1.6 if haze else 0.0
-	probe.visible = bool(t.get("reflection_probe", true))
-	# What this scene asks for (the art-direction values); Graphics then scales them for its settings.
+	lamp.light_volumetric_fog_energy = _f(_section("lamp"), "volumetric_fog_energy", 1.0) if haze else 0.0
+	probe.visible = bool(t.get("reflection_probe", false))
+	# What this scene asks for; Graphics then scales it for its settings.
+	_apply_env_wishes()
 	env.ssao_enabled = bool(t.get("ssao", true))
-	env.ssao_intensity = SSAO_INTENSITY
 	env.volumetric_fog_enabled = haze
-	env.volumetric_fog_density = FOG_DENSITY
-	env.glow_enabled = true
-	env.glow_intensity = GLOW_INTENSITY
-	env.glow_bloom = 0.0
-	env.adjustment_enabled = true
 	var dof := bool(t.get("dof", true))
 	var gfx := _graphics()
 	if forced_tier.is_empty() and gfx != null:
@@ -112,7 +109,7 @@ func apply_quality() -> void:
 		if gfx.has_method("feature"):
 			dof = dof and bool(gfx.call("feature", "dof"))
 	attributes.dof_blur_far_enabled = dof
-	attributes.dof_blur_amount = float(t.get("dof_amount", 0.09))
+	attributes.dof_blur_amount = float(t.get("dof_amount", 0.1))
 	_place_camera()
 
 
@@ -161,154 +158,245 @@ func _place_camera() -> void:
 	if attributes == null:
 		return
 	# Focus on the far side of the tray, so the whole tray stays sharp and the room behind it softens.
+	var cam := _section("camera")
 	var far_edge := Vector3(0, 0, -2.6)
 	if tray != null:
 		far_edge = Vector3(0, 0.3, -tray.tray_size().y * 0.5 - 0.4)
 	var focus := maxf(camera.global_position.distance_to(far_edge), _rig_distance)
-	attributes.dof_blur_far_distance = focus + 0.3
-	attributes.dof_blur_far_transition = 0.8 + _rig_distance * 0.14
+	attributes.dof_blur_far_distance = focus + _f(cam, "focus_offset", 0.3)
+	attributes.dof_blur_far_transition = _f(cam, "transition_base", 1.0) + _rig_distance * _f(cam, "transition_per_distance", 0.1)
 
 
 func _graphics() -> Node:
 	return get_node_or_null("/root/Graphics")
 
 
+# ------------------------------------------------------------------------------------------------ data helpers
+
+func _section(key: String) -> Dictionary:
+	var d: Variant = lighting.get(key, {})
+	if d is Dictionary:
+		return d
+	return {}
+
+
+static func _f(d: Dictionary, key: String, fallback: float) -> float:
+	return float(d.get(key, fallback))
+
+
+## A colour from data: "#rrggbb" or [r, g, b(, a)].
+static func _col(v: Variant, fallback: Color) -> Color:
+	if v is String and Color.html_is_valid(String(v)):
+		return Color.html(String(v))
+	if v is Array and (v as Array).size() >= 3:
+		var a: Array = v
+		return Color(float(a[0]), float(a[1]), float(a[2]), float(a[3]) if a.size() > 3 else 1.0)
+	return fallback
+
+
+static func _vec3(v: Variant, fallback: Vector3) -> Vector3:
+	if v is Array and (v as Array).size() >= 3:
+		var a: Array = v
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return fallback
+
+
+static func _vec2(v: Variant, fallback: Vector2) -> Vector2:
+	if v is Array and (v as Array).size() >= 2:
+		var a: Array = v
+		return Vector2(float(a[0]), float(a[1]))
+	return fallback
+
+
+# ------------------------------------------------------------------------------------------------ building
+
 func _build_environment() -> void:
+	var e := _section("environment")
 	world_env = WorldEnvironment.new()
 	world_env.name = "Environment"
 	env = Environment.new()
-	# The room: near-black navy walls with far glows (only ever seen out of focus), a lamp-lit ceiling for reflections.
+	# The room: dark walls with far glows (only ever seen out of focus), a lamp-lit ceiling for reflections.
 	env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.32, 0.36, 0.56)
-	env.ambient_light_energy = 0.38
-	var sky := Sky.new()
-	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = ROOM_SKY_SHADER
-	sky.sky_material = sky_mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
-	sky.process_mode = Sky.PROCESS_MODE_QUALITY
-	env.sky = sky
+	env.sky = _build_sky(int(e.get("sky_radiance_size", 128)))
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = _col(e.get("ambient_color"), Color(0.3, 0.3, 0.4))
+	env.ambient_light_energy = _f(e, "ambient_energy", 0.4)
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.1
-	env.tonemap_white = 8.0
+	env.tonemap_exposure = _f(e, "exposure", 1.0)
+	env.tonemap_white = _f(e, "white", 8.0)
 	if "tonemap_agx_contrast" in env:
-		env.set("tonemap_agx_contrast", 1.3)
-	env.glow_enabled = true
+		env.set("tonemap_agx_contrast", _f(e, "agx_contrast", 1.0))
+	var glow: Dictionary = e.get("glow", {})
 	env.glow_normalized = false
-	env.glow_intensity = GLOW_INTENSITY
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.0
-	env.glow_hdr_threshold = 1.0
-	env.glow_hdr_luminance_cap = 6.0
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.set_glow_level(0, 0.0)
-	env.set_glow_level(1, 1.0)
-	env.set_glow_level(2, 1.0)
-	env.set_glow_level(3, 0.7)
-	env.set_glow_level(4, 0.35)
-	env.ssao_enabled = true
-	env.ssao_radius = 0.6
-	env.ssao_intensity = SSAO_INTENSITY
-	env.ssao_power = 1.6
-	env.ssao_detail = 0.7
-	env.ssao_horizon = 0.06
-	env.ssao_sharpness = 0.98
-	env.ssao_light_affect = 0.1
+	env.glow_strength = _f(glow, "strength", 1.0)
+	env.glow_hdr_threshold = _f(glow, "hdr_threshold", 1.0)
+	env.glow_hdr_luminance_cap = _f(glow, "hdr_luminance_cap", 6.0)
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if String(glow.get("blend", "softlight")) == "softlight" else Environment.GLOW_BLEND_MODE_ADDITIVE
+	var levels: Array = glow.get("levels", [])
+	for i in range(levels.size()):
+		env.set_glow_level(i, float(levels[i]))
+	var ssao: Dictionary = e.get("ssao", {})
+	env.ssao_radius = _f(ssao, "radius", 1.0)
+	env.ssao_power = _f(ssao, "power", 1.5)
+	env.ssao_detail = _f(ssao, "detail", 0.5)
+	env.ssao_horizon = _f(ssao, "horizon", 0.06)
+	env.ssao_sharpness = _f(ssao, "sharpness", 0.98)
+	env.ssao_light_affect = _f(ssao, "light_affect", 0.0)
 	# Depth fog: the far end of the table fades into the dark room.
+	var fog: Dictionary = e.get("fog", {})
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color("100d16")
-	env.fog_density = 0.018
-	env.fog_aerial_perspective = 0.25
-	env.fog_sky_affect = 0.0
-	# A little haze in the lamp beam (Graphics keeps it for High and up).
+	env.fog_light_color = _col(fog.get("color"), Color(0.06, 0.05, 0.09))
+	env.fog_density = _f(fog, "density", 0.01)
+	env.fog_aerial_perspective = _f(fog, "aerial_perspective", 0.0)
+	env.fog_sky_affect = _f(fog, "sky_affect", 0.0)
+	# A little haze in the lamp beam (tiers say where).
+	var vol: Dictionary = e.get("volumetric_fog", {})
+	env.volumetric_fog_albedo = _col(vol.get("albedo"), Color(0.8, 0.8, 0.9))
+	env.volumetric_fog_anisotropy = _f(vol, "anisotropy", 0.5)
+	env.volumetric_fog_length = _f(vol, "length", 40.0)
+	env.volumetric_fog_ambient_inject = _f(vol, "ambient_inject", 0.0)
+	env.volumetric_fog_sky_affect = _f(vol, "sky_affect", 0.0)
+	var adj: Dictionary = e.get("adjustments", {})
+	env.adjustment_contrast = _f(adj, "contrast", 1.0)
+	env.adjustment_saturation = _f(adj, "saturation", 1.0)
+	env.adjustment_color_correction = _grade_lut(adj.get("lut", []))
+	_apply_env_wishes()
+	env.ssao_enabled = true
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = FOG_DENSITY
-	env.volumetric_fog_albedo = Color(0.8, 0.82, 0.95)
-	env.volumetric_fog_anisotropy = 0.6
-	env.volumetric_fog_length = 40.0
-	env.volumetric_fog_ambient_inject = 0.02
-	env.volumetric_fog_sky_affect = 0.0
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.06
-	env.adjustment_color_correction = _grade_lut()
 	world_env.environment = env
 	if not forced_tier.is_empty():
 		world_env.set_meta(&"gfx_ignore", true)
 	add_child(world_env)
 
 
-## The art-direction grade: blacks lifted to navy/violet, warm highlights.
-func _grade_lut() -> GradientTexture1D:
+## The values Graphics scales: set again before each re-record, so its scaling never compounds.
+func _apply_env_wishes() -> void:
+	var e := _section("environment")
+	var glow: Dictionary = e.get("glow", {})
+	env.glow_enabled = true
+	env.glow_intensity = _f(glow, "intensity", 0.75)
+	env.glow_bloom = _f(glow, "bloom", 0.0)
+	env.ssao_intensity = _f(e.get("ssao", {}), "intensity", 2.0)
+	env.volumetric_fog_density = _f(e.get("volumetric_fog", {}), "density", 0.01)
+	env.ssr_enabled = bool(e.get("ssr", false))
+	env.ssil_enabled = bool(e.get("ssil", false))
+	env.sdfgi_enabled = bool(e.get("sdfgi", false))
+	env.adjustment_enabled = true
+
+
+func _build_sky(radiance: int) -> Sky:
+	var s := _section("sky")
+	var mat := ShaderMaterial.new()
+	mat.shader = ROOM_SKY_SHADER
+	for key: String in ["walls", "ceiling", "lamp", "candle", "window"]:
+		if s.has(key):
+			mat.set_shader_parameter(key, _col(s[key], Color.BLACK))
+	if s.has("floor"):
+		mat.set_shader_parameter("floor_col", _col(s["floor"], Color.BLACK))
+	for key: String in ["lamp_energy", "lamp_size", "candle_energy", "window_energy", "window_soft"]:
+		if s.has(key):
+			mat.set_shader_parameter(key, float(s[key]))
+	for key: String in ["ceiling_band", "floor_band", "lamp_halo"]:
+		if s.has(key):
+			mat.set_shader_parameter(key, _vec2(s[key], Vector2.ZERO))
+	if s.has("lamp_dir"):
+		mat.set_shader_parameter("lamp_dir", _vec3(s["lamp_dir"], Vector3.UP))
+	var wr: Array = s.get("window_rect", [])
+	if wr.size() == 4:
+		mat.set_shader_parameter("window_rect", Vector4(float(wr[0]), float(wr[1]), float(wr[2]), float(wr[3])))
+	# Four far glows: [x, y, z, size, weight] each (plain uniforms: no array conversions).
+	var glows: Array = s.get("glows", [])
+	var weights := Vector4.ZERO
+	for i in range(mini(glows.size(), 4)):
+		var g: Array = glows[i]
+		mat.set_shader_parameter("glow_%d" % i, Vector4(float(g[0]), float(g[1]), float(g[2]), float(g[3])))
+		weights[i] = float(g[4])
+	if not glows.is_empty():
+		mat.set_shader_parameter("glow_weights", weights)
+	var sky := Sky.new()
+	sky.sky_material = mat
+	if radiance >= 256:
+		sky.radiance_size = Sky.RADIANCE_SIZE_256
+	elif radiance <= 64:
+		sky.radiance_size = Sky.RADIANCE_SIZE_64
+	else:
+		sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return sky
+
+
+## The art-direction grade: blacks lifted to navy/violet, warm highlights. `points`: [[offset, [r, g, b]], ...].
+func _grade_lut(points: Array) -> GradientTexture1D:
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 1.0])
-	g.colors = PackedColorArray([Color(0.018, 0.012, 0.045), Color(0.16, 0.15, 0.2), Color(0.5, 0.49, 0.5), Color(1.0, 0.97, 0.92)])
+	if points.size() >= 2:
+		var offsets := PackedFloat32Array()
+		var colors := PackedColorArray()
+		for p: Array in points:
+			offsets.append(float(p[0]))
+			colors.append(_col(p[1], Color.WHITE))
+		g.offsets = offsets
+		g.colors = colors
 	var tex := GradientTexture1D.new()
 	tex.gradient = g
 	tex.width = 256
 	return tex
 
 
+func _directional(node_name: String, d: Dictionary) -> DirectionalLight3D:
+	var l := DirectionalLight3D.new()
+	l.name = node_name
+	l.light_color = _col(d.get("color"), Color.WHITE)
+	l.light_energy = _f(d, "energy", 1.0)
+	l.light_specular = _f(d, "specular", 0.5)
+	l.rotation = Vector3(deg_to_rad(_f(d, "pitch", -45.0)), deg_to_rad(_f(d, "yaw", 0.0)), 0.0)
+	l.shadow_enabled = false
+	return l
+
+
 func _build_lights() -> void:
-	key_light = DirectionalLight3D.new()
-	key_light.name = "KeyLight"
-	key_light.light_color = Color(1.0, 0.84, 0.66)
-	key_light.light_energy = 1.45
+	var k := _section("key")
+	key_light = _directional("KeyLight", k)
 	key_light.shadow_enabled = true
-	key_light.light_angular_distance = 2.4
-	key_light.shadow_blur = 1.4
-	key_light.shadow_bias = 0.03
-	key_light.shadow_normal_bias = 1.2
-	key_light.directional_shadow_max_distance = 26.0
+	key_light.shadow_bias = _f(k, "shadow_bias", 0.03)
+	key_light.shadow_normal_bias = _f(k, "shadow_normal_bias", 1.0)
+	key_light.directional_shadow_max_distance = _f(k, "shadow_max_distance", 26.0)
 	key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	key_light.shadow_opacity = 0.9
-	key_light.rotation = Vector3(deg_to_rad(-54.0), deg_to_rad(-36.0), 0.0)
+	key_light.shadow_opacity = _f(k, "shadow_opacity", 1.0)
 	add_child(key_light)
-	fill_light = DirectionalLight3D.new()
-	fill_light.name = "FillLight"
-	fill_light.light_color = Color(0.58, 0.68, 1.0)
-	fill_light.light_energy = 0.28
-	fill_light.shadow_enabled = false
-	fill_light.light_specular = 0.3
-	fill_light.rotation = Vector3(deg_to_rad(-35.0), deg_to_rad(50.0), 0.0)
+	fill_light = _directional("FillLight", _section("fill"))
 	add_child(fill_light)
-	rim_light = DirectionalLight3D.new()
-	rim_light.name = "RimLight"
-	rim_light.light_color = Color(0.7, 0.78, 1.0)
-	rim_light.light_energy = 0.75
-	rim_light.light_specular = 1.4
-	rim_light.shadow_enabled = false
+	rim_light = _directional("RimLight", _section("rim"))
 	rim_light.light_cull_mask = 0xFFFFF & ~DiceBoard.SCENERY_LAYER   # dice and the tray, not the table (no glare)
-	rim_light.rotation = Vector3(deg_to_rad(-18.0), deg_to_rad(172.0), 0.0)
 	add_child(rim_light)
+	var s := _section("lamp")
 	lamp = SpotLight3D.new()
 	lamp.name = "Lamp"
-	lamp.light_color = Color(1.0, 0.76, 0.5)
-	lamp.light_energy = 7.0
-	lamp.spot_range = 15.0
-	lamp.spot_angle = 36.0
-	lamp.spot_angle_attenuation = 2.4
+	lamp.light_color = _col(s.get("color"), Color.WHITE)
+	lamp.light_energy = _f(s, "energy", 5.0)
+	lamp.spot_range = _f(s, "range", 15.0)
+	lamp.spot_angle = _f(s, "angle", 35.0)
+	lamp.spot_angle_attenuation = _f(s, "attenuation", 1.0)
 	lamp.shadow_enabled = false
-	lamp.light_volumetric_fog_energy = 1.6
-	lamp.position = Vector3(-1.6, 8.0, 0.8)
+	lamp.light_volumetric_fog_energy = _f(s, "volumetric_fog_energy", 1.0)
+	lamp.position = _vec3(s.get("position"), Vector3(0, 8, 0))
 	add_child(lamp)
-	lamp.look_at(Vector3(0.3, 0, 0.1), Vector3.FORWARD)
+	lamp.look_at(_vec3(s.get("aim"), Vector3.ZERO), Vector3.FORWARD)
 
 
 ## Local reflections of the tray, the candles and the table, captured once.
 func _build_probe() -> void:
+	var p := _section("probe")
 	probe = ReflectionProbe.new()
 	probe.name = "Reflections"
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.box_projection = true
-	probe.size = Vector3(18.0, 7.0, 16.0)
-	probe.position = Vector3(0.0, 1.2, -1.0)
-	probe.origin_offset = Vector3(0.0, 0.4, 1.0)
-	probe.max_distance = 40.0
-	probe.intensity = 1.0
+	probe.size = _vec3(p.get("size"), Vector3(18, 7, 16))
+	probe.position = _vec3(p.get("position"), Vector3.ZERO)
+	probe.origin_offset = _vec3(p.get("origin_offset"), Vector3.ZERO)
+	probe.max_distance = _f(p, "max_distance", 40.0)
+	probe.intensity = _f(p, "intensity", 1.0)
 	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
 	probe.cull_mask = DiceBoard.SCENERY_LAYER   # the board and room, never the dice (they move)
 	add_child(probe)

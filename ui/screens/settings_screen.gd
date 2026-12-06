@@ -6,6 +6,7 @@ extends Screen
 ##
 ## The interface-size slider applies when you let go, so the screen doesn't jump while you drag. Shortcut
 ## buttons listen for the next key; Esc cancels, and a key already used elsewhere is refused with a reason.
+## Controls lists every shortcut Lantern has (SettingsSchema.controls), under group headings.
 
 var tabs: TabContainer
 var _rows: Dictionary[String, Dictionary] = {}  # key -> {"control", "reset", "value_label"}
@@ -69,13 +70,23 @@ func _section(section: String) -> ScrollContainer:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", UiTokens.SPACE_4)
 	scroll.add_child(list)
+	if section == "Controls":
+		list.add_child(label("Click a shortcut, then press the new key; Esc cancels. Esc always goes back and Shift always speeds up moving the view: those two stay as they are.", &"Muted", true))
+	var group := ""
 	for e in SettingsSchema.entries():
-		if String(e["section"]) == section:
-			list.add_child(_row(e))
+		if String(e["section"]) != section:
+			continue
+		if String(e.get("group", "")) != group:
+			group = String(e["group"])
+			var heading := label(group, &"H3")
+			heading.name = "Group_" + group.validate_node_name()
+			list.add_child(heading)
+		list.add_child(_row(e))
 	var reset := button("Reset %s settings" % section.to_lower(), &"FlatButton", func() -> void:
 		Settings.reset_section(section)
 		Bus.toast("%s settings are back to their defaults." % section, Bus.SUCCESS))
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_END
+	reset.tooltip_text = "Puts every %s setting back to how Lantern came." % section.to_lower()
 	list.add_child(reset)
 	return scroll
 
@@ -90,6 +101,9 @@ func _row(e: Dictionary) -> Control:
 	text.add_theme_constant_override("separation", 2)
 	text.add_child(label(String(e["label"])))
 	var help := String(e.get("help", ""))
+	var also: PackedStringArray = e.get("also", PackedStringArray())
+	if not also.is_empty():
+		help = ("%s %s works too." % [help, " and ".join(also)]).strip_edges()
 	if not help.is_empty():
 		text.add_child(label(help, &"Caption", true))
 	row.add_child(text)
@@ -138,7 +152,7 @@ func _row(e: Dictionary) -> Control:
 		"key":
 			var key_button := Button.new()
 			key_button.custom_minimum_size = Vector2(160, UiTokens.TARGET_MIN)
-			key_button.tooltip_text = "Click, then press the new key. Esc cancels."
+			key_button.tooltip_text = "%s: click, then press the new key. Esc cancels." % String(e["label"])
 			key_button.pressed.connect(func() -> void: _start_capture(key))
 			info["control"] = key_button
 			row.add_child(key_button)
@@ -166,11 +180,21 @@ func _about() -> ScrollContainer:
 	list.add_child(label("If something goes wrong, copy a report and paste it into your bug report. Your Windows user name is removed from it.", &"Muted", true))
 	var row := HBoxContainer.new()
 	list.add_child(row)
-	row.add_child(button("Copy diagnostics", &"", func() -> void:
+	var copy := button("Copy diagnostics", &"", func() -> void:
 		Clipboard.copy(Log.diagnostics_text({"Network": Net.stats(), "Started in": "%d ms" % Log.ready_msec}))
-		Bus.toast("Diagnostics copied. Paste them into your bug report.", Bus.SUCCESS)))
-	row.add_child(button("Open log folder", &"", func() -> void: OS.shell_open(ProjectSettings.globalize_path(AppPaths.logs_dir()))))
-	row.add_child(button("Show performance overlay (%s)" % Settings.shortcut_text("input/diagnostics"), &"FlatButton", Bus.diagnostics_toggled.emit))
+		Bus.toast("Diagnostics copied. Paste them into your bug report.", Bus.SUCCESS))
+	copy.tooltip_text = "Copies a report about this PC, Lantern and the network, ready to paste into a bug report."
+	row.add_child(copy)
+	var logs := button("Open log folder", &"", func() -> void: OS.shell_open(ProjectSettings.globalize_path(AppPaths.logs_dir())))
+	logs.tooltip_text = "Opens the folder with Lantern's log files, in case someone asks for them."
+	row.add_child(logs)
+	var overlay := button("Show performance overlay (%s)" % Settings.shortcut_text("input/diagnostics"), &"FlatButton", Bus.diagnostics_toggled.emit)
+	overlay.tooltip_text = "Frame rate and network traffic in a corner of the screen."
+	row.add_child(overlay)
+	var doctor := button("Connection check", &"", func() -> void: Bus.go(&"doctor", {"side": "dm"}))
+	doctor.name = "ConnectionCheck"
+	doctor.tooltip_text = "Checks, step by step, whether friends can reach this PC when you host, with the fix for each step. Joining someone else? The Join screen offers its own check if joining fails."
+	row.add_child(doctor)
 	list.add_child(HSeparator.new())
 	var reset_all := button("Reset every setting", &"DangerButton", func() -> void:
 		var d := Confirm.ask("Reset every setting?", "Display, audio, controls and accessibility all go back to their defaults. Your campaigns and characters aren't touched.", "Reset everything", true)
@@ -178,6 +202,7 @@ func _about() -> ScrollContainer:
 			Settings.reset_all()
 			Bus.toast("Every setting is back to its default.", Bus.SUCCESS)))
 	reset_all.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	reset_all.tooltip_text = "Every setting back to its default. Your campaigns and characters aren't touched."
 	list.add_child(reset_all)
 	# The licences ask for these credits (SRD 5.1 and the dice packs are CC-BY-4.0).
 	list.add_child(OrnateDivider.new())
@@ -239,6 +264,18 @@ static func _format(v: float, percent: bool) -> String:
 
 # ------------------------------------------------------------------------------------------------ shortcuts
 
+## The shortcut setting that already answers to `combo` (its key or one of its fixed "also" keys), other
+## than `except`; "" when the combo is free.
+static func shortcut_owner(combo: String, except: String = "") -> String:
+	for e in SettingsSchema.controls():
+		var other := String(e["key"])
+		if other == except:
+			continue
+		if String(Settings.get_value(other)) == combo or (e.get("also", PackedStringArray()) as PackedStringArray).has(combo):
+			return other
+	return ""
+
+
 func _start_capture(key: String) -> void:
 	var previous := _capturing
 	_capturing = key
@@ -266,10 +303,10 @@ func _input(event: InputEvent) -> void:
 	if k.keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
 		return  # wait for the real key
 	var combo := KeyCombo.describe(k)
-	for other: String in Settings.ACTIONS:
-		if other != _capturing and String(Settings.get_value(other)) == combo:
-			Bus.toast("%s is already the shortcut for \"%s\". Pick another key, or change that one first." % [combo, String(SettingsSchema.entry(other)["label"])], Bus.WARNING)
-			return
+	var taken := shortcut_owner(combo, _capturing)
+	if not taken.is_empty():
+		Bus.toast("%s is already the shortcut for \"%s\". Pick another key, or change that one first." % [combo, String(SettingsSchema.entry(taken)["label"])], Bus.WARNING)
+		return
 	var key := _capturing
 	_capturing = ""
 	_apply_setting(key, combo)

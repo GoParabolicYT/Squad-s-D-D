@@ -1,0 +1,108 @@
+{
+  "type": "item",
+  "entries": [
+    {
+      "id": "avian_talons",
+      "name": "Talons",
+      "kind": "weapon",
+      "category": "simple",
+      "range_type": "melee",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "damage": {"formula": "1d4", "type": "slashing"},
+      "properties": [],
+      "summary": "Natural weapon (avian): an unarmed strike that deals 1d4 slashing damage. Can't be dropped or disarmed.",
+      "tags": ["homebrew", "natural_weapon"]
+    },
+    {
+      "id": "magic_bracers",
+      "name": "Magic bracers",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 1,
+      "summary": "A pair of enchanted bracers (wondrous item, requires attunement). Their powers are whatever the DM decides: the DM adds them as effects on the item on the character's sheet.",
+      "tags": ["homebrew", "magic", "requires_attunement"]
+    },
+    {
+      "id": "membership_badge",
+      "name": "Membership badge",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "summary": "A badge or pin that proves membership of a guild, society or order. Shown to gain entry, credit or a hearing.",
+      "tags": ["homebrew", "proof"]
+    },
+    {
+      "id": "lucky_coin",
+      "name": "Lucky coin",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "summary": "A keepsake coin its owner swears brings luck. Not spendable money.",
+      "tags": ["homebrew", "trinket"]
+    },
+    {
+      "id": "trinket",
+      "name": "Trinket",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "summary": "A small curio or keepsake. Name it to say what it is.",
+      "tags": ["homebrew", "trinket"]
+    },
+    {
+      "id": "valuables",
+      "name": "Valuables",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 1, "unit": "gp"},
+      "weight": 0.5,
+      "summary": "Loot of some worth: jewellery, silverware, a small statuette. Name it and let the DM set the price when it's sold.",
+      "tags": ["homebrew", "loot", "sellable"]
+    },
+    {
+      "id": "boar_tusk",
+      "name": "Boar tusk",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 5, "unit": "gp"},
+      "weight": 1,
+      "summary": "A curved tusk from a large boar, prized by craftsmen and alchemists. The price is the DM's.",
+      "tags": ["homebrew", "loot", "trophy", "sellable"]
+    },
+    {
+      "id": "key",
+      "name": "Key",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "summary": "A key to a particular lock. Name it after the door or chest it opens.",
+      "tags": ["homebrew", "key"]
+    },
+    {
+      "id": "banner",
+      "name": "Banner",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 1, "unit": "gp"},
+      "weight": 3,
+      "summary": "A cloth banner or standard bearing a group's sign. Proof of who held a place, or a trophy.",
+      "tags": ["homebrew", "proof", "trophy"]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence",
+      "kind": "gear",
+      "category": "adventuring_gear",
+      "cost": {"amount": 0, "unit": "gp"},
+      "weight": 0,
+      "summary": "Something that proves or hints at what happened: a letter, a marked tool, a map. Name it; the DM may keep a secret note on it until it's understood.",
+      "tags": ["homebrew", "clue"]
+    }
+  ]
+}

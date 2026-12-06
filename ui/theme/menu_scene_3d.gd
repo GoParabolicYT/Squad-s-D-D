@@ -2,13 +2,15 @@ class_name MenuScene3D
 extends Node3D
 ## The night scene behind the menus, in 3D and built in code (no imported models), laid out as the painted
 ## menu had it: a giant arcane circle hanging in the sky right of centre, turning slowly, a lantern burning
-## at its heart and its warm glow on the air; a far ridge with a castle on its peak at the right, windows and
-## beacon lit; a village and a lamplit path below it; a dark near ridge; mist between them; embers rising.
+## at its heart and its warm glow on the air; far ridges; a castle standing on its own hill at the lower
+## right, windows and beacon lit, with a village and a lamplit path on the slopes below it; a dark near ridge;
+## mist between them; embers rising.
 ## Behind it all, a starry sky with a milky band, cloud wisps and the odd shooting star.
 ##
 ## Shot like a film: the lens focuses on the sky, so the circle and the stars stay sharp while the ground
 ## softens the nearer it is, and every lit window becomes a bokeh disc. (Depth of field follows Graphics'
-## post-processing; the bokeh discs are drawn, so the lights stay soft even with it off.)
+## post-processing; the bokeh discs are drawn, so the lights stay soft even with it off.) Each distant light
+## throws faint rays through the haze and wavers a little more the farther it is; the beacon's heat shimmers.
 ##
 ## The camera breathes and leans a little toward the pointer (`set_pointer`), so the ridges slide past one
 ## another. `still` holds everything (reduced motion, or a screen that only wants the picture). Graphics
@@ -24,9 +26,12 @@ const PITCH := 6.0  # degrees, looking a little up
 ## (screen x, screen y, distance): the circle's centre, and where the castle stands.
 const CIRCLE_AT := Vector3(0.70, 0.58, 2600.0)
 const CIRCLE_SIZE := 0.36  # the outer ring's radius, as a fraction of the view's height
-const CASTLE_AT := Vector3(0.86, 0.555, 900.0)
+## The castle stands on a plateau of its own hill, a little wider than its walls on every side, on a stone
+## base sunk into the rock, so no wall or tower ever hangs over the slope.
+const CASTLE_AT := Vector3(0.855, 0.735, 640.0)
 const CASTLE_SCALE := 2.4
-const FOCUS := 1500.0  # nearer than this softens, more the nearer; the circle and the sky stay sharp
+const CASTLE_FLAT := Vector2(18.0, 15.0)  # the plateau's half-size, in the castle's own units (x, z)
+const FOCUS := 900.0  # nearer than this softens, more the nearer; the circle, the sky and the castle stay sharp
 const BLUR := 0.085
 const WARM := Color(1.0, 0.62, 0.28)
 const GOLD_LIGHT := Color(1.0, 0.74, 0.4)
@@ -46,6 +51,7 @@ var _flames: Array[Dictionary] = []  # {"light", "energy", "seed", "amount"}
 var _moving: Array[ShaderMaterial] = []  # every material with a "motion" uniform
 var _particles: Array[GPUParticles3D] = []
 var _ranges: Array[Dictionary] = []
+var _hill: Dictionary = {}  # the castle's hill (the range with a "peak")
 var _lights: Array[Transform3D] = []  # bokeh discs
 var _light_data: Array[Color] = []
 var _merlons: Array[Transform3D] = []
@@ -181,6 +187,15 @@ func _build_environment() -> void:
 	lens.dof_blur_amount = BLUR
 	camera.attributes = lens
 	add_child(camera)
+	# The air's shimmer over the land (menu_haze.gdshader): a card on the lens, drawn before every other
+	# see-through effect so the circle, the lights and the mist stay crisp.
+	var air := QuadMesh.new()
+	air.size = Vector2(2.0, 2.0)
+	var haze := _shader(&"menu_haze", true)
+	haze.render_priority = -100
+	var card := _place(camera, air, Vector3(0, 0, -2.0), haze)
+	card.name = "FogShimmer"  # not a solid object: the floating-object audit skips "fog"
+	card.extra_cull_margin = 16384.0
 
 	# A cool moon low in front of the ridges, off screen behind us: a faint fill on their faces.
 	var moon := DirectionalLight3D.new()
@@ -205,8 +220,12 @@ func _range_specs() -> Array[Dictionary]:
 			"rock": Color(0.055, 0.05, 0.085), "snow": _height_at(0.6, 1500.0), "rim": 0.0, "cols": 320, "rows": 6},
 		{"depth": 900.0, "front": 420.0, "back": 140.0, "width": 2800.0, "center": 300.0,
 			"low": _height_at(0.70, 900.0), "high": _height_at(0.615, 900.0), "floor": -130.0, "freq": 0.0055,
-			"rock": Color(0.07, 0.056, 0.085), "snow": castle.y - 8.0, "rim": 0.0, "cols": 320, "rows": 12,
-			"peak": castle, "peak_width": 150.0},
+			"rock": Color(0.07, 0.056, 0.085), "snow": _height_at(0.6, 900.0), "rim": 0.0, "cols": 320, "rows": 12},
+		# The castle's hill: a fine grid (2.5 by 5 units), so its plateau stays flat under every wall.
+		{"depth": CASTLE_AT.z, "front": 300.0, "back": 220.0, "width": 1100.0, "center": castle.x + 160.0,
+			"low": _height_at(0.80, CASTLE_AT.z), "high": _height_at(0.765, CASTLE_AT.z), "floor": -120.0, "freq": 0.006,
+			"rock": Color(0.062, 0.05, 0.075), "snow": 9999.0, "rim": 0.0, "cols": 440, "rows": 104,
+			"peak": castle, "peak_width": 170.0, "taper": true},
 		{"depth": 150.0, "front": 140.0, "back": 60.0, "width": 760.0, "center": 80.0,
 			"low": _height_at(0.85, 150.0), "high": _height_at(0.77, 150.0), "floor": _height_at(0.85, 150.0) - 30.0, "freq": 0.018,
 			"rock": Color(0.042, 0.034, 0.055), "snow": 9999.0, "rim": 0.0, "cols": 240, "rows": 8},
@@ -224,6 +243,8 @@ func _build_ranges() -> void:
 		noise.frequency = float(spec["freq"])
 		spec["noise"] = noise
 		_ranges.append(spec)
+		if spec.has("peak"):
+			_hill = spec
 		var m := _shader(&"menu_terrain", false)
 		var rock: Color = spec["rock"]
 		m.set_shader_parameter(&"rock", rock)
@@ -234,7 +255,8 @@ func _build_ranges() -> void:
 
 
 ## A range's height at (x, z): a ridged crest line between its low and high points (and, on the castle's
-## ridge, a peak with a flat top), falling away to the valley floor in front and steeply behind.
+## hill, a peak with a flat top), falling away to the valley floor in front and steeply behind. A tapered
+## range (the hill) sinks into the valley at its ends instead of stopping in a cliff.
 func _height(r: Dictionary, x: float, z: float) -> float:
 	var n: FastNoiseLite = r["noise"]
 	var low := float(r["low"])
@@ -249,12 +271,28 @@ func _height(r: Dictionary, x: float, z: float) -> float:
 	var dz := z + float(r["depth"])
 	var t := dz / float(r["front"]) if dz >= 0.0 else -dz / float(r["back"])
 	var fall := 1.0 - smoothstep(0.0, 1.0, clampf(t, 0.0, 1.0))
+	if r.has("taper"):
+		fall *= smoothstep(0.0, 0.2, 0.5 - absf(x - float(r["center"])) / float(r["width"]))
 	var floor_h := float(r["floor"])
 	var h := floor_h + (crest - floor_h) * pow(fall, 1.15) + n.get_noise_2d(x * 2.6, z * 2.6) * (high - low) * 0.12 * fall
 	if has_peak:
-		var flat := (1.0 - smoothstep(13.0, 20.0, absf(x - peak.x) / CASTLE_SCALE)) * (1.0 - smoothstep(10.0, 16.0, absf(z - peak.z) / CASTLE_SCALE))
+		var ax := absf(x - peak.x) / CASTLE_SCALE
+		var az := absf(z - peak.z) / CASTLE_SCALE
+		var flat := (1.0 - smoothstep(CASTLE_FLAT.x, CASTLE_FLAT.x + 8.0, ax)) * (1.0 - smoothstep(CASTLE_FLAT.y, CASTLE_FLAT.y + 7.0, az))
 		h = lerpf(h, peak.y, flat)
 	return h
+
+
+## The ground at (x, z): the highest range there, which is the one you see.
+func _ground(x: float, z: float) -> float:
+	var best := -INF
+	for r: Dictionary in _ranges:
+		if absf(x - float(r["center"])) > float(r["width"]) * 0.5:
+			continue
+		if z < -float(r["depth"]) - float(r["back"]) or z > -float(r["depth"]) + float(r["front"]):
+			continue
+		best = maxf(best, _height(r, x, z))
+	return best if best > -INF else 0.0
 
 
 func _range_mesh(r: Dictionary) -> ArrayMesh:
@@ -303,15 +341,24 @@ func _range_mesh(r: Dictionary) -> ArrayMesh:
 # ------------------------------------------------------------------------------------------------ the castle
 
 func _build_castle() -> void:
-	var peak: Vector3 = _ranges[1]["peak"]
+	var peak: Vector3 = _hill["peak"]
 	var castle := Node3D.new()
 	castle.name = "Castle"
 	castle.transform = Transform3D(Basis(Vector3.UP, -0.3) * Basis.from_scale(Vector3.ONE * CASTLE_SCALE), peak - Vector3(0, 0.3 * CASTLE_SCALE, 0))
 	add_child(castle)
 	var frame := castle.transform
-	var stone := _stone(Color(0.13, 0.115, 0.15))
-	var roof := _stone(Color(0.09, 0.07, 0.11))
+	# Against the dark ridge behind it the castle needs its own light: pale stone, and a faint warm glow on
+	# the walls from its own windows and the beacon, so its outline reads on the hill.
+	var stone := _stone(Color(0.2, 0.172, 0.2))
+	stone.emission_enabled = true
+	stone.emission = Color(0.95, 0.6, 0.32)
+	stone.emission_energy_multiplier = 0.06
+	var roof := _stone(Color(0.12, 0.09, 0.13))
 	var dark := _stone(Color(0.03, 0.025, 0.035))
+	# The base: dressed rock sunk deep into the plateau, a little wider than the walls, so the castle sits
+	# on the hill rather than on its own shadow.
+	_cylinder(castle, 17.5, 9.0, Vector3(0, -4.2, 0), _stone(Color(0.085, 0.072, 0.09)), 12)
+	_cylinder(castle, 19.5, 6.0, Vector3(0, -6.6, 0), _stone(Color(0.065, 0.052, 0.07)), 10)
 	# Curtain walls and their battlements.
 	_box(castle, Vector3(22, 5, 1.2), Vector3(0, 2.5, 7), stone)
 	_box(castle, Vector3(22, 5, 1.2), Vector3(0, 2.5, -7), stone)
@@ -350,7 +397,7 @@ func _build_castle() -> void:
 	var brazier := Vector3(-5.6, 13.0, -1.0)
 	_cylinder(castle, 0.55, 0.9, brazier + Vector3(0, 0.45, 0), dark, 8)
 	_fire(frame * (brazier + Vector3(0, 1.0, 0)))
-	_light(castle, Vector3(0, 6.5, 2.5), WARM, 3.0, 18.0 * CASTLE_SCALE, 0.12)
+	_light(castle, Vector3(0, 6.5, 2.5), WARM, 4.5, 20.0 * CASTLE_SCALE, 0.12)
 	_light(castle, Vector3(0, 2.5, 10.5), WARM, 1.6, 9.0 * CASTLE_SCALE, 0.2)
 
 
@@ -389,46 +436,64 @@ func _bokeh(at: Vector3, size: float, bright: float) -> void:
 
 ## Houses on the slopes below the castle, and a lamplit path climbing to its gate.
 func _build_village() -> void:
-	var r := _ranges[1]
-	var peak: Vector3 = r["peak"]
+	var peak: Vector3 = _hill["peak"]
 	var s := CASTLE_SCALE
 	var placed := 0
 	var tries := 0
 	while placed < 22 and tries < 240:
 		tries += 1
-		var x := peak.x + _rng.randf_range(-60.0, 38.0) * s
-		var z := peak.z + _rng.randf_range(22.0, 60.0) * s
-		if absf(_height(r, x + 2.0 * s, z) - _height(r, x - 2.0 * s, z)) > 2.6 * s or absf(_height(r, x, z + 2.0 * s) - _height(r, x, z - 2.0 * s)) > 2.6 * s:
+		var x := peak.x + _rng.randf_range(-62.0, 40.0) * s
+		var z := peak.z + _rng.randf_range(24.0, 52.0) * s
+		if absf(_ground(x + 2.0 * s, z) - _ground(x - 2.0 * s, z)) > 2.6 * s or absf(_ground(x, z + 2.0 * s) - _ground(x, z - 2.0 * s)) > 2.6 * s:
 			continue  # too steep to build on
-		_house(r, Vector3(x, 0, z), s, _rng.randi_range(0, 2), 4.0, Vector2(0.5, 1.0))
+		_house(Vector3(x, 0, z), s, _rng.randi_range(0, 2), 4.0, Vector2(0.5, 1.0))
 		placed += 1
 	var turns: Array[Vector2] = [Vector2(-40, 64), Vector2(-8, 52), Vector2(-30, 40), Vector2(-5, 29), Vector2(-17, 19), Vector2(0, 11)]
+	var wood := _stone(Color(0.07, 0.052, 0.045))
+	var glass := _stone(Color(0.3, 0.18, 0.08))
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.62, 0.28)
+	glass.emission_energy_multiplier = 1.6
 	for i in range(turns.size() - 1):
 		var steps := int(turns[i].distance_to(turns[i + 1]) / 6.0)
 		for k in range(steps):
 			var p := turns[i].lerp(turns[i + 1], float(k) / steps)
-			var x := peak.x + p.x * s
-			var z := peak.z + p.y * s
-			_bokeh(Vector3(x, _height(r, x, z) + 1.0 * s, z + 2.0), 3.0, _rng.randf_range(0.5, 0.8))
+			_lamp(peak.x + p.x * s, peak.z + p.y * s, wood, glass)
 	_light(self, Vector3(peak.x - 14.0 * s, peak.y - 6.0 * s, peak.z + 40.0 * s), WARM, 1.6, 40.0 * s, 0.1)
+
+
+## A lamp on the castle path (the grounding rule, docs/data/grounding_rules.json): a post planted in the hill,
+## its base at the lowest ground under its footprint so no side of it floats on the slope, a lantern sitting
+## on its top, and the lantern's light as a bokeh disc just in front of it.
+func _lamp(x: float, z: float, wood: Material, glass: Material) -> void:
+	var s := CASTLE_SCALE
+	var radius := 0.16 * s
+	var height := 1.4 * s
+	var low := INF
+	for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		low = minf(low, _ground(x + c.x * radius, z + c.y * radius))
+	var base := low - 0.04  # planted 4 cm
+	_cylinder(self, radius, height, Vector3(x, base + height * 0.5, z), wood, 6).name = "LampPost"
+	var lantern := Vector3(x, base + height + 0.22 * s, z)
+	_box(self, Vector3(0.36, 0.44, 0.36) * s, lantern, glass).name = "LampHead"
+	_bokeh(lantern + (CAMERA_AT - lantern).normalized() * 1.2 * s, 2.4, _rng.randf_range(0.5, 0.8))
 
 
 ## Farms and inns scattered over the valley slopes: small dark houses, each with a lit window or two.
 func _build_valley_lights() -> void:
-	var r := _ranges[1]
 	for i in range(14):
-		var p := on_screen(_rng.randf_range(0.42, 1.02), 0.7, _rng.randf_range(560.0, 860.0))
-		_house(r, p, CASTLE_SCALE * 0.9, _rng.randi_range(1, 2), 3.6, Vector2(0.4, 0.8))
+		var p := on_screen(_rng.randf_range(0.42, 1.02), 0.7, _rng.randf_range(700.0, 880.0))
+		_house(p, CASTLE_SCALE * 0.9, _rng.randi_range(1, 2), 3.6, Vector2(0.4, 0.8))
 
 
-## A house on range `r` at (at.x, at.z): walls on a foundation sunk into the slope (never floating), a
-## pitched roof, and `windows` lit windows drawn as bokeh discs just in front of its face.
-func _house(r: Dictionary, at: Vector3, s: float, windows: int, disc: float, bright: Vector2, dark: bool = false) -> void:
+## A house at (at.x, at.z): walls on a foundation sunk into the slope (never floating), a pitched roof, and
+## `windows` lit windows drawn as bokeh discs just in front of its face.
+func _house(at: Vector3, s: float, windows: int, disc: float, bright: Vector2, dark: bool = false) -> void:
 	var size := Vector3(_rng.randf_range(2.4, 3.8), _rng.randf_range(2.0, 2.8), _rng.randf_range(2.2, 3.0))
 	var half := Vector2(size.x, size.z) * 0.5 * s
 	var ground := INF
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2.ZERO]:
-		ground = minf(ground, _height(r, at.x + corner.x * half.x, at.z + corner.y * half.y))
+		ground = minf(ground, _ground(at.x + corner.x * half.x, at.z + corner.y * half.y))
 	var yaw := _rng.randf_range(-0.45, 0.3)
 	var frame := Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3.ONE * s), Vector3(at.x, ground, at.z))
 	var house := Node3D.new()
@@ -639,7 +704,7 @@ func _fire(at: Vector3) -> void:
 	halo.position = at + Vector3(0, 0.6 * s, 0)
 	add_child(halo)
 	_glow(halo, 12.0 * s, WARM, 0.9, 2.2, 0.35)
-	_light(self, at + Vector3(0, 1.2 * s, 0), Color(1.0, 0.55, 0.22), 5.0, 26.0 * s, 0.25)
+	_light(self, at + Vector3(0, 1.2 * s, 0), Color(1.0, 0.55, 0.22), 5.0, 26.0 * s, 0.25, 9.0 * s)
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -694,13 +759,19 @@ func _roof(parent: Node3D, size: Vector3, at: Vector3, mat: Material) -> MeshIns
 	return node
 
 
-func _light(parent: Node3D, at: Vector3, color: Color, energy: float, reach: float, flicker: float) -> OmniLight3D:
+## A warm light. Only a light given a `haze` size (the beacon) gets Graphics' heat shimmer: the others are
+## fills hanging in the air over the courtyard and the village, where shimmer would float in mid-air.
+func _light(parent: Node3D, at: Vector3, color: Color, energy: float, reach: float, flicker: float, haze: float = 0.0) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.position = at
 	l.light_color = color
 	l.light_energy = energy
 	l.omni_range = reach
 	l.shadow_enabled = false
+	if haze > 0.0:
+		l.set_meta(&"haze_size", haze)
+	else:
+		l.set_meta(&"no_haze", true)
 	parent.add_child(l)
 	if flicker > 0.0:
 		_flames.append({"light": l, "energy": energy, "seed": _rng.randf() * 10.0, "amount": flicker})

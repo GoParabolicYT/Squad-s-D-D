@@ -1,20 +1,64 @@
 {
   "about": "State of the QA watcher's side jobs for the other sessions (see docs/qa/audit_rules.json, helper_hour). Updated by the watcher at the end of every helper run.",
-  "current": null,
+  "current": {
+    "job": "Find the intermittent 'ObjectDB instance leaked at exit' in the full test suite: report test file + object class (no edits)",
+    "given_by": "local_4aff2f24-a6eb-4b74-a816-d35dd70eeccc (orchestrator)",
+    "files_allowed": [],
+    "files_forbidden": [
+      "everything in the project (report only)"
+    ],
+    "done_so_far": "01:31 started bash tools/dev/mirror_test.sh qa_leak --with=assets,world; mirror build + first suite still running at 01:41 (machine busy). Finished 02:04: 934 passed, 75 failed in 12 min. The failures are missing audio and world-atlas image files in the mirror (not copied with --with=assets,world), so they are a mirror problem, not game bugs; no leak line was captured.",
+    "next_steps": [
+      "Rebuild the mirror so it also holds the audio files and the world-atlas image (check mirror_test.sh --with options) before the leak runs",
+      "Confirm the qa_leak mirror exists and is fresh (re-sync if older than 1 h)",
+      "Run Godot console exe --headless --verbose --path <mirror> res://tests/run_tests.tscn -- --profile=test-qa_leak 3-5 times, one at a time, not in the first 15 min of the hour",
+      "On a leaking run grep the log for 'Leaked instance'/'leaked' to get the class; bisect with --filter on test-file groups",
+      "Report test file + class to the orchestrator; move job to done"
+    ],
+    "state": "no project files edited; nothing half-written"
+  },
   "checkpoint_format": {
     "job": "short title",
     "given_by": "session id and title",
-    "files_allowed": ["exact paths or globs"],
-    "files_forbidden": ["exact paths or globs"],
+    "files_allowed": [
+      "exact paths or globs"
+    ],
+    "files_forbidden": [
+      "exact paths or globs"
+    ],
     "done_so_far": "what is finished and working",
-    "next_steps": ["what to do at the next helper hour"],
+    "next_steps": [
+      "what to do at the next helper hour"
+    ],
     "state": "tests passing and no half-written files before stopping"
   },
   "asked": [
-    {"date": "2026-12-05", "to": "orchestrator", "result": "gave two jobs: phase gate script and graphics ledger; QA routing"}
+    {
+      "date": "2026-12-05",
+      "to": "orchestrator",
+      "result": "gave two jobs: phase gate script and graphics ledger; QA routing"
+    },
+    {
+      "date": "2026-12-06 01:18",
+      "to": "orchestrator",
+      "result": "gave jobs: code map (done), exit leak hunt (checkpointed)"
+    }
   ],
   "done": [
-    {"date": "2026-12-05", "job": "tools/qa/phase_gate.sh (+ story coverage check)", "given_by": "orchestrator"},
-    {"date": "2026-12-05", "job": "docs/GRAPHICS_LEDGER.md + docs/data/graphics_ledger.json, with the orchestrator's plan corrections", "given_by": "orchestrator"}
+    {
+      "date": "2026-12-05",
+      "job": "tools/qa/phase_gate.sh (+ story coverage check)",
+      "given_by": "orchestrator"
+    },
+    {
+      "date": "2026-12-05",
+      "job": "docs/GRAPHICS_LEDGER.md + docs/data/graphics_ledger.json, with the orchestrator's plan corrections",
+      "given_by": "orchestrator"
+    },
+    {
+      "date": "2026-12-06",
+      "job": "code_map.json regenerated; build_code_map.py campaign-skip bug fixed (core/campaign/ now mapped)",
+      "given_by": "orchestrator"
+    }
   ]
 }
