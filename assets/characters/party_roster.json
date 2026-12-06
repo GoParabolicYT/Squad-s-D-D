@@ -27,7 +27,8 @@
       "class": "Rogue",
       "ancestry": "Gnome",
       "size": "Small",
-      "suggested_height_m": 1.0,
+      "height": "3 ft (confirmed by the players)",
+      "suggested_height_m": 0.914,
       "animation_sets": {
         "melee": "axe_1h (stand-in for shortsword or dagger until a light-blade set exists)",
         "ranged": "bow (shortbow)",

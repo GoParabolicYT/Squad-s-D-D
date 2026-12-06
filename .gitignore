@@ -15,3 +15,19 @@ Thumbs.db
 # Godot
 .godot/
 *.import.tmp
+showcase/mixamo_local/
+
+# Godot extracts every GLB's embedded textures next to it on import; it rebuilds them from the GLB
+assets/characters/*/*_basecolor.jpg
+assets/characters/*/*_normal.jpg
+assets/characters/*/*_rm.png
+assets/characters/*/*_basecolor.jpg.import
+assets/characters/*/*_normal.jpg.import
+assets/characters/*/*_rm.png.import
+
+# 8K-texture copies of the models (tools/upscale_textures.py). About 4x the GPU memory of the 4K models and
+# ~160 MB more Git LFS quota, so they stay on the machine that made them. Rebuild them with the tool.
+*_8k.glb
+*_8k.glb.import
+*_8k.glb.preview.jpg*
+assets/characters/*/*_8k_*
