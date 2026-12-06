@@ -18,13 +18,15 @@ var _tip: Label
 var _tip_index := 0
 var _tip_timer: Timer
 var _entered := false
-var cabin: CabinBackdrop
+## The cabin main menu (ui/theme/cabin/) is hibernated: it ran at single-digit fps with crackling audio in the
+## installed build (2026-12-06). Its files stay; nothing loads them until it is fixed. The night scene is back.
+var backdrop: MenuBackdrop
 
 
 func _init() -> void:
 	super()
-	cabin = CabinBackdrop.new()  # the hunting cabin; Host and Join glide to its table first
-	add_child(cabin)
+	backdrop = MenuBackdrop.new()  # the night scene: the lantern in the arcane circle over the castle
+	add_child(backdrop)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -113,15 +115,11 @@ func on_resume() -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	if audio != null and audio.has_method(&"set_music"):
 		audio.call(&"set_music", &"menu")
-	cabin.return_to_room()
 
 
-## Host and Join: the camera glides to the cabin's table (or cuts, under Reduce motion), then the screen changes.
+## Host and Join go straight to their screen (the cabin's glide to the table is hibernated with the cabin).
 func _go_to_table(target: StringName) -> void:
-	if cabin.scene.gliding:
-		return  # a double click: one glide at a time
-	cabin.arrived.connect(Bus.go.bind(target, {}), CONNECT_ONE_SHOT)
-	cabin.glide_to_table()
+	Bus.go(target, {})
 
 
 func default_focus() -> Control:

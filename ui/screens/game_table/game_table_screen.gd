@@ -31,6 +31,7 @@ extends TableScreen
 
 ## The battle dock's column, the sheet drawer's and the dice tray's size (px at 1080p).
 const DOCK_WIDTH := 480
+const LEFT_COLUMN_TOP := 84.0  ## where the turns and chat column starts (px from the top)
 const SHEET_WIDTH := 460
 const TRAY_SIZE := Vector2(560, 300)
 ## The roll cards' column above the tray (px at 1080p): as wide as the tray, cards stacked from the bottom.
@@ -447,6 +448,11 @@ func _refresh_dm_panel() -> void:
 	var beside := dm_panel.visible
 	var w := maxf(dm_panel.size.x, dm_panel.get_combined_minimum_size().x)
 	left_column.offset_left = (UiTokens.SPACE_4 + w + UiTokens.SPACE_2) if beside else float(UiTokens.SPACE_4)
+	# Tucked away, the Table panel leaves a small tab at the top left: the column starts below it.
+	var tab_bottom := 0.0
+	if dm_tab != null and dm_tab.visible:
+		tab_bottom = dm_panel_top() + dm_tab.get_combined_minimum_size().y + UiTokens.SPACE_2
+	left_column.offset_top = maxf(LEFT_COLUMN_TOP, tab_bottom)
 
 
 func _on_state_changed(path: String) -> void:
@@ -509,6 +515,12 @@ func _refresh_fight() -> void:
 		UiMotion.breathe(fight_button, glow)
 
 
+## The Quick room's "Hide the table and build here": the same Set the scene, without its dialog.
+func set_scene_for_quick_room(note: String) -> void:
+	if Net.seat != null and String(Net.seat.lobby.get("phase", "")) != "prep":
+		Net.seat.lobby_request("set_scene", {"note": note})
+
+
 func _toggle_scene() -> void:
 	if Net.seat == null:
 		return
@@ -569,7 +581,7 @@ func _build_left_column() -> void:
 	left_column.name = "LeftColumn"
 	left_column.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	left_column.offset_left = UiTokens.SPACE_4
-	left_column.offset_top = 84
+	left_column.offset_top = LEFT_COLUMN_TOP
 	left_column.offset_bottom = -UiTokens.SPACE_4
 	left_column.custom_minimum_size.x = 420
 	left_column.alignment = BoxContainer.ALIGNMENT_END

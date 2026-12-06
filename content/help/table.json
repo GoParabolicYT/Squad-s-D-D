@@ -429,6 +429,39 @@
    ]
   },
   {
+   "id": "table.quick_room",
+   "title": "Quick room: a place to build on the spot",
+   "roles": "dm",
+   "category": "Maps and scenes",
+   "keywords": [
+    "quick room",
+    "makeshift map",
+    "blank map",
+    "build a room",
+    "improvise",
+    "fallback",
+    "bring players",
+    "send back",
+    "buildings",
+    "teleport players"
+   ],
+   "summary": "Table panel ▸ \"Quick room…\": a blank room, a ready-made place or a copy of a built map, built while players wait or privately; then \"Bring players here…\".",
+   "steps": [
+    "In the \"Table\" panel, click \"Quick room…\".",
+    "Pick where to start (a blank room, a ready-made place, or a copy of one of your maps), its size and floor.",
+    "Pick \"Players wait while I build\" or \"Build privately, players keep playing\", then click \"Make the room\".",
+    "Build: walls and doors, props (the \"Buildings\" and \"Nature\" lists have houses, towers, trees and rocks), monsters, a fight.",
+    "Waiting players: press \"Reveal the scene\". Privately: click \"Bring players here…\", tick who comes (all, some or one).",
+    "\"Send players back…\" returns the ones you tick to the party's map; \"Back to the party's map\" moves only your own view."
+   ],
+   "where": "Game table ▸ Table panel ▸ Quick room…",
+   "status": "ready",
+   "see_also": [
+    "table.set_scene",
+    "world.teleport_party"
+   ]
+  },
+  {
    "id": "table.break_banner",
    "title": "What does \"Break · back in N min\" mean?",
    "roles": "both",

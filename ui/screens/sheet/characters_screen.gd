@@ -142,6 +142,7 @@ func _toolbar() -> Control:
 	_rest = MenuButton.new()
 	_rest.text = "Rest ▾"
 	_rest.flat = false
+	_rest.focus_mode = Control.FOCUS_ALL  # a MenuButton is not Tab/controller-reachable by default
 	SheetStyle.quiet_button(_rest)
 	_rest.tooltip_text = "A short or long rest for the selected heroes (or everyone)."
 	_rest.get_popup().add_item("Short rest")
@@ -345,6 +346,7 @@ func _adder() -> Control:
 	var st := MenuButton.new()
 	st.text = "Starter ▾"
 	st.flat = false
+	st.focus_mode = Control.FOCUS_ALL
 	SheetStyle.quiet_button(st)
 	st.tooltip_text = "The party's starter characters: only what's known is filled in."
 	var ids: Array[String] = []

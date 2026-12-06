@@ -640,11 +640,34 @@ func _sync_tokens(m: Dictionary, eyes: String, dm_view: bool) -> void:
 		tv.visible = dm_view or visible_tokens.has(id)
 		if bool(t.get("hidden", false)) and dm_view:
 			tv.name_label.modulate = Color(0.75, 0.7, 1.0, 0.6)
+	_declutter_hidden_names(toks, dm_view)
 	for id: String in tokens.keys():
 		if not toks.has(id):
 			(tokens[id] as TokenView).queue_free()
 			tokens.erase(id)
 			selected.erase(id)
+
+
+const HIDDEN_NAMES_CLUTTER_M := 4.0   # hidden names closer than this stack (a name is about 4 m wide at the usual zoom)
+
+
+## The DM's hidden tokens (violet names) can stand a square apart, so their names would print over each other:
+## stack the names of the ones that crowd each other. Everyone else's name stays where it was.
+func _declutter_hidden_names(toks: Dictionary, dm_view: bool) -> void:
+	var ids: Array[String] = []
+	var pts: Array[Vector2] = []
+	for id: String in toks:
+		var tv: TokenView = tokens.get(id, null)
+		if tv == null or tv.name_label == null:
+			continue
+		tv.name_label.offset = Vector2.ZERO
+		if dm_view and bool((toks[id] as Dictionary).get("hidden", false)):
+			var at := TableData.token_pos(toks[id] as Dictionary)
+			ids.append(id)
+			pts.append(Vector2(at.x * mpc, at.y * mpc))
+	var tiers := LabelDeclutter.tiers(pts, HIDDEN_NAMES_CLUTTER_M)
+	for k in ids.size():
+		(tokens[ids[k]] as TokenView).name_label.offset = LabelDeclutter.offset_for(tiers[k])
 
 
 func _on_events(evts: Array[GameEvent]) -> void:

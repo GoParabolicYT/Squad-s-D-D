@@ -675,7 +675,7 @@ func act(slot: String, toward: Vector3 = Vector3.INF) -> bool:
 		clip = clip_for("roar")
 	if clip != &"" and not is_moving():
 		_acting = slot
-		player.speed_scale = 1.0
+		player.speed_scale = _act_speed(slot, clip)
 		player.play(clip, 0.12)
 		return true
 	match slot:
@@ -686,6 +686,19 @@ func act(slot: String, toward: Vector3 = Vector3.INF) -> bool:
 		_:
 			_lunge = 0.5
 	return false
+
+
+## Blows at the table finish in about ATTACK_SECONDS whatever the clip's length (rounds of 12 to 18 enemies):
+## a longer attack or shoot clip plays faster, never slower, and never past 3x. Every other moment plays at 1x.
+const ATTACK_SECONDS := 1.1
+const ATTACK_SLOTS := ["attack", "shoot"]
+
+
+func _act_speed(slot: String, clip: StringName) -> float:
+	if not (slot in ATTACK_SLOTS) or player == null or not player.has_animation(clip):
+		return 1.0
+	var length := player.get_animation(clip).length
+	return clampf(length / ATTACK_SECONDS, 1.0, 3.0)
 
 
 ## Defeated or back up. `animate` plays the fall (death clip); otherwise it's simply lying there (a token

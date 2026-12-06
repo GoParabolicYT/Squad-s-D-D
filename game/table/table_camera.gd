@@ -53,6 +53,12 @@ func _orbit(key: String, fallback: float) -> float:
 	return float((cfg.get("orbit", {}) as Dictionary).get(key, fallback))
 
 
+## The furthest the camera may sit: the configured limit, or enough to see the whole of a map bigger than that
+## (an 80 x 60 map is 122 x 91 m and needs about 116 m; a fixed 70 m cut it off). Small maps keep the limit.
+func _dist_max() -> float:
+	return maxf(_orbit("distance_max", 70.0), maxf(bounds.size.x, bounds.size.y) * 0.95 * 1.15)
+
+
 ## Jumps straight to the goal (first frame, renders).
 func snap_now() -> void:
 	_cur_target = target
@@ -65,7 +71,7 @@ func snap_now() -> void:
 func frame_rect(r: Rect2) -> void:
 	bounds = r
 	target = Vector3(r.get_center().x, 0, r.get_center().y)
-	distance = clampf(maxf(r.size.x, r.size.y) * 0.95, _orbit("distance_min", 3.0), _orbit("distance_max", 70.0))
+	distance = clampf(maxf(r.size.x, r.size.y) * 0.95, _orbit("distance_min", 3.0), _dist_max())
 
 
 func orbit_by(dx_px: float, dy_px: float) -> void:
@@ -106,7 +112,7 @@ func zoom_by(steps: float, toward: Vector3 = Vector3.INF) -> void:
 	var k := float((cfg.get("speeds", {}) as Dictionary).get("zoom_step", 0.13))
 	var lo := float((cfg.get("photo", {}) as Dictionary).get("distance_min", 1.2)) if photo else _orbit("distance_min", 3.0)
 	var before := distance
-	distance = clampf(distance * pow(1.0 + k, steps), lo, _orbit("distance_max", 70.0))
+	distance = clampf(distance * pow(1.0 + k, steps), lo, _dist_max())
 	if toward != Vector3.INF and follow == null and before > 0.0:
 		var f := 1.0 - distance / before
 		target += (Vector3(toward.x, 0, toward.z) - target) * f

@@ -9,6 +9,7 @@ extends Node3D
 
 const RING_SEGMENTS := 40
 const BELOW_FOG := 1   # render priority: the fog post (5) covers them where a player hasn't looked
+const CLUTTER_M := 6.0 # signs closer than this stack one above another (a sign is about 6 m wide at the usual zoom)
 
 var mpc := 1.524
 var markers: Dictionary = {}   # portal id + side -> Node3D
@@ -44,6 +45,24 @@ func sync(state: Dictionary, map_id: String, is_dm: bool, metres_per_cell: float
 		var n := _marker(state, p)
 		add_child(n)
 		markers["%s/%s" % [String(p.get("id", "")), String(p.get("side", ""))]] = n
+	_declutter(list)
+
+
+## Signs that stand close together would print over each other (two doors into one building, two stairs side by
+## side): stack them, each one a step above the last (the DM sees them all at once).
+func _declutter(list: Array[Dictionary]) -> void:
+	var ids: Array[String] = []
+	var pts: Array[Vector2] = []
+	for p in list:
+		var id := String(p.get("id", ""))
+		if not _labels.has(id):
+			continue
+		var at := TableInteriors.end_at(p)
+		ids.append(id)
+		pts.append(Vector2(at.x * mpc, at.y * mpc))
+	var tiers := LabelDeclutter.tiers(pts, CLUTTER_M)
+	for k in ids.size():
+		(_labels[ids[k]] as Label3D).offset = LabelDeclutter.offset_for(tiers[k])
 
 
 func _marker(state: Dictionary, p: Dictionary) -> Node3D:

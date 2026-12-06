@@ -35,13 +35,21 @@ const SRD_DIR := "res://content/srd51"
 ## Lantern's own small homebrew pack (the avian race, generic loot and keepsake items): every table has it.
 const EXTRAS_DIR := "res://content/lantern_extras"
 const MANIFEST := "manifest.json"
+## The DM's private campaign pack (the story's own homebrew stat blocks), read through
+## CampaignFiles: the DM pack in the user folder, else the git-ignored res://campaign/ on a development PC.
+## Players' installs never have it, so its creatures stay on the DM's PC.
+const CAMPAIGN_PACK := "homebrew"
 
 
-## The packs that ship with Lantern, in load order (the SRD, then Lantern's extras). Homebrew comes after.
+## The packs that ship with Lantern, in load order (the SRD, then Lantern's extras, then the DM's campaign
+## pack when this PC has one). Homebrew comes after.
 static func builtin_dirs() -> PackedStringArray:
 	var out := PackedStringArray([SRD_DIR])
 	if FileAccess.file_exists(EXTRAS_DIR.path_join(MANIFEST)):
 		out.append(EXTRAS_DIR)
+	var campaign := CampaignFiles.find(CAMPAIGN_PACK.path_join(MANIFEST))
+	if not campaign.is_empty():
+		out.append(campaign.get_base_dir())
 	return out
 const MAX_FILE_BYTES := 8 * 1024 * 1024  # a content file bigger than this is refused (homebrew packs come from friends)
 

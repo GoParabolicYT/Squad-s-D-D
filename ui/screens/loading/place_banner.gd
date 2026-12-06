@@ -14,12 +14,12 @@ signal finished
 
 const GROUP := &"lantern_place_banner"
 const CAPS := "YOU ARE NOW IN"
-const HOLD := 3.0       ## seconds fully shown
+const HOLD := 1.8       ## seconds fully shown (short: it sits over the DM's view of the map)
 const FADE := 0.45      ## each way
 const RISE := 14.0      ## pixels it settles down while fading in
-const TOP := 56.0       ## gap above it
-const MIN_WIDTH := 300.0
-const MAX_WIDTH := 640.0
+const TOP := 44.0       ## gap above it
+const MIN_WIDTH := 200.0
+const MAX_WIDTH := 520.0
 
 var _t := 0.0
 var _panel: PanelContainer
@@ -43,25 +43,25 @@ func _init() -> void:
 	sb.border_color = Color(UiTokens.GOLD, 0.75)
 	sb.border_width_bottom = 2
 	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 28.0
-	sb.content_margin_right = 28.0
-	sb.content_margin_top = 10.0
-	sb.content_margin_bottom = 12.0
+	sb.content_margin_left = 18.0
+	sb.content_margin_right = 18.0
+	sb.content_margin_top = 6.0
+	sb.content_margin_bottom = 8.0
 	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	sb.shadow_size = 12
+	sb.shadow_size = 8
 	_panel.add_theme_stylebox_override("panel", sb)
 	add_child(_panel)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 0)
 	_panel.add_child(box)
 	var spaced := FontVariation.new()
 	spaced.base_font = UiTokens.body_font()
 	spaced.spacing_glyph = 3
-	_caps = _label(spaced, 13, UiTokens.GOLD_BRIGHT)
+	_caps = _label(spaced, 11, UiTokens.GOLD_BRIGHT)
 	_caps.text = CAPS
 	box.add_child(_caps)
-	_title = _label(UiTokens.heading_font(), 30, UiTokens.TEXT)
+	_title = _label(UiTokens.heading_font(), 24, UiTokens.TEXT)
 	box.add_child(_title)
 	resized.connect(_layout)
 

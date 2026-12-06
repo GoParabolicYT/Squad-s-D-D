@@ -20,7 +20,10 @@ const SURFACES := {
 	"water": {"rough": 0.04, "metal": 0.1}, "glow": {"rough": 0.5, "metal": 0.0}, "dark": {"rough": 1.0, "metal": 0.0},
 }
 
+const ENV_CATALOGS := {"buildings.json": "buildings", "nature.json": "nature"}
+
 static var _catalogue: Dictionary = {}
+static var _env_defs: Dictionary = {}
 static var _materials: Dictionary = {}
 static var _surfaces: Dictionary = {}
 static var _textures: Dictionary = {}
@@ -38,18 +41,46 @@ static func defs() -> Dictionary:
 
 
 static func def(id: String) -> Dictionary:
-	return defs().get(id, {})
+	return defs().get(id, env_defs().get(id, {}))
+
+
+## The world's buildings and nature (game/env/data/buildings.json, nature.json) as palette entries, for kinds
+## props.json doesn't already list: {kind: {label, category "buildings" | "nature", size (cells), blocks_move,
+## blocks_sight, tags}}. A prop whose def is such a kind is drawn by build() through EnvLibrary on every PC.
+static func env_defs() -> Dictionary:
+	if _env_defs.is_empty():
+		var own := defs()
+		for kind: String in EnvLibrary.kinds():
+			var e := EnvLibrary.def(kind)
+			var cat := String(ENV_CATALOGS.get(String(e.get("_catalog", "")), ""))
+			if cat.is_empty() or own.has(kind) or not kind.is_valid_ascii_identifier():
+				continue
+			var building := cat == "buildings"
+			var cells: Variant = e.get("cells", [1, 1])
+			_env_defs[kind] = {"label": String(e.get("label", kind.capitalize())), "category": cat,
+				"size": cells if cells is Array and (cells as Array).size() == 2 else [1, 1],
+				"blocks_move": bool(e.get("blocks_move", building)), "blocks_sight": bool(e.get("blocks_sight", building)),
+				"tags": e.get("tags", []) if e.get("tags") is Array else [String(e.get("category", ""))]}
+	return _env_defs
 
 
 static func categories() -> Array:
-	return catalogue().get("categories", [])
+	var out: Array = (catalogue().get("categories", []) as Array).duplicate()
+	out.append({"id": "buildings", "label": "Buildings"})
+	out.append({"id": "nature", "label": "Nature"})
+	return out
 
 
 ## Prop ids matching a search (label, id, category or tags) within a category ("" = all), sorted by label.
+## The world's buildings and nature come in too when their models are on this PC.
 static func search(text: String, category: String = "") -> Array[String]:
 	var q := text.strip_edges().to_lower()
 	var out: Array[String] = []
-	var all := defs()
+	var all := defs().duplicate()
+	var env := env_defs()
+	for kind: String in env:
+		if EnvLibrary.has(kind):
+			all[kind] = env[kind]
 	for id: String in all:
 		var d: Dictionary = all[id]
 		if not category.is_empty() and String(d.get("category", "")) != category:
@@ -155,7 +186,7 @@ static func build(def_id: String, rec: Dictionary) -> Dictionary:
 	var env := EnvProps.build_for_table(def_id, rec)
 	if env.is_empty() and EnvProps.kind(def_id).is_empty() and EnvLibrary.has(def_id):
 		var fp := TableData.vec(rec.get("size", d.get("size", [1, 1])), Vector2.ONE) * 1.524
-		var en := EnvLibrary.build(def_id, {"footprint_m": fp, "tint": String(rec.get("color", ""))}, int(rec.get("seed", 0)))
+		var en := EnvLibrary.build(def_id, {"footprint_m": [fp.x, fp.y], "tint": String(rec.get("color", ""))}, int(rec.get("seed", 0)))
 		if en != null:
 			var fl: Array[Vector3] = []
 			for f: Variant in (en.get_meta(&"flames", []) as Array):

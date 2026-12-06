@@ -268,6 +268,7 @@
   "JsonSchema": "core/save/json_schema.gd",
   "JsonUtil": "core/util/json_util.gd",
   "KeyCombo": "core/settings/key_combo.gd",
+  "LabelDeclutter": "game/table/label_declutter.gd",
   "LevelUp": "core/character/level_up.gd",
   "LevelUpDialog": "ui/screens/sheet/level_up_dialog.gd",
   "LightsView": "game/table/lights_view.gd",
@@ -3693,6 +3694,7 @@
     "SRD_DIR",
     "EXTRAS_DIR",
     "MANIFEST",
+    "CAMPAIGN_PACK",
     "MAX_FILE_BYTES"
    ],
    "vars": [
@@ -3705,7 +3707,7 @@
    "funcs": [
     {
      "sig": "static builtin_dirs() -> PackedStringArray",
-     "doc": "The packs that ship with Lantern, in load order (the SRD, then Lantern's extras). Homebrew comes after."
+     "doc": "The packs that ship with Lantern, in load order (the SRD, then Lantern's extras, then the DM's campaign"
     },
     {
      "sig": "load_dirs(dirs: PackedStringArray) -> Result",
@@ -13234,6 +13236,25 @@
    "extends": "Node3D",
    "doc": "Tall grass on the board (D2-SYS-23): every terrain area of kind \"tall_grass\" (or \"undergrowth\") filled with swaying clumps of blades, chest-high on a Medium creature. One MultiMeshInstance3D per area, one shared clump mesh, wind in the shader (shaders/grass.gdshader), so a whole meadow is a handful "
   },
+  "game/table/label_declutter.gd": {
+   "consts": [
+    "LINE_PX",
+    "MAX_TIER"
+   ],
+   "funcs": [
+    {
+     "sig": "static tiers(points: Array[Vector2], near_m: float) -> Array[int]",
+     "doc": "For each point (world metres, x and z) its stack tier (0 = stays where it is), so that points closer than"
+    },
+    {
+     "sig": "static offset_for(tier: int) -> Vector2",
+     "doc": "The Label3D.offset for a tier (label pixels)."
+    }
+   ],
+   "class_name": "LabelDeclutter",
+   "extends": "RefCounted",
+   "doc": "Stacks billboard labels that would print on top of each other: the DM's door signs a square or two apart, and the names of hidden tokens standing close. Label3D.offset is in label pixels and these labels are fixed-size, so one stacking step is the same on screen at any zoom: the fix does not depend "
+  },
   "game/table/lights_view.gd": {
    "consts": [
     "FLAME"
@@ -13341,7 +13362,8 @@
   "game/table/portals_view.gd": {
    "consts": [
     "RING_SEGMENTS",
-    "BELOW_FOG"
+    "BELOW_FOG",
+    "CLUTTER_M"
    ],
    "vars": [
     "mpc",
@@ -13377,6 +13399,7 @@
     "FLAME",
     "GROUND_SINK",
     "SURFACES",
+    "ENV_CATALOGS",
     "SMALL_PART_M"
    ],
    "funcs": [
@@ -13388,6 +13411,10 @@
     },
     {
      "sig": "static def(id: String) -> Dictionary"
+    },
+    {
+     "sig": "static env_defs() -> Dictionary",
+     "doc": "The world's buildings and nature (game/env/data/buildings.json, nature.json) as palette entries, for kinds"
     },
     {
      "sig": "static categories() -> Array"
@@ -13882,7 +13909,8 @@
     "prep_changed(on: bool)"
    ],
    "consts": [
-    "VIEW_ROOTS"
+    "VIEW_ROOTS",
+    "HIDDEN_NAMES_CLUTTER_M"
    ],
    "vars": [
     "link: TableLink",
@@ -14156,7 +14184,9 @@
     "FLAME",
     "ROSTER",
     "TOKEN_LAYER",
-    "BASE_H"
+    "BASE_H",
+    "ATTACK_SECONDS",
+    "ATTACK_SLOTS"
    ],
    "vars": [
     "id: String",
@@ -15139,6 +15169,12 @@
     "HAZE_META",
     "HAZE_SIZE_META",
     "HAZED_META",
+    "SUN_BASE_META",
+    "LAMP_BASE_META",
+    "SUN_NEAR_SPLIT",
+    "LAMP_SHADOW_M",
+    "LAMP_SHADOW_FADE_LENGTH",
+    "LAMP_NEVER_FADE_M",
     "RENDER_GAIN_META",
     "SLOW_FPS",
     "SLOW_SECONDS",
@@ -18609,6 +18645,7 @@
   "ui/screens/game_table/game_table_screen.gd": {
    "consts": [
     "DOCK_WIDTH",
+    "LEFT_COLUMN_TOP",
     "SHEET_WIDTH",
     "TRAY_SIZE",
     "CARDS_HEIGHT",
@@ -18710,6 +18747,10 @@
     {
      "sig": "set_turns_open(open: bool) -> void",
      "doc": "Shows or hides the turns drawer. For the DM it takes the table tools' place on the left."
+    },
+    {
+     "sig": "set_scene_for_quick_room(note: String) -> void",
+     "doc": "The Quick room's \"Hide the table and build here\": the same Set the scene, without its dialog."
     },
     {
      "sig": "toggle_chat() -> void"
@@ -19358,7 +19399,7 @@
     "host_tile: Button",
     "join_tile: Button",
     "banner: PanelContainer",
-    "cabin: CabinBackdrop"
+    "backdrop: MenuBackdrop"
    ],
    "funcs": [
     {
@@ -20607,6 +20648,66 @@
    "extends": "VBoxContainer",
    "doc": "The DM's prop palette for the scene builder: search, a category filter (dungeon, tavern, town, forest, cave, ruins, camp, magical, furniture, containers, lights) and the matching props. Picking one puts it in hand (TableController.pick_prop) for clicking onto the board; \"Hand\" goes back to picking a"
   },
+  "ui/screens/table/quick_room.gd": {
+   "consts": [
+    "SIZES",
+    "SIZE_ORDER",
+    "FLOORS",
+    "FLOOR_ORDER",
+    "FLOOR_LABELS",
+    "TEMPLATES",
+    "TEMPLATE_ORDER",
+    "TEMPLATE_LABELS",
+    "NAME_PREFIX",
+    "ID_PREFIX",
+    "HERE",
+    "PRIVATE"
+   ],
+   "funcs": [
+    {
+     "sig": "static next_number(state: Dictionary) -> int",
+     "doc": "The next free number for \"Quick room N\" (one more than the highest already on the table)."
+    },
+    {
+     "sig": "static payload(state: Dictionary, size: String = \"medium\", floor_kind: String = \"stone\") -> Dictionary",
+     "doc": "A table.map.create payload for a blank room (no picture): size \"small\" / \"medium\" / \"large\", floor one of"
+    },
+    {
+     "sig": "static pack_maps(dir: String) -> Array[Dictionary]",
+     "doc": "Every built map in the interiors pack at `dir`: [{file, name, kind, interior}], in the pack's order."
+    },
+    {
+     "sig": "static template_map(maps: Array[Dictionary], template: String) -> Dictionary",
+     "doc": "The pack map standing for a ready-made place (TEMPLATES), or {} when the pack has none of that kind."
+    },
+    {
+     "sig": "static commands(state: Dictionary, start: Dictionary) -> Result",
+     "doc": "The commands for a quick room: `start` is {} or {\"size\", \"floor\"} for a blank room, or {\"dir\", \"file\","
+    },
+    {
+     "sig": "static bring_everyone(request: Callable, map_id: String, actor: String, state: Dictionary = {}) -> Result",
+     "doc": "The teleport: `map_id` becomes everyone's map, every hero in play lands on it (by its door, else its"
+    },
+    {
+     "sig": "static heroes_where(state: Dictionary) -> Array[Dictionary]",
+     "doc": "Every hero in play and where they are: [{hero, name, space, actor}] (actor: the player who plays them, or \"\")."
+    },
+    {
+     "sig": "static bring(request: Callable, state: Dictionary, map_id: String, heroes: Array, dm_actor: String) -> Result",
+     "doc": "Brings some heroes (ids) to `map_id`, live: their minis land there (by a door, else the middle) and their"
+    },
+    {
+     "sig": "static away_from_party(state: Dictionary, shown_map: String) -> bool",
+     "doc": "True when the DM is looking at a map that isn't the party's (so \"Bring everyone here\" makes sense)."
+    },
+    {
+     "sig": "setup(request: Callable, state: Dictionary, actor: String, set_scene: Callable, done: Callable = Callable(), pack_dir: String = \"\") -> void",
+     "doc": "`set_scene` may be invalid (a practice table: there's nobody to hide it from). `pack_dir` is the DM's"
+    }
+   ],
+   "extends": "Modal",
+   "doc": "The DM's fallback room: one click makes a map ready to build on (walls, doors, props, buildings and trees, monsters, a fight), when the prepared maps won't do or time runs out. It starts from: - a blank, brightly lit room with a real floor (stone, wood, flagstone, dirt, cave, grass: the interiors' f"
+  },
   "ui/screens/table/table_screen.gd": {
    "consts": [
     "PREP_TEXT",
@@ -20629,6 +20730,9 @@
     "dm_panel: PanelContainer",
     "dm_box: VBoxContainer",
     "dm_scroll: ScrollContainer",
+    "dm_collapsed",
+    "dm_tab: Button",
+    "dm_fold: Button",
     "requests_box: VBoxContainer",
     "palette_panel: PanelContainer",
     "palette: PropPalette",
@@ -20655,6 +20759,10 @@
     {
      "sig": "dm_panel_top() -> float",
      "doc": "Where the DM panel may start: just under the toolbar when it runs across the top, else DM_PANEL_TOP."
+    },
+    {
+     "sig": "open_bring_players(send_back: bool = false) -> void",
+     "doc": "\"Bring players here…\" (heroes not on the shown map come to it) or \"Send players back…\" (heroes on the"
     },
     {
      "sig": "set_lighting(patch: Dictionary) -> Result",
@@ -25388,6 +25496,7 @@
    "tests/unit/test_dice_workshop.gd": 9,
    "tests/unit/test_dj_sfx.gd": 5,
    "tests/unit/test_dm_pack.gd": 10,
+   "tests/unit/test_dm_ui_fixes.gd": 4,
    "tests/unit/test_doctor.gd": 26,
    "tests/unit/test_doctor_fixit.gd": 8,
    "tests/unit/test_encounter.gd": 5,
@@ -25452,6 +25561,7 @@
    "tests/unit/test_primitives.gd": 14,
    "tests/unit/test_prop_handling.gd": 11,
    "tests/unit/test_quest.gd": 4,
+   "tests/unit/test_quick_room.gd": 12,
    "tests/unit/test_random_table.gd": 8,
    "tests/unit/test_recap.gd": 6,
    "tests/unit/test_recovery.gd": 6,
@@ -25474,9 +25584,11 @@
    "tests/unit/test_sheet_ui_rolls.gd": 5,
    "tests/unit/test_sheet_ui_xp.gd": 10,
    "tests/unit/test_snapshot.gd": 5,
+   "tests/unit/test_spawn_variant.gd": 4,
    "tests/unit/test_store.gd": 15,
    "tests/unit/test_table.gd": 15,
    "tests/unit/test_table_control.gd": 5,
+   "tests/unit/test_table_declutter.gd": 8,
    "tests/unit/test_table_delete_undo.gd": 7,
    "tests/unit/test_table_dm_panel.gd": 2,
    "tests/unit/test_table_env_ground.gd": 6,
@@ -25527,6 +25639,6 @@
    "tests/unit/test_world_data.gd": 17,
    "tests/unit/test_world_lod.gd": 4
   },
-  "total_test_functions": 1873
+  "total_test_functions": 1901
  }
 }

@@ -1,82 +1,572 @@
 {
  "about": "Table environment presets (Phase 7.12-7.13): time of day, weather and ambient particles, on top of docs/data/art_direction.json's environment_defaults. A map's 'environment' names one. Colours are [r, g, b] in 0..1; energies are Godot light energies.",
- "ambient_scale": {"bright": 1.0, "dim": 0.72, "dark": 0.5},
+ "ambient_scale": {
+  "bright": 1.0,
+  "dim": 0.72,
+  "dark": 0.5
+ },
  "default": "dungeon_torchlight",
  "presets": {
   "dungeon_torchlight": {
    "label": "Dungeon, torchlight",
-   "sky_top": [0.03, 0.03, 0.07], "sky_horizon": [0.07, 0.06, 0.12], "ambient_energy": 0.55, "ambient_color": [0.32, 0.34, 0.6],
-   "key": {"color": [1.0, 0.84, 0.66], "energy": 0.55, "pitch": -58.0, "yaw": -32.0},
-   "rim": {"color": [0.55, 0.65, 1.0], "energy": 0.35, "pitch": -28.0, "yaw": 150.0},
-   "fog_color": [0.05, 0.05, 0.1], "fog_density": 0.004, "volumetric_density": 0.01,
-   "exposure": 1.05, "weather": "none", "particles": ["dust_motes"], "torch_flicker": 1.0
+   "sky_top": [
+    0.03,
+    0.03,
+    0.07
+   ],
+   "sky_horizon": [
+    0.07,
+    0.06,
+    0.12
+   ],
+   "ambient_energy": 0.55,
+   "ambient_color": [
+    0.32,
+    0.34,
+    0.6
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.84,
+     0.66
+    ],
+    "energy": 0.55,
+    "pitch": -58.0,
+    "yaw": -32.0
+   },
+   "rim": {
+    "color": [
+     0.55,
+     0.65,
+     1.0
+    ],
+    "energy": 0.35,
+    "pitch": -28.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.05,
+    0.05,
+    0.1
+   ],
+   "fog_density": 0.004,
+   "volumetric_density": 0.01,
+   "exposure": 1.05,
+   "weather": "none",
+   "particles": [
+    "dust_motes"
+   ],
+   "torch_flicker": 1.0
   },
   "day_clear": {
    "label": "Daylight, clear",
-   "sky_top": [0.3, 0.48, 0.82], "sky_horizon": [0.75, 0.8, 0.88], "ambient_energy": 0.9, "ambient_color": [0.62, 0.7, 0.9],
-   "key": {"color": [1.0, 0.93, 0.8], "energy": 2.1, "pitch": -52.0, "yaw": -35.0},
-   "rim": {"color": [0.6, 0.72, 1.0], "energy": 0.4, "pitch": -25.0, "yaw": 150.0},
-   "fog_color": [0.6, 0.68, 0.8], "fog_density": 0.002, "volumetric_density": 0.004,
-   "exposure": 1.0, "weather": "none", "particles": ["pollen"], "torch_flicker": 0.6
+   "sky_top": [
+    0.3,
+    0.48,
+    0.82
+   ],
+   "sky_horizon": [
+    0.75,
+    0.8,
+    0.88
+   ],
+   "ambient_energy": 0.9,
+   "ambient_color": [
+    0.62,
+    0.7,
+    0.9
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.93,
+     0.8
+    ],
+    "energy": 2.1,
+    "pitch": -52.0,
+    "yaw": -35.0
+   },
+   "rim": {
+    "color": [
+     0.6,
+     0.72,
+     1.0
+    ],
+    "energy": 0.4,
+    "pitch": -25.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.6,
+    0.68,
+    0.8
+   ],
+   "fog_density": 0.002,
+   "volumetric_density": 0.004,
+   "exposure": 1.0,
+   "weather": "none",
+   "particles": [
+    "pollen"
+   ],
+   "torch_flicker": 0.6
   },
   "golden_hour": {
    "label": "Golden hour",
-   "sky_top": [0.25, 0.3, 0.55], "sky_horizon": [1.0, 0.62, 0.38], "ambient_energy": 0.75, "ambient_color": [0.7, 0.55, 0.6],
-   "key": {"color": [1.0, 0.7, 0.42], "energy": 1.8, "pitch": -22.0, "yaw": -60.0},
-   "rim": {"color": [0.5, 0.6, 1.0], "energy": 0.5, "pitch": -20.0, "yaw": 140.0},
-   "fog_color": [0.75, 0.55, 0.45], "fog_density": 0.003, "volumetric_density": 0.008,
-   "exposure": 1.05, "weather": "none", "particles": ["dust_motes"], "torch_flicker": 0.8
+   "sky_top": [
+    0.25,
+    0.3,
+    0.55
+   ],
+   "sky_horizon": [
+    1.0,
+    0.62,
+    0.38
+   ],
+   "ambient_energy": 0.75,
+   "ambient_color": [
+    0.7,
+    0.55,
+    0.6
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.7,
+     0.42
+    ],
+    "energy": 1.8,
+    "pitch": -22.0,
+    "yaw": -60.0
+   },
+   "rim": {
+    "color": [
+     0.5,
+     0.6,
+     1.0
+    ],
+    "energy": 0.5,
+    "pitch": -20.0,
+    "yaw": 140.0
+   },
+   "fog_color": [
+    0.75,
+    0.55,
+    0.45
+   ],
+   "fog_density": 0.003,
+   "volumetric_density": 0.008,
+   "exposure": 1.05,
+   "weather": "none",
+   "particles": [
+    "dust_motes"
+   ],
+   "torch_flicker": 0.8
   },
   "night_moon": {
    "label": "Night, moonlit",
-   "sky_top": [0.01, 0.015, 0.04], "sky_horizon": [0.05, 0.06, 0.12], "ambient_energy": 0.45, "ambient_color": [0.25, 0.3, 0.6],
-   "key": {"color": [0.6, 0.7, 1.0], "energy": 0.6, "pitch": -48.0, "yaw": 150.0},
-   "rim": {"color": [1.0, 0.8, 0.6], "energy": 0.15, "pitch": -25.0, "yaw": -30.0},
-   "fog_color": [0.03, 0.04, 0.09], "fog_density": 0.005, "volumetric_density": 0.012,
-   "exposure": 1.1, "weather": "none", "particles": ["fireflies"], "torch_flicker": 1.0
+   "sky_top": [
+    0.01,
+    0.015,
+    0.04
+   ],
+   "sky_horizon": [
+    0.05,
+    0.06,
+    0.12
+   ],
+   "ambient_energy": 0.45,
+   "ambient_color": [
+    0.25,
+    0.3,
+    0.6
+   ],
+   "key": {
+    "color": [
+     0.6,
+     0.7,
+     1.0
+    ],
+    "energy": 0.6,
+    "pitch": -48.0,
+    "yaw": 150.0
+   },
+   "rim": {
+    "color": [
+     1.0,
+     0.8,
+     0.6
+    ],
+    "energy": 0.15,
+    "pitch": -25.0,
+    "yaw": -30.0
+   },
+   "fog_color": [
+    0.03,
+    0.04,
+    0.09
+   ],
+   "fog_density": 0.005,
+   "volumetric_density": 0.012,
+   "exposure": 1.1,
+   "weather": "none",
+   "particles": [
+    "fireflies"
+   ],
+   "torch_flicker": 1.0
   },
   "storm_rain": {
    "label": "Storm, rain",
-   "sky_top": [0.1, 0.11, 0.14], "sky_horizon": [0.22, 0.24, 0.28], "ambient_energy": 0.7, "ambient_color": [0.4, 0.45, 0.55],
-   "key": {"color": [0.75, 0.8, 0.9], "energy": 0.9, "pitch": -60.0, "yaw": -20.0},
-   "rim": {"color": [0.6, 0.7, 1.0], "energy": 0.3, "pitch": -25.0, "yaw": 150.0},
-   "fog_color": [0.25, 0.27, 0.3], "fog_density": 0.008, "volumetric_density": 0.02,
-   "exposure": 1.0, "weather": "rain", "wind": [1.5, 0.0, 0.6], "particles": [], "torch_flicker": 1.4
+   "sky_top": [
+    0.1,
+    0.11,
+    0.14
+   ],
+   "sky_horizon": [
+    0.22,
+    0.24,
+    0.28
+   ],
+   "ambient_energy": 0.7,
+   "ambient_color": [
+    0.4,
+    0.45,
+    0.55
+   ],
+   "key": {
+    "color": [
+     0.75,
+     0.8,
+     0.9
+    ],
+    "energy": 0.9,
+    "pitch": -60.0,
+    "yaw": -20.0
+   },
+   "rim": {
+    "color": [
+     0.6,
+     0.7,
+     1.0
+    ],
+    "energy": 0.3,
+    "pitch": -25.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.25,
+    0.27,
+    0.3
+   ],
+   "fog_density": 0.008,
+   "volumetric_density": 0.02,
+   "exposure": 1.0,
+   "weather": "rain",
+   "wind": [
+    1.5,
+    0.0,
+    0.6
+   ],
+   "particles": [],
+   "torch_flicker": 1.4
   },
   "winter_snow": {
    "label": "Winter, snow",
-   "sky_top": [0.55, 0.62, 0.75], "sky_horizon": [0.85, 0.88, 0.92], "ambient_energy": 1.0, "ambient_color": [0.7, 0.78, 0.95],
-   "key": {"color": [0.95, 0.97, 1.0], "energy": 1.5, "pitch": -40.0, "yaw": -30.0},
-   "rim": {"color": [0.6, 0.72, 1.0], "energy": 0.4, "pitch": -25.0, "yaw": 150.0},
-   "fog_color": [0.8, 0.84, 0.9], "fog_density": 0.006, "volumetric_density": 0.01,
-   "exposure": 0.95, "weather": "snow", "wind": [0.6, 0.0, 0.2], "particles": [], "torch_flicker": 0.8
+   "sky_top": [
+    0.55,
+    0.62,
+    0.75
+   ],
+   "sky_horizon": [
+    0.85,
+    0.88,
+    0.92
+   ],
+   "ambient_energy": 1.0,
+   "ambient_color": [
+    0.7,
+    0.78,
+    0.95
+   ],
+   "key": {
+    "color": [
+     0.95,
+     0.97,
+     1.0
+    ],
+    "energy": 1.5,
+    "pitch": -40.0,
+    "yaw": -30.0
+   },
+   "rim": {
+    "color": [
+     0.6,
+     0.72,
+     1.0
+    ],
+    "energy": 0.4,
+    "pitch": -25.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.8,
+    0.84,
+    0.9
+   ],
+   "fog_density": 0.006,
+   "volumetric_density": 0.01,
+   "exposure": 0.95,
+   "weather": "snow",
+   "wind": [
+    0.6,
+    0.0,
+    0.2
+   ],
+   "particles": [],
+   "torch_flicker": 0.8
   },
   "forge_embers": {
    "label": "Forge, embers",
-   "sky_top": [0.06, 0.03, 0.03], "sky_horizon": [0.25, 0.1, 0.05], "ambient_energy": 0.55, "ambient_color": [0.6, 0.35, 0.3],
-   "key": {"color": [1.0, 0.6, 0.35], "energy": 0.9, "pitch": -50.0, "yaw": -40.0},
-   "rim": {"color": [0.5, 0.55, 1.0], "energy": 0.3, "pitch": -25.0, "yaw": 150.0},
-   "fog_color": [0.2, 0.08, 0.05], "fog_density": 0.006, "volumetric_density": 0.015,
-   "exposure": 1.0, "weather": "none", "particles": ["embers"], "torch_flicker": 1.2
+   "sky_top": [
+    0.06,
+    0.03,
+    0.03
+   ],
+   "sky_horizon": [
+    0.25,
+    0.1,
+    0.05
+   ],
+   "ambient_energy": 0.55,
+   "ambient_color": [
+    0.6,
+    0.35,
+    0.3
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.6,
+     0.35
+    ],
+    "energy": 0.9,
+    "pitch": -50.0,
+    "yaw": -40.0
+   },
+   "rim": {
+    "color": [
+     0.5,
+     0.55,
+     1.0
+    ],
+    "energy": 0.3,
+    "pitch": -25.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.2,
+    0.08,
+    0.05
+   ],
+   "fog_density": 0.006,
+   "volumetric_density": 0.015,
+   "exposure": 1.0,
+   "weather": "none",
+   "particles": [
+    "embers"
+   ],
+   "torch_flicker": 1.2
   },
   "misty_morning": {
    "label": "Misty morning",
-   "sky_top": [0.45, 0.5, 0.6], "sky_horizon": [0.75, 0.75, 0.75], "ambient_energy": 0.9, "ambient_color": [0.6, 0.65, 0.72],
-   "key": {"color": [1.0, 0.92, 0.82], "energy": 1.0, "pitch": -30.0, "yaw": -50.0},
-   "rim": {"color": [0.6, 0.7, 1.0], "energy": 0.3, "pitch": -25.0, "yaw": 150.0},
-   "fog_color": [0.7, 0.72, 0.75], "fog_density": 0.012, "volumetric_density": 0.03,
-   "exposure": 1.0, "weather": "fog", "particles": [], "torch_flicker": 0.6
+   "sky_top": [
+    0.45,
+    0.5,
+    0.6
+   ],
+   "sky_horizon": [
+    0.75,
+    0.75,
+    0.75
+   ],
+   "ambient_energy": 0.9,
+   "ambient_color": [
+    0.6,
+    0.65,
+    0.72
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.92,
+     0.82
+    ],
+    "energy": 1.0,
+    "pitch": -30.0,
+    "yaw": -50.0
+   },
+   "rim": {
+    "color": [
+     0.6,
+     0.7,
+     1.0
+    ],
+    "energy": 0.3,
+    "pitch": -25.0,
+    "yaw": 150.0
+   },
+   "fog_color": [
+    0.7,
+    0.72,
+    0.75
+   ],
+   "fog_density": 0.012,
+   "volumetric_density": 0.03,
+   "exposure": 1.0,
+   "weather": "fog",
+   "particles": [],
+   "torch_flicker": 0.6
+  },
+  "indoor_lamplit": {
+   "label": "Indoors, lamplit",
+   "sky_top": [
+    0.25,
+    0.3,
+    0.55
+   ],
+   "sky_horizon": [
+    1.0,
+    0.62,
+    0.38
+   ],
+   "ambient_energy": 1.35,
+   "ambient_color": [
+    0.95,
+    0.82,
+    0.66
+   ],
+   "key": {
+    "color": [
+     1.0,
+     0.82,
+     0.6
+    ],
+    "energy": 1.2,
+    "pitch": -22.0,
+    "yaw": -60.0
+   },
+   "rim": {
+    "color": [
+     0.5,
+     0.6,
+     1.0
+    ],
+    "energy": 0.5,
+    "pitch": -20.0,
+    "yaw": 140.0
+   },
+   "fog_color": [
+    0.75,
+    0.55,
+    0.45
+   ],
+   "fog_density": 0.001,
+   "volumetric_density": 0.004,
+   "exposure": 1.05,
+   "weather": "none",
+   "particles": [
+    "dust_motes"
+   ],
+   "torch_flicker": 0.8
   }
  },
  "particles": {
-  "dust_motes": {"amount": 220, "lifetime": 9.0, "color": [1.0, 0.92, 0.75, 0.55], "size": 0.035, "rise": 0.03, "emissive": 1.4, "height": 3.0},
-  "embers": {"amount": 160, "lifetime": 4.0, "color": [1.0, 0.45, 0.15, 1.0], "size": 0.05, "rise": 0.6, "emissive": 6.0, "height": 4.0},
-  "fireflies": {"amount": 90, "lifetime": 7.0, "color": [0.75, 1.0, 0.35, 1.0], "size": 0.05, "rise": 0.05, "emissive": 5.0, "height": 2.0},
-  "pollen": {"amount": 140, "lifetime": 8.0, "color": [1.0, 0.95, 0.7, 0.6], "size": 0.03, "rise": 0.02, "emissive": 0.6, "height": 3.0}
+  "dust_motes": {
+   "amount": 220,
+   "lifetime": 9.0,
+   "color": [
+    1.0,
+    0.92,
+    0.75,
+    0.55
+   ],
+   "size": 0.035,
+   "rise": 0.03,
+   "emissive": 1.4,
+   "height": 3.0
+  },
+  "embers": {
+   "amount": 160,
+   "lifetime": 4.0,
+   "color": [
+    1.0,
+    0.45,
+    0.15,
+    1.0
+   ],
+   "size": 0.05,
+   "rise": 0.6,
+   "emissive": 6.0,
+   "height": 4.0
+  },
+  "fireflies": {
+   "amount": 90,
+   "lifetime": 7.0,
+   "color": [
+    0.75,
+    1.0,
+    0.35,
+    1.0
+   ],
+   "size": 0.05,
+   "rise": 0.05,
+   "emissive": 5.0,
+   "height": 2.0
+  },
+  "pollen": {
+   "amount": 140,
+   "lifetime": 8.0,
+   "color": [
+    1.0,
+    0.95,
+    0.7,
+    0.6
+   ],
+   "size": 0.03,
+   "rise": 0.02,
+   "emissive": 0.6,
+   "height": 3.0
+  }
  },
  "weather": {
-  "rain": {"amount": 2600, "lifetime": 0.9, "speed": 14.0, "color": [0.7, 0.75, 0.85, 0.35], "streak": 0.45, "width": 0.012},
-  "snow": {"amount": 1600, "lifetime": 7.0, "speed": 1.2, "color": [1.0, 1.0, 1.0, 0.9], "streak": 0.05, "width": 0.05},
-  "fog": {"amount": 0}
+  "rain": {
+   "amount": 2600,
+   "lifetime": 0.9,
+   "speed": 14.0,
+   "color": [
+    0.7,
+    0.75,
+    0.85,
+    0.35
+   ],
+   "streak": 0.45,
+   "width": 0.012
+  },
+  "snow": {
+   "amount": 1600,
+   "lifetime": 7.0,
+   "speed": 1.2,
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "streak": 0.05,
+   "width": 0.05
+  },
+  "fog": {
+   "amount": 0
+  }
  }
 }

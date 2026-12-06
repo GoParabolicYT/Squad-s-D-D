@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T07:46:54",
+ "generated": "2026-12-06T14:31:45",
  "days_built": 3,
  "days_outline_only": 3,
  "chapters_checked": 14,
@@ -13,20 +13,20 @@
  "enemy_tokens_without_pose": 0,
  "npc_tokens_still_placeholder": 75,
  "npc_tokens_on_library_model": 0,
- "flags_total": 47,
+ "flags_total": 46,
  "flags_signed_off": 18,
- "flags_open": 29,
+ "flags_open": 28,
  "open_by_severity": {
-  "P1": 4,
+  "P1": 3,
   "P2": 25
  },
  "open_by_stream": {
-  "qa": 4,
+  "qa": 3,
   "monsters": 22,
   "story": 3
  },
  "open_by_code": {
-  "MODEL-VISUAL": 4,
+  "MODEL-VISUAL": 3,
   "NPC-PLACEHOLDER": 22,
   "DAY-OUTLINE": 3
  },
@@ -36,7 +36,7 @@
   "QO-002": 0,
   "QO-003": 0,
   "QO-004": 3,
-  "QO-005": 4,
+  "QO-005": 3,
   "QO-006": 0,
   "QO-007": 22
  }

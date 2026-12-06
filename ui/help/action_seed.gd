@@ -195,6 +195,12 @@ static func _scene(c: ActionCatalog) -> void:
 	c.add("Scene and maps/Set the scene (hide the table)", "Players see a waiting note while you build; Reveal brings the table back.", func() -> void: set_scene(),
 		dm.merged({"keywords": ["hide map", "prep", "build", "curtain", "reveal"], "help": "table.set_scene",
 			"when": func(x: Dictionary) -> bool: return bool(x.get("online", false)) and String(x.get("phase", "")) != "prep"}))
+	c.add("Scene and maps/Quick room…", "A room to build on now: blank, a ready-made place or a copy of a map; players wait, or play on while you build privately.",
+		table(&"_open_quick_room"), dm.merged({"keywords": ["blank map", "makeshift", "improvise", "new room", "fallback", "build"], "help": "table.quick_room",
+		"when": Actions.when_table()}))
+	c.add("Scene and maps/Bring players here…", "Tick who comes to the map you're looking at (all, some or one); the others stay put.",
+		table(&"open_bring_players"), dm.merged({"keywords": ["teleport players", "bring party", "split party", "send back", "move players"],
+		"help": "table.quick_room", "when": Actions.when_table()}))
 	c.add("Scene and maps/Reveal the scene", "Players see the table again.", func() -> void: Actions.press("SetScene"),
 		dm.merged({"keywords": ["show map", "unhide", "start"], "help": "table.set_scene",
 			"when": func(x: Dictionary) -> bool: return String(x.get("phase", "")) == "prep"}))

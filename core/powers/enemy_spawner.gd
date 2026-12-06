@@ -6,7 +6,9 @@ extends RefCounted
 ##
 ## A group: {"monster": SRD id, "name": token name, "count": n, "hidden": bool, "hp"?: n, "size"?: s,
 ##           "stand_in"?: SRD id whose numbers it borrows when "monster" isn't in the packs yet,
-##           "look"?: campaign bestiary id (its 3D model when the DM's PC has it), "notes"?: text}
+##           "look"?: campaign bestiary id (its 3D model when the DM's PC has it), "notes"?: text,
+##           "variant"?: colour variant for the token (TokenVariant: "forest", "red+lantern", {tint, hair, hand}),
+##           "tint"?: a lone tint colour, used when there's no "variant"}
 ## Token names number themselves ("Ghoul 4" after "Ghoul 3"), so combat finds the stat block by name
 ## (CombatRunner.guess_monster) wherever the name is the monster's.
 
@@ -61,6 +63,13 @@ static func token_for(group: Dictionary, token_name: String, cell: Vector2, hidd
 	var model := model_path(look_of(group))
 	if not model.is_empty():
 		tok["model"] = model
+	# The group's colour variant, the same token field the scenes' tokens carry (TokenView -> TokenVariant).
+	# A lone "tint" (a colour name or hex) reads as a one-word variant string, which TokenVariant takes as a tint.
+	var variant: Variant = group.get("variant", String(group.get("tint", "")))
+	if not (variant is String and String(variant).is_empty()):
+		var v: Variant = TokenModule.variant(variant)
+		if not (v is String and String(v).is_empty()):
+			tok["variant"] = v
 	return tok
 
 
@@ -232,7 +241,10 @@ static func model_path(look: String) -> String:
 			var ms: Variant = (r.value as Dictionary).get("monsters", [])
 			var list: Array = (ms as Dictionary).values() if ms is Dictionary else (ms if ms is Array else [])
 			for m: Variant in list:
-				if m is Dictionary and not String((m as Dictionary).get("glb", "")).is_empty():
-					_models[String((m as Dictionary)["id"])] = "res://" + String((m as Dictionary)["glb"])
+				# A model not built yet has "glb": null in the index (String(null) is a script error), so only
+				# a real path counts.
+				var glb: Variant = (m as Dictionary).get("glb") if m is Dictionary else null
+				if glb is String and not String(glb).is_empty():
+					_models[str((m as Dictionary).get("id", ""))] = "res://" + String(glb)
 	var p := String(_models.get(look, ""))
 	return p if not p.is_empty() and ResourceLoader.exists(p) else ""

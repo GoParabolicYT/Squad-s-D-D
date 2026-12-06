@@ -22,24 +22,33 @@ const FSR_SCALE: Dictionary[String, float] = {
 }
 
 ## Base quality. Each step down is about 30 % less: 0.7, then 0.7 * 0.7 = 0.49.
-## Shadow texel density (atlas size / shadow distance) follows the same curve: 8192 / 1.0, then
-## 4096 / 0.7 (71 %), then 2048 / 0.49 (51 %). A mip bias of +0.5 samples textures at 1/sqrt(2) = 71 %
+## Shadow texel density (atlas size / shadow distance) falls with each step: 2048 / 1.0 (High is capped at 2K, owner 2026-12-06),
+## then 1024 / 0.7 (71 %), then 512 / 0.49 (51 %), with softer filtering on each step. A mip bias of +0.5 samples textures at 1/sqrt(2) = 71 %
 ## of their resolution per axis, +1.0 at 50 %.
+## Shadow passes (GraphicsService, 2026-12-06 perf pass): "sun_splits" caps the sun's cascades (Low draws one, half
+## the sun's shadow passes), "sun_blend" allows blending between them, "omni_paraboloid" renders omni shadows as two
+## paraboloids instead of a six-face cube (a third of the passes). Lamp shadows also fade out by tier with distance.
 const BASE: Dictionary[String, Dictionary] = {
 	"high": {
-		"step": 1.0, "shadow_atlas": 8192, "positional_atlas": 4096, "shadow_filter": 4, "shadow_distance": 1.0,
+		# Tuned 2026-12-06 for the group's weakest PC (Radeon RX 7600, Core Ultra 5): SDFGI off (the biggest
+		# Forward+ cost, and it hitches as cascades update), a 2048 sun shadow (the owner caps shadows at 2K) with high (not ultra) filtering, and a
+		# 160 x 96 fog grid (it was 192 x 128, about 18 x Godot's default).
+		"step": 1.0, "shadow_atlas": 2048, "positional_atlas": 2048, "shadow_filter": 3, "shadow_distance": 1.0,
 		"anisotropy": 4, "mip_bias": 0.0, "lod_threshold": 1.0, "particles": 1.0, "draw_distance": 1.0,
-		"sdfgi": true, "fog_volume": Vector2i(192, 128),
+		"sdfgi": false, "fog_volume": Vector2i(160, 96),
+		"sun_splits": 2, "sun_blend": true, "omni_paraboloid": false,
 	},
 	"medium": {
-		"step": 0.7, "shadow_atlas": 4096, "positional_atlas": 4096, "shadow_filter": 3, "shadow_distance": 0.7,
+		"step": 0.7, "shadow_atlas": 1024, "positional_atlas": 1024, "shadow_filter": 2, "shadow_distance": 0.7,
 		"anisotropy": 3, "mip_bias": 0.5, "lod_threshold": 1.43, "particles": 0.7, "draw_distance": 0.7,
 		"sdfgi": false, "fog_volume": Vector2i(128, 96),
+		"sun_splits": 2, "sun_blend": false, "omni_paraboloid": true,
 	},
 	"low": {
-		"step": 0.49, "shadow_atlas": 2048, "positional_atlas": 2048, "shadow_filter": 2, "shadow_distance": 0.49,
+		"step": 0.49, "shadow_atlas": 512, "positional_atlas": 512, "shadow_filter": 1, "shadow_distance": 0.49,
 		"anisotropy": 2, "mip_bias": 1.0, "lod_threshold": 2.04, "particles": 0.49, "draw_distance": 0.49,
 		"sdfgi": false, "fog_volume": Vector2i(96, 64),
+		"sun_splits": 1, "sun_blend": false, "omni_paraboloid": true,
 	},
 }
 
@@ -53,7 +62,7 @@ const BASE: Dictionary[String, Dictionary] = {
 ## lantern_god_rays, which GraphicsService keeps equal to these scales.
 const POST: Dictionary[String, Dictionary] = {
 	"high": {
-		"ssao": true, "ssao_scale": 1.0, "ssao_quality": 3, "ssil": true, "ssil_quality": 2, "ssr": true,
+		"ssao": true, "ssao_scale": 1.0, "ssao_quality": 2, "ssil": true, "ssil_quality": 1, "ssr": true,
 		"glow": true, "glow_scale": 1.0, "volumetric_fog": true, "fog_scale": 1.0, "fog_detail": 1.0, "dof": true, "adjustments": true,
 		"distortion": true, "distortion_scale": 1.0, "god_rays": true, "god_rays_scale": 1.0,
 	},

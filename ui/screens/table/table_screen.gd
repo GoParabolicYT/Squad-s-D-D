@@ -10,6 +10,7 @@ extends Screen
 ## sheets; the DM keeps building. The phase comes from Net's lobby view, or from `set_phase()`.
 
 const PREP_TEXT := "The DM is setting the scene…"
+const QuickRoom := preload("res://ui/screens/table/quick_room.gd")
 
 var view: TableView
 var link: TableLink
@@ -23,6 +24,10 @@ var dm_panel: PanelContainer
 var dm_box: VBoxContainer
 ## The DM panel scrolls when its tools are taller than the window (ui_table #8).
 var dm_scroll: ScrollContainer
+## The DM can tuck the panel away (it covers the left of the map): a small "Table ▸" tab then brings it back.
+var dm_collapsed := false
+var dm_tab: Button
+var dm_fold: Button
 const DM_PANEL_TOP := 64.0      # px from the top when there's no toolbar across it
 const DM_PANEL_BOTTOM := 96.0   # px kept free at the bottom (the dice tray and turn bar)
 var requests_box: VBoxContainer
@@ -284,6 +289,28 @@ func _build_dm_panel() -> void:
 	dm_scroll.add_child(dm_box)
 	resized.connect(_fit_dm_scroll)
 	toolbar.resized.connect(_fit_dm_scroll)
+	dm_tab = Button.new()
+	dm_tab.name = "DmTableTab"
+	dm_tab.text = "Table ▸"
+	dm_tab.tooltip_text = "Show the table tools again."
+	dm_tab.focus_mode = Control.FOCUS_ALL
+	dm_tab.custom_minimum_size.y = UiTokens.TARGET_MIN
+	dm_tab.visible = false
+	dm_tab.pressed.connect(_set_dm_collapsed.bind(false))
+	hud.add_child(dm_tab)
+
+
+## Tucks the DM's Table panel away to a small tab, or brings it back. Keyboard and controller focus follow
+## the swap (the control that was pressed is about to hide).
+func _set_dm_collapsed(on: bool) -> void:
+	if dm_collapsed == on:
+		return
+	dm_collapsed = on
+	_refresh_dm_panel()
+	_fit_dm_scroll()
+	var next: Button = dm_tab if on else dm_fold
+	if next != null and next.is_visible_in_tree():
+		next.grab_focus()
 
 
 ## The panel is as tall as its tools, up to the room between the toolbar and the bottom bar; past that it
@@ -305,6 +332,8 @@ func _fit_dm_scroll() -> void:
 	dm_panel.anchor_bottom = 0.0
 	dm_panel.offset_top = maxf(top, minf((h_total - h) * 0.5, h_total - DM_PANEL_BOTTOM - h))
 	dm_panel.offset_bottom = dm_panel.offset_top + h
+	if dm_tab != null:
+		dm_tab.position = Vector2(UiTokens.SPACE_4, top)
 
 
 ## Where the DM panel may start: just under the toolbar when it runs across the top, else DM_PANEL_TOP.
@@ -376,7 +405,8 @@ func _on_state_changed(_path: String) -> void:
 	var st := view.state()
 	var vm := view.map()
 	var sig := JsonUtil.stringify([TableData.maps(st).keys(), TableData.root(st).get("requests", {}), TableData.root(st).get("active_map", ""), TableData.settings(st),
-		view.map_id, vm.get("environment"), vm.get("ambient"), _sky_phase(st), TableData.items(vm, "lights"), FireModule.burning(st, view.map_id).keys()])
+		view.map_id, vm.get("environment"), vm.get("ambient"), _sky_phase(st), TableData.items(vm, "lights"), FireModule.burning(st, view.map_id).keys(),
+		TableData.root(st).get("views", {}), (st.get(InteriorModule.ROOT, {}) as Dictionary).get("where", {})])
 	if sig != _seen_sig:
 		_seen_sig = sig
 		_refresh_dm_panel.call_deferred()
@@ -398,11 +428,25 @@ func _sky_phase(st: Dictionary) -> String:
 func _refresh_dm_panel() -> void:
 	for c in dm_box.get_children():
 		c.queue_free()
-	dm_panel.visible = link != null and link.is_dm
+	var is_dm := link != null and link.is_dm
+	dm_panel.visible = is_dm and not dm_collapsed
+	if dm_tab != null:
+		dm_tab.visible = is_dm and dm_collapsed
 	if not dm_panel.visible:
 		return
 	var st := view.state()
-	dm_box.add_child(label("Practice table" if practice else "Table", &"Banner"))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", UiTokens.SPACE_2)
+	var title := label("Practice table" if practice else "Table", &"Banner")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	dm_fold = button("◂", &"FlatButton", _set_dm_collapsed.bind(true))
+	dm_fold.name = "DmFold"
+	dm_fold.tooltip_text = "Tuck the table tools away to see more of the map."
+	dm_fold.focus_mode = Control.FOCUS_ALL
+	dm_fold.custom_minimum_size.x = UiTokens.TARGET_MIN
+	head.add_child(dm_fold)
+	dm_box.add_child(head)
 	# maps
 	var maps := TableData.maps(st)
 	var pick := OptionButton.new()
@@ -426,6 +470,46 @@ func _refresh_dm_panel() -> void:
 	sample.tooltip_text = "A ready-made dungeon map to try things on."
 	row.add_child(sample)
 	dm_box.add_child(row)
+	# the DM's fallback: a blank room to build on, and the teleport back to it (ui/screens/table/quick_room.gd)
+	var quick_row := HBoxContainer.new()
+	var qr := button("Quick room…", &"FlatButton", _open_quick_room)
+	qr.name = "QuickRoomButton"
+	qr.tooltip_text = "A room to build on now (blank, a ready-made place or a copy of a built map): players wait, or keep playing while you build privately."
+	qr.focus_mode = Control.FOCUS_ALL
+	quick_row.add_child(qr)
+	dm_box.add_child(quick_row)
+	var away := QuickRoom.away_from_party(st, view.map_id)
+	var where := QuickRoom.heroes_where(st)
+	var here_n := 0
+	for w in where:
+		if String(w["space"]) == view.map_id:
+			here_n += 1
+	if away:
+		var status := label(("Building %s privately: players don't see this." if here_n == 0 else "%s: %d of the party here; the others see their own map.")
+			% ([String(view.map().get("name", "this map"))] if here_n == 0 else [String(view.map().get("name", "this map")), here_n]), &"Caption", true)
+		status.name = "QuickRoomStatus"
+		dm_box.add_child(status)
+	var moves := VBoxContainer.new()
+	if here_n < where.size():
+		var bring := button("Bring players here…", &"PrimaryButton" if away else &"FlatButton", _open_bring_players.bind(false))
+		bring.name = "BringPlayers"
+		bring.tooltip_text = "Pick who comes to this map: their minis land here and their screens follow. Everyone else stays put."
+		moves.add_child(bring)
+	if away and here_n > 0:
+		var back := button("Send players back…", &"FlatButton", _open_bring_players.bind(true))
+		back.name = "SendPlayersBack"
+		back.tooltip_text = "Pick who goes back to the party's map."
+		moves.add_child(back)
+	if away and not String((TableData.root(st).get("views", {}) as Dictionary).get(link.actor, "")).is_empty():
+		var mine := button("Back to the party's map", &"FlatButton", func() -> void:
+			view.request(TableModule.VIEW_ASSIGN, {"actor": link.actor, "map": ""}))
+		mine.name = "DmBackToParty"
+		mine.tooltip_text = "Only your own view goes back; nobody else moves."
+		moves.add_child(mine)
+	if moves.get_child_count() > 0:
+		dm_box.add_child(moves)
+	else:
+		moves.free()
 	var scene_row := HBoxContainer.new()
 	var save_b := button("Save scene…", &"FlatButton", _save_scene)
 	save_b.tooltip_text = "Save this map with its walls, doors, lights, terrain and props to a file."
@@ -517,6 +601,41 @@ func _add_sample() -> void:
 		var r := view.request(StringName(c["type"]), c["payload"])
 		if not r.ok:
 			return
+
+
+func _open_quick_room() -> void:
+	var dlg: Modal = QuickRoom.new()
+	var scene := Callable(self, &"set_scene_for_quick_room") if has_method(&"set_scene_for_quick_room") else Callable()
+	dlg.call(&"setup", link.request, view.state(), link.actor, scene, func(r: Result) -> void:
+		if not r.ok:
+			_on_message(r.message, &"warning"), TableInteriors.default_pack_dir())
+	dlg.open()
+
+
+## "Bring players here…" (heroes not on the shown map come to it) or "Send players back…" (heroes on the
+## shown map go to the party's map).
+func open_bring_players(send_back: bool = false) -> void:
+	_open_bring_players(send_back)
+
+
+func _open_bring_players(send_back: bool) -> void:
+	if link == null or not link.is_dm:
+		return
+	var st := view.state()
+	var target := String(TableData.root(st).get("active_map", "")) if send_back else view.map_id
+	var pick: Array[Dictionary] = []
+	for w in QuickRoom.heroes_where(st):
+		if (String(w["space"]) == view.map_id) == send_back:
+			pick.append(w)
+	if pick.is_empty() or target.is_empty():
+		_on_message("There's nobody to move: put the party's minis on the table first.", &"info")
+		return
+	var dlg: Modal = QuickRoom.new()
+	dlg.call(&"setup_bring", link.request, st, target, link.actor, pick, "Send players back" if send_back else "Bring players here",
+		"Send back" if send_back else "Bring them", func(r: Result) -> void:
+			if not r.ok:
+				_on_message(r.message, &"warning"))
+	dlg.open()
 
 
 func _open_import() -> void:

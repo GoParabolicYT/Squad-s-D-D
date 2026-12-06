@@ -43,7 +43,7 @@ const TIERS := {
 	"low": {"density": 0.45, "range": 0.6, "shadows": false, "lod": 0.5},
 	"medium": {"density": 0.7, "range": 0.8, "shadows": false, "lod": 0.75},
 	"high": {"density": 1.0, "range": 1.0, "shadows": true, "lod": 1.0},
-	"ultra": {"density": 1.25, "range": 1.4, "shadows": true, "lod": 1.3},
+	"ultra": {"density": 1.25, "range": 1.2, "shadows": true, "lod": 1.3},  # range 1.4 -> 1.2 (perf 2026-12-06): small plants stop at 108-336 m, not 126-392
 }
 
 ## Shared wind: x, z direction, strength (0 calm .. 1 breezy .. 3 storm), gust amount.

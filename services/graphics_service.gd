@@ -44,6 +44,12 @@ const NO_HAZE_META := &"no_haze"
 const HAZE_META := &"haze"
 const HAZE_SIZE_META := &"haze_size"
 const HAZED_META := &"_lantern_hazed"
+const SUN_BASE_META := &"_lantern_gfx_sun"    # the sun's own [shadow mode, split 1, blend splits]
+const LAMP_BASE_META := &"_lantern_gfx_lamp"  # a lamp's own [fade on, begin, shadow, length, omni shadow mode]
+const SUN_NEAR_SPLIT := 0.3                   # two cascades: the near one covers 30 % of the reach (Godot: 10 %)
+const LAMP_SHADOW_M := 70.0                   # High: lamp shadows fade from 70 m (the table sun's reach)
+const LAMP_SHADOW_FADE_LENGTH := 10.0
+const LAMP_NEVER_FADE_M := 1.0e6              # lamps that don't fade themselves keep their light at any distance
 ## On a SubViewport: render this much finer per axis, up to native (CinematicView gives a 2:1 band's saved
 ## pixels back this way: 16:9 with FSR Quality renders at 0.707 instead of 0.667).
 const RENDER_GAIN_META := &"render_gain"
@@ -395,12 +401,11 @@ func _visit(node: Node) -> void:
 		return
 	var sun := node as DirectionalLight3D
 	if sun != null:
-		if not sun.has_meta(BASE_META):
-			sun.set_meta(BASE_META, sun.directional_shadow_max_distance)
-		sun.directional_shadow_max_distance = float(sun.get_meta(BASE_META)) * float(_profile["shadow_distance"])
+		_tune_sun(sun)
 		return
 	var lamp := node as Light3D
 	if lamp != null:
+		_tune_lamp(lamp)
 		_haze_for(lamp)
 		return
 	var p3 := node as GPUParticles3D
@@ -418,6 +423,58 @@ func _visit(node: Node) -> void:
 	var sub := node as SubViewport
 	if sub != null:
 		apply_to_viewport(sub)
+
+
+## The sun's shadow per tier: its reach (base x "shadow_distance"), how many cascades ("sun_splits") and whether
+## they blend ("sun_blend"). With two cascades left at Godot's default first split (10 % of the reach) the near
+## cascade sits in front of the camera where the table never is, so at a 2K atlas it moves out to SUN_NEAR_SPLIT:
+## the tokens' ground gets the sharp cascade. The scene's own values are kept in metas, so a higher tier restores them.
+func _tune_sun(sun: DirectionalLight3D) -> void:
+	if not sun.has_meta(BASE_META):
+		sun.set_meta(BASE_META, sun.directional_shadow_max_distance)
+	if not sun.has_meta(SUN_BASE_META):
+		sun.set_meta(SUN_BASE_META, [int(sun.directional_shadow_mode), sun.directional_shadow_split_1, sun.directional_shadow_blend_splits])
+	sun.directional_shadow_max_distance = float(sun.get_meta(BASE_META)) * float(_profile["shadow_distance"])
+	var base: Array = sun.get_meta(SUN_BASE_META)
+	var counts := {DirectionalLight3D.SHADOW_ORTHOGONAL: 1, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS: 2, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS: 4}
+	var splits := mini(int(counts.get(int(base[0]), 4)), int(_profile.get("sun_splits", 4)))
+	var split_1 := float(base[1])
+	match splits:
+		1:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		2:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			if is_equal_approx(split_1, 0.1):
+				split_1 = SUN_NEAR_SPLIT
+		_:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_split_1 = split_1
+	sun.directional_shadow_blend_splits = bool(base[2]) and bool(_profile.get("sun_blend", true))
+
+
+## Omni and spot lights: their shadows fade out with distance from the camera, LAMP_SHADOW_M x "shadow_distance"
+## (70 / 49 / 34 m), so far lamps drop their shadows first. Their light itself never fades unless the lamp asked for
+## that (building windows: GraphicsService then only shortens the shadow). On tiers with "omni_paraboloid" an omni
+## renders its shadow as two paraboloids instead of a six-face cube: a third of the shadow passes per lamp.
+func _tune_lamp(lamp: Light3D) -> void:
+	var omni := lamp as OmniLight3D
+	if not lamp.has_meta(LAMP_BASE_META):
+		lamp.set_meta(LAMP_BASE_META, [lamp.distance_fade_enabled, lamp.distance_fade_begin, lamp.distance_fade_shadow,
+			lamp.distance_fade_length, int(omni.omni_shadow_mode) if omni != null else 0])
+	var base: Array = lamp.get_meta(LAMP_BASE_META)
+	var reach := LAMP_SHADOW_M * float(_profile["shadow_distance"])
+	lamp.distance_fade_enabled = true
+	if bool(base[0]):
+		lamp.distance_fade_begin = float(base[1])
+		lamp.distance_fade_shadow = minf(float(base[2]), reach)
+		lamp.distance_fade_length = float(base[3])
+	else:
+		lamp.distance_fade_begin = LAMP_NEVER_FADE_M
+		lamp.distance_fade_shadow = reach
+		lamp.distance_fade_length = LAMP_SHADOW_FADE_LENGTH
+	if omni != null:
+		var paraboloid := bool(_profile.get("omni_paraboloid", false))
+		omni.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if paraboloid else int(base[4]) as OmniLight3D.ShadowMode
 
 
 ## Heat haze over a light: a small card that bends what's behind it (ui/theme/fx/light_haze.gdshader). All
